@@ -1,0 +1,3 @@
+kpi_key,source_system,measure_key_pattern,definition,priority,unit_key
+prison_population,sw_statistics,sw_statistics:t1_population:persons:total,"table 1, all categories, both sexes (women are the breakdown sex F of the same measure), registered count on the last day of the month",1,persons
+prison_occupancy_rate,sw_statistics,sw_statistics:t4_capacity:pct:occupancy_residential,"table 4, residential wards, % as published; other wards are a separate measure",1,pct

@@ -1,0 +1,46 @@
+version: 2
+models:
+  - name: sw_statistics_monthly
+    description: >-
+      Prison Service monthly statistics (register PLG-032, sw.gov.pl), Poland, monthly from September 2020, from the
+      newest copy of each monthly workbook (a correction replaces its month): persons held on the last day of the
+      month by category (pre-trial, convicted, punished) and of which women (table 1), by prison-service district
+      (table 2), and capacity, persons held and occupancy rate in % (table 4). Grain: entity x table_code x
+      measure_code x breakdown_code x sex_code. Values as published, found by sheet title, row label and column
+      header (header comment of the model); a dash has no value. Trial run: see ingestion/sources/sw_statistics.yaml.
+    tests:
+      - unique:
+          column_name: "concat_ws('|', entity, table_code, measure_code, breakdown_code, sex_code)"
+    columns:
+      - name: period_month
+        tests: [not_null]
+      - name: stock_date
+        tests: [not_null]
+      - name: entity
+        tests: [not_null]
+      - name: table_code
+        tests: [not_null, {accepted_values: {arguments: {values: [t1_population, t2_districts, t4_capacity]}}}]
+      - name: measure_code
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [total, pretrial, convicted, punished, capacity_registered, capacity_out_of_use,
+                         capacity_actual, capacity_residential, capacity_other_wards, held_registered,
+                         held_held_outside, held_actual, held_residential, held_other_wards, occupancy_residential,
+                         occupancy_other_wards]
+      - name: breakdown_code
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [total, Białystok, Bydgoszcz, Gdańsk, Katowice, Koszalin, Kraków, Lublin, Łódź, Olsztyn,
+                         Opole, Poznań, Rzeszów, Szczecin, Warszawa, Wrocław]
+      - name: sex_code
+        tests: [not_null, {accepted_values: {arguments: {values: [T, F]}}}]
+      - name: unit_code
+        tests: [not_null, {accepted_values: {arguments: {values: [persons, places, pct]}}}]
+      - name: cell_status
+        tests: [not_null, {accepted_values: {arguments: {values: [ok, none, not_applicable]}}}]
+      - name: raw_sha256
+        tests: [not_null]
