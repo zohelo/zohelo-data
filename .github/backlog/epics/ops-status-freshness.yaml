@@ -116,8 +116,42 @@ deliverables:
           - run: python -m ops.repo_check
             expect: all checks ok
         out_of_scope: [the contract, a late flag, schedules, the /status page]
-    todo:
-      - "Late flag in status.json: a lag rule per release frequency needs a definition (the old rule 'now > next_expected_at + one period' never fires, since next_expected_at is the next scheduled run)"
+      - key: data/ops/status-freshness/status-json/late
+        type: Task
+        title: Late flag in status.json from the missed scheduled load
+        effort: S
+        state: open
+        contract: true
+        depends_on: [data/ops/status-freshness/status-json/writer]
+        context: >-
+          The old rule 'now > next_expected_at + one period' never fires, since next_expected_at is the next scheduled
+          run. gold.coverage checked_at is written by bronze.verify on every green run of a source, with or without new
+          data (ingestion/common/coverage.py), so a source is late when its newest scheduled slot that reaches
+          bronze.verify, at least one day old, is later than its last checked_at.
+        files:
+          - edit: ingestion/common/scheduler.py
+          - edit: warehouse/publish.py
+          - edit: warehouse/published/schemas/status.schema.json
+          - edit: warehouse/published/schemas/v2/status.schema.json
+          - edit: warehouse/published/fixtures/status.json
+          - edit: warehouse/published/fixtures/v2/status.json
+          - edit: docs/published.md
+        steps:
+          - "scheduler.py: LATE_GRACE = timedelta(days=1); due_loads(config, plan, now) -> {source: newest last_slot at or before now - LATE_GRACE over the source's schedule entries whose plan includes bronze.verify, '%Y-%m-%dT%H:%MZ', or None when none within CATCH_UP_DAYS}; platform and Landing-only entries are left out."
+          - "publish.py: status_json(..., due_at=None) adds late: null when the source is not in due_at, false when its due slot is None, else last_loaded_at is None or earlier than the due slot; main() passes scheduler.due_loads(config, run.plan, generated_at)."
+          - "Schemas v1 and v2: optional property late, type [boolean, null]; fixtures: late false, false, null."
+          - "docs/published.md status.json table: the row sources[].late (optional, additive)."
+        acceptance:
+          - "a source whose newest due slot is after its last checked_at is late; a manual-only source has late null"
+          - "ruff, dbt parse, repo_check and schedule --check pass"
+        verify:
+          - run: "python -c \"from warehouse.publish import status_json as s;r=s([{'source_key':k,'name_pl':k,'name_en':k} for k in ('a','b','c','d')],{'a':'2026-11-29T06:00:00Z','b':'2026-11-20T06:00:00Z'},{},'2026-11-30T12:00:00Z',{'a':'2026-11-29T05:30Z','b':'2026-11-27T05:30Z','c':None});print([v['late'] for v in r['sources']])\""
+            expect: "[False, True, False, None]"
+          - run: python -m ops.repo_check
+            expect: all checks ok
+        out_of_scope:
+          - the /status page in zohelo and zohelo-bi (they read the field when they show it)
+          - release-calendar based lateness (Deliverable data/ingestion/release-scheduling/calendar)
   - key: data/ops/status-freshness/green-gate
     title: 14-day green gate report
     done_when:

@@ -58,6 +58,12 @@
               "integer",
               "null"
             ]
+          },
+          "late": {
+            "type": [
+              "boolean",
+              "null"
+            ]
           }
         },
         "additionalProperties": true
