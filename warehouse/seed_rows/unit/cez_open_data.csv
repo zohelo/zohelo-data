@@ -1,0 +1,3 @@
+unit_key,symbol,name_en,name_pl,is_rate,base_unit_key,factor,symbol_en
+prescriptions,recepty,prescriptions,recepty,false,prescriptions,1,prescriptions
+vaccinations,szczepienia,vaccinations,szczepienia,false,vaccinations,1,vaccinations
