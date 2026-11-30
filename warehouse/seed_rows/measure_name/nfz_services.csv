@@ -126,7 +126,6 @@ nfz_services:1a:hospitalisations:5.51.01.0003043:hospitalisations,Średnie zabie
 nfz_services:1a:hospitalisations:5.51.01.0003044:hospitalisations,Małe zabiegi nosa,Minor nose procedures,false
 nfz_services:1a:hospitalisations:5.51.01.0003045:hospitalisations,"Duże zabiegi endoskopowe, do 18 r.ż.","Major endoscopic procedures, under 18",false
 nfz_services:1a:hospitalisations:5.51.01.0003046:hospitalisations,"Średnie zabiegi endoskopowe, do 18 r.ż.","Intermediate endoscopic procedures, under 18",false
-nfz_services:1a:hospitalisations:5.51.01.0003048:hospitalisations,"Ostre zapalenie zatok przynosowych, do 18 r.ż., z poważnymi wskazaniami","Acute sinusitis, under 18, with major complications/indications",true
 nfz_services:1a:hospitalisations:5.51.01.0003056:hospitalisations,"Poważne choroby gardła, uszu i nosa","Serious diseases of the throat, ear and nose",false
 nfz_services:1a:hospitalisations:5.51.01.0003057:hospitalisations,"Inne choroby gardła, uszu i nosa","Other diseases of the throat, ear and nose",false
 nfz_services:1a:hospitalisations:5.51.01.0003058:hospitalisations,"Poważne choroby gardła, uszu i nosa, powyżej 17 r.ż.","Serious diseases of the throat, ear and nose, over 17",false
@@ -949,7 +948,6 @@ nfz_services:1a:persons:5.51.01.0003043:patients,Średnie zabiegi nosa – pacje
 nfz_services:1a:persons:5.51.01.0003044:patients,Małe zabiegi nosa – pacjenci,Minor nose procedures – patients,false
 nfz_services:1a:persons:5.51.01.0003045:patients,"Duże zabiegi endoskopowe, poniżej 18 lat – pacjenci","Major endoscopic procedures, under 18 – patients",false
 nfz_services:1a:persons:5.51.01.0003046:patients,"Średnie zabiegi endoskopowe, poniżej 18 lat – pacjenci","Intermediate endoscopic procedures, under 18 – patients",false
-nfz_services:1a:persons:5.51.01.0003048:patients,"Ostre zapalenie zatok przynosowych, poniżej 18 lat, z powikłaniami – pacjenci","Acute sinusitis, under 18, with complications – patients",false
 nfz_services:1a:persons:5.51.01.0003056:patients,"Poważne choroby gardła, ucha i nosa – pacjenci","Serious throat, ear and nose diseases – patients",false
 nfz_services:1a:persons:5.51.01.0003057:patients,"Inne choroby gardła, ucha i nosa – pacjenci","Other throat, ear and nose diseases – patients",false
 nfz_services:1a:persons:5.51.01.0003058:patients,"Poważne choroby gardła, ucha i nosa, powyżej 17 lat – pacjenci","Serious throat, ear and nose diseases, over 17 – patients",false
@@ -1893,7 +1891,6 @@ nfz_services:1c:hospitalisations:5.53.01.0001612:hospitalisations,Tomografia kom
 nfz_services:1c:hospitalisations:5.53.01.0001613:hospitalisations,Tomografia komputerowa: inna okolica bez kontrastu i co najmniej dwie fazy z kontrastem,CT scan: other region without contrast and at least two contrast phases,false
 nfz_services:1c:hospitalisations:5.53.01.0001614:hospitalisations,Tomografia komputerowa: angiografia (z wyłączeniem tętnic wieńcowych),CT scan: angiography (excluding coronary arteries),false
 nfz_services:1c:hospitalisations:5.53.01.0001615:hospitalisations,Tomografia komputerowa: angiografia tętnic wieńcowych po koronaroplastyce lub pomostach,CT scan: coronary angiography after angioplasty or bypass grafting,false
-nfz_services:1c:hospitalisations:5.53.01.0001616:hospitalisations,Tomografia komputerowa: wirtualna kolonoskopia przy przeciwwskazaniach do tradycyjnej,CT scan: virtual colonoscopy where conventional colonoscopy is anatomically impossible,false
 nfz_services:1c:hospitalisations:5.53.01.0001617:hospitalisations,Tomografia komputerowa: badanie kardiologiczne (morfologia i czynność mięśnia sercowego),CT scan: cardiac examination (heart muscle morphology and function),false
 nfz_services:1c:hospitalisations:5.53.01.0001618:hospitalisations,Rezonans magnetyczny: badanie głowy bez wzmocnienia kontrastowego,MRI: head without contrast,false
 nfz_services:1c:hospitalisations:5.53.01.0001619:hospitalisations,Rezonans magnetyczny: badanie głowy bez i ze wzmocnieniem kontrastowym,MRI: head without and with contrast,false
