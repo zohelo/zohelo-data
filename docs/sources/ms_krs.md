@@ -48,7 +48,10 @@ numbers without a current extract and the run goes on: GLEIF lists KRS ids that 
 Landing (numbers not held yet, ascending). Restart unit: one KRS number; a part is saved every 500 new records.
 Incremental: each run first reads the bulletins after a part's `bulletin_through` (receipt detail) up to
 yesterday (Warsaw; at most 45 days, older unread days are reported as a warning) and asks again for every held
-number listed on a day not before its last request.
+number listed on a day not before its last request. A bulletin day that answers unreadably after the retries
+(200 without JSON, a server error; 28 Nov 2026, #3178) ends the bulletin pass at that day: `bulletin_through`
+stays put, so the next run reads it again, and the run goes on with a warning (`landing.inspect` warns too).
+It fails only when that day is more than 8 days old. A refusal (403, 429) still stops the run.
 
 **Bronze** `bronze.ms_krs_extracts`: one row per KRS number of the newest copy of each part, values as text.
 **Silver** `silver.ms_krs_entities`: one row per KRS number asked for, typed; `has_current_extract` is false
