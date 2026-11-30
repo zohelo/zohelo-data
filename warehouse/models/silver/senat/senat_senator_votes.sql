@@ -1,8 +1,10 @@
 {# Senate of the Republic of Poland (register PLG-025, route O50): each senator's mark in each vote of term XI, as
    printed on the vote's print page (glosowanie-drukuj,<vote_id>.html). Grain: vote_id x row_number (the row on the
-   page). The page prints a name and a mark but no senator id: senator_id is filled only when the printed name
-   matches exactly one senator on the senators list (never a first-match pick); otherwise it stays empty. Marks as
-   printed (za, przec., wstrz., nie gł., nieob.). Names and votes are public-role data (O50).
+   page). The page prints a name and a mark but no senator id: senator_id is filled only when the words of the
+   printed name (lower case, in any order: the print page and the senators list order first and last names
+   differently, trial 46530051154) match exactly one senator on the senators list (never a first-match pick);
+   otherwise it stays empty. Marks as printed (za, przec., wstrz., nie gł., nieob.); a blank cell stays empty, never
+   a mark. Names and votes are public-role data (O50).
    Source: bronze.senat_vote_results.senator_marks. #}
 with pages as (
     select
@@ -36,11 +38,11 @@ rows_printed as (
 
 names as (
     select
-        name,
+        list_sort(string_split(lower(name), ' ')) as name_words,
         min(senator_id) as senator_id,
         count(*) as senators
     from {{ ref('senat_senators') }}
-    group by name
+    group by 1
 )
 
 select
@@ -52,4 +54,4 @@ select
     k.source_version,
     k.raw_sha256
 from rows_printed as k
-left join names as n on k.name = n.name
+left join names as n on list_sort(string_split(lower(k.name), ' ')) = n.name_words

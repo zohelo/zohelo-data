@@ -8,7 +8,8 @@ user agent; robots.txt is read first in every run and each URL is checked agains
 and 90 s), then the run stops. Every run is bounded (MAX_REQUESTS, MAX_MINUTES) and resumable.
 
 Entities (one HTML page each, ``01_landing/senat/snapshot/data/<entity>/<version>__<ingested>.html``; version =
-download time, the server's Last-Modified is the response time; a page is written only when its SHA-256 changed):
+download time, the server's Last-Modified is the response time; a page is written only when what it says changed:
+content_sha256 of its parsed rows, the raw SHA-256 for a page the parsers reject):
   sittings_page_<nn>   the sittings list (/prace/posiedzenia/, page,<n>.html), read again in every run
   senators             the senators list (/sklad/senatorowie/), read again in every run
   clubs                the clubs and circles list (/sklad/kluby-i-kola/), read again in every run
@@ -162,12 +163,37 @@ def stamp(moment: datetime) -> str:
     return moment.astimezone(UTC).strftime("%Y%m%dT%H%M%SZ")
 
 
+def content_digest(entity: str, body: bytes) -> str:
+    """SHA-256 of what the page says (its parsed rows), so markup that changes on every request (the sittings list and
+    day pages did between two passes minutes apart, trial 46530051154) does not land a new copy. A page the parsers
+    reject gets its raw SHA-256: it is landed as is and Bronze records the reason."""
+    try:
+        if entity.startswith("sittings_page_"):
+            found: Any = pages.sittings(body)
+        elif entity.startswith("day_"):
+            _, sitting_id, day = entity.split("_")
+            found = pages.day_votes(body, sitting_id, day)
+        elif entity.startswith("vote_"):
+            found = pages.vote_result(body)
+        elif entity == "senators":
+            found = pages.senators(body)
+        elif entity == "clubs":
+            found = pages.clubs(body)
+        else:
+            return sha256(body).hexdigest()
+    except ValueError:
+        return sha256(body).hexdigest()
+    return sha256(json.dumps(found, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+
+
 def land(client, bucket: str, landing_root: str, entity: str, response, held_key: str | None) -> str:
-    """Write the page and its receipt unless the newest copy has the same SHA-256; returns the outcome."""
+    """Write the page and its receipt unless the newest copy says the same (content_sha256, or the raw SHA-256 for a
+    copy without one); returns the outcome."""
     body = response.content
     digest = sha256(body).hexdigest()
+    content = content_digest(entity, body)
     previous = receipt(client, bucket, held_key) if held_key else None
-    if previous and previous["sha256"] == digest:
+    if previous and (previous.get("content_sha256") or previous["sha256"]) in (content, digest):
         return "unchanged"
     ingested = stamp(datetime.now(UTC))
     key = f"{folder(landing_root)}{entity}/{ingested}__{ingested}.html"
@@ -190,6 +216,7 @@ def land(client, bucket: str, landing_root: str, entity: str, response, held_key
         "source_url": response.request.url,
         "final_url": response.url,
         "sha256": digest,
+        "content_sha256": content,
         "size_bytes": len(body),
         "object": {"bucket": bucket, "key": key},
         "replaces_sha256": previous["sha256"] if previous else None,
