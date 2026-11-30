@@ -1,6 +1,6 @@
 """Read-only probe of three NBP statistics files the owner copied from nbp.pl (30 Nov 2026): reachability from the
 runner, size, Last-Modified, and structure (sheets / zip members). One request at a time, 3 s apart."""
-import io, json, time, zipfile, requests, openpyxl
+import io, json, re, time, zipfile, requests
 UA = "zohelo-data/1.0 (+https://github.com/zohelo/zohelo-data; public statistics platform)"
 URLS = [
     "https://static.nbp.pl/dane/monetarno-finansowa/podaz_bilansowa_en.xlsx",
@@ -8,8 +8,16 @@ URLS = [
     "https://static.nbp.pl/dane/monetarno-finansowa/nalez_zobow_mif_en.zip",
 ]
 def sheets(data):
-    wb = openpyxl.load_workbook(io.BytesIO(data), read_only=True)
-    return [(ws.title, ws.max_row, ws.max_column) for ws in wb.worksheets][:12]
+    z = zipfile.ZipFile(io.BytesIO(data))
+    names = re.findall(r'<sheet [^>]*name="([^"]+)"', z.read("xl/workbook.xml").decode("utf-8"))
+    dims = []
+    for i, n in enumerate(names[:12], 1):
+        try:
+            x = z.read(f"xl/worksheets/sheet{i}.xml")[:3000].decode("utf-8", "replace")
+            m = re.search(r'<dimension ref="([^"]+)"', x); dims.append((n, m.group(1) if m else "?"))
+        except KeyError:
+            dims.append((n, "?"))
+    return dims
 r = requests.get("https://static.nbp.pl/robots.txt", headers={"User-Agent": UA}, timeout=30)
 print(f"::notice title=robots::{r.status_code} {len(r.content)} B")
 for u in URLS:
