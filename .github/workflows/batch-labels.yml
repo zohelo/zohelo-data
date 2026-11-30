@@ -212,8 +212,9 @@ jobs:
         id: collect
         run: |
           set -uo pipefail
-          python -m ops.measure_names collect --manifest /tmp/measure-names/in/manifest.json --out /tmp/measure-names/out
-          status=$?
+          # The step shell is bash -e: capture the exit code instead of stopping on 1 (some problems, still a PR).
+          status=0
+          python -m ops.measure_names collect --manifest /tmp/measure-names/in/manifest.json --out /tmp/measure-names/out || status=$?
           # 0 every measure passed, 1 some did not (left out and listed), 2 bad input or an unexpected error,
           # 3 batch not ended. Only 0 and 1 go on to the pull request, and only with the report written.
           if [ "$status" -ne 0 ] && [ "$status" -ne 1 ]; then exit "$status"; fi
@@ -221,9 +222,8 @@ jobs:
             echo "::error title=measure names::collect ended $status without its report; no pull request" >&2
             exit 2
           fi
-          # The report names each problem (custom id, result type, API error message; no measure text beyond names):
-          # show it in the run summary and the first ten problems as annotations, so a run with 0 rows is diagnosable.
-          cat /tmp/measure-names/out/report.md >> "$GITHUB_STEP_SUMMARY"
+          # measure_names.py writes the report to the run summary; the first ten problems also become annotations,
+          # so a run with 0 rows is diagnosable from the run page and the API.
           sed -n '/^### Problems/,$p' /tmp/measure-names/out/report.md | grep -E '^- ' | head -n 10 | while IFS= read -r line; do echo "::warning title=measure names problem::${line:0:300}"; done || true
           echo "problems=$status" >> "$GITHUB_OUTPUT"
           if [ -z "$(git status --porcelain -- warehouse/seed_rows/measure_name)" ]; then
