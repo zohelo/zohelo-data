@@ -27,11 +27,54 @@ TABLE = "nbp_monetary_cells"
 REJECTED = "nbp_monetary_rejected_files"
 NAV = "Navigation diagram"
 # The sheets of each workbook, as published (Dev probe 46404969750, files of 18-23 Nov 2026).
-_NALEZ = (
-    "Z_MIF1 Z_IRSC Z_SK Z_SK2 Z_P Z_GD Z_OP Z_PI Z_RI Z_INIEK Z_NIF Z_IS_FUS Z_REPO P_Z N_MIF1 N_IRSC N_SK N_P N_GD "
-    "N_OP N_PI N_RI N_INIEK K_P K_GD K_OP K_PI K_RI K_INIEK N_NIF N_IS_FUS N_SK2 N2_P N2_GD N2_OP N2_PI N2_RI N2_INIEK "
-    "N2_NIF N2_IS_FUS A_Z PAP_W DP_1 DP_2 PW_AU Z_EMISJA1"
-).split()
+_NALEZ = [
+    "Z_MIF1",
+    "Z_IRSC",
+    "Z_SK",
+    "Z_SK2",
+    "Z_P",
+    "Z_GD",
+    "Z_OP",
+    "Z_PI",
+    "Z_RI",
+    "Z_INIEK",
+    "Z_NIF",
+    "Z_IS_FUS",
+    "Z_REPO",
+    "P_Z",
+    "N_MIF1",
+    "N_IRSC",
+    "N_SK",
+    "N_P",
+    "N_GD",
+    "N_OP",
+    "N_PI",
+    "N_RI",
+    "N_INIEK",
+    "K_P",
+    "K_GD",
+    "K_OP",
+    "K_PI",
+    "K_RI",
+    "K_INIEK",
+    "N_NIF",
+    "N_IS_FUS",
+    "N_SK2",
+    "N2_P",
+    "N2_GD",
+    "N2_OP",
+    "N2_PI",
+    "N2_RI",
+    "N2_INIEK",
+    "N2_NIF",
+    "N2_IS_FUS",
+    "A_Z",
+    "PAP_W",
+    "DP_1",
+    "DP_2",
+    "PW_AU",
+    "Z_EMISJA1",
+]
 SHEETS = {
     "podaz_bilansowa": {NAV, "AM", "CK", "AM_1M", "CK_1M", "AM_12MP", "CK_12MP"},
     "miary_pieniadza": {"Arkusz1"},
