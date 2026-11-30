@@ -1,0 +1,2 @@
+kpi_key,source_system,measure_key_pattern,definition,priority,unit_key
+ceidg_active_entries,ceidg,ceidg:entries:entries:AKTYWNY,"status AKTYWNY; suspended (ZAWIESZONY), struck off (WYKRESLONY), pending and partnership-only entries are other measures",1,entries

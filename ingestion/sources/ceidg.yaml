@@ -1,0 +1,37 @@
+source_system: ceidg
+description: "CEIDG — entries of the Central Register and Information on Economic Activity by voivodeship and status (CEIDG data warehouse API v3, counts only)"
+
+# Extraction strategy (docs/landing.md). Register PLG-014. No bulk feature: the CEIDG and Biznes.gov.pl data warehouse
+# (https://dane.biznes.gov.pl/) serves an API to registered users; the owner created the account and the repository
+# secret SOURCE_CEIDG_API_TOKEN (30 Nov 2026, Dev run 46366424288). The v2 paths answer 404; v3 /firmy takes the
+# filters wojewodztwo (Polish name) and status and returns a count (Dev probe 46423647984). Selection: Poland and the 16
+# voivodeships x all statuses and each of the five (102 requests, limit=1); only the count is kept, the sample entry
+# of each answer (a sole trader's personal data) is dropped before Landing (ingestion/to_landing/ceidg/). Entity =
+# counts, one reduced JSON document a read; version = read start; one copy per UTC day. Polite: one request at a time,
+# 4 s apart (documented 3.6 s; 50 per 180 s, 1,000 an hour), bounded retries; about 15 to 20 minutes a read.
+# Left out: counts by PKD (the filter takes only full subclass codes, about 650 of them, about 37 s an answer), by
+# powiat or gmina (filters by name, not unique), registrations by start date (dataod/datado), and entry records.
+extraction:
+  initial: api
+  production: snapshot                  # each read is the register's state on its day
+  incremental_policy: changed_since_last  # one read a day at most; every read is kept (history of the counts)
+  schedule: # UTC; the warehouse is updated daily, the counts move slowly: monthly, on the 1st (O46)
+    - {cron: "35 5 1 * *", run: "full dataflow: landing → bronze → silver → gold → portal"}
+
+landing: 01_landing/ceidg/
+archive_policy:
+  move: true
+  retention: {keep_latest: 1, keep_days: 400}   # about 20 KB a copy; Bronze keeps every read
+  prune: report
+bronze: [bronze.ceidg_counts, bronze.ceidg_rejected_files]
+silver: [silver.ceidg_entry_counts]
+gold: [gold.build_ceidg]
+full_rebuild:   # model: {rows: ceiling} (owner policy #822); both grow by 102 rows a monthly read
+  ceidg_entry_counts: {rows: 2000}  # 102 a read (Dev trial of #3283, 30 Nov 2026): about 18 months, then raise
+  poc_build_ceidg: {rows: 2000}  # 102 a read (the same trial, no no_match answer)
+
+# Refresh policy for all layers (D32): one document of about 20 KB a month, 102 rows a read and no changed-since
+# filter; small, rebuilt in full from the accumulated reads.
+refresh: {mode: full, decided: "D32 + #3049"}
+
+activities: [landing.inspect, landing.extract, landing.verify, bronze.load, bronze.verify, landing.archive, archive.prune]

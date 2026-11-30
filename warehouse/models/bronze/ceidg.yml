@@ -1,0 +1,19 @@
+version: 2
+sources:
+- name: ceidg
+  description: CEIDG data warehouse API v3 (register PLG-014), counts of CEIDG entries by voivodeship and status
+  database: r2
+  schema: bronze
+  meta:
+    landing: 01_landing/ceidg/
+    loaded_by: ingestion/to_bronze/ceidg/
+    config: ingestion/sources/ceidg.yaml
+  tables:
+  - name: ceidg_counts
+    description: >-
+      One row per reduced API answer of every read (entity counts; every copy kept, each a snapshot): area_code (PL
+      or the TERC voivodeship code), status_code (_T = no status filter, or the CEIDG status), http_status (200, or
+      204 = no entry matches), entry_count as published text (null on 204), the query, read_started; partitioned by
+      entity.
+  - name: ceidg_rejected_files
+    description: Files of ceidg the Bronze decoder rejected, with the reason.
