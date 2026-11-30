@@ -73,6 +73,16 @@ def seed(name: str) -> list[dict]:
     return out
 
 
+def table_or_empty(cat, ident, like=None):
+    """A production table as Arrow, or None when it does not exist yet (gus_nsp2021 has not had its first scheduled run)."""
+    from pyiceberg.exceptions import NoSuchTableError
+
+    try:
+        return cat.load_table(ident).scan().to_arrow()
+    except NoSuchTableError:
+        return None
+
+
 def landed(client, bucket) -> list[tuple[str, int]]:
     out = []
     for page in client.get_paginator("list_objects_v2").paginate(Bucket=bucket, Prefix=f"{LAND}/"):
@@ -134,8 +144,8 @@ def main(argv) -> int:
                     fails[f"accepted_values {column['name']}"] = n(f"select count(*) from s where {column['name']} not in (select v from allowed)")
         complete = render(ROOT / f"warehouse/tests/{SOURCE}_tables_complete.sql", {f"{SOURCE}_tables": "s"})
         fails["complete"] = n(f"select count(*) from ({complete})")
-        prod_silver = cat.load_table(("silver", f"{SOURCE}_tables")).scan().to_arrow()
-        con.register("prod_silver", prod_silver)
+        prod_silver = table_or_empty(cat, ("silver", f"{SOURCE}_tables"))
+        con.sql("create table prod_silver as select * from s limit 0") if prod_silver is None else con.register("prod_silver", prod_silver)
         keys = "table_code, measure_code, unit_code, area_name, group_code, period_year, value, cell_status"
         silver = {
             "rows": n("select count(*) from s"),
@@ -144,19 +154,22 @@ def main(argv) -> int:
             "per_table": n("select string_agg(table_code || ' ' || c, ', ') from (select table_code, count(*) c from s group by 1 order by 1)"),
             "status": n("select string_agg(cell_status || '=' || c, ' ') from (select cell_status, count(*) c from s group by 1)"),
             "zero_values": n("select count(*) from s where value = 0"),
-            "prod_rows": prod_silver.num_rows,
+            "prod_rows": None if prod_silver is None else prod_silver.num_rows,
             "prod_not_in_branch": n(f"select count(*) from (select {keys} from prod_silver except all select {keys} from s)"),
-            "branch_old_tables_not_in_prod": n(f"select count(*) from (select {keys} from s where table_code in ('population', 'labour') except all select {keys} from prod_silver)"),
+            "branch_old_tables_not_in_prod": None if prod_silver is None else n(f"select count(*) from (select {keys} from s where table_code in ('population', 'labour') except all select {keys} from prod_silver)"),
             "housing_rows_by_area_row": n("select string_agg(distinct table_code || ':' || sheet_name, ', ') from s where table_code in ('dwellings', 'housing')"),
         }
-        silver_ok = not any(fails.values()) and silver["rebuild_same"] and not silver["prod_not_in_branch"] and not silver["branch_old_tables_not_in_prod"]
+        silver_ok = not any(fails.values()) and silver["rebuild_same"] and not silver["prod_not_in_branch"] and not (silver["branch_old_tables_not_in_prod"] or 0)
         note("notice" if silver_ok else "error", "nsp trial silver", silver)
 
         # the macro change: main's macro and the branch's macro give the same rows for every model that uses it
         main_macro = (ROOT / "dev/gus_tables_main.sql").read_text()
         regress = {}
         for source, model in MODELS.items():
-            table = cat.load_table(("bronze", f"{source}_cells")).scan().to_arrow()
+            table = cells if source == SOURCE else table_or_empty(cat, ("bronze", f"{source}_cells"))
+            if table is None:
+                regress[source] = "no production Bronze table"
+                continue
             con.register(f"b_{source}", table)
             path = ROOT / f"warehouse/models/silver/{source}/{model}.sql"
             old = render(path, {f"{source}_cells": f"b_{source}"}, main_macro) if source != SOURCE else None
@@ -175,7 +188,7 @@ def main(argv) -> int:
             regress[source] = {"bronze": table.num_rows, "main": n("select count(*) from o"), "branch": n("select count(*) from w"),
                                "diff": n("select (select count(*) from (select * from o except all select * from w)) + (select count(*) from (select * from w except all select * from o))")}
             del table
-        regress_ok = all(v["diff"] == 0 and v["main"] == v["branch"] for v in regress.values())
+        regress_ok = all(v["diff"] == 0 and v["main"] == v["branch"] for v in regress.values() if isinstance(v, dict))
         note("notice" if regress_ok else "error", "nsp trial macro regression", regress)
 
         # Gold build stage
@@ -185,8 +198,8 @@ def main(argv) -> int:
             from terc where unit_level = 'wojewodztwo' union all select '{SOURCE}', 'polska', 'PL'""")
         con.sql("create table g as " + render(ROOT / f"warehouse/models/gold/poc_build_{SOURCE}.sql", {f"{SOURCE}_tables": "s", "poc_map_geography": "geo"}))
         series = "measure_key || '|' || geography_key || '|' || breakdown_json"
-        prod_gold = cat.load_table(("gold", f"build_{SOURCE}")).scan().to_arrow()
-        con.register("prod_gold", prod_gold)
+        prod_gold = table_or_empty(cat, ("gold", f"build_{SOURCE}"))
+        con.sql("create table prod_gold as select * from g limit 0") if prod_gold is None else con.register("prod_gold", prod_gold)
         gcols = "measure_key, geography_key, frequency, date_key, breakdown_json, value, unit_code, observation_status_key"
         unit_codes = {r["unit_code"] for r in seed("unit_map") if r["source_system"] == SOURCE}
         units = {r["unit_key"] for r in seed("unit")}
@@ -210,7 +223,7 @@ def main(argv) -> int:
             "null_names": n("select count(*) from g where measure_name is null or unit_name is null"),
             "unmapped_units": sorted({r[0] for r in con.sql("select distinct unit_code from g").fetchall()} - unit_codes),
             "unit_map_targets_missing": sorted({r["unit_key"] for r in seed("unit_map") if r["source_system"] == SOURCE} - units),
-            "prod_rows": prod_gold.num_rows,
+            "prod_rows": None if prod_gold is None else prod_gold.num_rows,
             "prod_not_in_branch": n(f"select count(*) from (select {gcols} from prod_gold except all select {gcols} from g)"),
             "new_rows": n(f"select count(*) from (select {gcols} from g except all select {gcols} from prod_gold)"),
             "kpi": kpis,
