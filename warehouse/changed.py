@@ -48,6 +48,10 @@ meta ``optional_parents``, read through ``poc_optional_ref()``: the Silver table
 only for a source's own codes), so one source without Bronze cannot hold back the map and every block that
 reads it (#2903).
 
+A source table that exists without a snapshot (created, never written: a source whose first read failed after
+the loader created the table) counts as not existing (``never_written``), and so does a waiting model's own table
+without a snapshot: it holds no rows that could go stale, so the model waits instead of stalling the build.
+
 A waiting model that already has a table is not a new source: an input it was built from is gone, or a new
 input was added to it before that input's first load. It is listed under ``stalled`` with the missing source
 tables, and the build stops before dbt runs (warehouse/build.py): such a model would otherwise stay frozen
@@ -624,6 +628,16 @@ def table_state(cat, namespace: str, table: str) -> dict[str, Any] | None:
     }
 
 
+def never_written(state: dict[str, Any] | None) -> bool:
+    """True for a table that does not exist or exists without any snapshot: created, never written.
+
+    A source run whose first read fails can leave its Bronze table created but empty (gus_strateg, 26 Nov: the
+    loader creates the table, the read fails before the first append). Such a table is a source before its first
+    load, so the models reading it wait as for a missing table, and a waiting model whose own table was never
+    written either holds no rows that could go stale, so it is not stalled (#3216, #3391)."""
+    return state is None or not state["snapshot_ms"]
+
+
 def live_files(summary: Any) -> int | None:
     """Live data + delete files of a snapshot summary; None when the summary does not count them."""
     if not summary or summary["total-data-files"] is None:
@@ -677,7 +691,7 @@ def plan(cat, meta: dict[str, Any], scoped: bool | None = None) -> dict[str, Any
         """The source tables that do not exist and make this model wait (through other models too)."""
         if uid not in missing:
             model = graph[uid]
-            found = {p for p in model["parents"] if p.startswith("source.") and state.get(p) is None}
+            found = {p for p in model["parents"] if p.startswith("source.") and never_written(state.get(p))}
             for p in model["parents"]:
                 if p in graph and not graph[p]["block"] and graph[p]["name"] not in model["optional"]:
                     found |= missing_sources(p)
@@ -768,7 +782,7 @@ def plan(cat, meta: dict[str, Any], scoped: bool | None = None) -> dict[str, Any
         "stalled": {
             graph[u]["name"]: sorted(".".join(relations[p]) for p in missing[u])
             for u, b in sorted(blocked.items(), key=lambda item: graph[item[0]]["name"])
-            if b and state[u] is not None
+            if b and not never_written(state[u])
         },
     }
 
