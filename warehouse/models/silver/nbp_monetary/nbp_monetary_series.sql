@@ -6,13 +6,15 @@
      1996 (the growth and change sheets from 2004 and 2005); the first such row is the first data row;
    - the row right above it numbers the item columns as NBP publishes them (1, 2, 3, ...; the Divisia sheet writes
      M0 ... M3): that text is item_code, the item's identifier, never the column position;
-   - some sheets hold a second table to the right (accrued interest) with its own 'Period' column of the same
-     months and its own numbering: table_no counts the period columns at or left of the item column (1 or 2);
-   - the table title is the text of rows 1-2 nearest at or left of the table's columns ("... - stocks in PLN
-     million", "... - monthly changes in PLN million", "... - annual growth rates"); unit_code: 'mln_pln' or 'pct';
+   - some sheets hold a second table (accrued interest) with its own title in rows 1-2, its own 'Period' column of
+     the same months (left or right of its items) and its own numbering, which may repeat the first table's codes:
+     table_no counts the title columns at or left of the item column (1 or 2), table_title is the nearest title at
+     or left of it ("... - stocks in PLN million", "... - monthly changes in PLN million", "... - annual growth
+     rates"); unit_code: 'mln_pln' or 'pct';
    - item_label: the headings of the rows between the title and the numbering row that cover the column, top to
      bottom, joined with ' > ' (a heading covers the columns of its merged area, Bronze rows of cell_type 'merge').
-     Labels are descriptive: a total and its components can share words, item_code keeps them apart.
+     Labels are descriptive: a total and its components can share words, item_code keeps them apart. A sheet
+     without heading rows (the M0-M3 sheet) is labelled by its codes.
    Values as stored (PLN million or per cent, no rescaling). cell_status: 'ok' (a number), 'not_available' (the
    published 'n/a'), 'unparsed' (other text), 'unplaced' (a value cell under no numbered column) or
    'period_mismatch' (a side table's month differs from column 1): the last three fail accepted_values, so a
@@ -43,33 +45,33 @@ cells as (
     where cell_type <> 'merge'
 ),
 
-merges as (  -- 'B5:K5' at its top-left cell: the columns and rows it covers
+merged_areas as (  -- 'B5:K5' at its top-left cell: the columns and rows it covers
     select
         entity,
         sheet_name,
-        row_number as row_from,
-        column_number as col_from,
-        cast(regexp_extract(value_text, ':[A-Z]+([0-9]+)$', 1) as integer) as row_to,
+        row_number as top_row,
+        column_number as left_column,
+        cast(regexp_extract(value_text, ':[A-Z]+([0-9]+)$', 1) as integer) as bottom_row,
         regexp_extract(value_text, ':([A-Z]+)[0-9]+$', 1) as letters
     from raw
     where cell_type = 'merge'
 ),
 
-merge_spans as (
+merged_spans as (
     select
         entity,
         sheet_name,
-        row_from,
-        col_from,
-        row_to,
-        case length(letters)
-            when 1 then ascii(letters) - 64
-            when 2 then (ascii(substr(letters, 1, 1)) - 64) * 26 + ascii(substr(letters, 2, 1)) - 64
+        top_row,
+        left_column,
+        bottom_row,
+        case
+            when length(letters) = 1 then ascii(letters) - 64
+            when length(letters) = 2 then (ascii(substr(letters, 1, 1)) - 64) * 26 + ascii(substr(letters, 2, 1)) - 64
             else
                 (ascii(substr(letters, 1, 1)) - 64) * 676 + (ascii(substr(letters, 2, 1)) - 64) * 26
                 + ascii(substr(letters, 3, 1)) - 64
-        end as col_to
-    from merges
+        end as right_column
+    from merged_areas
 ),
 
 months as (  -- column 1: one row per month
@@ -101,23 +103,7 @@ period_columns as (  -- a side table's 'Period' column: a date in the first data
     where c.column_number > 1 and c.is_date
 ),
 
-items as (  -- the numbering row
-    select
-        c.entity,
-        c.sheet_name,
-        c.column_number,
-        regexp_replace(c.txt, '\.0+$', '') as item_code,
-        1 + (
-            select count(*)
-            from period_columns as p
-            where p.entity = c.entity and p.sheet_name = c.sheet_name and p.column_number < c.column_number
-        ) as table_no
-    from cells as c
-    inner join sheets as s on c.entity = s.entity and c.sheet_name = s.sheet_name and c.row_number = s.first_row - 1
-    where c.column_number > 1 and c.txt <> ''
-),
-
-titles as (
+titles as (  -- rows 1-2: one title per table, at the table's first column
     select
         entity,
         sheet_name,
@@ -128,6 +114,22 @@ titles as (
     where row_number <= 2 and txt <> '' and number_value is null
 ),
 
+items as (  -- the numbering row; table_no counts the title columns at or left of the item column
+    select
+        c.entity,
+        c.sheet_name,
+        c.column_number,
+        regexp_replace(c.txt, '\.0+$', '') as item_code,
+        (
+            select count(distinct t.column_number)
+            from titles as t
+            where t.entity = c.entity and t.sheet_name = c.sheet_name and t.column_number <= c.column_number
+        ) as table_no
+    from cells as c
+    inner join sheets as s on c.entity = s.entity and c.sheet_name = s.sheet_name and c.row_number = s.first_row - 1
+    where c.column_number > 1 and c.txt <> ''
+),
+
 item_titles as (
     select
         i.entity,
@@ -136,7 +138,7 @@ item_titles as (
         arg_max(t.txt, t.column_number * 10 + t.row_number) as table_title
     from items as i
     inner join titles as t
-        on i.entity = t.entity and i.sheet_name = t.sheet_name and t.column_number <= i.column_number
+        on i.entity = t.entity and i.sheet_name = t.sheet_name and i.column_number >= t.column_number
     group by all
 ),
 
@@ -147,13 +149,13 @@ headings as (  -- heading cells between the titles and the numbering row, with t
         h.row_number,
         h.column_number,
         h.txt,
-        coalesce(m.col_to, h.column_number) as col_to
+        coalesce(m.right_column, h.column_number) as right_column
     from cells as h
     inner join sheets as s on h.entity = s.entity and h.sheet_name = s.sheet_name
-    left join merge_spans as m
+    left join merged_spans as m
         on
             h.entity = m.entity and h.sheet_name = m.sheet_name
-            and h.row_number = m.row_from and h.column_number = m.col_from
+            and h.row_number = m.top_row and h.column_number = m.left_column
     where
         h.row_number > 2 and h.row_number < s.first_row - 1
         and h.txt <> '' and lower(h.txt) not in ('period', 'okres')
@@ -169,7 +171,7 @@ item_labels as (
     inner join headings as h
         on
             i.entity = h.entity and i.sheet_name = h.sheet_name
-            and i.column_number between h.column_number and h.col_to
+            and i.column_number between h.column_number and h.right_column
     group by all
 ),
 
@@ -196,6 +198,7 @@ placed as (
         d.source_version,
         d.raw_sha256,
         case
+            when i.item_code is null and p.column_number is not null then 'period_mismatch'
             when i.item_code is null then 'unplaced'
             when d.number_value is not null then 'ok'
             when lower(d.txt) = 'n/a' then 'not_available'
@@ -212,24 +215,6 @@ placed as (
             and cast(date '1899-12-30' + cast(round(d.number_value) as integer) as date) = d.period_end
         )
         and not starts_with(lower(d.txt), 'n/a - ')  -- the legend of the 'n/a' marker
-),
-
-flagged as (
-    select
-        * replace (
-            case
-                when
-                    cell_status = 'unplaced' and exists (
-                        select 1
-                        from period_columns as p
-                        where p.entity = placed.entity and p.sheet_name = placed.sheet_name
-                            and p.column_number = placed.source_column
-                    )
-                    then 'period_mismatch'
-                else cell_status
-            end as cell_status
-        )
-    from placed
 )
 
 select
@@ -238,7 +223,7 @@ select
     f.table_no,
     f.item_code,
     t.table_title,
-    l.item_label,
+    coalesce(l.item_label, f.item_code) as item_label,
     case
         when regexp_matches(t.table_title, 'PLN mil') then 'mln_pln'
         when regexp_matches(lower(t.table_title), 'growth rate') then 'pct'
@@ -253,7 +238,7 @@ select
     f.source_column,
     f.source_version,
     f.raw_sha256
-from flagged as f
+from placed as f
 left join item_titles as t
     on f.entity = t.entity and f.sheet_name = t.sheet_name and f.source_column = t.column_number
 left join item_labels as l

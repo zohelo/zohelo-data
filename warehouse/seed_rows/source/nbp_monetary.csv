@@ -1,0 +1,2 @@
+source_key,register_id,name_pl,name_en,publisher,family,block_kind,provider_type,licence_key,url
+nbp_monetary,PLG-004,"NBP statystyka monetarna i bilanse MIF (M3, pieniądz rezerwowy, należności i zobowiązania MIF i banków)","NBP monetary statistics and MFI balance sheets (M3, reserve money, assets and liabilities of MFIs and banks)",Narodowy Bank Polski,cube,file,national-public,unresolved,https://static.nbp.pl/dane/monetarno-finansowa/
