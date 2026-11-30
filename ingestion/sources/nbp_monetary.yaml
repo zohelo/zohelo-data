@@ -1,0 +1,76 @@
+source_system: nbp_monetary
+description: "Narodowy Bank Polski — monetary statistics (M3 and counterparts, reserve money, NBP balance sheet) and MFI and bank balance-sheet statistics, XLSX workbooks"
+
+# Extraction strategy (docs/landing.md). Registers PLG-004 (monetary aggregates) and PLG-005 (banking and MFI
+# balance-sheet statistics), Tasks #3398 and #3399. Bulk feature: NBP publishes each monetary statistics table as one
+# complete workbook at a fixed URL on static.nbp.pl (months in rows from December 1996, items in numbered columns).
+# The nbp.pl pages that link them answer runners with a bot-protection page, which we never work around; the owner
+# copied the file links from those pages in a browser (30 Nov 2026, #2873), and static.nbp.pl answers runners
+# (robots.txt 404, no rules; Dev probe 46399165310 and layout probes 46403910860, 46404337830, 46404969750). Landed
+# through the shared bulk_file pattern, one request at a time; version = Last-Modified, written only when the SHA-256
+# changed. Restart unit: one file. The two "assets and liabilities" tables are zip archives of one workbook each,
+# landed as published. Not declared: wsta.xlsx (a three-date summary of the M3 table, contained in
+# podaz_bilansowa), the frozen archives before 2003 on nbp.pl/wp-content (bot-protected).
+extraction:
+  kind: bulk_file
+  bulk_file:
+    files:
+      # PLG-004
+      - entity: podaz_bilansowa      # M3 and counterparts: stocks, monthly changes, annual growth rates (~0.9 MB)
+        url: https://static.nbp.pl/dane/monetarno-finansowa/podaz_bilansowa_en.xlsx
+        format: raw
+        version: last_modified
+      - entity: miary_pieniadza      # monetary aggregates M0-M3, new definitions (~30 kB)
+        url: https://static.nbp.pl/dane/monetarno-finansowa/miarypieniadza_nowe_en.xlsx
+        format: raw
+        version: last_modified
+      - entity: pieniadz_rezerwowy   # reserve money and counterparts (~50 kB)
+        url: https://static.nbp.pl/dane/monetarno-finansowa/pieniadz_rezerwowy_en.xlsx
+        format: raw
+        version: last_modified
+      - entity: bilans_nbp           # balance sheet of NBP, monetary approach (~80 kB)
+        url: https://static.nbp.pl/dane/monetarno-finansowa/bilans_nbp_en.xlsx
+        format: raw
+        version: last_modified
+      # PLG-005
+      - entity: bilans_pozostalych_mif     # aggregated balance sheet of other MFIs (~140 kB)
+        url: https://static.nbp.pl/dane/monetarno-finansowa/bilans_bankow_en.xlsx
+        format: raw
+        version: last_modified
+      - entity: bilans_skonsolidowany_mif  # consolidated balance sheet of MFIs (~120 kB)
+        url: https://static.nbp.pl/dane/monetarno-finansowa/bilans_skons_en.xlsx
+        format: raw
+        version: last_modified
+      - entity: nalez_zobow_mif      # assets and liabilities of MFIs, 46 tables (zip of one workbook, ~3.2 MB)
+        url: https://static.nbp.pl/dane/monetarno-finansowa/nalez_zobow_mif_en.zip
+        format: zip
+        version: last_modified
+      - entity: nalez_zobow_banki    # assets and liabilities of banks, 46 tables (zip of one workbook, ~3.0 MB)
+        url: https://static.nbp.pl/dane/monetarno-finansowa/nalez_zobow_banki_en.zip
+        format: zip
+        version: last_modified
+  initial: bulk
+  production: snapshot                  # each workbook holds the whole monthly history, earlier months revised in place
+  incremental_policy: changed_since_last  # Last-Modified / SHA-256
+  schedule: # UTC; release: monthly, M3 and the MFI tables about the 18th-23rd for the previous month, reserve money
+    # about the 5th-7th (NBP calendar; files of 18-23 Nov 2026 hold October); one run a week (O46)
+    - {cron: "35 13 * * 2", run: "full dataflow: landing → bronze → silver → gold → portal"}
+
+landing: 01_landing/nbp_monetary/
+archive_policy:
+  move: true
+  retention: {keep_latest: 1, keep_days: 90}
+  prune: report   # each version is the whole history; a revision of past months replaces them
+bronze: [bronze.nbp_monetary_cells, bronze.nbp_monetary_rejected_files]
+silver: [silver.nbp_monetary_series]
+gold: [gold.build_nbp_monetary]
+full_rebuild:   # model: {rows: ceiling} (owner policy #822)
+  nbp_monetary_series: {rows: SILVER_CEILING}  # SILVER_MEASURED
+  poc_build_nbp_monetary: {rows: GOLD_CEILING}  # GOLD_MEASURED
+
+bronze_latest_only: true   # policy #822/#845: a Bronze load removes superseded versions
+# Refresh policy for all layers (D32): eight workbooks of together about 9 MB (about 400,000 cells), each replaced
+# whole after the monthly release; small, rebuilt in full.
+refresh: {mode: full, decided: "D32 + #3398"}
+
+activities: [landing.inspect, landing.extract, landing.verify, bronze.load, bronze.verify, landing.archive, archive.prune]
