@@ -40,7 +40,7 @@ research:
   evidence: catalogue-only
   connection: tested
   blockers:
-  - 'Curated tables only: holdings 2010 and 2020, agricultural land, average agricultural land per holding, cattle and pigs by voivodeship from part 2 of Charakterystyka gospodarstw rolnych w 2020 r.; part 1 (area groups, legal forms, economic size) and the Raport z wyników annex (.xls): Task #2922.'
+  - 'Curated tables: part 2 of Charakterystyka gospodarstw rolnych w 2020 r. (holdings, land, average area, cattle, pigs by voivodeship), part 1 TABL. 1 (Poland by area group) and the eleven voivodeship tables of the Raport z wyników annex (.xls), 2010 and 2020 (#2922). All three files are in Bronze; part 1 TABL. 2 to 12 (characteristics matrices), the annex national and structure tables and part 2 tables 14 to 36 not yet in Silver (docs/sources/gus_psr2020.md).'
   references:
   - https://stat.gov.pl/spisy-powszechne/powszechny-spis-rolny-2020/
   - https://stat.gov.pl/en/copyright/

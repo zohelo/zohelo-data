@@ -1,5 +1,5 @@
 source_system: gus_psr2020
-description: "GUS — Powszechny Spis Rolny 2020 (agricultural census 2020), tables of 'Charakterystyka gospodarstw rolnych w 2020 r.'"
+description: "GUS — Powszechny Spis Rolny 2020 (agricultural census 2020), tables of 'Charakterystyka gospodarstw rolnych w 2020 r.' (parts 1 and 2) and the 'Raport z wyników' annex"
 
 # Extraction strategy (docs/landing.md). Register PLS-006. Bulk feature: the PSR 2020 results pages
 # (https://stat.gov.pl/spisy-powszechne/powszechny-spis-rolny-2020/wyniki-spisu-psr-2020/) link the publication
