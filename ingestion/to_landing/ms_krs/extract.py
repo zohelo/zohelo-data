@@ -22,6 +22,12 @@ the days after each part's ``bulletin_through`` (receipt detail) up to yesterday
 every held number listed on a day not before its last request; a part's ``bulletin_through`` moves to
 yesterday only when all of them were answered. Then it continues with selected numbers not held yet, in
 ascending order, until the time budget ends; the next run continues from Landing.
+
+An unreadable bulletin day (200 without JSON, or a server error after the retries; #3178, 28 Nov 2026) ends
+the bulletin pass at that day: the numbers listed on the days before it are asked again, ``bulletin_through``
+stays where it was (the next run reads the same days again, so nothing is lost) and the run goes on with the
+new numbers, with a warning. Only when the oldest unread day is more than UNREADABLE_DAYS old does the run fail.
+A refusal (403, 429 …) still stops the run.
 """
 
 from __future__ import annotations
@@ -47,6 +53,7 @@ WARSAW = ZoneInfo("Europe/Warsaw")
 PAUSE_SECONDS = 1.0  # between requests; the API publishes no limit
 BUDGET_MINUTES = 120.0  # per run, about 4,300 requests
 BULLETIN_MAX_DAYS = 45  # bulletin days read in one run; older unread days are reported, not read
+UNREADABLE_DAYS = 8  # an unreadable bulletin day older than this fails the run (weekly runs: the second miss)
 FLUSH_RECORDS = 500  # new records between Landing writes, so a failed run loses little
 RETRY_WAITS = (10, 30)  # seconds before the second and third attempt
 RETRY_STATUSES = {408, 500, 502, 503, 504}  # 429 and 403 are refusals: the run stops
@@ -97,6 +104,12 @@ RESTRUCTURING = "postepowanieRestrukturyzacyjneNaprawczePrzymusowaRestrukturyzac
 
 class Stop(RuntimeError):
     """The API refused or kept failing: the run lands what it holds and ends with an error."""
+
+
+class Unreadable(Stop):
+    """The API answered, but not readably, on every attempt: 200 without JSON, a server error or no connection.
+
+    Not a refusal: a bulletin day that is unreadable is reported and read again by the next run."""
 
 
 def _at(node: Any, path: str) -> Any:
@@ -212,8 +225,8 @@ class Api:
                     continue
             problem = f"HTTP {response.status_code}"
             if response.status_code not in RETRY_STATUSES:
-                break  # a refusal (403, 429 …) is not asked again and never worked around
-        raise Stop(f"{problem}: {url}")
+                raise Stop(f"{problem}: {url}")  # a refusal (403, 429 …) is not asked again, never worked around
+        raise Unreadable(f"{problem}: {url}")
 
     def extract(self, krs: str, requested_on: str) -> tuple[dict[str, Any], str]:
         """(reduced record, outcome) for one number: register P, then S when P holds no current extract."""
@@ -232,7 +245,7 @@ class Api:
         if status == 204:
             return set()
         if status != 200 or not isinstance(listed, list):
-            raise Stop(f"bulletin of {day} is not a list")
+            raise Unreadable(f"bulletin of {day} is not a list (HTTP {status})")
         return {f"{int(value):010d}" for value in listed if str(value).isdigit()}
 
 
@@ -382,13 +395,18 @@ def extract(
         first += timedelta(days=unread)
         days = [first + timedelta(days=n) for n in range((yesterday - first).days + 1)]
         again: set[str] = set()
+        unreadable: dict[str, str] | None = None
         for day in days:
-            listed = api.bulletin(day) & set(held)
+            try:
+                listed = api.bulletin(day) & set(held)
+            except Unreadable as exc:  # read again by the next run: bulletin_through stays put (#3178)
+                unreadable = {"day": day.isoformat(), "problem": str(exc)[:200]}
+                break
             again |= {krs for krs in listed if date.fromisoformat(held[krs]["requested_on"]) <= day}
         # extracts reduced before the allowlist knew their layout (no name): asked again until they have one (#3196)
         unnamed = {krs for krs, r in held.items() if r.get("http_status") == 200 and r.get("name") is None}
         again |= unnamed
-        settled = True
+        settled = unreadable is None
         for krs in sorted(again):
             if time.monotonic() > deadline:
                 settled = False
@@ -407,6 +425,10 @@ def extract(
                 "bulletin_settled": settled,
             }
         )
+        if unreadable:
+            summary["bulletin_unreadable"] = unreadable
+            if (today - date.fromisoformat(unreadable["day"])).days > UNREADABLE_DAYS:
+                error = f"bulletin day {unreadable['day']} unreadable for more than {UNREADABLE_DAYS} days"
         # 2. Selected numbers not held yet, ascending.
         missing = [krs for krs in numbers if krs not in held]
         asked = 0
@@ -421,7 +443,7 @@ def extract(
                 since_flush = 0
         summary.update({"missing_before": len(missing), "asked_new": asked, "remaining": len(missing) - asked})
     except Stop as exc:
-        error = str(exc)[:300]
+        error = "; ".join(filter(None, (error, str(exc)[:300])))
     finally:
         landed += flush()
     summary.update(
@@ -443,6 +465,12 @@ def extract(
     print(json.dumps(summary, sort_keys=True))
     if unread:
         annotate("warning", f"{SOURCE} landing load: bulletin days not read", {"days": unread, "before": str(first)})
+    if summary.get("bulletin_unreadable") and not error:
+        annotate(
+            "warning",
+            f"{SOURCE} landing load: bulletin day unreadable, read again next run",
+            summary["bulletin_unreadable"],
+        )
     annotate("error" if error else "notice", f"{SOURCE} landing load", summary)
     step_summary(f"## {SOURCE} · landing load\n\n```json\n{json.dumps(summary, indent=2)}\n```\n")
     return 1 if error else 0
@@ -471,12 +499,15 @@ def inspect(landing_root: str = "01_landing") -> int:
     except Exception as exc:
         summary["selection"] = f"{type(exc).__name__}: {str(exc)[:200]}"
     yesterday = datetime.now(WARSAW).date() - timedelta(days=1)
+    level, status = "notice", 0
     try:
         summary["bulletin"] = {"day": yesterday.isoformat(), "numbers": len(Api().bulletin(yesterday))}
-        status = 0
-    except Stop as exc:
+    except Unreadable as exc:  # the API answers, not readably: extract reads the day again later (#3178)
+        summary["bulletin"] = {"day": yesterday.isoformat(), "unreadable": str(exc)[:300]}
+        level = "warning"
+    except Stop as exc:  # a refusal
         summary["bulletin"] = {"day": yesterday.isoformat(), "error": str(exc)[:300]}
-        status = 1
+        level, status = "error", 1
     print(json.dumps(summary, sort_keys=True))
-    annotate("notice" if status == 0 else "error", f"{SOURCE} landing inspect", summary)
+    annotate(level, f"{SOURCE} landing inspect", summary)
     return status
