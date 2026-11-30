@@ -100,7 +100,7 @@
         ['^Opryski-?wacze sado-?wnicze$', 'orchard_sprayers'],
     ]],
     ['report_household_income', 34, 'SD', 'households_with_holder', 'thousand_households', [
-        ['\\| działalności rolniczej$', 'agricultural_activity'],
+        ['\\| działalności rolniczej( \\| w tysiącach)?$', 'agricultural_activity'],
         ['\\| działalności pozarolniczej$', 'non_agricultural_activity'], ['\\| pracy najemnej$', 'hired_work'],
         ['\\| emerytury i renty', 'pensions'], ['\\| (niezarobkowych|pozostałych|innych)', 'other_unearned'],
     ]],
