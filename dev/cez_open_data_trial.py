@@ -217,6 +217,11 @@ def main(argv) -> int:
             "date_range": n(f"select min(date_key) || '..' || max(date_key) from {GM}"),
             "null_values": n(f"select count(*) from {GM} where value is null"),
             "zero_values": n(f"select count(*) from {GM} where value = 0"),
+            "min_covid_day": n(f"select min(value) from {GM} where measure_codes = 'covid_persons'"),
+            "empty_atc_per_month_max": n(f"select max(c) || ' in ' || count(*) || ' months' from (select period_start, "
+                                         f"count(*) c from {SP} where atc_code = '_EMPTY' group by 1)"),
+            "zero_by_measure": n(f"select string_agg(measure_codes || '=' || c, ' ') from (select measure_codes, "
+                                 f"count(*) c from {GM} where value = 0 group by 1)"),
             "max_covid_day": n(f"select max(value) from {GM} where measure_codes = 'covid_persons'"),
             "max_rx_month": n(f"select max(value) from {GM} where measure_codes = 'rx_voivodeship'"),
             "test_failures": {k: v for k, v in gold_failures.items() if v} or "none",
@@ -231,12 +236,14 @@ def main(argv) -> int:
                                              f"'covid_persons' and geography_source_code = '1465' order by date_key "
                                              f"desc limit 5)"),
             "flu_mazowieckie_2022_10_sum": n(f"select sum(value) from {GM} where measure_codes = 'flu_persons' and "
-                                             f"geography_key = 'TERC:1400000' and period_label like '2022-10%'"),
+                                             f"geography_source_code = 'MAZOWIECKIE' and period_label like '2022-10%'"),
             "staff_2022_farmaceuta_apteka": n(f"select string_agg(measure_codes || '=' || value::bigint, ' ') from {GM} "
                                               f"where period_label = '2022' and breakdown_json like '%FARMACEUTA%APTEKA%'"),
             "rx_2026_09_mazowieckie": n(f"select string_agg(breakdown_json || '=' || value::bigint, ' ') from {GM} where "
                                         f"measure_codes = 'rx_voivodeship' and period_label = '2026-09' and "
-                                        f"geography_key = 'TERC:1400000'"),
+                                        f"geography_source_code = 'MAZOWIECKIE'"),
+            "mazowieckie_geography_key": n(f"select distinct geography_key from {GM} where geography_source_code = "
+                                           f"'MAZOWIECKIE'"),
             "rx_2026_09_dispensed_16": n(f"select count(*) || ' voiv, sum ' || sum(value)::bigint from {GM} where "
                                          f"measure_codes = 'rx_voivodeship' and period_label = '2026-09' and "
                                          f"breakdown_json = '{{\"status\":\"Zrealizowana\"}}'"),
