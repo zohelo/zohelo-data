@@ -221,6 +221,10 @@ jobs:
             echo "::error title=measure names::collect ended $status without its report; no pull request" >&2
             exit 2
           fi
+          # The report names each problem (custom id, result type, API error message; no measure text beyond names):
+          # show it in the run summary and the first ten problems as annotations, so a run with 0 rows is diagnosable.
+          cat /tmp/measure-names/out/report.md >> "$GITHUB_STEP_SUMMARY"
+          sed -n '/^### Problems/,$p' /tmp/measure-names/out/report.md | grep -E '^- ' | head -n 10 | while IFS= read -r line; do echo "::warning title=measure names problem::${line:0:300}"; done || true
           echo "problems=$status" >> "$GITHUB_OUTPUT"
           if [ -z "$(git status --porcelain -- warehouse/seed_rows/measure_name)" ]; then
             echo "::warning title=measure names::no row changed; no pull request"
