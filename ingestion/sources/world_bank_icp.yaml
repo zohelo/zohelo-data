@@ -18,7 +18,9 @@ extraction:
 landing: 01_landing/world_bank_icp/
 archive_policy:
   move: true
-  retention: {keep_latest: 1, keep_days: 90}
+  # ICP revises every few years and lands ~375 MB of JSON per version; Bronze is the lean copy, so only the newest
+  # version is kept (#2523). Files Bronze still holds or still in Landing are kept whatever the policy.
+  retention: {keep_latest: 1, keep_days: 0}
   prune: report
 bronze: [bronze.icp_observations, bronze.icp_rejected_files]
 silver: [silver.icp_observations]

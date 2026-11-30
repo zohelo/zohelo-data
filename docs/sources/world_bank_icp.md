@@ -19,4 +19,4 @@ Landing): one row per record with a value, the codes and labels of Country, Clas
 Time, the value as the exact JSON number text. Silver `silver.icp_observations`. 231,174 observations,
 207 economies and benchmark groups (ECB, HIB, LIB, LMB, UMB, WLD; no EU aggregate), 48 series × 17
 classifications (expenditure in LCU and US$, PPP, per capita PPP, price level index world = 100, …),
-2017–2023 (Dev trial 43085820597). Archive retention: newest version + 90 days. Weekly check Thursday 02:50 UTC (two catalogue requests while unchanged).
+2017–2023 (Dev trial 43085820597). Archive retention: newest version only (Bronze is the lean copy, #2523). A page with unchanged bytes under a new `lastupdated` is landed again with that version's receipt, so the series becomes current without repeated downloads. Weekly check Thursday 02:50 UTC (two catalogue requests while unchanged).
