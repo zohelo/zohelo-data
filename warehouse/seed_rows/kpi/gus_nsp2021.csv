@@ -1,0 +1,3 @@
+kpi_key,name_en,name_pl,unit_key,subgroup_key,frequency_default,status,definition_en,definition_pl
+floor_area_per_person,Useful floor area of dwellings per person,Powierzchnia użytkowa mieszkań na 1 osobę,m2_per_person,housing.housing,A,draft,"Average useful floor area of inhabited dwellings per person living in them (m²), population and housing census.","Przeciętna powierzchnia użytkowa mieszkań zamieszkanych na 1 osobę w nich mieszkającą (m²), narodowy spis powszechny."
+persons_per_room,Persons per room,Liczba osób na 1 izbę,persons_per_room,housing.housing,A,draft,"Average number of persons per room of inhabited dwellings, population and housing census.","Przeciętna liczba osób na 1 izbę w mieszkaniach zamieszkanych, narodowy spis powszechny."
