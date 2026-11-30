@@ -248,8 +248,9 @@ one. It is retried when its recipe changes.
 - **World Bank EdStats.** `world_bank_edstats:edstats_pisa:score:<base indicator>@A`: one measure per PISA subject, the
   `.FE` and `.MA` indicators its sex breakdown, as the curated stage. The OECD average (`OED`) stays `_X`.
 - **World Bank GEM.** `world_bank_gem:gem_observations:<unit>:<series code>@<A|Q|M>`: a series code is one measure
-  whole and each frequency GEM publishes it at is a measure of its own (the curated stage keeps one); units as the
-  curated stage names them per series.
+  whole and each frequency GEM publishes it at is a measure of its own (the curated stage keeps one); every series of
+  source 15 for every economy (#2904); units as the series name states them (the curated stage's codes for its eight,
+  `as named` for TOTRESV); WLT is the World (`WB:WLD`), the World Bank's other groups stay `_X` with their code.
 - **OWID.** `owid:owid_observations:<unit>:<chart>@A`: a chart's one value column is one measure, units as the curated
   stage. An entity without a code (OWID's continents, Maddison regions, states before German and Italian
   unification) keeps its published name as the source code; it and OWID's other `OWID_…` codes stay `_X`.
