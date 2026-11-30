@@ -13,7 +13,8 @@ matching entries. Filters used: `wojewodztwo` (the voivodeship's Polish name wit
 counts add up to the total: 6,365,454 on 30 Nov 2026, Dev probe 46423647984). A filter value it does not know and a
 filter nothing matches both answer HTTP 204 with no body; an unknown status answers an HTML page with HTTP 200. One
 request per area x status: Poland and the 16 voivodeships x all statuses and the five, 102 requests with `limit=1`,
-4 s apart (published limits 50 requests per 180 s and 1,000 an hour, optimal interval 3.6 s), about 15 to 20 minutes.
+4 s apart (published limits 50 requests per 180 s and 1,000 an hour, optimal interval 3.6 s): 870 s in Dev trial
+46425866207.
 
 **Counts only.** Every answer also carries one entry: a sole trader's name, NIP, REGON and business address. The
 extractor keeps `count` and drops the body before anything is written, so no entry reaches Landing, the Archive, a
@@ -29,7 +30,10 @@ snapshot day x area (PL or the TERC voivodeship code) x status (`_T` = all); HTT
 `answer_status = 'no_match'`, entries 0. Gold block `entries` (`warehouse/macros/sources/ceidg.sql`): one measure per
 status, `ceidg:entries:entries:<status>`, daily frequency on the read day, unit `entries` as published (D33);
 no_match answers are not loaded. KPI `ceidg_active_entries` (draft): status AKTYWNY. Poland includes entries whose
-business address has no voivodeship (abroad), so the voivodeships do not add up to it.
+business address has no voivodeship (abroad or not stated), so the voivodeships do not add up to it: 795,584 of
+6,365,458 entries on 30 Nov 2026 (Dev trial 46425866207: active 2,641,970, struck off 2,776,658, suspended 843,898,
+partnership-only 96,498, waiting to start 6,434; mazowieckie 887,854, lubuskie 144,077). A status breakdown can
+differ from the area total by a few entries registered during the read (1 in two voivodeships in that trial).
 
 Left out (same API): counts by PKD (the filter takes only full subclass codes such as `6201Z`, about 650 of them, and
 one answer took 37 s), by powiat or gmina (filters by name, which are not unique), new registrations by start date

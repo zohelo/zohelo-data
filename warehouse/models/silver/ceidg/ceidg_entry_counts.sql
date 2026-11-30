@@ -4,7 +4,7 @@
    WYLACZNIE_W_FORMIE_SPOLKI), one snapshot per read day (bronze.ceidg_counts keeps every read). entries is the API's
    count as published. HTTP 204 for one status of an area is the API's answer that no entry matches (Bronze rejects a
    204 for an area total, where it could mean an unrecognised name): entries 0, answer_status 'no_match'. Poland
-   includes entries whose address has no voivodeship (abroad), so the voivodeships need not add up to it, and a
+   includes entries whose address has no voivodeship (abroad or not stated; 795,584 in Dev trial 46425866207), so the voivodeships need not add up to it, and a
    status breakdown need not add up to _T exactly (entries change during the 15-minute read). Two reads of one day
    cannot land (one copy a UTC day); should they, the newest version of that day is the snapshot. Grain: snapshot_date
    x area_code x status_code. #}
