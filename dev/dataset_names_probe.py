@@ -96,6 +96,26 @@ def main() -> int:
     with open("dev/dim_dataset_new.sql", encoding="utf-8") as handle:
         new = handle.read()
     con.execute(f"create temp table new_ds as {new}")
+    with open("dev/dim_dataset_main.sql", encoding="utf-8") as handle:
+        con.execute(f"create temp table main_ds as {handle.read()}")
+    note(
+        "new 5 vs main model on the same data",
+        q(
+            con,
+            f"select (select count(*) from new_ds) new_rows, (select count(*) from main_ds) main_rows, "
+            f"(select count(*) from new_ds n full join main_ds o using (dataset_key) "
+            f"where n.dataset_key is null or o.dataset_key is null) key_diff, "
+            f"(select count(*) from new_ds n join main_ds o using (dataset_key) where n.name is distinct from o.name) "
+            f"names_changed, "
+            f"(select count(*) from new_ds n join main_ds o using (dataset_key) where n.name is distinct from o.name "
+            f"and not (o.name is null or trim(o.name) = '' or regexp_matches(o.name, '{FILE_LIKE}'))) "
+            f"changed_outside_rule, "
+            f"(select count(*) from new_ds n join main_ds o using (dataset_key) where "
+            f"(n.source_key, n.code, n.status, n.published_version, n.landed_version, n.in_bronze, n.silver_rows, "
+            f"n.files, n.checked_at) is distinct from (o.source_key, o.code, o.status, o.published_version, "
+            f"o.landed_version, o.in_bronze, o.silver_rows, o.files, o.checked_at)) other_cols_diff",
+        ),
+    )
     note("new 1 totals", q(con, f"select {flags} from new_ds"))
     note(
         "new 2 rows and keys vs today",

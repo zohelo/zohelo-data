@@ -1,0 +1,59 @@
+
+with coverage as (
+    select
+        source,
+        case
+            when source = 'gus_dbw' then regexp_replace(block_id, '(_[0-9]{4})?_pl$', '')
+            when source = 'eurostat' then upper(block_id)
+            else block_id
+        end as block_id,
+        case when source = 'gus_dbw' then regexp_replace(block_name, ' \([0-9]{4}\)$', '') else block_name end
+            as block_name,
+        status,
+        published_version,
+        landed_version,
+        in_bronze,
+        silver_rows,
+        checked_at
+    from "r2"."gold"."coverage"
+),
+
+dataflows as (
+    select
+        upper(dataset_id) as code,
+        any_value(name_en) as name_en
+    from "r2"."silver"."eurostat_dataflows"
+    group by upper(dataset_id)
+),
+
+datasets as (
+    select
+        source || ':' || block_id as dataset_key,
+        source as source_key,
+        block_id as code,
+        any_value(block_name) as name,
+        min(status) as status,
+        max(published_version) as published_version,
+        max(landed_version) as landed_version,
+        bool_and(in_bronze) as in_bronze,
+        sum(silver_rows) as silver_rows,
+        count(*) as files,
+        max(checked_at) as checked_at
+    from coverage
+    group by source, block_id
+)
+
+select
+    d.dataset_key,
+    d.source_key,
+    d.code,
+    case when d.source_key = 'eurostat' then coalesce(nullif(d.name, ''), f.name_en) else d.name end as name,
+    d.status,
+    d.published_version,
+    d.landed_version,
+    d.in_bronze,
+    d.silver_rows,
+    d.files,
+    d.checked_at
+from datasets as d
+left join dataflows as f on d.source_key = 'eurostat' and d.code = f.code
