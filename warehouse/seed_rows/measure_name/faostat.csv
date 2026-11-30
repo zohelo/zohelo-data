@@ -1,0 +1,3 @@
+measure_key,name_pl,name_en,unclear
+faostat:emissions_totals:kt:6829.723113.3050,"Emisje gazów cieplarnianych ze wszystkich sektorów bez LULUCF (CO2eq, AR5)","GHG emissions from all sectors excluding LULUCF (CO2eq, AR5)",false
+faostat:land_use:1000 ha:6601.5110._Z,Powierzchnia lądowa,Land area,false

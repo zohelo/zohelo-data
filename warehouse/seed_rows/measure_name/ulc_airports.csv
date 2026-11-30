@@ -1,0 +1,3 @@
+measure_key,name_pl,name_en,unclear
+ulc_airports:airport_traffic:operations:passenger_operations,Operacje lotnicze pasażerskie w ruchu rejsowym i czarterowym,"Passenger flight operations, scheduled and charter traffic",false
+ulc_airports:airport_traffic:passengers:passengers,Obsłużeni pasażerowie w ruchu rejsowym i czarterowym,"Passengers handled, scheduled and charter traffic",false

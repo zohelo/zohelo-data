@@ -1,0 +1,16 @@
+measure_key,name_pl,name_en,unclear
+mf_public_debt:debt:MIO_PLN:GG,Dług sektora general government (EDP),General government debt (EDP),false
+mf_public_debt:debt:MIO_PLN:PDP,Państwowy dług publiczny (PDP),State public debt (PDP),false
+mf_public_debt:debt:MIO_PLN:SP,Dług Skarbu Państwa,State Treasury debt,false
+mf_public_debt:debt_gdp:PC_GDP:GG,Dług sektora general government (EDP) w relacji do PKB,General government debt (EDP) as a share of GDP,false
+mf_public_debt:debt_gdp:PC_GDP:GG:YE,"Dług sektora general government (EDP) w relacji do PKB, stan na koniec roku","General government debt (EDP) as a share of GDP, end of year",true
+mf_public_debt:debt_gdp:PC_GDP:PDP,Państwowy dług publiczny (PDP) w relacji do PKB,State public debt (PDP) as a share of GDP,false
+mf_public_debt:debt_gdp:PC_GDP:PDP:YE,"Państwowy dług publiczny (PDP) w relacji do PKB, stan na koniec roku","State public debt (PDP) as a share of GDP, end of year",true
+mf_public_debt:debt_gdp:PC_GDP:SP,Dług Skarbu Państwa w relacji do PKB,State Treasury debt as a share of GDP,false
+mf_public_debt:debt_gdp:PC_GDP:SP:YE,"Dług Skarbu Państwa w relacji do PKB, stan na koniec roku","State Treasury debt as a share of GDP, end of year",true
+mf_public_debt:edp_debt:MIO_PLN:AF.2,Dług sektora general government: gotówka i depozyty,General government debt: currency and deposits,false
+mf_public_debt:edp_debt:MIO_PLN:AF.3,Dług sektora general government: papiery wartościowe,General government debt: debt securities,false
+mf_public_debt:edp_debt:MIO_PLN:AF.31,Dług sektora general government: papiery wartościowe krótkoterminowe,General government debt: short-term debt securities,false
+mf_public_debt:edp_debt:MIO_PLN:AF.32,Dług sektora general government: papiery wartościowe długoterminowe,General government debt: long-term debt securities,false
+mf_public_debt:edp_debt:MIO_PLN:AF.4,Dług sektora general government: kredyty i pożyczki,General government debt: loans,false
+mf_public_debt:edp_debt:MIO_PLN:TOTAL,Dług sektora general government (EDP) ogółem,"General government debt (EDP), total",false

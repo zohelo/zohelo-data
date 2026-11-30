@@ -1,0 +1,3 @@
+measure_key,name_pl,name_en,unclear
+ms_krs:lei_selection:entities,Podmioty z KRS z kodem LEI i aktualnym odpisem,KRS entities with an LEI and a current extract,false
+ms_krs:lei_selection:registered,Podmioty z KRS z kodem LEI według miesiąca rejestracji w KRS,"KRS entities with an LEI, by month of KRS registration",false

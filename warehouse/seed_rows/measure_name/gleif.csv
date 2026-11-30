@@ -1,0 +1,9 @@
+measure_key,name_pl,name_en,unclear
+gleif:lei2:entities:ANNULLED,Podmioty z kodem LEI o statusie rejestracji: unieważniony,"Legal entities with an LEI, status: annulled",false
+gleif:lei2:entities:DUPLICATE,Podmioty z kodem LEI o statusie rejestracji: duplikat,"Legal entities with an LEI, status: duplicate",false
+gleif:lei2:entities:ISSUED,Podmioty z kodem LEI o statusie rejestracji: wydany,"Legal entities with an LEI, status: issued",false
+gleif:lei2:entities:LAPSED,Podmioty z kodem LEI o statusie rejestracji: wygasły (nieodnowiony),"Legal entities with an LEI, status: lapsed",false
+gleif:lei2:entities:PENDING_ARCHIVAL,Podmioty z kodem LEI o statusie rejestracji: oczekuje na archiwizację,"Legal entities with an LEI, status: pending archival",false
+gleif:lei2:entities:PENDING_TRANSFER,Podmioty z kodem LEI o statusie rejestracji: oczekuje na przeniesienie,"Legal entities with an LEI, status: pending transfer",false
+gleif:lei2:entities:RETIRED,Podmioty z kodem LEI o statusie rejestracji: wycofany,"Legal entities with an LEI, status: retired",false
+gleif:lei2:entities:_T,"Podmioty z kodem LEI, ogółem (wszystkie statusy rejestracji)","Legal entities with an LEI, total (all registration statuses)",false

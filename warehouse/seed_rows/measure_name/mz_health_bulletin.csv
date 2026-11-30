@@ -1,0 +1,30 @@
+measure_key,name_pl,name_en,unclear
+mz_health_bulletin:health_bulletin:beds:hospitals.beds.count,Szpitale ogólne: liczba łóżek,General hospitals: number of beds,false
+mz_health_bulletin:health_bulletin:cases:hospital_activity.inpatients.count,Szpitale ogólne: pacjenci leczeni w ciągu roku,General hospitals: inpatients treated during the year,false
+mz_health_bulletin:health_bulletin:cases_per_bed:hospital_activity.inpatients.per_bed,Szpitale ogólne: pacjenci leczeni w ciągu roku na jedno łóżko,General hospitals: inpatients treated during the year per bed,false
+mz_health_bulletin:health_bulletin:days:hospital_activity.bed_occupancy.days,Szpitale ogólne: wykorzystanie łóżek w roku (liczba dni),General hospitals: bed occupancy in the year (days),false
+mz_health_bulletin:health_bulletin:days:hospital_activity.length_of_stay.mean,Szpitale ogólne: średni czas pobytu pacjenta w szpitalu,General hospitals: average length of stay,false
+mz_health_bulletin:health_bulletin:hospitals:hospitals.hospitals.count,Szpitale ogólne: liczba szpitali,General hospitals: number of hospitals,false
+mz_health_bulletin:health_bulletin:pct:hospital_activity.bed_occupancy.pct,Szpitale ogólne: wykorzystanie łóżek w roku (% roku),General hospitals: bed occupancy in the year (% of the year),false
+mz_health_bulletin:health_bulletin:per_10k_population:employed.dentists.per_10k,Dentyści pracujący w placówkach ochrony zdrowia (główne miejsce pracy) na 10 tys. ludności,"Dentists working in health care establishments (primary workplace) per 10,000 population",false
+mz_health_bulletin:health_bulletin:per_10k_population:employed.doctors.per_10k,Lekarze pracujący w placówkach ochrony zdrowia (główne miejsce pracy) na 10 tys. ludności,"Doctors working in health care establishments (primary workplace) per 10,000 population",false
+mz_health_bulletin:health_bulletin:per_10k_population:employed.midwives.per_10k,Położne pracujące w placówkach ochrony zdrowia (główne miejsce pracy) na 10 tys. ludności,"Midwives working in health care establishments (primary workplace) per 10,000 population",false
+mz_health_bulletin:health_bulletin:per_10k_population:hospitals.beds.per_10k,Szpitale ogólne: liczba łóżek na 10 tys. ludności,"General hospitals: beds per 10,000 population",false
+mz_health_bulletin:health_bulletin:per_10k_population:licensed.dentists.per_10k,Dentyści z prawem wykonywania zawodu na 10 tys. ludności,"Dentists licensed to practise per 10,000 population",false
+mz_health_bulletin:health_bulletin:per_10k_population:licensed.doctors.per_10k,Lekarze z prawem wykonywania zawodu na 10 tys. ludności,"Doctors licensed to practise per 10,000 population",false
+mz_health_bulletin:health_bulletin:per_10k_population:licensed.midwives.per_10k,Położne z prawem wykonywania zawodu na 10 tys. ludności,"Midwives licensed to practise per 10,000 population",false
+mz_health_bulletin:health_bulletin:per_10k_population:licensed.nurses.per_10k,Pielęgniarki z prawem wykonywania zawodu na 10 tys. ludności,"Nurses licensed to practise per 10,000 population",false
+mz_health_bulletin:health_bulletin:persons:employed.dentists.count,Dentyści pracujący w placówkach ochrony zdrowia (główne miejsce pracy),Dentists working in health care establishments (primary workplace),false
+mz_health_bulletin:health_bulletin:persons:employed.dietitians.count,Dietetycy pracujący w placówkach ochrony zdrowia (główne miejsce pracy),Dietitians working in health care establishments (primary workplace),false
+mz_health_bulletin:health_bulletin:persons:employed.doctors.count,Lekarze pracujący w placówkach ochrony zdrowia (główne miejsce pracy),Doctors working in health care establishments (primary workplace),false
+mz_health_bulletin:health_bulletin:persons:employed.lab_diagnosticians.count,Diagności laboratoryjni pracujący w placówkach ochrony zdrowia (główne miejsce pracy),Laboratory diagnosticians working in health care establishments (primary workplace),false
+mz_health_bulletin:health_bulletin:persons:employed.midwives.count,Położne pracujące w placówkach ochrony zdrowia (główne miejsce pracy),Midwives working in health care establishments (primary workplace),false
+mz_health_bulletin:health_bulletin:persons:employed.nurses.count,Pielęgniarki pracujące w placówkach ochrony zdrowia (główne miejsce pracy),Nurses working in health care establishments (primary workplace),false
+mz_health_bulletin:health_bulletin:persons:employed.paramedics.count,Ratownicy medyczni pracujący w placówkach ochrony zdrowia (główne miejsce pracy),Paramedics working in health care establishments (primary workplace),false
+mz_health_bulletin:health_bulletin:persons:employed.pharmacists.count,Farmaceuci (bez aptek) pracujący w placówkach ochrony zdrowia (główne miejsce pracy),Pharmacists (excl. pharmacies) working in health care establishments (primary workplace),false
+mz_health_bulletin:health_bulletin:persons:employed.physiotherapists.count,Fizjoterapeuci pracujący w placówkach ochrony zdrowia (główne miejsce pracy),Physiotherapists working in health care establishments (primary workplace),false
+mz_health_bulletin:health_bulletin:persons:licensed.dentists.count,Dentyści z prawem wykonywania zawodu,Dentists licensed to practise,false
+mz_health_bulletin:health_bulletin:persons:licensed.doctors.count,Lekarze z prawem wykonywania zawodu,Doctors licensed to practise,false
+mz_health_bulletin:health_bulletin:persons:licensed.midwives.count,Położne z prawem wykonywania zawodu,Midwives licensed to practise,false
+mz_health_bulletin:health_bulletin:persons:licensed.nurses.count,Pielęgniarki z prawem wykonywania zawodu,Nurses licensed to practise,false
+mz_health_bulletin:health_bulletin:thousand_patient_days:hospital_activity.patient_days.count,Szpitale ogólne: osobodni w ciągu roku,General hospitals: patient-days during the year,false

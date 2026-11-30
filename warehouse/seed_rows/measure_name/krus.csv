@@ -1,0 +1,35 @@
+measure_key,name_pl,name_en,unclear
+krus:benefits:PLN:all:avg_benefit_pln,Przeciętna miesięczna emerytura lub renta – ogółem,Average monthly pension or annuity – total,false
+krus:benefits:PLN:all:avg_benefit_pln:A,Przeciętna miesięczna emerytura lub renta – ogółem,Average monthly pension or annuity – total,false
+krus:benefits:PLN:civilian_blind_war_victims:avg_benefit_pln,Przeciętne miesięczne świadczenie dla cywilnych niewidomych ofiar wojny,Average monthly cash benefit for blind civilian war victims,false
+krus:benefits:PLN:civilian_blind_war_victims:avg_benefit_pln:A,Przeciętne miesięczne świadczenie dla cywilnych niewidomych ofiar wojny,Average monthly cash benefit for blind civilian war victims,false
+krus:benefits:PLN:disability:avg_benefit_pln,Przeciętna miesięczna renta z tytułu niezdolności do pracy – ogółem,Average monthly disability pension – total,false
+krus:benefits:PLN:disability:avg_benefit_pln:A,Przeciętna miesięczna renta z tytułu niezdolności do pracy – ogółem,Average monthly disability pension – total,false
+krus:benefits:PLN:disability_accident:avg_benefit_pln,Przeciętna miesięczna renta z tytułu niezdolności do pracy – w tym wypadkowa,Average monthly disability pension – of which accident-related,false
+krus:benefits:PLN:disability_accident:avg_benefit_pln:A,Przeciętna miesięczna renta z tytułu niezdolności do pracy – w tym wypadkowa,Average monthly disability pension – of which accident-related,false
+krus:benefits:PLN:gbrz:avg_benefit_pln,Przeciętne miesięczne świadczenie GBRZ,Average monthly GBRZ benefit,true
+krus:benefits:PLN:gbrz:avg_benefit_pln:A,Przeciętne miesięczne świadczenie GBRZ,Average monthly GBRZ benefit,true
+krus:benefits:PLN:old_age:avg_benefit_pln,Przeciętna miesięczna emerytura,Average monthly old-age pension,false
+krus:benefits:PLN:old_age:avg_benefit_pln:A,Przeciętna miesięczna emerytura,Average monthly old-age pension,false
+krus:benefits:PLN:parental_supplementary:avg_benefit_pln,Przeciętne miesięczne rodzicielskie świadczenie uzupełniające,Average monthly parental supplementary benefit,false
+krus:benefits:PLN:parental_supplementary:avg_benefit_pln:A,Przeciętne miesięczne rodzicielskie świadczenie uzupełniające,Average monthly parental supplementary benefit,false
+krus:benefits:PLN:survivors:avg_benefit_pln,Przeciętna miesięczna renta rodzinna – ogółem,Average monthly survivors' pension – total,false
+krus:benefits:PLN:survivors:avg_benefit_pln:A,Przeciętna miesięczna renta rodzinna – ogółem,Average monthly survivors' pension – total,false
+krus:benefits:PLN:survivors_accident:avg_benefit_pln,Przeciętna miesięczna renta rodzinna – w tym wypadkowa,Average monthly survivors' pension – of which accident-related,false
+krus:benefits:PLN:survivors_accident:avg_benefit_pln:A,Przeciętna miesięczna renta rodzinna – w tym wypadkowa,Average monthly survivors' pension – of which accident-related,false
+krus:benefits:persons:all:beneficiaries,Przeciętna miesięczna liczba pobierających emerytury i renty – ogółem,Average monthly number of pension and annuity recipients – total,false
+krus:benefits:persons:all:beneficiaries:A,Przeciętna miesięczna liczba pobierających emerytury i renty – ogółem,Average monthly number of pension and annuity recipients – total,false
+krus:benefits:persons:civilian_blind_war_victims:beneficiaries,Przeciętna miesięczna liczba cywilnych niewidomych ofiar wojny pobierających świadczenie,Average monthly number of blind civilian war victims receiving benefit,false
+krus:benefits:persons:civilian_blind_war_victims:beneficiaries:A,Przeciętna miesięczna liczba cywilnych niewidomych ofiar wojny pobierających świadczenie,Average monthly number of blind civilian war victims receiving benefit,false
+krus:benefits:persons:disability:beneficiaries,Przeciętna miesięczna liczba pobierających renty z tytułu niezdolności do pracy – ogółem,Average monthly number of disability pension recipients – total,false
+krus:benefits:persons:disability:beneficiaries:A,Przeciętna miesięczna liczba pobierających renty z tytułu niezdolności do pracy – ogółem,Average monthly number of disability pension recipients – total,false
+krus:benefits:persons:gbrz:beneficiaries,Przeciętna miesięczna liczba pobierających świadczenie GBRZ,Average monthly number of GBRZ benefit recipients,true
+krus:benefits:persons:gbrz:beneficiaries:A,Przeciętna miesięczna liczba pobierających świadczenie GBRZ,Average monthly number of GBRZ benefit recipients,true
+krus:benefits:persons:old_age:beneficiaries,Przeciętna miesięczna liczba emerytów,Average monthly number of old-age pension recipients,false
+krus:benefits:persons:old_age:beneficiaries:A,Przeciętna miesięczna liczba emerytów,Average monthly number of old-age pension recipients,false
+krus:benefits:persons:parental_supplementary:beneficiaries,Przeciętna miesięczna liczba pobierających rodzicielskie świadczenie uzupełniające,Average monthly number of parental supplementary benefit recipients,false
+krus:benefits:persons:parental_supplementary:beneficiaries:A,Przeciętna miesięczna liczba pobierających rodzicielskie świadczenie uzupełniające,Average monthly number of parental supplementary benefit recipients,false
+krus:benefits:persons:survivors:beneficiaries,Przeciętna miesięczna liczba pobierających renty rodzinne – ogółem,Average monthly number of survivors' pension recipients – total,false
+krus:benefits:persons:survivors:beneficiaries:A,Przeciętna miesięczna liczba pobierających renty rodzinne – ogółem,Average monthly number of survivors' pension recipients – total,false
+krus:benefits:persons:survivors_accident:beneficiaries,Przeciętna miesięczna liczba pobierających renty rodzinne – w tym wypadkowe,Average monthly number of survivors' pension recipients – of which accident-related,false
+krus:benefits:persons:survivors_accident:beneficiaries:A,Przeciętna miesięczna liczba pobierających renty rodzinne – w tym wypadkowe,Average monthly number of survivors' pension recipients – of which accident-related,false

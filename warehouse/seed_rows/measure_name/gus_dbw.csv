@@ -1,0 +1,28 @@
+measure_key,name_pl,name_en,unclear
+gus_dbw:1038_16_105_4:105,Produkt krajowy brutto w cenach bieżących,Gross domestic product at current prices,false
+gus_dbw:1038_16_389_3:389,"PKB, indeks do analogicznego okresu roku poprzedniego, ceny stałe z 2020 r.","GDP, index vs same period of previous year, constant 2020 prices",false
+gus_dbw:1038_16_390_3:390,"PKB, indeks do okresu poprzedniego, wyrównany sezonowo, ceny stałe z 2020 r.","GDP, index vs previous period, seasonally adjusted, constant 2020 prices",false
+gus_dbw:1038_16_92_4:92,"PKB, indeks do okresu poprzedniego, ceny stałe","GDP, index vs previous period, constant prices",false
+gus_dbw:109_849_7_1:7,"Sprzedaż detaliczna towarów, indeks do analogicznego okresu roku poprzedniego, ceny stałe","Retail sales of goods, index vs same period of previous year, constant prices",false
+gus_dbw:1173_793_92_4:92,"PKB w ujęciu regionalnym, indeks do okresu poprzedniego, ceny stałe","Regional GDP, index vs previous period, constant prices",false
+gus_dbw:1507_1437_2_3,"Ludność wg BAEL: charakter miejscowości, płeć, status aktywności, grupy wieku (kwartalnie)","LFS population by urban/rural area, sex, activity status, age group (quarterly)",false
+gus_dbw:1509_1336_2_3,Pracujący wg BAEL: status zatrudnienia i wymiar czasu pracy (kwartalnie),LFS employed persons by employment status and working time (quarterly),false
+gus_dbw:1509_688_2_3,Pracujący wg BAEL: sektor własności (kwartalnie),LFS employed persons by ownership sector (quarterly),false
+gus_dbw:1510_1358_2_3,"Bezrobotni wg BAEL: charakter miejscowości, płeć, 3 grupy wieku (kwartalnie)","LFS unemployed persons by urban/rural area, sex, 3 age groups (quarterly)",false
+gus_dbw:1512_1360_95_3:95,Współczynnik aktywności zawodowej (BAEL),Activity rate (LFS),false
+gus_dbw:1513_1360_95_3:95,Wskaźnik zatrudnienia (BAEL),Employment rate (LFS),false
+gus_dbw:1514_1360_95_3:95,Stopa bezrobocia (BAEL),Unemployment rate (LFS),false
+gus_dbw:1603_1339_116_4:116,Odsetek osób zagrożonych ubóstwem lub wykluczeniem społecznym,Share of people at risk of poverty or social exclusion,false
+gus_dbw:1618_1335_95_4:95,Stopa bezrobocia długotrwałego (BAEL),Long-term unemployment rate (LFS),false
+gus_dbw:1714_1575_243_1:243,Mediana miesięcznych wynagrodzeń brutto (badanie rozkładu wynagrodzeń),Median gross monthly earnings (earnings distribution survey),false
+gus_dbw:309_485_180_3:180:Ogółem,"Średnia cena za m² sprzedanych lokali mieszkalnych, rynek ogółem","Average price per m² of dwellings sold in market transactions, total market",false
+gus_dbw:309_485_180_3:180:pierwotny rynek nieruchomości,"Średnia cena za m² sprzedanych lokali mieszkalnych, rynek pierwotny","Average price per m² of dwellings sold in market transactions, primary market",false
+gus_dbw:309_485_180_3:180:wtórny rynek nieruchomości,"Średnia cena za m² sprzedanych lokali mieszkalnych, rynek wtórny","Average price per m² of dwellings sold in market transactions, secondary market",false
+gus_dbw:335_1945_111_4,Odsetek przedsiębiorstw korzystających z mediów społecznościowych wg rodzaju mediów,"Share of enterprises using social media, by type of social media",false
+gus_dbw:376_2_243_1:243,Przeciętne miesięczne wynagrodzenie brutto w sektorze przedsiębiorstw,Average monthly gross wage in the enterprise sector,false
+gus_dbw:398_16_243_3:243,Przeciętne miesięczne wynagrodzenie brutto w gospodarce narodowej,Average monthly gross wage in the national economy,false
+gus_dbw:469_16_117_1:117,Bieżący wskaźnik ufności konsumenckiej (BWUK),Current consumer confidence indicator (BWUK),false
+gus_dbw:507_870_93_1:93,Bezrobotni zarejestrowani,Registered unemployed persons,false
+gus_dbw:581_16_2_1:2,"Ludność, indeks do okresu poprzedniego","Population, index vs previous period",false
+gus_dbw:581_57_93_4:93,Ludność,Population,false
+gus_dbw:875_143_95_1:95,Stopa bezrobocia rejestrowanego,Registered unemployment rate,false

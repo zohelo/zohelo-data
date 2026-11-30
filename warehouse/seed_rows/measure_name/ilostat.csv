@@ -1,0 +1,18 @@
+measure_key,name_pl,name_en,unclear
+ilostat:eap_dwap_sex_age_rt_a:PC:AGE_YTHADULT_Y15-24,"Współczynnik aktywności zawodowej, wiek 15–24 lata","Labour force participation rate, age 15-24",false
+ilostat:eap_dwap_sex_age_rt_a:PC:AGE_YTHADULT_Y15-64,"Współczynnik aktywności zawodowej, wiek 15–64 lata","Labour force participation rate, age 15-64",false
+ilostat:eap_dwap_sex_age_rt_a:PC:AGE_YTHADULT_YGE15,"Współczynnik aktywności zawodowej, wiek 15 lat i więcej","Labour force participation rate, age 15+",false
+ilostat:eap_dwap_sex_age_rt_a:PC:AGE_YTHADULT_YGE25,"Współczynnik aktywności zawodowej, wiek 25 lat i więcej","Labour force participation rate, age 25+",false
+ilostat:eip_neet_sex_rt_a:PC,Odsetek młodzieży (15–24 lata) niepracującej i nieuczącej się ani szkolącej,"Share of youth (15-24) not in employment, education or training",false
+ilostat:emp_dwap_sex_age_rt_a:PC:AGE_YTHADULT_Y15-24,"Wskaźnik zatrudnienia, wiek 15–24 lata","Employment-to-population ratio, age 15-24",false
+ilostat:emp_dwap_sex_age_rt_a:PC:AGE_YTHADULT_Y15-64,"Wskaźnik zatrudnienia, wiek 15–64 lata","Employment-to-population ratio, age 15-64",false
+ilostat:emp_dwap_sex_age_rt_a:PC:AGE_YTHADULT_YGE15,"Wskaźnik zatrudnienia, wiek 15 lat i więcej","Employment-to-population ratio, age 15+",false
+ilostat:emp_dwap_sex_age_rt_a:PC:AGE_YTHADULT_YGE25,"Wskaźnik zatrudnienia, wiek 25 lat i więcej","Employment-to-population ratio, age 25+",false
+ilostat:une_deap_sex_age_rt_a:PC:AGE_YTHADULT_Y15-24,"Stopa bezrobocia, wiek 15–24 lata (dane roczne)","Unemployment rate, age 15-24 (annual)",false
+ilostat:une_deap_sex_age_rt_a:PC:AGE_YTHADULT_Y15-64,"Stopa bezrobocia, wiek 15–64 lata (dane roczne)","Unemployment rate, age 15-64 (annual)",false
+ilostat:une_deap_sex_age_rt_a:PC:AGE_YTHADULT_YGE15,"Stopa bezrobocia, wiek 15 lat i więcej (dane roczne)","Unemployment rate, age 15+ (annual)",false
+ilostat:une_deap_sex_age_rt_a:PC:AGE_YTHADULT_YGE25,"Stopa bezrobocia, wiek 25 lat i więcej (dane roczne)","Unemployment rate, age 25+ (annual)",false
+ilostat:une_deap_sex_age_rt_q:PC:AGE_YTHADULT_Y15-24,"Stopa bezrobocia, wiek 15–24 lata (dane kwartalne)","Unemployment rate, age 15-24 (quarterly)",false
+ilostat:une_deap_sex_age_rt_q:PC:AGE_YTHADULT_Y15-64,"Stopa bezrobocia, wiek 15–64 lata (dane kwartalne)","Unemployment rate, age 15-64 (quarterly)",false
+ilostat:une_deap_sex_age_rt_q:PC:AGE_YTHADULT_YGE15,"Stopa bezrobocia, wiek 15 lat i więcej (dane kwartalne)","Unemployment rate, age 15+ (quarterly)",false
+ilostat:une_deap_sex_age_rt_q:PC:AGE_YTHADULT_YGE25,"Stopa bezrobocia, wiek 25 lat i więcej (dane kwartalne)","Unemployment rate, age 25+ (quarterly)",false

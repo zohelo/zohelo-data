@@ -1,0 +1,11 @@
+measure_key,name_pl,name_en,unclear
+mf_treasury_debt:debt_instrument:MIO_PLN:DOMESTIC,Dług krajowy Skarbu Państwa,State Treasury domestic debt,false
+mf_treasury_debt:debt_instrument:MIO_PLN:DOMESTIC_MARKETABLE,Krajowe rynkowe papiery wartościowe Skarbu Państwa,Domestic marketable Treasury securities,false
+mf_treasury_debt:debt_instrument:MIO_PLN:DOMESTIC_TS,Krajowe skarbowe papiery wartościowe,Domestic Treasury securities,false
+mf_treasury_debt:debt_instrument:MIO_PLN:FOREIGN,Dług zagraniczny Skarbu Państwa,State Treasury foreign debt,false
+mf_treasury_debt:debt_instrument:MIO_PLN:FOREIGN_LOANS,Zagraniczne pożyczki i kredyty,Foreign loans and credits,false
+mf_treasury_debt:debt_instrument:MIO_PLN:FOREIGN_TS,Skarbowe papiery wartościowe wyemitowane za granicą,Treasury securities issued abroad,false
+mf_treasury_debt:debt_instrument:MIO_PLN:NONMARKETABLE,Nierynkowe skarbowe papiery wartościowe,Non-marketable Treasury securities,false
+mf_treasury_debt:debt_instrument:MIO_PLN:SAVINGS,Obligacje oszczędnościowe,Savings bonds,false
+mf_treasury_debt:debt_instrument:MIO_PLN:TBILLS,Bony skarbowe,Treasury bills,false
+mf_treasury_debt:debt_instrument:MIO_PLN:TOTAL,Dług Skarbu Państwa ogółem,"State Treasury debt, total",false

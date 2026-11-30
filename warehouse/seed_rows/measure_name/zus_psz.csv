@@ -1,0 +1,10 @@
+measure_key,name_pl,name_en,unclear
+zus_psz:absence_voiv:certificates:sick_leave_certificates,Zaświadczenia lekarskie o niezdolności do pracy z powodu własnej choroby,Medical certificates of sick leave for own illness,false
+zus_psz:absence_voiv:days:sick_leave_days,Dni absencji chorobowej z powodu własnej choroby osób ubezpieczonych w ZUS,Sick-leave days for own illness of persons insured in ZUS,false
+zus_psz:foreign_insured:persons:foreign_insured,"Cudzoziemcy ubezpieczeni w ubezpieczeniu emerytalnym, stan na koniec miesiąca","Foreign citizens insured in pension insurance, month end",false
+zus_psz:insured_health:persons:insured_health,Osoby ubezpieczone w ubezpieczeniu zdrowotnym (ZUS),Persons insured in health insurance (ZUS),false
+zus_psz:insured_pension:persons:insured_pension,"Osoby ubezpieczone w ubezpieczeniu emerytalnym, stan na koniec kwartału","Persons insured in pension insurance, quarter end",false
+zus_psz:insured_sickness_voiv:persons:insured_sickness,"Osoby ubezpieczone w ubezpieczeniu chorobowym, stan na koniec kwartału","Persons insured in sickness insurance, quarter end",false
+zus_psz:payers_voiv:payers:payers,"Aktywni płatnicy składek na ubezpieczenie emerytalne, stan na koniec kwartału","Active pension insurance contribution payers, quarter end",false
+zus_psz:pension_amount_dec:PLN:avg_pension,"Przeciętna emerytura wypłacana przez ZUS na osobę, grudzień","Average old-age pension paid by ZUS per person, December",false
+zus_psz:pensioners_dec:persons:pensioners,"Osoby pobierające emeryturę wypłacaną przez ZUS, grudzień","Persons receiving an old-age pension paid by ZUS, December",false
