@@ -6,13 +6,14 @@ models:
       monetary aggregates M0-M3, reserve money, NBP balance sheet) and MFI and bank balance-sheet statistics (PLG-005:
       aggregated balance sheet of other MFIs, consolidated balance sheet of MFIs, assets and liabilities of MFIs and of
       banks, 46 tables each): every value of every sheet of the newest copy of each workbook, monthly from December
-      1996 (changes from 2004, growth rates from 2005). Grain: entity x sheet_name x table_no x item_code x
-      period_date. item_code is the column number NBP prints above the data (never the column position); values as
+      1996 (changes from 2004, growth rates from 2005). Grain: entity x sheet_name x table_no x item_code x item_label x
+      period_date. item_code is the column number NBP prints above the data (never the column position); five bank
+      sheets print some numbers twice (code_repeated), so the label is part of the item; values as
       stored (PLN million or per cent); the published 'n/a' is kept as cell_status 'not_available' with value null,
       never 0. Layout and trial run: see the model header and ingestion/sources/nbp_monetary.yaml.
     tests:
       - unique:
-          column_name: "concat_ws('|', entity, sheet_name, table_no, item_code, period_date)"
+          column_name: "concat_ws('|', entity, sheet_name, table_no, item_code, item_label, period_date)"
     columns:
       - name: entity
         tests:
@@ -30,6 +31,8 @@ models:
       - name: table_title
         tests: [not_null]
       - name: item_label
+        tests: [not_null]
+      - name: code_repeated
         tests: [not_null]
       - name: unit_code
         tests: [not_null, {accepted_values: {arguments: {values: [mln_pln, pct]}}}]
