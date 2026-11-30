@@ -16,9 +16,8 @@ if not token:
     raise SystemExit(2)
 
 probes = [
-    ("prod firmy pkd", "https://dane.biznes.gov.pl/api/ceidg/v2/firmy?pkd=6201Z&page=0"),
-    ("prod firmy status", "https://dane.biznes.gov.pl/api/ceidg/v2/firmy?status=AKTYWNY&page=0"),
-    ("test firmy pkd", "https://test-dane.biznes.gov.pl/api/ceidg/v2/firmy?pkd=6201Z&page=0"),
+    ("v3 firmy pkd", "https://dane.biznes.gov.pl/api/ceidg/v3/firmy?pkd=6201Z&status=AKTYWNY&page=0&limit=1"),
+    ("v3 firmy woj", "https://dane.biznes.gov.pl/api/ceidg/v3/firmy?wojewodztwo=mazowieckie&page=0&limit=1"),
 ]
 for name, url in probes:
     req = urllib.request.Request(url, headers={"Authorization": f"Bearer {token}", "Accept": "application/json", "User-Agent": UA})
@@ -29,7 +28,7 @@ for name, url in probes:
         status, body = e.code, e.read()
     except Exception as e:  # network
         print(f"::warning title={name}::{type(e).__name__}: {str(e)[:150]}")
-        time.sleep(2)
+        time.sleep(4)
         continue
     info = {"status": status, "bytes": len(body)}
     try:
@@ -47,4 +46,4 @@ for name, url in probes:
     except ValueError:
         info["text"] = body[:120].decode("utf-8", "replace").replace("\n", " ")
     print(f"::notice title={name}::{json.dumps(info, ensure_ascii=False)}")
-    time.sleep(2)
+    time.sleep(4)
