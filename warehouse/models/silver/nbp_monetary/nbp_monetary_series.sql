@@ -1,11 +1,14 @@
 {# NBP monetary and banking statistics (registers PLG-004, PLG-005): every value of the eight workbooks of
    bronze.nbp_monetary_cells (ingestion/to_bronze/nbp_monetary/load.py), newest Landing copy of each.
-   Grain: entity x sheet_name x table_no x item_code x period_date.
+   Grain: entity x sheet_name x table_no x item_code x item_label x period_date.
    Layout (Dev probes 46403910860, 46404337830, 46404969750; files of 18-23 Nov 2026), the same on every data sheet:
    - column 1 holds the month (a date-formatted serial, the month's last day), one row per month from December
      1996 (the growth and change sheets from 2004 and 2005); the first such row is the first data row;
    - the row right above it numbers the item columns as NBP publishes them (1, 2, 3, ...; the Divisia sheet writes
-     M0 ... M3): that text is item_code, the item's identifier, never the column position;
+     M0 ... M3): that text is item_code, the item's identifier, never the column position. NBP repeats a number
+     in five bank sheets (B_N_GD, B_N_OP, B_N_PI, B_N_INIEK: the totals numbered 3-5 again after 'Loans' 1-3 and
+     'Other claims' 4; B_N_SK likewise), so an item is its code and its label together, and code_repeated marks
+     the codes printed on more than one column of a table (kept as published, never renumbered);
    - some sheets hold a second table (accrued interest) with its own title in rows 1-2, its own 'Period' column of
      the same months (left or right of its items) and its own numbering, which may repeat the first table's codes:
      table_no counts the title columns at or left of the item column (1 or 2), table_title is the nearest title at
@@ -222,6 +225,9 @@ select
     f.sheet_name,
     f.table_no,
     f.item_code,
+    count(distinct f.source_column) over (
+        partition by f.entity, f.sheet_name, f.table_no, f.item_code
+    ) > 1 as code_repeated,
     t.table_title,
     coalesce(l.item_label, f.item_code) as item_label,
     case
