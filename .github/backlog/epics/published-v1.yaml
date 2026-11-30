@@ -520,6 +520,37 @@ deliverables:
             expect: all checks ok
         out_of_scope: [nuts1 and nuts2 files, GEO_TOLERANCE, silver.prg_units, gold.dim_geography, the published fixtures, both portals]
         notes: ["If a count differs from 380 or 2479 in the trial, comment the annotation on the issue and stop (PRG may have changed units on 1 January)."]
+      - key: data/published/published-v1/publish/table-catalog-readers
+        type: Task
+        title: Move the table catalog readers off _portal_catalog/v1
+        effort: S
+        state: open
+        contract: true
+        context: >-
+          The last todo of this Deliverable deletes the _portal_catalog/v1 writer (warehouse/catalog.py publish, called
+          by silver_gold.build). Two readers in this repository still read its object: the data portal's /drive/v3/catalog
+          route (portal/worker/src/index.js) and ops/tracker.py (its catalog column). The table catalog (dbt tables,
+          columns, tests, lineage) has no place in the contract, so gold.publish, the sole writer of 06_published/v1/
+          (D5), writes it next to the topics review copy as the internal file review/tables.json, from the dbt parse it
+          already runs for manifest.json.
+        files:
+          - edit: warehouse/publish.py
+          - edit: portal/worker/src/index.js
+          - edit: ops/tracker.py
+          - edit: portal/app/src/services/lakehouse/dataCatalog.ts
+          - edit: docs/published.md
+          - edit: docs/architecture/zohelo-data.md
+        steps:
+          - "publish.py: tables_json(client, prefix) writes catalog.build() as compact JSON to prefix + 'review/tables.json', called right after manifest_json."
+          - "worker: /drive/v3/catalog reads 06_published/v1/review/tables.json, falling back to _portal_catalog/v1/catalog.json until the first gold.publish has written it."
+          - "tracker.py: CATALOG_KEY is the new object."
+          - "docs: the review/ folder in docs/published.md; the readers in docs/architecture/zohelo-data.md."
+        acceptance:
+          - "after a dbt parse, tables_json writes an object equal to catalog.build() apart from generated_at"
+        verify:
+          - run: python -m ops.repo_check
+            expect: all checks ok
+        out_of_scope: [removing catalog.publish and the _portal_catalog objects (the todo below), the portal catalog panel]
     todo:
       - "geo nuts1, nuts2; feed/changes.json (waits for the loaded_at decision, catalogue-v1 freshness todo)"
       - "Delete _portal_catalog/v1 writer and objects after both portals switch"

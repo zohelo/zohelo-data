@@ -26,15 +26,17 @@ The overview of stages and layers is [../architecture.md](../architecture.md); a
 - **Warehouse.** The dbt project in `warehouse/` (dbt-duckdb writing Iceberg through the R2 catalog) builds Silver and
   Gold v1 (conformed dimensions, facts by frequency, `metrics_*` models; docs/model.md), changed-only by default, daily
   at 07:30 UTC; full-rebuild models carry row ceilings (`full_rebuild:` in `warehouse.yaml`, policy #822, D28).
-  `warehouse/catalog.py` publishes the data catalog for the portal after each production build.
+  `warehouse/catalog.py` builds the table catalog (tables, columns, tests, lineage) from dbt's artifacts; until #1130
+  ends, `silver_gold.build` still writes it to `_portal_catalog/v1/` as well.
 - **Published layer.** `gold.publish` (`warehouse/publish.py`) is the sole writer of `06_published/v1/` (D5): catalog,
-  manifest, status, `kpi/<kpi_key>/latest.json` and `series.parquet`, `geo/<level>.geojson`, feeds. Objects are checked
+  manifest, status, `kpi/<kpi_key>/latest.json` and `series.parquet`, `geo/<level>.geojson`, feeds, and the internal
+  files under `review/` (the topics review copy and the table catalog `review/tables.json`). Objects are checked
   against the JSON Schemas (`schema_checked`, D27) and against most size limits of docs/published.md before writing.
   Readers: zohelo.com at build time with the read-only key, zohelo-bi through its API with read-only credentials (D7),
   and the portal through `/api/published/v1/`.
 - **Portal data.zohelo.com.** A React + DuckDB-WASM app (`portal/app`) on Cloudflare Pages behind Cloudflare Access
   (one-time PIN to the allowed emails); its `/api` is a Pages Function wrapping the R2 read API
-  (`portal/worker/src/index.js`): file index `_portal_index/v1/`, data catalog `_portal_catalog/v1/`, the published
+  (`portal/worker/src/index.js`): file index `_portal_index/v1/`, the table catalog `06_published/v1/review/tables.json`, the published
   layer, and signed short-lived download URLs. Writer credentials never reach the browser. The DuckDB engine loads from
   jsDelivr at run time. Deployed by `deploy-portal.yml` on pushes to `main` that change `portal/app` or `portal/worker`.
 - **Scheduling.** Schedules are declared in the source and warehouse YAML; `run.py schedule` dispatches due runs.
