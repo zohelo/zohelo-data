@@ -55,9 +55,9 @@ def main() -> int:
         s = {k: rendered(v) for k, v in s.items()}
         con.execute(Secret.create(secret_type=s.pop("type"), name=s.pop("name"), **s).to_sql()).fetchall()
     a = {k: rendered(v) for k, v in prod["attach"][0].items()}
-    a["alias"] = "lake"
+    a["alias"] = "r2"  # the alias the compiled model SQL uses
     con.execute(Attachment(**{**a, "read_only": True}).to_sql()).fetchall()
-    d = "lake.gold.dim_dataset"
+    d = "r2.gold.dim_dataset"
     flags = (
         f"count(*) as n, count(*) filter (where regexp_matches(name, '{FILE_LIKE}')) as file_like, "
         f"count(*) filter (where name is null or trim(name) = '') as empty, "
@@ -87,11 +87,52 @@ def main() -> int:
         "names 4 sources without name_en",
         q(
             con,
-            f"select distinct d.source_key from {d} d left join lake.gold.source s on s.source_key = d.source_key "
+            f"select distinct d.source_key from {d} d left join r2.gold.source s on s.source_key = d.source_key "
             f"where s.name_en is null or trim(s.name_en) = ''",
         ),
     )
     note("names 5 sources", q(con, f"select count(distinct source_key) from {d}"))
+    # The model of the fix branch, compiled offline (target prod), run read-only against production.
+    with open("dev/dim_dataset_new.sql", encoding="utf-8") as handle:
+        new = handle.read()
+    con.execute(f"create temp table new_ds as {new}")
+    note("new 1 totals", q(con, f"select {flags} from new_ds"))
+    note(
+        "new 2 rows and keys vs today",
+        q(
+            con,
+            f"select (select count(*) from new_ds) new_rows, (select count(*) from {d}) old_rows, "
+            f"(select count(*) from new_ds n full join {d} o using (dataset_key) "
+            f"where n.dataset_key is null or o.dataset_key is null) key_diff, "
+            f"(select count(*) from new_ds n join {d} o using (dataset_key) where n.name is distinct from o.name) "
+            f"names_changed, "
+            f"(select count(*) from new_ds n join {d} o using (dataset_key) where n.name is distinct from o.name "
+            f"and not (o.name is null or trim(o.name) = '' or regexp_matches(o.name, '{FILE_LIKE}'))) "
+            f"changed_outside_rule, "
+            f"(select count(*) from new_ds n join {d} o using (dataset_key) where "
+            f"(n.status, n.published_version, n.landed_version, n.in_bronze, n.silver_rows, n.files) is distinct from "
+            f"(o.status, o.published_version, o.landed_version, o.in_bronze, o.silver_rows, o.files)) other_cols_diff",
+        ),
+    )
+    note(
+        "new 3 unchanged sources",
+        q(
+            con,
+            f"select n.source_key, count(*) rows, count(*) filter (where n.name is distinct from o.name) changed "
+            f"from new_ds n join {d} o using (dataset_key) where n.source_key in "
+            f"('gus_bdl','gus_dbw','opendata_org','gleif','mf_biala_lista','eurostat') group by all order by 1",
+        ),
+    )
+    note(
+        "new 4 samples",
+        q(
+            con,
+            f"select n.source_key, n.code, o.name old_name, n.name new_name from new_ds n join {d} o using (dataset_key) "
+            f"where n.name is distinct from o.name "
+            f"qualify row_number() over (partition by n.source_key order by n.code) = 1 order by 1 limit 25",
+            25,
+        ),
+    )
     return 0
 
 
