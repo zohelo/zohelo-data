@@ -1,10 +1,10 @@
-{# Senate of the Republic of Poland (register PLG-025, route D43): votes of term XI.
+{# Senate of the Republic of Poland (register PLG-025, route O50): votes of term XI.
    Grain: vote_id (the Senate's id in glosowanie-drukuj,<vote_id>.html); vote_number is the printed number, counted
    per sitting across its days. Source: bronze.senat_day_votes (the votes listed on each sitting day: number,
    subject, subtitle) with the day's date from silver.senat_sitting_days, and bronze.senat_vote_results (the totals
    printed on the vote's page: głosowało = voted, za, przeciw, wstrzymało się). results_landed is false while the
    vote's page is not read yet (the first load takes several runs): its totals are then empty, never 0. Totals are
-   as printed; individual senators' votes are not kept. #}
+   as printed; each senator's mark is in senat_senator_votes. #}
 with listed as (
     select
         cast(vote_id as bigint) as vote_id,

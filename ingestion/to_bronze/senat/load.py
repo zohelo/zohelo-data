@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Senate (register PLG-025) bronze.load: newest Landing copy of every page → four Bronze tables.
+"""Senate (register PLG-025) bronze.load: newest Landing copy of every page → five Bronze tables.
 
   sittings_page_<nn> → bronze.senat_sittings     one row per sitting block of a list page
   day_<id>_<day>     → bronze.senat_day_votes    one row per vote listed on a sitting day (a day without votes: one
                                                  row with empty vote columns)
-  vote_<id>          → bronze.senat_vote_results one row per vote print page: totals as printed, mark tallies
+  vote_<id>          → bronze.senat_vote_results one row per vote print page: totals as printed, mark tallies and
+                                                 each senator's row (name, mark) as a JSON list in page order
   senators           → bronze.senat_senators     one row per senator of term XI (id, name, annotation)
+  clubs              → bronze.senat_clubs        one row per club and senator it links (name, printed count)
 Values as printed (text), parsed by the strict parsers of ingestion/to_landing/senat/pages.py: a page whose layout
 differs is recorded in bronze.senat_rejected_files with the reason, never guessed. One Parquet file per Landing
 file, ``02_bronze/senat/<folder>/<entity>/<raw_sha256>.parquet``, partitioned by entity; the table's file list is
@@ -83,6 +85,7 @@ TABLES: dict[str, dict[str, Any]] = {
             ("abstained", "VARCHAR"),  # wstrzymało się
             ("senators_listed", "VARCHAR"),
             ("mark_counts", "VARCHAR"),  # senators per printed mark, e.g. 'nieob.=5|przec.=62|wstrz.=1|za=32'
+            ("senator_marks", "VARCHAR"),  # JSON [{position, name, mark}] as printed, page order (no senator id)
         ],
     },
     "senators": {
@@ -98,6 +101,19 @@ TABLES: dict[str, dict[str, Any]] = {
             ("source_row_number", "BIGINT"),
         ],
     },
+    "clubs": {
+        "table": "senat_clubs",
+        "folder": "clubs",
+        "columns": [
+            *PROVENANCE,
+            ("club_number", "VARCHAR"),  # position of the block on the page
+            ("club_name", "VARCHAR"),
+            ("member_count", "VARCHAR"),  # as printed; equals the senators linked (checked by the parser)
+            ("senator_id", "VARCHAR"),
+            ("senator_name", "VARCHAR"),
+            ("source_row_number", "BIGINT"),
+        ],
+    },
 }
 REJECTED = "senat_rejected_files"
 COMMIT_EVERY = 500
@@ -108,6 +124,8 @@ def kind_of(entity: str) -> str:
         return "sittings"
     if entity == "senators":
         return "senators"
+    if entity == "clubs":
+        return "clubs"
     if entity.startswith("day_"):
         return "day"
     if entity.startswith("vote_"):
@@ -130,6 +148,8 @@ def rows_of(body: bytes, receipt: dict[str, Any]) -> list[dict[str, Any]]:
             found = [{**common, "sitting_id": sitting_id}]
     elif kind == "vote":
         found = [{**pages.vote_result(body), "vote_id": entity.split("_", 1)[1]}]
+    elif kind == "clubs":
+        found = pages.clubs(body)
     else:
         found = pages.senators(body)
     base = bulk_bronze.provenance(receipt)

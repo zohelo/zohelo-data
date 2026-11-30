@@ -1,19 +1,22 @@
-"""Senate of the Republic of Poland (register PLG-025): Landing activities, route authorized by decision D43.
+"""Senate of the Republic of Poland (register PLG-025): Landing activities, route authorized by decision O50.
 
-No API, export or feed exists: the route is a polite read of server-rendered public pages of www.senat.gov.pl that
-robots.txt allows, term XI only. One connection, one request at a time, at least 1.1 seconds after the previous
-request ended, a clear user agent; robots.txt is read first in every run and each URL is checked against it (never
-/gfx/ or /pdf/). HTTP 401/403/429 or a bot-protection page stops the run and is not retried; 5xx and network errors
-are retried twice (30 and 90 s), then the run stops. Every run is bounded (MAX_REQUESTS, MAX_MINUTES) and resumable.
+Owner route of 30 Nov 2026 (O50, #3241): a polite weekly read of the server-rendered public pages of
+www.senat.gov.pl that robots.txt allows, term XI only; the dane.gov.pl XML (an index of per-vote CSVs under /gfx/)
+is not read. One connection, one request at a time, at least 1.1 seconds after the previous request ended, a clear
+user agent; robots.txt is read first in every run and each URL is checked against it (never /gfx/ or /pdf/). HTTP
+401/403/429 or a bot-protection page stops the run and is not retried; 5xx and network errors are retried twice (30
+and 90 s), then the run stops. Every run is bounded (MAX_REQUESTS, MAX_MINUTES) and resumable.
 
 Entities (one HTML page each, ``01_landing/senat/snapshot/data/<entity>/<version>__<ingested>.html``; version =
 download time, the server's Last-Modified is the response time; a page is written only when its SHA-256 changed):
   sittings_page_<nn>   the sittings list (/prace/posiedzenia/, page,<n>.html), read again in every run
   senators             the senators list (/sklad/senatorowie/), read again in every run
-  day_<id>_<day>       votes page of one sitting day (przebieg,<id>,<day>,glosowania.html): read once; read again
-                       while its sitting is not finished, and for the REREAD_FINISHED newest finished sittings
-  vote_<id>            print page of one vote (glosowanie-drukuj,<id>.html) with the totals: read once, newest first
-Not read: the stenogram and speeches, the per-club pages, senator profiles, photos, PDFs, bip.senat.gov.pl.
+  clubs                the clubs and circles list (/sklad/kluby-i-kola/), read again in every run
+  day_<id>_<day>       votes page of one sitting day (przebieg,<id>,<day>,glosowania.html): read once (incremental by
+                       sitting); read again only while its sitting is not finished and for the newest finished sitting
+  vote_<id>            print page of one vote (glosowanie-drukuj,<id>.html) with the totals and each senator's mark:
+                       read once, newest first
+Not read: the stenogram and speeches, the per-club vote pages, senator profiles, photos, PDFs, bip.senat.gov.pl.
 
 landing.inspect  robots.txt and the sittings list against Landing: sittings, days and votes known, held, missing
 landing.extract  as above, missing first (days before votes); remaining work is left for the next run
@@ -41,13 +44,14 @@ USER_AGENT = "zohelo-data/1.0 (+https://github.com/zohelo/zohelo-data; public st
 PAUSE = 1.1  # seconds between the end of one request and the start of the next
 MAX_REQUESTS = 2000  # per run; the first load (about 3,500 pages) takes two or three runs
 MAX_MINUTES = 75.0
-REREAD_FINISHED = 2  # newest finished sittings whose day pages are read again in every run
+REREAD_FINISHED = 1  # the newest finished sitting: its day pages are read again in every run (O50)
 FINISHED = "Zakończone"
 REFUSED = {401, 403, 429}
 BOT = re.compile(r"request rejected|captcha|cf-chl|access denied|attention required", re.I)
 MARKERS = {  # a page without its marker is not landed (maintenance or error page)
     "sittings": "container-posiedzenia",
     "senators": "senator-kontener",
+    "clubs": "klub-nazwa",
     "day": "meeting-title",
     "vote": "ajax-szczegoly-glosowania",
 }
@@ -296,6 +300,7 @@ def run(
             max(int(s["sitting_number"]) for s in sittings),
         ]
         put("senators", "senators", web.get("/sklad/senatorowie/", "senators"))
+        put("clubs", "clubs", web.get("/sklad/kluby-i-kola/", "clubs"))
         missing_days, again = work(sittings, held)
         summary["days_listed"] = sum(
             len([d for d in s["day_numbers"].split("|") if d]) for s in {s["sitting_id"]: s for s in sittings}.values()

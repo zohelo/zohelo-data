@@ -1,4 +1,4 @@
-"""Strict parsers of the www.senat.gov.pl pages read for the Senate source (register PLG-025, decision D43).
+"""Strict parsers of the www.senat.gov.pl pages read for the Senate source (register PLG-025, decision O50).
 
 Used by Landing (which sitting days and votes exist) and by Bronze (rows). Every parser checks the page layout and
 raises ValueError with the reason when it differs from the one seen on 12 Nov 2026 (Dev probe 43326678967): a
@@ -13,14 +13,20 @@ Pages:
   sitting's dates, and one row per vote: number (per sitting), subject, subtitle, vote id (glosowanie-drukuj,<id>).
   The list is printed twice (desktop and mobile); both must name the same votes.
 - vote print page (glosowanie-drukuj,<id>.html): subject, subtitle, the totals głosowało / za / przeciw / wstrzymało
-  się, and how many senators carry each mark (za, przec., …). The senators' names are not returned.
+  się, how many senators carry each mark (za, przec., …) and each senator's row as printed (name, mark; the page has no
+  senator id or club), as a JSON list in page order.
 - senators list (/sklad/senatorowie/): id, term, URL slug, name and the annotation (e.g. "mandat wygasł <date>").
+- clubs list (/sklad/kluby-i-kola/): one block per club or circle (class klub-nazwa): its name, the member count it
+  prints (class licznosc) and the senators it links (senator,<id>,11,<slug>.html); the number of distinct senators
+  linked must equal the printed count, otherwise the page is rejected (layout seen by Dev probe 46526609699, 30 Nov
+  2026: 9 blocks, 121 senator links).
 """
 
 from __future__ import annotations
 
 from collections import Counter
 from html import unescape
+import json
 import re
 
 TERM = "11"
@@ -191,6 +197,11 @@ def vote_result(body: bytes) -> dict:
     if len(marks) != senators:
         raise ValueError(f"layout: {senators} senator rows, {len(marks)} with a name and a mark")
     counted = Counter(text(mark) for _, mark in marks)
+    rows = [
+        {"position": str(n), "name": text(name), "mark": text(mark)} for n, (name, mark) in enumerate(marks, start=1)
+    ]
+    if any(not r["name"] or not r["mark"] for r in rows):
+        raise ValueError("layout: a senator row without a name or a mark")
     return {
         "title": text(title.group(1)),
         "subtitle": text(subtitle.group(1)) or None,
@@ -200,6 +211,7 @@ def vote_result(body: bytes) -> dict:
         "abstained": values[3],
         "senators_listed": str(senators),
         "mark_counts": "|".join(f"{k}={v}" for k, v in sorted(counted.items())),
+        "senator_marks": json.dumps(rows, ensure_ascii=False),
     }
 
 
@@ -233,3 +245,46 @@ def senators(body: bytes) -> list[dict]:
     if terms != {TERM}:
         raise ValueError(f"layout: senators of terms {sorted(terms)}, expected only {TERM}")
     return found
+
+
+# --- clubs list ---------------------------------------------------------------------------------------------------
+
+_CLUB_NAME = re.compile(r'<(h\d|div|p|span|a)[^>]*class="klub-nazwa[^"]*"[^>]*>(.*?)</\1>', re.S)
+_COUNT = re.compile(r'<(\w+)[^>]*class="licznosc[^"]*"[^>]*>(.*?)</\1>', re.S)
+_MEMBER = re.compile(r'<a href="/sklad/senatorowie/senator,(\d+),(\d+),[a-z0-9-]+\.html"[^>]*>(.*?)</a>', re.S)
+
+
+def clubs(body: bytes) -> list[dict]:
+    """[{club_number, club_name, member_count, senator_id, senator_name}] of the clubs list: one row per club and
+    senator linked in its block. Rejected when a block has no name or no count, the count is not a single number, a
+    senator of another term is linked, or the distinct senators linked differ from the printed count."""
+    page = decoded(body)
+    main = page.split("<main", 1)[-1].split("<footer", 1)[0]
+    starts = [m.start() for m in _CLUB_NAME.finditer(main)]
+    if not starts:
+        raise ValueError("layout: no klub-nazwa block on the clubs list")
+    out: list[dict] = []
+    for n, start in enumerate(starts, start=1):
+        block = main[start : starts[n] if n < len(starts) else len(main)]
+        name = text(_CLUB_NAME.match(block).group(2))
+        counts = _COUNT.findall(block)
+        if not name or len(counts) != 1:
+            raise ValueError(f"layout: club block {n}: name {bool(name)}, {len(counts)} member counts")
+        numbers = re.findall(r"\d+", text(counts[0][1]))
+        if len(numbers) != 1:
+            raise ValueError(f"layout: club block {n}: member count text has {len(numbers)} numbers")
+        members: dict[str, str] = {}
+        for senator_id, term, label in _MEMBER.findall(block):
+            if term != TERM:
+                raise ValueError(f"layout: club block {n} links a senator of term {term}")
+            label, held = text(label), members.get(senator_id)
+            if held and label and held != label:  # a photo link has no text; two different names are an error
+                raise ValueError(f"layout: club block {n} names senator {senator_id} in two ways")
+            members[senator_id] = held or label
+        if len(members) != int(numbers[0]):
+            raise ValueError(f"layout: club block {n} prints {numbers[0]} members and links {len(members)} senators")
+        out += [
+            {"club_number": str(n), "club_name": name, "member_count": numbers[0], "senator_id": k, "senator_name": v}
+            for k, v in members.items()
+        ]
+    return out

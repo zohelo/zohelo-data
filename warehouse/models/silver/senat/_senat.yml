@@ -2,7 +2,7 @@ version: 2
 models:
   - name: senat_sitting_days
     description: >-
-      Senate of the Republic of Poland (register PLG-025, route D43), term XI: one row per sitting day. Grain:
+      Senate of the Republic of Poland (register PLG-025, route O50), term XI: one row per sitting day. Grain:
       sitting_id x day_number. Days of finished and running sittings as the sittings list shows them, day_date read
       from the printed dates (never guessed: an unread date fails the tests), status as printed, whether the day's
       votes page is landed and how many votes it lists. History and trial run: ingestion/sources/senat.yaml.
@@ -27,7 +27,7 @@ models:
         tests: [not_null]
   - name: senat_votes
     description: >-
-      Senate of the Republic of Poland (register PLG-025, route D43), term XI: one row per vote. Grain: vote_id
+      Senate of the Republic of Poland (register PLG-025, route O50), term XI: one row per vote. Grain: vote_id
       (also unique: sitting_id x vote_number). Subject and subtitle as printed on the sitting day's votes page, the
       day's date, the totals printed on the vote's page (empty while that page is not read, results_landed false).
     tests:
@@ -52,7 +52,7 @@ models:
         tests: [not_null]
   - name: senat_senators
     description: >-
-      Senate of the Republic of Poland (register PLG-025, route D43): one row per senator of term XI on the senators
+      Senate of the Republic of Poland (register PLG-025, route O50): one row per senator of term XI on the senators
       list. Grain: senator_id. Name as printed and, for a mandate that ended, its date; no photos, biographies or
       reasons.
     columns:
@@ -61,6 +61,42 @@ models:
       - name: term
         tests: [not_null, {accepted_values: {arguments: {values: [11]}}}]
       - name: name
+        tests: [not_null]
+      - name: raw_sha256
+        tests: [not_null]
+  - name: senat_senator_votes
+    description: >-
+      Senate of the Republic of Poland (register PLG-025, route O50): each senator's mark in each vote of term XI as
+      printed on the vote's print page. Grain: vote_id x row_number. senator_id only when the printed name matches
+      exactly one senator on the senators list; mark as printed. Public-role data (O50).
+    tests:
+      - unique:
+          column_name: "vote_id || '|' || row_number"
+    columns:
+      - name: vote_id
+        tests: [not_null]
+      - name: row_number
+        tests: [not_null]
+      - name: senator_name
+        tests: [not_null]
+      - name: mark
+        # marks seen on the print pages (Dev probe 43326678967, 12 Nov: nieob., przec., wstrz., za; Dev probe
+        # 46526609699, 30 Nov: nie gł., za); an unseen mark fails the build so it is named before it is counted
+        tests: [not_null, {accepted_values: {arguments: {values: ['za', 'przec.', 'wstrz.', 'nie gł.', 'nieob.']}}}]
+      - name: raw_sha256
+        tests: [not_null]
+  - name: senat_clubs
+    description: >-
+      Senate of the Republic of Poland (register PLG-025, route O50): club or circle of each term XI senator as the
+      clubs list shows it. Grain: senator_id. Club name and printed member count as published. Public-role data (O50).
+    columns:
+      - name: senator_id
+        tests: [not_null, unique]
+      - name: club_number
+        tests: [not_null]
+      - name: club_name
+        tests: [not_null]
+      - name: member_count
         tests: [not_null]
       - name: raw_sha256
         tests: [not_null]

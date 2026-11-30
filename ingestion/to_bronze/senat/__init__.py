@@ -1,6 +1,6 @@
 """Senate (register PLG-025) Landing → Bronze activities.
 
-bronze.load       load.py → bronze.senat_sittings, senat_day_votes, senat_vote_results, senat_senators
+bronze.load       load.py → bronze.senat_sittings, senat_day_votes, senat_vote_results, senat_senators, senat_clubs
                   (one Parquet file per Landing file; rejections in bronze.senat_rejected_files)
 bronze.verify     ingestion/common/lineage.py --source senat
 landing.archive   ingestion/common/archive.py --source senat (move to Archive)

@@ -3,7 +3,7 @@ models:
   - name: senate_sitting_days
     description: >-
       Entity table (events): one row per sitting day of the Senate of the Republic of Poland, term XI (register
-      PLG-025, route D43), keyed by the Senate's sitting id and the day number; date_key = the day's date; status as
+      PLG-025, route O50), keyed by the Senate's sitting id and the day number; date_key = the day's date; status as
       printed, the votes its page lists. Planned sittings are not here.
     tests:
       - unique:
@@ -17,7 +17,7 @@ models:
     description: >-
       Entity table (events): one row per vote of the Senate of the Republic of Poland, term XI, keyed by the Senate's
       vote id; date_key = the sitting day's date; subject and subtitle as printed (metadata, no texts of bills);
-      totals as printed (empty while the vote's page is not read). Individual senators' votes are not kept.
+      totals as printed (empty while the vote's page is not read). Individual senators' marks are in silver.senat_senator_votes.
     columns:
       - name: vote_id
         tests: [not_null, unique]
