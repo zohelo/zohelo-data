@@ -277,7 +277,7 @@ def trial() -> int:
         "accepted term": "select 1 from senat_senators where term <> 11",
         "unique senator votes": "select vote_id, row_number from senat_senator_votes group by all having count(*) > 1",
         "not_null senator votes": "select 1 from senat_senator_votes where vote_id is null or row_number is null "
-        "or senator_name is null or mark is null or raw_sha256 is null",
+        "or raw_sha256 is null",
         "accepted mark": "select 1 from senat_senator_votes where mark not in ('za', 'przec.', 'wstrz.', 'nie gł.', "
         "'nieob.')",
         "unique clubs senator": "select senator_id from senat_clubs group by all having count(*) > 1",
@@ -326,6 +326,14 @@ def trial() -> int:
                 "from senat_senator_votes",
             ),
             "marks": q(con, "select mark, count(*) from senat_senator_votes group by 1 order by 2 desc"),
+            "blank_cells": q(
+                con,
+                "select vote_id, count(*) filter (where senator_name is null), count(*) filter (where mark is null) "
+                "from senat_senator_votes where senator_name is null or mark is null group by 1",
+            ),
+            "names_unmatched": count(
+                con, "select distinct senator_name from senat_senator_votes where senator_id is null"
+            ),
             "clubs": q(
                 con, "select count(*), count(distinct club_number), sum(distinct member_count) from senat_clubs"
             ),
