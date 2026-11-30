@@ -28,11 +28,12 @@ archive_policy:
 bronze: [bronze.osm_poland_tag_counts, bronze.osm_poland_rejected_files]
 silver: [silver.osm_poland_tag_counts]
 gold: [gold.build_osm_poland]
-# Row ceilings (owner policy #822): about 1.5 x Dev trial 46457861279, one release (osm-poland-2026-11): Silver
-# 32,418 rows, build stage 33,262. Each release adds about as many again: raise both with the next release.
+# Row ceilings (owner policy #822): about 1.5 x the Dev trials of one release (osm-poland-2026-11): Silver 32,418 rows
+# (46457861279); build stage 16,942 with the long-tail threshold of 100 objects (46468280333). Each release adds about
+# as many again: raise both with the next release.
 full_rebuild:
   osm_poland_tag_counts: {rows: 50000}
-  poc_build_osm_poland: {rows: 50000}
+  poc_build_osm_poland: {rows: 25000}
 
 # Every landed copy stays in Bronze (all_versions: one snapshot per release, counts over time); no bronze_latest_only.
 # Refresh policy for all layers (D32): small (one release a year or so, about 16 x a few thousand rows): Silver and

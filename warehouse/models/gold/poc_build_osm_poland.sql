@@ -4,9 +4,15 @@
    extract date, frequency D (date_key = the Geofabrik extract date of the release; one snapshot per release, no
    interpolation). Measures (unit osm_objects, one measure_key per key x kind, so one frequency per measure_key):
    osm_poland:<key>:osm_objects:<kind>; breakdown {"value": <value as tagged>}, and the total of the key (is_total,
-   breakdown {}) = the sum over its values (an object carries one value per key). Voivodeships only (TERC code of the
-   file): the Geofabrik extracts overlap at the borders, so no Poland total is formed. Values are counts as read; a
-   value never seen has no row (never a 0). © OpenStreetMap contributors, ODbL 1.0. #}
+   breakdown {}) = the sum over all its values (an object carries one value per key). Voivodeships only (TERC code of
+   the file): the Geofabrik extracts overlap at the borders, so no Poland total is formed. Values are counts as read; a
+   value never seen has no row (never a 0). © OpenStreetMap contributors, ODbL 1.0.
+   Long tail (#3266 review): a value gets its own series only when it has at least min_objects objects in Poland for
+   that kind at that extract date (the sum over the 16 voivodeship files, which counts border objects twice; used
+   only as a threshold, never published). Rarer values (misspellings, `a;b` multi-values, free text such as shop
+   names) get no row of their own; their objects stay in the key's total, so the value rows of a key sum to at most
+   its total. The threshold is applied per release, so a value can enter or leave between releases. #}
+{% set min_objects = 100 %}
 with counts as (
     select
         terc,
@@ -18,6 +24,20 @@ with counts as (
         source_version,
         raw_sha256
     from {{ ref('osm_poland_tag_counts') }}
+),
+
+kept_values as (
+    select
+        terc,
+        extract_date,
+        kind,
+        tag_key,
+        tag_value,
+        objects,
+        source_version,
+        raw_sha256
+    from counts
+    qualify sum(objects) over (partition by extract_date, kind, tag_key, tag_value) >= {{ min_objects }}
 ),
 
 geo_map as (
@@ -36,7 +56,7 @@ measured as (
         objects,
         source_version,
         raw_sha256
-    from counts
+    from kept_values
     union all
     select
         tag_key,
