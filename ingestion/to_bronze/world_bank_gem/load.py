@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""World Bank GEM bronze.load: newest Landing copy of every declared series → bronze.gem_observations.
+"""World Bank GEM bronze.load: newest Landing copy of every series × country group → bronze.gem_observations.
 
-Each Landing file is the World Bank API v2 answer for one Global Economic Monitor series (source 15) for the EU27
-members and every period (ingestion/to_landing/world_bank_gem/). One Bronze row per record with a value: the codes
-and labels of its three concepts (Country, Series, Time) and the value as the exact JSON number text. Records with a
+Each Landing file is the World Bank API v2 answer for one Global Economic Monitor series (source 15) for one group
+of economies and every period (ingestion/to_landing/world_bank_gem/, #2904). One Bronze row per record with a
+value: the codes and labels of its three concepts (Country, Series, Time) and the value as the exact JSON number
+text. Records with a
 null value are absent observations and are not stored. A page that is not a source-15 answer, an answer over more
 than one page, or a record with another concept rejects the file (bronze.gem_rejected_files). Entities are the
-series folders found in Landing (``series_<id>``).
+entity folders found in Landing (``series_<id>__countries_<A-B>``, and the first build's ``series_<id>`` for the EU27
+members while they are in Landing; Silver prefers the grouped file, gem_observations.sql).
 """
 
 from __future__ import annotations
@@ -74,9 +76,9 @@ def decode(body: bytes, receipt: dict[str, Any]) -> pa.Table:
 
 
 def load(budget_minutes: float, landing_root: str = "01_landing", namespace: str = "bronze") -> int:
-    """budget_minutes is unused: eight answers of about 4 MB."""
+    """budget_minutes is unused: about 360 answers of at most about 10 MB, each decoded alone."""
     held = extract.landed(s3(), req("STORAGE_LANDING_BUCKET_NAME"), landing_root)
-    entities = sorted({r["entity"] for rows in held.values() for r in rows})
+    entities = sorted(held)
     return bulk_bronze.load(
         SOURCE,
         (namespace, TABLE),
