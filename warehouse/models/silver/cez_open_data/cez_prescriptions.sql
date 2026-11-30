@@ -3,9 +3,10 @@
    rx_voivodeship_monthly (by voivodeship, month and fulfilment status: area_code = the voivodeship name in capitals
    as published, _BRAK_DANYCH = no voivodeship recorded; status_code Wystawiona = issued and not dispensed,
    Zrealizowana = dispensed, Częściowo zrealizowana = partly dispensed) and rx_atc_monthly (by ATC code and month,
-   Poland: area_code PL, atc_code as published, 3 characters). Grain: entity x area_code x status_code x atc_code x
-   period_start. value_status: 'ok'; 'suppressed_lt5' for the publisher's "<5" (1 to 4, not published; value NULL,
-   never 0); any other text is 'unparsed' and fails the accepted_values test. #}
+   Poland: area_code PL, atc_code as published, 3 characters; one row a month has an empty ATC field, kept as
+   _EMPTY: prescriptions without an ATC code, Dev trial 46514274831). Grain: entity x area_code x status_code x
+   atc_code x period_start. value_status: 'ok'; 'suppressed_lt5' for the publisher's "<5" (1 to 4, not published;
+   value NULL, never 0); any other text is 'unparsed' and fails the accepted_values test. #}
 with newest as (
     select *
     from {{ source('cez_open_data', 'cez_open_data_rows') }}
@@ -37,7 +38,7 @@ unioned as (
         'PL' as area_code,
         'Polska' as area_name,
         cast(null as varchar) as status_code,
-        trim(col_1) as atc_code,
+        coalesce(nullif(trim(col_1), ''), '_EMPTY') as atc_code,
         trim(col_4) as value_text,
         source_row_number,
         raw_sha256,
