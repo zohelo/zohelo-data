@@ -33,7 +33,7 @@ skills:
 - Do **not** touch `warehouse/models/gold/poc_fact_*.sql` or `warehouse/tests/fact_grain.sql` unless your Task says
   so. A source's Gold lines go in the source's own files (`docs/source-registration.md`, D34): never add a
   source's line to `warehouse/macros/poc_blocks.sql`, `poc_map_geography.sql` or, for a model of one source,
-  `warehouse/warehouse.yaml` and `_gold.yml`. Rows of `kpi`, `kpi_measure`, `kpi_v2_map`, `unit`, `unit_map` and
+  `warehouse/warehouse.yaml` and `_gold.yml`. A per-block (rule-based) Gold load writes its measure-key rule and its rules for cells that are not plain observed values in a section "Gold by rule" of `docs/sources/<source>.md`, never in `docs/gold-coverage.md`. Rows of `kpi`, `kpi_measure`, `kpi_v2_map`, `unit`, `unit_map` and
   `unit_decimals` go in `warehouse/seed_rows/<list>/<source_system>.csv` (the header line of `_shared.csv`, then
   your rows; D36): never a new row in `_shared.csv` or in another source's file; a row that exists is edited
   where it is. Still shared (`seeds/domain.csv`; `warehouse.yaml` for a metrics model of several sources): your

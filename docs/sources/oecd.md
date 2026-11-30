@@ -15,3 +15,15 @@ Bronze: `bronze.oecd_observations` (generic SDMX CSV rows: series_dimensions/ser
 attribute_names/attribute_values, text). Silver: `silver.oecd_cli`. Terms: OECD Terms and
 Conditions (data reuse incl. commercial, with attribution; dataset-specific third-party limits are
 checked per added dataflow). Restart unit: one selection.
+
+## Gold by rule
+
+The source's rules for the per-block Gold load (`gold.observations`, D35; the shared design is
+[gold-coverage.md](../gold-coverage.md)).
+
+**Measure key.** `oecd:oecd_cli:<UNIT_MEASURE>:<MEASURE>:<ADJUSTMENT>:<TRANSFORMATION>:<METHODOLOGY>@<FREQ>`: every
+dimension of the dataflow other than the area and the frequency defines the measure.
+
+**Cells that are not plain observed values.** A period without a number is not loaded; `OBS_STATUS` becomes the
+status (`A` or none ok, `P`, `E`, `B`, `D`, `U`, `N`; any other code `flagged`, never silently ok), and `F`
+(forecast) is not loaded.

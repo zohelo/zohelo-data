@@ -13,3 +13,17 @@ for the EU27 members (ISO alpha-3), sex as breakdown for attainment (KPIs gerd_g
 Refresh full (D32). Terms: CC BY-SA 4.0: values derived from UIS data are published under CC BY-SA 4.0 with the credit "Source:
 (Adapted from) UNESCO Institute for Statistics (UIS), <URL>, <date of extraction>"; licence row `cc_by_sa_4_0_uis`.
 The UIS `kpi_v2_map` rows stay `needs-block` until publishing carries that licence per series (#2816). Restart unit: one selection.
+
+## Gold by rule
+
+The source's rules for the per-block Gold load (`gold.observations`, D35; the shared design is
+[gold-coverage.md](../gold-coverage.md)).
+
+**Measure key.** `unesco_uis:unesco_uis_observations:<unit>:<base indicator>@A`, as the curated stage: GERD as % of
+GDP (`pct_gdp`) and tertiary attainment 25+ (`pct`); the `.F` and `.M` indicators are the sex breakdown of their
+base indicator (`{"sex": "T|F|M"}`). Countries by ISO alpha-3; the UIS, SDG, MDG, World Bank and UNESCO groupings
+stay `_X` with their code.
+
+**Cells that are not plain observed values.** Magnitude `NA` (not applicable; the API sends 0 in the value field) is
+not loaded; magnitude `NIL` (nil or negligible) is loaded as published with status `flagged`; qualifiers `UIS_EST`
+and `NAT_EST` give `estimated` as in the curated stage, any other qualifier `flagged`.

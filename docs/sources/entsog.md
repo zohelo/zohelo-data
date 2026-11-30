@@ -72,7 +72,23 @@ window (2013–2020), other operators (Yamal system operator PL-TSO-0001, storag
 TSOs), GAZ-SYSTEM's own SWI tables, and conversion of kWh to m³ or TWh (D33: units as published).
 
 **Gold, full coverage (#3350).** Every daily value per point and direction of `silver.entsog_physical_flow` by rule in
-`gold.entsog_*` (`gold.observations`, D35; rule in [gold-coverage.md](../gold-coverage.md)), the point as the breakdown;
+`gold.entsog_*` (`gold.observations`, D35; rule under "Gold by rule" below), the point as the breakdown;
 records without a value and running values are not loaded. Dev trial 45971075181: 73,786 rows (97,546 Silver records,
 23,760 without a value), 38 series, 0 duplicates by series_key × date_key; every curated daily total equals the sum of
 its points.
+
+## Gold by rule
+
+The source's rules for the per-block Gold load (`gold.observations`, D35; the shared design is
+[gold-coverage.md](../gold-coverage.md)).
+
+**Measure key.** `entsog:entsog_physical_flow:kWh/d:<entry|exit>@D`: every point and direction of GAZ-SYSTEM per gas
+day, the point as the breakdown (`{"point": <pointKey>}`, labelled with the point's newest name), no total series:
+the totals and point groups, with their completeness rule, stay in `build_entsog`. Area by the operator's row of the
+map (`PL-TSO-0002` → `PL`).
+
+**Cells that are not plain observed values.** A record without a value (`isNA` or empty) is no row, nor a value that
+is not a finite number, nor a running value (last updated before its gas day ended), unless the day ended more than
+7 days before the newest update in the table (the curated stage's rule, anchored on the data so that the same files
+give the same rows). Confirmed `ok`, Provisional `provisional`. Two records of one point, direction and gas day
+reject the block.

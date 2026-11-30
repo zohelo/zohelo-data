@@ -26,3 +26,16 @@ the unit as the series name states it (D33, nothing rescaled; `index` where the 
 TOTRESV and TOT), WLT = World (`WB:WLD`), the World Bank's other groups (AME, DEV, EMD …) `_X` with their code. Retail sales
 cover 16 EU members, not Poland. Refresh full (D32). Terms: CC BY 4.0 (Data Catalog record 0037798), licence row
 `cc_by_4_0_world_bank_gem`. Restart unit: one series × country group.
+
+## Gold by rule
+
+The source's rules for the per-block Gold load (`gold.observations`, D35; the shared design is
+[gold-coverage.md](../gold-coverage.md)).
+
+**Measure key.** `world_bank_gem:gem_observations:<unit>:<series code>@<A|Q|M>`: a series code is one measure whole
+and each frequency GEM publishes it at is a measure of its own (the curated stage keeps one); every series of source
+15 for every economy (#2904); units as the series name states them (the curated stage's codes for its eight, `as
+named` for TOTRESV and TOT); WLT is the World (`WB:WLD`), the World Bank's other groups stay `_X` with their code.
+
+**Cells that are not plain observed values.** A period that had not ended on the day of the file's version is not
+loaded (the annual rows of the current year are an average or a sum of the months so far); no flags (`ok`).

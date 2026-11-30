@@ -20,3 +20,14 @@ zohelo slice. `silver.ids_observations` is rebuilt in full above the #822 1M-row
 (#2772: 4M ceiling; every archive revises the whole history; rebuilt on a new archive and on any change to the
 shared build fingerprint; review 15 Jan 2027).
 Weekly check Thursday 01:40 UTC.
+
+## Gold by rule
+
+The source's rules for the per-block Gold load (`gold.observations`, D35; the shared design is
+[gold-coverage.md](../gold-coverage.md)).
+
+**Measure key.** `world_bank_ids:ids_observations:_Z:<series code>@A`, as WDI (unit `as named`); the counterpart
+area (creditor) is the breakdown as published (`WLD` = all creditors, `is_total`).
+
+**Cells that are not plain observed values.** A year after the last actual year (the newest year of total external
+debt stocks, as in the curated stage) is a projection of scheduled debt service and is not loaded.

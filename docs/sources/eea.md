@@ -14,3 +14,14 @@ in Gg (= kt) CO2 equivalent, totals with and without LULUCF and CRF sectors 1–
 EEA aggregate `EUA` is not mapped. KPI `ghg_emissions` (total without LULUCF, UNFCCC scope, so without
 international aviation, unlike Eurostat). Refresh full (D32). Terms: CC BY 4.0 under the EEA legal notice, licence
 row `cc_by_4_0_eea`. Restart unit: the dataset version.
+
+## Gold by rule
+
+The source's rules for the per-block Gold load (`gold.observations`, D35; the shared design is
+[gold-coverage.md](../gold-coverage.md)).
+
+**Measure key.** `eea:eea_ghg_inventory:<unit>:<format>:<pollutant>:<sector code>@A`: reporting format, pollutant
+and CRF sector as published define the measure. The aggregate EUA stays `_X`.
+
+**Cells that are not plain observed values.** A row with a notation key and no number is not loaded, nor a 0
+published with a notation key; a number published with a notation key is `flagged`.

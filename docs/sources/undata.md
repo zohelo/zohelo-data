@@ -18,3 +18,16 @@ growth; GERD; internet users; current health expenditure) for the EU27 members a
 additional source of KPIs `gdp_current_prices`, `gdp_per_capita`, `gdp_volume_growth` and `gerd_gdp`, draft KPIs
 `internet_users` and `health_expenditure_gdp`. Tables from UN WPP or ILO estimates are not built (their newest
 year is a projection or an estimate ahead of the data).
+
+## Gold by rule
+
+The source's rules for the per-block Gold load (`gold.observations`, D35; the shared design is
+[gold-coverage.md](../gold-coverage.md)).
+
+**Measure key.** `undata:undata_syb_values:<unit>:<table>:<series>@A`: the Yearbook's series text is the measure
+code, its last brackets the unit as published (`millions of US dollars`), else `as named`. M49 codes are mapped by
+rule in `gold_undata_map.sql` (a country's M49 code is its ISO 3166-1 numeric code, through alpha-3 to the country;
+the curated map's rows win); M49 regions stay `_X`.
+
+**Cells that are not plain observed values.** A row footnoted as a projection is not loaded; footnotes give
+`definition_differs` or `estimated` as in the curated stage.
