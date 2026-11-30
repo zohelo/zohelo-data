@@ -2,7 +2,7 @@ id: CD-021
 name: LinkedIn Community Management API
 short_name: LinkedIn API
 provider: LinkedIn / Microsoft
-status: reviewing
+status: parked
 family: J
 kpi: false
 geography: worldwide
@@ -39,6 +39,7 @@ research:
   evidence: tested
   connection: not-tested
   blockers:
+  - 'Owner decision 30 Nov 2026 (register review, groups A paid market data and B platform APIs): parked for now, to be revisited later. Not public statistics about Poland, and every route needs a paid licence, a platform account or app review, or eligibility zohelo lacks.'
   - 'Owner question (account and app review): the Community Management API serves only organisation pages that the
     app''s users administer, after LinkedIn''s app review of a registered organisation. Register a LinkedIn app for
     zohelo and pass the review, or park CD-021? Recommendation: park. The eight social-platform APIs CD-017 to CD-024
