@@ -21,6 +21,7 @@ code lists every source adds rows to followed on 13 November (D36, below).
 | `docs/sources.md` | `docs/sources/<source>.md` (the same section, as its own file) | – |
 | `warehouse/tests/metrics_value_range.sql`: a row of `bounds`, a branch of the `metrics` union | `warehouse/macros/value_range/<source>.sql`: `poc_value_range__<source>()` with the bounds and the metrics models | the test finds the macros by name (below, "Value ranges") |
 | `warehouse/seeds/source.csv`, `licence.csv`, `kpi.csv`, `kpi_measure.csv`, `kpi_v2_map.csv`, `unit.csv`, `unit_map.csv`, `unit_decimals.csv` | `warehouse/seed_rows/<list>/<source>.csv` (the list's header, then the source's rows; D36, below) | the model `warehouse/models/gold/seed_rows/<list>.sql` reads every CSV file of the folder; Python reads `warehouse/seed_rows.py` `rows()` |
+| `warehouse/observations.py`, `SOURCES`: the per-block Gold entry of a source whose Silver is dbt tables | `gold_observations:` in `ingestion/sources/<source>.yaml` (tables and build stages, `geo_map`, lookups; [gold-coverage.md](gold-coverage.md)) | `observations.py` reads every source's YAML (`declared_entry()`) |
 | `ingestion/register.yaml`: the source's entry in one list of every entry | `ingestion/register/<id lower>.yaml` (the entry as its own file; D42) | readers use `ingestion/common/register.py` `entries()` |
 
 `warehouse.yaml` keeps what belongs to no single source: conformed dimensions, facts, seeds, KPI metrics
@@ -117,6 +118,12 @@ it cannot follow macros found by name; a full parse takes about five seconds.
   name order (rows unchanged). `poc_blocks.sql` keeps only what every source shares: `poc_nuts_pl`,
   `poc_woj_makroregion`, `poc_concepts`, `poc_observations` and its helpers. Still shared: the `optional_parents`
   list itself, for the rare source whose map must read its own Silver table (prefer static codes).
+  Moved (30 November): the per-block Gold entries of the 29 sources whose Silver is dbt tables, from
+  `warehouse/observations.py` `SOURCES` to `gold_observations:` in each source's YAML (comments with them). The
+  resolved `SOURCES` is identical (every entry, key order and value types compared); Eurostat, GUS BDL and GUS DBW
+  stay in the file, their entries carry code. The `gold.observations` row of `docs/operating.md` and the list in
+  `docs/gold-coverage.md` no longer name the sources. Still shared: each source's bullets under "Measure keys by
+  rule" and the quality gates in `docs/gold-coverage.md` (next: into `docs/sources/<source>.md`).
 
 ## Value ranges
 

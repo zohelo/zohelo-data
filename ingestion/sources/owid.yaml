@@ -61,6 +61,14 @@ silver: [silver.owid_observations, silver.owid_charts]
 gold: [gold.build_owid, gold.metrics_co2_consumption_per_capita, gold.metrics_electoral_democracy_index,
        gold.owid_observations, gold.owid_series, gold.owid_measures, gold.owid_geography,
        gold.observations_rejected]
+# Per-block Gold (D35; keys in docs/gold-coverage.md, read by warehouse/observations.py):
+# #3314: every series by rule, chart names from silver.owid_charts; the curated build_owid (countries
+# from 1900) stays the KPI layer.
+gold_observations:
+  tables: {owid_observations: gold_owid_build}
+  geo_map: true
+  lookups:
+    charts: [silver, owid_charts, [chart, short_name, last_updated]]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   owid_observations: {rows: 90000}  # Dev run 43343148738: 60,594 Silver rows, 39,344 Gold rows (4,185 + 20,925 + 14,234)
   owid_charts: {rows: 20}

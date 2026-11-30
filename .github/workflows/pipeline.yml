@@ -82,6 +82,7 @@ env:
   SOURCE_GUS_BDL_API_KEY: ${{ secrets.SOURCE_GUS_BDL_API_KEY }}
   SOURCE_GUS_BDL_WEB_LOGIN: ${{ secrets.SOURCE_GUS_BDL_WEB_LOGIN }}
   SOURCE_GUS_BDL_WEB_PASSWORD: ${{ secrets.SOURCE_GUS_BDL_WEB_PASSWORD }}
+  SOURCE_CEIDG_API_TOKEN: ${{ secrets.SOURCE_CEIDG_API_TOKEN }}
 
 jobs:
   scheduler:
@@ -311,6 +312,7 @@ jobs:
       SOURCE_GUS_BDL_API_KEY: ""
       SOURCE_GUS_BDL_WEB_LOGIN: ""
       SOURCE_GUS_BDL_WEB_PASSWORD: ""
+      SOURCE_CEIDG_API_TOKEN: ""
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -489,6 +491,7 @@ jobs:
       SOURCE_GUS_BDL_API_KEY: ""
       SOURCE_GUS_BDL_WEB_LOGIN: ""
       SOURCE_GUS_BDL_WEB_PASSWORD: ""
+      SOURCE_CEIDG_API_TOKEN: ""
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:

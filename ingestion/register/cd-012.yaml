@@ -2,7 +2,7 @@ id: CD-012
 name: EDGAR APIs, bulk data and filing archives
 short_name: SEC EDGAR
 provider: U.S. Securities and Exchange Commission
-status: reviewing
+status: parked
 family: I
 kpi: false
 geography: United States
@@ -47,6 +47,7 @@ research:
   evidence: tested
   connection: tested
   blockers:
+  - 'Owner decision 30 Nov 2026 (register review): parked for now (US company filings, little value for Poland). The route is simple when wanted: a contact e-mail in the user agent, as SEC requires.'
   - 'Owner question: SEC EDGAR answers HTTP 403 to the User-Agent every zohelo-data extractor sends ("zohelo-data/1.0
     (+https://github.com/zohelo/zohelo-data; public statistics platform)"), on both hosts and every route, which we do not
     work around. The SEC asks automated clients to declare a User-Agent naming the operator and a contact e-mail address

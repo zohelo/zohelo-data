@@ -32,6 +32,13 @@ silver: [silver.wdi_observations, silver.wdi_countries, silver.wdi_indicators]
 # gold.observations (warehouse/observations.py), not by dbt; the block is the Silver table wdi_observations.
 gold: [gold.build_wdi, gold.world_bank_wdi_observations, gold.world_bank_wdi_series, gold.world_bank_wdi_measures,
        gold.world_bank_wdi_geography, gold.observations_rejected]
+# Per-block Gold (D35; keys in docs/gold-coverage.md, read by warehouse/observations.py):
+# WDI: every series by rule; indicator names and units from silver.wdi_indicators.
+gold_observations:
+  tables: {wdi_observations: gold_world_bank_wdi_build}
+  geo_map: true
+  lookups:
+    indicators: [silver, wdi_indicators, [indicator_code, indicator_name, unit_of_measure]]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   wdi_countries: {rows: 1000}  # 265
   wdi_indicators: {rows: 10000}  # 1,498

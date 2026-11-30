@@ -1,0 +1,19 @@
+version: 2
+sources:
+- name: nbp_monetary
+  description: >-
+    NBP monetary statistics (register PLG-004) and MFI and bank balance-sheet statistics (PLG-005), eight workbooks
+    (.xlsx, two of them in .zip archives) on static.nbp.pl
+  database: r2
+  schema: bronze
+  meta:
+    landing: 01_landing/nbp_monetary/
+    loaded_by: ingestion/to_bronze/nbp_monetary/
+    config: ingestion/sources/nbp_monetary.yaml
+  tables:
+  - name: nbp_monetary_cells
+    description: >-
+      One row per non-empty cell (value as stored, sheet, row, column, number format) and one row per merged area
+      (cell_type 'merge', value_text the area, e.g. 'B5:K5') of the newest copy of each workbook; partitioned by entity.
+  - name: nbp_monetary_rejected_files
+    description: Files of nbp_monetary the Bronze decoder rejected, with the reason.

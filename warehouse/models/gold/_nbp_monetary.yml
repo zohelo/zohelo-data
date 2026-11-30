@@ -1,0 +1,18 @@
+version: 2
+models:
+  - name: poc_build_nbp_monetary
+    description: >-
+      Build stage — NBP monetary statistics (PLG-004) and MFI balance-sheet statistics (PLG-005): nine measures of
+      block monetary, Poland, monthly from December 1996 (M3 growth from 2005): M3, M2, M1 and currency in
+      circulation (stocks), M3 annual growth rate (transaction-based, per cent), MFI loans to households and to
+      non-financial corporations, MFI deposits of households and of non-financial corporations (stocks); values as
+      published (PLN million, per cent).
+    columns:
+      - name: measure_key
+        tests: [not_null]
+      - name: date_key
+        tests: [not_null]
+      - name: geography_key
+        tests: [not_null]
+      - name: value
+        tests: [not_null]

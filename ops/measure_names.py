@@ -179,7 +179,9 @@ def build_requests(rows: list[dict], model: str) -> tuple[list[dict], dict]:
                     "max_tokens": MAX_TOKENS,
                     "system": SYSTEM,
                     "tools": [TOOL_SPEC],
-                    "tool_choice": {"type": "tool", "name": TOOL},
+                    # claude-sonnet-5-5 rejects a forced tool ("tool"/"any"): auto, and the system prompt asks for the
+                    # one call; an answer without it is a listed problem in collect (check_result), never a guess.
+                    "tool_choice": {"type": "auto"},
                     "messages": [
                         {
                             "role": "user",

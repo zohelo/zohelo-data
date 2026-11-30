@@ -414,7 +414,30 @@ def gold_list(files: list[Path]) -> list[str]:
             problems.append(
                 f"{source}: gold.observations needs the build stage warehouse/entity/gold_{source}_build.sql"
             )
+    problems += observations_entries(declared.sources())
     return sorted(problems)
+
+
+def observations_entries(sources: dict[str, dict]) -> list[str]:
+    """Every source authorized for gold.observations has a builder entry (warehouse/observations.py, or
+    `gold_observations:` in its own YAML, docs/source-registration.md), and every declared table names a
+    build stage that exists and a Silver table the source lists."""
+    try:
+        from warehouse import observations
+    except ValueError as error:  # a bad or doubled `gold_observations:` declaration
+        return [f"gold_observations: {error}"]
+    problems = []
+    for source, config in sources.items():
+        if "gold.observations" in (config.get("activities") or []) and source not in observations.SOURCES:
+            problems.append(
+                f"{source}: gold.observations needs `gold_observations:` in ingestion/sources/{source}.yaml"
+            )
+        for table, stage in ((config.get("gold_observations") or {}).get("tables") or {}).items():
+            if not (ROOT / "warehouse" / "entity" / f"{stage}.sql").exists():
+                problems.append(f"{source}: gold_observations table {table}: no warehouse/entity/{stage}.sql")
+            if f"silver.{table}" not in (config.get("silver") or []):
+                problems.append(f"{source}: gold_observations table {table} is not in its `silver:` list")
+    return problems
 
 
 GOLD_BLOCK_TAG = re.compile(r"tags\s*=\s*\[[^\]]*['\"]gold_block['\"]")

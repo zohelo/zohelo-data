@@ -1,0 +1,5 @@
+measure_key,name_pl,name_en,unclear
+gus_tourism:accommodation:bed_places:bed_places,Miejsca noclegowe w obiektach noclegowych turystycznych (stan na 31 lipca),Bed places in tourist accommodation establishments (as of 31 July),false
+gus_tourism:accommodation:facilities:establishments,Obiekty noclegowe turystyczne (stan na 31 lipca),Tourist accommodation establishments (as of 31 July),false
+gus_tourism:accommodation:overnight_stays:overnight_stays,Udzielone noclegi w obiektach noclegowych turystycznych,Overnight stays in tourist accommodation establishments,false
+gus_tourism:accommodation:persons:tourists,Turyści korzystający z noclegów w obiektach noclegowych turystycznych,Tourists accommodated in tourist accommodation establishments,false

@@ -1,0 +1,22 @@
+measure_key,name_pl,name_en,unclear
+mf_state_budget:execution_ytd:THS_PLN:balance,"Deficyt/nadwyżka budżetu państwa, narastająco od początku roku","State budget deficit/surplus, cumulative from January",false
+mf_state_budget:execution_ytd:THS_PLN:balance:A,"Deficyt/nadwyżka budżetu państwa, narastająco od początku roku","State budget deficit/surplus, cumulative from January",false
+mf_state_budget:execution_ytd:THS_PLN:eu_funds_result,"Wynik budżetu środków europejskich, narastająco od początku roku","European funds budget result, cumulative from January",false
+mf_state_budget:execution_ytd:THS_PLN:eu_funds_result:A,"Wynik budżetu środków europejskich, narastająco od początku roku","European funds budget result, cumulative from January",false
+mf_state_budget:execution_ytd:THS_PLN:expenditure,"Wydatki budżetu państwa, narastająco od początku roku","State budget expenditure, cumulative from January",false
+mf_state_budget:execution_ytd:THS_PLN:expenditure:A,"Wydatki budżetu państwa, narastająco od początku roku","State budget expenditure, cumulative from January",false
+mf_state_budget:execution_ytd:THS_PLN:financing,"Finansowanie budżetu państwa (−deficyt + przychody), narastająco od początku roku","State budget financing (−deficit + net borrowing), cumulative from January",false
+mf_state_budget:execution_ytd:THS_PLN:financing:A,"Finansowanie budżetu państwa (−deficyt + przychody), narastająco od początku roku","State budget financing (−deficit + net borrowing), cumulative from January",false
+mf_state_budget:execution_ytd:THS_PLN:financing_domestic,"Finansowanie budżetu państwa – źródła krajowe, narastająco od początku roku","State budget financing – domestic sources, cumulative from January",false
+mf_state_budget:execution_ytd:THS_PLN:financing_domestic:A,"Finansowanie budżetu państwa – źródła krajowe, narastająco od początku roku","State budget financing – domestic sources, cumulative from January",false
+mf_state_budget:execution_ytd:THS_PLN:financing_foreign,"Finansowanie budżetu państwa – źródła zagraniczne, narastająco od początku roku","State budget financing – foreign sources, cumulative from January",false
+mf_state_budget:execution_ytd:THS_PLN:financing_foreign:A,"Finansowanie budżetu państwa – źródła zagraniczne, narastająco od początku roku","State budget financing – foreign sources, cumulative from January",false
+mf_state_budget:execution_ytd:THS_PLN:revenue,"Dochody budżetu państwa, narastająco od początku roku","State budget revenue, cumulative from January",false
+mf_state_budget:execution_ytd:THS_PLN:revenue:A,"Dochody budżetu państwa, narastająco od początku roku","State budget revenue, cumulative from January",false
+mf_state_budget:plan:THS_PLN:balance,Deficyt/nadwyżka budżetu państwa według ustawy budżetowej,State budget deficit/surplus per the budget act,false
+mf_state_budget:plan:THS_PLN:eu_funds_result,Wynik budżetu środków europejskich według ustawy budżetowej,European funds budget result per the budget act,false
+mf_state_budget:plan:THS_PLN:expenditure,Wydatki budżetu państwa według ustawy budżetowej,State budget expenditure per the budget act,false
+mf_state_budget:plan:THS_PLN:financing,Finansowanie budżetu państwa (−deficyt + przychody) według ustawy budżetowej,State budget financing (−deficit + net borrowing) per the budget act,false
+mf_state_budget:plan:THS_PLN:financing_domestic,"Finansowanie budżetu państwa – źródła krajowe, według ustawy budżetowej","State budget financing – domestic sources, per the budget act",false
+mf_state_budget:plan:THS_PLN:financing_foreign,"Finansowanie budżetu państwa – źródła zagraniczne, według ustawy budżetowej","State budget financing – foreign sources, per the budget act",false
+mf_state_budget:plan:THS_PLN:revenue,Dochody budżetu państwa według ustawy budżetowej,State budget revenue per the budget act,false

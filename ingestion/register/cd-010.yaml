@@ -2,7 +2,7 @@ id: CD-010
 name: TGE Market Data
 short_name: TGE market data
 provider: Towarowa Giełda Energii (TGE)
-status: reviewing
+status: parked
 family: I
 kpi: false
 geography: Poland
@@ -44,6 +44,7 @@ research:
   evidence: tested
   connection: tested
   blockers:
+  - 'Owner decision 30 Nov 2026 (register review, groups A paid market data and B platform APIs): parked for now, to be revisited later. Not public statistics about Poland, and every route needs a paid licence, a platform account or app review, or eligibility zohelo lacks.'
   - 'Owner question (paid agreement): TGE''s website terms allow its public market data only "do użytku osobistego i
     w celach informacyjnych"; distribution, reproduction or display needs "odrębnej i odpłatnej umowie z TGE"
     (GPW''s 2027 fee schedule: 46,900 PLN a year for spot day-ahead and intraday data; property-rights forwards free

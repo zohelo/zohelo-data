@@ -2,7 +2,7 @@ id: CD-022
 name: Reddit Data API
 short_name: Reddit Data API
 provider: Reddit
-status: reviewing
+status: parked
 family: J
 kpi: false
 geography: worldwide
@@ -40,6 +40,7 @@ research:
   evidence: documented
   connection: not-tested
   blockers:
+  - 'Owner decision 30 Nov 2026 (register review, groups A paid market data and B platform APIs): parked for now, to be revisited later. Not public statistics about Poland, and every route needs a paid licence, a platform account or app review, or eligibility zohelo lacks.'
   - 'Owner question (account and agreement): the Reddit Data API needs a registered app with OAuth credentials
     (oauth.reddit.com is disallowed to the probe by robots.txt), and commercial use needs a separate agreement with
     Reddit. Register an app and ask Reddit for a commercial agreement, or park CD-022? Recommendation: park. The eight

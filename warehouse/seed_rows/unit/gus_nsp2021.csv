@@ -1,0 +1,7 @@
+unit_key,symbol,name_en,name_pl,is_rate,base_unit_key,factor,symbol_en
+rooms,izby,rooms,izby,false,rooms,1,rooms
+rooms_per_dwelling,izby/mieszk.,rooms per dwelling,izby na 1 mieszkanie,true,rooms_per_dwelling,1,rooms/dwelling
+persons_per_dwelling,os./mieszk.,persons per dwelling,osoby na 1 mieszkanie,true,persons_per_dwelling,1,persons/dwelling
+persons_per_room,os./izbę,persons per room,osoby na 1 izbę,true,persons_per_room,1,persons/room
+m2_per_dwelling,m²/mieszk.,m² per dwelling,m² na 1 mieszkanie,true,m2_per_dwelling,1,m²/dwelling
+m2_per_person,m²/os.,m² per person,m² na 1 osobę,true,m2_per_person,1,m²/person

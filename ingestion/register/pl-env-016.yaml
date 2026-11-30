@@ -2,7 +2,7 @@ id: PL-ENV-016
 name: Mapa Hydrogeologiczna Polski (MHP) data
 short_name: PIG-PIB hydrogeological map
 provider: PIG-PIB / Państwowa Służba Hydrogeologiczna
-status: reviewing
+status: parked
 family: G
 kpi: false
 geography: Poland
@@ -42,6 +42,7 @@ research:
   evidence: tested
   connection: tested
   blockers:
+  - 'Owner decision 30 Nov 2026 (register review): parked for now. Permission emails, policy questions and approvals are handled later in a dedicated owner session; the owner question below stays the open item.'
   - 'Owner question: the hydrogeological map''s data (main aquifer extent, yield and vulnerability per sheet) exist as files
     only on a signed paper request to PIG-PIB, free only for public-purpose, teaching or research use, and the PSH portal
     forbids automated downloads; online there are only WMS images. Do you want to send PIG-PIB a written request for the

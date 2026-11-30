@@ -1,0 +1,6 @@
+measure_key,name_pl,name_en,unclear
+rpwdl:register:beds:beds,Łóżka w komórkach organizacyjnych podmiotów leczniczych (RPWDL),Beds in organisational cells of healthcare providers (RPWDL),false
+rpwdl:register:entities:providers,Podmioty lecznicze w rejestrze RPWDL (aktywne księgi rejestrowe),Healthcare providers in the RPWDL register (active ledgers),false
+rpwdl:register:facilities:establishments,Zakłady lecznicze podmiotów leczniczych w rejestrze RPWDL,Establishments of healthcare providers in the RPWDL register,false
+rpwdl:register:organisational_units:units,Jednostki organizacyjne podmiotów leczniczych w rejestrze RPWDL,Organisational units of healthcare providers in the RPWDL register,false
+rpwdl:register:practices:practices,Praktyki zawodowe w rejestrze RPWDL,Professional practices in the RPWDL register,false

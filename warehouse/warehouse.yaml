@@ -71,6 +71,7 @@ gold: [gold.frequency,  # seed warehouse/seeds/frequency.csv
        gold.kpi_v2_map,  # warehouse/seed_rows/kpi_v2_map/ (D36): zohelo-bi first slice, v2 key → concept and source (#2584)
        gold.geography_v2, gold.unit_decimals, gold.kpi_member,  # code lists of published contract v2 (docs/published.md); unit_decimals in warehouse/seed_rows/
        gold.measure_name,  # warehouse/seed_rows/measure_name/ (D36): bilingual measure names of batch-labels.yml (O47)
+       gold.measure_catalog,  # dim_measure with the names of gold.measure_name; read by zohelo-bi's catalogue
        gold.news_outlet,  # seed news_outlet.csv: outlets of the news feeds (topics, O32)
        gold.topic, gold.topic_kpi, gold.topic_keyword, gold.topic_signal, gold.release_kpi,  # topic seeds (O32, docs/topics.md)
        gold.topic_matches, gold.topic_daily, gold.topic_rank, gold.topic_quality,  # topics Gold (O32, docs/topics.md)
@@ -121,6 +122,7 @@ full_rebuild:   # model: {rows: ceiling}
   poc_dim_frequency: {rows: 1000}
   poc_dim_geography: {rows: 120000}
   poc_dim_measure: {rows: 40000}
+  poc_measure_catalog: {rows: 40000}  # one row per dim_measure row
   poc_dim_observation_status: {rows: 1000}
   poc_dim_source: {rows: 1000}
   poc_dim_unit: {rows: 1000}

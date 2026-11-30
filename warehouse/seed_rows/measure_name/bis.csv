@@ -1,0 +1,14 @@
+measure_key,name_pl,name_en,unclear
+bis:cbpol:368,Stopa procentowa banku centralnego na koniec miesiąca,"Central bank policy rate, end of month",false
+bis:credit_gap:770:P.A.A,"Relacja kredytu do PKB w sektorze prywatnym niefinansowym, dane rzeczywiste","Credit-to-GDP ratio, private non-financial sector, actual data",false
+bis:credit_gap:770:P.A.B,"Relacja kredytu do PKB w sektorze prywatnym niefinansowym, trend (jednostronny filtr HP)","Credit-to-GDP ratio, private non-financial sector, trend (one-sided HP filter)",false
+bis:credit_gap:770:P.A.C,Luka kredytowa do PKB w sektorze prywatnym niefinansowym (dane minus trend),"Credit-to-GDP gap, private non-financial sector (actual minus trend)",false
+bis:dsr:367:H,Wskaźnik obsługi zadłużenia gospodarstw domowych i instytucji non-profit,"Debt service ratio, households and NPISHs",false
+bis:dsr:367:N,Wskaźnik obsługi zadłużenia przedsiębiorstw niefinansowych,"Debt service ratio, non-financial corporations",false
+bis:dsr:367:P,Wskaźnik obsługi zadłużenia prywatnego sektora niefinansowego,"Debt service ratio, private non-financial sector",false
+bis:eer:882:N.B,"Nominalny efektywny kurs walutowy, szeroki koszyk (64 gospodarki)","Nominal effective exchange rate, broad basket (64 economies)",false
+bis:eer:882:R.B,"Realny efektywny kurs walutowy wg CPI, szeroki koszyk (64 gospodarki)","Real effective exchange rate, CPI-based, broad basket (64 economies)",false
+bis:spp:628:N,"Ceny nieruchomości mieszkaniowych, nominalne","Residential property prices, nominal",false
+bis:spp:628:R,"Ceny nieruchomości mieszkaniowych, realne (urealnione CPI)","Residential property prices, real (CPI-deflated)",false
+bis:spp:771:N,"Ceny nieruchomości mieszkaniowych, nominalne, zmiana rok do roku","Residential property prices, nominal, year-on-year change",false
+bis:spp:771:R,"Ceny nieruchomości mieszkaniowych, realne (urealnione CPI), zmiana rok do roku","Residential property prices, real (CPI-deflated), year-on-year change",false

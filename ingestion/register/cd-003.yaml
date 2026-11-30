@@ -2,7 +2,7 @@ id: CD-003
 name: Financial Modeling Prep API
 short_name: Financial Modeling Prep
 provider: Financial Modeling Prep
-status: reviewing
+status: parked
 family: I
 kpi: false
 geography: worldwide
@@ -38,6 +38,7 @@ research:
   evidence: documented
   connection: not-tested
   blockers:
+  - 'Owner decision 30 Nov 2026 (register review, groups A paid market data and B platform APIs): parked for now, to be revisited later. Not public statistics about Poland, and every route needs a paid licence, a platform account or app review, or eligibility zohelo lacks.'
   - 'Owner question (paid licence): Financial Modeling Prep sells its API by plan, and by the registration reading
     its personal plans exclude redistribution while public apps need a separate licence; its pages now refuse GitHub
     runners (robots.txt HTTP 403), so the terms cannot be re-read automatically. Buy an FMP commercial licence for

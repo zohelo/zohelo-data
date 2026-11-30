@@ -1,0 +1,10 @@
+measure_key,name_pl,name_en,unclear
+cie_sio:graduates:persons:graduates,Absolwenci zakończonego roku szkolnego,Graduates of the completed school year,false
+cie_sio:schools:persons:pupils,"Uczniowie, dzieci w wychowaniu przedszkolnym i studenci","Pupils, pre-school children and students",false
+cie_sio:schools:persons:pupils_other_type_sections,W tym w oddziałach innego typu szkoły,Of which in sections of another school type,false
+cie_sio:schools:persons:pupils_preschool_sections,W tym w oddziałach przedszkolnych,Of which in pre-school sections,false
+cie_sio:schools:schools:schools,Szkoły i placówki,Schools and institutions,false
+cie_sio:teachers:fte:posts,Nauczyciele w przeliczeniu na pełne etaty,"Teachers, full-time equivalent posts",false
+cie_sio:teachers:persons:full_time,Nauczyciele zatrudnieni w pełnym wymiarze czasu pracy (osoby),Teachers employed full-time (persons),false
+cie_sio:teachers:persons:part_time,Nauczyciele zatrudnieni w niepełnym wymiarze czasu pracy (osoby),Teachers employed part-time (persons),false
+cie_sio:teachers:persons:persons,Nauczyciele (liczba osób),Teachers (number of persons),false

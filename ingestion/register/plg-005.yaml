@@ -2,7 +2,8 @@ id: PLG-005
 name: Banking and MFI balance-sheet statistics
 short_name: NBP banking statistics
 provider: Narodowy Bank Polski (NBP)
-status: reviewing
+source_system: nbp_monetary
+status: built
 family: C
 kpi: true
 geography: Poland
@@ -53,16 +54,9 @@ modelling:
 research:
   priority: review-first
   evidence: documented
-  connection: not-tested
+  connection: tested
   blockers:
-  - 'Owner question: nbp.pl now answers GitHub runners with a bot-protection page ("Pardon Our Interruption", 5,996
-    bytes, on every page, the WordPress content API and the sitemaps; Dev probe run 43831903004, 16 Nov 2026), which
-    we never work around, while the workbooks themselves sit on static.nbp.pl, which answers runners (nbp_bop and nbp_interest_rates
-    load from it). Will you open https://nbp.pl/statystyka-i-sprawozdawczosc/statystyka-monetarna-i-finansowa/ in your
-    browser and paste into issue #2997 the address behind each "Pobierz" (download) link of the pages "Podaż pieniądza
-    M3 i czynniki jego kreacji", "Pieniądz rezerwowy i czynniki jego kreacji", "Bilans NBP (ujęcie monetarne)", "Należności
-    i zobowiązania MIF / banków", "Skonsolidowany bilans MIF" and "Zagregowany bilans pozostałych MIF", or should the
-    NBP e-mail of PLG-001 also ask NBP for these file addresses?'
+  - 'Route (owner, 30 Nov 2026, #2873, overrides the manual-export note of the register review): the files are on static.nbp.pl, which answers runners (Dev probe 46399165310), so the source is an automatic bulk_file source (nbp_monetary), built by #3398 and #3399.'
   - Confirm NBP reuse terms (owner, with PLG-001); until then internal only.
   - Inventory series breaks (estimates before March 2002, sector reclassifications).
   references:

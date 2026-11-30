@@ -72,12 +72,23 @@ A **block** is the unit of rebuild: a Silver entity (Eurostat dataset, BDL subgr
 entities (DBW: the files of one block), or, for a source whose Silver is a dbt table, the table
 itself; a table too large for one block is split by an entity column first.
 
-**A source whose Silver is dbt tables** (#2998, #2943; World Bank WDI, OECD, NBP, BIS, ILOSTAT, UNDP HDR,
-UNdata, UNECE, FAOSTAT, World Bank IDS, EEA, ECB, UNCTAD, World Bank Findex, ICP and WGI, NBP balance of
-payments, UN WPP, UNESCO UIS, World Bank EdStats and GEM, OWID, WHO, the Ministry of Finance's public
-debt, Treasury debt, state budget and local-government budget summaries, ENTSOG gas flows and KNF monthly banking-sector
-data so far) declares them in the
-builder (`tables` of its `SOURCES` entry): each table is one block, named after the table, with its own
+**A source whose Silver is dbt tables** (#2998, #2943; every per-block source except Eurostat, GUS BDL and GUS
+DBW) declares them in its own `ingestion/sources/<source>.yaml` (D34, [source-registration.md](source-registration.md)):
+
+```yaml
+gold_observations:
+  tables: {knf_banking_series: gold_knf_banking_build}   # Silver table (one block) -> warehouse/entity/<stage>.sql
+  geo_map: true          # optional: the source's rows of gold.map_geography decide the areas (lookup geo_map)
+  lookups:               # optional: further small tables the stage reads, name: [namespace, table, [columns]]
+    indicators: [silver, wgi_indicators, [indicator_code, indicator_name, unit_of_measure]]
+  map_model: gold_undata_map                             # optional: codes mapped by rule (UNdata, WHO; section 5)
+  map_views: {iso3166_numeric: gold_iso3166_numeric}
+```
+
+`warehouse/observations.py` turns it into the builder's entry (`tables` of `SOURCES`); Eurostat, GUS BDL and GUS
+DBW keep their entries in that file because they carry code (block functions, a code rewrite). `repo_check` fails
+when a source with `gold.observations` in `activities` has no entry, a declared stage file is missing, or a table is
+not in the source's `silver:` list. Each table is one block, named after the table, with its own
 build stage, because two tables of one source rarely share a shape (UNCTAD's nine tables do, one macro
 builds them all, so they share one stage). The block's Silver files are the
 table's current data files, taken from the table's file list, so the plan still reads metadata only.
@@ -248,8 +259,9 @@ one. It is retried when its recipe changes.
 - **World Bank EdStats.** `world_bank_edstats:edstats_pisa:score:<base indicator>@A`: one measure per PISA subject, the
   `.FE` and `.MA` indicators its sex breakdown, as the curated stage. The OECD average (`OED`) stays `_X`.
 - **World Bank GEM.** `world_bank_gem:gem_observations:<unit>:<series code>@<A|Q|M>`: a series code is one measure
-  whole and each frequency GEM publishes it at is a measure of its own (the curated stage keeps one); units as the
-  curated stage names them per series.
+  whole and each frequency GEM publishes it at is a measure of its own (the curated stage keeps one); every series of
+  source 15 for every economy (#2904); units as the series name states them (the curated stage's codes for its eight,
+  `as named` for TOTRESV and TOT); WLT is the World (`WB:WLD`), the World Bank's other groups stay `_X` with their code.
 - **OWID.** `owid:owid_observations:<unit>:<chart>@A`: a chart's one value column is one measure, units as the curated
   stage. An entity without a code (OWID's continents, Maddison regions, states before German and Italian
   unification) keeps its published name as the source code; it and OWID's other `OWID_…` codes stay `_X`.
