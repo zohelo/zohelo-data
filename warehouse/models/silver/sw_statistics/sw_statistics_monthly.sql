@@ -18,7 +18,8 @@
                     month, rows Ewidencyjnie ogółem (registered), miejsca wyłączone z pojemności (places out of use), przebywający poza
                     terenem (held outside the units), Faktycznie ogółem (actual), oddziały mieszkalne (residential
                     wards), pozostałe oddziały (other wards); each column belongs to the row-3 heading at or left of
-                    it; footnote rows below the table are left out
+                    it; footnote rows below the table are left out. A column dated otherwise is not read: the
+                    October 2021 workbook dates its capacity column 31.10.2010, so that month has no capacity rows
    Values as published: numbers only. A dash is status none with no value, 'x' not applicable with no value, any
    other text unparsed with no value (the accepted_values test on cell_status fails on it). Empty cells are no rows,
    never zeros. #}
