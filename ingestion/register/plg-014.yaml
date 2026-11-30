@@ -2,7 +2,8 @@ id: PLG-014
 name: CEIDG and Biznes.gov.pl Data Warehouse/API
 short_name: CEIDG
 provider: Ministry of Economic Development and Technology
-status: approved
+status: built
+source_system: ceidg
 family: E
 kpi: false
 geography: Poland
@@ -14,12 +15,14 @@ coverage: Current warehouse; history/change retention require verification.
 access:
   endpoint: https://dane.biznes.gov.pl/
   kind: api
-  interfaces: [REST API (CEIDG data warehouse API v2), JSON, HTML]
-  auth: Free account on the CEIDG and Biznes.gov.pl data warehouse is required; API v2 uses a token (see the integrator
-    documentation).
+  interfaces: [REST API (CEIDG data warehouse API v3, https://dane.biznes.gov.pl/api/ceidg/v3/firmy), JSON, HTML]
+  auth: Free account on the CEIDG and Biznes.gov.pl data warehouse is required; the API takes a Bearer token (repository
+    secret SOURCE_CEIDG_API_TOKEN, owner, 30 Nov 2026). The v2 paths of the integrator guide answer 404 since November
+    2026 (Dev runs 46366424288, 46423647984).
   cost: free
-  limits: 'API v2: more than 50 requests in 180 s triggers a 180 s pause (HTTP 429); documented optimal interval 3.6 s between
-    requests; page size via limit (default 50).'
+  limits: 'More than 50 requests in 180 s triggers a 180 s pause (HTTP 429), 1,000 an hour; documented optimal interval 3.6 s
+    between requests; v3 limit 1-25 per page. Filters wojewodztwo (Polish name), status (five values), pkd (full subclass
+    code only), dataod/datado (start date); an unknown or unmatched filter answers HTTP 204.'
 licence:
   status: unresolved
   notes: 'Terms: no data licence found. https://dane.biznes.gov.pl/ says "Aby skorzystać z Hurtowni danych CEIDG i Biznes.gov.pl
@@ -43,15 +46,9 @@ research:
   evidence: tested
   connection: tested
   blockers:
-  - 'Owner question (26 Nov 2026, sources lane, #2873): will you create the account on the CEIDG and Biznes.gov.pl data
-    warehouse (https://dane.biznes.gov.pl/), obtain an API v2 token and add it as the repository secret SOURCE_CEIDG_API_TOKEN?
-    Every route to the data needs that account: the API v2 takes a token and the site says "Aby skorzystać z Hurtowni danych
-    CEIDG i Biznes.gov.pl musisz posiadać konto"; no workflow passes a CEIDG secret (.github/workflows/dev.yml and
-    pipeline.yml on main, 26 Nov 2026), so nothing can be extracted or proven. The route is approved; the build starts
-    when the secret exists and keeps business attributes and counts only (no names or addresses of natural persons).
-    Open issue for this question: #3049.'
-  - 'Licence unresolved: no reuse terms for the data; personal-data allowlist for natural persons'
-  - Document change semantics (current-state service, no CDC)
+  - 'Licence unresolved: no reuse terms for the data; built and kept internal (O44). Personal data: the build keeps counts
+    only; each answer''s sample entry is dropped before Landing.'
+  - Document change semantics (current-state service, no CDC); history comes from the monthly reads.
   references:
   - https://dane.biznes.gov.pl/
   - https://www.biznes.gov.pl/en/portal/034100
