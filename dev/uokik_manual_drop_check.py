@@ -9,7 +9,7 @@ for env in ("STORAGE_LANDING_BUCKET_NAME", "STORAGE_LAKEHOUSE_BUCKET_NAME"):
     bucket = os.environ.get(env, "")
     if not bucket:
         continue
-    for prefix in ("00_manual/", ""):
+    for prefix in ("00_manual/", "01_landing/uokik_decisions/", ""):
         resp = c.list_objects_v2(Bucket=bucket, Prefix=prefix, MaxKeys=1000) if prefix else None
         if prefix:
             for o in resp.get("Contents", []):
