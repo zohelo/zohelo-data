@@ -31,6 +31,11 @@ silver: [silver.ids_observations, silver.ids_series]
 gold: [gold.build_ids, gold.metrics_external_debt_stocks, gold.metrics_external_debt_gni, gold.metrics_external_debt_service,
        gold.metrics_external_debt_service_gni, gold.metrics_external_debt_service_exports, gold.world_bank_ids_observations,
        gold.world_bank_ids_series, gold.world_bank_ids_measures, gold.world_bank_ids_geography, gold.observations_rejected]
+# Per-block Gold (D35; keys in docs/gold-coverage.md, read by warehouse/observations.py):
+# Every series by rule; the curated build_world_bank_ids stays the KPI layer.
+gold_observations:
+  tables: {ids_observations: gold_world_bank_ids_build}
+  geo_map: true
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   ids_observations: {rows: 4000000, exception: "#2772"}  # 2,647,628 (Dev trial 43085820597); #822 exception, review 2027-01-15
   ids_series: {rows: 2000}  # 577

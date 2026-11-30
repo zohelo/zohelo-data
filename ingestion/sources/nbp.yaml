@@ -28,6 +28,12 @@ silver: [silver.nbp_fx_rates, silver.nbp_gold_fixings]
 # and nbp_gold_fixings.
 gold: [gold.build_nbp, gold.nbp_observations, gold.nbp_series, gold.nbp_measures, gold.nbp_geography,
        gold.observations_rejected]
+# Per-block Gold (D35; keys in docs/gold-coverage.md, read by warehouse/observations.py):
+# No areas: exchange rates and the gold price belong to no territory (_Z).
+gold_observations:
+  tables:
+    nbp_fx_rates: gold_nbp_build
+    nbp_gold_fixings: gold_nbp_build_gold_fixings
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   nbp_fx_rates: {rows: 1000000}  # 428,392 (20 Oct, Dev run 39374769989)
   nbp_gold_fixings: {rows: 20000}  # 3,479 (20 Oct, Dev run 39374769989)

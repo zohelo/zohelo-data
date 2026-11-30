@@ -46,6 +46,11 @@ silver: [silver.edstats_pisa]
 gold: [gold.build_world_bank_edstats,
        gold.world_bank_edstats_observations, gold.world_bank_edstats_series, gold.world_bank_edstats_measures, gold.world_bank_edstats_geography,
        gold.observations_rejected]
+# Per-block Gold (D35; keys in docs/gold-coverage.md, read by warehouse/observations.py):
+# #3314: every series by rule; the curated build_world_bank_edstats stays the KPI layer.
+gold_observations:
+  tables: {edstats_pisa: gold_world_bank_edstats_build}
+  geo_map: true
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   edstats_pisa: {rows: 5700}  # 3,777: 9 indicators × up to 85 economies × 7 cycles 2000-2018 (Dev trial 43291944406)
   poc_build_world_bank_edstats: {rows: 2300}  # 1,517: 3 subjects × EU27 × 7 cycles × 3 sexes, values only (Dev trial 43291944406)

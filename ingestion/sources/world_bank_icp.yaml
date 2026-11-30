@@ -28,6 +28,11 @@ silver: [silver.icp_observations]
 # gold.observations (warehouse/observations.py), not by dbt; the block is the Silver table icp_observations.
 gold: [gold.build_icp, gold.world_bank_icp_observations, gold.world_bank_icp_series, gold.world_bank_icp_measures,
        gold.world_bank_icp_geography, gold.observations_rejected]
+# Per-block Gold (D35; keys in docs/gold-coverage.md, read by warehouse/observations.py):
+# Every series by rule (economy codes as WDI); the curated build_icp stays the KPI layer.
+gold_observations:
+  tables: {icp_observations: gold_world_bank_icp_build}
+  geo_map: true
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   icp_observations: {rows: 350000}  # 231,174 (Dev trial 43085820597)
   poc_build_icp: {rows: 1250}  # 817 (Dev check 43092680524): 2 measures, 2017 and 2021 only

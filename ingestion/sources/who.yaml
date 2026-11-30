@@ -38,6 +38,16 @@ silver: [silver.who_observations]
 gold: [gold.build_who,
        gold.who_observations, gold.who_series, gold.who_measures, gold.who_geography,
        gold.observations_rejected]
+# Per-block Gold (D35; keys in docs/gold-coverage.md, read by warehouse/observations.py):
+# Every series and area by rule; areas by M49 code through ISO 3166-1 like UNdata (gold_who_map.sql:
+# the curated map keys the EU27 members and World only); the curated build_who stays the KPI layer.
+gold_observations:
+  tables: {who_observations: gold_who_build}
+  geo_map: true
+  lookups:
+    areas: [gold, dim_geography, [geography_key, iso3, level_name]]
+  map_model: gold_who_map
+  map_views: {iso3166_numeric: gold_iso3166_numeric}
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   who_observations: {rows: 40000}  # 25,872: 2 indicators × ~4,300 area-years × 3 sexes (Dev trial 43159213097)
   poc_build_who: {rows: 6000}  # 3,696: 28 areas × 22 years × 3 sexes × 2 indicators (Dev trial 43159213097)

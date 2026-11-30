@@ -63,6 +63,11 @@ silver: [silver.ecb_observations]
 # gold.observations (warehouse/observations.py), not by dbt; the block is the Silver table ecb_observations.
 gold: [gold.build_ecb, gold.metrics_m3_growth, gold.metrics_ecb_deposit_rate, gold.ecb_observations, gold.ecb_series,
        gold.ecb_measures, gold.ecb_geography, gold.observations_rejected]
+# Per-block Gold (D35; keys in docs/gold-coverage.md, read by warehouse/observations.py):
+# Every series by rule; the curated build_ecb stays the KPI layer.
+gold_observations:
+  tables: {ecb_observations: gold_ecb_build}
+  geo_map: true
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   ecb_observations: {rows: 485000}  # 322,020 (Dev trial 43099368908, eight selections); 1.5 x
   poc_build_ecb: {rows: 207000}  # 138,323 (Dev trial 43099368908); 1.5 x

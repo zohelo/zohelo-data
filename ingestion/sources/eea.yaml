@@ -28,6 +28,11 @@ silver: [silver.eea_ghg_inventory]
 # gold.observations (warehouse/observations.py), not by dbt; the block is the Silver table eea_ghg_inventory.
 gold: [gold.build_eea, gold.eea_observations, gold.eea_series, gold.eea_measures, gold.eea_geography,
        gold.observations_rejected]
+# Per-block Gold (D35; keys in docs/gold-coverage.md, read by warehouse/observations.py):
+# Every series by rule; the curated build_eea stays the KPI layer.
+gold_observations:
+  tables: {eea_ghg_inventory: gold_eea_build}
+  geo_map: true
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   eea_ghg_inventory: {rows: 1000000}  # 692,640: 33 areas × 9 pollutants × 166 sectors, 1990-2024 (Dev trial 43282453427); D32: one dataset replaced whole a few times a year
   poc_build_eea: {rows: 10000}  # 6,615: 27 countries × 7 sectors × 1990-2024, values only (Dev trial 43282453427)
