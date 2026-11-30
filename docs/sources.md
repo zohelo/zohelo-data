@@ -5,7 +5,7 @@ All candidate sources (about 200) are listed in the source register
 kind, endpoint, interfaces, auth, limits, licence status, update behaviour, history and
 incremental load approach, identifiers, research priority and blockers) and a `status`
 (table below). A new entry is a new file; a review or build edits only its own entry's file. `family`,
-`short_name` and `kpi` follow `.github/backlog/assets/register-fields.md`. The id prefix (GL, PLS, PL-ENV, PLG,
+`short_name` and `kpi` follow `.github/backlog/assets/register-fields.md`; `domains` lists the entry's top-level domains of `warehouse/seeds/domain.csv` (economy, finance, business, labour, population, health, education, society, housing, environment, transport, state), each once (`repo_check`). The id prefix (GL, PLS, PL-ENV, PLG,
 CD, EX, TP) groups the entries. An onboarded source links to its declaration
 via `source_system`. The route of each onboarded source is its own file
 [`docs/sources/<source_system>.md`](sources/) ([source-registration.md](source-registration.md)); this page takes

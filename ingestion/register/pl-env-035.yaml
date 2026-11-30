@@ -7,7 +7,7 @@ family: G
 kpi: false
 geography: Poland
 provider_type: national-public
-domains: [spatial planning, land use]
+domains: [housing]
 entities: [planning act, spatial dataset, planning document]
 granularity: Published planning-document categories and related spatial layers; current machine-readable object coverage
   varies by authority.

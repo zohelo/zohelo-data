@@ -8,7 +8,7 @@ family: D
 kpi: true
 geography: Poland
 provider_type: national-public
-domains: [public procurement]
+domains: [state]
 entities: [contracting authority, supplier, procurement notice]
 granularity: National procurement notice/statistics and procedure-plan records.
 coverage: Platform-era notices; history/legacy migration need confirmation.

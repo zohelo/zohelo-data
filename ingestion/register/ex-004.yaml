@@ -8,7 +8,7 @@ family: J
 kpi: false
 geography: multicountry
 provider_type: international-public
-domains: [innovation, intellectual-property]
+domains: [business, education]
 entities: [patent-publication, patent-family, applicant]
 granularity: 'Statistics workbooks: count of European patent applications or granted patents by country of residence of the
   applicant, field of technology and year. Linked open EP data: one record per EP application and publication.'

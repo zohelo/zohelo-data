@@ -8,7 +8,7 @@ family: D
 kpi: true
 geography: Poland
 provider_type: national-public
-domains: [local government finance, budget]
+domains: [finance]
 entities: [municipality, county, city with county rights, voivodeship]
 granularity: Individual reporting-unit lines plus aggregates and forecasts.
 coverage: Annual sections 2018–2026 and archive to 2001.

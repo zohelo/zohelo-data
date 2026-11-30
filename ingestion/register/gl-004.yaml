@@ -8,7 +8,7 @@ family: A
 kpi: true
 geography: worldwide
 provider_type: international-public
-domains: [education, skills, survey]
+domains: [education]
 entities: [student, school, country]
 granularity: 'Built: country mean score per subject (reading, mathematics, science) and sex per assessment year, as
   published by the OECD and republished by the World Bank EdStats. The OECD databases themselves are anonymised

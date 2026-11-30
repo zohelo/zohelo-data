@@ -7,7 +7,7 @@ family: F
 kpi: false
 geography: Poland
 provider_type: national-public
-domains: [public audit, government performance]
+domains: [state]
 entities: [audit, public institution, government programme]
 granularity: Audit result by publication date, division, unit, number and document type.
 coverage: Search offers all-time/chosen periods; first record not stated.

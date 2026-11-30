@@ -8,7 +8,7 @@ family: A
 kpi: true
 geography: worldwide
 provider_type: international-public
-domains: [telecommunications, digital-connectivity, prices, infrastructure]
+domains: [economy, transport]
 entities: [country, operator-aggregate, person-aggregate]
 granularity: Country/indicator/year with indicator-specific technology, access, household or sex breakdowns.
 coverage: Global ICT indicators; exact history and country availability vary by series.

@@ -9,7 +9,7 @@ family: J
 kpi: false
 geography: Poland
 provider_type: national-public
-domains: [release-calendar, official-statistics]
+domains: [finance]
 entities: [release]
 granularity: 'Statistics publication dates: one expected release date per NBP data category and month, with the
   reference period in brackets (SDDS advance release calendar). MPC meeting dates are not in this route (see

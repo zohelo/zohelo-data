@@ -7,7 +7,7 @@ family: J
 kpi: false
 geography: worldwide
 provider_type: commercial
-domains: [social-media, marketing]
+domains: [business, society]
 entities: [professional-account, media, comment, insight]
 granularity: Media and account data for authorized Instagram professional accounts; fields depend on API and permissions.
 coverage: Primarily current account/media state; not a complete public Instagram history.

@@ -7,7 +7,7 @@ family: J
 kpi: false
 geography: worldwide
 provider_type: commercial
-domains: [professional-social-media, marketing]
+domains: [business, society]
 entities: [organization-page, authorized-member, post, comment, reaction]
 granularity: Organization-page content, followers, roles, activity and analytics within approved products.
 coverage: Current authorized organization/member scope; no general member or public-network archive.

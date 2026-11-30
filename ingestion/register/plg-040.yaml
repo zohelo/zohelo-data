@@ -7,9 +7,7 @@ family: C
 kpi: true
 geography: Poland
 provider_type: national-public
-domains:
-- investment funds
-- asset management
+domains: [finance]
 entities:
 - country
 - fund type

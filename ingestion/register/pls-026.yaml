@@ -8,7 +8,7 @@ family: E
 kpi: false
 geography: Poland
 provider_type: national-public
-domains: [cultural heritage, monuments, historic buildings]
+domains: [society, housing]
 entities: [heritage asset, address, territorial unit]
 granularity: One heritage-record card/list entry; public dataset metadata indicates records are created under
   heritage law.

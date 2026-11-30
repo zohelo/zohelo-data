@@ -805,7 +805,7 @@ STATUSES = {
     "parked",
 }
 FAMILIES = set("ABCDEFGHIJK")
-REQUIRED = ("family", "kpi", "short_name")
+REQUIRED = ("family", "kpi", "short_name", "domains")
 
 
 def register(files: list[Path]) -> list[str]:
@@ -851,6 +851,24 @@ def register(files: list[Path]) -> list[str]:
         f"register: {e.get('id')}: short_name {e.get('short_name')!r}"
         for e in entries
         if "short_name" in e and not (isinstance(e["short_name"], str) and 0 < len(e["short_name"]) <= 40)
+    ]
+    # domains: the entry's top-level domains of warehouse/seeds/domain.csv (#1095), not free text.
+    domain_keys = {
+        r["domain_key"]
+        for r in csv.DictReader((ROOT / "warehouse/seeds/domain.csv").open(encoding="utf-8"))
+        if r["level"] == "domain"
+    }
+    problems += [
+        f"register: {e.get('id')}: domains {e.get('domains')!r}: a non-empty list of the domain keys "
+        f"{', '.join(sorted(domain_keys))}, each once"
+        for e in entries
+        if "domains" in e
+        and not (
+            isinstance(e["domains"], list)
+            and e["domains"]
+            and len(set(e["domains"])) == len(e["domains"])
+            and set(e["domains"]) <= domain_keys
+        )
     ]
     linked = {e["source_system"] for e in entries if e.get("source_system")}
     declared = {f.stem for f in files if f.parent == Path("ingestion/sources") and f.suffix == ".yaml"}

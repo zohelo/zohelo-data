@@ -8,7 +8,7 @@ family: G
 kpi: true
 geography: Poland
 provider_type: national-public
-domains: [air quality, environment]
+domains: [environment]
 entities: [monitoring station, sensor, observation]
 granularity: Station/sensor pollutant readings and indexes.
 coverage: 'Current operational data; the API keeps the last three days of hourly values (Dev probes of #2960), so its

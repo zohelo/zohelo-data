@@ -8,7 +8,7 @@ family: G
 kpi: true
 geography: Poland
 provider_type: national-public
-domains: [electricity prices, renewable energy, regulation]
+domains: [environment, state]
 entities: [market indicator, installation aggregate, technology]
 granularity: Quarterly/annual price indicators and annual aggregates for small renewable installations.
 coverage: 'Built: average electricity price on the competitive market yearly 2008-2025 and quarterly 2015 Q2-2026 Q2 (page

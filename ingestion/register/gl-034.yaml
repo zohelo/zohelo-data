@@ -7,7 +7,7 @@ family: G
 kpi: true
 geography: worldwide
 provider_type: international-public
-domains: [energy, emissions, prices, balances]
+domains: [economy, environment]
 entities: [country, fuel, sector]
 granularity: Country/fuel/product/flow/sector/year at dataset-specific energy-balance grain.
 coverage: Global/multicountry datasets with different coverage and history; substantial products may be subscriber-only.

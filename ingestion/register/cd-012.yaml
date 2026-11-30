@@ -7,7 +7,7 @@ family: I
 kpi: false
 geography: United States
 provider_type: national-public
-domains: [corporate-filings, company-fundamentals]
+domains: [business]
 entities: [issuer, filing, reported-fact, security]
 granularity: Submission/filing metadata and XBRL fact by CIK, taxonomy, unit and period; original filing documents by accession.
 coverage: Filing archives span EDGAR history; structured XBRL APIs cover filings since 2009, with scope qualifications.

@@ -9,7 +9,7 @@ family: B
 kpi: true
 geography: Poland; regional detail varies
 provider_type: national-public
-domains: [farm social insurance, pensions, benefits, accidents]
+domains: [finance, labour]
 entities: [insured-person aggregate, beneficiary aggregate, territorial unit]
 granularity: Quarter/annual aggregate table for insured persons, beneficiaries or claims; finest geography varies.
 coverage: 'Sheet Świadczenia: average monthly beneficiaries and benefit by benefit type, quarters and years from I quarter 2020; series break from III quarter 2025 (survivors'' pensions include those paid with other pensions, footnote 2); Dev probes 43084312730, 43085156243, 11 Nov 2026.'

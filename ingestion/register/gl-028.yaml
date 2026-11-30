@@ -8,7 +8,7 @@ family: A
 kpi: true
 geography: worldwide
 provider_type: international-public
-domains: [human-development, inequality, gender, poverty]
+domains: [labour, population, society]
 entities: [country, country-group]
 granularity: Country/year/index and component; some thematic indices have different country/time coverage.
 coverage: 193 countries and territories in Country Insights; index histories vary. HDI series is recalculated

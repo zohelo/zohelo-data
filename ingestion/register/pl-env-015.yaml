@@ -8,7 +8,7 @@ family: G
 kpi: false
 geography: Poland
 provider_type: national-public
-domains: [minerals, mining, geology]
+domains: [business, environment]
 entities: [deposit, mining area, concession]
 granularity: Deposit, mining area/land and concession records with geometry.
 coverage: Current national state of documented deposits, mining areas and mining terrains, plus selected archival layers

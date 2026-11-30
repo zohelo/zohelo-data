@@ -7,9 +7,7 @@ family: E
 kpi: false
 geography: Poland
 provider_type: national-public
-domains:
-- medicines
-- pharmaceutical products
+domains: [health]
 entities:
 - medicinal product
 granularity: 'One record per medicinal product authorised in Poland (human and veterinary): name, form, strength, ATC code,

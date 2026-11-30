@@ -7,9 +7,7 @@ family: C
 kpi: true
 geography: Poland
 provider_type: national-public
-domains:
-- international reserves
-- foreign currency liquidity
+domains: [finance]
 entities:
 - country
 granularity: 'IMF SDDS template on international reserves and foreign currency liquidity: official reserve assets, other foreign

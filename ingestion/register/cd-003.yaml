@@ -7,7 +7,7 @@ family: I
 kpi: false
 geography: worldwide
 provider_type: commercial
-domains: [financial-markets, company-fundamentals, corporate-filings]
+domains: [finance, business]
 entities: [security, enterprise, filing]
 granularity: Security quotes, statements, company profiles, estimates, news and filing-related endpoints by plan.
 coverage: History varies by endpoint and subscription; no blanket depth should be assumed.

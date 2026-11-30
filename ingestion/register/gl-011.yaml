@@ -8,7 +8,7 @@ family: A
 kpi: true
 geography: worldwide
 provider_type: international-public
-domains: [prices, purchasing-power, national-accounts]
+domains: [economy]
 entities: [country]
 granularity: Economy/reference-year/basic-heading or aggregate, depending release.
 coverage: Global comparison rounds; reference years and participating economies vary.

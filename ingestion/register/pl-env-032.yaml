@@ -8,7 +8,7 @@ family: H
 kpi: false
 geography: Wrocław, Poland
 provider_type: subnational-public
-domains: [public transport, municipal open data]
+domains: [housing, transport]
 entities: [route, trip, stop, vehicle]
 granularity: Static GTFS snapshots of Wrocław public transport (ZIP); vehicle positions are a separate live dataset.
 coverage: 'Timetable dataset published 19 Dec 2017; the listing keeps earlier snapshots (newest named 17 Oct 2026). Vehicle

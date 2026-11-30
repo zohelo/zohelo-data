@@ -7,7 +7,7 @@ family: G
 kpi: false
 geography: Poland
 provider_type: national-public
-domains: [protected areas, biodiversity, habitats]
+domains: [environment]
 entities: [protected area, species site, habitat]
 granularity: Protected-area boundaries plus protected species/habitat spatial records.
 coverage: Current national services; CRFOP updates depend on regional/local authorities and archive depth is unknown.

@@ -9,7 +9,7 @@ family: C
 kpi: true
 geography: Poland
 provider_type: national-public
-domains: [macroeconomics, external sector, investment]
+domains: [economy]
 entities: [country]
 granularity: 'International investment position: assets and liabilities by functional category, instrument and
   sector, end of quarter, in million PLN, EUR and USD (iip_q). Other external statistics (external debt, reserves)

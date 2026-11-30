@@ -7,7 +7,7 @@ family: A
 kpi: true
 geography: worldwide
 provider_type: international-public
-domains: [health, mortality, disease, health-systems]
+domains: [population, health]
 entities: [country, region, person-aggregate]
 granularity: Indicator/location/time with indicator-specific dimensions such as sex, age and residence.
 coverage: Worldwide; period and completeness vary by indicator; some time dimensions span multiple years.

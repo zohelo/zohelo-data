@@ -9,7 +9,7 @@ family: J
 kpi: false
 geography: Poland
 provider_type: national-public
-domains: [release-calendar, official-statistics]
+domains: [economy]
 entities: [release]
 granularity: 'One GUS publication on a day: title and link (signal releases at 09:30 Warsaw; the page gives no time).'
 coverage: Forthcoming releases; past days of the window kept in Bronze (latest copy per page).

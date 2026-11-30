@@ -8,7 +8,7 @@ family: G
 kpi: false
 geography: Poland
 provider_type: national-public
-domains: [topography, buildings, transport, land cover]
+domains: [housing, environment, transport]
 entities: [topographic feature, building, road, waterbody]
 granularity: Vector topographic objects at 1:10,000 database scope; packages by county, voivodeship or country.
 coverage: Current national packages; some archived editions are published, but systematic depth was not established.

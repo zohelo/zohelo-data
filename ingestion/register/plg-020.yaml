@@ -8,7 +8,7 @@ family: F
 kpi: false
 geography: Poland
 provider_type: national-public
-domains: [competition, consumer protection, enforcement]
+domains: [business, state]
 entities: [enterprise, government decision]
 granularity: Decision/document by case number, date, area and party.
 coverage: Historical coverage depends on collection; start not established.

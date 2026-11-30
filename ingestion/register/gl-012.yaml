@@ -7,7 +7,7 @@ family: A
 kpi: true
 geography: worldwide
 provider_type: international-public
-domains: [macroeconomy, forecasts, fiscal]
+domains: [economy, finance]
 entities: [country, country-group]
 granularity: Country/group/indicator/year and vintage; actuals and forecasts coexist.
 coverage: 1980-present plus mostly five forecast years; gaps vary. Historical forecast archive and vintage appendices

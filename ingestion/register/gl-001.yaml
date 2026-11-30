@@ -8,7 +8,7 @@ family: A
 kpi: true
 geography: multicountry-Europe
 provider_type: international-public
-domains: [economy, population, labour, trade, health, education, environment]
+domains: [economy, labour, population, health, education, environment]
 entities: [country, region, person-aggregate, enterprise-aggregate]
 granularity: Dataset cube, often country/year, with sex, age, unit, activity and NUTS region.
 coverage: EU/EEA, candidates and partners; start varies. Only the latest version is held.

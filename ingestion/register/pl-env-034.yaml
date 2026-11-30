@@ -8,7 +8,7 @@ family: B
 kpi: true
 geography: Poland
 provider_type: national-public
-domains: [broadband, telecommunications, digital infrastructure]
+domains: [transport]
 entities: [address point, operator, technology, planned investment, market aggregate]
 granularity: 'Quarterly report "Polska w zasięgu stacjonarnego dostępu do internetu" (data of internet.gov.pl, SIDUSIS):
   counts of address points and of coverages (zasięgi) by bandwidth class, medium and service type, for Poland (national

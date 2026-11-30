@@ -8,7 +8,7 @@ family: A
 kpi: true
 geography: worldwide
 provider_type: international-public
-domains: [enterprise, business-climate, survey]
+domains: [economy, business]
 entities: [country, enterprise]
 granularity: Anonymized firm response with survey weights; published indicators by economy/topic.
 coverage: Over 160 economies; survey years and panels vary; formal, informal and micro-enterprise programs differ.

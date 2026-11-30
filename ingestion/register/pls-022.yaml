@@ -9,7 +9,7 @@ kpi: true
 geography: Poland by voivodeship (two-digit GUS voivodeship id in the workbooks opened); no powiat, gmina or school level
   seen
 provider_type: national-public
-domains: [students, teachers, graduates, special education, preschool, languages]
+domains: [education]
 entities: [student-aggregate, teacher-aggregate, graduate-aggregate, territorial unit, school type, governing body]
 granularity: One workbook per topic and reference date (30 September); rows are counts by voivodeship, school type, pupil
   category, age or grade, sex or governing body; no pupil- or school-level records.

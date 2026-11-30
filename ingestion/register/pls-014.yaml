@@ -8,7 +8,7 @@ family: B
 kpi: true
 geography: Poland; NFZ branch and provider
 provider_type: national-public
-domains: [healthcare contracts, providers, public spending]
+domains: [finance, health]
 entities: [healthcare provider, contract, service product, NFZ branch]
 granularity: Agreement/plan/month at provider and contract-product level; data cover contracts by regional NFZ branches.
 coverage: Contracts from 2008 according to product terms.

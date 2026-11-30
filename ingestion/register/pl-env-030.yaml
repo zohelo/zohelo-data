@@ -8,7 +8,7 @@ family: H
 kpi: false
 geography: Poznań service area, Poland
 provider_type: subnational-public
-domains: [public transport, municipal open data]
+domains: [housing, transport]
 entities: [route, trip, stop, vehicle]
 granularity: Static GTFS of ZTM Poznań (9 text files); GTFS-Realtime feeds are live snapshots.
 coverage: The feed covers about two weeks ahead (12-27 Nov 2026 on the probe day); the portal lists earlier files.

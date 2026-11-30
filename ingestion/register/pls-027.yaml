@@ -8,7 +8,7 @@ family: B
 kpi: true
 geography: Poland and voivodeships
 provider_type: national-public
-domains: [culture, heritage, museums, libraries, performing arts]
+domains: [society]
 entities: [culture institution aggregate, event aggregate, visitor aggregate, territorial unit]
 granularity: Annual table cell by institution type, activity, attendance and geography.
 coverage: Annual publication family; page archive includes multiple editions, exact first structured edition varies.

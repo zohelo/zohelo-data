@@ -8,7 +8,7 @@ family: C
 kpi: true
 geography: Poland
 provider_type: national-public
-domains: [banking, financial institutions]
+domains: [finance]
 entities: [financial institution sector, country]
 granularity: Sector aggregate by item, counterparty, currency and period.
 coverage: Monthly from December 1996; December 1996 to February 2002 are estimates (statement on the assets-and-liabilities

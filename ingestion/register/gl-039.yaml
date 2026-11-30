@@ -9,7 +9,7 @@ family: A
 kpi: true
 geography: worldwide
 provider_type: international-public
-domains: [population, fertility, mortality, migration, projections]
+domains: [population]
 entities: [country, person-aggregate]
 granularity: Country/region/year/age/sex/variant and demographic measure.
 coverage: 'Worldwide estimates and projections, 2024 Revision. Landed (Dev probe 43084932726, 11 Nov 2026): demographic

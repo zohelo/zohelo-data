@@ -7,7 +7,7 @@ family: A
 kpi: true
 geography: worldwide
 provider_type: international-public
-domains: [manufacturing, industry, employment, production]
+domains: [economy, business, labour]
 entities: [country, industry, enterprise-aggregate]
 granularity: Country/ISIC industry/year/indicator; product access and industry detail vary.
 coverage: Multicountry industrial statistics; editions, history and geography depend on product.

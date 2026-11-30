@@ -8,7 +8,7 @@ family: J
 kpi: true
 geography: worldwide
 provider_type: community-academic
-domains: [global-development, health, environment, economics]
+domains: [economy, health, environment]
 entities: [country, region, indicator]
 granularity: Indicator-geography-time observations with chart metadata and upstream source attribution.
 coverage: Dataset-specific; many series are long-run, but coverage follows each chart and upstream provider.

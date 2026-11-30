@@ -7,7 +7,7 @@ family: I
 kpi: false
 geography: Poland
 provider_type: commercial
-domains: [financial-markets]
+domains: [finance]
 entities: [security, index, exchange, trade, quote]
 granularity: Instrument trades, quotes and reference data; product depth ranges from post-trade to order-book views.
 coverage: Real-time, delayed and historical products; exact archive depth depends on agreement/product.

@@ -8,7 +8,7 @@ family: J
 kpi: false
 geography: worldwide
 provider_type: community-academic
-domains: [knowledge-graph, entity-resolution]
+domains: [society]
 entities: [entity, statement, property, identifier]
 granularity: Entity statements with qualifiers, ranks, references and multilingual labels.
 coverage: Full current dumps, revision-addressable entities and project revision history; dumps are not real time.

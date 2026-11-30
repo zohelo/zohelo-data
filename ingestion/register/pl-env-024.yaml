@@ -8,7 +8,7 @@ family: H
 kpi: true
 geography: Poland
 provider_type: national-public
-domains: [vehicles, transport]
+domains: [transport]
 entities: [vehicle model/registration aggregate, public registry record]
 granularity: 'Statistics workbooks: vehicles registered per month by voivodeship and by vehicle type; driving licences issued;
   inspection stations and technical inspections. The API serves single vehicle records.'

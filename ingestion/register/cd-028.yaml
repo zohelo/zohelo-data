@@ -8,7 +8,7 @@ family: J
 kpi: false
 geography: worldwide
 provider_type: community-academic
-domains: [scholarly-communications, entity-resolution]
+domains: [education]
 entities: [work, author, institution, source, publisher, funder]
 granularity: Linked scholarly entities and citation relationships with source-derived metadata.
 coverage: Broad scholarly index; exact retrospective completeness varies by source, field, language and entity

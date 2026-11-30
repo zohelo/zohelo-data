@@ -8,7 +8,7 @@ family: A
 kpi: true
 geography: worldwide
 provider_type: international-public
-domains: [debt, development-finance]
+domains: [economy, finance]
 entities: [country]
 granularity: Debtor country/creditor or instrument/period at table-specific grain.
 coverage: Low- and middle-income country external debt time series; start varies by measure.

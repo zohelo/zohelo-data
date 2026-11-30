@@ -8,7 +8,7 @@ family: A
 kpi: true
 geography: worldwide
 provider_type: international-public
-domains: [development, economy, population, health, education, environment]
+domains: [economy, population, health, education, environment]
 entities: [country, country-group]
 granularity: Indicator/economy/year, with source-specific metadata and occasional aggregates.
 coverage: 1,400 series for 217 economies and 40+ groups; many indicators exceed 50 years, with uneven gaps.

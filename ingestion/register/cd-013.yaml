@@ -8,7 +8,7 @@ family: I
 kpi: false
 geography: multicountry-Europe
 provider_type: international-public
-domains: [corporate-filings, company-fundamentals]
+domains: [business]
 entities: [issuer, annual-report, reported-fact]
 granularity: Annual financial report package, usually XHTML with inline XBRL facts and issuer-specific extensions.
 coverage: 876 Polish filings of 326 issuers through the API, period ends 2020-12-31 to 2024-03-31, added 2021-06-08 to

@@ -8,7 +8,7 @@ family: E
 kpi: false
 geography: Poland
 provider_type: national-public
-domains: [geographical names, geospatial]
+domains: [housing]
 entities: [named place, geographic object]
 granularity: Individual Polish and world geographical-name records with PRNG identifier.
 coverage: 'Current national register (localities 124,236 and physiographic objects 131,525 names, export of 12 Nov 2026)

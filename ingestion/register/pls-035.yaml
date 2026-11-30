@@ -8,7 +8,7 @@ family: B
 kpi: true
 geography: Poland and voivodeships/powiats, table-dependent
 provider_type: national-public
-domains: [tourism, accommodation, occupancy]
+domains: [business]
 entities:
 - tourist accommodation establishment aggregate
 - guest aggregate

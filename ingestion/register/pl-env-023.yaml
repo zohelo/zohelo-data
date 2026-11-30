@@ -8,7 +8,7 @@ family: H
 kpi: false
 geography: Poland
 provider_type: national-public
-domains: [road infrastructure, investment]
+domains: [economy, transport]
 entities: [road project, service area, road section]
 granularity: 'Three unrelated downloads: road-programme status (PDF), list of rest areas MOP (XLSX), road-obstruction feed
   (XML with XSD on the archive site).'

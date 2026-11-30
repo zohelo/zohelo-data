@@ -7,7 +7,7 @@ family: F
 kpi: false
 geography: Poland
 provider_type: national-public
-domains: [parliament, legislation]
+domains: [state]
 entities: [senator, committee, bill, vote]
 granularity: Term, sitting/day, vote, print, senator and legislative-stage records.
 coverage: Current and archived terms; completeness varies.

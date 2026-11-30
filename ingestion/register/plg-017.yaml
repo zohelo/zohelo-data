@@ -8,7 +8,7 @@ family: C
 kpi: true
 geography: Poland
 provider_type: national-public
-domains: [banking, prudential statistics]
+domains: [finance]
 entities: [banking sector, financial institution]
 granularity: Sector aggregates by bank type, balance sheet, profit, credit quality and capital.
 coverage: Monthly banking-sector data from January 2018 in the current workbook (new structure since the December 2023 release);

@@ -7,7 +7,7 @@ family: J
 kpi: false
 geography: multicountry
 provider_type: commercial
-domains: [social-media, research]
+domains: [society]
 entities: [public-account, video, comment, shop]
 granularity: Selected public account, content, comment and shop fields for approved research.
 coverage: Availability and geography follow the approved research product; not a commercial public archive.

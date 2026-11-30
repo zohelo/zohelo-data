@@ -9,7 +9,7 @@ family: J
 kpi: false
 geography: Poland
 provider_type: commercial
-domains: [news, media-monitoring]
+domains: [society]
 entities: [headline]
 granularity: 'One feed item: title, link, publication time (en). WordPress RSS 2.0, 12 items covering about 4 days, English; includes full content:encoded (not kept).'
 coverage: Rolling window of the newest items; history accumulates from the first landing (10 Nov 2026).

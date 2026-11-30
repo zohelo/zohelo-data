@@ -8,7 +8,7 @@ family: J
 kpi: false
 geography: worldwide
 provider_type: community-academic
-domains: [geospatial, transport, places]
+domains: [housing, transport]
 entities: [node, way, relation, changeset]
 granularity: Tagged nodes, ways and relations; full-history files include versions and changesets.
 coverage: Global planet and history; archive documentation points to coverage from 2006 with gaps/quality varying by place.

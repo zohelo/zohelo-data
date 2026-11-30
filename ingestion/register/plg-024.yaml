@@ -8,7 +8,7 @@ family: F
 kpi: false
 geography: Poland
 provider_type: national-public
-domains: [parliament, legislation, elections]
+domains: [state]
 entities: [member of parliament, committee, bill, vote, question]
 granularity: Term-scoped MPs, clubs, committees, sittings, votes, prints and questions.
 coverage: Multiple terms; oldest coverage varies by resource.

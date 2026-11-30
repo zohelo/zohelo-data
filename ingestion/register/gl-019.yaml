@@ -7,7 +7,7 @@ family: A
 kpi: true
 geography: worldwide
 provider_type: international-public
-domains: [trade, goods, services]
+domains: [economy]
 entities: [country-pair, commodity]
 granularity: Reporter/partner/flow/product/classification/period/trade-system and measure; confidentiality may
   suppress detail.

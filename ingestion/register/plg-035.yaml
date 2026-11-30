@@ -7,9 +7,7 @@ family: C
 kpi: true
 geography: Poland
 provider_type: national-public
-domains:
-- prices
-- inflation
+domains: [economy]
 entities:
 - country
 granularity: Index by measure (CPI; excluding administered prices; excluding the most volatile prices; excluding food and

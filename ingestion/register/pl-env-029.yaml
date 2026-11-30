@@ -8,7 +8,7 @@ family: H
 kpi: false
 geography: Gdańsk, Poland
 provider_type: subnational-public
-domains: [municipal open data, public transport]
+domains: [housing, transport]
 entities: [municipal dataset, route, trip, stop, vehicle]
 granularity: Static GTFS of ZTM Gdańsk (agency, routes, stops, trips, stop_times, shapes, calendar_dates, feed_info); other
   city datasets are out of scope.

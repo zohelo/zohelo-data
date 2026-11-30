@@ -7,7 +7,7 @@ family: I
 kpi: false
 geography: worldwide
 provider_type: commercial
-domains: [financial-markets, macroeconomics]
+domains: [economy, finance]
 entities: [security, currency-pair, commodity, country]
 granularity: Time series and reference endpoints for equities, options, FX, crypto, commodities and economic indicators.
 coverage: Documentation advertises long equity histories, but depth and intraday availability vary by endpoint and entitlement.

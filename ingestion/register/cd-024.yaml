@@ -7,7 +7,7 @@ family: J
 kpi: false
 geography: multicountry-Europe
 provider_type: commercial
-domains: [digital-advertising, social-media]
+domains: [business, society]
 entities: [advertisement, advertiser, targeting, creative]
 granularity: Commercial-content/ad records with advertiser, creative, targeting and impression information where available.
 coverage: Official page states current data availability is EU-focused and ads remain available for a defined post-run period.

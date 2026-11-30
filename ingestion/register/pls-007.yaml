@@ -8,7 +8,7 @@ family: E
 kpi: false
 geography: Poland
 provider_type: national-public
-domains: [reference data, administrative geography]
+domains: [housing]
 entities: [voivodeship, powiat, gmina, locality, street]
 granularity: Official TERC, SIMC and ULIC records; full and change files support versioned dictionaries.
 coverage: Current and change files; archive start varies and was not verified.

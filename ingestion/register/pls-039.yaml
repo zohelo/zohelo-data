@@ -7,10 +7,7 @@ family: B
 kpi: true
 geography: Poland
 provider_type: national-public
-domains:
-- respiratory infections
-- primary care
-- epidemiology
+domains: [health]
 entities:
 - event-aggregate
 - age group

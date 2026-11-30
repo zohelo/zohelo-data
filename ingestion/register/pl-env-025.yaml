@@ -7,7 +7,7 @@ family: H
 kpi: true
 geography: Poland
 provider_type: national-public
-domains: [rail transport, passenger traffic, freight traffic]
+domains: [transport]
 entities: [operator aggregate, station aggregate, region, rolling stock]
 granularity: Operational, passenger/freight, punctuality, station, regional and rolling-stock statistics at dataset-specific
   grain.

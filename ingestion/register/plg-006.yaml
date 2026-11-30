@@ -9,7 +9,7 @@ family: C
 kpi: true
 geography: Poland
 provider_type: national-public
-domains: [interest rates, banking]
+domains: [finance]
 entities: [country, financial institution sector]
 granularity: 'Official NBP rates (reference, lombard, deposit, rediscount, discount): rate by effective date of each
   MPC change. MFI interest-rate statistics (rate by instrument, sector, maturity) are a separate later scope.'

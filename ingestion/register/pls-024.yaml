@@ -7,7 +7,7 @@ family: B
 kpi: true
 geography: Poland; institution and field of study
 provider_type: national-public
-domains: [graduate outcomes, earnings, employment, higher education]
+domains: [labour, education]
 entities: [graduate-cohort aggregate, institution, study programme, field of study]
 granularity: Graduate cohort/programme outcome indicator, with reports and rankings; privacy-protected aggregates only.
 coverage: Tracks outcomes shortly after graduation and up to five years after diploma; editions/cohorts vary.

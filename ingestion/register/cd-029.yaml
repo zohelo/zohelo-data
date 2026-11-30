@@ -8,7 +8,7 @@ family: J
 kpi: false
 geography: worldwide
 provider_type: community-academic
-domains: [scholarly-communications, identifier-registry]
+domains: [education]
 entities: [work, journal, publisher, funder, licence]
 granularity: Member-deposited work metadata keyed primarily by DOI, with relations, dates, funders and licences when deposited.
 coverage: Historical DOI metadata follows member deposits; completeness and field history vary by publisher.
