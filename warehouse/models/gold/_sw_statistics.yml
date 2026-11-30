@@ -1,0 +1,17 @@
+version: 2
+models:
+  - name: poc_build_sw_statistics
+    description: >-
+      Build stage — Prison Service monthly statistics (register PLG-032), block monthly: persons held on the last day
+      of each month by category and of which women, by prison-service district (a breakdown of Poland), and
+      capacity, persons held and occupancy rate in %, Poland, monthly from September 2020. Values and units as
+      published; cells without a value are not loaded; licence unresolved (internal).
+    columns:
+      - name: measure_key
+        tests: [not_null]
+      - name: date_key
+        tests: [not_null]
+      - name: geography_key
+        tests: [not_null]
+      - name: value
+        tests: [not_null]

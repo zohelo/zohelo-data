@@ -1,0 +1,17 @@
+version: 2
+sources:
+- name: sw_statistics
+  description: Prison Service statistics (register PLG-032), monthly workbooks (.xlsx) from sw.gov.pl
+  database: r2
+  schema: bronze
+  meta:
+    landing: 01_landing/sw_statistics/
+    loaded_by: ingestion/to_bronze/sw_statistics/
+    config: ingestion/sources/sw_statistics.yaml
+  tables:
+  - name: sw_statistics_cells
+    description: >-
+      One row per non-empty cell (value as stored, sheet, row, column, number format) of the newest copy of each
+      landed monthly workbook; partitioned by entity (the report month, YYYY-MM).
+  - name: sw_statistics_rejected_files
+    description: Files of sw_statistics the Bronze decoder rejected, with the reason.
