@@ -2,7 +2,8 @@ id: PLG-032
 name: Prison statistics
 short_name: Prison Service statistics
 provider: Prison Service (Służba Więzienna)
-status: approved
+source_system: sw_statistics
+status: built
 family: F
 kpi: true
 geography: Poland
@@ -10,41 +11,56 @@ provider_type: national-public
 domains: [corrections, justice statistics]
 entities: [prison institution, person-aggregate]
 granularity: Monthly/quarterly/annual aggregates on population, capacity and custody categories.
-coverage: Archive varies; recent annual files confirmed.
+coverage: Monthly workbooks from September 2020 (74 to October 2026 on 30 Nov 2026); quarterly from 2020 and annual
+  1997-2000 and 2020-2025 workbooks on the same page (not landed).
 access:
   endpoint: https://sw.gov.pl/strona/Statystyka
   kind: bulk_file
-  interfaces: [PDF, HTML]
+  interfaces: [XLSX, PDF, HTML]
   auth: public download
   cost: free
-  limits: None published. From a GitHub runner sw.gov.pl and www.sw.gov.pl fail TLS certificate verification; bip.sw.gov.pl
-    does not resolve.
+  limits: 'None published; robots.txt allows the statistics page and the file folders. The server sends its leaf
+    certificate without the intermediate (Certum OV TLS G2 R39 CA), so a GitHub runner fails verification
+    (CERTIFICATE_VERIFY_FAILED, probes of 12 Nov 2026). The intermediate published at the leaf''s AIA address is pinned
+    next to certifi''s roots and the chain then verifies (Dev probe 46467843365, 30 Nov 2026); verification is never
+    switched off. bip.sw.gov.pl does not resolve.'
 licence:
   status: unresolved
-  notes: 'Terms: not read (the host was not reachable from the runner, and the desk fetch was refused by robots.txt on the
-    file path /sites/default/files/migrated-assets/). The one monthly report opened by the desk fetch (January 2019, PDF)
-    carries no reuse statement.'
-updates: Monthly statistical information about three weeks after the month (January 2019 dated 22 Feb 2019; a June 2026
-  file appears in web search results); annual tables.
+  notes: 'Terms: https://sw.gov.pl/strona/Statystyka (footer of every page, read in Dev trials 46471888643 and 46475914298, 30 Nov 2026):
+    "Treści tekstowe publikowane w serwisie (z wyłączeniem treści audiowizualnych) są udostępniane na licencji Creative
+    Commons: uznanie autorstwa – na tych samych warunkach 4.0 (CC BY-SA 4.0). © Służba Więzienna · Wszelkie prawa
+    zastrzeżone." The licence names the text content of the pages; the statistics workbooks are attached files, and
+    neither the footer nor the page https://sw.gov.pl/prawa-autorskie (its text was not captured: navigation only) says
+    whether they are covered, while the same line reserves all rights. Not stated for the data: unresolved, internal.
+    If the files are covered: attribution "Źródło: Służba Więzienna, sw.gov.pl", commercial reuse and modification
+    allowed, share-alike.'
+updates: Monthly workbook about two weeks after the month (October 2026 Last-Modified 16 Nov 2026); corrections of
+  single tables as whole workbooks; quarterly and annual workbooks.
 ingestion:
-  history: Files linked from https://sw.gov.pl/strona/statystyka-miesieczna and /statystyka-roczna; file URLs are hashes
-    (/sites/default/files/migrated-assets/assets/xx/xx/xx/<sha1>.pdf, older /assets/...), so the listing page is the only
-    stable entry. The files seen are PDF tables (33 pages for a month), also where the link text says xlsx. No API.
-  incremental: None until the owner question is answered.
-  identifiers: Report month or year; table number; prison-service district (16 districts, not voivodeships) or facility.
+  history: 'https://sw.gov.pl/strona/Statystyka links 126 workbooks (Dev probe 46468246922, 30 Nov 2026): 74 monthly
+    .xlsx (September 2020 to October 2026; link text = report month), 12 monthly corrections (whole workbooks again,
+    probe 46468688690), quarterly and annual workbooks, and about 350 PDFs. File addresses are hash names under
+    migrated-assets or dated folders, so the listing page is the only stable entry. No API.'
+  incremental: 'Entity = report month; version = Last-Modified; a month is downloaded again only when its address changes
+    (a correction or a re-upload); snapshot, refresh full (D32, #3428).'
+  identifiers: Report month; table number (sheet title in A1); prison-service district (15 in 2020-2021, 11 later; not
+    voivodeships) or facility.
 modelling:
-  notes: 'With a route today: prison capacity and persons held, annual, Poland, from Eurostat crim_pris_cap through GL-001
-    (in Silver: 2,754 rows; data 2008-2024). From this source once it is reachable: prison population, capacity and occupancy
-    rate, monthly, Poland and the 16 prison-service districts (no TERYT); frequencies monthly and annual. Effort M (PDF
-    tables).'
+  notes: 'Built as sw_statistics (#3428): tables 1, 2 and 4 of the monthly workbooks: persons held by category and
+    women, by prison-service district (a breakdown of Poland, no TERYT), capacity, persons held and occupancy rate, on
+    the last day of each month; Gold block monthly, draft KPIs prison_population and prison_occupancy_rate. Eurostat
+    crim_pris_cap (GL-001) has the annual figures for Poland 2008-2024. Left out: tables 3 and 5-42, quarterly and annual
+    workbooks.'
   overlap: May overlap ministry/GUS aggregates.
 research:
   priority: review-next
-  evidence: documented
-  connection: not-tested
+  evidence: tested
+  connection: tested
   blockers:
-  - 'Owner decision 30 Nov 2026 (register review): build from a MANUAL export. The site blocks GitHub runners, so the owner downloads the files in a browser and uploads them to the private R2 landing bucket under 01_landing/<source_system>/manual/<YYYY-MM-DD>/. Landing reads the newest manual drop and never contacts the host. Keep the most granular data offered (owner rule). Licence follows the producer''s page; if no reuse terms are stated, the status is unresolved and the source stays internal.'
-  - 'Owner question: the Prison Service site fails TLS certificate verification from GitHub runners on both hostnames (sw.gov.pl
+  - 'Built (#3428) on the automatic route of the RESUME order of 30 Nov 2026 (#2873, item 6): the missing intermediate
+    certificate is pinned, so the manual export below is not needed.'
+  - 'Superseded owner decision 30 Nov 2026 (register review): build from a MANUAL export. The site blocks GitHub runners, so the owner downloads the files in a browser and uploads them to the private R2 landing bucket under 01_landing/<source_system>/manual/<YYYY-MM-DD>/. Landing reads the newest manual drop and never contacts the host. Keep the most granular data offered (owner rule). Licence follows the producer''s page; if no reuse terms are stated, the status is unresolved and the source stays internal.'
+  - 'Answered by the route above, no longer asked. Owner question: the Prison Service site fails TLS certificate verification from GitHub runners on both hostnames (sw.gov.pl
     and www.sw.gov.pl), TLS checks are never disabled, and dane.gov.pl does not answer runners. Eurostat crim_pris_cap,
     which we load, gives prison capacity and persons held for Poland per year (2008-2024), but not the monthly figures or
     the 16 prison-service districts. Do you want to write to the Prison Service (text drafted for you) asking it to repair
@@ -54,7 +70,6 @@ research:
     sw.gov.pl (robots.txt and every page). Dev probe run 43288930412 (job 131429683337, branch test/src-dfh-probe, script
     dev/src_dfh_fix_probe.py, 12 Nov 2026): the same error on www.sw.gov.pl; bip.sw.gov.pl: name not known; dane.gov.pl
     and api.dane.gov.pl timed out (75 s); Silver holds crim_pris_cap (2,754 rows).'
-  - 'The data are PDF tables with hash-named URLs, and no reuse terms were read: licence unresolved.'
   references:
   - https://sw.gov.pl/strona/Statystyka
   - https://sw.gov.pl/strona/statystyka-miesieczna
