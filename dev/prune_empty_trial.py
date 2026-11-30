@@ -50,6 +50,43 @@ def state(cat):
     return {"files": listing, "rows": rows, "loaded_hashes": sorted(h[:6] for h in bf.loaded_hashes(table))}
 
 
+def load(cat, client, lake, table_id, data) -> None:
+    """One commit (one manifest) with these files: hash -> (entity, rows)."""
+    schema = pa.schema([(n, pa.string()) for n, _ in COLUMNS])
+    uris = []
+    with tempfile.TemporaryDirectory() as tmp:
+        for digest, (entity, count) in data.items():
+            table = pa.table(
+                {"entity": [entity] * count, "raw_sha256": [digest] * count, "value_text": ["1"] * count},
+                schema=schema,
+            )
+            path = Path(tmp) / f"{digest}.parquet"
+            pq.write_table(table, path, compression="zstd")
+            uris.append(bf.upload(client, lake, f"{SCRATCH}/{table_id[1]}/{entity}/{digest}.parquet", path, digest))
+    bf.commit(cat, table_id, uris, ["entity", "raw_sha256"], "zz-dev-3169")
+
+
+def scratch2(cat, client, lake) -> None:
+    """C in its own manifest: the branch's remove(A, B) keeps it. Second table: main's scoped delete of B alone with
+    C in the same manifest drops C (PyIceberg's strict metrics evaluator: a 0-row file 'matches' any filter)."""
+    global TABLE
+    first = TABLE
+    TABLE = (SCRATCH, "own_manifest")
+    bf.ensure_table(cat, TABLE, COLUMNS, "entity")
+    load(cat, client, lake, TABLE, {A: ("e1", 0), B: ("e1", 2), D: ("e2", 1)})
+    load(cat, client, lake, TABLE, {C: ("e3", 0)})
+    removed = latest.remove(cat, TABLE, cat.load_table(TABLE), [A, B])
+    note("3169 trial 5 C in its own manifest, after remove(A, B)", {"removed": removed, **state(cat)})
+    TABLE = (SCRATCH, "main_scoped_delete")
+    bf.ensure_table(cat, TABLE, COLUMNS, "entity")
+    load(cat, client, lake, TABLE, {B: ("e1", 2), C: ("e3", 0), D: ("e2", 1)})
+    from pyiceberg.expressions import And, EqualTo, In
+
+    cat.load_table(TABLE).delete(And(EqualTo("entity", "e1"), In("raw_sha256", [B])))
+    note("3169 trial 6 one manifest, main's scoped delete of B only", state(cat))
+    TABLE = first
+
+
 def scratch(cat, client, lake) -> None:
     bf.ensure_table(cat, TABLE, COLUMNS, "entity")
     schema = bf.arrow_schema(COLUMNS) if hasattr(bf, "arrow_schema") else None
@@ -75,7 +112,7 @@ def scratch(cat, client, lake) -> None:
     groups = latest.partition_groups(cat.load_table(TABLE), [A, B])
     note("3169 trial 2 partition groups of A, B (main skips a group without values)", [[g[0], [h[:6] for h in g[1]]] for g in groups])
     removed = latest.remove(cat, TABLE, cat.load_table(TABLE), [A, B])
-    note("3169 trial 3 after latest.remove(A, B): A and B gone, C (latest, empty) and D kept", {"removed": removed, **state(cat)})
+    note("3169 trial 3 one manifest, after latest.remove(A, B)", {"removed": removed, **state(cat)})
     latest.drop_files(cat, TABLE, {f"s3://{lake}/{SCRATCH}/bronze/e1/{A}.parquet"})
     note("3169 trial 4 drop_files again (no-op)", state(cat))
 
@@ -120,6 +157,7 @@ def main(argv) -> int:
     cat, client, lake = catalog(), s3(), req("STORAGE_LAKEHOUSE_BUCKET_NAME")
     try:
         scratch(cat, client, lake)
+        scratch2(cat, client, lake)
         production(cat)
     finally:
         removed = 0
