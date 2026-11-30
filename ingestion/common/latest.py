@@ -121,8 +121,11 @@ def empty_files(table, hashes: list[str]) -> dict[str, list[str]]:
     """Paths of the 0-row data files named after these hashes, by hash.
 
     A Landing file with no records (a list with no entries) is loaded as a Bronze file with 0 rows and, in a table
-    partitioned by entity, no partition value. A row-filter delete never selects a 0-row file (PyIceberg's metrics
-    evaluator rules it out), so such a file is removed from the table's file list instead (``drop_files``)."""
+    partitioned by entity, no partition value. ``remove`` scopes its row deletes to a partition, so such a file was
+    skipped (an unscoped delete would read the whole table); it is removed from the file list instead (``drop_files``).
+    (A row-filter delete does drop a 0-row file in a manifest it reads, whatever the file's partition: PyIceberg's
+    strict metrics evaluator counts no rows as all rows matching. That reaches only files that share a manifest with
+    the scoped partition's files, so it cannot be relied on; Dev trial #3169.)"""
     wanted, out = set(hashes), {}
     if table.current_snapshot() is None or not wanted:
         return out
