@@ -2,7 +2,7 @@ id: CD-024
 name: TikTok Commercial Content API
 short_name: TikTok Commercial Content API
 provider: TikTok
-status: reviewing
+status: parked
 family: J
 kpi: false
 geography: multicountry-Europe
@@ -39,6 +39,7 @@ research:
   evidence: tested
   connection: not-tested
   blockers:
+  - 'Owner decision 30 Nov 2026 (register review, groups A paid market data and B platform APIs): parked for now, to be revisited later. Not public statistics about Poland, and every route needs a paid licence, a platform account or app review, or eligibility zohelo lacks.'
   - 'Owner question (account and application): the Commercial Content API needs a TikTok for Developers account
     registered with the owner''s official e-mail and an approved application; its developer terms could not be read
     (robots.txt). Apply for access for zohelo (ad counts for Poland and the EU), or park CD-024? Recommendation: park.
