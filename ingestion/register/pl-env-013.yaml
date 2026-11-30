@@ -8,7 +8,7 @@ family: G
 kpi: false
 geography: Poland
 provider_type: national-public
-domains: [water management, flood risk, drought]
+domains: [environment]
 entities: [water body, flood-hazard zone, planning unit]
 granularity: Flood hazard/risk, water-body and planning geometries; availability differs by theme.
 coverage: Current national planning/map editions; some dated plan cycles, but uniform archive depth unknown.

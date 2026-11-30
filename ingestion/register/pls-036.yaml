@@ -1,0 +1,65 @@
+id: PLS-036
+name: Vaccinations in pharmacies (COVID-19 and influenza)
+short_name: CeZ pharmacy vaccinations
+provider: Centrum e-Zdrowia (CeZ)
+source_system: cez_open_data
+status: built
+family: B
+kpi: true
+geography: Poland
+provider_type: national-public
+domains: [health]
+entities:
+- territorial unit
+- event-aggregate
+granularity: 'Number of persons vaccinated in pharmacies by day: COVID-19 by powiat (TERYT woj + pow columns), influenza by
+  voivodeship; vaccinations by facility type and staff type by year.'
+coverage: COVID-19 in pharmacies from 1 July 2021 (newest file, Dev probe 46511551188) to 31 Oct 2026 (newest resource 9 Nov 2026); influenza 1 Sep 2022 to 4 Jun 2023 (resources from February 2023);
+  facility-type table 2023.
+access:
+  endpoint: https://api.dane.gov.pl/1.4/datasets/2592/resources
+  kind: bulk_file
+  interfaces:
+  - CSV
+  auth: public download
+  cost: free
+  limits: None published for downloads; api.dane.gov.pl answered every request (institution 51, its 42 datasets and their
+    resource lists, one request at a time) in Dev probe run 46403991867 (job 141797442420, branch test/src-nbp-cez-probe,
+    script dev/src_nbp_cez_probe.py, 30 Nov 2026). Resource lists page at per_page=100.
+licence:
+  status: open
+  notes: 'Terms: the dane.gov.pl dataset records of Centrum e-Zdrowia (https://dane.gov.pl/pl/dataset/2592, https://dane.gov.pl/pl/dataset/3010,
+    https://dane.gov.pl/pl/dataset/3021; read through the institution listing https://api.dane.gov.pl/1.4/institutions/51/datasets
+    in Dev probe run 46403991867 (job 141797442420, branch test/src-nbp-cez-probe, script dev/src_nbp_cez_probe.py, 30 Nov
+    2026)) state license_name "CC0 1.0" (public domain dedication: commercial reuse and modification allowed, no attribution
+    required). Attribution we give anyway: "Źródło: Centrum e-Zdrowia, dane.gov.pl".'
+updates: Dataset 2592 gets a new resource about monthly ('stan na dzień ...', newest 9 Nov 2026 for 31 Oct 2026); 3010 and
+  3021 are frozen (update frequency 'Nie dotyczy', last 2023).
+ingestion:
+  history: 'Route: the dane.gov.pl API lists each dataset''s resources (https://api.dane.gov.pl/1.4/datasets/<id>/resources)
+    with format, file_size, data_date and a download_url of the form https://api.dane.gov.pl/resources/<resource id>,<slug>/file;
+    resource ids change with each upload, so the run reads the list and lands new resources (like PL-ENV-012). Measured in
+    Dev probe run 46403991867 (job 141797442420, branch test/src-nbp-cez-probe, script dev/src_nbp_cez_probe.py, 30 Nov 2026):
+    dataset 2592 77 CSV resources (425 MB in all; the newest 9.6 MB, ''stan na dzień 31.10.2026''), dataset 3010 14 CSV (1.3
+    MB), dataset 3021 1 CSV (3 KB). Each 2592 resource is a cumulative snapshot as of its date (titles ''stan na dzień''):
+    the builder confirms on the newest file that it holds the whole history and then loads only the newest one (plus the 2023
+    influenza files once).'
+  incremental: 'Entity = dataset, version = newest resource id and data_date; snapshot (the newest cumulative file replaces
+    the entity); small source: refresh full (suggested source_system cez_open_data, shared with PLS-037 to PLS-040).'
+  identifiers: TERYT powiat (woj + pow) or voivodeship + vaccination day + vaccine
+modelling:
+  notes: 'Frequency D in the files: aggregate to M in Gold (keep daily in Silver). Grain: powiat x day (COVID-19), voivodeship
+    x day (influenza), count of unique persons. TERYT codes as woj (2) + pow (2) digits. Never turn an empty cell into zero;
+    keep the producer''s notes on suppressed small counts. Smallest Gold selection: COVID-19 vaccinations in pharmacies per
+    voivodeship and powiat per month as a new draft KPI in society.health.'
+  overlap: COVID-19 vaccinations in all settings are in the archive datasets of PLS-038; NFZ statistics (PLS-012) count services,
+    not persons.
+research:
+  priority: review-next
+  evidence: tested
+  connection: tested
+  references:
+  - https://dane.gov.pl/pl/dataset/2592
+  - https://dane.gov.pl/pl/dataset/3010
+  - https://dane.gov.pl/pl/dataset/3021
+  - https://api.dane.gov.pl/doc/

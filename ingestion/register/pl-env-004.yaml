@@ -8,7 +8,7 @@ family: G
 kpi: false
 geography: Poland
 provider_type: national-public
-domains: [imagery, land cover, geospatial]
+domains: [housing, environment]
 entities: [raster tile, survey area]
 granularity: Orthophoto raster; resolution, acquisition date and coverage vary by project.
 coverage: Footprint/index services expose years 1957–2026; raw availability varies by area and edition.

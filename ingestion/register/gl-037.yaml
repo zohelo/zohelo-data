@@ -8,7 +8,7 @@ family: G
 kpi: true
 geography: multicountry-Europe
 provider_type: international-public
-domains: [environment, climate, pollution, biodiversity, water]
+domains: [environment]
 entities: [country, monitoring-site, facility, region]
 granularity: Dataset-specific; country aggregates, sites, facilities and geospatial features all occur.
 coverage: EEA network across 38 European countries; dataset histories vary.

@@ -1,0 +1,15 @@
+measure_key,name_pl,name_en,unclear
+mrirw_zsrir:purchase_prices:PLN_100KG:milk.raw_milk,Średnia cena skupu mleka surowego,Average purchase price of raw milk,false
+mrirw_zsrir:purchase_prices:PLN_KG_LW:pork.live_pigs,Średnia cena skupu tuczników (waga żywa),Average purchase price of fattened pigs (live weight),false
+mrirw_zsrir:purchase_prices:PLN_T:cereals.barley_consumption,Średnia cena skupu jęczmienia konsumpcyjnego,Average purchase price of consumption barley,false
+mrirw_zsrir:purchase_prices:PLN_T:cereals.barley_feed,Średnia cena skupu jęczmienia paszowego,Average purchase price of feed barley,false
+mrirw_zsrir:purchase_prices:PLN_T:cereals.barley_malting,Średnia cena skupu jęczmienia browarnego,Average purchase price of malting barley,false
+mrirw_zsrir:purchase_prices:PLN_T:cereals.maize_dry,Średnia cena skupu kukurydzy suchej,Average purchase price of dry maize,false
+mrirw_zsrir:purchase_prices:PLN_T:cereals.maize_wet,Średnia cena skupu kukurydzy mokrej,Average purchase price of wet maize,false
+mrirw_zsrir:purchase_prices:PLN_T:cereals.oats_consumption,Średnia cena skupu owsa konsumpcyjnego,Average purchase price of consumption oats,false
+mrirw_zsrir:purchase_prices:PLN_T:cereals.oats_feed,Średnia cena skupu owsa paszowego,Average purchase price of feed oats,false
+mrirw_zsrir:purchase_prices:PLN_T:cereals.rye_consumption,Średnia cena skupu żyta konsumpcyjnego,Average purchase price of consumption rye,false
+mrirw_zsrir:purchase_prices:PLN_T:cereals.rye_feed,Średnia cena skupu żyta paszowego,Average purchase price of feed rye,false
+mrirw_zsrir:purchase_prices:PLN_T:cereals.triticale_feed,Średnia cena skupu pszenżyta paszowego,Average purchase price of feed triticale,false
+mrirw_zsrir:purchase_prices:PLN_T:cereals.wheat_consumption,Średnia cena skupu pszenicy konsumpcyjnej,Average purchase price of consumption wheat,false
+mrirw_zsrir:purchase_prices:PLN_T:cereals.wheat_feed,Średnia cena skupu pszenicy paszowej,Average purchase price of feed wheat,false

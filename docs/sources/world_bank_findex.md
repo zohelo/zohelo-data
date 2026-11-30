@@ -17,3 +17,17 @@ columns found by name prefix, since `regionwb24_hi`/`incomegroupwb24` carry the 
 `silver.findex_observations` (typed, shares 0–1). 2025 edition: 385,599 observations, 174 economies and
 aggregates (World Bank regions and income groups, no EU aggregate), 430 indicators, waves 2011–2024
 (Dev trial 43085820597). Weekly check Thursday 02:20 UTC.
+
+## Gold by rule
+
+The source's rules for the per-block Gold load (`gold.observations`, D35; the shared design is
+[gold-coverage.md](../gold-coverage.md)).
+
+**Measure key.** `world_bank_findex:findex_observations:_Z:<indicator>@A`: an indicator code is one measure whole;
+the population group is the breakdown as published (`{"group": …, "group_value": …}`, group `all` = is_total), so
+the shares for women and for men are two series. Unit: a share of the population group, 0-1, as published (the
+curated code "share of population age 15+" holds for group `all` only).
+
+**Cells that are not plain observed values.** World Bank Findex, ICP and WGI: a cell without a number (empty, `NA`,
+`..`: no value in Silver) is not loaded, nor a value that is not a finite number, nor a year after the year of the
+version (a projection; none of the three publishes one). Findex and WGI publish no flags (`ok`).

@@ -8,7 +8,7 @@ family: F
 kpi: true
 geography: Poland
 provider_type: national-public
-domains: [courts, justice statistics]
+domains: [state]
 entities: [court, case category, person-aggregate]
 granularity: Multi-year tables (one workbook per topic) of the common courts, prosecution-related and notarial statistics;
   national, some by court level, appeal area or district.

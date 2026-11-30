@@ -27,6 +27,11 @@ silver: [silver.unece_observations]
 # gold.observations (warehouse/observations.py), not by dbt; the block is the Silver table unece_observations.
 gold: [gold.build_unece, gold.unece_observations, gold.unece_series, gold.unece_measures, gold.unece_geography,
        gold.observations_rejected]
+# Per-block Gold (D35; keys in docs/gold-coverage.md, read by warehouse/observations.py):
+# #2943: every series by rule; the curated build_unece stays the KPI layer.
+gold_observations:
+  tables: {unece_observations: gold_unece_build}
+  geo_map: true
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   poc_build_unece: {rows: 172000}  # 114,217: nine tables, 35 measures, 58 areas (Dev trial 43306220004); 1.5 x
   unece_observations: {rows: 3700000, exception: "#2833"}  # 2,436,893 (Dev trial 43157348624); D32: narrow table, whole-table snapshots, full rebuild weekly

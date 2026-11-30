@@ -8,7 +8,7 @@ family: G
 kpi: false
 geography: Poland
 provider_type: national-public
-domains: [elevation, lidar, geospatial]
+domains: [housing]
 entities: [raster cell, point cloud, survey area]
 granularity: Terrain/surface model cells and LiDAR point clouds; resolution and density vary by release.
 coverage: National programme with area-specific editions; complete archive depth unconfirmed.

@@ -1,0 +1,3 @@
+measure_key,name_pl,name_en,unclear
+world_bank_icp:1000000:PCAP.PP,PKB na mieszkańca według parytetu siły nabywczej (ICP),"GDP per capita, PPP-based (ICP)",false
+world_bank_icp:1000000:PX.WL,"Wskaźnik poziomu cen PKB (świat = 100, ICP)","GDP price level index (world = 100, ICP)",false

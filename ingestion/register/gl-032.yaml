@@ -8,7 +8,7 @@ family: A
 kpi: true
 geography: worldwide
 provider_type: international-public
-domains: [patents, trademarks, industrial-designs, innovation]
+domains: [business, education]
 entities: [country, ip-office, applicant-aggregate]
 granularity: Office/country/year/IP-right/indicator with filing, grant, registration, renewal and in-force measures.
 coverage: Worldwide latest and historical data; separate pre-1980 files and PCT 1985-1999 history are linked.

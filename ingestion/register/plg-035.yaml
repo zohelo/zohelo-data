@@ -1,0 +1,66 @@
+id: PLG-035
+name: Core inflation indices
+short_name: NBP core inflation
+provider: Narodowy Bank Polski (NBP)
+status: approved
+family: C
+kpi: true
+geography: Poland
+provider_type: national-public
+domains: [economy]
+entities:
+- country
+granularity: Index by measure (CPI; excluding administered prices; excluding the most volatile prices; excluding food and
+  energy; 15% trimmed mean) by period, in the bases the sheets give (corresponding period of the previous year = 100 and others).
+coverage: From 2001 (years seen in the file 2001-2026).
+access:
+  endpoint: https://static.nbp.pl/dane/inflacja/core.xlsx
+  kind: bulk_file
+  interfaces:
+  - XLSX
+  auth: public download
+  cost: free
+  limits: None published. static.nbp.pl robots.txt HTTP 404 (no rules); one request at a time, 1 s apart; every file HTTP
+    200 (Dev probe run 46403991867 (job 141797442420, branch test/src-nbp-cez-probe, script dev/src_nbp_cez_probe.py, 30 Nov
+    2026)).
+licence:
+  status: unresolved
+  notes: 'Terms: Terms of Use of the Narodowy Bank Polski Website, https://static.nbp.pl/dokumenty/regulaminy/regulamin_nbppl_en.pdf
+    (quoted from the PLG-004 review of 12 Nov 2026; not reopened in this run): saving files and copying pages are allowed
+    "for personal use" (§1(6)); "In the event of using materials derived from the NBP internet page, the user is required
+    to state their source along with a link to the website www.nbp.pl" (§1(8)). Commercial reuse, redistribution and modification
+    are not addressed. Attribution: "Source: Narodowy Bank Polski, www.nbp.pl". Unresolved, internal only (owner decision
+    of 14 Oct 2026: NBP data stays internal until NBP confirms reuse; the question waits for the owner''s permissions session,
+    #2873 RESUME of 30 Nov 2026).'
+updates: Monthly, the day after the GUS CPI release for the month (Last-Modified 14 Oct 2026 for September); quarterly and
+  annual sheets in the same file; earlier periods can be revised.
+ingestion:
+  history: 'Bulk, fixed URLs on static.nbp.pl, each file with its whole history. File addresses from the NBP file inventory
+    of 30 Nov 2026 (#2873 comment 7275670218: the owner''s browser, the nbp.pl pages being behind bot protection for runners
+    and for this session); measured in Dev probe run 46403991867 (job 141797442420, branch test/src-nbp-cez-probe, script
+    dev/src_nbp_cez_probe.py, 30 Nov 2026): https://static.nbp.pl/dane/inflacja/core.xlsx 48 KB, Last-Modified 14 Oct 2026,
+    sheets monthly_data (A1:O106), quarterly_data (A1:N255), annual_data (A1:K322). Most granular: all three sheets, every
+    measure and base.'
+  incremental: 'Entity = file, version = Last-Modified; re-download when Last-Modified changes and replace the entity (snapshot,
+    small source: refresh full). Fits the fixed-URL bulk_file pattern of nbp_bop (suggested source_system nbp_prices, shared
+    with PLG-036).'
+  identifiers: measure + base + period
+modelling:
+  notes: 'Frequencies M, Q and A are separate measures (separate measure_key per frequency). Grain: measure x base x period,
+    Poland, index or per cent as published. Suppression and markers: read the sheet''s own notes (empty cell = not compiled
+    or not applicable where the file says so); never turn an empty cell into zero. Smallest Gold selection: core inflation
+    excluding food and energy, y/y, monthly, as the NBP series of KPI core_inflation; the other three core measures as new
+    draft KPIs in economy.prices.consumer_prices.'
+  overlap: 'KPI core_inflation (draft) is fed today by Eurostat HICP excluding energy, food, alcohol and tobacco: a different
+    index (CPI-based national measure), kept as its own series (O31). CPI itself is in GUS sources.'
+research:
+  priority: review-next
+  evidence: tested
+  connection: tested
+  blockers:
+  - 'Licence: confirm NBP reuse terms (owner permissions session, with PLG-001); until then internal only. No technical blocker:
+    static.nbp.pl answers runners.'
+  references:
+  - https://nbp.pl/en/statistic-and-financial-reporting/
+  - https://static.nbp.pl/dokumenty/regulaminy/regulamin_nbppl_en.pdf
+  - https://github.com/zohelo/zohelo-data/issues/2873#issuecomment-7275670218

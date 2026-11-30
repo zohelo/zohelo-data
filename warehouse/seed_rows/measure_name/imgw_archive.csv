@@ -1,0 +1,4 @@
+measure_key,name_pl,name_en,unclear
+imgw_archive:synop_daily:degC:STD,"Temperatura powietrza, średnia dobowa ze stacji synoptycznych IMGW","Air temperature, daily mean, mean of IMGW synoptic stations",false
+imgw_archive:synop_monthly:degC:STD,"Temperatura powietrza, średnia miesięczna ze stacji synoptycznych IMGW","Air temperature, monthly mean, mean of IMGW synoptic stations",false
+imgw_archive:synop_monthly:mm:SMDB,"Opady atmosferyczne, suma miesięczna, średnia ze stacji synoptycznych IMGW","Precipitation, monthly total, mean of IMGW synoptic stations",false

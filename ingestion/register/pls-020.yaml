@@ -8,7 +8,7 @@ family: E
 kpi: false
 geography: Poland
 provider_type: national-public
-domains: [healthcare facilities, provider register]
+domains: [health]
 entities: [healthcare entity, medical practice, organizational unit, service location]
 granularity: Public register entry for healthcare entity/practice and its units/locations; public fields only.
 coverage: Current register; historical/change access not documented on opened landing page.
@@ -44,6 +44,12 @@ research:
   connection: tested
   blockers:
   - 'Licence unresolved: public register, no attribution or reuse text found'
+  - 'Licence route found (Dev probe run 46403991867 (job 141797442420, branch test/src-nbp-cez-probe, 30 Nov 2026)): Centrum e-Zdrowia publishes RPWDL on dane.gov.pl as dataset 728 "Rejestr Podmiotów
+    Wykonujących Działalność Leczniczą" (19 resources, HTML and ZIP, daily, newest 9 Sep 2025), license_name "CC BY 4.0".
+    The licence holds for the copy read from dane.gov.pl; if its ZIP resources carry the same counts the build uses,
+    switching the route makes the source open-conditional (attribution "Źródło: Centrum e-Zdrowia, dane.gov.pl"). The
+    resources date from 2025, so the builder compares their freshness with the rpwdl2 endpoint first. No owner question;
+    the personal-data limits above stay.'
   - 'Resolved (#2958): the download buttons call a public GET endpoint (/api/rpwdl-public-resource/ledgers-zip/initial,
     CSV in ZIP, one file per register type and ledger state, no login); scripted downloads work (Dev probes 43322217479
     to 43339211206)'

@@ -1,0 +1,7 @@
+measure_key,name_pl,name_en,unclear
+unhcr:poland_by_origin:persons:asylum_seekers,Osoby ubiegające się o azyl w Polsce według kraju pochodzenia,Asylum seekers in Poland by country of origin,false
+unhcr:poland_by_origin:persons:refugees,Uchodźcy w Polsce według kraju pochodzenia,Refugees in Poland by country of origin,false
+unhcr:poland_by_origin:persons:stateless,Bezpaństwowcy w Polsce według kraju pochodzenia,Stateless persons in Poland by country of origin,false
+unhcr:population_by_asylum:persons:asylum_seekers,Osoby ubiegające się o azyl według kraju azylu,Asylum seekers by country of asylum,false
+unhcr:population_by_asylum:persons:refugees,Uchodźcy według kraju azylu,Refugees by country of asylum,false
+unhcr:population_by_asylum:persons:stateless,Bezpaństwowcy według kraju azylu,Stateless persons by country of asylum,false

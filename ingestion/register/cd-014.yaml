@@ -8,7 +8,7 @@ family: I
 kpi: false
 geography: United Kingdom
 provider_type: national-public
-domains: [business-register, corporate-filings]
+domains: [business]
 entities: [enterprise]
 granularity: 'Free Company Data Product: one row per live company on the register (name, number, registered office, status,
   type, country of origin, incorporation date, SIC codes). PSC and accounts products exist but are out of the selection.'

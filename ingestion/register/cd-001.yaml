@@ -2,12 +2,12 @@ id: CD-001
 name: Marketstack Stock Data API
 short_name: Marketstack
 provider: APILayer / Idera
-status: reviewing
+status: parked
 family: I
 kpi: false
 geography: worldwide
 provider_type: commercial
-domains: [financial-markets, corporate-filings]
+domains: [finance, business]
 entities: [security, exchange, enterprise]
 granularity: Ticker-date bars; intraday availability, fundamentals and filings vary by plan and market.
 coverage: 'Plan-specific: free history is short; paid tiers advertise longer history. Exchange and field coverage must be
@@ -42,6 +42,7 @@ research:
   evidence: tested
   connection: tested
   blockers:
+  - 'Owner decision 30 Nov 2026 (register review, groups A paid market data and B platform APIs): parked for now, to be revisited later. Not public statistics about Poland, and every route needs a paid licence, a platform account or app review, or eligibility zohelo lacks.'
   - 'Owner question (paid licence): Marketstack sells share prices for commercial use only on paid plans (Basic from
     $9.99 a month; the free plan is "Non-Commercial Use", 100 requests a month, one year of history) and resells
     exchange data, so showing Warsaw prices publicly would still need GPW''s own licence (CD-005). Buy a Marketstack

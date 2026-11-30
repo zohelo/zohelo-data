@@ -8,7 +8,7 @@ family: E
 kpi: false
 geography: worldwide
 provider_type: international-public
-domains: [business-register, entity-resolution, financial-markets]
+domains: [finance, business]
 entities: [legal-entity, relationship, identifier]
 granularity: LEI record and direct/ultimate-parent relationship with reference-data status and provenance.
 coverage: Historical and current LEI records globally; Golden Copy deltas identify changes three times daily.

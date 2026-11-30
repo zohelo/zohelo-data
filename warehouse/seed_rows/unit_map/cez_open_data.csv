@@ -1,0 +1,4 @@
+source_system,unit_code,measure_key_pattern,unit_key
+cez_open_data,persons,,persons
+cez_open_data,prescriptions,,prescriptions
+cez_open_data,vaccinations,,vaccinations

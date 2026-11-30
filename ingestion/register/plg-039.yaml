@@ -1,0 +1,71 @@
+id: PLG-039
+name: Financial accounts (quarterly and annual)
+short_name: NBP financial accounts
+provider: Narodowy Bank Polski (NBP)
+status: approved
+family: C
+kpi: true
+geography: Poland
+provider_type: national-public
+domains: [economy, finance]
+entities:
+- country
+- institutional sector
+granularity: Financial assets and liabilities, stocks and transactions, by institutional sector (S.1 subsectors) and instrument
+  (ESA 2010 AF codes), including from-whom-to-whom tables.
+coverage: Quarterly accounts from 2003 (series files), wide tables from 2010; from-whom-to-whom from 2012.
+access:
+  endpoint: https://static.nbp.pl/dane/statystyka/rachunki-finansowe/krf.xlsx
+  kind: bulk_file
+  interfaces:
+  - XLSX
+  auth: public download
+  cost: free
+  limits: None published. static.nbp.pl robots.txt HTTP 404 (no rules); one request at a time, 1 s apart; every file HTTP
+    200 (Dev probe run 46403991867 (job 141797442420, branch test/src-nbp-cez-probe, script dev/src_nbp_cez_probe.py, 30 Nov
+    2026)).
+licence:
+  status: unresolved
+  notes: 'Terms: Terms of Use of the Narodowy Bank Polski Website, https://static.nbp.pl/dokumenty/regulaminy/regulamin_nbppl_en.pdf
+    (quoted from the PLG-004 review of 12 Nov 2026; not reopened in this run): saving files and copying pages are allowed
+    "for personal use" (§1(6)); "In the event of using materials derived from the NBP internet page, the user is required
+    to state their source along with a link to the website www.nbp.pl" (§1(8)). Commercial reuse, redistribution and modification
+    are not addressed. Attribution: "Source: Narodowy Bank Polski, www.nbp.pl". Unresolved, internal only (owner decision
+    of 14 Oct 2026: NBP data stays internal until NBP confirms reuse; the question waits for the owner''s permissions session,
+    #2873 RESUME of 30 Nov 2026).'
+updates: Quarterly (krf), about 110 days after the quarter; annual (rrf) once a year; all six files Last-Modified 21 Oct 2026.
+ingestion:
+  history: 'Bulk, fixed URLs on static.nbp.pl, each file with its whole history. File addresses from the NBP file inventory
+    of 30 Nov 2026 (#2873 comment 7275670218: the owner''s browser, the nbp.pl pages being behind bot protection for runners
+    and for this session); measured in Dev probe run 46403991867 (job 141797442420, branch test/src-nbp-cez-probe, script
+    dev/src_nbp_cez_probe.py, 30 Nov 2026): https://static.nbp.pl/dane/statystyka/rachunki-finansowe/krf.xlsx 30 KB, Last-Modified
+    21 Oct 2026, sheets Info, Stany - Stocks, Transakcje - Transactions; https://static.nbp.pl/dane/statystyka/rachunki-finansowe/krf_szeregi.xlsx
+    2,299 KB, 21 Oct 2026, long series table Dane - Data A1:G55568 (7 columns, about 55,600 rows), 2003-2026; https://static.nbp.pl/dane/statystyka/rachunki-finansowe/KRF_w-t-w.xlsx
+    40 KB, 21 Oct 2026, one sheet per instrument (AF.22+AF.29 ... AF.52); https://static.nbp.pl/dane/statystyka/rachunki-finansowe/KRF_w-t-w_Szeregi.xlsx
+    865 KB, 21 Oct 2026, Dane - Data A1:G24366, 2012-2026; https://static.nbp.pl/dane/statystyka/rachunki-finansowe/rrf.xlsx
+    49 KB, 21 Oct 2026, sheets St (N), St (C), Tr (N), Tr (C); https://static.nbp.pl/dane/statystyka/rachunki-finansowe/rrf_szeregi.xlsx
+    1,363 KB, 21 Oct 2026, Dane - Data A1:G34291, 2003-2026. Use the three *_szeregi files (long tables, 7 columns, one row
+    per series and period: the most granular and machine-friendly form); the wide tables repeat them. About 114,000 rows in
+    all.'
+  incremental: 'Entity = file, version = Last-Modified; re-download when Last-Modified changes and replace the entity (snapshot,
+    small source: refresh full). Fits the fixed-URL bulk_file pattern of nbp_bop (suggested source_system nbp_financial_accounts).'
+  identifiers: series code (sector x instrument x stock/transaction, counterpart sector for w-t-w) + period
+modelling:
+  notes: 'Frequencies Q (krf, KRF w-t-w) and A (rrf) are separate measures. Grain: sector x instrument x stock/transaction
+    [x counterpart] x period, Poland, PLN million (stated in the files: ''Dane prezentowane są w milionach złotych''). ''Pusta
+    komórka – zjawisko nie występuje lub dana nie jest opracowywana'' (empty = not applicable or not compiled): never zero.
+    Smallest Gold selection: household (S.14+S.15) financial assets and net financial worth, quarterly, as new draft KPIs
+    in finance.money_banking.'
+  overlap: Eurostat nasq_10_f_bs / nasa_10_f_bs and the ECB QSA carry the same accounts for Poland; keep NBP as the national
+    series (O31). No published KPI.
+research:
+  priority: review-next
+  evidence: tested
+  connection: tested
+  blockers:
+  - 'Licence: confirm NBP reuse terms (owner permissions session, with PLG-001); until then internal only. No technical blocker:
+    static.nbp.pl answers runners.'
+  references:
+  - https://nbp.pl/en/statistic-and-financial-reporting/
+  - https://static.nbp.pl/dokumenty/regulaminy/regulamin_nbppl_en.pdf
+  - https://github.com/zohelo/zohelo-data/issues/2873#issuecomment-7275670218

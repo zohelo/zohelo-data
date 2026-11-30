@@ -8,7 +8,7 @@ family: E
 kpi: false
 geography: Poland
 provider_type: national-public
-domains: [financial regulation, business registry]
+domains: [finance, business]
 entities: [financial institution, enterprise, person]
 granularity: 'One register entry (institution, intermediary, agent or branch) per sector register, with type, status
   and a register number. In the ESMA register: one authorised entity or branch with type, status, authorisation date

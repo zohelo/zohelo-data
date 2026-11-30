@@ -2,12 +2,12 @@ id: GL-027
 name: UNICEF Data Warehouse Explorer and SDMX API
 short_name: UNICEF Data Warehouse
 provider: United Nations Children’s Fund
-status: reviewing
+status: parked
 family: A
 kpi: true
 geography: worldwide
 provider_type: international-public
-domains: [children, women, health, education, nutrition, poverty]
+domains: [labour, population, health, education]
 entities: [country, person-aggregate]
 granularity: Dataflow observation keyed by reference area, indicator and flow-specific dimensions such as sex
   and time.
@@ -39,6 +39,7 @@ research:
   evidence: tested
   connection: tested
   blockers:
+  - 'Owner decision 30 Nov 2026 (register review, group C international organisations): parked for now. Permission emails, policy questions and approvals are handled later in a dedicated owner session; the owner question below stays the open item.'
   - 'Owner question: UNICEF states no data licence that the platform can read: data.unicef.org (its terms, open-data and
     SDMX documentation pages) refuses GitHub runners (robots.txt HTTP 403, not worked around), and the UNICEF legal page
     https://www.unicef.org/legal (read by the runner 26 Nov 2026) says "The use of UNICEF Internet material for any purpose,

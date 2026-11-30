@@ -21,6 +21,8 @@ code lists every source adds rows to followed on 13 November (D36, below).
 | `docs/sources.md` | `docs/sources/<source>.md` (the same section, as its own file) | – |
 | `warehouse/tests/metrics_value_range.sql`: a row of `bounds`, a branch of the `metrics` union | `warehouse/macros/value_range/<source>.sql`: `poc_value_range__<source>()` with the bounds and the metrics models | the test finds the macros by name (below, "Value ranges") |
 | `warehouse/seeds/source.csv`, `licence.csv`, `kpi.csv`, `kpi_measure.csv`, `kpi_v2_map.csv`, `unit.csv`, `unit_map.csv`, `unit_decimals.csv` | `warehouse/seed_rows/<list>/<source>.csv` (the list's header, then the source's rows; D36, below) | the model `warehouse/models/gold/seed_rows/<list>.sql` reads every CSV file of the folder; Python reads `warehouse/seed_rows.py` `rows()` |
+| `warehouse/observations.py`, `SOURCES`: the per-block Gold entry of a source whose Silver is dbt tables | `gold_observations:` in `ingestion/sources/<source>.yaml` (tables and build stages, `geo_map`, lookups; [gold-coverage.md](gold-coverage.md)) | `observations.py` reads every source's YAML (`declared_entry()`) |
+| `docs/gold-coverage.md`, decision 5: a per-block source's measure-key bullet and its cells bullet | a section "Gold by rule" in `docs/sources/<source>.md` | – |
 | `ingestion/register.yaml`: the source's entry in one list of every entry | `ingestion/register/<id lower>.yaml` (the entry as its own file; D42) | readers use `ingestion/common/register.py` `entries()` |
 
 `warehouse.yaml` keeps what belongs to no single source: conformed dimensions, facts, seeds, KPI metrics
@@ -117,6 +119,17 @@ it cannot follow macros found by name; a full parse takes about five seconds.
   name order (rows unchanged). `poc_blocks.sql` keeps only what every source shares: `poc_nuts_pl`,
   `poc_woj_makroregion`, `poc_concepts`, `poc_observations` and its helpers. Still shared: the `optional_parents`
   list itself, for the rare source whose map must read its own Silver table (prefer static codes).
+  Moved (30 November): the per-block Gold entries of the 29 sources whose Silver is dbt tables, from
+  `warehouse/observations.py` `SOURCES` to `gold_observations:` in each source's YAML (comments with them). The
+  resolved `SOURCES` is identical (every entry, key order and value types compared); Eurostat, GUS BDL and GUS DBW
+  stay in the file, their entries carry code. The `gold.observations` row of `docs/operating.md` and the list in
+  `docs/gold-coverage.md` no longer name the sources. Moved (30 November, second step): each source's measure-key
+  rule and its rules for cells that are not plain observed values (decision 5 of `docs/gold-coverage.md`), and the
+  two GUS BDL geography paragraphs, to a section "Gold by rule" at the end of `docs/sources/<source>.md` (31
+  sources; `mf_treasury_debt` points to the public-debt rule it shares). The text is unchanged: a rule written once
+  for several sources (ILOSTAT and UNECE; Findex, ICP and WGI; the Ministry of Finance workbooks) keeps its label in
+  each of their files. Decision 5 keeps the key's form, the totals rule and the cells principle; the quality gates
+  (decision 8) name no source and stay.
 
 ## Value ranges
 

@@ -1,12 +1,24 @@
-{# World Bank Global Economic Monitor (API source 15, bronze.gem_observations): one row per declared series ×
-   EU27 member × period of the newest Landing copy of each series, typed. One answer mixes annual (2025),
+{# World Bank Global Economic Monitor (API source 15, bronze.gem_observations): one row per series × economy ×
+   period of the newest Landing copy of each entity (one series × one country group, series_<id>__countries_<A-B>;
+   #2904), typed. Bronze still holds the first build's entities series_<id> (eight series for the EU27 members): a
+   series × economy is read from its group's file whenever that file holds it, and from the first build's file only
+   until then (the first grouped landing is time-budgeted and may take more than one run), never mixed within one
+   series × economy. One answer mixes annual (2025),
    quarterly (2025Q3) and monthly (2025M07) codes of the same series: frequency A, Q or M and the first day of
    the period come from the code; another code fails the build. Values as published (series-specific units:
    %, index, LCU per US$, constant US$). A duplicated row fails the unique test. #}
-with newest as (
-    select *
+with newest_copy as (
+    select
+        *,
+        regexp_full_match(entity, 'series_.+__countries_[A-Z]-[A-Z]') as grouped
     from {{ source('world_bank_gem', 'gem_observations') }}
     qualify rank() over (partition by entity order by source_version desc, ingested_at desc) = 1
+),
+
+newest as (
+    select * exclude (grouped)
+    from newest_copy
+    qualify grouped = max(grouped) over (partition by series_code, country_code)
 ),
 
 typed as (

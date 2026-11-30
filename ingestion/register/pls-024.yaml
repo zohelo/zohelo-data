@@ -2,12 +2,12 @@ id: PLS-024
 name: Ogólnopolski system monitorowania Ekonomicznych Losów Absolwentów (ELA)
 short_name: ELA graduate outcomes
 provider: Ministerstwo Nauki i Szkolnictwa Wyższego / OPI PIB
-status: reviewing
+status: parked
 family: B
 kpi: true
 geography: Poland; institution and field of study
 provider_type: national-public
-domains: [graduate outcomes, earnings, employment, higher education]
+domains: [labour, education]
 entities: [graduate-cohort aggregate, institution, study programme, field of study]
 granularity: Graduate cohort/programme outcome indicator, with reports and rankings; privacy-protected aggregates only.
 coverage: Tracks outcomes shortly after graduation and up to five years after diploma; editions/cohorts vary.
@@ -38,6 +38,7 @@ research:
   evidence: tested
   connection: tested
   blockers:
+  - 'Owner decision 30 Nov 2026 (register review): parked for now. Permission emails, policy questions and approvals are handled later in a dedicated owner session; the owner question below stays the open item.'
   - 'Owner question: ELA (OPI PIB for the Ministry of Science) publishes no file, bulk download or documented API and states
     no reuse terms ("Copyrights © 2026 Ministerstwo Nauki i Szkolnictwa Wyższego"). Its public application ela.nauka.gov.pl
     reads the data from its own JSON service by plain GET requests without a key (https://ela.nauka.gov.pl/sla-server/v6.0/,

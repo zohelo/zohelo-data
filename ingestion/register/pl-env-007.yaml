@@ -8,7 +8,7 @@ family: E
 kpi: false
 geography: Poland
 provider_type: national-public
-domains: [addresses, geospatial]
+domains: [housing]
 entities: [address point, street]
 granularity: Address points (locality, street, house number, coordinates; attribute list not opened) from the municipal
   address registers integrated in the PRG.

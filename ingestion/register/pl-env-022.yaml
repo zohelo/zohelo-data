@@ -8,7 +8,7 @@ family: H
 kpi: true
 geography: Poland
 provider_type: national-public
-domains: [road traffic, transport]
+domains: [transport]
 entities: [road section, traffic count, vehicle class]
 granularity: Average daily traffic (SDRR, with SDRDR and SDRL variants) per measured section of national and voivodeship
   roads, by vehicle class.

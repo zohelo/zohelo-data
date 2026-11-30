@@ -2,12 +2,12 @@ id: CD-033
 name: Dane Otodom dashboards and reports
 short_name: Otodom reports
 provider: Otodom / OLX Group
-status: reviewing
+status: parked
 family: J
 kpi: false
 geography: Poland
 provider_type: commercial
-domains: [housing-market]
+domains: [housing]
 entities: [city, district, listing-type, property-type]
 granularity: Published aggregates such as offer prices, rents and active-listing counts by geography/property
   segment.
@@ -49,6 +49,7 @@ research:
   evidence: documented
   connection: tested
   blockers:
+  - 'Owner decision 30 Nov 2026 (register review, groups A paid market data and B platform APIs): parked for now, to be revisited later. Not public statistics about Poland, and every route needs a paid licence, a platform account or app review, or eligibility zohelo lacks.'
   - 'Owner question (written permission): Otodom''s terms forbid using or aggregating its content without written consent
     of Grupa OLX, which also publishes the OTOMOTO market report (CD-034, buildable but without reuse terms). Ask Grupa
     OLX in writing for permission to store and show the monthly Otodom and OTOMOTO aggregates with attribution (the request

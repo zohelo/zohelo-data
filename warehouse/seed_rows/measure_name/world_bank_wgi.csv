@@ -1,0 +1,7 @@
+measure_key,name_pl,name_en,unclear
+world_bank_wgi:GOV_WGI_CC.EST,Kontrola korupcji – wskaźnik jakości rządzenia (oszacowanie),Control of corruption – governance estimate,false
+world_bank_wgi:GOV_WGI_GE.EST,Skuteczność rządu – wskaźnik jakości rządzenia (oszacowanie),Government effectiveness – governance estimate,false
+world_bank_wgi:GOV_WGI_PV.EST,Stabilność polityczna – wskaźnik jakości rządzenia (oszacowanie),Political stability – governance estimate,false
+world_bank_wgi:GOV_WGI_RL.EST,Praworządność – wskaźnik jakości rządzenia (oszacowanie),Rule of law – governance estimate,false
+world_bank_wgi:GOV_WGI_RQ.EST,Jakość regulacji – wskaźnik jakości rządzenia (oszacowanie),Regulatory quality – governance estimate,false
+world_bank_wgi:GOV_WGI_VA.EST,Głos obywateli i rozliczalność – wskaźnik jakości rządzenia (oszacowanie),Voice and accountability – governance estimate,false

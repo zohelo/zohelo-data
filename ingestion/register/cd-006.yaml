@@ -8,7 +8,7 @@ family: I
 kpi: false
 geography: Poland
 provider_type: national-public
-domains: [corporate-filings, financial-markets]
+domains: [finance, business]
 entities: [issuer, filing, security]
 granularity: 'One row per issuer report in KNF''s public OAM list: issuer, date received, the form code of the title,
   OAM document id, link to the report''s page (the title itself is not stored).'

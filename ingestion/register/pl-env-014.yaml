@@ -8,7 +8,7 @@ family: G
 kpi: false
 geography: Poland
 provider_type: national-public
-domains: [geology, boreholes]
+domains: [environment]
 entities: [borehole, geological record]
 granularity: Individual boreholes and associated thematic attributes.
 coverage: Records from the late nineteenth century to present; completeness varies by source and period.

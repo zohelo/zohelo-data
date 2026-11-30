@@ -8,7 +8,7 @@ family: H
 kpi: false
 geography: Kraków metropolitan service area, Poland
 provider_type: subnational-public
-domains: [public transport, municipal open data]
+domains: [housing, transport]
 entities: [route, trip, stop, vehicle, alert]
 granularity: Static GTFS ZIPs and realtime service alerts, trip updates and vehicle positions for published feed groups.
 coverage: Current feeds; no official historical archive documented.

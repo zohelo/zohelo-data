@@ -1,6 +1,6 @@
--- GUS NSP 2021 census tables (warehouse/macros/gus_tables.sql): the one-off workbook must give exactly the curated
--- measure x period combinations (8, 136 rows), each with all 17 areas (Poland and the 16
--- voivodeships). A title, header or block that stops matching, or a layout that loses the voivodeship rows, fails
+-- GUS NSP 2021 census tables (warehouse/macros/gus_tables.sql): the one-off workbooks must give exactly the curated
+-- measure x period combinations (26, 442 rows: 8 population and labour, 18 housing), each with all 17 areas
+-- (Poland and the 16 voivodeships). A title, header or block that stops matching, or a layout that loses the voivodeship rows, fails
 -- here. One test per Silver model (a test reading another source's table would fail that source's first runs).
 with expected (measure_code, period_year) as (
     values
@@ -11,7 +11,16 @@ with expected (measure_code, period_year) as (
     ('urban_share', 2021),
     ('activity_rate', 2021),
     ('employment_rate', 2021),
-    ('unemployment_rate', 2021)
+    ('unemployment_rate', 2021),
+    ('dwellings', 2011), ('dwellings', 2021),
+    ('rooms', 2011), ('rooms', 2021),
+    ('floor_area', 2011), ('floor_area', 2021),
+    ('population_in_dwellings', 2011), ('population_in_dwellings', 2021),
+    ('rooms_per_dwelling', 2011), ('rooms_per_dwelling', 2021),
+    ('persons_per_dwelling', 2011), ('persons_per_dwelling', 2021),
+    ('persons_per_room', 2011), ('persons_per_room', 2021),
+    ('floor_area_per_dwelling', 2011), ('floor_area_per_dwelling', 2021),
+    ('floor_area_per_person', 2011), ('floor_area_per_person', 2021)
 ),
 
 counts as (

@@ -8,7 +8,7 @@ family: B
 kpi: true
 geography: local-to-national Poland
 provider_type: national-public
-domains: [official statistics, society, economy]
+domains: [economy, society]
 entities: [territorial unit, person-aggregate]
 granularity: Indicator-variable-year at administrative/NUTS levels; some series reach statistical locality.
 coverage: From 1995; annual and short-period series, variable-dependent.

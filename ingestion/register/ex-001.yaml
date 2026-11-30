@@ -8,7 +8,7 @@ family: B
 kpi: true
 geography: Poland
 provider_type: national-public
-domains: [innovation, intellectual-property]
+domains: [business, education]
 entities: [region, applicant-aggregate]
 granularity: 'Annual counts of applications and of rights granted for inventions, utility models, trademarks and
   industrial designs, and of European-patent validations, as labelled figures, charts and tables in the annual

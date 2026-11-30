@@ -19,3 +19,15 @@ Gold (#2861): `gold.build_ilostat` — the five files for the EU27 members by se
 15-64 as measures, the annual and the quarterly unemployment rate as separate measures; additional source of KPIs
 `unemployment_rate`, `youth_unemployment`, `employment_rate`, `activity_rate` and `neet_rate`. The survey
 (`source`) is not part of the series: the ILO publishes one survey per area, indicator and period.
+
+## Gold by rule
+
+The source's rules for the per-block Gold load (`gold.observations`, D35; the shared design is
+[gold-coverage.md](../gold-coverage.md)).
+
+**Measure key.** `ilostat:ilostat_observations:<unit>:<indicator>@<FREQ>` (unit `PC` for the `_RT` indicators); sex,
+`classif1`, `classif2` and the survey (`source`) are breakdowns as published, so two surveys of one area and period
+are two series, never one chosen value. ILO aggregates (`X01` …) stay `_X`.
+
+**Cells that are not plain observed values.** ILOSTAT, UNECE: a period that had not ended on the day of the file's
+version is a projection or an incomplete period and is not loaded (the ILO aggregates carry years ahead).

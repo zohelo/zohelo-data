@@ -2,12 +2,12 @@ id: CD-009
 name: Stooq historical quotations
 short_name: Stooq quotations
 provider: Stooq
-status: reviewing
+status: parked
 family: I
 kpi: false
 geography: worldwide
 provider_type: commercial
-domains: [financial-markets]
+domains: [finance]
 entities: [security, index, currency-pair, commodity]
 granularity: Symbol-frequency price series exposed through website download patterns.
 coverage: History and market scope appear symbol-specific; official browsable documentation was blocked.
@@ -50,6 +50,7 @@ research:
   evidence: catalogue-only
   connection: not-tested
   blockers:
+  - 'Owner decision 30 Nov 2026 (register review, groups A paid market data and B platform APIs): parked for now, to be revisited later. Not public statistics about Poland, and every route needs a paid licence, a platform account or app review, or eligibility zohelo lacks.'
   - 'Owner question (written permission): Stooq''s robots.txt forbids automated access to its download pages and, by third-party
     reports, downloads need a key issued behind a captcha. Ask Stooq in writing for permission and a key for a daily download
     of about ten Polish series (WIG, WIG20, 10-year bond yield), or park CD-009? Recommendation: park; PLN exchange rates

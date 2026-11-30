@@ -1,0 +1,21 @@
+version: 2
+sources:
+- name: cez_open_data
+  description: >-
+    Centrum e-Zdrowia open data on dane.gov.pl (registers PLS-036, PLS-037): the newest CSV resource of five series
+    (vaccinations in pharmacies, pharmacist prescriptions), values as published text.
+  database: r2
+  schema: bronze
+  meta:
+    landing: 01_landing/cez_open_data/
+    loaded_by: ingestion/to_bronze/cez_open_data/
+    config: ingestion/sources/cez_open_data.yaml
+  tables:
+  - name: cez_open_data_rows
+    description: >-
+      One row per data row of the newest copy of each entity's file (covid_powiat_daily, flu_voivodeship_daily,
+      vaccination_staff_annual, rx_voivodeship_monthly, rx_atc_monthly): the fields as published text in col_1 ...
+      col_7 in the order of the entity's layout (ingestion/to_bronze/cez_open_data/load.py LAYOUTS),
+      source_row_number; partitioned by entity.
+  - name: cez_open_data_rejected_files
+    description: Files of cez_open_data the Bronze decoder rejected, with the reason.

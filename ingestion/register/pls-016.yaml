@@ -2,12 +2,12 @@ id: PLS-016
 name: e-zdrowie w liczbach dashboards
 short_name: CeZ e-health in numbers
 provider: Centrum e-Zdrowia (CeZ)
-status: reviewing
+status: approved
 family: B
 kpi: true
 geography: Poland; some voivodeship/powiat breakdowns
 provider_type: national-public
-domains: [digital health, e-prescriptions, e-referrals, medical events, preventive care]
+domains: [health]
 entities: [event-aggregate, prescription-aggregate, referral-aggregate, person-aggregate, territorial unit]
 granularity: Dashboard indicator by period and geography/demographic slice; downloadable structure is product-dependent.
 coverage: Medical events from July 2021; e-prescriptions from 2020; other dashboards vary.
@@ -36,6 +36,7 @@ research:
   evidence: tested
   connection: tested
   blockers:
+  - 'Owner decision 30 Nov 2026 (register review): build from a MANUAL export. The site blocks GitHub runners, so the owner downloads the files in a browser and uploads them to the private R2 landing bucket under 01_landing/<source_system>/manual/<YYYY-MM-DD>/. Landing reads the newest manual drop and never contacts the host. Keep the most granular data offered (owner rule). Licence follows the producer''s page; if no reuse terms are stated, the status is unresolved and the source stays internal.'
   - 'Owner question: Centrum e-Zdrowia publishes "e-zdrowie w liczbach" (e-prescriptions by voivodeship, sex, age and payment
     since 2020, and the infectious-disease report) only as public Power BI reports, with no file, API or dane.gov.pl dataset,
     and its portal reads "© 2026 Centrum e-Zdrowia. Wszystkie prawa zastrzeżone." The data reach the public page only through

@@ -1,0 +1,8 @@
+unit_key,symbol,name_en,name_pl,is_rate,base_unit_key,factor,symbol_en
+thousand_farms,tys. gosp.,thousand agricultural holdings,tysiące gospodarstw rolnych,false,farms,1000,thousand holdings
+thousand_heads,tys. szt.,thousand heads,tysiące sztuk,false,heads,1000,thousand heads
+heads_per_100_ha,szt./100 ha UR,heads per 100 ha of agricultural land,sztuki na 100 ha użytków rolnych,true,heads_per_100_ha,1,heads/100 ha
+kg_per_ha,kg/ha UR,kilograms per hectare of agricultural land,kilogramy na 1 ha użytków rolnych,false,kg_per_ha,1,kg/ha
+units_per_100_farms,szt./100 gosp.,units per 100 agricultural holdings,sztuki na 100 gospodarstw rolnych,true,units_per_100_farms,1,per 100 holdings
+households,gosp. dom.,households,gospodarstwa domowe,false,households,1,households
+thousand_households,tys. gosp. dom.,thousand households,tysiące gospodarstw domowych,false,households,1000,thousand households

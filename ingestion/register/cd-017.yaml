@@ -2,12 +2,12 @@ id: CD-017
 name: YouTube Data API v3
 short_name: YouTube Data API
 provider: YouTube / Google
-status: reviewing
+status: parked
 family: J
 kpi: false
 geography: worldwide
 provider_type: commercial
-domains: [online-video, social-media]
+domains: [society]
 entities: [channel, video, playlist, comment, user-authorized-account]
 granularity: Resource metadata and current statistics; private/account actions require owner OAuth.
 coverage: Search and resource APIs expose current discoverable content, not a complete historical snapshot service.
@@ -40,6 +40,7 @@ research:
   evidence: tested
   connection: tested
   blockers:
+  - 'Owner decision 30 Nov 2026 (register review, groups A paid market data and B platform APIs): parked for now, to be revisited later. Not public statistics about Poland, and every route needs a paid licence, a platform account or app review, or eligibility zohelo lacks.'
   - 'Owner question (account and terms): the YouTube Data API needs a Google Cloud project with an API key that the
     owner creates (the runner''s unauthenticated call https://www.googleapis.com/youtube/v3/videos?part=id&id=...
     answered HTTP 403), and its terms limit storage and require deletion processes. Create the project and key and

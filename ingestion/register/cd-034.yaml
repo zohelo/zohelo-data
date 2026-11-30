@@ -8,7 +8,7 @@ family: J
 kpi: false
 geography: Poland
 provider_type: commercial
-domains: [automotive-market]
+domains: [business, transport]
 entities: [vehicle-segment, region, listing, registration-aggregate]
 granularity: 'Monthly edition of the report as one Infogram page; each chart carries its data table (month by segment: listings
   of used, imported and new cars, price bands, fuel shares, demand indices).'

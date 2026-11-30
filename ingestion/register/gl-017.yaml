@@ -8,7 +8,7 @@ family: A
 kpi: true
 geography: worldwide
 provider_type: international-public
-domains: [population, national-accounts, energy, environment, trade, health]
+domains: [economy, population, health, environment]
 entities: [country, country-group]
 granularity: Legacy data-mart table/series by geography and time; dimensions differ by contributing database.
 coverage: Multicountry sources including UNSD and other UN agencies; histories vary and some marts are legacy

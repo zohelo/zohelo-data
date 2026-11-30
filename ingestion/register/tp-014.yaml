@@ -9,7 +9,7 @@ family: J
 kpi: false
 geography: euro area
 provider_type: international-public
-domains: [release-calendar, official-statistics]
+domains: [finance]
 entities: [release]
 granularity: 'One ECB statistical release (date, time Frankfurt, title, dataset, reference period, tentative) or Council meeting.'
 coverage: Forthcoming releases; past days of the window kept in Bronze (latest copy per page).

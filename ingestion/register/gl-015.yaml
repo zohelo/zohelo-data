@@ -8,7 +8,7 @@ family: C
 kpi: true
 geography: worldwide
 provider_type: international-public
-domains: [banking, credit, debt, derivatives, payments, prices, exchange-rates]
+domains: [economy, finance]
 entities: [country, banking-system, sector]
 granularity: Topic cube; may include reporting country, counterparty, sector, instrument, currency and period.
 coverage: Reporting central banks/national authorities; coverage/history differ by topic. Russia reporting stopped

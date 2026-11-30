@@ -19,6 +19,17 @@
      sheet    optional regex on the sheet name, where one workbook repeats a table title (census workbooks)
      groups   optional [[group_code, label regex], ...]: data rows are the rows whose label matches (survey tables
               of Poland by sex); without it data rows are the voivodeship rows and the Poland row
+     carry    optional true: a data row without a label whose next column holds a year (19xx/20xx) belongs to the
+              nearest labelled row above it, when that label is an area (census tables print an area's label and
+              year on the first row and only the next year on the row below: "MAZOWIECKIE | 2011 | ..." then
+              " | 2021 | ..."); a row under a label that is no area ("Miasta", "Wieś"), or whose next column is no
+              year ("2011=100"), stays out; with carry, a data row without a year never counts
+     year_rows optional true: the period is the year of the nearest row above the data row whose only non-empty cell
+              is a year (19xx/20xx), for tables that print the same areas or groups once per year under a year row
+              ("2010", then Polska and the voivodeships, then "2020", ...); data rows above the first year row stay
+              out; period must not be set with it
+     group    optional group code of the spec's column, for tables whose breakdown runs across the columns (holdings
+              by area group and voivodeship: one spec per column); a group code from groups wins; default '_T'
    Areas: the 16 voivodeships by their names (lower case, spaced hyphens closed: "kujawsko - pomorskie";
    area_name) and Poland ('polska': labels "Polska", "POLAND", "Polska 2024", "P O L S K A 2018"); a Poland row
    that names another year than the period (the previous year printed above the current one) is left out, and so
@@ -44,7 +55,8 @@
 
 {% macro gus_table_values(relation, specs, poland_label='^(polska|poland)') %}
     with specs (
-        table_code, title_regex, measure_code, header_regex, unit_code, block_regex, period_year, sheet_regex
+        table_code, title_regex, measure_code, header_regex, unit_code, block_regex, period_year, sheet_regex,
+        carry_label, year_rows, column_group
     ) as (
         values
         {%- for s in specs %}
@@ -52,7 +64,10 @@
             '{{ s.table }}', '{{ s.title }}', '{{ s.measure }}', '{{ s.header }}', '{{ s.unit }}',
             {{ "'" ~ s.block ~ "'" if s.block else 'cast(null as varchar)' }},
             {{ s.period if s.period else 'cast(null as integer)' }},
-            {{ "'" ~ s.sheet ~ "'" if s.sheet else 'cast(null as varchar)' }}
+            {{ "'" ~ s.sheet ~ "'" if s.sheet else 'cast(null as varchar)' }},
+            {{ 'true' if s.carry else 'false' }},
+            {{ 'true' if s.year_rows else 'false' }},
+            {{ "'" ~ s.group ~ "'" if s.group else 'cast(null as varchar)' }}
         ){{ "," if not loop.last }}
         {%- endfor %}
     ),
@@ -178,7 +193,10 @@
             coalesce(
                 try_cast(regexp_extract(l.label_l, '((19|20)[0-9]{2})', 1) as integer),
                 try_cast(regexp_extract(nxt.txt, '^((19|20)[0-9]{2})$', 1) as integer)
-            ) as label_year
+            ) as label_year,
+            -- the year in the label text only: with year_rows the next column holds values, and a value such as 1952
+            -- (thousand ha) is no year
+            try_cast(regexp_extract(l.label_l, '((19|20)[0-9]{2})', 1) as integer) as label_text_year
         from region_labels as l
         inner join label_columns as lc using (entity, member, sheet_name)
         inner join value_rows as n using (entity, member, sheet_name, row_number)
@@ -199,6 +217,42 @@
                     and e.poland_kind = 'en' and e.label_year is null
             )
         )
+    ),
+
+    -- carry: an unlabelled data row with a year in the column after the label column takes the area of the nearest
+    -- labelled row above it (no area when that label is "Miasta", "Wieś" or any other non-area text)
+    carry_sheets as (
+        select distinct entity, member, sheet_name from matched where carry_label
+    ),
+
+    labelled_rows as (
+        select l.entity, l.member, l.sheet_name, l.row_number, l.area_name, l.edition_year
+        from region_labels as l
+        inner join label_columns as lc using (entity, member, sheet_name)
+        where l.column_number = lc.label_col and l.txt <> ''
+    ),
+
+    carried_rows as (
+        select
+            n.entity, n.member, n.sheet_name, n.row_number, lab.area_name, lab.edition_year,
+            cast(null as varchar) as poland_kind,
+            cast(y.txt as integer) as label_year
+        from value_rows as n
+        inner join carry_sheets as cs using (entity, member, sheet_name)
+        inner join label_columns as lc using (entity, member, sheet_name)
+        inner join sheet_cells as y
+            on n.entity = y.entity and n.member = y.member and n.sheet_name = y.sheet_name
+            and n.row_number = y.row_number and y.column_number = lc.label_col + 1
+            and regexp_matches(y.txt, '^(19|20)[0-9]{2}$')
+        asof join labelled_rows as lab
+            on n.entity = lab.entity and n.member = lab.member and n.sheet_name = lab.sheet_name
+            and n.row_number > lab.row_number
+        where lab.area_name is not null
+            and not exists (
+                select 1 from labelled_rows as own
+                where own.entity = n.entity and own.member = n.member and own.sheet_name = n.sheet_name
+                    and own.row_number = n.row_number
+            )
     ),
 
     first_rows as (
@@ -275,20 +329,36 @@
 
     data_rows as (
         select
-            r.entity, r.member, r.sheet_name, r.row_number, r.edition_year, r.label_year,
+            r.entity, r.member, r.sheet_name, r.row_number, r.edition_year, r.label_year, r.label_text_year,
             r.area_name, cast(null as varchar) as group_code, cast(null as varchar) as g_table,
             cast(null as varchar) as g_measure
         from region_rows as r
         union all
         select
+            c.entity, c.member, c.sheet_name, c.row_number, c.edition_year, c.label_year,
+            cast(null as integer) as label_text_year, c.area_name, cast(null as varchar) as group_code,
+            cast(null as varchar) as g_table, cast(null as varchar) as g_measure
+        from carried_rows as c
+        union all
+        select
             g.entity, g.member, g.sheet_name, g.row_number,
             try_cast(regexp_extract(g.entity, '_([0-9]{4})$', 1) as integer) as edition_year,
             cast(null as integer) as label_year,
+            cast(null as integer) as label_text_year,
             'polska' as area_name, g.group_code, g.table_code as g_table, g.measure_code as g_measure
         from group_labels as g
         inner join label_columns as lc using (entity, member, sheet_name)
         inner join value_rows as n using (entity, member, sheet_name, row_number)
         where g.column_number = lc.label_col
+    ),
+
+    -- year rows (spec option year_rows): rows whose only non-empty cell is a year
+    year_marks as (
+        select entity, member, sheet_name, row_number, cast(max(txt) as integer) as row_year
+        from sheet_cells
+        where txt <> ''
+        group by all
+        having count(*) = 1 and regexp_matches(max(txt), '^(19|20)[0-9]{2}$')
     ),
 
     blocked as (
@@ -301,17 +371,31 @@
             and d.row_number > m.row_number
     ),
 
+    year_blocked as (
+        select
+            b.*,
+            y.row_year
+        from blocked as b
+        asof left join year_marks as y
+            on b.entity = y.entity and b.member = y.member and b.sheet_name = y.sheet_name
+            and b.row_number > y.row_number
+    ),
+
     picked as (
         select
             m.table_code, m.measure_code, m.unit_code, b.entity, b.member, b.sheet_name, b.row_number,
-            hp.column_number, b.area_name, b.group_code, b.block_label, hp.header_path,
-            coalesce(m.period_year, b.edition_year) as period_year, b.label_year
-        from blocked as b
+            hp.column_number, b.area_name, coalesce(b.group_code, m.column_group) as group_code, b.block_label,
+            hp.header_path,
+            case when m.year_rows then b.row_year else coalesce(m.period_year, b.edition_year) end as period_year,
+            case when m.year_rows then b.label_text_year else b.label_year end as label_year
+        from year_blocked as b
         inner join matched as m using (entity, member, sheet_name)
         inner join header_paths as hp using (entity, member, sheet_name)
         where
             regexp_matches(hp.header_path, '(?i)' || m.header_regex)
             and (m.block_regex is null or regexp_matches(coalesce(b.block_label, ''), '(?i)' || m.block_regex))
+            and (not m.carry_label or b.label_year is not null)
+            and (not m.year_rows or b.row_year is not null)
             and (b.g_table is null or (b.g_table = m.table_code and b.g_measure = m.measure_code))
             and (b.g_table is not null) = exists (
                 select 1 from spec_groups as sg where sg.table_code = m.table_code and sg.measure_code = m.measure_code

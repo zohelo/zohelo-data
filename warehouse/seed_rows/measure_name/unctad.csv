@@ -1,0 +1,11 @@
+measure_key,name_pl,name_en,unclear
+unctad:US_FdiFlowsStock:08:1:USD_MN,Napływy bezpośrednich inwestycji zagranicznych (BIZ),Foreign direct investment inward flows,false
+unctad:US_FdiFlowsStock:08:2:USD_MN,Odpływy bezpośrednich inwestycji zagranicznych (BIZ),Foreign direct investment outward flows,false
+unctad:US_FdiFlowsStock:09:1:PCT_GDP,Zasób przyjętych bezpośrednich inwestycji zagranicznych jako procent PKB,Inward foreign direct investment stock as a percentage of GDP,false
+unctad:US_FdiFlowsStock:09:1:USD_MN,Zasób przyjętych bezpośrednich inwestycji zagranicznych,Inward foreign direct investment stock,false
+unctad:US_FdiFlowsStock:09:2:USD_MN,Zasób wysłanych bezpośrednich inwestycji zagranicznych,Outward foreign direct investment stock,false
+unctad:US_TradeMerchTotal:01:USD_MN,Import towarów,Merchandise imports,false
+unctad:US_TradeMerchTotal:02:GROWTH,"Eksport towarów, wzrost rok do roku","Merchandise exports, year-on-year growth",false
+unctad:US_TradeMerchTotal:02:USD_MN,Eksport towarów,Merchandise exports,false
+unctad:US_TradeServCatTotal:01:S:USD_MN,Import usług,Services imports,false
+unctad:US_TradeServCatTotal:02:S:USD_MN,Eksport usług,Services exports,false

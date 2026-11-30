@@ -1,0 +1,7 @@
+unit_key,decimals
+rooms,0
+rooms_per_dwelling,2
+persons_per_dwelling,2
+persons_per_room,2
+m2_per_dwelling,1
+m2_per_person,1

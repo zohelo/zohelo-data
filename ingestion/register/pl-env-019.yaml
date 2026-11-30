@@ -8,7 +8,7 @@ family: G
 kpi: true
 geography: Poland
 provider_type: national-public
-domains: [electricity, power system, balancing market]
+domains: [environment]
 entities: [market interval, system interval, generation unit aggregate]
 granularity: 15-minute values per report (entity) and business day, with local and UTC timestamps and the publication time.
 coverage: 'API v2 from business day 2024-06-14: rce-pln returns 96 rows for 2024-06-14 and none for 2024-06-13. Older reports

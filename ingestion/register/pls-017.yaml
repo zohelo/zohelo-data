@@ -8,7 +8,7 @@ family: B
 kpi: true
 geography: Poland and voivodeships, table-dependent
 provider_type: national-public
-domains: [health system, morbidity, hospitals, health workforce]
+domains: [health]
 entities: [facility-aggregate, health-worker aggregate, patient-aggregate, territorial unit]
 granularity: Annual bulletin table with hospitals, staff and selected morbidity measures.
 coverage: Editions 2000-2025 on the download list (PDF; since 2019 also a tables XLSX; 2000, 2004 and 2005 as RAR).
@@ -41,7 +41,15 @@ research:
   connection: tested
   blockers:
   - 'Licence unresolved: needs an owner decision or MZ confirmation before public display'
+  - 'Licence route found (Dev probe run 46403991867 (job 141797442420, branch test/src-nbp-cez-probe, 30 Nov 2026)): Centrum e-Zdrowia publishes the same bulletin on dane.gov.pl as CSV tables, one dataset
+    per edition: 2138 (2014), 2137 (2015), 2129 (2016), 2109 (2017), 2107 (2018), 2098 (2019), 2097 (2020), 2530 (2021),
+    2870 (2022), 3406 (2023), 4579 (2024), 20653 (2025; 59 CSV tables), each 43-59 CSV resources of about 1-3 KB. Their
+    dataset records state license_name "CC0 1.0", except 2097 (edition 2020) "CC BY 4.0". The licence holds for the copy
+    read from dane.gov.pl: switching the route to these resources (api.dane.gov.pl answers runners) makes the source open
+    (CC0; edition 2020 with attribution) and gives CSV for 2014-2018, which today are PDF only. Builder follow-up, no owner
+    question.'
   - Use the XLSX tables from 2019; earlier editions are PDF only (page-level extraction not tested)
   - Assess workbook schema drift between editions
   references:
   - https://ezdrowie.gov.pl/portal/home/badania-i-dane
+  - https://dane.gov.pl/pl/dataset/20653

@@ -8,7 +8,7 @@ family: A
 kpi: true
 geography: multicountry-Europe
 provider_type: international-public
-domains: [economy, gender, transport, forestry, sustainable-development]
+domains: [economy, business, population, environment, transport]
 entities: [country, city, person-aggregate]
 granularity: Multidimensional table by country/city, socioeconomic classification and period.
 coverage: UNECE region, with emphasis on CIS and Central/Eastern Europe; table histories vary.

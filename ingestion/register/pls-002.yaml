@@ -8,7 +8,7 @@ family: B
 kpi: true
 geography: Poland with territorial and classification breakdowns
 provider_type: national-public
-domains: [economy, society, environment, agriculture, culture]
+domains: [economy, business, society, environment]
 entities: [territorial unit, classification member, person-aggregate]
 granularity: Long series with detailed classifications across 31 themes; geography varies by table.
 coverage: Modernised DBW launched with API in 2022; series history varies by table.

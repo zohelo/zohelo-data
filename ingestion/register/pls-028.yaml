@@ -8,7 +8,7 @@ family: B
 kpi: true
 geography: Poland; demographic breakdowns
 provider_type: national-public
-domains: [cultural participation, household survey, media use]
+domains: [labour, society]
 entities: [person-aggregate, household-aggregate, activity]
 granularity: Survey estimate by cultural activity and demographic/household category; precision tables are published.
 coverage: Periodic survey; 2024 edition published with XLSX tables; earlier editions require inventory.

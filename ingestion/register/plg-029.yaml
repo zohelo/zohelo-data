@@ -8,7 +8,7 @@ family: F
 kpi: true
 geography: Poland
 provider_type: national-public
-domains: [elections]
+domains: [state]
 entities: [candidate, committee, polling district, municipality, constituency]
 granularity: Election results and turnout by voivodeship, powiat, gmina and polling district; one file family per election.
 coverage: Nationwide election/referendum data from 1990.

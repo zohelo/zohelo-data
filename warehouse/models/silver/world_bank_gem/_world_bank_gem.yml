@@ -2,13 +2,14 @@ version: 2
 models:
   - name: gem_observations
     description: >-
-      World Bank Global Economic Monitor (CC BY 4.0) from bronze.gem_observations: the declared series (CPI % y-o-y
-      and index, core CPI, industrial production, unemployment rate, retail sales volume, LCU per US$, real GDP) for
-      the EU27 members, every period the API returns (annual, quarterly, monthly codes, frequency A/Q/M). Grain:
-      series_code × country_code × time_code. Annual rows of the current year (and quarterly rows of an unfinished
-      year) are GEM's partial-year values as published; Gold builds one frequency per series (monthly, real GDP
-      quarterly), so those annual rows stay in Silver only. tests/world_bank_gem_series.sql checks that every landed
-      series is a Gold block of poc_world_bank_gem_series and the reverse.
+      World Bank Global Economic Monitor (CC BY 4.0) from bronze.gem_observations: every series of API source 15 (36)
+      for every economy it lists (countries and the World Bank's groups), every period the API returns (annual,
+      quarterly, monthly codes, frequency A/Q/M), from the newest file of each series × country group (#2904); a
+      series × economy that no grouped file holds yet comes from the first build's file (EU27 members), never mixed.
+      Grain: series_code × country_code × time_code. Annual rows of the current year (and quarterly rows of an
+      unfinished year) are GEM's partial-year values as published; Gold leaves out periods that had not ended on the
+      version day. tests/world_bank_gem_series.sql checks that every series of the curated stage
+      (poc_world_bank_gem_series) is in Silver at the frequency it builds.
     tests:
       - unique:
           column_name: "series_code || '|' || country_code || '|' || time_code"

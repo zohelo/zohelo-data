@@ -1,0 +1,39 @@
+source_system: sw_statistics
+description: "Prison Service (Służba Więzienna) monthly statistical information — persons held by category, sex and prison-service district, capacity and occupancy, Poland, monthly"
+
+# Extraction strategy (docs/landing.md). Register PLG-032. Bulk feature: the Central Board of the Prison Service lists
+# its statistics on https://sw.gov.pl/strona/Statystyka (robots.txt allows it and the file folders); every monthly
+# workbook (.xlsx, tables 1-42, about 1 MB) is a link whose text is the report month, 74 from September 2020 to October
+# 2026 on 30 Nov 2026, plus 12 correction workbooks ("<month> r. korekta tabl. <n>", whole workbooks again). Entity =
+# report month YYYY-MM; a month's file is its correction when there is one (ingestion/to_landing/sw_statistics/).
+# Version = Last-Modified; a month already landed from the same address is not downloaded again. Restart unit: one file.
+# TLS: the server omits the intermediate certificate; it is pinned next to certifi's roots (module docstring),
+# verification stays on. Left out: the quarterly and annual workbooks of the same page, the PDFs, tables 3 and 5-42
+# (units, employment, foreigners, events and others: in Bronze, not modelled). Probes: Dev runs 46467843365,
+# 46468246922, 46468688690, 46475066475. Dev trial 46475914298: 74 files (76.5 MB) in 473 s, the second run downloaded
+# nothing (31 s); 525,569 Bronze cells, 0 rejected, second load appended nothing; Silver and Gold 5,283 rows.
+extraction:
+  initial: bulk
+  production: snapshot                  # every monthly workbook is that month's complete report
+  incremental_policy: changed_since_last  # new months and new addresses (corrections); SHA-256 of a re-download
+  schedule: # UTC; a month's workbook appears about two weeks after the month (October 2026: Last-Modified 16 Nov); monthly
+    - {cron: "23 6 21 * *", run: "full dataflow: landing → bronze → silver → gold → portal"}
+
+landing: 01_landing/sw_statistics/
+archive_policy:
+  move: true
+  retention: {keep_latest: 1, keep_days: 90}
+  prune: report
+bronze: [bronze.sw_statistics_cells, bronze.sw_statistics_rejected_files]
+silver: [silver.sw_statistics_monthly]
+gold: [gold.build_sw_statistics]
+full_rebuild:   # model: {rows: ceiling} (owner policy #822); both grow by about 70 rows a month
+  sw_statistics_monthly: {rows: 8000}  # 5,283 rows, 74 months 2020-09..2026-10 (Dev trial 46475914298): 1.5x
+  poc_build_sw_statistics: {rows: 8000}  # 5,283 rows, 0 duplicates by series_key x date_key (the same trial)
+
+bronze_latest_only: true   # policy #822/#845
+# Refresh policy for all layers (D32): about 90 workbooks of 1 MB, one new a month and no changed-since filter; small,
+# rebuilt in full.
+refresh: {mode: full, decided: "D32 + #3428"}
+
+activities: [landing.inspect, landing.extract, landing.verify, bronze.load, bronze.verify, landing.archive, archive.prune]

@@ -8,7 +8,7 @@ family: H
 kpi: false
 geography: Poland
 provider_type: national-public
-domains: [construction permits, buildings, planning]
+domains: [business, housing]
 entities: [permit application, decision, construction notification]
 granularity: One record per building-permit application or decision (point feature), in one WFS feature type per year; a
   record is not an as-built building.

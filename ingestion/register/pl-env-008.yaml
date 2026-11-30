@@ -8,7 +8,7 @@ family: G
 kpi: true
 geography: Poland
 provider_type: national-public
-domains: [weather, hydrology, warnings]
+domains: [environment]
 entities: [station, observation, warning]
 granularity: Current station observations and warnings; JSON, XML, CSV and HTML representations vary by endpoint.
 coverage: Live/current feed; retention and backfill depth are not documented on the API information page.

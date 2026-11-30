@@ -1,0 +1,57 @@
+id: PLS-037
+name: Prescriptions issued by pharmacists
+short_name: CeZ pharmacist prescriptions
+provider: Centrum e-Zdrowia (CeZ)
+source_system: cez_open_data
+status: built
+family: B
+kpi: true
+geography: Poland
+provider_type: national-public
+domains: [health]
+entities:
+- territorial unit
+- prescription-aggregate
+granularity: Number of pharmaceutical prescriptions (recepty farmaceutyczne, excluding pro familiae / pro auctore) issued
+  in pharmacies, by ATC code and by voivodeship and period.
+coverage: From April 2020 (dataset notes); resources dated 31 May 2023 to 2 Oct 2026.
+access:
+  endpoint: https://api.dane.gov.pl/1.4/datasets/3248/resources
+  kind: bulk_file
+  interfaces:
+  - CSV
+  auth: public download
+  cost: free
+  limits: None published for downloads; api.dane.gov.pl answered every request (institution 51, its 42 datasets and their
+    resource lists, one request at a time) in Dev probe run 46403991867 (job 141797442420, branch test/src-nbp-cez-probe,
+    script dev/src_nbp_cez_probe.py, 30 Nov 2026). Resource lists page at per_page=100.
+licence:
+  status: open
+  notes: 'Terms: the dane.gov.pl dataset records of Centrum e-Zdrowia (https://dane.gov.pl/pl/dataset/3248; read through the
+    institution listing https://api.dane.gov.pl/1.4/institutions/51/datasets in Dev probe run 46403991867 (job 141797442420,
+    branch test/src-nbp-cez-probe, script dev/src_nbp_cez_probe.py, 30 Nov 2026)) state license_name "CC0 1.0" (public domain
+    dedication: commercial reuse and modification allowed, no attribution required). Attribution we give anyway: "Źródło:
+    Centrum e-Zdrowia, dane.gov.pl".'
+updates: Irregular, about two or three new resources a year ('stan danych na ...'; newest data_date 2 Oct 2026).
+ingestion:
+  history: 'Route: the dane.gov.pl API lists each dataset''s resources (https://api.dane.gov.pl/1.4/datasets/<id>/resources)
+    with format, file_size, data_date and a download_url of the form https://api.dane.gov.pl/resources/<resource id>,<slug>/file;
+    resource ids change with each upload, so the run reads the list and lands new resources (like PL-ENV-012). Measured in
+    Dev probe run 46403991867 (job 141797442420, branch test/src-nbp-cez-probe, script dev/src_nbp_cez_probe.py, 30 Nov 2026):
+    24 CSV resources, 1.9 MB in all (by ATC code and by voivodeship, each ''stan danych na <date>'').'
+  incremental: 'Entity = resource family (by ATC, by voivodeship), version = newest data_date; snapshot of the newest resource
+    of each family (cumulative ''stan danych''), small source: refresh full (suggested source_system cez_open_data).'
+  identifiers: voivodeship or ATC code + period
+modelling:
+  notes: 'Frequency M or A as the files state (the builder confirms the period column). Grain: voivodeship x period and ATC
+    x period, count. Never turn an empty cell into zero; keep the producer''s notes on suppressed small counts. Smallest Gold
+    selection: pharmacist prescriptions per voivodeship per period as a new draft KPI in society.health.'
+  overlap: NFZ pharmacy refunds (PLS-013, built) count reimbursed packages by ATC; a different measure. ATC codes join the
+    medicinal products register (PLS-042).
+research:
+  priority: review-next
+  evidence: tested
+  connection: tested
+  references:
+  - https://dane.gov.pl/pl/dataset/3248
+  - https://api.dane.gov.pl/doc/

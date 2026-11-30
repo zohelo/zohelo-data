@@ -1,0 +1,13 @@
+measure_key,name_pl,name_en,unclear
+gus_psr2020:agricultural_census_2020:farms:farms_area_group,"Gospodarstwa rolne według grup obszarowych użytków rolnych, spis rolny","Agricultural holdings by area group of agricultural land, agricultural census",false
+gus_psr2020:agricultural_census_2020:ha:agricultural_land_area_group,"Użytki rolne gospodarstw według grup obszarowych, spis rolny","Agricultural land of holdings by area group, agricultural census",false
+gus_psr2020:agricultural_census_report:thousand_farms:holdings,"Gospodarstwa rolne według rodzaju działalności i grup obszarowych, spis rolny (tys.)","Agricultural holdings by type of activity and area group, agricultural census (thousands)",false
+gus_psr2020:agricultural_census_report:ha_per_holding:average_agricultural_land,"Średnia powierzchnia użytków rolnych w gospodarstwie według rodzaju działalności, spis rolny","Average agricultural land per holding by type of activity, agricultural census",false
+gus_psr2020:agricultural_census_report:thousand_ha:land_area,"Grunty gospodarstw rolnych według użytkowania, spis rolny","Land of agricultural holdings by land use, agricultural census",false
+gus_psr2020:agricultural_census_report:thousand_ha:sown_area,"Powierzchnia zasiewów według upraw, spis rolny","Sown area by crop, agricultural census",false
+gus_psr2020:agricultural_census_report:thousand_heads:livestock,"Zwierzęta gospodarskie, spis rolny","Livestock, agricultural census",false
+gus_psr2020:agricultural_census_report:heads_per_100_ha:livestock_per_100_ha,"Zwierzęta gospodarskie na 100 ha użytków rolnych, spis rolny","Livestock per 100 ha of agricultural land, agricultural census",false
+gus_psr2020:agricultural_census_report:thousand_tonnes:fertiliser_use,"Zużycie nawozów mineralnych i wapniowych w czystym składniku, spis rolny","Mineral and lime fertilisers used, pure component, agricultural census",false
+gus_psr2020:agricultural_census_report:kg_per_ha:fertiliser_use_per_ha,"Zużycie nawozów mineralnych i wapniowych na 1 ha użytków rolnych, spis rolny","Mineral and lime fertilisers used per 1 ha of agricultural land, agricultural census",false
+gus_psr2020:agricultural_census_report:units_per_100_farms:machines_per_100_holdings,"Ciągniki i maszyny rolnicze na 100 gospodarstw rolnych, spis rolny","Tractors and agricultural machines per 100 holdings, agricultural census",false
+gus_psr2020:agricultural_census_report:thousand_households:households_with_holder,"Gospodarstwa domowe z użytkownikiem gospodarstwa rolnego według źródeł dochodów, spis rolny (tys.)","Households with an agricultural holding user by source of income, agricultural census (thousands)",false

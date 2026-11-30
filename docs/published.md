@@ -255,6 +255,7 @@ gold.publish writes one event per row of warehouse/seeds/release_calendar.csv (U
 | sources[].last_loaded_at | string or null | yes | newest `gold.coverage` `checked_at` of the source (as catalog.json `loaded_at`); null when none |
 | sources[].next_expected_at | string or null | yes | next run from `python run.py schedule --next`; null without a schedule |
 | sources[].lag_days | integer or null | yes | whole days from `last_loaded_at` to `generated_at`; null without `last_loaded_at` |
+| sources[].late | boolean or null | optional | `true` when the source missed a scheduled load: the newest slot, at or before `generated_at` minus one day, of its schedule entries whose run reaches `bronze.verify` (the step that writes `checked_at`) is later than `last_loaded_at`, or there is no `last_loaded_at`; `false` when no such slot is that late (none within the 32 days searched counts as not late); null for a source without such a schedule entry (manual or Landing-only: not judged). A run that ends green, even without new data, moves `checked_at`, so a failed or missing run shows as late. `scheduler.due_loads`. Additive since 30 Nov 2026 (#1119); also in v2 |
 
 ## Size limits
 

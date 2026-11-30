@@ -1,0 +1,5 @@
+measure_key,name_pl,name_en,unclear
+crossref:works_pl:works,Publikacje Crossref (DOI) z afiliacją wskazującą Polskę (dolna granica),Crossref works (DOIs) with affiliation naming Poland (lower bound),false
+crossref:works_pl:works:funder,"Publikacje Crossref z afiliacją wskazującą Polskę, według instytucji finansującej","Crossref works with affiliation naming Poland, by funder",false
+crossref:works_pl:works:publisher,"Publikacje Crossref z afiliacją wskazującą Polskę, według wydawcy","Crossref works with affiliation naming Poland, by publisher",false
+crossref:works_pl:works:type,"Publikacje Crossref z afiliacją wskazującą Polskę, według typu publikacji","Crossref works with affiliation naming Poland, by work type",false

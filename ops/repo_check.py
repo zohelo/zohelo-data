@@ -414,7 +414,30 @@ def gold_list(files: list[Path]) -> list[str]:
             problems.append(
                 f"{source}: gold.observations needs the build stage warehouse/entity/gold_{source}_build.sql"
             )
+    problems += observations_entries(declared.sources())
     return sorted(problems)
+
+
+def observations_entries(sources: dict[str, dict]) -> list[str]:
+    """Every source authorized for gold.observations has a builder entry (warehouse/observations.py, or
+    `gold_observations:` in its own YAML, docs/source-registration.md), and every declared table names a
+    build stage that exists and a Silver table the source lists."""
+    try:
+        from warehouse import observations
+    except ValueError as error:  # a bad or doubled `gold_observations:` declaration
+        return [f"gold_observations: {error}"]
+    problems = []
+    for source, config in sources.items():
+        if "gold.observations" in (config.get("activities") or []) and source not in observations.SOURCES:
+            problems.append(
+                f"{source}: gold.observations needs `gold_observations:` in ingestion/sources/{source}.yaml"
+            )
+        for table, stage in ((config.get("gold_observations") or {}).get("tables") or {}).items():
+            if not (ROOT / "warehouse" / "entity" / f"{stage}.sql").exists():
+                problems.append(f"{source}: gold_observations table {table}: no warehouse/entity/{stage}.sql")
+            if f"silver.{table}" not in (config.get("silver") or []):
+                problems.append(f"{source}: gold_observations table {table} is not in its `silver:` list")
+    return problems
 
 
 GOLD_BLOCK_TAG = re.compile(r"tags\s*=\s*\[[^\]]*['\"]gold_block['\"]")
@@ -782,7 +805,7 @@ STATUSES = {
     "parked",
 }
 FAMILIES = set("ABCDEFGHIJK")
-REQUIRED = ("family", "kpi", "short_name")
+REQUIRED = ("family", "kpi", "short_name", "domains")
 
 
 def register(files: list[Path]) -> list[str]:
@@ -828,6 +851,24 @@ def register(files: list[Path]) -> list[str]:
         f"register: {e.get('id')}: short_name {e.get('short_name')!r}"
         for e in entries
         if "short_name" in e and not (isinstance(e["short_name"], str) and 0 < len(e["short_name"]) <= 40)
+    ]
+    # domains: the entry's top-level domains of warehouse/seeds/domain.csv (#1095), not free text.
+    domain_keys = {
+        r["domain_key"]
+        for r in csv.DictReader((ROOT / "warehouse/seeds/domain.csv").open(encoding="utf-8"))
+        if r["level"] == "domain"
+    }
+    problems += [
+        f"register: {e.get('id')}: domains {e.get('domains')!r}: a non-empty list of the domain keys "
+        f"{', '.join(sorted(domain_keys))}, each once"
+        for e in entries
+        if "domains" in e
+        and not (
+            isinstance(e["domains"], list)
+            and e["domains"]
+            and len(set(e["domains"])) == len(e["domains"])
+            and set(e["domains"]) <= domain_keys
+        )
     ]
     linked = {e["source_system"] for e in entries if e.get("source_system")}
     declared = {f.stem for f in files if f.parent == Path("ingestion/sources") and f.suffix == ".yaml"}

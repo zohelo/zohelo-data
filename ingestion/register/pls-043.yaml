@@ -1,0 +1,55 @@
+id: PLS-043
+name: Register of pharmaceutical wholesalers (Rejestr Hurtowni Farmaceutycznych)
+short_name: CeZ pharma wholesalers register
+provider: Główny Inspektorat Farmaceutyczny via Centrum e-Zdrowia (CeZ)
+status: approved
+family: E
+kpi: false
+geography: Poland
+provider_type: national-public
+domains: [business, health]
+entities:
+- wholesaler
+- territorial unit
+granularity: 'One record per wholesale permit: permit holder (company), address, scope, status, dates.'
+coverage: Current register.
+access:
+  endpoint: https://api.dane.gov.pl/1.4/datasets/2134/resources
+  kind: bulk_file
+  interfaces:
+  - CSV
+  - XLSX
+  - XML
+  auth: public download
+  cost: free
+  limits: None published for downloads; api.dane.gov.pl answered every request (institution 51, its 42 datasets and their
+    resource lists, one request at a time) in Dev probe run 46403991867 (job 141797442420, branch test/src-nbp-cez-probe,
+    script dev/src_nbp_cez_probe.py, 30 Nov 2026). Resource lists page at per_page=100.
+licence:
+  status: open-conditional
+  notes: 'Terms: the dane.gov.pl dataset record (https://dane.gov.pl/pl/dataset/2134; read through the institution listing
+    https://api.dane.gov.pl/1.4/institutions/51/datasets in Dev probe run 46403991867 (job 141797442420, branch test/src-nbp-cez-probe,
+    script dev/src_nbp_cez_probe.py, 30 Nov 2026)) states license_name "CC BY 4.0" (license_condition_default_cc40 true):
+    commercial reuse and modification allowed with attribution. Attribution: "Źródło: Centrum e-Zdrowia, dane.gov.pl" with
+    the dataset title and date.'
+updates: Daily export (resources dated up to 29 Nov 2026; dataset frequency 'Nie dotyczy').
+ingestion:
+  history: 'Route: the dane.gov.pl API lists each dataset''s resources (https://api.dane.gov.pl/1.4/datasets/<id>/resources)
+    with format, file_size, data_date and a download_url of the form https://api.dane.gov.pl/resources/<resource id>,<slug>/file;
+    resource ids change with each upload, so the run reads the list and lands new resources (like PL-ENV-012). Measured in
+    Dev probe run 46403991867 (job 141797442420, branch test/src-nbp-cez-probe, script dev/src_nbp_cez_probe.py, 30 Nov 2026):
+    5 resources, 8.8 MB in all (XML 4.4 MB dated 29 Nov 2026, CSV, XLSX, two HTML links).'
+  incremental: Entity = register export, version = data_date; snapshot weekly at most (O46), refresh full (suggested source_system
+    cez_registers).
+  identifiers: permit number / register id
+modelling:
+  notes: Entity table keyed by the register id; counts of active wholesalers by voivodeship as measures. Keep company names;
+    drop any natural-person names (responsible persons) when Bronze is built (they never leave Landing).
+  overlap: None in the register; low priority after PLS-041 and PLS-042.
+research:
+  priority: review-next
+  evidence: tested
+  connection: tested
+  references:
+  - https://dane.gov.pl/pl/dataset/2134
+  - https://api.dane.gov.pl/doc/

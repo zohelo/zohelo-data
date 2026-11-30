@@ -1,0 +1,16 @@
+version: 2
+models:
+  - name: poc_build_ceidg
+    description: >-
+      Build stage — CEIDG (register PLG-014), block entries: counts of CEIDG entries for Poland and the 16
+      voivodeships, all statuses and each of the five, one snapshot a read day (daily frequency). Values as the API
+      counts them, unit entries; no_match answers are not loaded; licence unresolved (internal).
+    columns:
+      - name: measure_key
+        tests: [not_null]
+      - name: date_key
+        tests: [not_null]
+      - name: geography_key
+        tests: [not_null]
+      - name: value
+        tests: [not_null]

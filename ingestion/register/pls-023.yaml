@@ -8,7 +8,7 @@ family: B
 kpi: true
 geography: Poland
 provider_type: national-public
-domains: [higher education, science, research institutions, research outputs]
+domains: [education]
 entities: [university, research institution, study programme, researcher, doctoral school, project]
 granularity: Entity/relationship records from POL-on public services; resource-specific grain.
 coverage: POL-on 2.0-era APIs with documented releases at least from 2022; per-resource history varies.

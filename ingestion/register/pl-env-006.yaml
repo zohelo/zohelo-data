@@ -8,7 +8,7 @@ family: G
 kpi: false
 geography: Poland
 provider_type: national-public
-domains: [cadastre, parcels, buildings]
+domains: [housing]
 entities: [parcel, building, cadastral unit]
 granularity: Parcel/building geometries and attributes supplied by participating county WFS services.
 coverage: 2025 service aggregates 385 county WFS sources daily; coverage is only what each county supplies.

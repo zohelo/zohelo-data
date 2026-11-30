@@ -111,6 +111,9 @@ These are the defects reviewers found repeatedly. A PR that skips a line goes to
 10. **Evidence from the final head.** One compact annotation per source (Landing, Bronze, Silver, test failures)
     and one for Gold (rows, duplicates by `series_key` × `date_key`, spot values); the PR body cites the run ids
     and every number in it comes from a run of the head you are asking to merge.
+11. **No personal values in logs.** Dev probes and trials print key names and counts, never field values of records
+    that can describe a natural person (job logs and annotations of this public repository are readable by anyone;
+    CEIDG probe run 46423647984 printed sample entry fields). The PR body says which fields the probe printed.
 
 ## Before you report (verification-before-completion)
 
@@ -121,7 +124,7 @@ A green Dev trial is not "green" in the playbook's sense: say "built, waiting fo
 ## Report (your last message; the orchestrator reads only this)
 
 `PR:` number and head SHA · `Checks:` state · `Ran:` each command or Dev run id with its result ·
-`Checklist:` the ten lines, each done or n/a · `Unverified:` what you could not check and why ·
+`Checklist:` the eleven lines, each done or n/a · `Unverified:` what you could not check and why ·
 `Left behind:` probe and trial branches for Ops `branch_cleanup` · `Questions:` each as one exact question, marked
 for `architect` or the owner · `Skills used:` (O24).
 Per source also: what lands where (Landing/Bronze/Silver), history range, licence, schedule.

@@ -7,7 +7,7 @@ family: I
 kpi: false
 geography: Poland
 provider_type: commercial
-domains: [corporate-filings, business-news]
+domains: [business, society]
 entities: [issuer, filing, security]
 granularity: Browsable report lists, source reports and company profiles.
 coverage: Current and historical discovery is visible; completeness and retention are undocumented.

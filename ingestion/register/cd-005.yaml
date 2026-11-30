@@ -2,12 +2,12 @@ id: CD-005
 name: GPW Market Data
 short_name: GPW market data
 provider: Warsaw Stock Exchange (GPW)
-status: reviewing
+status: parked
 family: I
 kpi: false
 geography: Poland
 provider_type: commercial
-domains: [financial-markets]
+domains: [finance]
 entities: [security, index, exchange, trade, quote]
 granularity: Instrument trades, quotes and reference data; product depth ranges from post-trade to order-book views.
 coverage: Real-time, delayed and historical products; exact archive depth depends on agreement/product.
@@ -48,6 +48,7 @@ research:
   evidence: tested
   connection: tested
   blockers:
+  - 'Owner decision 30 Nov 2026 (register review, groups A paid market data and B platform APIs): parked for now, to be revisited later. Not public statistics about Poland, and every route needs a paid licence, a platform account or app review, or eligibility zohelo lacks.'
   - 'Owner question (agreement): GPW''s Market Data Policy says delayed data is free of charge unless the
     redistributor charges its users, but "Further distribution of Delayed Data, including data sourced from the WSE
     (GPW) website, requires the conclusion of a License Agreement", and internal non-display use also needs that

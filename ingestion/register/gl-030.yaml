@@ -7,7 +7,7 @@ family: A
 kpi: true
 geography: worldwide
 provider_type: international-public
-domains: [migration, remittances, displacement, policy]
+domains: [economy, population, state]
 entities: [country, person-aggregate]
 granularity: Indicator/country/time as presented; much content is narrative and links to external producers.
 coverage: Global single-access-point ambition; coverage and history vary by indicator/source.

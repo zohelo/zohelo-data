@@ -2,12 +2,12 @@ id: CD-032
 name: Allegro REST API
 short_name: Allegro API
 provider: Allegro
-status: reviewing
+status: parked
 family: J
 kpi: false
 geography: multicountry-Europe
 provider_type: commercial
-domains: [e-commerce]
+domains: [business]
 entities: [seller-account, offer, product, order, category]
 granularity: Seller-owned offers/orders plus selected public resources such as categories; endpoint authorization varies.
 coverage: Operational current state; no general historical marketplace snapshot product is documented.
@@ -42,6 +42,7 @@ research:
   evidence: tested
   connection: tested
   blockers:
+  - 'Owner decision 30 Nov 2026 (register review, groups A paid market data and B platform APIs): parked for now, to be revisited later. Not public statistics about Poland, and every route needs a paid licence, a platform account or app review, or eligibility zohelo lacks.'
   - 'Owner question (account): Allegro''s REST API is open only to a fully registered Allegro account whose
     application Allegro verifies, it is built for sales integrations, and it publishes no market statistics (public
     resources are lists such as categories; offer search is for verified applications). Register an Allegro account

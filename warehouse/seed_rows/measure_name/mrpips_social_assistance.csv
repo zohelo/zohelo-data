@@ -1,0 +1,4 @@
+measure_key,name_pl,name_en,unclear
+mrpips_social_assistance:social_assistance:families:families,"Rodziny, którym przyznano świadczenia pomocy społecznej",Families granted social assistance benefits,false
+mrpips_social_assistance:social_assistance:persons:persons_granted,"Osoby, którym przyznano świadczenia pomocy społecznej decyzją",Persons granted social assistance benefits by decision,false
+mrpips_social_assistance:social_assistance:persons:persons_in_families,"Osoby w rodzinach, którym przyznano świadczenia pomocy społecznej",Persons in families granted social assistance benefits,false

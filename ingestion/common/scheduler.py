@@ -273,6 +273,31 @@ def next_runs(config: dict, now: datetime) -> dict[str, str]:
     return dict(sorted(out.items()))
 
 
+LATE_GRACE = timedelta(days=1)  # a run's jobs stop within 6 h; a failed weekly or monthly slot is dispatched again
+
+
+def due_loads(config: dict, plan, now: datetime) -> dict[str, str | None]:
+    """Per source with a schedule entry whose run reaches ``bronze.verify`` (the step that writes the source's
+    gold.coverage ``checked_at``): the newest slot of those entries at or before ``now - LATE_GRACE`` as ISO 8601
+    UTC ('%Y-%m-%dT%H:%MZ'); None when no slot fell within CATCH_UP_DAYS before that. Basis of status.json ``late``."""
+    found: dict[str, list[datetime]] = {}
+    end = now - LATE_GRACE
+    for e in entries(config):
+        if e["source"] == "platform":
+            continue
+        try:
+            steps = plan(e["source"], e.get("run", ""), config)
+            slot = last_slot(str(e.get("cron", "")), end)
+        except (ValueError, SystemExit, KeyError):
+            continue  # reported by validate
+        if "bronze.verify" not in steps:
+            continue
+        found.setdefault(e["source"], [])
+        if slot is not None:
+            found[e["source"]].append(slot)
+    return {s: max(v).strftime("%Y-%m-%dT%H:%MZ") if v else None for s, v in sorted(found.items())}
+
+
 def pipeline_runs(repo: str, token: str, since: datetime, until: datetime) -> dict[str, list[dict]]:
     """Dispatched Pipeline runs created from ``since``'s day to ``until``'s day, by run name.
 

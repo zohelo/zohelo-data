@@ -2,12 +2,12 @@ id: GL-033
 name: UNODC Data Portal
 short_name: UNODC Data Portal
 provider: United Nations Office on Drugs and Crime
-status: reviewing
+status: parked
 family: A
 kpi: true
 geography: worldwide
 provider_type: international-public
-domains: [crime, justice, drugs, prisons, trafficking]
+domains: [health, state]
 entities: [country, person-aggregate]
 granularity: Indicator/country/year with crime, victim, sex, age, justice-process or drug dimensions by table.
 coverage: Worldwide but country/year coverage varies substantially by topic and national reporting.
@@ -39,6 +39,7 @@ research:
   evidence: tested
   connection: tested
   blockers:
+  - 'Owner decision 30 Nov 2026 (register review, group C international organisations): parked for now. Permission emails, policy questions and approvals are handled later in a dedicated owner session; the owner question below stays the open item.'
   - 'Owner question: UNODC''s Legal Notice (https://www.unodc.org/unodc/legal.html, linked as "Terms and Conditions" from
     the data portal) allows its materials to be downloaded and copied for personal, non-commercial use only, with no right
     to redistribute them or create derivative works, and no open licence is stated for data.unodc.org. Do you want us to

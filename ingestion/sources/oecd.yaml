@@ -35,6 +35,11 @@ silver: [silver.oecd_cli]
 gold: [gold.build_oecd, gold.metrics_business_confidence_oecd, gold.metrics_consumer_confidence_oecd,
        gold.metrics_cli_oecd, gold.oecd_observations, gold.oecd_series, gold.oecd_measures, gold.oecd_geography,
        gold.observations_rejected]
+# Per-block Gold (D35; keys in docs/gold-coverage.md, read by warehouse/observations.py):
+# OECD CLI: every series by rule.
+gold_observations:
+  tables: {oecd_cli: gold_oecd_build}
+  geo_map: true
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   oecd_cli: {rows: 400000}  # 240,988 (Dev trial 42777288678)
   poc_build_oecd: {rows: 100000}  # BCICP, CCICP and LI (AA): ~66,000 of silver.oecd_cli's 240,988 rows (Dev probe 43084707728)

@@ -1,0 +1,65 @@
+id: PLG-046
+name: Official reserve assets
+short_name: NBP official reserve assets
+provider: Narodowy Bank Polski (NBP)
+status: approved
+family: C
+kpi: true
+geography: Poland
+provider_type: national-public
+domains: [economy, finance]
+entities:
+- country
+granularity: Official reserve assets by component (foreign currency, gold, SDR, IMF reserve position) in PLN, EUR and USD,
+  monthly and at year ends.
+coverage: Year ends from December 1993; monthly in rez_m.xlsx (years seen 2004-2021 in the header cells; months run across
+  the columns, so the range is wider than the cells read).
+access:
+  endpoint: https://static.nbp.pl/dane/aktywa-rezerwowe/rez_m.xlsx
+  kind: bulk_file
+  interfaces:
+  - XLSX
+  auth: public download
+  cost: free
+  limits: None published. static.nbp.pl robots.txt HTTP 404 (no rules); one request at a time, 1 s apart; every file HTTP
+    200 (Dev probe run 46403991867 (job 141797442420, branch test/src-nbp-cez-probe, script dev/src_nbp_cez_probe.py, 30 Nov
+    2026)).
+licence:
+  status: unresolved
+  notes: 'Terms: Terms of Use of the Narodowy Bank Polski Website, https://static.nbp.pl/dokumenty/regulaminy/regulamin_nbppl_en.pdf
+    (quoted from the PLG-004 review of 12 Nov 2026; not reopened in this run): saving files and copying pages are allowed
+    "for personal use" (§1(6)); "In the event of using materials derived from the NBP internet page, the user is required
+    to state their source along with a link to the website www.nbp.pl" (§1(8)). Commercial reuse, redistribution and modification
+    are not addressed. Attribution: "Source: Narodowy Bank Polski, www.nbp.pl". Unresolved, internal only (owner decision
+    of 14 Oct 2026: NBP data stays internal until NBP confirms reuse; the question waits for the owner''s permissions session,
+    #2873 RESUME of 30 Nov 2026).'
+updates: Monthly (rez_m, Last-Modified 19 Nov 2026), annual (rez_y, January).
+ingestion:
+  history: 'Bulk, fixed URLs on static.nbp.pl, each file with its whole history. File addresses from the NBP file inventory
+    of 30 Nov 2026 (#2873 comment 7275670218: the owner''s browser, the nbp.pl pages being behind bot protection for runners
+    and for this session); measured in Dev probe run 46403991867 (job 141797442420, branch test/src-nbp-cez-probe, script
+    dev/src_nbp_cez_probe.py, 30 Nov 2026): https://static.nbp.pl/dane/aktywa-rezerwowe/rez_m.xlsx 102 KB, Last-Modified 19
+    Nov 2026, sheets PLN (A1:MK53), EUR (A1:MK56), USD (A1:MK56); https://static.nbp.pl/dane/aktywa-rezerwowe/rez_y.xlsx 16
+    KB, Last-Modified 7 Jan 2026, sheets PLN, EUR, USD, December 1993 onwards. Most granular: rez_m all three currency sheets;
+    rez_y for the year ends.'
+  incremental: 'Entity = file, version = Last-Modified; re-download when Last-Modified changes and replace the entity (snapshot,
+    small source: refresh full). Fits the fixed-URL bulk_file pattern of nbp_bop (suggested source_system nbp_bop, next to
+    PLG-002/003, or its own nbp_reserves).'
+  identifiers: component + currency + period
+modelling:
+  notes: 'Frequencies M and A separate. Currencies PLN, EUR, USD are separate series, never converted (D33). Grain: component
+    x currency x period, Poland, million. Suppression and markers: read the sheet''s own notes (empty cell = not compiled
+    or not applicable where the file says so); never turn an empty cell into zero. Smallest Gold selection: official reserve
+    assets, EUR million, monthly, as a new draft KPI in economy.trade_bop.'
+  overlap: WDI total reserves (FI.RES.TOTL.CD) and IMF IFS cover Poland in USD, annual; keep NBP as its own series (O31).
+research:
+  priority: review-next
+  evidence: tested
+  connection: tested
+  blockers:
+  - 'Licence: confirm NBP reuse terms (owner permissions session, with PLG-001); until then internal only. No technical blocker:
+    static.nbp.pl answers runners.'
+  references:
+  - https://nbp.pl/en/statistic-and-financial-reporting/
+  - https://static.nbp.pl/dokumenty/regulaminy/regulamin_nbppl_en.pdf
+  - https://github.com/zohelo/zohelo-data/issues/2873#issuecomment-7275670218

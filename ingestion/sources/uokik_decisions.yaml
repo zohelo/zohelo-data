@@ -1,0 +1,45 @@
+source_system: uokik_decisions
+description: "Database of decisions of the President of UOKiK (decyzje.uokik.gov.pl), the view WWW-wszystkie as the owner's manual export: one row per decision — number, date, subject-area category, year; concentration decisions (DKK) among them"
+
+# Extraction strategy (docs/landing.md, Manual drops D43; owner decision O48, #3330 comments of 30 Nov 2026 07:22Z and
+# 07:50Z). Register PLG-020 (decisions) and PLG-021 (concentration decisions): one file for both. The host
+# decyzje.uokik.gov.pl refuses TCP connections from GitHub's runners since 26 Nov 2026 (O44: never gone around), so the
+# owner exports the whole Lotus Domino view in a browser, in one request
+# (https://decyzje.uokik.gov.pl/bp/dec_prez.nsf/WWW-wszystkie?ReadViewEntries&OutputFormat=JSON&ExpandView&Start=1&Count=30000),
+# and uploads the JSON unchanged to the private Landing bucket under 01_landing/uokik_decisions/manual/<YYYY-MM-DD>/
+# (the day of the export). Landing never contacts the host. The file names the parties of each decision (a party can
+# be a natural person): Landing, the Archive and Bronze keep it as exported, in the private buckets only; Silver and
+# Gold keep the public index fields (no party text). Entity = the view (one file); version = the drop folder's date.
+# A few exports a year, at the owner's choice: no schedule; run `landing: extract` and the dataflow after an upload.
+extraction:
+  kind: bulk_file
+  initial: bulk
+  production: snapshot                    # each export is the complete view
+  incremental_policy: changed_since_last  # a drop is landed only when its bytes differ from the newest copy
+  schedule: null                          # an owner upload has no schedule (D43)
+  bulk_file:
+    files:
+      - {entity: view_www_wszystkie, manual: "uokik*.json", format: json}
+
+landing: 01_landing/uokik_decisions/
+archive_policy:
+  move: true
+  retention: {keep_latest: 1, keep_days: 90}
+  prune: report
+bronze: [bronze.uokik_decisions_entries, bronze.uokik_decisions_rejected_files]
+silver: [silver.uokik_decisions]
+gold: [gold.uokik_decision, gold.build_uokik_decisions]
+# Row ceilings (owner policy #822), about 1.5 x Dev trial 46455501126 on the export of 30 Nov 2026: Silver 22,369 rows
+# (decision x category), the entity table 22,342 decisions, the build stage 263 rows (years 2000-2026).
+full_rebuild:
+  uokik_decisions: {rows: 34000}
+  uokik_decision: {rows: 34000}
+  poc_build_uokik_decisions: {rows: 400}
+
+bronze_latest_only: true   # policy #822/#845: a Bronze load removes superseded copies of the view
+# Refresh policy for all layers (D32): small (one 15 MB file, 22,597 view entries, replaced whole a few times a year):
+# Bronze holds the newest export, Silver and Gold are rebuilt in full.
+refresh: {mode: full, decided: "D32 + #3318"}
+
+# Activities (the owner's route, O48): Landing reads only the drop folder in R2.
+activities: [landing.inspect, landing.extract, landing.verify, bronze.load, bronze.verify, landing.archive, archive.prune]

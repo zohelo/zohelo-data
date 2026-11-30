@@ -3,12 +3,12 @@ name: PAP free news feed (RSS)
 short_name: PAP
 provider: Polska Agencja Prasowa S.A.
 current: true
-status: reviewing
+status: parked
 family: J
 kpi: false
 geography: Poland
 provider_type: commercial
-domains: [news, media-monitoring]
+domains: [society]
 entities: [headline]
 granularity: 'One feed item: title, link, publication time (pl). Not reachable: www.pap.pl/rss.xml (linked from the home page) answers automated clients with an Incapsula bot-protection page ("Not found"); /biznes/rss.xml is 404 (Dev probe 42784534992, 10 Nov 2026).'
 coverage: Rolling window of the newest items; history accumulates from the first landing (10 Nov 2026).
@@ -35,6 +35,7 @@ research:
   evidence: tested
   connection: tested
   blockers:
+  - 'Owner decision 30 Nov 2026 (register review): parked for now. Permission emails, policy questions and approvals are handled later in a dedicated owner session; the owner question below stays the open item.'
   - 'Owner question: PAP''s free feed https://www.pap.pl/rss.xml still answers automated clients with an Incapsula bot-protection
     page (HTTP 200, 172 bytes "Not found."), and so does https://www.pap.pl/regulamin, so neither the feed nor PAP''s terms
     can be read without getting around bot protection, which is never done. Do you want us to write to PAP asking for an

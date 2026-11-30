@@ -8,7 +8,7 @@ family: A
 kpi: true
 geography: worldwide
 provider_type: international-public
-domains: [agriculture, food, forestry, emissions, prices, trade]
+domains: [economy, business, environment]
 entities: [country, commodity, country-pair]
 granularity: Domain-specific country/item/element/year observation; trade adds reporter/partner and flow.
 coverage: Global; histories and frequencies vary by domain, often annual.

@@ -1,0 +1,6 @@
+measure_key,name_pl,name_en,unclear
+world_bank_ids:DT.DOD.DECT.CD,Zadłużenie zagraniczne ogółem (stan zadłużenia),Total external debt stocks,false
+world_bank_ids:DT.DOD.DECT.GN.ZS,Zadłużenie zagraniczne jako odsetek DNB,External debt stocks as a share of GNI,false
+world_bank_ids:DT.TDS.DECT.CD,Obsługa zadłużenia zagranicznego ogółem,Total debt service on external debt,false
+world_bank_ids:DT.TDS.DECT.EX.ZS,"Obsługa długu ogółem jako odsetek eksportu towarów, usług i dochodów pierwotnych","Total debt service as a share of exports of goods, services and primary income",false
+world_bank_ids:DT.TDS.DECT.GN.ZS,Obsługa długu ogółem jako odsetek DNB,Total debt service as a share of GNI,false

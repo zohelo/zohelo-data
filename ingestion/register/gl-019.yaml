@@ -2,12 +2,12 @@ id: GL-019
 name: UN Comtrade
 short_name: UN Comtrade
 provider: United Nations Statistics Division
-status: reviewing
+status: parked
 family: A
 kpi: true
 geography: worldwide
 provider_type: international-public
-domains: [trade, goods, services]
+domains: [economy]
 entities: [country-pair, commodity]
 granularity: Reporter/partner/flow/product/classification/period/trade-system and measure; confidentiality may
   suppress detail.
@@ -41,6 +41,7 @@ research:
   evidence: tested
   connection: tested
   blockers:
+  - 'Owner decision 30 Nov 2026 (register review, group C international organisations): parked for now. Permission emails, policy questions and approvals are handled later in a dedicated owner session; the owner question below stays the open item.'
   - 'Owner question: UN Comtrade serves its data only through an API that needs a subscription key from a UN Comtrade account
     (bulk files only for paid premium subscribers), and its last known licence (s.5 of the former licence agreement) required
     written UNSD permission for automated downloading, redistribution and publication; the current "Policy on Comtrade

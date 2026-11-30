@@ -24,7 +24,8 @@
 
 {% macro poc_geography__world_bank_gem() %}
 -- World Bank GEM (API source 15): countries by ISO 3166-1 alpha-3 (dim_geography iso3), built from Gold's own list
--- like oecd, so the dimensions never wait for the GEM source.
+-- like oecd, so the dimensions never wait for the GEM source; WLT (GEM's World) is the World Bank's World, as
+-- undp_hdr maps its World. GEM's other groups (AME, DEV, EMD …) have no Gold area.
 world_bank_gem as (
     select
         'world_bank_gem' as source_system,
@@ -32,5 +33,10 @@ world_bank_gem as (
         g.geography_key
     from geo as g
     where g.level_name = 'country' and g.iso3 is not null
+    union all
+    select
+        'world_bank_gem' as source_system,
+        'WLT' as source_code,
+        'WB:WLD' as geography_key
 )
 {% endmacro %}

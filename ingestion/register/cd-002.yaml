@@ -2,12 +2,12 @@ id: CD-002
 name: Alpha Vantage Market Data APIs
 short_name: Alpha Vantage
 provider: Alpha Vantage
-status: reviewing
+status: parked
 family: I
 kpi: false
 geography: worldwide
 provider_type: commercial
-domains: [financial-markets, macroeconomics]
+domains: [economy, finance]
 entities: [security, currency-pair, commodity, country]
 granularity: Time series and reference endpoints for equities, options, FX, crypto, commodities and economic indicators.
 coverage: Documentation advertises long equity histories, but depth and intraday availability vary by endpoint and entitlement.
@@ -44,6 +44,7 @@ research:
   evidence: tested
   connection: tested
   blockers:
+  - 'Owner decision 30 Nov 2026 (register review, groups A paid market data and B platform APIs): parked for now, to be revisited later. Not public statistics about Poland, and every route needs a paid licence, a platform account or app review, or eligibility zohelo lacks.'
   - 'Owner question (paid licence): Alpha Vantage''s free key is only for "personal, non-commercial use"; use on
     behalf of a company or that lets others see the information is commercial and needs a written agreement
     (premium@alphavantage.co; premium keys from $49.99 a month). Ask Alpha Vantage for a commercial licence for

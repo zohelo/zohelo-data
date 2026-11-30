@@ -2,12 +2,12 @@ id: PL-ENV-025
 name: Rail Data Portal (Dane UTK)
 short_name: UTK rail data
 provider: Urząd Transportu Kolejowego (UTK)
-status: reviewing
+status: approved
 family: H
 kpi: true
 geography: Poland
 provider_type: national-public
-domains: [rail transport, passenger traffic, freight traffic]
+domains: [transport]
 entities: [operator aggregate, station aggregate, region, rolling stock]
 granularity: Operational, passenger/freight, punctuality, station, regional and rolling-stock statistics at dataset-specific
   grain.
@@ -41,6 +41,7 @@ research:
   evidence: documented
   connection: not-tested
   blockers:
+  - 'Owner decision 30 Nov 2026 (register review): build from a MANUAL export. The site blocks GitHub runners, so the owner downloads the files in a browser and uploads them to the private R2 landing bucket under 01_landing/<source_system>/manual/<YYYY-MM-DD>/. Landing reads the newest manual drop and never contacts the host. Keep the most granular data offered (owner rule). Licence follows the producer''s page; if no reuse terms are stated, the status is unresolved and the source stays internal.'
   - 'Owner question: UTK refuses GitHub runners on both of its hosts (dane.utk.gov.pl and utk.gov.pl answer HTTP 403), which
     we do not work around, and dane.gov.pl, where UTK also publishes (dataset 128), does not answer runners. Eurostat rail_pa_quartal
     and rail_go_quartal, which we load, give passengers and goods for Poland per quarter (to 2026-Q2); monthly figures,

@@ -2,12 +2,12 @@ id: PLG-013
 name: Repository of Financial Documents (RDF) viewer
 short_name: KRS financial documents (RDF)
 provider: Ministry of Justice
-status: reviewing
+status: parked
 family: I
 kpi: false
 geography: Poland
 provider_type: national-public
-domains: [company filings, financial statements]
+domains: [business]
 entities: [enterprise]
 granularity: Filed document by KRS entity, reporting period and document type.
 coverage: Shows documents filed through RDF; first filing year not verified.
@@ -38,6 +38,7 @@ research:
   evidence: tested
   connection: tested
   blockers:
+  - 'Owner decision 30 Nov 2026 (register review): parked for now. Permission emails, policy questions and approvals are handled later in a dedicated owner session; the owner question below stays the open item.'
   - 'Owner question (written permission): the Ministry of Justice''s RDF viewer is the only route (no bulk file, no
     API, nothing on dane.gov.pl found), the Ministry states that its search is protected against robots, and
     rdf-przegladarka.ms.gov.pl and prs.ms.gov.pl answer robots.txt with HTTP 403 to the runner. Write to the Ministry

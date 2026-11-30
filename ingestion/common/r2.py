@@ -19,6 +19,7 @@ import requests
 SHA_RE = re.compile(r"^[0-9a-f]{64}$")
 CONTENT_ADDRESSED_RE = re.compile(r"^(raw|response)-([0-9a-f]{64})\.bin$")
 SNAPSHOT = "snapshot/"
+MANUAL = "manual/"  # owner drops waiting to be landed (D43, patterns/manual_drop.py): not Landing copies
 RESUMES = 20  # ranged re-reads of one broken object stream
 # Landing folders of retired pipelines kept by the owner (21 Oct 2026): not this layout, never moved.
 KEPT_OLD_FOLDERS = {
@@ -283,7 +284,8 @@ def landing_objects(client, bucket: str, source: str) -> dict[str, dict[str, Any
     Every receipt counts, whether its data file is still in Landing (``present``) or was moved
     to Archive (the receipt stays as the pointer); a data file without a receipt is identified
     by its SHA-256 object metadata. Content-addressed raw-/response-<sha>.bin names of earlier
-    layouts are included as they are.
+    layouts are included as they are. Owner drops under ``manual/`` (D43) are not Landing copies yet and are
+    left out; ``manual_drop`` lands them into ``snapshot/`` and deletes them once the Archive holds the copy.
     """
     prefix = f"01_landing/{source}/"
     objects, receipt_keys, result = {}, [], {}
@@ -293,7 +295,7 @@ def landing_objects(client, bucket: str, source: str) -> dict[str, dict[str, Any
             if size <= 0 or key.endswith("/"):
                 continue
             rest = key[len(prefix) :]
-            if rest.startswith(KEPT_OLD_FOLDERS.get(source, ())):
+            if rest.startswith(KEPT_OLD_FOLDERS.get(source, ())) or rest.startswith(MANUAL):
                 continue
             if rest.startswith(SNAPSHOT):
                 if key.endswith(".receipt.json"):

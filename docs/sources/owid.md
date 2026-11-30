@@ -39,3 +39,16 @@ statement; the producers' own terms pages (V-Dem, Global Carbon Budget, Maddison
 each producer's terms page with its URL, add a `licence.csv` row and point `source.csv` at it. A further chart needs
 its origins and its producer's terms read first. Attribution: the chart's `citationShort` in metadata.json (Silver
 `owid_charts.citation_short`). Refresh full (D32); schedule monthly (14th, 05:40 UTC). Restart unit: one chart file.
+
+## Gold by rule
+
+The source's rules for the per-block Gold load (`gold.observations`, D35; the shared design is
+[gold-coverage.md](../gold-coverage.md)).
+
+**Measure key.** `owid:owid_observations:<unit>:<chart>@A`: a chart's one value column is one measure, units as the
+curated stage. An entity without a code (OWID's continents, Maddison regions, states before German and Italian
+unification) keeps its published name as the source code; it and OWID's other `OWID_…` codes stay `_X`.
+
+**Cells that are not plain observed values.** Years before 1800 (Maddison from year 1, V-Dem from 1789) are not
+loaded, nor an exact 0 in the consumption-based CO2 chart (a missing value, the curated stage's rule); no flags
+(`ok`).

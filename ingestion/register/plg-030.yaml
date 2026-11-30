@@ -8,7 +8,7 @@ family: J
 kpi: false
 geography: Poland
 provider_type: national-public
-domains: [open data, data catalog]
+domains: [state]
 entities: [dataset, resource, institution]
 granularity: One catalogue record per dataset (title, publisher, keywords, categories, issued and modified dates, accrual
   periodicity, high-value flag) with its distributions (format, media type, download URL, byte size, modified).

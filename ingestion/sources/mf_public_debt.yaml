@@ -34,6 +34,11 @@ silver: [silver.public_debt]
 # gold.observations (warehouse/observations.py), not by dbt; the block is the Silver table public_debt.
 gold: [gold.build_public_finance, gold.mf_public_debt_observations, gold.mf_public_debt_series,
        gold.mf_public_debt_measures, gold.mf_public_debt_geography, gold.observations_rejected]
+# Per-block Gold (D35; keys in docs/gold-coverage.md, read by warehouse/observations.py):
+# Every sheet, block and item by rule; Poland's own accounts (geography PL, no lookup); the curated
+# build_public_finance stays the KPI layer.
+gold_observations:
+  tables: {public_debt: gold_mf_public_debt_build}
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   public_debt: {rows: 13500}  # 8,895 (Dev trial 43099813876)
 

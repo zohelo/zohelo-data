@@ -31,6 +31,12 @@ silver: [silver.entsog_physical_flow, silver.entsog_points]
 # gold.observations (warehouse/observations.py), not by dbt; the block is the Silver table entsog_physical_flow.
 gold: [gold.build_entsog, gold.entsog_observations, gold.entsog_series,
        gold.entsog_measures, gold.entsog_geography, gold.observations_rejected]
+# Per-block Gold (D35; keys in docs/gold-coverage.md, read by warehouse/observations.py):
+# Every point and direction of GAZ-SYSTEM, area by the operator's map row; the curated build_entsog
+# (direction totals, point groups, monthly sums) stays the KPI layer.
+gold_observations:
+  tables: {entsog_physical_flow: gold_entsog_build}
+  geo_map: true
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   entsog_physical_flow: {rows: 150000}  # 97,222: 49 point-directions × gas days 2021-01-01..2026-11-30 (Dev trial 43799477692); grows about 18,000 a year
   entsog_points: {rows: 100}  # 49 point-directions (Dev trial 43799477692)

@@ -9,7 +9,7 @@ family: J
 kpi: false
 geography: multicountry-Europe
 provider_type: international-public
-domains: [release-calendar, official-statistics]
+domains: [economy]
 entities: [release]
 granularity: 'One euro-indicator release: date and time (UTC), title, reference period, dataset codes, theme.'
 coverage: Forthcoming releases; past days of the window kept in Bronze (latest copy per page).

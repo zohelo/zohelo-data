@@ -2,11 +2,15 @@ version: 2
 models:
   - name: gus_psr2020_tables
     description: >-
-      GUS PSR 2020 agricultural census (register PLS-006): curated tables of part 2 (holdings 2010 and 2020,
-      agricultural land, average agricultural land per holding, cattle, pigs), Poland and the 16 voivodeships.
-      Grain: table_code x measure_code x area_name x group_code x period_year. Tables found by title and column
-      header (warehouse/macros/gus_tables.sql); value as published, cell_status from the GUS symbols (rows
-      without a value are kept with their status). Trial run: see ingestion/sources/gus_psr2020.yaml.
+      GUS PSR 2020 agricultural census (register PLS-006): curated tables of part 2 of "Charakterystyka
+      gospodarstw rolnych w 2020 r." (holdings 2010 and 2020, agricultural land, average agricultural land per
+      holding, cattle, pigs; Poland and the 16 voivodeships), of part 1 (TABL. 1, Poland by area group of
+      agricultural land, 2010 and 2020) and of the "Raport z wyników" annex (its eleven voivodeship tables of
+      counts, areas and densities, 2010 and 2020; #2922). Grain: table_code x measure_code x area_name x group_code x
+      period_year; group_code is the breakdown printed across the columns or rows ('_T' the table's total). Tables
+      found by title, column header and (annex) sheet name, the period of the annex and part 1 tables by the year
+      row above the areas (warehouse/macros/gus_tables.sql); value as published, cell_status from the GUS symbols
+      (rows without a value are kept with their status). Trial run: see ingestion/sources/gus_psr2020.yaml.
     tests:
       - unique:
           column_name: "concat_ws('|', table_code, measure_code, area_name, group_code, period_year)"

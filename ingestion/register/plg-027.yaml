@@ -7,7 +7,7 @@ family: F
 kpi: false
 geography: Poland
 provider_type: national-public
-domains: [law, official gazette]
+domains: [state]
 entities: [legal act, official journal]
 granularity: Bibliographic record and linked text for official journals.
 coverage: Historical acts including pre-digital material; completeness by era unverified.

@@ -8,7 +8,7 @@ family: I
 kpi: false
 geography: Poland
 provider_type: commercial
-domains: [corporate-filings, financial-markets]
+domains: [finance, business]
 entities: [issuer, filing, security]
 granularity: 'One row per EBI report in GPW''s public report list: time, category, report number, issuer with ISIN,
   geru_id, link (the title is not stored).'

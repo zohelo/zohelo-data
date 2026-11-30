@@ -8,7 +8,7 @@ family: A
 kpi: true
 geography: worldwide
 provider_type: international-public
-domains: [governance, institutions]
+domains: [state]
 entities: [country]
 granularity: Economy/year/governance dimension with estimate, standard error and source count.
 coverage: More than 200 economies since 1996; annual in recent years.

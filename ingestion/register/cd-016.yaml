@@ -2,12 +2,12 @@ id: CD-016
 name: OpenCorporates REST and Reconciliation APIs
 short_name: OpenCorporates
 provider: OpenCorporates
-status: reviewing
+status: parked
 family: I
 kpi: false
 geography: worldwide
 provider_type: commercial
-domains: [business-register, entity-resolution, corporate-filings]
+domains: [business]
 entities: [enterprise, officer, filing, identifier]
 granularity: Jurisdiction-company number records, officers, filings, statements and provenance.
 coverage: Source-registry dependent; retrieved/updated timestamps do not guarantee full historical snapshots.
@@ -45,6 +45,7 @@ research:
   evidence: tested
   connection: tested
   blockers:
+  - 'Owner decision 30 Nov 2026 (register review, groups A paid market data and B platform APIs): parked for now, to be revisited later. Not public statistics about Poland, and every route needs a paid licence, a platform account or app review, or eligibility zohelo lacks.'
   - 'Owner question (key or paid licence): OpenCorporates gives free share-alike API keys only to Permitted Users
     (journalists, NGOs, academics; "corporations" are excluded) who show they contribute back under an open licence,
     and sells other keys from £2,250 a year (Essentials, 500 calls a month). Apply for a public-benefit share-alike

@@ -27,3 +27,21 @@ World; KPIs fdi_inflow, exports_goods and exports_services, draft until the per-
 (register GL-021 blocker; merchandise trade is synchronised with WTO) are checked. Weekly schedule (Tuesday
 05:55 UTC), full rebuild when a table's bytes change (D32: each archive is the whole table); the services
 table (807,733 rows) is rebuilt in full under the exception #2777 to #822.
+
+## Gold by rule
+
+The source's rules for the per-block Gold load (`gold.observations`, D35; the shared design is
+[gold-coverage.md](../gold-coverage.md)).
+
+**Measure key.** `unctad:<table>:<measure>[:<dimension codes>]@<freq>`, one block per Silver table: the measure as
+UNCTAD names it is the unit (`US$ at current prices in millions`, a percentage, an index), and every dimension other
+than the economy (flow, direction, category, commodity, port, vessel type) defines the measure, codes joined by `.`
+in the table's column order; frequency from the period (`2025`, `2006Q01`, `1995M01`). Economies through the curated
+map (EU27 members, 3412 European Union (2020 …), 0000 World); the other UNCTAD economies and groups stay `_X` with
+their code; commodity prices and the port liner shipping connectivity index have no economy (`_Z`; the port is a
+dimension of the measure).
+
+**Cells that are not plain observed values.** A measure without a number, a value that carries a missing-value
+reason and a value footnoted as a forecast or projection are not loaded; footnotes give `estimated` (estimate,
+nowcast), `break` and `provisional` (provisional, preliminary), other footnotes are notes and the value is `ok`, as
+in the curated stage.

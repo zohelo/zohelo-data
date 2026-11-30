@@ -8,7 +8,7 @@ family: G
 kpi: true
 geography: Poland
 provider_type: national-public
-domains: [weather, hydrology]
+domains: [environment]
 entities: [station, observation file]
 granularity: Packaged meteorological and hydrological observations arranged in daily, monthly and longer-period directories.
 coverage: Dated directory archive exists; earliest year and gaps vary by series and require inventory.

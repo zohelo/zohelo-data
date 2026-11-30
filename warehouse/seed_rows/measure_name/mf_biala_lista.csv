@@ -1,0 +1,3 @@
+measure_key,name_pl,name_en,unclear
+mf_biala_lista:flat_file:entries,Wpisy na białej liście VAT (podatnik i skrót rachunku bankowego),VAT white list entries (taxpayer and bank account hash),false
+mf_biala_lista:flat_file:masks,Maski rachunków wirtualnych na białej liście VAT,VAT white list virtual account masks,false

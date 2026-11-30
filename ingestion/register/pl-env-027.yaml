@@ -7,7 +7,7 @@ family: H
 kpi: true
 geography: Port Gdańsk, Poland
 provider_type: subnational-public
-domains: [maritime transport, cargo, ports]
+domains: [transport]
 entities: [port, cargo category, ship call, passenger aggregate]
 granularity: Period totals for cargo categories, TEU, ship calls, passengers and trade direction.
 coverage: Periodic official releases; a structured historical series was not verified.

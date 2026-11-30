@@ -2,12 +2,12 @@ id: CD-011
 name: GPW Benchmark index and reference-rate data
 short_name: GPW Benchmark
 provider: GPW Benchmark
-status: reviewing
+status: parked
 family: I
 kpi: false
 geography: Poland
 provider_type: commercial
-domains: [financial-markets, interest-rates]
+domains: [finance]
 entities: [benchmark, index, security-basket]
 granularity: Benchmark value by tenor/date and index value/composition by effective period.
 coverage: Website publishes current, delayed and annual historical files for selected benchmarks; series start varies.
@@ -43,6 +43,7 @@ research:
   evidence: tested
   connection: tested
   blockers:
+  - 'Owner decision 30 Nov 2026 (register review, groups A paid market data and B platform APIs): parked for now, to be revisited later. Not public statistics about Poland, and every route needs a paid licence, a platform account or app review, or eligibility zohelo lacks.'
   - 'Owner question (agreement): GPW Benchmark offers WIBOR, WIRON and POLSTR data only under its data agreements,
     and the GPW fee schedule prices their distribution (82,430 PLN a year in real time; delayed distribution also
     charged); the public historical files are annual PDFs without reuse terms. Ask GPW Benchmark for an agreement to

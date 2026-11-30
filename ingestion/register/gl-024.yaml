@@ -2,12 +2,12 @@ id: GL-024
 name: Global Health Observatory (GHO) OData API
 short_name: WHO GHO
 provider: World Health Organization
-status: reviewing
+status: parked
 family: A
 kpi: true
 geography: worldwide
 provider_type: international-public
-domains: [health, mortality, disease, health-systems]
+domains: [population, health]
 entities: [country, region, person-aggregate]
 granularity: Indicator/location/time with indicator-specific dimensions such as sex, age and residence.
 coverage: Worldwide; period and completeness vary by indicator; some time dimensions span multiple years.
@@ -40,6 +40,7 @@ research:
   evidence: tested
   connection: tested
   blockers:
+  - 'Owner decision 30 Nov 2026 (register review, group C international organisations): parked for now. Permission emails, policy questions and approvals are handled later in a dedicated owner session; the owner question below stays the open item.'
   - 'Owner question: the GHO terms (https://www.who.int/about/policies/publishing/data-policy/terms-and-conditions, read by
     the runner 26 Nov 2026) grant a right "to use, reproduce, extract, download, copy, distribute, display or include the
     Datasets and data contained therein in other products for public health purposes", and say that changes beyond minor

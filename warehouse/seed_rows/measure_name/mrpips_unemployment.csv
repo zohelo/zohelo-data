@@ -1,0 +1,4 @@
+measure_key,name_pl,name_en,unclear
+mrpips_unemployment:registered_unemployment:pct:unemployment_rate,Stopa bezrobocia rejestrowanego na koniec miesiąca,Registered unemployment rate at end of month,false
+mrpips_unemployment:registered_unemployment:persons:unemployed_persons,Bezrobotni zarejestrowani na koniec miesiąca,Registered unemployed persons at end of month,false
+mrpips_unemployment:registered_unemployment:thousand_persons:unemployed_thousands,Bezrobotni zarejestrowani na koniec miesiąca,Registered unemployed persons at end of month,false

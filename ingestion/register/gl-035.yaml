@@ -8,7 +8,7 @@ family: G
 kpi: true
 geography: worldwide
 provider_type: international-public
-domains: [renewable-energy, capacity, generation]
+domains: [environment]
 entities: [country, technology]
 granularity: Country/technology/year measure for renewable capacity and generation; exact dimensions vary by table.
 coverage: Worldwide annual series; starts and technology detail vary.

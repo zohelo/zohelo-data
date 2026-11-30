@@ -2,12 +2,12 @@ id: PLG-015
 name: Central Register of Beneficial Owners (CRBR)
 short_name: CRBR beneficial owners
 provider: Ministry of Finance
-status: reviewing
+status: parked
 family: E
 kpi: false
 geography: Poland
 provider_type: national-public
-domains: [beneficial ownership, business registry, anti-money laundering]
+domains: [finance, business]
 entities: [enterprise, person]
 granularity: Entity submission and beneficial-owner/control relationships.
 coverage: Current register; history/retained amendments not established.
@@ -39,6 +39,7 @@ research:
   evidence: tested
   connection: tested
   blockers:
+  - 'Owner decision 30 Nov 2026 (register review): parked for now. Permission emails, policy questions and approvals are handled later in a dedicated owner session; the owner question below stays the open item.'
   - 'Owner question (legal reading and permission): the CRBR is reachable only through the ADCRBR search application,
     which sits behind bot protection (never worked around), and it holds names, citizenship and residence of natural
     persons. Ask the Ministry of Finance for a bulk extract or written permission, with a legal reading of whether

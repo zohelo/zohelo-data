@@ -2,12 +2,12 @@ id: CD-019
 name: Instagram API
 short_name: Instagram API
 provider: Meta
-status: reviewing
+status: parked
 family: J
 kpi: false
 geography: worldwide
 provider_type: commercial
-domains: [social-media, marketing]
+domains: [business, society]
 entities: [professional-account, media, comment, insight]
 granularity: Media and account data for authorized Instagram professional accounts; fields depend on API and permissions.
 coverage: Primarily current account/media state; not a complete public Instagram history.
@@ -40,6 +40,7 @@ research:
   evidence: tested
   connection: not-tested
   blockers:
+  - 'Owner decision 30 Nov 2026 (register review, groups A paid market data and B platform APIs): parked for now, to be revisited later. Not public statistics about Poland, and every route needs a paid licence, a platform account or app review, or eligibility zohelo lacks.'
   - 'Owner question (account): the Instagram API serves only professional accounts that the app owner owns or manages,
     or whose users connect them; it gives no public statistics. Connect a zohelo Instagram professional account
     through a Meta app (owner-created), or park CD-019? Recommendation: park. The eight social-platform APIs CD-017 to

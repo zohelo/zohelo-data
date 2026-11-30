@@ -95,6 +95,9 @@ skills:
 19. **Truthful status**: the PR sets register `status: built`, not `silver` or `gold`, and does not call the source "green" or
     "in Gold" before the scheduled runs prove it;
     what is unverified is stated.
+20. **No personal values in logs**: the probe and trial scripts of the PR's Dev runs print key names and counts, never
+    field values of records that can describe a natural person (logs and annotations are public). A run that printed
+    such values is named in the verdict for the owner (deleting a run is his decision).
 
 ## Verdict
 

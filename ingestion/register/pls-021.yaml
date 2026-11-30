@@ -8,7 +8,7 @@ family: E
 kpi: false
 geography: Poland
 provider_type: national-public
-domains: [schools, education institutions, reference data]
+domains: [education]
 entities: [school, education establishment, governing body, territorial unit]
 granularity: One school/establishment register entry, integrating SIO data and searchable by location or governing body.
 coverage: Current register via the API (credentials); yearly lists of the register's state on 30 September on dane.gov.pl

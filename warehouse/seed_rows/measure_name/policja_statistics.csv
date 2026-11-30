@@ -1,0 +1,7 @@
+measure_key,name_pl,name_en,unclear
+policja_statistics:ogolem:offences:detected,Przestępstwa wykryte – ogółem,Offences detected – all offences,false
+policja_statistics:ogolem:offences:recorded,Przestępstwa stwierdzone – ogółem,Offences recorded – all offences,false
+policja_statistics:ogolem:pct:detection_rate,Wskaźnik wykrywalności przestępstw – ogółem,Offence detection rate – all offences,false
+policja_statistics:wybrane_7:offences:detected,Przestępstwa wykryte – siedem wybranych kategorii,Offences detected – seven selected categories,false
+policja_statistics:wybrane_7:offences:recorded,Przestępstwa stwierdzone – siedem wybranych kategorii,Offences recorded – seven selected categories,false
+policja_statistics:wybrane_7:pct:detection_rate,Wskaźnik wykrywalności przestępstw – siedem wybranych kategorii,Offence detection rate – seven selected categories,false
