@@ -1,6 +1,6 @@
-"""UOKiK decisions Landing → Bronze activities.
+"""UOKiK decisions Landing → Bronze activities (Landing: the shared bulk_file pattern, manual drop D43, O48).
 
-bronze.load       load.py → bronze.uokik_decisions_index (one Parquet file per Landing file, one row per decision)
+bronze.load       load.py → bronze.uokik_decisions_entries (one Parquet file per Landing file, one row per view entry)
 bronze.verify     ingestion/common/lineage.py --source uokik_decisions
 landing.archive   ingestion/common/archive.py --source uokik_decisions (move to Archive)
 archive.prune     ingestion/common/retention.py --source uokik_decisions (archive_policy.retention)
