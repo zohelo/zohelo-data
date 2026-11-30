@@ -23,10 +23,12 @@ extraction:
   initial: web_pages
   production: snapshot                  # each page as published; a changed page replaces its entity
   incremental_policy: changed_since_last  # new sitting days and votes; the list pages and open sittings again
-  # Weekly (O46, O50); the Senate sits Tuesday to Thursday. A run refused by Cloudflare stops and fails; the next
-  # week tries once again.
-  schedule:
-    - {cron: "20 19 * * 3", run: "full dataflow: landing → bronze → silver → gold → portal"}
+  # Weekly under O50 (O46; the Senate sits Tuesday to Thursday), but not scheduled yet: Cloudflare let Dev probe
+  # 46526609699 and Dev trial 46530051154 through on 30 Nov 2026 and answered the next trial, 46536533075 (23:25 UTC),
+  # with its challenge on /robots.txt (HTTP 403 "Just a moment..."). O50 sends the route back to the owner on a
+  # challenge (#3241). The slot, once the owner confirms:
+  #   - {cron: "20 19 * * 3", run: "full dataflow: landing → bronze → silver → gold → portal"}
+  schedule: []
 
 landing: 01_landing/senat/
 archive_policy:

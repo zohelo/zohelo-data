@@ -1,19 +1,19 @@
 # Senate of the Republic of Poland (`senat`)
 
-**Register PLG-025, #482; route decision O50 (owner, 30 Nov 2026, #3241).** No API or feed. Term XI is read by a
-polite weekly crawl of the server-rendered pages of www.senat.gov.pl that robots.txt allows (`Disallow: /gfx/`,
+**Register PLG-025, #482; route decision O50 (owner, 30 Nov 2026, #3241). Reviewing, not scheduled: Cloudflare
+challenged the last Dev trial (46536533075).** No API or feed. Term XI is read by a polite weekly crawl of the server-rendered pages of www.senat.gov.pl that robots.txt allows (`Disallow: /gfx/`,
 `/pdf/` only), with plain HTTP GET (no browser session), one connection, one request at a time at least 1.1 s apart,
 a clear user agent, robots.txt read first in every run (`ingestion/to_landing/senat/`). A Cloudflare challenge,
 HTTP 401/403/429 or a bot page stops the run without a retry trick; it is recorded on #3241 and the route goes back
 to the owner. The dane.gov.pl XML of dataset 4648 is not read: it only indexes per-vote CSVs under `/gfx/`.
 
-Pages (entity = one page, version = download time, written only when the SHA-256 changed): the sittings list
+Pages (entity = one page, version = download time, written only when its parsed content changed): the sittings list
 (`sittings_page_<nn>`, every run), the votes page of each sitting day (`day_<id>_<day>`: incremental by sitting, read
 once, again only while its sitting runs and for the newest finished sitting), the print page of each vote with its
 totals and each senator's mark (`vote_<id>`: once), the senators list (`senators`) and the clubs list (`clubs`), both
 every run. Restart unit: one page; a run stops at 2,000 requests or 75 minutes and the next run continues (first load
 about 3,500 pages, two or three runs). Never read: `/gfx/`, `/pdf/`, stenograms, speeches, per-club vote pages, senator
-profiles and photos, bip.senat.gov.pl. Schedule: weekly, Wednesday 19:20 UTC (O46).
+profiles and photos, bip.senat.gov.pl. Schedule once the owner confirms: weekly, Wednesday 19:20 UTC (O46).
 
 Bronze (`ingestion/to_bronze/senat/`, strict parsers in `ingestion/to_landing/senat/pages.py`; an unknown layout is
 rejected into `bronze.senat_rejected_files` with the reason): `senat_sittings`, `senat_day_votes`,

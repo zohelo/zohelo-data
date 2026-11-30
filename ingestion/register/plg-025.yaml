@@ -56,8 +56,10 @@ research:
   - 'Runs from GitHub runners, same user agent, one request at a time: Dev probe 43326678967 (12 Nov) 200; Dev trial 43813034164
     (16 Nov) HTTP 403 on /robots.txt; Dev probe 45746035725 (26 Nov 02:59 UTC) 200; Dev trial 45757645915 (26 Nov 04:50
     UTC) HTTP 403 on /robots.txt (Cloudflare "Just a moment..."); Dev probe 46456514082 (30 Nov 16:05 UTC) HTTP 403 on
-    /gfx/senat/glosowania_wyniki/senat_kadencja_11.xml; Dev probe 46526609699 (30 Nov 22:2x UTC) 200 on robots.txt,
-    the sittings list, a day page, a vote print page, the senators list and the clubs list.'
+    /gfx/senat/glosowania_wyniki/senat_kadencja_11.xml; Dev probe 46526609699 (30 Nov 22:23 UTC) 200 on robots.txt,
+    the sittings list, a day page, a vote print page, the senators list and the clubs list; Dev trial 46530051154 (30 Nov
+    22:44 UTC) landed all 7 list pages, 107 sitting days, 400 vote pages, senators and clubs (518 requests); Dev trial
+    46536533075 (30 Nov 23:25 UTC) HTTP 403 Cloudflare challenge on /robots.txt: stopped, not retried, recorded on #3241.'
   references:
   - https://www.senat.gov.pl/prace/posiedzenia/
   - https://www.senat.gov.pl/sklad/senatorowie/
