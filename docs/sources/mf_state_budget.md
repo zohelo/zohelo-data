@@ -17,3 +17,19 @@ cumulative, `plan` = budget act), thousand PLN, `item_key` for revenue, expendit
 result and financing (domestic, foreign). Gold (`poc_build_public_finance.sql`): execution monthly and the
 December value as the year (measure suffix `:A`, so it never shares a series × date with January), plan yearly. Tables 2–20 are in Bronze, not yet modelled. Schedule: weekdays
 13:35 UTC.
+
+## Gold by rule
+
+The source's rules for the per-block Gold load (`gold.observations`, D35; the shared design is
+[gold-coverage.md](../gold-coverage.md)).
+
+**Measure key.** `mf_state_budget:budget_execution:THS_PLN:<measure>:<line label>[#<occurrence>]@<M|A>`: every line
+of table 1 of the newest report of each year; `execution_ytd` (from January to the month, as the report states it,
+at its month, M) and `plan` (the budget act, A). A main line printed twice is two series (Silver's occurrence),
+never one picked row. Poland only (`PL`). KRUS, the fourth source of `poc_build_public_finance`, is whole in that
+curated stage and has no per-block tables.
+
+**Cells that are not plain observed values.** Ministry of Finance (public debt, Treasury debt, state budget): Silver
+keeps numbers only, so a cell without a number (`b.d.`, `-`) is no row; a value that is not a finite number is not
+loaded, nor a period end after the day of the workbook's version (a projection; none today), nor two period ends of
+one measure in one period (both stay out; none today). No flags (`ok`).

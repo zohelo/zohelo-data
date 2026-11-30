@@ -15,3 +15,17 @@ members (M49 codes, macro `poc_m49_eu27`), European Union (27) and World; flags 
 years (after the file's version year, Silver `is_projection`) are not built. Refresh full (D32), ceiling
 exception #2815. Terms: CC BY 4.0 with FAO's additional terms (no use for the promotion of a commercial
 enterprise), licence row `cc_by_4_0_fao`. Restart unit: one domain file.
+
+## Gold by rule
+
+The source's rules for the per-block Gold load (`gold.observations`, D35; the shared design is
+[gold-coverage.md](../gold-coverage.md)).
+
+**Measure key.** `faostat:faostat_observations:<unit>:<domain>:<item>.<element>.<FAO source>@A`: domain, item,
+element and FAO's data source (`_Z` where the domain has none) define the measure, as in the curated stage. Areas by
+FAO area code through the curated map (the EU27 members, 5707 European Union, 5000 World); every other FAO area
+(other countries, FAO regions) stays `_X` with its code until a rule map by M49 exists.
+
+**Cells that are not plain observed values.** A cell flagged `M` (missing value) is not loaded whatever number it
+carries; a projection (a year after the year of the file's version) is not loaded; flags E and I `estimated`, B
+`break`, P `provisional`, A and X `ok`, any other flag `flagged`.

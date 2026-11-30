@@ -14,3 +14,16 @@ headers; observations long, empty cells not stored; metadata as field/value rows
 216 countries and territories (no aggregates, so no EU value), 36 indicators = six dimensions × estimate
 (EST), score 0–100 (SC) with 90 % bounds, standard error and number of sources; 1996, 1998, 2000, then
 yearly to 2025 (Dev trial 43085820597). Weekly check Thursday 01:20 UTC.
+
+## Gold by rule
+
+The source's rules for the per-block Gold load (`gold.observations`, D35; the shared design is
+[gold-coverage.md](../gold-coverage.md)).
+
+**Measure key.** `world_bank_wgi:wgi_observations:_Z:<indicator code>@A`, as WDI: every `GOV_WGI_<dimension>.<x>`
+code (estimate, score and its bounds, standard error, number of sources) is one measure; unit the metadata field as
+published, else `as named`.
+
+**Cells that are not plain observed values.** World Bank Findex, ICP and WGI: a cell without a number (empty, `NA`,
+`..`: no value in Silver) is not loaded, nor a value that is not a finite number, nor a year after the year of the
+version (a projection; none of the three publishes one). Findex and WGI publish no flags (`ok`).

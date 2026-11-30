@@ -22,3 +22,19 @@ groups summed from the five-year groups, dependency ratios; the five-year rows s
 old_age_dependency (computed from the five-year age groups) and population_projection. Licence `unresolved`: no UN
 page states the WPP terms (Dev probe 43098349843), so WPP is kept out of the published layer: no row for the
 published KPI population, and its `kpi_v2_map` rows are needs-block. Monthly check (3rd, 06:25 UTC), full rebuild (D32).
+
+## Gold by rule
+
+The source's rules for the per-block Gold load (`gold.observations`, D35; the shared design is
+[gold-coverage.md](../gold-coverage.md)).
+
+**Measure key.** `un_wpp:un_wpp_demographic_indicators:<unit>:<indicator>@A`: an indicator column (TPopulation1July,
+LExFemale …) is one measure whole, as WDI's codes (WPP publishes the values by sex as their own indicators); the
+unit per indicator as WPP's definitions state it (thousands of persons, births or deaths, per 1,000 population, per
+1,000 live births, years …). Locations by ISO two-letter code, else LocID, through the curated map (countries, the
+EU (EU: 27) group, World); the UN's other groups stay `_X` with their code. The age-group table is left out: its
+columns are sums and ratios Silver computes from the published five-year groups (which stay in Bronze), not series
+WPP publishes.
+
+**Cells that are not plain observed values.** The projections (years from 2024 in the 2024 revision) are not loaded,
+nor an empty cell; no flags (`ok`).

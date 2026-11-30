@@ -12,3 +12,13 @@ register asks the owner about a manual load. Bronze: `bronze.edstats_observation
 `gold.build_world_bank_edstats` — one measure per subject with a sex breakdown, EU27 members; KPIs `pisa_reading`,
 `pisa_mathematics`, `pisa_science` (draft, unit `pisa_score`). Refresh full (D32). Terms: CC BY 4.0 (World Bank Data
 Catalog 0038480), licence row `cc_by_4_0_world_bank_edstats`. Restart unit: one subject.
+
+## Gold by rule
+
+The source's rules for the per-block Gold load (`gold.observations`, D35; the shared design is
+[gold-coverage.md](../gold-coverage.md)).
+
+**Measure key.** `world_bank_edstats:edstats_pisa:score:<base indicator>@A`: one measure per PISA subject, the `.FE`
+and `.MA` indicators its sex breakdown, as the curated stage. The OECD average (`OED`) stays `_X`.
+
+**Cells that are not plain observed values.** No flags today; a flag gives `flagged`.

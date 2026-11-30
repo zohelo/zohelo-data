@@ -49,3 +49,16 @@ Primary evidence:
 - [WDI user guide: bulk downloads and archived versions](https://datatopics.worldbank.org/world-development-indicators/user-guide.html)
 - [WDI Data Catalog: current resources, size, timestamps, coverage and licence](https://datacatalog.worldbank.org/search/dataset/0037712/world-development-indicators)
 - [World Bank public licences](https://datacatalog.worldbank.org/public-licenses?fragment=cc)
+
+## Gold by rule
+
+The source's rules for the per-block Gold load (`gold.observations`, D35; the shared design is
+[gold-coverage.md](../gold-coverage.md)).
+
+**Measure key.** `world_bank_wdi:wdi_observations:_Z:<indicator code>@A`: an indicator code is one measure whole
+(WDI's codes for a sex or an age band are its own indicators), so no series has a breakdown. The unit is not in the
+key (`_Z`): WDI states it in the indicator's name and in a metadata field that is filled or corrected without the
+indicator changing. The unit code stays the metadata field as published, else `as named`.
+
+**Cells that are not plain observed values.** An empty cell is not loaded; a year after the year of the archive's
+version is a projection and is not loaded.

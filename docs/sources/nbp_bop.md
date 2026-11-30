@@ -15,3 +15,16 @@ currency × item × period; `item_code` fixed by rule and checked against the ex
 totals are separate measures, never to be summed together). The workbooks hold amounts only: the shares of GDP of the current
 account and of the net position are not published there. Licence: NBP website Terms of Use, unresolved
 (internal, owner decision of 14 Oct 2026).
+
+## Gold by rule
+
+The source's rules for the per-block Gold load (`gold.observations`, D35; the shared design is
+[gold-coverage.md](../gold-coverage.md)).
+
+**Measure key.** `nbp_bop:nbp_bop_observations:mln_<currency>:<workbook>:<item code>@<M|Q>`: workbook (bop_m, bop_q,
+iip_q), currency sheet (PLN, EUR, USD; never converted) and Silver's item code define the measure; no breakdowns.
+Poland only (`PL`).
+
+**Cells that are not plain observed values.** A cell without a number or outside the period grid is not loaded (it
+fails Silver's tests); the newest period of each workbook is `provisional` (NBP revises it with the next release),
+every earlier one `ok`, as in the curated stage.

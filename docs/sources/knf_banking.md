@@ -24,8 +24,25 @@ www.knf.gov.pl."); reuse is not stated, so the licence is `unresolved` and the s
 Thursdays 09:15 UTC (O46).
 
 **Gold, full coverage (#3371).** Every value of `silver.knf_banking_series` by rule in `gold.knf_banking_*`
-(`gold.observations`, D35; rule in [gold-coverage.md](../gold-coverage.md)): measure = sheet × item path × unit ×
+(`gold.observations`, D35; rule under "Gold by rule" below): measure = sheet × item path × unit ×
 frequency, the bank group as the breakdown (the whole sector is the total), Poland only, values and units as published
 (`%` cells as stored fractions, unit `share`). Dev trial 46039337512 (Silver built in scratch from production Bronze):
 193,909 rows = Silver, 1,940 series, 536 measures, 0 duplicates by series_key × date_key; every row of the curated
 `build_knf_banking` (2,307) found with the same value.
+
+## Gold by rule
+
+The source's rules for the per-block Gold load (`gold.observations`, D35; the shared design is
+[gold-coverage.md](../gold-coverage.md)).
+
+**Measure key.** `knf_banking:knf_banking_series:<pln|number|share>:<sheet>:<item path>@<M|Q>`: every item of every
+sheet of the current workbook, the item identified by Silver's path of headings and parent labels (never by row
+position), the frequency the block's own (quarterly where every date of the block is a quarter end). Unit as the
+workbook states it: a cell under a `%` number format is a fraction as stored (`share`, 0.215 shown as 21.5%, never
+multiplied by 100), any other cell the sheet's `Dane w` line (`zł` → `pln`, `sztukach` → `number`). The bank group
+is the breakdown (`{"bank_group": …}`; `banking_sector`, the whole sector, is the total series). Year-to-date items
+(profit and loss) as published, never differenced. Poland only (`PL`).
+
+**Cells that are not plain observed values.** Silver keeps numbers only (an empty cell is no row); a value that is
+not a finite number is not loaded, nor a period end after the day of the download (a projection; none today). No
+flags (`ok`).

@@ -1,0 +1,23 @@
+version: 2
+
+sources:
+- name: osm_poland
+  description: >-
+    OpenStreetMap Poland (register CD-027): tag counts of the 16 Geofabrik voivodeship extracts of the owner's GitHub
+    release osm-poland-YYYY-MM (route O49), reduced before Landing; every landed release.
+  database: r2
+  schema: bronze
+  meta:
+    landing: 01_landing/osm_poland/
+    loaded_by: ingestion/to_bronze/osm_poland/
+    config: ingestion/sources/osm_poland.yaml
+  tables:
+  - name: osm_poland_tag_counts
+    description: >-
+      One row per voivodeship x extract x kind (node, way, relation) x tag key (closed list of 18) x value as tagged,
+      values as text: voivodeship (Geofabrik file name), terc, release_tag, extract_date, kind, tag_key, tag_value,
+      objects, objects_read_kind (all objects of that kind read from the extract); provenance raw_sha256,
+      source_version (the extract date), ingested_at, source_row_number. Every landed copy (one per release).
+      Partitioned by entity (counts_<voivodeship>).
+  - name: osm_poland_rejected_files
+    description: OpenStreetMap Poland Landing files the Bronze decoder rejected (unknown document shape), with the reason.

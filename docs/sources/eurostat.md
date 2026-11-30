@@ -116,3 +116,21 @@ Primary evidence:
 - [Migration guide, inventories, metabase and Comext file catalogue](https://ec.europa.eu/eurostat/web/user-guides/data-browser/api-data-access/api-migrating/bulkdownload)
 - [DCAT full catalogue and updates](https://ec.europa.eu/eurostat/web/user-guides/data-browser/api-data-access/api-detailed-guidelines/catalogue-api/dcat)
 - [Eurostat reuse notice and geography/trade exceptions](https://ec.europa.eu/eurostat/web/main/help/copyright-notice)
+
+## Gold by rule
+
+The source's rules for the per-block Gold load (`gold.observations`, D35; the shared design is
+[gold-coverage.md](../gold-coverage.md)).
+
+**Measure key.** Measure codes are the codes of the measure-defining dimensions, in the dataset's dimension order:
+the indicator-like dimensions (`indic_*`, `na_item`, `bop_item`, `nrg_bal`, `stk_flow`, …; one pattern in the build
+stage) and `s_adj`, because seasonal adjustment belongs to the measure. Every other dimension is a breakdown, codes
+as published in `breakdown_json`.
+
+**Cells that are not plain observed values.** `:` is no value and the row is not loaded. A value flagged `c` is
+loaded with status `confidential`; a value flagged `f` with status `forecast`; every row of a projection dataset
+(`PROJ_*`) is `forecast`, whatever its flag. A row keeps its status in every table it reaches; a reader that wants
+observed values only filters on `observation_status_key`, and a forecast is never presented as an observation. An
+exact zero (`0`, `0.0`, `0.000`, with or without a flag) is a value Eurostat publishes, most of all in the
+airport-pair and stock datasets, and is loaded as published: no layer fills a cell, and the bulk file, Silver and
+Gold hold the same number of zeros per dataset (#2973). A reader that wants no zeros filters on `value`.

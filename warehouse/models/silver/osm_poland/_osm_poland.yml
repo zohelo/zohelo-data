@@ -1,0 +1,40 @@
+version: 2
+models:
+  - name: osm_poland_tag_counts
+    description: >-
+      OpenStreetMap Poland (register CD-027, route O49: the owner's GitHub release osm-poland-YYYY-MM of the 16
+      Geofabrik voivodeship extracts). Number of OSM objects per voivodeship, extract date, kind (node, way, relation),
+      tag key of a closed list of 18 keys and value as tagged. Grain: voivodeship x extract_date x kind x tag_key x
+      tag_value. History: one snapshot per release, from the extracts of 29 Nov 2026 (Dev trial 46457861279).
+      © OpenStreetMap contributors, ODbL 1.0 (share-alike). Completeness: tests/osm_poland_entities_in_silver.sql.
+    tests:
+      - unique:
+          column_name: "voivodeship || '|' || extract_date || '|' || kind || '|' || tag_key || '|' || tag_value"
+    columns:
+      - name: voivodeship
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [dolnoslaskie, kujawsko-pomorskie, lubelskie, lubuskie, lodzkie, malopolskie, mazowieckie, opolskie,
+                         podkarpackie, podlaskie, pomorskie, slaskie, swietokrzyskie, warminsko-mazurskie, wielkopolskie,
+                         zachodniopomorskie]
+      - name: terc
+        tests: [not_null]
+      - name: extract_date
+        tests: [not_null]
+      - name: kind
+        tests: [not_null, {accepted_values: {arguments: {values: [node, way, relation]}}}]
+      - name: tag_key
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [amenity, building, craft, emergency, healthcare, highway, historic, landuse, leisure, man_made,
+                         natural, office, power, public_transport, railway, shop, sport, tourism]
+      - name: tag_value
+        tests: [not_null]
+      - name: objects
+        tests: [not_null]
+      - name: raw_sha256
+        tests: [not_null]
