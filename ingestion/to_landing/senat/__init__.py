@@ -318,7 +318,12 @@ def run(
         for entity in sorted(e for e in held if e.startswith("day_")):
             body = fresh.get(entity) or read_held(client, bucket, held[entity])
             _, sitting_id, day = entity.split("_")
-            for v in pages.day_votes(body, sitting_id, day)["votes"]:
+            try:
+                listed = pages.day_votes(body, sitting_id, day)["votes"]
+            except ValueError as exc:  # landed as is; Bronze rejects it with the reason, its votes wait for a fix
+                summary.setdefault("day_layout_rejected", []).append(f"{entity}: {str(exc)[:160]}")
+                continue
+            for v in listed:
                 votes[v["vote_id"]] = entity
         todo = sorted((v for v in votes if f"vote_{v}" not in held), key=int, reverse=True)
         summary.update({"votes_known": len(votes), "votes_missing_before": len(todo)})
