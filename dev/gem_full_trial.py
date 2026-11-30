@@ -49,6 +49,9 @@ from warehouse import observations as obs  # noqa: E402
 
 extract.annotate = quiet
 obs.annotate = quiet
+GROUPS = ("N-P", "W-Z")  # third run: Poland's group and the World; the full load is proven by runs 46405818062, 46413995141
+_groups = extract.groups
+extract.groups = lambda countries: {k: v for k, v in _groups(countries).items() if k in GROUPS}
 
 MACROS = "\n".join(
     (ROOT / f).read_text() for f in ("warehouse/macros/sources/world_bank_gem.sql", "warehouse/macros/m49.sql")
@@ -316,16 +319,16 @@ def main() -> None:
         }
         from ingestion.common import entity_tables as et
 
-        for name, short in (("observations", "o"), ("series", "ser"), ("measures", "m"), ("geography", "geo")):
-            held_files = et.state(state[name], obs.ENTITY)
-            paths = [p for h in held_files.values() for p in h["paths"]]
-            con.execute(f"create or replace view {short} as select * from {files(paths)}")
         con.execute("INSTALL httpfs; LOAD httpfs")
         endpoint = req("STORAGE_ENDPOINT_URL").replace("https://", "").rstrip("/")
         con.execute(
             "CREATE SECRET r2 (TYPE s3, KEY_ID ?, SECRET ?, ENDPOINT ?, REGION 'auto', URL_STYLE 'path')",
             [req("STORAGE_WRITE_ACCESS_KEY"), req("STORAGE_WRITE_SECRET_KEY"), endpoint],
         )
+        for name, short in (("observations", "o"), ("series", "ser"), ("measures", "m"), ("geography", "geo")):
+            held_files = et.state(state[name], obs.ENTITY)
+            paths = [p for h in held_files.values() for p in h["paths"]]
+            con.execute(f"create or replace view {short} as select * from {files(paths)}")
         g.update(
             {
                 "rows": one(con, "select count(*) from o")[0],
@@ -362,7 +365,11 @@ def main() -> None:
         c["map_rows_wlt"] = one(con, "select count(*), count(*) filter (where source_code = 'WLT') from map_geography")
         cur = render(ROOT / "warehouse/models/gold/poc_build_world_bank_gem.sql", {"poc_map_geography": "map_geography", "gem_observations": "silver"})
         con.execute("create table cur as " + cur)
-        con.register("prodb", cat.load_table(("gold", "build_world_bank_gem")).scan().to_arrow())
+        con.register("prodb_all", cat.load_table(("gold", "build_world_bank_gem")).scan().to_arrow())
+        con.execute(
+            "create table prodb as select * from prodb_all where geography_source_code in "
+            "(select distinct country_code from silver)"
+        )
         c["rows_new_prod"] = one(con, "select (select count(*) from cur), (select count(*) from prodb)")
         c["block_ids_new_prod"] = one(con, "select (select string_agg(distinct block_id, ',' order by block_id) from cur) = (select string_agg(distinct block_id, ',' order by block_id) from prodb), (select count(distinct block_id) from cur)")
         c["dup_series_x_date"] = one(con, "select count(*) from (select 1 from cur group by measure_key, geography_key, breakdown_json, date_key having count(*) > 1)")[0]
