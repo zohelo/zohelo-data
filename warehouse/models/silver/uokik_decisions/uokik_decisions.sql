@@ -84,8 +84,10 @@ checked as (
         end as number_status,
         case
             when not regexp_matches(coalesce(date_text, ''), '[0-9]') then 'none'
-            when try_strptime(date_text, '%d.%m.%Y') is not null
-                and regexp_full_match(date_text, '[0-9]{2}\.[0-9]{2}\.[0-9]{4}') then 'ok'
+            when
+                try_strptime(date_text, '%d.%m.%Y') is not null
+                and regexp_full_match(date_text, '[0-9]{2}\.[0-9]{2}\.[0-9]{4}')
+                then 'ok'
             else 'unknown_shape'
         end as date_status
     from decisions

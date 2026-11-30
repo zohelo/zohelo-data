@@ -1,39 +1,53 @@
 # UOKiK decisions (`uokik_decisions`)
 
-**Code built, not scheduled; register PLG-020 (decisions) and PLG-021 (concentration decisions) `reviewing` (#3318,
-#3319).** The host refuses TCP connections (ports 443 and 80) from GitHub's runners since 26 Nov 2026 (Dev runs
-45814788158 to 45838779384, 45922861093, 45924755912), after it answered on 12 Nov (Dev run 43288930412); no other
-public copy of the index was found (dane.gov.pl lists no UOKiK decision dataset). The owner question is the first
-blocker of PLG-020. Nothing below has read real data yet: the cell labels, the row counts and the ceilings are
-unverified.
+**Built on the manual route (O48, D43); register PLG-020 (decisions) and PLG-021 (concentration decisions) `built`
+(#3318, #3319, PR #3330).** The host decyzje.uokik.gov.pl refuses TCP connections from GitHub's runners since 26 Nov
+2026 (Dev runs 45814788158 to 45838779384, 45922861093, 45924755912; O44: never gone around), so the owner exports the
+index by hand and Landing never contacts the host.
 
 Route: the database of decisions of the President of UOKiK, https://decyzje.uokik.gov.pl/bp/dec_prez.nsf, a Lotus
-Domino database; its view `WWW-wszystkie` as JSON (`?ReadViewEntries&OutputFormat=JSON&start=<position>&count=<n>`),
-categorised by subject area, then year, then one entry per decision whose cell is an HTML fragment starting "Numer
-decyzji:". Only this host is read (robots.txt HTTP 404); uokik.gov.pl, whose robots.txt names ClaudeBot and other AI
-crawlers, is never requested, and no decision PDF is downloaded. One request at a time, 1 s apart, timeouts 45 s /
-180 s, at most 3 tries; a refusal, timeout or unknown layout stops the run and is reported. Code:
-`ingestion/to_landing/uokik_decisions/extract.py`.
+Domino database. The owner opens its view `WWW-wszystkie` as JSON in a browser, in one request:
+`https://decyzje.uokik.gov.pl/bp/dec_prez.nsf/WWW-wszystkie?ReadViewEntries&OutputFormat=JSON&ExpandView&Start=1&Count=30000`
+(30 Nov 2026: 22,597 entries = 12 subject-area categories, 216 year rows, 22,369 decision entries), saves the answer
+unchanged and uploads it to the private Landing bucket as
+`01_landing/uokik_decisions/manual/<YYYY-MM-DD>/uokik.json` (the date of the export; a new folder per export, never
+over an older one). Then `landing: extract` and the dataflow are dispatched by hand; there is no schedule. A few
+exports a year, at the owner's choice. The first export (30 Nov 2026) was uploaded to
+`01_landing/uokik_decisions/snapshot/data/uokik.json`, outside the drop folder: it is copied once to
+`manual/2026-11-30/uokik.json` before the first `landing: extract`, and deleted when the Archive holds the landed copy.
 
-Entity = one subject-area category (`category_<slug>`), read from its own view position in pages of 500 until the next
-category; the entries read must equal the category's `@descendants`. Reduced before Landing: of each decision only
-the view's `@unid` and `@noteid`, the category, the year category and the cell's decision number and date are kept,
-each checked against a closed shape (the number: a signature in capitals, a dash or space, digit groups, optional
-initials; no free words), and an unlabelled text node after a kept value stops the run as an unknown layout; the
-parties and the free-text department label are never stored (a party can be a natural person, a sole trader). Version = download time; a category's document is written only when its SHA-256
-changed. Restart unit: the category (a run left short by its time budget reads the categories without a copy, then the
-oldest copies, first).
+Privacy (O48): the decision cell of the export names the parties and the subject, and a party can be a natural
+person. Landing, the Archive (`keep_latest: 1`) and Bronze keep the export as it is, in the private buckets only; Silver
+reads only the value right after the labels "Numer decyzji:" and "Data decyzji:", and only in a closed shape, so no
+party or subject text reaches Silver, Gold or anything published. Probes and trials print keys, statuses and counts
+only.
 
-Bronze `bronze.uokik_decisions_index` (`ingestion/to_bronze/uokik_decisions/`, shared loader; another document shape
-is rejected into `bronze.uokik_decisions_rejected_files`): one row per decision, text as listed. Silver
-`silver.uokik_decisions` (grain `@unid` x category: a categorised view lists a multi-category decision once per
-category): number, department signature (the letters that start the number), date,
-year, category, link; `is_concentration` = the signature DKK (Departament Kontroli Koncentracji). Gold: entity table
-`gold.uokik_decision` (keyed by `@unid`, its categories joined); build stage `build_uokik_decisions`, block `decisions` (decisions per year,
-in total and by category) and block `concentration` (concentration decisions per year), Poland, frequency A; years
-without a decision have no row, the current year is provisional. kpi false. Schedule once reachable: weekly,
-Wednesday 16:40 UTC (O46; the slot is written in the source YAML). Licence: `unresolved` (UOKiK's terms would be on
-uokik.gov.pl, which is not read): internal only.
+Landing: the shared `bulk_file` pattern with `manual: "uokik*.json"` (entity `view_www_wszystkie`, format json;
+version = the drop folder's date; landed only when the bytes differ from the newest copy).
 
-Left out: party names, the decision PDFs and anything in them (fines, legal bases), notifications that did not end in
-a published decision, and the pages of uokik.gov.pl (including https://uokik.gov.pl/koncentracje).
+Bronze `bronze.uokik_decisions_entries` (`ingestion/to_bronze/uokik_decisions/`, shared loader): one row per view
+entry, as exported: position (`n` category, `n.m` year, `n.m.k` decision), `@unid`, `@noteid`, `@siblings`,
+`@children`, `@descendants`, the entry's one filled cell (Domino pass-thru HTML kept), the view's `@timestamp` and
+`@toplevelentries`. A file of another shape (keys, cell kinds, depth, a second filled cell) or whose counts do not add
+up (categories vs `@toplevelentries`, decisions per category and per year vs `@descendants`) is rejected into
+`bronze.uokik_decisions_rejected_files`; the reason never quotes a cell.
+
+Silver `silver.uokik_decisions` (grain `@unid` x category: a categorised view lists a multi-category decision once per
+category, 27 in the export of 30 Nov 2026): the brackets of the pass-thru HTML (`[<b>]Numer decyzji: [</b>]`) are
+removed before the tags; number (`AAA-99/9999`, `AAA-AAA-99/9999`, `DOZiK-6/2025`, `DKK2-421-12/19/AI` and the like)
+and date (`DD.MM.YYYY`) with `number_status` / `date_status` (`ok`, `none` = no letter or digit, as the one entry with
+"-/"; another shape fails the `accepted_values` test and its text is not kept), department signature (the letters
+that start the number), year (of the date, else the year row), category as listed (one category has an empty name:
+key `unnamed`), link; `is_concentration` = the signature DKK (Departament Kontroli Koncentracji). Tests: grain,
+statuses, `uokik_decisions_complete` (decisions per category = its `@descendants`) and
+`uokik_decisions_entries_in_silver` (every Bronze decision entry yields a Silver row).
+
+Gold: entity table `gold.uokik_decision` (keyed by `@unid`, its categories joined); build stage
+`build_uokik_decisions`, block `decisions` (decisions per year, in total and by category) and block `concentration`
+(concentration decisions per year), Poland, frequency A; years without a decision have no row, the year of the newest
+export is provisional. kpi false. Licence: `unresolved` (UOKiK's terms would be on uokik.gov.pl, whose robots.txt names
+the Claude crawlers, so they are not read): internal only.
+
+Left out: party names and subjects, the decision PDFs and anything in them (fines, legal bases), notifications that
+did not end in a published decision, and the pages of uokik.gov.pl. A product group from the subject label is
+possible later (owner, 30 Nov) and not built.
