@@ -1,0 +1,72 @@
+id: PLG-042
+name: Monetary policy instruments (yearly files)
+short_name: NBP monetary policy instruments
+provider: Narodowy Bank Polski (NBP)
+status: approved
+family: C
+kpi: true
+geography: Poland
+provider_type: national-public
+domains:
+- monetary policy
+- liquidity
+- central bank operations
+entities:
+- country
+granularity: 'Monetary policy operations by month: open-market operations (NBP bills), standing facilities (deposit, lombard),
+  reserve requirement items, as monthly items of one file per year.'
+coverage: One file per year 2022-2026 on static.nbp.pl (the 2022 file holds back to 2018 by the years read); older years only
+  under nbp.pl/wp-content, which refuses runners.
+access:
+  endpoint: https://static.nbp.pl/dane/statystyka/inne/Instrumenty26a.xlsx
+  kind: bulk_file
+  interfaces:
+  - XLSX
+  auth: public download
+  cost: free
+  limits: None published. static.nbp.pl robots.txt HTTP 404 (no rules); one request at a time, 1 s apart; every file HTTP
+    200 (Dev probe run 46403991867 (job 141797442420, branch test/src-nbp-cez-probe, script dev/src_nbp_cez_probe.py, 30 Nov
+    2026)).
+licence:
+  status: unresolved
+  notes: 'Terms: Terms of Use of the Narodowy Bank Polski Website, https://static.nbp.pl/dokumenty/regulaminy/regulamin_nbppl_en.pdf
+    (quoted from the PLG-004 review of 12 Nov 2026; not reopened in this run): saving files and copying pages are allowed
+    "for personal use" (§1(6)); "In the event of using materials derived from the NBP internet page, the user is required
+    to state their source along with a link to the website www.nbp.pl" (§1(8)). Commercial reuse, redistribution and modification
+    are not addressed. Attribution: "Source: Narodowy Bank Polski, www.nbp.pl". Unresolved, internal only (owner decision
+    of 14 Oct 2026: NBP data stays internal until NBP confirms reuse; the question waits for the owner''s permissions session,
+    #2873 RESUME of 30 Nov 2026).'
+updates: Monthly within the current year's file (Instrumenty26a.xlsx changed 18 Nov 2026); the previous year's file gets its
+  last update in December.
+ingestion:
+  history: 'Bulk, fixed URLs on static.nbp.pl, each file with its whole history. File addresses from the NBP file inventory
+    of 30 Nov 2026 (#2873 comment 7275670218: the owner''s browser, the nbp.pl pages being behind bot protection for runners
+    and for this session); measured in Dev probe run 46403991867 (job 141797442420, branch test/src-nbp-cez-probe, script
+    dev/src_nbp_cez_probe.py, 30 Nov 2026): https://static.nbp.pl/dane/statystyka/inne/Instrumenty26a.xlsx 12 KB, Last-Modified
+    18 Nov 2026, sheets Arkusz1 (empty), Arkusz2 (A1:M22: Item x months); https://static.nbp.pl/dane/statystyka/inne/Instrumenty25a.xlsx
+    13 KB, 4 Dec 2025; https://static.nbp.pl/dane/statystyka/inne/Instrumenty24a.xlsx 13 KB, 5 Dec 2024; https://static.nbp.pl/dane/statystyka/inne/Instrumenty23a.xlsx
+    13 KB, 7 Dec 2023; https://static.nbp.pl/dane/statystyka/inne/Instrumenty22a.xlsx 12 KB, 18 Feb 2023, one sheet Arkusz1
+    (A1:M22). Most granular: every year file; read the sheet that has cells (Arkusz2 from 2023, Arkusz1 in 2022). The next
+    year''s name follows the observed pattern Instrumenty<yy>a.xlsx: the builder declares the yearly files as a seed list
+    and adds the new year when it answers, rather than guessing at run time.'
+  incremental: 'Entity = year file, version = Last-Modified; the current year''s file is re-read monthly, past years once
+    (snapshot per year; small source: refresh full) (suggested source_system nbp_monetary_policy).'
+  identifiers: item + month
+modelling:
+  notes: 'Frequency M (monthly averages or end-month as the item states). Grain: item x month, Poland, PLN million. Month
+    columns are Roman numerals (VII, IX, X ...): map them to dates with the file''s year. Suppression and markers: read the
+    sheet''s own notes (empty cell = not compiled or not applicable where the file says so); never turn an empty cell into
+    zero. Smallest Gold selection: NBP bills outstanding and the deposit facility, monthly averages, as new draft KPIs in
+    finance.money_banking.'
+  overlap: Policy rates are in PLG-006 (nbp_interest_rates, built); the NBP balance sheet in PLG-004. No published KPI.
+research:
+  priority: review-next
+  evidence: tested
+  connection: tested
+  blockers:
+  - 'Licence: confirm NBP reuse terms (owner permissions session, with PLG-001); until then internal only. No technical blocker:
+    static.nbp.pl answers runners.'
+  references:
+  - https://nbp.pl/en/statistic-and-financial-reporting/
+  - https://static.nbp.pl/dokumenty/regulaminy/regulamin_nbppl_en.pdf
+  - https://github.com/zohelo/zohelo-data/issues/2873#issuecomment-7275670218
