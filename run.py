@@ -205,11 +205,23 @@ def config_problems(config: dict) -> list[str]:
             problems.append(f"{source}: extraction.kind {kind!r} is not an implemented pattern {sorted(KINDS)}")
         if kind == "bulk_file":
             files = ((cfg["extraction"].get("bulk_file") or {}).get("files")) or []
-            if not files or any("entity" not in f or ("url" in f) == ("url_from" in f) for f in files):
+            if not files or any(
+                "entity" not in f or sum(k in f for k in ("url", "url_from", "manual")) != 1 for f in files
+            ):
                 problems.append(
-                    f"{source}: extraction.bulk_file.files needs entity and either url or url_from for every file"
+                    f"{source}: extraction.bulk_file.files needs entity and one of url, url_from, manual for each file"
                 )
             for f in files:
+                if "manual" in f and (
+                    not isinstance(f["manual"], str)
+                    or not f["manual"].strip()
+                    or "/" in f["manual"]
+                    or {"years", "url_date", "probe", "version"} & set(f)
+                ):  # D43: a file-name pattern inside 01_landing/<source>/manual/<date>/; the version is the date
+                    problems.append(
+                        f"{source}: {f.get('entity')}: manual is a file-name pattern (no /) and takes no years, "
+                        "url_date, probe or version"
+                    )
                 url_from = f.get("url_from")
                 if url_from is not None and (
                     not isinstance(url_from, dict)
