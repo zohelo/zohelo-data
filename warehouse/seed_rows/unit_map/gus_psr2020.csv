@@ -7,3 +7,9 @@ gus_psr2020,thousand_tonnes,,thousand_tonnes
 gus_psr2020,kg_per_ha,,kg_per_ha
 gus_psr2020,units_per_100_farms,,units_per_100_farms
 gus_psr2020,thousand_households,,thousand_households
+gus_psr2020,number,,number
+gus_psr2020,pieces,,pieces
+gus_psr2020,lsu,,lsu
+gus_psr2020,thousand_awu,,thousand_awu
+gus_psr2020,thousand_persons,,thousand_persons
+gus_psr2020,thousand_eur,,thousand_eur
