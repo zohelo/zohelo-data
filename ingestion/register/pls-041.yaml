@@ -1,0 +1,63 @@
+id: PLS-041
+name: Register of pharmacies (Rejestr Aptek)
+short_name: CeZ pharmacies register
+provider: Wojewódzkie Inspektoraty Farmaceutyczne via Centrum e-Zdrowia (CeZ)
+status: approved
+family: E
+kpi: false
+geography: Poland
+provider_type: national-public
+domains:
+- pharmacies
+- health care providers
+entities:
+- pharmacy
+- territorial unit
+granularity: 'One record per pharmacy permit (general pharmacies, pharmacy points, hospital and company pharmacies): type,
+  status, address, permit dates.'
+coverage: Current register (daily export), with closed permits as the export includes them.
+access:
+  endpoint: https://api.dane.gov.pl/1.4/datasets/1925/resources
+  kind: bulk_file
+  interfaces:
+  - CSV
+  - XML
+  - XLS
+  auth: public download
+  cost: free
+  limits: None published for downloads; api.dane.gov.pl answered every request (institution 51, its 42 datasets and their
+    resource lists, one request at a time) in Dev probe run 46403991867 (job 141797442420, branch test/src-nbp-cez-probe,
+    script dev/src_nbp_cez_probe.py, 30 Nov 2026). Resource lists page at per_page=100.
+licence:
+  status: open-conditional
+  notes: 'Terms: the dane.gov.pl dataset record (https://dane.gov.pl/pl/dataset/1925; read through the institution listing
+    https://api.dane.gov.pl/1.4/institutions/51/datasets in Dev probe run 46403991867 (job 141797442420, branch test/src-nbp-cez-probe,
+    script dev/src_nbp_cez_probe.py, 30 Nov 2026)) states license_name "CC BY 4.0" (license_condition_default_cc40 true):
+    commercial reuse and modification allowed with attribution. Attribution: "Źródło: Centrum e-Zdrowia, dane.gov.pl" with
+    the dataset title and date.'
+updates: Daily (update frequency 'Codziennie'; the XLS resource dated 29 Nov 2026).
+ingestion:
+  history: 'Route: the dane.gov.pl API lists each dataset''s resources (https://api.dane.gov.pl/1.4/datasets/<id>/resources)
+    with format, file_size, data_date and a download_url of the form https://api.dane.gov.pl/resources/<resource id>,<slug>/file;
+    resource ids change with each upload, so the run reads the list and lands new resources (like PL-ENV-012). Measured in
+    Dev probe run 46403991867 (job 141797442420, branch test/src-nbp-cez-probe, script dev/src_nbp_cez_probe.py, 30 Nov 2026):
+    CSV 17.4 MB (data_date 25 Feb 2026), XML 53.7 MB (10 Feb 2026), XLS 32.7 MB (29 Nov 2026), two HTML links. The resources
+    are API-generated exports (''Link do API umożliwiającego wygenerowanie zbioru''); the newest is the XLS, so the builder
+    checks whether the CSV and XML still refresh and takes the freshest machine-readable one.'
+  incremental: Entity = register export, version = data_date; snapshot, weekly at most (O46), refresh full (suggested source_system
+    cez_registers, shared with PLS-042 and PLS-043).
+  identifiers: permit number / register id
+modelling:
+  notes: 'Entity table keyed by the register''s own id, plus counts of active pharmacies by type per gmina, powiat and voivodeship
+    (TERYT from the address) as measures. No natural persons: drop owner and manager names (a permit holder can be a person)
+    when Bronze is built (they never leave Landing); keep the business address of the pharmacy only. Smallest Gold selection:
+    active pharmacies per 10,000 residents by powiat as a new draft KPI.'
+  overlap: RPWDL (PLS-020) lists health care providers, not pharmacies; GUS BDL has pharmacy counts per gmina (different reference
+    date).
+research:
+  priority: review-next
+  evidence: tested
+  connection: tested
+  references:
+  - https://dane.gov.pl/pl/dataset/1925
+  - https://api.dane.gov.pl/doc/

@@ -14,18 +14,22 @@ coverage: Current national services; CRFOP updates depend on regional/local auth
 access:
   endpoint: https://sdi.gdos.gov.pl/wfs
   kind: api
-  interfaces: [WMS, WFS, SHP via WFS, HTML]
+  interfaces: [WMS, WFS, SHP via WFS, GeoJSON via WFS, HTML]
   auth: Public spatial services.
   cost: Free public access.
   limits: None published. GitHub runners got HTTP 403 for https://sdi.gdos.gov.pl/robots.txt (12 Nov and 26 Nov 2026), so
     nothing else was requested from that host.
 licence:
-  status: unresolved
-  notes: 'Terms: the GDOŚ data page https://www.gov.pl/web/gdos/dostep-do-danych-geoprzestrzennych (read 12 Nov 2026) states
-    no licence, no attribution wording and nothing on commercial reuse or modification of the spatial data; the portal footer
-    licence (CC BY-SA 4.0 for text) covers the page text, not the data sets. Limit named on the page: the map data "nie
-    stanowią jednak prawnego ustalenia lokalizacji i przebiegu granicy form ochrony przyrody"; species records are generalised
-    to a 1 km grid. The GDOŚ re-use page was not found. Attribution if used: "Źródło: Generalna Dyrekcja Ochrony Środowiska,
+  status: open
+  notes: 'Terms: the WFS 2.0 capabilities of https://sdi.gdos.gov.pl/wfs (GetCapabilities, ServiceIdentification), read
+    in the owner''s browser on 30 Nov 2026 (#2873 comment 7276001283; not reopened by this lane: the runner gets HTTP 403
+    and the session proxy refuses the host): Fees "brak", AccessConstraints "brak" (none). In OGC and INSPIRE service
+    metadata AccessConstraints carries the conditions on access and use, so GDOŚ states no conditions: commercial reuse
+    and modification are not restricted. Consistent with GDOŚ''s own dane.gov.pl records for its data, dataset 175 (Natura
+    2000) and 485 (Geoserwis), both CC0 1.0 (Dev probe 45851940348, 26 Nov 2026). The GDOŚ data page https://www.gov.pl/web/gdos/dostep-do-danych-geoprzestrzennych
+    (read 12 Nov 2026) names no licence; the gov.pl footer CC BY-SA 4.0 covers the page text only. Limit to show with
+    the data: the map data "nie stanowią jednak prawnego ustalenia lokalizacji i przebiegu granicy form ochrony przyrody";
+    species records are generalised to a 1 km grid. Attribution we give: "Źródło: Generalna Dyrekcja Ochrony Środowiska,
     Centralny Rejestr Form Ochrony Przyrody" with the download date.'
 updates: Source-dependent updates; authoritative legal acts, not map geometry, determine protected boundaries. No update
   dates are published for the layers.
@@ -49,6 +53,12 @@ research:
   evidence: tested
   connection: tested
   blockers:
+  - 'Browser findings 30 Nov 2026 (#2873 comment 7276001283): the WFS 2.0 service https://sdi.gdos.gov.pl/wfs offers
+    23 layers: national and landscape parks, reserves, Natura 2000 SPA and SAC (plus consulted and proposed changes),
+    protected landscape areas, nature monuments (points and areas), ecological sites, documentation sites, nature-landscape
+    complexes, Ramsar sites, ecological corridors, mesoregions and wind farms. Route (RESUME of 30 Nov 2026, sources lane
+    item 8): manual drop, the owner runs the GetFeature (GeoJSON) URLs in a browser and uploads the files; Landing never
+    contacts the host.'
   - 'Owner decision 30 Nov 2026 (register review): build from a MANUAL export. The site blocks GitHub runners, so the owner downloads the files in a browser and uploads them to the private R2 landing bucket under 01_landing/<source_system>/manual/<YYYY-MM-DD>/. Landing reads the newest manual drop and never contacts the host. Keep the most granular data offered (owner rule). Licence follows the producer''s page; if no reuse terms are stated, the status is unresolved and the source stays internal.'
   - 'Owner question: GDOŚ publishes the CRFOP layers (reserves, national and landscape parks, protected landscape areas,
     Natura 2000, monuments of nature) as shapefile downloads on sdi.gdos.gov.pl, which refuses GitHub runners with HTTP
