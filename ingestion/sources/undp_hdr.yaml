@@ -36,6 +36,11 @@ silver: [silver.undp_hdr_indices]
 # gold.observations (warehouse/observations.py), not by dbt; the block is the Silver table undp_hdr_indices.
 gold: [gold.build_undp_hdr, gold.undp_hdr_observations, gold.undp_hdr_series, gold.undp_hdr_measures, gold.undp_hdr_geography,
        gold.observations_rejected]
+# Per-block Gold (D35; keys in docs/gold-coverage.md, read by warehouse/observations.py):
+# #2943: every series by rule; the curated build_undp_hdr stays the KPI layer.
+gold_observations:
+  tables: {undp_hdr_indices: gold_undp_hdr_build}
+  geo_map: true
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   poc_build_undp_hdr: {rows: 23000}  # 15,471: 28 areas, 7 measures, 1990-2023 (Dev trial 43290214779); 1.5 x
   undp_hdr_indices: {rows: 300000}  # 200,004 (Dev trial 43093051337)

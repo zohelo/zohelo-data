@@ -41,6 +41,11 @@ silver: [silver.knf_banking_series]
 # gold.observations (warehouse/observations.py), not by dbt; the block is the Silver table knf_banking_series.
 gold: [gold.build_knf_banking, gold.knf_banking_observations, gold.knf_banking_series,
        gold.knf_banking_measures, gold.knf_banking_geography, gold.observations_rejected]
+# Per-block Gold (D35; keys in docs/gold-coverage.md, read by warehouse/observations.py):
+# Every item of every sheet and bank group of the current workbook (national figures, geography PL,
+# no lookup); the curated build_knf_banking (seven items) stays the KPI layer.
+gold_observations:
+  tables: {knf_banking_series: gold_knf_banking_build}
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   knf_banking_series: {rows: 300000}  # 193,909 measured (Dev trial 45763173227): 13 sheets, January 2018 to September 2026
   poc_build_knf_banking: {rows: 3500}  # 2,307 measured: 7 measures, the sector and up to three bank groups

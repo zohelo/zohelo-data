@@ -1,0 +1,70 @@
+id: PLS-038
+name: COVID-19 statistics archive (infections, deaths, vaccinations)
+short_name: CeZ COVID-19 archive
+provider: Centrum e-Zdrowia (CeZ) / Ministerstwo Zdrowia
+status: approved
+family: B
+kpi: true
+geography: Poland
+provider_type: national-public
+domains:
+- COVID-19
+- epidemiology
+- vaccination
+entities:
+- territorial unit
+- case-aggregate
+granularity: Daily infections, deaths and tests by voivodeship and powiat (from 24 Nov 2020); share of residents vaccinated
+  (first dose, fully) per gmina; vaccinations report; infections and deaths by vaccination status.
+coverage: 'Frozen history: infection reports 24 Nov 2020 to 15 Sep 2021 resources; gmina vaccination coverage 27 Sep 2021
+  to 8 Mar 2022 (daily files); vaccinations up to 10 Sep 2023; infections and deaths by vaccination status 13 Dec 2021 to
+  23 Mar 2023.'
+access:
+  endpoint: https://api.dane.gov.pl/1.4/datasets/2477/resources
+  kind: bulk_file
+  interfaces:
+  - CSV
+  - ZIP
+  auth: public download
+  cost: free
+  limits: None published for downloads; api.dane.gov.pl answered every request (institution 51, its 42 datasets and their
+    resource lists, one request at a time) in Dev probe run 46403991867 (job 141797442420, branch test/src-nbp-cez-probe,
+    script dev/src_nbp_cez_probe.py, 30 Nov 2026). Resource lists page at per_page=100.
+licence:
+  status: open
+  notes: 'Terms: the dane.gov.pl dataset records of Centrum e-Zdrowia (https://dane.gov.pl/pl/dataset/2477, https://dane.gov.pl/pl/dataset/2476,
+    https://dane.gov.pl/pl/dataset/2538, https://dane.gov.pl/pl/dataset/2582; read through the institution listing https://api.dane.gov.pl/1.4/institutions/51/datasets
+    in Dev probe run 46403991867 (job 141797442420, branch test/src-nbp-cez-probe, script dev/src_nbp_cez_probe.py, 30 Nov
+    2026)) state license_name "CC0 1.0" (public domain dedication: commercial reuse and modification allowed, no attribution
+    required). Attribution we give anyway: "Źródło: Centrum e-Zdrowia, dane.gov.pl".'
+updates: 'None: all four datasets are frozen (last resources 2021-2023).'
+ingestion:
+  history: 'Route: the dane.gov.pl API lists each dataset''s resources (https://api.dane.gov.pl/1.4/datasets/<id>/resources)
+    with format, file_size, data_date and a download_url of the form https://api.dane.gov.pl/resources/<resource id>,<slug>/file;
+    resource ids change with each upload, so the run reads the list and lands new resources (like PL-ENV-012). Measured in
+    Dev probe run 46403991867 (job 141797442420, branch test/src-nbp-cez-probe, script dev/src_nbp_cez_probe.py, 30 Nov 2026):
+    dataset 2477 5 resources (voivodeship and powiat current files, archive for powiats 8.3 MB), 2476 100 daily CSV (35 MB
+    in all, about 360 KB each), 2538 3 resources (zip 44 KB and 8.5 MB, CSV 651 MB ''zakres danych do 10 września 2023''),
+    2582 36 CSV (2.9 GB in all). Most granular that we keep: 2477 archive by powiat and day, the last 2476 file (8 Mar 2022)
+    for coverage per gmina, 2538 historical zip. Left out: the 651 MB and 2.9 GB record-level files (one row per vaccination
+    or case; large and close to personal data), dataset 2121 (2020 deaths, an HTML link to basiw.mz.gov.pl only).'
+  incremental: 'One-off load of frozen files: entity = resource, version = resource id; no schedule beyond a yearly check
+    that nothing new appeared (suggested source_system cez_open_data).'
+  identifiers: TERYT voivodeship / powiat / gmina + date
+modelling:
+  notes: 'Frequency D in the files: aggregate to W and M in Gold (S and W follow D35 rules). Grain: powiat x day, gmina x
+    day. TERYT codes; gmina codes need the TERYT version of 2021-2022. Never turn an empty cell into zero; keep the producer''s
+    notes on suppressed small counts. Smallest Gold selection: monthly COVID-19 cases and deaths per voivodeship and powiat
+    (Nov 2020 - Sep 2021) and the share of residents fully vaccinated per gmina on 8 Mar 2022, as new draft KPIs in society.health.'
+  overlap: NIZP-PZH epidemiology bulletins (PLS-019, built) carry weekly infectious-disease counts; WHO and ECDC carry national
+    COVID-19 totals.
+research:
+  priority: review-next
+  evidence: tested
+  connection: tested
+  references:
+  - https://dane.gov.pl/pl/dataset/2477
+  - https://dane.gov.pl/pl/dataset/2476
+  - https://dane.gov.pl/pl/dataset/2538
+  - https://dane.gov.pl/pl/dataset/2582
+  - https://api.dane.gov.pl/doc/

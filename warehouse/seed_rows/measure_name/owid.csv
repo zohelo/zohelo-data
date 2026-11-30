@@ -1,0 +1,4 @@
+measure_key,name_pl,name_en,unclear
+owid:consumption_co2_per_capita:t_co2_per_person,Emisje CO2 według konsumpcji na mieszkańca,Consumption-based CO2 emissions per capita,false
+owid:electoral_democracy_index:index_0_1,Indeks demokracji elekcyjnej (najlepsza estymacja),Electoral democracy index (best estimate),false
+owid:gdp_per_capita_maddison:intl_usd_2011_per_person,PKB na mieszkańca (Maddison Project),GDP per capita (Maddison Project),false

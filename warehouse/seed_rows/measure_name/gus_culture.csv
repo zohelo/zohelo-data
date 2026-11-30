@@ -1,0 +1,6 @@
+measure_key,name_pl,name_en,unclear
+gus_culture:culture_institutions:facilities:cinemas,Kina stan w dniu 31 grudnia,Cinemas as of 31 December,false
+gus_culture:culture_institutions:facilities:public_libraries,"Biblioteki publiczne i filie, stan w dniu 31 grudnia",Public libraries and branches as of 31 December,false
+gus_culture:culture_institutions:persons:cinema_admissions,Widzowie w kinach,Cinema admissions,false
+gus_culture:culture_institutions:persons:library_users,Czytelnicy bibliotek publicznych,Public library users (borrowers),false
+gus_culture:culture_institutions:persons:museum_visitors,Zwiedzający muzea i wystawy muzealne,Museum and museum exhibition visitors,false

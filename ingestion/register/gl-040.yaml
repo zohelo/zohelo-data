@@ -2,7 +2,7 @@ id: GL-040
 name: UNIDO Statistics Data Portal / INDSTAT
 short_name: UNIDO INDSTAT
 provider: United Nations Industrial Development Organization
-status: reviewing
+status: parked
 family: A
 kpi: true
 geography: worldwide
@@ -19,15 +19,16 @@ access:
   cost: mixed
   limits: Unknown; no explicit numeric quota found in reviewed documentation.
 licence:
-  status: restricted
-  notes: 'Terms: UNIDO Statistics Portal Terms and Conditions https://stat.unido.org/content/legal/Terms%20and%20Conditions
-    (session read, 26 Nov 2026; last updated 15 Aug 2016): "Extracts from Material contained on this Portal may be freely
-    used elsewhere provided that acknowledgement of the source is made."; "When using data, you must give appropriate credit
-    to UNIDO by citing as described in the FAQ."; "There are no restrictions on how data extracted from the Portal is used
-    in publications." but "secondary data dissemination" rights are only granted to users that have licensed a database
-    with this option. Commercial reuse: not stated; modification: not stated. Showing INDSTAT tables on zohelo.com or bi.zohelo.com
-    is secondary dissemination, so the data stay internal without that licence. Data provided "as is" and "as available".
-    Attribution: "Source: UNIDO, <database> (<edition>), https://stat.unido.org/."'
+  status: unresolved
+  notes: 'Terms: UNIDO Statistics Portal Terms and Conditions https://stat.unido.org/content/legal/Terms%20and%20Conditions,
+    not opened in full by this lane (the runner meets a Cloudflare challenge, the session proxy refuses the host, and the
+    session fetch tool refused the URL on 30 Nov 2026; not worked around). Two readings conflict: the owner''s browser on
+    30 Nov 2026 (#2873 comment 7276001283) recorded "All Material … licensed under a Creative Commons Attribution 4.0 International
+    License" (elided as recorded), and the reading of 26 Nov 2026 found a clause granting "secondary data dissemination"
+    rights only to users that have licensed a database. Until the full page text is quoted and shows whether that clause
+    covers the free INDSTAT data, commercial reuse and modification are not confirmed, so the status is unresolved (internal;
+    licence gate); if the CC BY grant is confirmed for INDSTAT it becomes open, if the clause covers it, restricted. Attribution
+    the FAQ asks for: "Source: UNIDO, <database> (<edition>), https://stat.unido.org/". Data provided "as is" and "as available".'
 updates: Annual editions and national revisions; no public CDC or common schedule established.
 ingestion:
   history: Only ingest licensed named edition, metadata and ISIC version.
@@ -41,10 +42,11 @@ research:
   evidence: tested
   connection: tested
   blockers:
-  - 'Owner question: stat.unido.org refuses GitHub runners (its robots.txt answers HTTP 403, so no page or download was requested),
-    and its terms grant "secondary data dissemination" only with a licensed database. Do you want us to write to UNIDO''s Statistics Division (the contact on stat.unido.org)
-    asking for automated access to the free INDSTAT 2 data for internal use and for the price of a database licence with
-    the secondary-dissemination option, or leave UNIDO out?'
+  - 'Owner decision 30 Nov 2026 (register review, group C international organisations): parked for now. Permission emails, policy questions and approvals are handled later in a dedicated owner session; the owner question below stays the open item.'
+  - 'Owner question: stat.unido.org refuses GitHub runners (its robots.txt answered HTTP 403 on 26 Nov, and Dev run
+    46402340052 of 30 Nov 2026 met a Cloudflare challenge), so no page or download was requested. The licence reads
+    as CC BY 4.0 in the owner''s browser (30 Nov 2026; full text to confirm, see licence notes), so the question is access: do you want us to write to UNIDO''s Statistics Division (the contact
+    on stat.unido.org) asking for automated access to the free INDSTAT data from GitHub runners, or leave UNIDO out?'
   - 'Re-review 26 Nov 2026 (Task #2917): Dev probe run 45826667517 (job 139932480070, branch test/src-parked-probe, script dev/src_parked5_probe.py, 26 Nov 2026): robots.txt of stat.unido.org HTTP 403; the "databases for free" page, the
     terms page and the home page were therefore not requested by the runner (the terms were read from this session). Not
     worked around. Lead for the builder if access is granted: UNIDO is the custodian of SDG 9.2.1 and 9.2.2 (manufacturing

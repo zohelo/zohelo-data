@@ -2,7 +2,7 @@ id: EX-002
 name: e-Wyszukiwarka industrial-property search
 short_name: UPRP e-Wyszukiwarka
 provider: Patent Office of the Republic of Poland (UPRP)
-status: reviewing
+status: parked
 family: E
 kpi: false
 geography: Poland
@@ -79,6 +79,7 @@ research:
   evidence: tested
   connection: tested
   blockers:
+  - 'Owner decision 30 Nov 2026 (register review): parked for now. Permission emails, policy questions and approvals are handled later in a dedicated owner session; the owner question below stays the open item.'
   - 'Owner: will you send this request to UPRP (Centrum.Kontaktowe@uprp.gov.pl)? "Szanowni Państwo, w raporcie dla
     WIPO (CWS ATR 2024) Urząd opisuje usługę sieciową https://api.uprp.gov.pl/ z danymi bibliograficznymi publikacji
     BUP i WUP, z której korzystają m.in. EPO i WIPO. Proszę o: (1) dostęp do tej usługi wraz z dokumentacją albo

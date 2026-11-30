@@ -71,6 +71,21 @@ silver: [silver.unctad_fdi_flows_stock, silver.unctad_merchandise_trade, silver.
 # gold.observations (warehouse/observations.py), not by dbt; each Silver table is one block.
 gold: [gold.build_unctad, gold.metrics_exports_goods, gold.metrics_exports_services, gold.unctad_observations,
        gold.unctad_series, gold.unctad_measures, gold.unctad_geography, gold.observations_rejected]
+# Per-block Gold (D35; keys in docs/gold-coverage.md, read by warehouse/observations.py):
+# Nine Silver tables of one shape (macros/unctad.sql), each one block, all through one build stage;
+# every measure by rule. The curated build_unctad stays the KPI layer.
+gold_observations:
+  tables:
+    unctad_fdi_flows_stock: gold_unctad_build
+    unctad_merchandise_trade: gold_unctad_build
+    unctad_services_trade: gold_unctad_build
+    unctad_digital_services_trade: gold_unctad_build
+    unctad_commodity_prices: gold_unctad_build
+    unctad_liner_shipping_connectivity: gold_unctad_build
+    unctad_merchant_fleet: gold_unctad_build
+    unctad_seaborne_trade: gold_unctad_build
+    unctad_port_calls: gold_unctad_build
+  geo_map: true
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   unctad_fdi_flows_stock: {rows: 55000}  # 36,950 (Dev trial 43094105961)
   unctad_merchandise_trade: {rows: 70000}  # 46,108

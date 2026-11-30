@@ -1,0 +1,76 @@
+id: PLG-037
+name: Banking sector financial data
+short_name: NBP banking sector data
+provider: Narodowy Bank Polski (NBP)
+status: approved
+family: C
+kpi: true
+geography: Poland
+provider_type: national-public
+domains:
+- banking
+- credit
+- deposits
+entities:
+- country
+- financial institution sector
+granularity: Banking-sector balance-sheet and income items (assets, loans by borrower and purpose, impairment by stage, mortgages,
+  car loans, debt instruments, liabilities, deposits, income statement) and OTC derivatives positions, by month.
+coverage: Current workbook from 1995 (years seen 1995-2026); OTC derivatives from 2018; four older workbooks 1995-2017 (frozen).
+access:
+  endpoint: https://static.nbp.pl/dane/sektor-bankowy/dane_sektora_bankowego_EN.xlsx
+  kind: bulk_file
+  interfaces:
+  - XLSX
+  auth: public download
+  cost: free
+  limits: None published. static.nbp.pl robots.txt HTTP 404 (no rules); one request at a time, 1 s apart; every file HTTP
+    200 (Dev probe run 46403991867 (job 141797442420, branch test/src-nbp-cez-probe, script dev/src_nbp_cez_probe.py, 30 Nov
+    2026)).
+licence:
+  status: unresolved
+  notes: 'Terms: Terms of Use of the Narodowy Bank Polski Website, https://static.nbp.pl/dokumenty/regulaminy/regulamin_nbppl_en.pdf
+    (quoted from the PLG-004 review of 12 Nov 2026; not reopened in this run): saving files and copying pages are allowed
+    "for personal use" (§1(6)); "In the event of using materials derived from the NBP internet page, the user is required
+    to state their source along with a link to the website www.nbp.pl" (§1(8)). Commercial reuse, redistribution and modification
+    are not addressed. Attribution: "Source: Narodowy Bank Polski, www.nbp.pl". Unresolved, internal only (owner decision
+    of 14 Oct 2026: NBP data stays internal until NBP confirms reuse; the question waits for the owner''s permissions session,
+    #2873 RESUME of 30 Nov 2026).'
+updates: Monthly (both current workbooks Last-Modified 3 Nov 2026); the four 2018 workbooks are frozen history.
+ingestion:
+  history: 'Bulk, fixed URLs on static.nbp.pl, each file with its whole history. File addresses from the NBP file inventory
+    of 30 Nov 2026 (#2873 comment 7275670218: the owner''s browser, the nbp.pl pages being behind bot protection for runners
+    and for this session); measured in Dev probe run 46403991867 (job 141797442420, branch test/src-nbp-cez-probe, script
+    dev/src_nbp_cez_probe.py, 30 Nov 2026): https://static.nbp.pl/dane/sektor-bankowy/dane_sektora_bankowego_EN.xlsx 4,477
+    KB, Last-Modified 3 Nov 2026, 18 sheets (Assets, Loan, Loans impairment, Impairment Stage 1,2 and Stage 3, Loans Large
+    Corp SME, Impairment loans to corporates, Loans Households, Impairment Households Stage 1,2 and Stage 3, Car loans, Mortgages,
+    Impairment mortgages, Debt instruments, Liabilities & equity, Liabilities, Deposits, Income statement); https://static.nbp.pl/dane/sektor-bankowy/pozycje_pozabilansowe_OTC_EN.xlsx
+    527 KB, Last-Modified 3 Nov 2026, sheets Interest_rate_derivatives, Foreign_exchange_derivatives, 2018-2026; https://static.nbp.pl/dane/sektor-bankowy/Loans_and_advances.xlsx
+    308 KB, Last-Modified 13 Aug 2018, 28 sheets, 1995-2017; https://static.nbp.pl/dane/sektor-bankowy/Liabilities.xlsx 117
+    KB, Last-Modified 13 Aug 2018, 11 sheets, 1995-2017; https://static.nbp.pl/dane/sektor-bankowy/Income_statement.xlsx 93
+    KB, Last-Modified 13 Aug 2018, 8 sheets, 1995-2017; https://static.nbp.pl/dane/sektor-bankowy/Derivatives-otc.xlsx 32
+    KB, Last-Modified 13 Aug 2018, 2 sheets, 1995-2017. The current sheets declare a used range of 65,536 rows (A1:IU65536,
+    converted .xls layout): read cells, not the declared dimension. Most granular: every sheet of both current workbooks;
+    the four frozen workbooks once.'
+  incremental: 'Entity = file, version = Last-Modified; re-download when Last-Modified changes and replace the entity (snapshot,
+    small source: refresh full). Fits the fixed-URL bulk_file pattern of nbp_bop (suggested source_system nbp_banking, shared
+    with PLG-038).'
+  identifiers: sheet + item + period
+modelling:
+  notes: 'Frequency M. Grain: item x month, Poland, PLN million as published. Do not sum parent items with their ''of which''
+    components. Suppression and markers: read the sheet''s own notes (empty cell = not compiled or not applicable where the
+    file says so); never turn an empty cell into zero. Smallest Gold selection: total assets, loans to households (housing,
+    consumer), deposits of the non-financial sector and the Stage 3 share of loans, monthly, as new draft KPIs in finance.money_banking.'
+  overlap: Overlaps KNF banking sector data (PLG-017, built, knf_banking) and NBP monetary statistics (PLG-005); keep NBP
+    as its own series (O31). No published KPI.
+research:
+  priority: review-next
+  evidence: tested
+  connection: tested
+  blockers:
+  - 'Licence: confirm NBP reuse terms (owner permissions session, with PLG-001); until then internal only. No technical blocker:
+    static.nbp.pl answers runners.'
+  references:
+  - https://nbp.pl/en/statistic-and-financial-reporting/
+  - https://static.nbp.pl/dokumenty/regulaminy/regulamin_nbppl_en.pdf
+  - https://github.com/zohelo/zohelo-data/issues/2873#issuecomment-7275670218

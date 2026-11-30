@@ -1,0 +1,106 @@
+measure_key,name_pl,name_en,unclear
+eurostat:BOP_C6_Q:_Z:MIO_EUR:CA:BAL,Bilans rachunku obrotów bieżących,Current account balance,false
+eurostat:BOP_C6_Q:_Z:MIO_EUR:G:BAL,Bilans handlu towarami,Goods balance,false
+eurostat:BOP_C6_Q:_Z:MIO_EUR:IN1:BAL,Bilans dochodów pierwotnych,Primary income balance,false
+eurostat:BOP_C6_Q:_Z:MIO_EUR:IN2:BAL,Bilans dochodów wtórnych,Secondary income balance,false
+eurostat:BOP_C6_Q:_Z:MIO_EUR:S:BAL,Bilans handlu usługami,Services balance,false
+eurostat:BOP_FDI6_FLOW:_Z:MIO_EUR:NI:DI__D__F,Napływ netto BIZ – inwestycje bezpośrednie w gospodarce sprawozdawczej,Net inward FDI flows – direct investment in the reporting economy,false
+eurostat:BOP_GDP6_Q:PC_GDP:CA:BAL,Bilans rachunku obrotów bieżących w relacji do PKB,Current account balance as share of GDP,false
+eurostat:CEI_WM011:PC:RCY,Wskaźnik recyklingu odpadów komunalnych,Recycling rate of municipal waste,false
+eurostat:DEMO_FIND:_Z:TOTFERRT,Współczynnik dzietności ogółem,Total fertility rate,false
+eurostat:DEMO_GIND:_Z:AVG,Przeciętna liczba ludności – ogółem,Average population – total,false
+eurostat:DEMO_GIND:_Z:CNMIGRAT,Saldo migracji wraz z korektą statystyczną,Net migration plus statistical adjustment,false
+eurostat:DEMO_GIND:_Z:CNMIGRATRT,Surowy współczynnik salda migracji wraz z korektą statystyczną,Crude rate of net migration plus statistical adjustment,false
+eurostat:DEMO_GIND:_Z:DEATH,Zgony – ogółem,Deaths – total,false
+eurostat:DEMO_GIND:_Z:FAVG,Przeciętna liczba ludności – kobiety,Average population – females,false
+eurostat:DEMO_GIND:_Z:FDEATH,Zgony – kobiety,Deaths – females,false
+eurostat:DEMO_GIND:_Z:FJAN,Ludność na 1 stycznia – kobiety,Population on 1 January – females,false
+eurostat:DEMO_GIND:_Z:FLBIRTH,Urodzenia żywe – dziewczynki,Live births – females,false
+eurostat:DEMO_GIND:_Z:GBIRTHRT,Surowy współczynnik urodzeń,Crude birth rate,false
+eurostat:DEMO_GIND:_Z:GDEATHRT,Surowy współczynnik zgonów,Crude death rate,false
+eurostat:DEMO_GIND:_Z:GROW,Całkowita zmiana liczby ludności,Total population change,false
+eurostat:DEMO_GIND:_Z:GROWRT,Surowy współczynnik całkowitej zmiany liczby ludności,Crude rate of total population change,false
+eurostat:DEMO_GIND:_Z:JAN,Ludność na 1 stycznia – ogółem,Population on 1 January – total,false
+eurostat:DEMO_GIND:_Z:LBIRTH,Urodzenia żywe – ogółem,Live births – total,false
+eurostat:DEMO_GIND:_Z:MAVG,Przeciętna liczba ludności – mężczyźni,Average population – males,false
+eurostat:DEMO_GIND:_Z:MDEATH,Zgony – mężczyźni,Deaths – males,false
+eurostat:DEMO_GIND:_Z:MIGT,Suma imigracji i emigracji wraz z korektą statystyczną (obrót migracyjny),Sum of immigration and emigration plus statistical adjustment (migration turnover),false
+eurostat:DEMO_GIND:_Z:MIGTRT,Surowy współczynnik obrotu migracyjnego wraz z korektą statystyczną,Crude rate of migration turnover plus statistical adjustment,false
+eurostat:DEMO_GIND:_Z:MJAN,Ludność na 1 stycznia – mężczyźni,Population on 1 January – males,false
+eurostat:DEMO_GIND:_Z:MLBIRTH,Urodzenia żywe – chłopcy,Live births – males,false
+eurostat:DEMO_GIND:_Z:NATGROW,Przyrost naturalny ludności,Natural change of population,false
+eurostat:DEMO_GIND:_Z:NATGROWRT,Surowy współczynnik przyrostu naturalnego,Crude rate of natural change of population,false
+eurostat:DEMO_GIND:_Z:NATT,Suma urodzeń i zgonów (obrót naturalny),Sum of births and deaths (natural turnover),false
+eurostat:DEMO_GIND:_Z:NATTRT,Surowy współczynnik obrotu naturalnego (suma urodzeń i zgonów),Crude rate of natural turnover (sum of births and deaths),false
+eurostat:DEMO_GIND:_Z:POPSHARE,Udział w ludności UE28 (2013–2020),Share of EU28 (2013–2020) population,false
+eurostat:DEMO_GIND:_Z:POPSHARE_EU27_2020,Udział w ludności UE27 (od 2020),Share of EU27 (from 2020) population,false
+eurostat:DEMO_GIND:_Z:POPT,Suma zmian liczby ludności (obrót ludnościowy),Sum of population changes (population turnover),false
+eurostat:DEMO_GIND:_Z:POPTRT,Surowy współczynnik obrotu ludnościowego,Crude rate of population turnover,false
+eurostat:DEMO_MLEXPEC:YR,Oczekiwane dalsze trwanie życia według wieku i płci,Life expectancy by age and sex,false
+eurostat:DEMO_PJAN:NR,Ludność na 1 stycznia według wieku i płci,Population on 1 January by age and sex,false
+eurostat:DEMO_PJANIND:_Z:OLDDEP1,Współczynnik obciążenia demograficznego osobami starszymi (65+ do 15–64 lat),"Old-age dependency ratio, 1st variant (65+ to 15–64 years)",false
+eurostat:DEMO_R_FIND2:NR:TOTFERRT,Współczynnik dzietności ogółem,Total fertility rate,false
+eurostat:DEMO_R_MLIFEXP:YR,Oczekiwane dalsze trwanie życia według wieku i płci,Life expectancy by age and sex,false
+eurostat:DEMO_R_PJANAGGR3:NR,Ludność na 1 stycznia według szerokich grup wieku i płci,Population on 1 January by broad age group and sex,false
+eurostat:DEMO_R_PJANIND2:PC:OLDDEP1,Współczynnik obciążenia demograficznego osobami starszymi (65+ do 15–64 lata),Old-age dependency ratio (population 65+ to population aged 15–64),false
+eurostat:EARN_GR_GPGR2:PC,"Nieskorygowana luka płacowa między kobietami a mężczyznami, według sekcji NACE",Unadjusted gender pay gap by NACE Rev. 2 activity,false
+eurostat:EARN_MW_CUR:_Z:EUR,Miesięczna płaca minimalna w euro,Monthly minimum wage in euro,false
+eurostat:EARN_MW_CUR:_Z:NAC,Miesięczna płaca minimalna w walucie krajowej,Monthly minimum wage in national currency,false
+eurostat:EDAT_LFSE_03:PC:ED5-8,Ludność z wykształceniem wyższym (poziomy 5–8) według płci i wieku,Population with tertiary education (levels 5–8) by sex and age,false
+eurostat:EI_BSCO_M:BAL:BS-CSMCI,Wskaźnik zaufania konsumentów,Consumer confidence indicator,false
+eurostat:EI_BSIN_M_R2:BAL:BS-ICI,Wskaźnik zaufania w przemyśle,Industrial confidence indicator,false
+eurostat:EI_BSIN_Q_R2:_Z:BS-ICU-PC,Bieżący poziom wykorzystania zdolności produkcyjnych w przemyśle,Current capacity utilisation in industry,false
+eurostat:EI_BSSI_M_R2:_Z:BS-ESI-I,Wskaźnik nastrojów gospodarczych,Economic sentiment indicator,false
+eurostat:ENV_AIR_GGE:THS_T:GHG,Emisje gazów cieplarnianych według sektorów źródłowych,Greenhouse gas emissions by source sector,false
+eurostat:ERT_BIL_EUR_M:NAC:AVG:PLN,"Kurs euro do złotego, średnia miesięczna","Euro to Polish zloty exchange rate, monthly average",false
+eurostat:ERT_EFF_IC_M:I20:REER_IC42_CPI,"Realny efektywny kurs walutowy (deflator CPI, 42 partnerów, kraje uprzemysłowione)","Real effective exchange rate (CPI-deflated, 42 industrial partner countries)",false
+eurostat:GOV_10A_EXP:PC_GDP:TE,Wydatki sektora instytucji rządowych i samorządowych ogółem,Total general government expenditure,false
+eurostat:GOV_10DD_EDPT1:PC_GDP:GD,Skonsolidowany dług brutto sektora instytucji rządowych i samorządowych,General government consolidated gross debt,false
+eurostat:ILC_DI12:_Z:GINI_HND,"Współczynnik Giniego dochodu rozporządzalnego ekwiwalentnego, według wieku",Gini coefficient of equivalised disposable income by age,false
+eurostat:ILC_PEPS01N:PC:TOTAL,"Osoby zagrożone ubóstwem lub wykluczeniem społecznym, ogółem","People at risk of poverty or social exclusion, total",false
+eurostat:ILC_PEPS01N:PC:Y_LT18,"Osoby zagrożone ubóstwem lub wykluczeniem społecznym, poniżej 18 lat","People at risk of poverty or social exclusion, under 18 years",false
+eurostat:IRT_LT_MCBY_M:_Z:MCBY,Rentowność obligacji według kryterium konwergencji UGW,EMU convergence criterion bond yields,false
+eurostat:ISOC_SK_DSKL_I21:PC_IND:I_DSK2_BAB,Osoby z podstawowymi lub wyższymi ogólnymi umiejętnościami cyfrowymi,Individuals with basic or above basic overall digital skills,false
+eurostat:JVS_Q_NACE2:_Z:JVR,Wskaźnik wolnych miejsc pracy,Job vacancy rate,false
+eurostat:LFSI_EMP_A:PC_POP:ACT,"Osoby w zasobach pracy jako odsetek ludności, dane roczne","Persons in the labour force as share of population, annual",false
+eurostat:LFSI_EMP_A:PC_POP:EMP_LFS,"Zatrudnienie ogółem (BAEL) jako odsetek ludności, dane roczne","Total employment (LFS) as share of population, annual",false
+eurostat:LFSI_EMP_Q:PC_POP:ACT,"Osoby w zasobach pracy jako odsetek ludności, dane kwartalne","Persons in the labour force as share of population, quarterly",false
+eurostat:LFSI_EMP_Q:PC_POP:EMP_LFS,"Zatrudnienie ogółem (BAEL) jako odsetek ludności, dane kwartalne","Total employment (LFS) as share of population, quarterly",false
+eurostat:LFSI_NEET_A:PC_POP,"Młodzież niepracująca i niekształcąca się (NEET), odsetek ludności","Young people not in employment, education or training (NEET), share of population",false
+eurostat:LFST_R_LFU3RT:PC,Stopa bezrobocia według poziomu wykształcenia,Unemployment rate by educational attainment level,false
+eurostat:NAMA_10R_2GDP:PPS_HAB_EU27_2020,"PKB na mieszkańca w PPS, jako odsetek średniej UE27","GDP per inhabitant in PPS, as percentage of EU27 average",false
+eurostat:NAMA_10R_2GVAGR:PCH_PRE:B1GQ,Realna zmiana PKB w porównaniu z poprzednim okresem,Real GDP growth compared with previous period,false
+eurostat:NAMA_10_A10:CP_MNAC:B1G,"Wartość dodana brutto według głównych branż, ceny bieżące","Gross value added by main industry, current prices",false
+eurostat:NAMA_10_AN6:CP_MNAC,"Nakłady brutto na środki trwałe według rodzaju aktywów, ceny bieżące","Gross fixed capital formation by asset type, current prices",false
+eurostat:NAMA_10_GDP:CLV_PCH_PRE:B1GQ,"PKB, zmiana wolumenu w porównaniu z poprzednim rokiem","GDP, volume change on previous period",false
+eurostat:NAMA_10_GDP:CP_MEUR:B1GQ,PKB w cenach bieżących w euro,GDP at current prices in euro,false
+eurostat:NAMA_10_GDP:CP_MNAC:B1GQ,PKB w cenach bieżących w walucie krajowej,GDP at current prices in national currency,false
+eurostat:NAMA_10_GDP:PC_GDP:P51G,Nakłady brutto na środki trwałe jako odsetek PKB,Gross fixed capital formation as share of GDP,false
+eurostat:NAMA_10_PC:CP_EUR_HAB:B1GQ,PKB na mieszkańca w cenach bieżących,GDP per capita at current prices,false
+eurostat:NAMQ_10_GDP:CLV_PCH_PRE:B1GQ,"PKB, zmiana wolumenu w porównaniu z poprzednim kwartałem","GDP, volume change on previous quarter",false
+eurostat:NAMQ_10_GDP:CLV_PCH_PRE:P51G,Nakłady brutto na środki trwałe – zmiana wolumenu względem poprzedniego kwartału,Gross fixed capital formation – volume change on previous quarter,false
+eurostat:NAMQ_10_GDP:CLV_PCH_SM:B1GQ,PKB w cenach rynkowych – zmiana wolumenu rok do roku,GDP at market prices – volume change year on year,false
+eurostat:NAMQ_10_GDP:CLV_PCH_SM:P51G,Nakłady brutto na środki trwałe – zmiana wolumenu rok do roku,Gross fixed capital formation – volume change year on year,false
+eurostat:NAMQ_10_GDP:CON_PPCH_SM:P3,Wkład wydatków na konsumpcję finalną we wzrost PKB rok do roku,"Contribution of final consumption expenditure to GDP growth, year on year",false
+eurostat:NAMQ_10_GDP:CON_PPCH_SM:P5G,Wkład akumulacji brutto we wzrost PKB rok do roku,"Contribution of gross capital formation to GDP growth, year on year",false
+eurostat:NAMQ_10_GDP:CON_PPCH_SM:P6,Wkład eksportu towarów i usług we wzrost PKB rok do roku,"Contribution of exports of goods and services to GDP growth, year on year",false
+eurostat:NAMQ_10_GDP:CON_PPCH_SM:P7,Wkład importu towarów i usług we wzrost PKB rok do roku,"Contribution of imports of goods and services to GDP growth, year on year",false
+eurostat:NAMQ_10_LP_ULC:PCH_SM:NULC_PER,Nominalne jednostkowe koszty pracy na osobę – zmiana rok do roku,Nominal unit labour cost based on persons – year-on-year change,false
+eurostat:NAMQ_10_LP_ULC:PCH_SM:RLPR_PER,Realna wydajność pracy na osobę – zmiana rok do roku,Real labour productivity per person – year-on-year change,false
+eurostat:NRG_IND_MARKET,Rynek energii – wskaźnik,Energy market indicator,true
+eurostat:PRC_HICP_MINR:RCH_A,Zharmonizowany wskaźnik cen konsumpcyjnych (HICP) – zmiana roczna,Harmonised index of consumer prices (HICP) – annual rate of change,false
+eurostat:PRC_HICP_MINR:RCH_A:TOT_X_NRG_FOOD,"HICP bez energii, żywności, alkoholu i tytoniu – zmiana roczna","HICP excluding energy, food, alcohol and tobacco – annual rate of change",false
+eurostat:RD_E_GERDTOT:PC_GDP,Krajowe wydatki brutto na B+R według sektorów wykonawców,Gross domestic expenditure on R&D by sector of performance,false
+eurostat:STS_COPR_M:PCH_SM:PRD,Produkcja budowlana (wolumen) – zmiana rok do roku,Production in construction (volume) – year-on-year change,false
+eurostat:STS_INPP_M:PCH_SM:PRC_PRR,"Ceny producentów w przemyśle, rynek krajowy – zmiana rok do roku","Industrial producer prices, domestic market – year-on-year change",false
+eurostat:STS_INPR_M:PCH_SM:PRD,Produkcja przemysłowa (wolumen) – zmiana rok do roku,Production in industry (volume) – year-on-year change,false
+eurostat:STS_TRTU_M:PCH_SM:VOL_SLS,Wolumen sprzedaży w handlu hurtowym i detalicznym – zmiana rok do roku,Volume of sales in wholesale and retail trade – year-on-year change,false
+eurostat:TEN00119,Wskaźnik Eurostatu TEN00119,Eurostat indicator TEN00119,true
+eurostat:TIPSII10:PC_GDP,Międzynarodowa pozycja inwestycyjna netto,Net international investment position,false
+eurostat:TRNG_LFSE_01:PC,Uczestnictwo w kształceniu i szkoleniach (ostatnie 4 tygodnie),Participation in education and training (last 4 weeks),false
+eurostat:UNE_LTU_A:PC_ACT:LTU,Stopa bezrobocia długotrwałego,Long-term unemployment rate,false
+eurostat:UNE_RT_A:PC_ACT,Stopa bezrobocia według płci i wieku,Unemployment rate by sex and age,false
+eurostat:UNE_RT_M:PC_ACT:TOTAL,"Stopa bezrobocia ogółem, dane miesięczne","Total unemployment rate, monthly",false
+eurostat:UNE_RT_M:PC_ACT:Y_LT25,"Stopa bezrobocia osób w wieku poniżej 25 lat, dane miesięczne","Unemployment rate, under 25 years, monthly",false
+eurostat:UNE_RT_Q:PC_ACT:Y15-24,"Stopa bezrobocia osób w wieku 15–24 lata, dane kwartalne","Unemployment rate, ages 15–24, quarterly",false
+eurostat:UNE_RT_Q:PC_ACT:Y15-74,"Stopa bezrobocia osób w wieku 15–74 lata, dane kwartalne","Unemployment rate, ages 15–74, quarterly",false

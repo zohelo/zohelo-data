@@ -10,8 +10,11 @@ name: Batch labels · measure names
 # Authenticates with Workload Identity Federation (no stored key): each job exchanges GitHub's OIDC token for a
 # short-lived Anthropic token. Needs the variables ANTHROPIC_FEDERATION_RULE_ID, ANTHROPIC_ORGANIZATION_ID,
 # ANTHROPIC_SERVICE_ACCOUNT_ID and ANTHROPIC_WORKSPACE_ID (owner, org level); the federation rule accepts only
-# manual runs from main of this repository. Both steps fail with a clear message without them. anthropic is installed here only, from ops/measure_names.requirements.txt (hashes), not
-# from requirements.txt. No schedule, no push trigger.
+# manual runs from main of this repository. Both steps fail with a clear message without them. The rule's subject is
+# the id form GitHub issues, repo:zohelo@316215314/zohelo-data@1341657062:ref:refs/heads/main (owner and repository
+# ids, not names; #3362), so a renamed or transferred repository needs a new rule; a 401 at the token exchange means
+# the rule and the claims differ. anthropic is installed here only, from ops/measure_names.requirements.txt (hashes),
+# not from requirements.txt. No schedule, no push trigger.
 
 on:
   workflow_dispatch:
@@ -96,8 +99,6 @@ jobs:
           curl -sS --fail -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
             "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://api.anthropic.com" | jq -re .value > "$ANTHROPIC_IDENTITY_TOKEN_FILE"
           test -s "$ANTHROPIC_IDENTITY_TOKEN_FILE"
-          # The claims a federation rule matches (payload only, no signature: not a usable credential).
-          python3 -c 'import base64,json,os,sys; p=open(os.environ["ANTHROPIC_IDENTITY_TOKEN_FILE"]).read().split(".")[1]; c=json.loads(base64.urlsafe_b64decode(p+"="*(-len(p)%4))); print(json.dumps({k:c.get(k) for k in ("iss","aud","sub","ref","event_name","repository","repository_owner","repository_owner_id","workflow_ref")}))' || true
       - name: ops/measure_names.py submit
         id: submit
         env:
@@ -206,14 +207,13 @@ jobs:
           curl -sS --fail -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
             "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://api.anthropic.com" | jq -re .value > "$ANTHROPIC_IDENTITY_TOKEN_FILE"
           test -s "$ANTHROPIC_IDENTITY_TOKEN_FILE"
-          # The claims a federation rule matches (payload only, no signature: not a usable credential).
-          python3 -c 'import base64,json,os,sys; p=open(os.environ["ANTHROPIC_IDENTITY_TOKEN_FILE"]).read().split(".")[1]; c=json.loads(base64.urlsafe_b64decode(p+"="*(-len(p)%4))); print(json.dumps({k:c.get(k) for k in ("iss","aud","sub","ref","event_name","repository","repository_owner","repository_owner_id","workflow_ref")}))' || true
       - name: ops/measure_names.py collect
         id: collect
         run: |
           set -uo pipefail
-          python -m ops.measure_names collect --manifest /tmp/measure-names/in/manifest.json --out /tmp/measure-names/out
-          status=$?
+          # The step shell is bash -e: capture the exit code instead of stopping on 1 (some problems, still a PR).
+          status=0
+          python -m ops.measure_names collect --manifest /tmp/measure-names/in/manifest.json --out /tmp/measure-names/out || status=$?
           # 0 every measure passed, 1 some did not (left out and listed), 2 bad input or an unexpected error,
           # 3 batch not ended. Only 0 and 1 go on to the pull request, and only with the report written.
           if [ "$status" -ne 0 ] && [ "$status" -ne 1 ]; then exit "$status"; fi
@@ -221,6 +221,9 @@ jobs:
             echo "::error title=measure names::collect ended $status without its report; no pull request" >&2
             exit 2
           fi
+          # measure_names.py writes the report to the run summary; the first ten problems also become annotations,
+          # so a run with 0 rows is diagnosable from the run page and the API.
+          sed -n '/^### Problems/,$p' /tmp/measure-names/out/report.md | grep -E '^- ' | head -n 10 | while IFS= read -r line; do echo "::warning title=measure names problem::${line:0:300}"; done || true
           echo "problems=$status" >> "$GITHUB_OUTPUT"
           if [ -z "$(git status --porcelain -- warehouse/seed_rows/measure_name)" ]; then
             echo "::warning title=measure names::no row changed; no pull request"

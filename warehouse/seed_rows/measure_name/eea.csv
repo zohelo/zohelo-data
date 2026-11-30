@@ -1,0 +1,7 @@
+measure_key,name_pl,name_en,unclear
+eea:govreg_ghg_inventory:gg_co2e:1,Emisje gazów cieplarnianych (ekwiwalent CO2): energia,Greenhouse gas emissions (CO2 equivalent): energy,false
+eea:govreg_ghg_inventory:gg_co2e:2,Emisje gazów cieplarnianych (ekwiwalent CO2): procesy przemysłowe i użycie produktów,Greenhouse gas emissions (CO2 equivalent): industrial processes and product use,false
+eea:govreg_ghg_inventory:gg_co2e:3,Emisje gazów cieplarnianych (ekwiwalent CO2): rolnictwo,Greenhouse gas emissions (CO2 equivalent): agriculture,false
+eea:govreg_ghg_inventory:gg_co2e:5,Emisje gazów cieplarnianych (ekwiwalent CO2): gospodarka odpadami,Greenhouse gas emissions (CO2 equivalent): waste management,false
+eea:govreg_ghg_inventory:gg_co2e:Sectors/Totals_excl,"Emisje gazów cieplarnianych (ekwiwalent CO2): ogółem (UNFCCC), bez LULUCF","Greenhouse gas emissions (CO2 equivalent): total (UNFCCC), excluding LULUCF",true
+eea:govreg_ghg_inventory:gg_co2e:Sectors/Totals_incl,"Emisje gazów cieplarnianych (ekwiwalent CO2): ogółem netto (UNFCCC), z LULUCF","Greenhouse gas emissions (CO2 equivalent): total net (UNFCCC), including LULUCF",true

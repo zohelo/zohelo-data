@@ -2,7 +2,7 @@ id: GL-012
 name: World Economic Outlook (WEO) Database
 short_name: IMF WEO
 provider: International Monetary Fund
-status: reviewing
+status: parked
 family: A
 kpi: true
 geography: worldwide
@@ -42,6 +42,7 @@ research:
   evidence: tested
   connection: tested
   blockers:
+  - 'Owner decision 30 Nov 2026 (register review, group C international organisations): parked for now. Permission emails, policy questions and approvals are handled later in a dedicated owner session; the owner question below stays the open item.'
   - 'Owner question: the IMF terms (https://www.imf.org/en/about/copyright-and-terms, read by the runner 26 Nov 2026) let
     users "download, extract, copy, create derivative works, publish, distribute, and use Data" with attribution, but also
     say "The IMF prohibits bulk download of information by automated technology without explicit permission" and "For

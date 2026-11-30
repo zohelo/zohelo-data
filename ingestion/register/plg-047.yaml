@@ -1,0 +1,68 @@
+id: PLG-047
+name: International reserves and foreign currency liquidity (IMF template)
+short_name: NBP reserves and FX liquidity
+provider: Narodowy Bank Polski (NBP)
+status: approved
+family: C
+kpi: true
+geography: Poland
+provider_type: national-public
+domains:
+- international reserves
+- foreign currency liquidity
+entities:
+- country
+granularity: 'IMF SDDS template on international reserves and foreign currency liquidity: official reserve assets, other foreign
+  currency assets, predetermined and contingent short-term net drains, memo items, in PLN, EUR and USD by month.'
+coverage: Monthly history in the sheets (row counts 339-367 per currency sheet); earlier years 2000-2021 also in a frozen
+  archive under nbp.pl/wp-content (refuses runners; left out).
+access:
+  endpoint: https://static.nbp.pl/dane/bilans-platniczy/pap.xlsx
+  kind: bulk_file
+  interfaces:
+  - XLSX
+  - ZIP
+  auth: public download
+  cost: free
+  limits: None published. static.nbp.pl robots.txt HTTP 404 (no rules); one request at a time, 1 s apart; every file HTTP
+    200 (Dev probe run 46403991867 (job 141797442420, branch test/src-nbp-cez-probe, script dev/src_nbp_cez_probe.py, 30 Nov
+    2026)).
+licence:
+  status: unresolved
+  notes: 'Terms: Terms of Use of the Narodowy Bank Polski Website, https://static.nbp.pl/dokumenty/regulaminy/regulamin_nbppl_en.pdf
+    (quoted from the PLG-004 review of 12 Nov 2026; not reopened in this run): saving files and copying pages are allowed
+    "for personal use" (§1(6)); "In the event of using materials derived from the NBP internet page, the user is required
+    to state their source along with a link to the website www.nbp.pl" (§1(8)). Commercial reuse, redistribution and modification
+    are not addressed. Attribution: "Source: Narodowy Bank Polski, www.nbp.pl". Unresolved, internal only (owner decision
+    of 14 Oct 2026: NBP data stays internal until NBP confirms reuse; the question waits for the owner''s permissions session,
+    #2873 RESUME of 30 Nov 2026).'
+updates: Monthly, about the 20th for the previous month (Last-Modified 20 Nov 2026).
+ingestion:
+  history: 'Bulk, fixed URLs on static.nbp.pl, each file with its whole history. File addresses from the NBP file inventory
+    of 30 Nov 2026 (#2873 comment 7275670218: the owner''s browser, the nbp.pl pages being behind bot protection for runners
+    and for this session); measured in Dev probe run 46403991867 (job 141797442420, branch test/src-nbp-cez-probe, script
+    dev/src_nbp_cez_probe.py, 30 Nov 2026): https://static.nbp.pl/dane/bilans-platniczy/pap.xlsx 542 KB, Last-Modified 20
+    Nov 2026, sheets PLN (A1:DO339), EUR, USD, Objaśnienia_Footnotes, Uwagi metodyczne_Methodological; https://static.nbp.pl/dane/bilans-platniczy/pap.zip
+    409 KB, same date, one member PAP.xlsx (542 KB): the same workbook; not loaded. Most granular: pap.xlsx, all three currency
+    sheets; footnotes kept as metadata.'
+  incremental: 'Entity = file, version = Last-Modified; re-download when Last-Modified changes and replace the entity (snapshot,
+    small source: refresh full). Fits the fixed-URL bulk_file pattern of nbp_bop (suggested source_system nbp_bop or nbp_reserves,
+    shared with PLG-046).'
+  identifiers: template section + item + currency + month
+modelling:
+  notes: 'Frequency M. Currencies separate (D33). Grain: template item x currency x month, Poland, million. Template rows
+    are nested (A.1(a)(i) ...): keep the item code, do not sum parents with children. Suppression and markers: read the sheet''s
+    own notes (empty cell = not compiled or not applicable where the file says so); never turn an empty cell into zero. Smallest
+    Gold selection: predetermined short-term net drains on foreign currency assets (EUR) as a new draft KPI in economy.trade_bop.'
+  overlap: Official reserve assets overlap PLG-046 (same totals, different layout); IMF IRFCL carries the same template.
+research:
+  priority: review-next
+  evidence: tested
+  connection: tested
+  blockers:
+  - 'Licence: confirm NBP reuse terms (owner permissions session, with PLG-001); until then internal only. No technical blocker:
+    static.nbp.pl answers runners.'
+  references:
+  - https://nbp.pl/en/statistic-and-financial-reporting/
+  - https://static.nbp.pl/dokumenty/regulaminy/regulamin_nbppl_en.pdf
+  - https://github.com/zohelo/zohelo-data/issues/2873#issuecomment-7275670218

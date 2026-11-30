@@ -42,6 +42,11 @@ silver: [silver.nbp_bop_observations]
 # gold.observations (warehouse/observations.py), not by dbt; the block is the Silver table nbp_bop_observations.
 gold: [gold.build_nbp_bop, gold.nbp_bop_observations, gold.nbp_bop_series,
        gold.nbp_bop_measures, gold.nbp_bop_geography, gold.observations_rejected]
+# Per-block Gold (D35; keys in docs/gold-coverage.md, read by warehouse/observations.py):
+# Every series by rule; Poland's own accounts (geography PL, no lookup, as NBP's rates); the curated
+# build_nbp_bop stays the KPI layer.
+gold_observations:
+  tables: {nbp_bop_observations: gold_nbp_bop_build}
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   poc_build_nbp_bop: {rows: 55000}  # 36,888 PLN and EUR rows of Silver (Dev trial 43093233419)
   nbp_bop_observations: {rows: 85000}  # 55,332 (Dev trial 43093233419)

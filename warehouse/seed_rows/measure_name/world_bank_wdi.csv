@@ -1,0 +1,27 @@
+measure_key,name_pl,name_en,unclear
+world_bank_wdi:AG.LND.TOTL.K2,Powierzchnia lądowa,Land area,false
+world_bank_wdi:BN.CAB.XOKA.GD.ZS,Saldo rachunku obrotów bieżących jako procent PKB,Current account balance as % of GDP,false
+world_bank_wdi:BX.KLT.DINV.CD.WD,"Bezpośrednie inwestycje zagraniczne, napływy netto (bilans płatniczy, ceny bieżące)","Foreign direct investment, net inflows (balance of payments, current prices)",false
+world_bank_wdi:EN.GHG.ALL.MT.CE.AR5,Łączna emisja gazów cieplarnianych bez użytkowania gruntów i leśnictwa (LULUCF),Total greenhouse gas emissions excluding LULUCF,false
+world_bank_wdi:FP.CPI.TOTL.ZG,Inflacja cen konsumpcyjnych (roczna zmiana),Consumer price inflation (annual change),false
+world_bank_wdi:GB.XPD.RSDV.GD.ZS,Nakłady na badania i rozwój jako procent PKB,Research and development expenditure as % of GDP,false
+world_bank_wdi:GC.NLD.TOTL.GD.ZS,Dochody mniej wydatki sektora rządowego (zadłużenie/nadwyżka netto) jako procent PKB,Net lending/net borrowing as % of GDP,false
+world_bank_wdi:NE.GDI.FTOT.ZS,Akumulacja brutto środków trwałych jako procent PKB,Gross fixed capital formation as % of GDP,false
+world_bank_wdi:NY.GDP.MKTP.CD,"PKB w cenach bieżących, dolary amerykańskie","GDP in current prices, US dollars",false
+world_bank_wdi:NY.GDP.MKTP.CN,"PKB w cenach bieżących, waluta krajowa","GDP in current prices, local currency",false
+world_bank_wdi:NY.GDP.MKTP.KD.ZG,"PKB, roczne tempo wzrostu","GDP, annual growth rate",false
+world_bank_wdi:NY.GDP.PCAP.CD,"PKB na mieszkańca w cenach bieżących, dolary amerykańskie","GDP per capita in current prices, US dollars",false
+world_bank_wdi:NY.GDP.PCAP.PP.CD,PKB na mieszkańca według parytetu siły nabywczej (bieżące dolary międzynarodowe),"GDP per capita, PPP (current international dollars)",false
+world_bank_wdi:PX.REX.REER,Indeks realnego efektywnego kursu walutowego (2010 = 100),Real effective exchange rate index (2010 = 100),false
+world_bank_wdi:SE.TER.CUAT.BA.ZS,Ludność w wieku 25+ z wykształceniem co najmniej licencjackim (kumulatywnie),Population aged 25+ with at least a Bachelor's degree or equivalent (cumulative),false
+world_bank_wdi:SI.POV.GINI,Współczynnik Giniego,Gini index,false
+world_bank_wdi:SL.EMP.TOTL.SP.ZS,Wskaźnik zatrudnienia ludności w wieku 15+ (szacunek modelowy MOP),"Employment-to-population ratio, ages 15+ (ILO modeled estimate)",false
+world_bank_wdi:SL.TLF.ACTI.ZS,Współczynnik aktywności zawodowej ludności w wieku 15–64 (szacunek modelowy MOP),"Labour force participation rate, ages 15–64 (ILO modeled estimate)",false
+world_bank_wdi:SL.UEM.1524.ZS,Stopa bezrobocia młodzieży w wieku 15–24 lata (szacunek modelowy MOP),"Youth unemployment rate, ages 15–24 (ILO modeled estimate)",false
+world_bank_wdi:SL.UEM.NEET.ZS,Odsetek młodzieży niepracującej i niekształcącej się (NEET),"Share of youth not in education, employment or training (NEET)",false
+world_bank_wdi:SL.UEM.TOTL.ZS,Stopa bezrobocia ogółem (szacunek modelowy MOP),Total unemployment rate (ILO modeled estimate),false
+world_bank_wdi:SM.POP.NETM,Saldo migracji netto,Net migration,false
+world_bank_wdi:SP.DYN.LE00.IN,"Oczekiwana długość życia przy urodzeniu, ogółem","Life expectancy at birth, total",false
+world_bank_wdi:SP.DYN.TFRT.IN,Współczynnik dzietności ogółem,Total fertility rate,false
+world_bank_wdi:SP.POP.DPND.OL,Współczynnik obciążenia demograficznego osobami starszymi,Old-age dependency ratio,false
+world_bank_wdi:SP.POP.TOTL,Liczba ludności ogółem,Total population,false

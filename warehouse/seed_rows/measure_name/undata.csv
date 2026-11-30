@@ -1,0 +1,7 @@
+measure_key,name_pl,name_en,unclear
+undata:syb_230:US dollars:gdp_per_capita,PKB na mieszkańca,GDP per capita,false
+undata:syb_230:millions of US dollars:gdp_current,PKB w cenach bieżących,GDP at current prices,false
+undata:syb_230:percent:gdp_growth,Realne tempo wzrostu PKB,GDP real growth rate,false
+undata:syb_285:percentage of GDP:gerd_gdp,Krajowe nakłady brutto na B+R jako odsetek PKB,Gross domestic expenditure on R&D as a percentage of GDP,false
+undata:syb_314:percentage of individuals:internet_users,Odsetek osób korzystających z internetu,Percentage of individuals using the internet,false
+undata:syb_325:% of GDP:health_expenditure,Bieżące wydatki na zdrowie jako odsetek PKB,Current health expenditure as a percentage of GDP,false

@@ -39,6 +39,11 @@ silver: [silver.faostat_observations]
 # gold.observations (warehouse/observations.py), not by dbt; the block is the Silver table faostat_observations.
 gold: [gold.build_faostat, gold.faostat_observations, gold.faostat_series, gold.faostat_measures, gold.faostat_geography,
        gold.observations_rejected]
+# Per-block Gold (D35; keys in docs/gold-coverage.md, read by warehouse/observations.py):
+# Every series by rule; the curated build_faostat stays the KPI layer.
+gold_observations:
+  tables: {faostat_observations: gold_faostat_build}
+  geo_map: true
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   faostat_observations: {rows: 4400000, exception: "#2815"}  # 2,920,278 (GT 2,498,428 + RL 421,850; Dev trial 43159213097); D32: two whole-domain files, rebuilt in full when one changes (about yearly)
   poc_build_faostat: {rows: 4000}  # 2,538: 29 areas × 2 blocks (Dev trial 43159213097)

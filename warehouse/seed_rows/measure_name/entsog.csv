@@ -1,0 +1,5 @@
+measure_key,name_pl,name_en,unclear
+entsog:physical_flow:kWh/d:entry,"Fizyczny przepływ gazu ziemnego, punkty wejścia, system przesyłowy GAZ-SYSTEM (dobowy)","Natural gas physical flow, entry points, GAZ-SYSTEM transmission system (daily)",false
+entsog:physical_flow:kWh/d:exit,"Fizyczny przepływ gazu ziemnego, punkty wyjścia, system przesyłowy GAZ-SYSTEM (dobowy)","Natural gas physical flow, exit points, GAZ-SYSTEM transmission system (daily)",false
+entsog:physical_flow_month_sum:kWh:entry,"Fizyczny przepływ gazu ziemnego, punkty wejścia, GAZ-SYSTEM (suma miesięczna pełnych dób)","Natural gas physical flow, entry points, GAZ-SYSTEM (monthly sum of complete days)",false
+entsog:physical_flow_month_sum:kWh:exit,"Fizyczny przepływ gazu ziemnego, punkty wyjścia, GAZ-SYSTEM (suma miesięczna pełnych dób)","Natural gas physical flow, exit points, GAZ-SYSTEM (monthly sum of complete days)",false

@@ -1,0 +1,5 @@
+measure_key,name_pl,name_en,unclear
+mf_jst_budgets:jst_budget:pln:expenditure_executed,"Wydatki jednostek samorządu terytorialnego, wykonane narastająco od początku roku","Local-government expenditure, executed, year to date",false
+mf_jst_budgets:jst_budget:pln:liabilities_total,"Zobowiązania jednostek samorządu terytorialnego (dłużne), na koniec kwartału","Local-government liabilities (debt instruments), end of quarter",false
+mf_jst_budgets:jst_budget:pln:result_executed,"Wynik budżetów samorządów (dochody minus wydatki), narastająco od początku roku","Local-government budget result (revenue minus expenditure), year to date",false
+mf_jst_budgets:jst_budget:pln:revenue_executed,"Dochody jednostek samorządu terytorialnego, wykonane narastająco od początku roku","Local-government revenue, executed, year to date",false

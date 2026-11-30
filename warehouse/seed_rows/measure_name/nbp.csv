@@ -1,0 +1,5 @@
+measure_key,name_pl,name_en,unclear
+nbp:fx:A:mid,Kurs średni waluty (tabela A NBP),Average exchange rate (NBP table A),false
+nbp:fx:C:ask,Kurs sprzedaży waluty (tabela C NBP),Selling (ask) exchange rate (NBP table C),false
+nbp:fx:C:bid,Kurs kupna waluty (tabela C NBP),Buying (bid) exchange rate (NBP table C),false
+nbp:gold:price,Cena złota z fixingu NBP (próba 1000),"Gold price, NBP fixing (1000 fineness)",false

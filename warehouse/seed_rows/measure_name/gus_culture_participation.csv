@@ -1,0 +1,4 @@
+measure_key,name_pl,name_en,unclear
+gus_culture_participation:participation:pct_population:library_use,Osoby korzystające z biblioteki lub czytelni w ostatnich 12 miesiącach,Persons using a library or reading room in the past 12 months,false
+gus_culture_participation:participation:pct_population:museum_visiting,Osoby zwiedzające muzea w Polsce w ostatnich 12 miesiącach,Persons visiting a museum in Poland in the past 12 months,false
+gus_culture_participation:participation:pct_population:theatre_attendance,Osoby uczestniczące w spektaklach teatralnych w ostatnich 12 miesiącach,Persons attending the theatre in the past 12 months,false

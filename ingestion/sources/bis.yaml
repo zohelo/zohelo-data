@@ -56,6 +56,11 @@ silver: [silver.bis_observations]
 # gold.observations (warehouse/observations.py), not by dbt; the block is the Silver table bis_observations.
 gold: [gold.build_bis, gold.bis_observations, gold.bis_series, gold.bis_measures, gold.bis_geography,
        gold.observations_rejected]
+# Per-block Gold (D35; keys in docs/gold-coverage.md, read by warehouse/observations.py):
+# #2943: every series by rule; the curated build_bis stays the KPI layer.
+gold_observations:
+  tables: {bis_observations: gold_bis_build}
+  geo_map: true
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   poc_build_bis: {rows: 256000}  # 170,902: cbpol 25,119, eer 50,304, spp 34,996, tc 28,681, credit_gap 24,620, dsr 7,182 (Dev trial 43290214779); 1.5 x
   bis_observations: {rows: 560000}  # 371,000 (Dev probe 43087048719)

@@ -2,7 +2,7 @@ id: CD-018
 name: Meta Content Library and API
 short_name: Meta Content Library
 provider: Meta
-status: reviewing
+status: parked
 family: J
 kpi: false
 geography: multicountry
@@ -41,6 +41,7 @@ research:
   evidence: tested
   connection: not-tested
   blockers:
+  - 'Owner decision 30 Nov 2026 (register review, groups A paid market data and B platform APIs): parked for now, to be revisited later. Not public statistics about Poland, and every route needs a paid licence, a platform account or app review, or eligibility zohelo lacks.'
   - 'Owner question (eligibility and agreement): access needs an approved application through ICPSR or CASD by a
     research institution, contract terms with Meta, and analysis only inside Meta''s cleanroom; zohelo is not such an
     institution. Seek a partnership with an eligible institution, or park CD-018? Recommendation: park. The eight

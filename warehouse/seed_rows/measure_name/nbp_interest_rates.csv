@@ -1,0 +1,6 @@
+measure_key,name_pl,name_en,unclear
+nbp_interest_rates:dep,Stopa depozytowa NBP na koniec miesiąca,NBP deposit rate at end of month,false
+nbp_interest_rates:dys,Stopa dyskontowa weksli NBP na koniec miesiąca,NBP discount rate at end of month,false
+nbp_interest_rates:lom,Stopa lombardowa NBP na koniec miesiąca,NBP Lombard rate at end of month,false
+nbp_interest_rates:red,Stopa redyskonta weksli NBP na koniec miesiąca,NBP rediscount rate at end of month,false
+nbp_interest_rates:ref,Stopa referencyjna NBP na koniec miesiąca,NBP reference rate at end of month,false

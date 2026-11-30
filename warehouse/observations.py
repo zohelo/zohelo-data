@@ -280,239 +280,64 @@ SOURCES: dict[str, dict[str, Any]] = {
     },
 }
 
-# Sources whose Silver is dbt tables, not per-entity files (docs/gold-coverage.md, decision 2): `tables`
-# replaces `silver`, `block_of` and `build`. Each Silver table is one block (block id -> (table, build
-# stage)): its files are the table's current data files, read from the table's file list, so the block
-# is rebuilt when dbt rebuilt the table. A source's first table has the build stage
-# gold_<source>_build.sql (run.py and ops/repo_check.py know the source by it); a further table of
-# another shape has gold_<source>_build_<x>.sql. No `geography_column`: with a handful of blocks the
-# load order needs no read.
-SOURCES.update(
-    {
-        "world_bank_wdi": {
-            "tables": {"wdi_observations": (("silver", "wdi_observations"), "gold_world_bank_wdi_build")},
-            "lookups": {
-                "geo_map": (
-                    "gold",
-                    "map_geography",
-                    ("source_system", "source_code", "geography_key"),
-                    "world_bank_wdi",
-                ),
-                "indicators": (
-                    "silver",
-                    "wdi_indicators",
-                    ("indicator_code", "indicator_name", "unit_of_measure"),
-                    None,
-                ),
-            },
-            "keyed_by": ("geo_map",),
-        },
-        "oecd": {
-            "tables": {"oecd_cli": (("silver", "oecd_cli"), "gold_oecd_build")},
-            "lookups": {
-                "geo_map": ("gold", "map_geography", ("source_system", "source_code", "geography_key"), "oecd"),
-            },
-            "keyed_by": ("geo_map",),
-        },
-        "nbp": {  # no areas: exchange rates and the gold price belong to no territory (_Z)
-            "tables": {
-                "nbp_fx_rates": (("silver", "nbp_fx_rates"), "gold_nbp_build"),
-                "nbp_gold_fixings": (("silver", "nbp_gold_fixings"), "gold_nbp_build_gold_fixings"),
-            },
-            "lookups": {},
-            "keyed_by": (),
-        },
-    }
-)
-
 
 def _area_map(source: str) -> dict[str, tuple]:
     """The lookup of a source's rows of gold.map_geography (source_code -> geography_key)."""
     return {"geo_map": ("gold", "map_geography", ("source_system", "source_code", "geography_key"), source)}
 
 
-# BIS, ILOSTAT, UNDP HDR, UNdata and UNECE (#2943): one Silver dbt table each, every series by rule; the
-# curated build_<source> models stay the KPI layer. UNdata maps its UN M49 codes by rule (gold_undata_map.sql:
-# the curated map holds the EU27 members and the World only).
-SOURCES.update(
-    {
-        source: {
-            "tables": {table: (("silver", table), f"gold_{source}_build")},
-            "lookups": _area_map(source),
-            "keyed_by": ("geo_map",),
-        }
-        for source, table in (
-            ("bis", "bis_observations"),
-            ("ilostat", "ilostat_observations"),
-            ("undp_hdr", "undp_hdr_indices"),
-            ("unece", "unece_observations"),
-        )
-    }
-)
-# FAOSTAT, World Bank IDS, EEA and ECB: one Silver dbt table each, every series by rule; the curated
-# build_<source> models stay the KPI layer.
-SOURCES.update(
-    {
-        source: {
-            "tables": {table: (("silver", table), f"gold_{source}_build")},
-            "lookups": _area_map(source),
-            "keyed_by": ("geo_map",),
-        }
-        for source, table in (
-            ("faostat", "faostat_observations"),
-            ("world_bank_ids", "ids_observations"),
-            ("eea", "eea_ghg_inventory"),
-            ("ecb", "ecb_observations"),
-        )
-    }
-)
-# World Bank Findex, ICP and WGI: one Silver dbt table each, every series by rule (economy codes as WDI); the
-# curated build_findex, build_icp and build_wgi stay the KPI layer. WGI names its indicators in wgi_indicators.
-SOURCES.update(
-    {
-        source: {
-            "tables": {table: (("silver", table), f"gold_{source}_build")},
-            "lookups": _area_map(source),
-            "keyed_by": ("geo_map",),
-        }
-        for source, table in (
-            ("world_bank_findex", "findex_observations"),
-            ("world_bank_icp", "icp_observations"),
-        )
-    }
-)
-# NBP balance of payments and UN WPP: one Silver dbt table each, every series by rule; the curated build_nbp_bop and
-# build_un_wpp stay the KPI layer. NBP BOP is Poland's own accounts (geography PL, no lookup, as NBP's rates); UN WPP
-# maps its locations as the curated stage does.
-SOURCES.update(
-    {
-        "nbp_bop": {
-            "tables": {"nbp_bop_observations": (("silver", "nbp_bop_observations"), "gold_nbp_bop_build")},
-            "lookups": {},
-            "keyed_by": (),
-        },
-        "un_wpp": {
-            "tables": {
-                "un_wpp_demographic_indicators": (("silver", "un_wpp_demographic_indicators"), "gold_un_wpp_build")
+# Sources whose Silver is dbt tables, not per-entity files (docs/gold-coverage.md, decision 2), declare their entry
+# in their own ingestion/sources/<source>.yaml (`gold_observations:`, docs/source-registration.md), so a new source
+# adds no line here. `tables` replaces `silver`, `block_of` and `build`. Each Silver table is one block (block id ->
+# (table, build stage)): its files are the table's current data files, read from the table's file list, so the block
+# is rebuilt when dbt rebuilt the table. A source's first table has the build stage gold_<source>_build.sql (run.py
+# and ops/repo_check.py know the source by it); a further table of another shape has gold_<source>_build_<x>.sql.
+# No `geography_column`: with a handful of blocks the load order needs no read.
+DECLARED_KEYS = {"tables", "geo_map", "lookups", "map_model", "map_views"}
+
+
+def declared_entry(source: str, spec: dict[str, Any]) -> dict[str, Any]:
+    """The builder's entry of a source from its `gold_observations:` declaration:
+    ``tables`` (Silver table = block id -> build stage), ``geo_map`` (true: the source's rows of gold.map_geography
+    decide the areas, as lookup ``geo_map``), ``lookups`` (name -> [namespace, table, [columns]]), and
+    ``map_model`` / ``map_views`` as above."""
+    unknown = set(spec) - DECLARED_KEYS
+    if unknown or not spec.get("tables"):
+        raise ValueError(f"{source}: gold_observations needs `tables` and takes only {sorted(DECLARED_KEYS)}")
+    entry: dict[str, Any] = {
+        "tables": {table: (("silver", table), str(stage)) for table, stage in spec["tables"].items()},
+        "lookups": {
+            **(_area_map(source) if spec.get("geo_map") else {}),
+            **{
+                name: (str(ns), str(table), tuple(columns), None)
+                for name, (ns, table, columns) in (spec.get("lookups") or {}).items()
             },
-            "lookups": _area_map("un_wpp"),
-            "keyed_by": ("geo_map",),
         },
+        "keyed_by": ("geo_map",) if spec.get("geo_map") else (),
     }
-)
-# Polish public finance from the Ministry of Finance: the public debt and State Treasury debt workbooks (every sheet,
-# block and item) and the state budget execution reports (every line of table 1), one Silver dbt table each, every
-# series by rule; the curated build_public_finance (hand-picked sheets and lines, with KRUS, which it holds whole)
-# stays the KPI layer. Poland's own accounts: geography PL, no lookup, as NBP's balance of payments.
-SOURCES.update(
-    {
-        source: {"tables": {table: (("silver", table), f"gold_{source}_build")}, "lookups": {}, "keyed_by": ()}
-        for source, table in (
-            ("mf_public_debt", "public_debt"),
-            ("mf_treasury_debt", "treasury_debt"),
-            ("mf_state_budget", "budget_execution"),
-        )
-    }
-)
-# MF local-government budget summaries (every item of each unit type's DW and ZN workbook; Poland's national totals per
-# unit type, geography PL, no lookup) and ENTSOG physical gas flows (every point and direction of GAZ-SYSTEM, area by
-# the operator's map row): one Silver dbt table each, every series by rule; the curated build_mf_jst_budgets (four
-# totals) and build_entsog (direction totals, point groups, monthly sums) stay the KPI layer.
-SOURCES["mf_jst_budgets"] = {
-    "tables": {"mf_jst_budget_summary": (("silver", "mf_jst_budget_summary"), "gold_mf_jst_budgets_build")},
-    "lookups": {},
-    "keyed_by": (),
-}
-SOURCES["entsog"] = {
-    "tables": {"entsog_physical_flow": (("silver", "entsog_physical_flow"), "gold_entsog_build")},
-    "lookups": _area_map("entsog"),
-    "keyed_by": ("geo_map",),
-}
-# KNF monthly banking-sector data (every item of every sheet and bank group of the current workbook; national
-# figures, geography PL, no lookup): one Silver dbt table, every series by rule; the curated build_knf_banking (seven
-# items) stays the KPI layer.
-SOURCES["knf_banking"] = {
-    "tables": {"knf_banking_series": (("silver", "knf_banking_series"), "gold_knf_banking_build")},
-    "lookups": {},
-    "keyed_by": (),
-}
-SOURCES["world_bank_wgi"] = {
-    "tables": {"wgi_observations": (("silver", "wgi_observations"), "gold_world_bank_wgi_build")},
-    "lookups": {
-        **_area_map("world_bank_wgi"),
-        "indicators": ("silver", "wgi_indicators", ("indicator_code", "indicator_name", "unit_of_measure"), None),
-    },
-    "keyed_by": ("geo_map",),
-}
-SOURCES["undata"] = {
-    "tables": {"undata_syb_values": (("silver", "undata_syb_values"), "gold_undata_build")},
-    "lookups": {
-        **_area_map("undata"),
-        "areas": ("gold", "dim_geography", ("geography_key", "iso3", "level_name"), None),
-    },
-    "keyed_by": ("geo_map",),
-    "map_model": "gold_undata_map",  # M49 country codes through ISO 3166-1 (numeric -> alpha-3 -> country)
-    "map_views": {"iso3166_numeric": "gold_iso3166_numeric"},
-}
-# UNCTAD Data Hub: nine Silver dbt tables of one shape (macros/unctad.sql), each one block, all through one build
-# stage; every measure by rule. The curated build_unctad stays the KPI layer.
-SOURCES["unctad"] = {
-    "tables": {
-        table: (("silver", table), "gold_unctad_build")
-        for table in (
-            "unctad_fdi_flows_stock",
-            "unctad_merchandise_trade",
-            "unctad_services_trade",
-            "unctad_digital_services_trade",
-            "unctad_commodity_prices",
-            "unctad_liner_shipping_connectivity",
-            "unctad_merchant_fleet",
-            "unctad_seaborne_trade",
-            "unctad_port_calls",
-        )
-    },
-    "lookups": _area_map("unctad"),
-    "keyed_by": ("geo_map",),
-}
-# UNESCO UIS, World Bank EdStats and GEM, OWID (#3314): one Silver dbt table each, every series by rule; the curated
-# build_<source> models (EU27 members, one frequency per GEM series, OWID countries from 1900) stay the KPI layer.
-SOURCES.update(
-    {
-        source: {
-            "tables": {table: (("silver", table), f"gold_{source}_build")},
-            "lookups": _area_map(source),
-            "keyed_by": ("geo_map",),
-        }
-        for source, table in (
-            ("unesco_uis", "unesco_uis_observations"),
-            ("world_bank_edstats", "edstats_pisa"),
-            ("world_bank_gem", "gem_observations"),
-        )
-    }
-)
-SOURCES["owid"] = {
-    "tables": {"owid_observations": (("silver", "owid_observations"), "gold_owid_build")},
-    "lookups": {
-        **_area_map("owid"),
-        "charts": ("silver", "owid_charts", ("chart", "short_name", "last_updated"), None),
-    },
-    "keyed_by": ("geo_map",),
-}
+    if spec.get("map_model"):
+        entry["map_model"] = str(spec["map_model"])
+    if spec.get("map_views"):
+        entry["map_views"] = dict(spec["map_views"])
+    return entry
 
 
-# WHO data.who.int: one Silver dbt table (two indicator files), every series and area by rule; areas by M49 code
-# through ISO 3166-1 like UNdata (gold_who_map.sql: the curated map keys the EU27 members and World only). The
-# curated build_who (EU27 members and World) stays the KPI layer.
-SOURCES["who"] = {
-    "tables": {"who_observations": (("silver", "who_observations"), "gold_who_build")},
-    "lookups": {
-        **_area_map("who"),
-        "areas": ("gold", "dim_geography", ("geography_key", "iso3", "level_name"), None),
-    },
-    "keyed_by": ("geo_map",),
-    "map_model": "gold_who_map",
-    "map_views": {"iso3166_numeric": "gold_iso3166_numeric"},
-}
+def _declared() -> dict[str, dict[str, Any]]:
+    """The entries the sources declare in their YAML files; a source both here and in its YAML is an error."""
+    from warehouse import declared
+
+    found = {
+        source: declared_entry(source, config["gold_observations"])
+        for source, config in declared.sources().items()
+        if config.get("gold_observations")
+    }
+    twice = sorted(set(found) & set(SOURCES))
+    if twice:
+        raise ValueError(f"gold_observations declared in warehouse/observations.py and in the source YAML: {twice}")
+    return found
+
+
+SOURCES.update(_declared())
 
 
 def table_ids(source: str, namespace: str = "gold") -> dict[str, tuple[str, str]]:
