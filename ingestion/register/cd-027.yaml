@@ -2,7 +2,8 @@ id: CD-027
 name: OpenStreetMap Planet, history and replication diffs
 short_name: OpenStreetMap
 provider: OpenStreetMap contributors and OpenStreetMap Foundation
-status: reviewing
+source_system: osm_poland
+status: built
 family: J
 kpi: false
 geography: worldwide
@@ -13,7 +14,7 @@ granularity: Tagged nodes, ways and relations; full-history files include versio
 coverage: Global planet and history; archive documentation points to coverage from 2006 with gaps/quality varying by place.
 access:
   endpoint: https://wiki.openstreetmap.org/wiki/Planet.osm
-  kind: api
+  kind: bulk_file
   interfaces: [bulk-files, replication-diffs, API, PBF, XML]
   auth: Public downloads; bulk users should use planet/diffs, not operational map APIs or tiles.
   cost: free
@@ -62,11 +63,11 @@ research:
   evidence: tested
   connection: tested
   blockers:
-  - 'Owner question: every small route to OpenStreetMap counts per Polish voivodeship is refused to automated clients
-    by robots.txt (Geofabrik download server "Disallow: *.osm.pbf", Geofabrik taginfo "Disallow: /api", OSM France
-    extracts "Disallow: /"), which we never work around, and the full planet does not fit a runner. Do you want a
-    permission request sent to Geofabrik (text drafted for you) for one download a month of the 16 Polish voivodeship
-    extracts (about 2 GB) from GitHub Actions, or do you decide that OpenStreetMap stays out until such a route exists?'
+  - 'Route (owner decision O49, 30 Nov 2026, #3266 comments 06:42Z and 07:05Z): the owner downloads the 16 Geofabrik voivodeship
+    extracts in a browser and attaches them to a GitHub release of this repository tagged osm-poland-YYYY-MM (first: osm-poland-2026-11,
+    extracts of 29 Nov 2026, 2,161 MB); Landing reads only that release and never contacts Geofabrik or OpenStreetMap servers.
+    Reduced before Landing to object counts per voivodeship x kind x tag key (closed list of 18) x value (DuckDB spatial ST_ReadOSM).
+    Licence ODbL 1.0, share-alike. Built as source osm_poland (#3266); no schedule (owner releases, yearly or at his choice).'
   - ODbL attribution/share-alike design
   - Select extract boundary
   - Handle deletions/redactions

@@ -1,0 +1,42 @@
+source_system: osm_poland
+description: "OpenStreetMap, Poland: number of OSM objects per voivodeship, kind and tag (closed list of 18 keys) from the 16 Geofabrik voivodeship extracts the owner attaches to a release of this repository"
+
+# Extraction strategy (docs/landing.md; owner decision O49, #3266 comments of 30 Nov 2026 06:42Z and 07:05Z). Register
+# CD-027. Every automated route to the voivodeship extracts or counts is refused by robots.txt (Geofabrik
+# "Disallow: *.osm.pbf", Geofabrik taginfo "Disallow: /api", OSM France "Disallow: /"; Dev probes of #3262, 26 Nov 2026;
+# O44: never gone around). So the owner downloads the 16 files europe/poland/<voivodeship>-latest.osm.pbf of
+# download.geofabrik.de in a browser, as a person, and attaches them to a GitHub release of this repository tagged
+# osm-poland-YYYY-MM (assets <voivodeship>-<YYMMDD>.osm.pbf; the first, osm-poland-2026-11, holds the extracts of
+# 29 Nov 2026, 2,161 MB). Landing reads only that release (api.github.com and the asset downloads of this repository)
+# and never contacts Geofabrik or an OpenStreetMap server: each extract is read once with DuckDB spatial ST_ReadOSM
+# and reduced before Landing to the number of objects per kind x tag key x value (ingestion/to_landing/osm_poland/);
+# the PBF is not stored. Entity = one voivodeship (counts_<voivodeship>); version = the extract date in the file name.
+# Snapshots yearly, or whenever the owner chooses: no schedule; run the dataflow after a new release.
+extraction:
+  initial: bulk
+  production: snapshot                  # each release is a complete snapshot of the 16 extracts
+  incremental_policy: changed_since_last  # an asset already landed (release asset id and size) is not downloaded again
+  schedule: null                        # the owner's release has no schedule (O49)
+
+landing: 01_landing/osm_poland/
+# The counts are small (tens of KB a voivodeship) and every release is a snapshot of its own, kept in Bronze: the
+# Archive keeps the newest copy and ten years of older ones.
+archive_policy:
+  move: true
+  retention: {keep_latest: 1, keep_days: 3650}
+  prune: report
+bronze: [bronze.osm_poland_tag_counts, bronze.osm_poland_rejected_files]
+silver: [silver.osm_poland_tag_counts]
+gold: [gold.build_osm_poland]
+# Row ceilings (owner policy #822): about 1.5 x Dev trial 46457861279, one release (osm-poland-2026-11): Silver
+# 32,418 rows, build stage 33,262. Each release adds about as many again: raise both with the next release.
+full_rebuild:
+  osm_poland_tag_counts: {rows: 50000}
+  poc_build_osm_poland: {rows: 50000}
+
+# Every landed copy stays in Bronze (all_versions: one snapshot per release, counts over time); no bronze_latest_only.
+# Refresh policy for all layers (D32): small (one release a year or so, about 16 x a few thousand rows): Silver and
+# Gold are rebuilt in full.
+refresh: {mode: full, decided: "D32 + #3262"}
+
+activities: [landing.inspect, landing.extract, landing.verify, bronze.load, bronze.verify, landing.archive, archive.prune]

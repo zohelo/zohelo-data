@@ -1,0 +1,22 @@
+version: 2
+models:
+  - name: poc_build_osm_poland
+    description: >-
+      Build stage - OpenStreetMap objects per voivodeship at the extract date of each release (frequency D), one block
+      per counted tag key, one measure per key x kind (node, way, relation), breakdown by value as tagged plus the
+      key's total. Voivodeships only (the extracts overlap at the borders). © OpenStreetMap contributors, ODbL 1.0
+      (share-alike): published OSM-based series carry ODbL.
+    tests:
+      - unique:
+          column_name: "measure_key || '|' || geography_key || '|' || breakdown_json || '|' || date_key"
+    columns:
+      - name: measure_key
+        tests: [not_null]
+      - name: frequency
+        tests: [not_null, {accepted_values: {arguments: {values: ['D']}}}]
+      - name: date_key
+        tests: [not_null]
+      - name: geography_key
+        tests: [not_null]
+      - name: value
+        tests: [not_null]
