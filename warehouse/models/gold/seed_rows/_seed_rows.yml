@@ -76,10 +76,15 @@ models:
     description: >-
       Bilingual measure names (O47): one row per measure_key of gold.dim_measure that the batch-labels.yml run
       named, written by its step collect (ops/measure_names.py) into the measure's source file and reviewed in that
-      pull request. unclear marks names given for an opaque source label. Not joined to dim_measure yet.
+      pull request. unclear marks names given for an opaque source label. Joined to dim_measure in gold.measure_catalog.
     columns:
       - name: measure_key
-        tests: [not_null, unique]
+        tests:
+          - not_null
+          - unique
+          - relationships:  # a named measure that left dim_measure: reported, never a failed build
+              arguments: {to: ref('poc_dim_measure'), field: measure_key}
+              config: {severity: warn}
       - name: name_pl
         tests: [not_null]
       - name: name_en
