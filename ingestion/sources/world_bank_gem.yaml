@@ -29,7 +29,7 @@ gold: [gold.build_world_bank_gem,
        gold.world_bank_gem_observations, gold.world_bank_gem_series, gold.world_bank_gem_measures, gold.world_bank_gem_geography,
        gold.observations_rejected]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
-  gem_observations: {rows: 127000}  # 84,618: 8 series × EU27 × A/Q/M periods 1987-2026 (Dev trial 43283254888)
+  gem_observations: {rows: 3000000, exception: "#2904"}  # 1,996,023: 36 series × 220 economies × A/Q/M periods 1987-2026 (Dev trial 46405818062); #822 exception recorded on #2904 (D32: 360 whole files, replaced only when GEM is updated, a few times a year; narrow table, full rebuild)
   poc_build_world_bank_gem: {rows: 116000}  # 77,656: 8 series × up to 27 members, monthly (GDP quarterly), 1987-2026 (Dev trial 43283254888)
 
 bronze_latest_only: true   # policy #822/#845: a Bronze load removes superseded versions
