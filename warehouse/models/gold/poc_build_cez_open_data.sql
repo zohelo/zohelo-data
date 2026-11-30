@@ -4,7 +4,7 @@
    against influenza by voivodeship and day (D), and vaccinations and vaccinating staff by staff type x provider type
    per year, Poland (A, breakdown {"staff_type", "provider_type"}). Block prescriptions: pharmaceutical prescriptions
    by voivodeship and month with the fulfilment status as breakdown ({"status"}) and by ATC code and month, Poland
-   ({"atc"}). measure_key cez_open_data:<block>:<unit>:<measure_code>, one frequency per measure. Values, units and
+   ({"atc"}; _EMPTY = the file's empty ATC field, prescriptions without an ATC code). measure_key cez_open_data:<block>:<unit>:<measure_code>, one frequency per measure. Values, units and
    scale as published (D33). Not loaded: "<5" cells (value_status suppressed_lt5: no value, never 0), the staff-table
    year not over at the file's date (partial_year), and prescriptions without a voivodeship (_BRAK_DANYCH). No total
    is derived: suppressed cells make sums of the published parts incomplete. #}

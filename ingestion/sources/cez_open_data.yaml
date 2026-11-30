@@ -24,10 +24,11 @@ archive_policy:
 bronze: [bronze.cez_open_data_rows, bronze.cez_open_data_rejected_files]
 silver: [silver.cez_vaccinations, silver.cez_prescriptions]
 gold: [gold.build_cez_open_data]
-full_rebuild:   # model: {rows: ceiling} (owner policy #822); measured in Dev trial TRIAL_RUN
-  cez_vaccinations: {rows: 330000}  # MEASURED
-  cez_prescriptions: {rows: 6000}  # MEASURED
-  poc_build_cez_open_data: {rows: 150000}  # MEASURED
+full_rebuild:   # model: {rows: ceiling} (owner policy #822); measured in Dev trial TRIAL_RUN, about 1.5x; the COVID-19
+  # file grows by about 3,500 powiat-days a month
+  cez_vaccinations: {rows: 320000}  # 210,444 (COVID-19 206,343 of which 120,867 "<5"; influenza 3,937; staff 164)
+  cez_prescriptions: {rows: 5200}  # 3,437 (voivodeship file 2,043, ATC file 1,394)
+  poc_build_cez_open_data: {rows: 140000}  # GOLD_ROWS: the "ok" values; 0 duplicates by series_key x date_key
 
 bronze_latest_only: true   # policy #822/#845: a Bronze load removes superseded versions of a file
 # Refresh policy for all layers (D32): five files, about 10 MB and 215,000 rows in all, one or two new files a month,
