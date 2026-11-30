@@ -1,0 +1,22 @@
+version: 2
+models:
+  - name: poc_build_gus_nsp2021
+    description: >-
+      Build stage — GUS NSP 2021 census final results (register PLS-005): block census_2021 (population 2011 and
+      2021, urban and rural population, urban share, census activity, employment and unemployment rates) and block
+      housing_2021 (inhabited dwellings, rooms, useful floor area, population in dwellings, rooms and persons per
+      dwelling, persons per room, floor area per dwelling and per person, censuses 2011 and 2021; #2921). Poland
+      and the 16 voivodeships, annual (census year), reference date 31 March; values and units as published.
+    columns:
+      - name: measure_key
+        tests: [not_null]
+      - name: geography_key
+        tests: [not_null]
+      - name: date_key
+        tests: [not_null]
+      - name: value
+        tests: [not_null]
+  - name: poc_metrics_floor_area_per_person
+    description: KPI floor_area_per_person (draft) from every source that publishes it; today the NSP 2011 and 2021 censuses (gus_nsp2021), m² per person.
+  - name: poc_metrics_persons_per_room
+    description: KPI persons_per_room (draft) from every source that publishes it; today the NSP 2011 and 2021 censuses (gus_nsp2021).
