@@ -137,8 +137,10 @@ def day_votes(body: bytes, sitting_id: str, day_number: str) -> dict:
         desktop = page.split(_DESKTOP, 1)[1].split("<!-- mobile -->", 1)[0] if "<!-- mobile -->" in page else None
         if desktop is None:
             desktop = page.split(_DESKTOP, 1)[1].split(_MOBILE, 1)[0]
-        header = text(desktop.split('<div class="table-content">', 1)[0])
-        if not all(h in header for h in ("Nr głosowania", "Temat głosowania", "Wyniki głosowania")):
+        if '<div class="table-content">' not in desktop and "glosowanie-drukuj," not in desktop:
+            desktop = ""  # the votes container without a table and without vote links: a day without votes
+        header = text(desktop.split('<div class="table-content">', 1)[0]) if desktop else ""
+        if desktop and not all(h in header for h in ("Nr głosowania", "Temat głosowania", "Wyniki głosowania")):
             raise ValueError(f"layout: votes table header {header[-120:]!r}")
         for m in _VOTE_ROW.finditer(desktop):
             votes.append(
