@@ -125,6 +125,7 @@ def trial() -> int:
                     "votes_known",
                     "votes_missing_before",
                     "votes_missing_after",
+                    "day_layout_rejected",
                     "stopped",
                     "exit",
                 )
