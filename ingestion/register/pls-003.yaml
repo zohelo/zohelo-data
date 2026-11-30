@@ -8,7 +8,7 @@ family: B
 kpi: true
 geography: Poland and regional Poland; selected EU comparisons
 provider_type: national-public
-domains: [sustainable development, public policy, regional development]
+domains: [housing, environment, state]
 entities: [country, NUTS region, voivodeship, powiat, gmina]
 granularity: Strategic-policy indicator by territory and period; finest level is indicator-dependent.
 coverage: Historical depth varies by indicator; current portal and API are live.

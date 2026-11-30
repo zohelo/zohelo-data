@@ -7,7 +7,7 @@ family: I
 kpi: false
 geography: worldwide
 provider_type: commercial
-domains: [financial-markets, corporate-filings]
+domains: [finance, business]
 entities: [security, exchange, enterprise]
 granularity: Ticker-date bars; intraday availability, fundamentals and filings vary by plan and market.
 coverage: 'Plan-specific: free history is short; paid tiers advertise longer history. Exchange and field coverage must be

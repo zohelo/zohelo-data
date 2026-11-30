@@ -7,7 +7,7 @@ family: J
 kpi: false
 geography: worldwide
 provider_type: commercial
-domains: [online-video, social-media]
+domains: [society]
 entities: [channel, video, playlist, comment, user-authorized-account]
 granularity: Resource metadata and current statistics; private/account actions require owner OAuth.
 coverage: Search and resource APIs expose current discoverable content, not a complete historical snapshot service.

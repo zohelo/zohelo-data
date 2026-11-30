@@ -8,7 +8,7 @@ family: H
 kpi: true
 geography: Poland
 provider_type: national-public
-domains: [aviation, passenger traffic, airports]
+domains: [transport]
 entities: [airport, quarter, traffic metric]
 granularity: Passengers and aircraft operations per Polish airport, per quarter, with the two previous years and the change
   (PDF table of about 15 airports and a total).

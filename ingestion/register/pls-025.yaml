@@ -8,7 +8,7 @@ family: B
 kpi: true
 geography: Poland; school-location categories and regions, release-dependent
 provider_type: national-public
-domains: [education outcomes, examinations]
+domains: [education]
 entities: [candidate-aggregate, school-location aggregate, territorial unit, exam subject]
 granularity: Aggregate exam result/distribution by subject, location category and other published breakdowns; no pupil records.
 coverage: Eighth-grade exam archive on opened page covers 2019-2026.

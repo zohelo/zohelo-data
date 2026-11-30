@@ -8,7 +8,7 @@ family: B
 kpi: true
 geography: Poland to fine census geographies, table-dependent
 provider_type: national-public
-domains: [population census, demography, housing, migration, households]
+domains: [population, housing]
 entities: [person-aggregate, household-aggregate, dwelling-aggregate, territorial unit]
 granularity: Published aggregate census table; geography and cross-tabulation vary; no personal records proposed.
 coverage: Reference date 31 March 2021; releases published progressively after census.

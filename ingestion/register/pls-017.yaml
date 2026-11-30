@@ -8,7 +8,7 @@ family: B
 kpi: true
 geography: Poland and voivodeships, table-dependent
 provider_type: national-public
-domains: [health system, morbidity, hospitals, health workforce]
+domains: [health]
 entities: [facility-aggregate, health-worker aggregate, patient-aggregate, territorial unit]
 granularity: Annual bulletin table with hospitals, staff and selected morbidity measures.
 coverage: Editions 2000-2025 on the download list (PDF; since 2019 also a tables XLSX; 2000, 2004 and 2005 as RAR).

@@ -7,7 +7,7 @@ family: A
 kpi: true
 geography: worldwide
 provider_type: international-public
-domains: [children, women, health, education, nutrition, poverty]
+domains: [labour, population, health, education]
 entities: [country, person-aggregate]
 granularity: Dataflow observation keyed by reference area, indicator and flow-specific dimensions such as sex
   and time.

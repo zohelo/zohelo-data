@@ -9,7 +9,7 @@ family: C
 kpi: true
 geography: Poland
 provider_type: national-public
-domains: [macroeconomics, external sector]
+domains: [economy]
 entities: [country]
 granularity: 'Balance of payments items (current, capital and financial account, credits, debits, balances, by
   functional category and sector) by month (bop_m) and quarter (bop_q), in million PLN, EUR and USD.'

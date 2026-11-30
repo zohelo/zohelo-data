@@ -7,9 +7,7 @@ family: C
 kpi: true
 geography: Poland
 provider_type: national-public
-domains:
-- trade in services
-- balance of payments
+domains: [economy]
 entities:
 - country
 - partner country

@@ -7,7 +7,7 @@ family: A
 kpi: true
 geography: worldwide
 provider_type: international-public
-domains: [macroeconomy, money, prices, exchange-rates]
+domains: [economy, finance]
 entities: [country]
 granularity: SDMX observation at dataset-specific economy, indicator, counterpart, frequency and period grain.
 coverage: Multicountry coverage and history vary by series; exact current catalog metadata must be inventoried.

@@ -8,7 +8,7 @@ family: F
 kpi: true
 geography: Poland
 provider_type: national-public
-domains: [crime, public safety]
+domains: [state]
 entities: [offence-aggregate, person-aggregate, region]
 granularity: 'Annual crime statistics by category: recorded and detected offences and detection rate by voivodeship-level
   unit; proceedings initiated by registering police unit.'

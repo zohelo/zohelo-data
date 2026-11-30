@@ -8,7 +8,7 @@ family: A
 kpi: true
 geography: worldwide
 provider_type: international-public
-domains: [health, mortality, disease, health-systems]
+domains: [population, health]
 entities: [country, region, person-aggregate]
 granularity: Machine-readable dataset grain varies; metadata defines dimensions and citations.
 coverage: Worldwide with dataset-specific years and Member State reporting coverage.

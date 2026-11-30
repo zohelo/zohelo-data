@@ -8,7 +8,7 @@ family: G
 kpi: false
 geography: Poland
 provider_type: national-public
-domains: [forestry, land cover, recreation]
+domains: [business, society, housing, environment]
 entities: [forest compartment, forest boundary, tourism object, fire road]
 granularity: Forest boundaries/compartments and selected tourism/fire-road vector features; other themes are view-only.
 coverage: Current nationwide forest resource; archive/version depth not documented.

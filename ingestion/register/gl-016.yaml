@@ -9,7 +9,7 @@ family: C
 kpi: true
 geography: multicountry-Europe
 provider_type: international-public
-domains: [money, banking, prices, payments, exchange-rates, financial-markets]
+domains: [economy, finance]
 entities: [country, financial-institution-aggregate, sector]
 granularity: Series/observation through SDMX; dimensions vary by dataflow and include frequency, area, item and
   adjustment.

@@ -8,7 +8,7 @@ family: F
 kpi: false
 geography: Poland
 provider_type: national-public
-domains: [law, official gazette]
+domains: [state]
 entities: [legal act, official journal]
 granularity: Journal/year/position and published, consolidated or codified text.
 coverage: URI documentation states years 1918-current, subject to source availability.

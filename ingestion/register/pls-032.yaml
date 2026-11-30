@@ -8,7 +8,7 @@ family: B
 kpi: true
 geography: Poland and macroregions/markets, commodity-dependent
 provider_type: national-public
-domains: [agricultural prices, agricultural markets, food markets]
+domains: [economy, business]
 entities: [commodity, market aggregate, region, reporting establishment aggregate]
 granularity: Weekly/monthly commodity price and volume indicator; geography and product specification vary by
   market bulletin.

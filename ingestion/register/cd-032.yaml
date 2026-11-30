@@ -7,7 +7,7 @@ family: J
 kpi: false
 geography: multicountry-Europe
 provider_type: commercial
-domains: [e-commerce]
+domains: [business]
 entities: [seller-account, offer, product, order, category]
 granularity: Seller-owned offers/orders plus selected public resources such as categories; endpoint authorization varies.
 coverage: Operational current state; no general historical marketplace snapshot product is documented.

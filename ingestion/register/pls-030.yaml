@@ -8,7 +8,7 @@ family: B
 kpi: true
 geography: powiat, voivodeship and Poland
 provider_type: national-public
-domains: [occupational shortage forecast, labour demand, vacancies]
+domains: [labour]
 entities: [occupation, powiat, voivodeship, country]
 granularity: Annual expert forecast category (shortage/balance/surplus) by occupation and powiat; portal also shows occupational
   statistics.

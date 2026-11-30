@@ -7,7 +7,7 @@ family: I
 kpi: false
 geography: Poland
 provider_type: national-public
-domains: [company filings, financial statements]
+domains: [business]
 entities: [enterprise]
 granularity: Filed document by KRS entity, reporting period and document type.
 coverage: Shows documents filed through RDF; first filing year not verified.

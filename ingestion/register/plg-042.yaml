@@ -7,10 +7,7 @@ family: C
 kpi: true
 geography: Poland
 provider_type: national-public
-domains:
-- monetary policy
-- liquidity
-- central bank operations
+domains: [finance]
 entities:
 - country
 granularity: 'Monetary policy operations by month: open-market operations (NBP bills), standing facilities (deposit, lombard),

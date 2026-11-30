@@ -7,7 +7,7 @@ family: B
 kpi: true
 geography: Poland; some voivodeship/powiat breakdowns
 provider_type: national-public
-domains: [digital health, e-prescriptions, e-referrals, medical events, preventive care]
+domains: [health]
 entities: [event-aggregate, prescription-aggregate, referral-aggregate, person-aggregate, territorial unit]
 granularity: Dashboard indicator by period and geography/demographic slice; downloadable structure is product-dependent.
 coverage: Medical events from July 2021; e-prescriptions from 2020; other dashboards vary.

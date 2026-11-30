@@ -8,7 +8,7 @@ family: G
 kpi: true
 geography: Poland
 provider_type: national-public
-domains: [natural gas, transmission infrastructure, operations]
+domains: [environment]
 entities: [interconnection point, gas-day measure, maintenance event]
 granularity: Capacity, nominations, actual flows, calorific value and planned-work disclosures by relevant point/time.
 coverage: GAZ-SYSTEM (operatorKey PL-TSO-0002) on the ENTSOG Transparency Platform, launched 1 October 2014 (TP User Manual

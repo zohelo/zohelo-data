@@ -8,7 +8,7 @@ family: A
 kpi: true
 geography: worldwide
 provider_type: international-public
-domains: [sustainable-development, population, economy, health, environment]
+domains: [economy, population, health, environment]
 entities: [country, region, person-aggregate]
 granularity: Indicator/series/geography/time with SDG disaggregations, nature/status and source attributes.
 coverage: Global reporting for the 2030 Agenda; time and country coverage vary by indicator.

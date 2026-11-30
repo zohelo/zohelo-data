@@ -7,7 +7,7 @@ family: I
 kpi: false
 geography: Poland
 provider_type: commercial
-domains: [energy-markets, financial-markets, commodities]
+domains: [economy, finance, environment]
 entities: [market, contract, trade, quote]
 granularity: Trades and bid/offer depth for electricity, gas, property-right and financial-instrument products.
 coverage: Real-time, delayed and end-of-trading data; website also exposes selected historical tables.

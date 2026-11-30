@@ -7,7 +7,7 @@ family: J
 kpi: false
 geography: worldwide
 provider_type: commercial
-domains: [social-media]
+domains: [society]
 entities: [post, user, space, list, conversation]
 granularity: Post/user/conversation resources and metrics according to endpoint entitlement.
 coverage: Recent search covers a short rolling window; full-archive search reaches platform history only on paid entitlement.

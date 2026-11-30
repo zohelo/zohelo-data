@@ -7,7 +7,7 @@ family: G
 kpi: false
 geography: Poland
 provider_type: national-public
-domains: [hydrogeology, groundwater]
+domains: [environment]
 entities: [hydrogeological unit, map sheet]
 granularity: Map sheets and hydrogeological vector/database layers.
 coverage: National map editions; dates vary by sheet/layer.

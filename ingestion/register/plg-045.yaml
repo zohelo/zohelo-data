@@ -7,10 +7,7 @@ family: C
 kpi: true
 geography: Poland
 provider_type: national-public
-domains:
-- payments
-- cards
-- cash infrastructure
+domains: [finance]
 entities:
 - country
 - card type

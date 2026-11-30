@@ -7,7 +7,7 @@ family: J
 kpi: false
 geography: Poland
 provider_type: commercial
-domains: [housing-market]
+domains: [housing]
 entities: [city, district, listing-type, property-type]
 granularity: Published aggregates such as offer prices, rents and active-listing counts by geography/property
   segment.

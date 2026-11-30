@@ -7,7 +7,7 @@ family: E
 kpi: false
 geography: Poland
 provider_type: national-public
-domains: [organization register]
+domains: [business]
 entities: [enterprise, legal unit, local unit]
 granularity: Public REGON entity or local-unit record, found by REGON, NIP, or KRS.
 coverage: API v1 from 2015; v1.1 from 2019; v1.2 from December 2024.

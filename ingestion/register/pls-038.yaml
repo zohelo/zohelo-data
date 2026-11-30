@@ -7,10 +7,7 @@ family: B
 kpi: true
 geography: Poland
 provider_type: national-public
-domains:
-- COVID-19
-- epidemiology
-- vaccination
+domains: [health]
 entities:
 - territorial unit
 - case-aggregate

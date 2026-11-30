@@ -8,7 +8,7 @@ family: B
 kpi: true
 geography: Poland; provider/clinical group tables
 provider_type: national-public
-domains: [healthcare utilization, hospitalizations, diagnoses, procedures]
+domains: [health]
 entities: [patient-aggregate, hospitalization-aggregate, health service, diagnosis, procedure]
 granularity: Published statistical table keyed by table ID, with sex, age, admission/discharge, product, ICD-9 and ICD-10
   breakdowns.

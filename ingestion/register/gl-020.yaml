@@ -8,7 +8,7 @@ family: A
 kpi: true
 geography: worldwide
 provider_type: international-public
-domains: [trade, tariffs, services]
+domains: [economy]
 entities: [country, country-pair, commodity]
 granularity: Dataset-specific economy/partner/product/flow/period observation; tariff grain differs from trade
   time series.

@@ -8,7 +8,7 @@ family: G
 kpi: true
 geography: Poland
 provider_type: national-public
-domains: [water quality, environment]
+domains: [environment]
 entities: [surface-water monitoring point, water body, sample, result]
 granularity: Monitoring-point (PPK) sample results per indicator and date; water-body (JCWP) status classification per
   six-year assessment.

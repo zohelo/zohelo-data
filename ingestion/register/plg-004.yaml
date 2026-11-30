@@ -8,7 +8,7 @@ family: C
 kpi: true
 geography: Poland
 provider_type: national-public
-domains: [money, banking]
+domains: [finance]
 entities: [country, financial institution sector]
 granularity: Aggregate/counterpart by month and published classification.
 coverage: Monthly from December 1996 (statement on the M3 page); M3 is the basic money-supply category since March 2002.

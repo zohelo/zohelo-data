@@ -8,7 +8,7 @@ family: C
 kpi: true
 geography: Poland
 provider_type: national-public
-domains: [foreign exchange, commodities]
+domains: [economy, finance]
 entities: [currency, country]
 granularity: Quotation/table by currency and effective date; gold price by publication date.
 coverage: FX from 2002-01-02; gold from 2013-01-02.

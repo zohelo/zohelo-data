@@ -7,9 +7,7 @@ family: C
 kpi: true
 geography: Poland
 provider_type: national-public
-domains:
-- international reserves
-- balance of payments
+domains: [economy, finance]
 entities:
 - country
 granularity: Official reserve assets by component (foreign currency, gold, SDR, IMF reserve position) in PLN, EUR and USD,

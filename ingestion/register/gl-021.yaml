@@ -9,7 +9,7 @@ family: A
 kpi: true
 geography: worldwide
 provider_type: international-public
-domains: [trade, investment, shipping, development, digital-economy]
+domains: [economy, transport]
 entities: [country, country-group]
 granularity: Indicator/economy/period with table-specific breakdowns; some bilateral or product datasets.
 coverage: 'More than 150 indicators for almost all economies; start/frequency vary by table. Landed tables (Dev

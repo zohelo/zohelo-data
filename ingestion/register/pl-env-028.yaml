@@ -7,7 +7,7 @@ family: H
 kpi: false
 geography: Warsaw, Poland
 provider_type: subnational-public
-domains: [municipal open data, public transport]
+domains: [housing, transport]
 entities: [municipal dataset, vehicle, stop, trip]
 granularity: Portal datasets plus operational vehicle-position and timetable resources; formats differ.
 coverage: Current city scope. The city is replacing api.um.warszawa.pl with dane.um.warszawa.pl; live-feed retention unknown.

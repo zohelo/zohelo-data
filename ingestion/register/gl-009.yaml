@@ -8,7 +8,7 @@ family: A
 kpi: true
 geography: worldwide
 provider_type: international-public
-domains: [financial-inclusion, digital-connectivity, survey]
+domains: [finance, transport]
 entities: [country]
 granularity: Country/indicator/wave and respondent microdata where supplied.
 coverage: Survey waves since 2011; 2025 adds Digital Connectivity Tracker; economy participation varies.

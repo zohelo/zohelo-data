@@ -8,7 +8,7 @@ family: F
 kpi: true
 geography: Poland
 provider_type: national-public
-domains: [legislation, public consultation]
+domains: [state]
 entities: [draft legal act, legislative stage, ministry, consultation submission]
 granularity: 'Approved route (the government''s work list on gov.pl): one row per planned government draft (bill,
   regulation of the Council of Ministers, other government document) with work-list number, title, kind, type,

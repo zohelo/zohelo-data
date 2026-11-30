@@ -8,7 +8,7 @@ family: D
 kpi: true
 geography: Poland and regional Poland, programme-dependent
 provider_type: national-public
-domains: [agricultural support, CAP payments, rural development]
+domains: [business]
 entities: [beneficiary aggregate, application aggregate, payment aggregate, territorial unit, programme]
 granularity: Published aggregate programme indicator such as applications, decisions, beneficiaries or amounts;
   source pages vary.

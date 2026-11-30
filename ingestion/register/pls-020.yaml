@@ -8,7 +8,7 @@ family: E
 kpi: false
 geography: Poland
 provider_type: national-public
-domains: [healthcare facilities, provider register]
+domains: [health]
 entities: [healthcare entity, medical practice, organizational unit, service location]
 granularity: Public register entry for healthcare entity/practice and its units/locations; public fields only.
 coverage: Current register; historical/change access not documented on opened landing page.

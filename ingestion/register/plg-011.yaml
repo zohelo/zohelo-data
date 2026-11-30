@@ -8,7 +8,7 @@ family: E
 kpi: false
 geography: Poland
 provider_type: national-public
-domains: [tax, business registry, payments]
+domains: [finance, business]
 entities: [enterprise, bank account]
 granularity: Point-in-time VAT status and settlement accounts by NIP/REGON/account/name.
 coverage: Lookup date no earlier than five years before current year.

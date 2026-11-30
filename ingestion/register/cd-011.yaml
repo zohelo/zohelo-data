@@ -7,7 +7,7 @@ family: I
 kpi: false
 geography: Poland
 provider_type: commercial
-domains: [financial-markets, interest-rates]
+domains: [finance]
 entities: [benchmark, index, security-basket]
 granularity: Benchmark value by tenor/date and index value/composition by effective period.
 coverage: Website publishes current, delayed and annual historical files for selected benchmarks; series start varies.

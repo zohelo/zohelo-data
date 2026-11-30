@@ -8,7 +8,7 @@ family: G
 kpi: true
 geography: worldwide
 provider_type: international-public
-domains: [climate, weather, reanalysis, projections]
+domains: [environment]
 entities: [grid-cell, station, country-derived]
 granularity: 'Route chosen: ERA5 0.25-degree reanalysis aggregated by the World Bank Climate Change Knowledge Portal (CCKP)
   to countries (ISO3) and first-level sub-national units, per variable and month (also seasonal and annual). The CDS itself

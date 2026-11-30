@@ -8,7 +8,7 @@ family: A
 kpi: true
 geography: worldwide
 provider_type: international-public
-domains: [education, science, culture, demography]
+domains: [population, education, society]
 entities: [country, person-aggregate, education-system]
 granularity: Indicator/country/year plus available sex, age, education level and other disaggregations.
 coverage: Global; February 2026 releases are shown for education, demography, science/technology and culture.

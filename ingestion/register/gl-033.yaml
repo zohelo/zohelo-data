@@ -7,7 +7,7 @@ family: A
 kpi: true
 geography: worldwide
 provider_type: international-public
-domains: [crime, justice, drugs, prisons, trafficking]
+domains: [health, state]
 entities: [country, person-aggregate]
 granularity: Indicator/country/year with crime, victim, sex, age, justice-process or drug dimensions by table.
 coverage: Worldwide but country/year coverage varies substantially by topic and national reporting.

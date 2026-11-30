@@ -8,7 +8,7 @@ family: B
 kpi: true
 geography: Poland; service location
 provider_type: national-public
-domains: [waiting times, healthcare access, providers]
+domains: [health]
 entities: [healthcare provider, service location, benefit, waiting-list aggregate]
 granularity: Benefit/provider/place/case record with first available date and month-end waiting-list count.
 coverage: Current data; v1.3 docs point to v1.4. History unknown.

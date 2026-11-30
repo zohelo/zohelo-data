@@ -9,7 +9,7 @@ family: B
 kpi: true
 geography: Poland and regional breakdowns, edition-dependent
 provider_type: national-public
-domains: [social insurance, pensions, benefits, contributions]
+domains: [finance, labour]
 entities: [person-aggregate, payer-aggregate, territorial unit]
 granularity: Annual table cell within statistical yearbook; breakdowns vary by edition.
 coverage: Multiple yearbook editions; exact earliest digital edition not verified.

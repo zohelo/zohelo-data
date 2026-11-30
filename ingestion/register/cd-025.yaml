@@ -9,7 +9,7 @@ family: J
 kpi: false
 geography: worldwide
 provider_type: community-academic
-domains: [encyclopedic-knowledge, media, language]
+domains: [society]
 entities: [page, revision, category, media-file, editor-account]
 granularity: 'Onboarded scope (topics, O32): daily user pageviews of the Wikipedia articles listed per topic
   (warehouse/seeds/topic_signal.csv), pl and en. Pages, revisions and dumps are a later scope.'

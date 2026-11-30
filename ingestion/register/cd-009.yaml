@@ -7,7 +7,7 @@ family: I
 kpi: false
 geography: worldwide
 provider_type: commercial
-domains: [financial-markets]
+domains: [finance]
 entities: [security, index, currency-pair, commodity]
 granularity: Symbol-frequency price series exposed through website download patterns.
 coverage: History and market scope appear symbol-specific; official browsable documentation was blocked.

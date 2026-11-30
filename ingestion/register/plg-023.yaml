@@ -8,7 +8,7 @@ family: D
 kpi: true
 geography: multicountry-Europe
 provider_type: international-public
-domains: [public procurement]
+domains: [state]
 entities: [contracting authority, supplier, procurement notice]
 granularity: EU notice, procedure and lot; filter Poland by buyer/place/country fields.
 coverage: Legacy XML and eForms; eForms apps entered production 2022-11-14.

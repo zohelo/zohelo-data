@@ -7,7 +7,7 @@ family: I
 kpi: false
 geography: worldwide
 provider_type: commercial
-domains: [business-register, entity-resolution, corporate-filings]
+domains: [business]
 entities: [enterprise, officer, filing, identifier]
 granularity: Jurisdiction-company number records, officers, filings, statements and provenance.
 coverage: Source-registry dependent; retrieved/updated timestamps do not guarantee full historical snapshots.

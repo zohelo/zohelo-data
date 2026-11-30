@@ -9,7 +9,7 @@ family: J
 kpi: false
 geography: worldwide
 provider_type: community-academic
-domains: [news-events, media-monitoring]
+domains: [society]
 entities: [event, location, organization, person-mention, source-document]
 granularity: 'Onboarded scope (topics, O32): DOC 2.0 API daily timelines per topic query (matching articles,
   all monitored articles, average tone). Event and GKG exports are a later scope.'

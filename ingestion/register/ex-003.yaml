@@ -8,7 +8,7 @@ family: F
 kpi: true
 geography: Poland
 provider_type: national-public
-domains: [public-safety, emergency-services]
+domains: [state]
 entities: [region, incident-aggregate]
 granularity: 'Per year: one ZIP of data from incident reports and one ZIP of standard summary tables; the casualty page
   is a current national and voivodeship summary.'

@@ -8,7 +8,7 @@ family: B
 kpi: true
 geography: Poland and voivodeships, report-dependent
 provider_type: national-public
-domains: [social assistance, family benefits, care services, poverty policy]
+domains: [labour]
 entities: [beneficiary aggregate, household aggregate, facility aggregate, territorial unit]
 granularity: Annual programme/report indicator by benefit/service and geography; exact granularity varies.
 coverage: Multiple programme/report cycles; no unified archive boundary verified.

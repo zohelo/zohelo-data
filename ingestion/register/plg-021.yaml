@@ -8,7 +8,7 @@ family: F
 kpi: false
 geography: Poland
 provider_type: national-public
-domains: [merger control, competition]
+domains: [business]
 entities: [enterprise, transaction, government decision]
 granularity: Concentration case, parties, decision and procedural dates.
 coverage: Coverage/first year not verified.

@@ -7,7 +7,7 @@ family: J
 kpi: false
 geography: multicountry
 provider_type: commercial
-domains: [social-media, research]
+domains: [society]
 entities: [public-page, public-group, public-event, public-post, creator-account]
 granularity: Approved research access to selected public Facebook and Instagram content and engagement fields.
 coverage: Near-real-time library; available download scope is limited and it is not a general historical commercial archive.

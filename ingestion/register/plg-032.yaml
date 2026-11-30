@@ -8,7 +8,7 @@ family: F
 kpi: true
 geography: Poland
 provider_type: national-public
-domains: [corrections, justice statistics]
+domains: [state]
 entities: [prison institution, person-aggregate]
 granularity: Monthly/quarterly/annual aggregates on population, capacity and custody categories.
 coverage: Monthly workbooks from September 2020 (74 to October 2026 on 30 Nov 2026); quarterly from 2020 and annual

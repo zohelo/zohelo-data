@@ -7,10 +7,7 @@ family: B
 kpi: true
 geography: Poland
 provider_type: national-public
-domains:
-- school health
-- primary care
-- prevention
+domains: [health, education]
 entities:
 - territorial unit
 - patient-aggregate

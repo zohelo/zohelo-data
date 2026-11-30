@@ -7,7 +7,7 @@ family: J
 kpi: false
 geography: worldwide
 provider_type: commercial
-domains: [social-media, discussion]
+domains: [society]
 entities: [community, post, comment, user]
 granularity: Approved endpoints expose Reddit resources for an app use case; scope depends on developer documentation and
   agreement.

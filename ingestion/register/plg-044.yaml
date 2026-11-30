@@ -7,10 +7,7 @@ family: C
 kpi: true
 geography: Poland
 provider_type: national-public
-domains:
-- credit
-- lending standards
-- bank survey
+domains: [finance]
 entities:
 - country
 - loan category

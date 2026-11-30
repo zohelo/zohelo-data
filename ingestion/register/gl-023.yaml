@@ -8,7 +8,7 @@ family: A
 kpi: true
 geography: worldwide
 provider_type: international-public
-domains: [labour, employment, earnings, social-protection]
+domains: [labour]
 entities: [country, person-aggregate]
 granularity: Indicator/ref-area/sex/classification/status/frequency/time at full statistical grain.
 coverage: Worldwide; start and availability vary by indicator and national reporting/ILO estimates.

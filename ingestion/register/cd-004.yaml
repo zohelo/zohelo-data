@@ -7,7 +7,7 @@ family: I
 kpi: false
 geography: worldwide
 provider_type: commercial
-domains: [financial-markets, economics, alternative-data]
+domains: [economy, finance]
 entities: [dataset, security, enterprise, country]
 granularity: Dataset-defined rows or series through streaming, real-time/delayed and tables products.
 coverage: Dataset-specific; large-table bulk downloads can provide full or filtered history where entitled.

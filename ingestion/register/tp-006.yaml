@@ -9,7 +9,7 @@ family: J
 kpi: false
 geography: Poland
 provider_type: commercial
-domains: [news, media-monitoring]
+domains: [society]
 entities: [headline]
 granularity: 'One feed item: title, link, publication time (pl). Atom, 50 entries covering under a day; updated in ISO 8601 UTC.'
 coverage: Rolling window of the newest items; history accumulates from the first landing (10 Nov 2026).

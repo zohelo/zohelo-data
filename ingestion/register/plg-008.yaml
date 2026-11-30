@@ -9,7 +9,7 @@ family: D
 kpi: true
 geography: Poland
 provider_type: national-public
-domains: [public debt, public finance]
+domains: [finance]
 entities: [country, debt instrument]
 granularity: Treasury debt by instrument, domestic/foreign criterion and period.
 coverage: 'Workbook Zadluzenie_Skarbu_Panstwa.xlsx: six sheets (by instrument, holder, currency, actual maturity, duration and average maturity, maturity of Treasury securities), month ends from 2001-01; Dev probes 43084312730, 43085156243, 11 Nov 2026.'

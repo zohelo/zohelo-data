@@ -9,7 +9,7 @@ family: B
 kpi: true
 geography: Poland and voivodeships, table-dependent
 provider_type: national-public
-domains: [social insurance, pensions, benefits, sickness absence, contributors]
+domains: [finance, labour]
 entities: [person-aggregate, contribution payer-aggregate, voivodeship]
 granularity: Published aggregate workbook/table by topic, month/period and breakdown; no individual insurance
   records.

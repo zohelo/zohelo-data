@@ -8,7 +8,7 @@ family: C
 kpi: true
 geography: Poland
 provider_type: national-public
-domains: [insurance, pensions, financial services]
+domains: [finance]
 entities: [financial institution, financial sector]
 granularity: Sector tables/reports by institution type and period.
 coverage: 'Insurance: quarterly bulletin (parts A-D), newest 2/2026. Pensions: monthly OFE data (newest September 2026),

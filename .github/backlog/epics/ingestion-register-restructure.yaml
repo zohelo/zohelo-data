@@ -135,5 +135,29 @@ deliverables:
         out_of_scope:
           - splitting the file (waits until the source review Tasks no longer edit register.yaml)
           - the domains field
-    todo:
-      - "domains: list of the 12 domain keys per entry (from the inventory's free-text domains)"
+      - key: data/ingestion/register-restructure/split/domain-keys
+        type: Task
+        title: Register domains as the 12 domain keys
+        effort: S
+        state: open
+        context: >-
+          Every register entry has `domains:`, free text from the September inventory (362 distinct values over 218
+          entries; 9 of them are domain keys). The Epic's scope is the top-level keys of warehouse/seeds/domain.csv
+          (economy, finance, business, labour, population, health, education, society, housing, environment,
+          transport, state). No code reads the field yet.
+        files:
+          - edit: ingestion/register/*.yaml
+          - edit: ops/repo_check.py
+          - edit: docs/sources.md
+        steps:
+          - "A script that is not committed maps each free-text value to zero or more domain keys and writes each entry's `domains:` as one flow list of keys in domain.csv order; the entries whose values are all generic (release calendars, dane.gov.pl) get keys by id; no other line changes."
+          - "repo_check.py register(): `domains` required; a non-empty list of distinct top-level domain keys of domain.csv."
+          - "docs/sources.md: say what `domains` holds."
+        acceptance:
+          - "218 entries, each with 1 to 12 domain keys; every other field unchanged (parsed documents compared)"
+          - "an entry with domains [economics] fails repo_check (try locally, then revert)"
+        verify:
+          - run: python -m ops.repo_check
+            expect: all checks ok
+        out_of_scope:
+          - groups and subgroups of domain.csv per entry (the catalogue takes a KPI's subgroup from kpi.csv)

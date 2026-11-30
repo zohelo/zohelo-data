@@ -7,7 +7,7 @@ family: A
 kpi: true
 geography: multicountry-Europe
 provider_type: international-public
-domains: [trade, goods, production]
+domains: [economy]
 entities: [country, country-pair, commodity]
 granularity: Reporter/partner/product/flow/period/unit cube; detailed commodity grain varies by table and confidentiality.
 coverage: Recent and historical EU Member State trade plus some non-EU statistics; table-specific.

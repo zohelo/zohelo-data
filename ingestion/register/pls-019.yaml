@@ -8,7 +8,7 @@ family: B
 kpi: true
 geography: Poland and voivodeships, publication-dependent
 provider_type: national-public
-domains: [infectious disease surveillance, vaccination, HIV/AIDS, influenza]
+domains: [health]
 entities: [case-aggregate, vaccination-aggregate, territorial unit, disease]
 granularity: Disease/period/geography aggregate in fortnightly notices and annual bulletins; definitions are versioned.
 coverage: Fortnightly notices 1996-2026; annual disease/vaccination bulletins at least from 1999.
