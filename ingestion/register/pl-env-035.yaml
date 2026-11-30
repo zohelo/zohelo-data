@@ -2,7 +2,7 @@ id: PL-ENV-035
 name: Rejestr Urbanistyczny
 short_name: Rejestr Urbanistyczny
 provider: Ministerstwo Rozwoju i Technologii / GUGiK / local planning authorities
-status: reviewing
+status: parked
 family: G
 kpi: false
 geography: Poland
@@ -48,6 +48,7 @@ research:
   evidence: tested
   connection: tested
   blockers:
+  - 'Owner decision 30 Nov 2026 (register review): parked. There is no download route (WMS viewing services only), and MPZP coverage per gmina comes from GUS BDL. Revisit if a WFS or file download appears.'
   - 'Owner question: the Rejestr Urbanistyczny portal now answers GitHub runners with a bot-protection page (even for robots.txt),
     which we do not work around; the Ministry and Geoportal pages name only WMS services and no WFS or download address,
     and no reuse terms beyond "Usługi udostępniane w ramach Rejestru Urbanistycznego są bezpłatne". GUS BDL, which we load,

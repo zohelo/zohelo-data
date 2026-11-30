@@ -2,7 +2,7 @@ id: PLG-028
 name: NIK audit-results database
 short_name: NIK audit results
 provider: Supreme Audit Office (NIK)
-status: reviewing
+status: parked
 family: F
 kpi: false
 geography: Poland
@@ -48,6 +48,7 @@ research:
   evidence: documented
   connection: tested
   blockers:
+  - 'Owner decision 30 Nov 2026 (register review): parked for now. Permission emails, policy questions and approvals are handled later in a dedicated owner session; the owner question below stays the open item.'
   - 'Owner question: NIK publishes audit results only as one web record and one PDF per audit, behind Imperva Incapsula
     bot protection that we never work around; plain requests get the page frame without the list of audits, and no file,
     feed or dane.gov.pl set was found. Do you want a re-use request sent to NIK (text drafted for you) for a machine-readable

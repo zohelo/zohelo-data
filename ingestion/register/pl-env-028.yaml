@@ -2,7 +2,7 @@ id: PL-ENV-028
 name: Warsaw open-data portal and public-transport feeds
 short_name: Warsaw open data and GTFS
 provider: Miasto Stołeczne Warszawa / Warszawski Transport Publiczny
-status: reviewing
+status: approved
 family: H
 kpi: false
 geography: Warsaw, Poland
@@ -43,6 +43,7 @@ research:
   evidence: documented
   connection: not-tested
   blockers:
+  - 'Owner decision 30 Nov 2026 (register review): approved. The owner will register an account on the Warsaw open-data portal and add the API key as a repository secret (name to be agreed with the sources lane). Build once the secret exists.'
   - 'Owner question: Warsaw''s city data needs two things that only you can provide. The legacy API api.um.warszawa.pl needs
     a personal apikey from a registered account (reported by third parties; the portal was not readable), and both city
     portals (api.um.warszawa.pl and the new dane.um.warszawa.pl) do not answer GitHub runners. Do you want to register an
