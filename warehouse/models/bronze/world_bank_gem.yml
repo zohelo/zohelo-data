@@ -2,7 +2,7 @@ version: 2
 
 sources:
 - name: world_bank_gem
-  description: World Bank Global Economic Monitor (API source 15) — declared series for the EU27 members
+  description: World Bank Global Economic Monitor (API source 15) — every series for every economy, by country group
   database: r2
   schema: bronze
   meta:
@@ -12,7 +12,8 @@ sources:
   tables:
   - name: gem_observations
     description: >-
-      One row per record with a value of the newest answer of each series (entity series_<id>): country_code
+      One row per record with a value of each answer of one series for one country group (entity
+      series_<id>__countries_<A-B>; the first build's entities series_<id> hold eight series for the EU27): country_code
       (ISO alpha-3), country_name, series_code, series_name, time_code (2025, 2025Q3, 2025M07), time_value,
       value_text (exact JSON number text); partitioned by entity.
   - name: gem_rejected_files

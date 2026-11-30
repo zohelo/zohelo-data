@@ -123,7 +123,7 @@ SILVER_COLUMNS = [
 
 def write_silver(con, cat, client) -> dict:
     """The DuckDB Silver as a scratch Iceberg table, one file per entity (identity partition on entity)."""
-    table_id = (SCRATCH, "gem_observations")
+    table_id = (SCRATCH, "silver_gem_observations")
     bf.ensure_table(cat, table_id, SILVER_COLUMNS, "entity")
     lake = req("STORAGE_LAKEHOUSE_BUCKET_NAME")
     schema = pa.schema(
@@ -306,7 +306,7 @@ def main() -> None:
         # Gold by rule: observations.py on a scratch Silver table
         g: dict = {"silver_table": write_silver(con, cat, client)}
         obs.SOURCES["world_bank_gem"]["tables"] = {
-            "gem_observations": ((SCRATCH, "gem_observations"), "gold_world_bank_gem_build")
+            "gem_observations": ((SCRATCH, "silver_gem_observations"), "gold_world_bank_gem_build")
         }
         g["run_load"] = obs_run()
         g["run_again"] = obs_run()
@@ -382,6 +382,21 @@ def main() -> None:
             ),
             "pl_2024_annual": rows(con, "select measure_key, value from o where geography_key = 'PL' and date_key = '2024-01-01' and frequency = 'A' order by 1", limit=40),
         }
+        try:
+            import requests
+
+            meta = {}
+            for sid in ("TOTRESV", "DSTKMKTXD", "DMGSRMRCHSAXD", "NEER"):
+                r = requests.get(
+                    f"https://api.worldbank.org/v2/sources/15/series/{sid}/metadata?format=json",
+                    headers={"User-Agent": extract.USER_AGENT},
+                    timeout=60,
+                )
+                meta[sid] = r.text[:400]
+                time.sleep(2)
+            p["metadata"] = meta
+        except Exception as exc:  # noqa: BLE001
+            p["metadata_error"] = str(exc)[:200]
         ANNOTATE("notice", "gem trial: Poland", p)
     except Exception:  # noqa: BLE001
         ANNOTATE("error", "gem trial failed", {"traceback": traceback.format_exc()[-3000:]})

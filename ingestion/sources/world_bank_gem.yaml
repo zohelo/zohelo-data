@@ -1,5 +1,5 @@
 source_system: world_bank_gem
-description: World Bank Global Economic Monitor (GEM, API source 15) — eight monthly/quarterly series for the EU27 members, one JSON file per series
+description: World Bank Global Economic Monitor (GEM, API source 15) — every series (36) for every economy (220), one JSON file per series × country group
 
 # Extraction strategy (docs/landing.md). Bulk feature checked first: DataBank's GemDataEXTR.zip (11 MB) was last
 # modified 2024-03-05 while the source was updated 2026-09-08 (Dev probe 43275104514), so it is stale. Route
@@ -11,9 +11,9 @@ description: World Bank Global Economic Monitor (GEM, API source 15) — eight m
 # (register GL-006; Data Catalog record 0037798).
 extraction:
   initial: api
-  production: snapshot                  # each series file is the complete series for the EU27 members
+  production: snapshot                  # each file is the complete series for one country group
   incremental_policy: changed_since_last  # source lastupdated / SHA-256 per series
-  schedule: # UTC; release: GEM is refreshed irregularly (catalogue "daily", API lastupdated 2026-09-08); weekly check (Thursday 03:20): two catalogue requests, the eight series only when lastupdated changes
+  schedule: # UTC; release: GEM is refreshed irregularly (catalogue "daily", API lastupdated 2026-09-08); weekly check (Thursday 03:20): three catalogue requests, the 360 series × group files only when lastupdated changes
     - {cron: "20 3 * * 4", run: "full dataflow: landing → bronze → silver → gold → portal"}
 
 landing: 01_landing/world_bank_gem/
@@ -33,8 +33,8 @@ full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   poc_build_world_bank_gem: {rows: 116000}  # 77,656: 8 series × up to 27 members, monthly (GDP quarterly), 1987-2026 (Dev trial 43283254888)
 
 bronze_latest_only: true   # policy #822/#845: a Bronze load removes superseded versions
-# Refresh policy for all layers (D32): eight series files (about 100,000 observations) replaced whole when GEM is
-# updated, no changed-since filter; rebuilt in full.
+# Refresh policy for all layers (D32): 360 series × group files replaced whole when GEM is updated (irregularly, a
+# few times a year), no changed-since filter; rebuilt in full (#822 exception for gem_observations below, #2904).
 refresh: {mode: full, decided: "D32 + #2373"}
 
 # gold.observations (owner decisions O36, O43; D35): the last step of the full dataflow keeps the
