@@ -12,6 +12,9 @@ description: "GUS — Powszechny Spis Rolny 2020 (agricultural census 2020), tab
 # Dev trial 46516338717 (#2922, test/2922-psr-trial): 3 files, 1,807,707 bytes, 45,335 Bronze cells, 0 rejected;
 # 2,618 Silver and Gold rows (part 2: 102, part 1: 68, annex: 2,448), 0 duplicate keys, 0 duplicates by series_key x
 # date_key; second Landing and Bronze runs wrote nothing.
+# Dev trial 46539358168 (#2922 step 2, test/2922-psr-matrix): part 1 TABL. 3 to 9, 11 and 12 in silver.gus_psr2020_matrix,
+# 20,352 rows, 591 item paths, every value cell of the sheets read; gold.observations (--trial) built the block
+# gus_psr2020_matrix: 19,992 rows and series, 1,416 measures, 0 duplicates by series_key x date_key, 0 rejected.
 extraction:
   kind: bulk_file
   bulk_file:
@@ -40,14 +43,27 @@ archive_policy:
   retention: {keep_latest: 1, keep_days: 90}
   prune: report
 bronze: [bronze.gus_psr2020_cells, bronze.gus_psr2020_rejected_files]
-silver: [silver.gus_psr2020_tables]
-gold: [gold.build_gus_psr2020]
+silver: [silver.gus_psr2020_tables, silver.gus_psr2020_matrix]
+# The curated build_gus_psr2020 (gus_psr2020_tables: part 2, part 1 TABL. 1, the annex) is the KPI layer; the part 1
+# characteristics matrices (silver.gus_psr2020_matrix, #2922) go to Gold by rule, written by gold.observations
+# (warehouse/observations.py, D35), not by dbt; the block is the Silver table.
+gold: [gold.build_gus_psr2020, gold.gus_psr2020_observations, gold.gus_psr2020_series, gold.gus_psr2020_measures,
+       gold.gus_psr2020_geography, gold.observations_rejected]
+# Per-block Gold (D35; rule in docs/sources/gus_psr2020.md "Gold by rule"): every item of part 1 TABL. 3 to 9, 11 and
+# 12 (national tables, geography PL, no lookup).
+gold_observations:
+  tables: {gus_psr2020_matrix: gold_gus_psr2020_build}
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   gus_psr2020_tables: {rows: 3900}  # 2,618 rows, censuses 2010 and 2020 (Dev trial 46516338717)
   poc_build_gus_psr2020: {rows: 3900}  # 2,618 (Dev trial 46516338717)
+  gus_psr2020_matrix: {rows: 31000}  # 20,352 (part 1 TABL. 3 to 9, 11 and 12; #2922, Dev trial 46539358168)
 
 bronze_latest_only: true   # policy #822/#845
 # Refresh policy for all layers (D32): one workbook of a one-off census; small, rebuilt in full.
 refresh: {mode: full, decided: "D32 + #2458"}
 
-activities: [landing.inspect, landing.extract, landing.verify, bronze.load, bronze.verify, landing.archive, archive.prune]
+# gold.observations (owner decisions O36, O43; D35): the last step of the full dataflow keeps the per-block Gold table
+# current with the Silver table dbt rebuilt; the first load is started by hand (Pipeline run "gold: observations",
+# filter *), and every later run continues it.
+activities: [landing.inspect, landing.extract, landing.verify, bronze.load, bronze.verify, landing.archive, archive.prune,
+             gold.observations]
