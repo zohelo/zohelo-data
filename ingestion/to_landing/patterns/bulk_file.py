@@ -25,6 +25,10 @@ framework")::
               page: https://www.gov.pl/web/finanse/sprawozdania-miesieczne-{year}
               pattern: /attachment/
 
+          - entity: policy_rates           # a file the owner uploads (host refuses runners; D43,
+            manual: "stopy_*.xlsx"       # patterns/manual_drop.py): drop folder 01_landing/<source>/manual/<date>/
+            format: zip
+
 Each file lands as ``01_landing/<source>/snapshot/data/<entity>/<version>__<ingested>.<ext>``
 with a receipt, only when its SHA-256 differs from the newest landed copy. The download
 streams to disk, is checked by format, uploaded and verified by size and SHA-256; network
@@ -56,6 +60,7 @@ import yaml
 
 from ingestion.common.r2 import archive_key, archived, get_with_backoff, remember_receipt, req, s3
 from ingestion.common.report import annotate, step_summary
+from ingestion.to_landing.patterns import manual_drop
 
 ROOT = Path(__file__).resolve().parents[3]
 USER_AGENT = "zohelo-data/1.0 (+https://github.com/zohelo/zohelo-data; public statistics platform)"
@@ -439,47 +444,30 @@ def load_file(client: Any, bucket: str, source: str, spec: dict[str, Any], landi
         ingested = stamp(datetime.now(UTC))
         basis = spec.get("version", "last_modified")
         version = (server_version(headers) if basis == "last_modified" else None) or ingested
-        key = f"{folder}{version}__{ingested}.{EXTENSIONS[fmt]}"
-        client.upload_file(
-            str(path), bucket, key, ExtraArgs={"ContentType": CONTENT_TYPES[fmt], "Metadata": {"sha256": digest}}
-        )
-        head = client.head_object(Bucket=bucket, Key=key)
-        if head["ContentLength"] != size or (head.get("Metadata") or {}).get("sha256") != digest:
-            raise RuntimeError(f"Landing write could not be verified: {key}")
-    receipt = {
-        "schema_version": 3,
-        "kind": f"{source}_landing",
-        "source_id": source,
-        "entity": spec["entity"],
-        "content": "snapshot",
-        "area": "data",
-        "version_token": version,
-        "version_basis": "Last-Modified" if version != ingested else "download time",
-        "ingested_at": ingested,
-        "source_url": url,
-        "final_url": final_url,
-        "sha256": digest,
-        "size_bytes": size,
-        "object": {"bucket": bucket, "key": key},
-        "replaces_sha256": held[-1]["sha256"] if held else None,
-        "code_sha": os.environ.get("GITHUB_SHA", ""),
-        "detail": {
-            "pattern": "bulk_file",
-            "format": fmt,
+        detail = {
             **detail,
             "http": {
                 "last_modified": headers.get("Last-Modified"),
                 "etag": headers.get("ETag"),
                 "content_type": headers.get("Content-Type"),
             },
-        },
-    }
-    client.put_object(
-        Bucket=bucket,
-        Key=key.rsplit(".", 1)[0] + ".receipt.json",
-        ContentType="application/json",
-        Body=json.dumps(receipt, indent=2, sort_keys=True).encode(),
-    )
+        }
+        put_landed(
+            client,
+            bucket,
+            source,
+            spec,
+            path,
+            held,
+            {"sha256": digest, "size_bytes": size, "version_token": version, "ingested_at": ingested},
+            {
+                "version_basis": "Last-Modified" if version != ingested else "download time",
+                "source_url": url,
+                "final_url": final_url,
+            },
+            {"pattern": "bulk_file", **detail},
+            landing_root,
+        )
     return {
         "entity": spec["entity"],
         "outcome": "landed_new" if not held else "landed_changed",
@@ -488,6 +476,58 @@ def load_file(client: Any, bucket: str, source: str, spec: dict[str, Any], landi
         "version": version,
         "download_seconds": seconds,
     }
+
+
+def put_landed(
+    client: Any,
+    bucket: str,
+    source: str,
+    spec: dict[str, Any],
+    path: Path,
+    held: list[dict[str, Any]],
+    file: dict[str, Any],
+    origin: dict[str, Any],
+    detail: dict[str, Any],
+    landing_root: str,
+) -> str:
+    """Upload a checked local file as the entity's new Landing copy, verify it, write its core receipt (schema 3);
+    returns the object key. ``file``: sha256, size_bytes, version_token, ingested_at; ``origin``: version_basis,
+    source_url, final_url; ``detail``: the pattern's own section (its first key names the pattern)."""
+    fmt = spec.get("format", "raw")
+    folder = prefix(source, spec["entity"], landing_root)
+    key = f"{folder}{file['version_token']}__{file['ingested_at']}.{EXTENSIONS[fmt]}"
+    client.upload_file(
+        str(path), bucket, key, ExtraArgs={"ContentType": CONTENT_TYPES[fmt], "Metadata": {"sha256": file["sha256"]}}
+    )
+    head = client.head_object(Bucket=bucket, Key=key)
+    if head["ContentLength"] != file["size_bytes"] or (head.get("Metadata") or {}).get("sha256") != file["sha256"]:
+        raise RuntimeError(f"Landing write could not be verified: {key}")
+    receipt = {
+        "schema_version": 3,
+        "kind": f"{source}_landing",
+        "source_id": source,
+        "entity": spec["entity"],
+        "content": "snapshot",
+        "area": "data",
+        "version_token": file["version_token"],
+        "version_basis": origin["version_basis"],
+        "ingested_at": file["ingested_at"],
+        "source_url": origin["source_url"],
+        "final_url": origin["final_url"],
+        "sha256": file["sha256"],
+        "size_bytes": file["size_bytes"],
+        "object": {"bucket": bucket, "key": key},
+        "replaces_sha256": held[-1]["sha256"] if held else None,
+        "code_sha": os.environ.get("GITHUB_SHA", ""),
+        "detail": {"format": fmt, **detail},
+    }
+    client.put_object(
+        Bucket=bucket,
+        Key=key.rsplit(".", 1)[0] + ".receipt.json",
+        ContentType="application/json",
+        Body=json.dumps(receipt, indent=2, sort_keys=True).encode(),
+    )
+    return key
 
 
 def main(
@@ -506,14 +546,20 @@ def main(
     """
     client, bucket = s3(), req("STORAGE_LANDING_BUCKET_NAME")
     results, status, missing = [], 0, []
-    stored = archived(client, bucket, source) if mode == "verify" else {}
-    for n, spec in enumerate(declaration(source) if specs is None else specs):
+    specs = declaration(source) if specs is None else specs
+    manual = any(spec.get("manual") for spec in specs)
+    stored = archived(client, bucket, source) if mode == "verify" or (manual and mode == "load") else {}
+    drops = manual_drop.listing(client, bucket, source, landing_root) if manual else {"drops": [], "stray": []}
+    for n, spec in enumerate(specs):
         folder = prefix(source, spec["entity"], landing_root)
         if mode == "load":
             if spec.get("reduce"):
                 rewritten = reduce_held(client, bucket, source, spec, landing_root)
                 if rewritten:
                     print(json.dumps({"entity": spec["entity"], "reduced_held_copies": rewritten}), flush=True)
+            if spec.get("manual"):  # the owner's upload (D43): no request to the host
+                results += manual_drop.load(client, bucket, source, spec, drops["drops"], stored, landing_root)
+                continue
             if spec.get("closed") and landed(client, bucket, folder):
                 results.append({"entity": spec["entity"], "outcome": "closed year, held"})
                 continue
@@ -535,6 +581,10 @@ def main(
             "landed_versions": len(held),
             "newest": held[-1]["version_token"] if held else None,
         }
+        if mode == "inspect" and spec.get("manual"):
+            row.update(manual_drop.inspect(client, bucket, source, spec, drops["drops"], landing_root))
+            results.append(row)
+            continue
         if mode == "inspect":
             try:
                 links = page_links(spec) if spec.get("url_from") else None
@@ -576,6 +626,9 @@ def main(
         results.append(row)
     if missing:
         annotate("warning", f"{source} landing {mode}: files refused", {"missing": missing})
+    left = manual_drop.unmatched(drops["drops"], specs) + drops["stray"]
+    if left:  # never deleted or guessed: the owner moves or renames them
+        annotate("warning", f"{source} landing {mode}: drop files no declared file takes", {"keys": left[:20]})
     summary = {"source": source, "mode": mode, "files": results}
     print(json.dumps(summary, sort_keys=True))
     annotate("notice" if status == 0 else "error", f"{source} landing {mode}", summary)

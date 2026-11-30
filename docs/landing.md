@@ -99,6 +99,7 @@ The pattern names are the register's `access.kind` values (one vocabulary):
 | `bulk_file` | fixed URLs or form postbacks, each returning a complete file (ZIP, CSV, XML) | World Bank WDI, GUGiK PRG, GUS TERYT (ASP.NET form postback, no browser), GLEIF golden copy, MF white list, Eurostat bulk download (plus its source-specific inventory hook) |
 | `api` | REST/JSON, XML or SDMX API; the full load is a set of requests split by entity, page or period | NBP, GUS BDL API, GUS DBW; SDMX sources (OECD, ECB, IMF) as an `api` sub-type `sdmx` |
 | `web` | no machine route: a polite browser session (one route, no rotation) that asks the site for an export | GUS BDL website export |
+| `bulk_file` with `manual:` | the host refuses the runners and the owner uploads the files (Manual drops, D43) | UOKiK, PL-ENV-025, PL-ENV-017 |
 
 ### Shared engine (`ingestion/to_landing/patterns/`)
 
@@ -175,6 +176,57 @@ extraction:
 
 The configuration check (`run.py schedule --check`, `ops/repo_check`) validates the
 block per kind.
+
+### Manual drops (D43)
+
+For a host that refuses the runners (bot protection, TLS, robots.txt; O44: never gone around) and whose
+data the owner decided to take by hand, **the owner downloads the files in a browser and uploads them**;
+Landing never contacts the host. Owner decision of 30 Nov 2026 (register review): UOKiK (PLG-020/021),
+the UTK rail data portal (PL-ENV-025), GDOŚ WFS (PL-ENV-017) and the fall-back route of NBP (PLG-004/005), PLS-016 and
+PLG-032.
+
+- **Drop folder:** `01_landing/<source_system>/manual/<YYYY-MM-DD>/<file name as downloaded>` in the
+  private Landing bucket; the date is the day of the download. One folder per download session; a later
+  download goes into a new folder, never over an older file.
+- **Declaration:** a `bulk_file` file with `manual: <file-name pattern>` instead of `url` / `url_from`
+  (fnmatch on the name; `format` and `reduce` as for any file; no `years`, `url_date`, `probe` or
+  `version`, the configuration check refuses them). A pattern that matches two files of one folder fails
+  the run.
+
+  ```yaml
+  extraction:
+    kind: bulk_file
+    initial: bulk
+    production: snapshot
+    incremental_policy: changed_since_last
+    schedule: null                    # an owner upload has no schedule; run landing: extract after it
+    bulk_file:
+      files:
+        - entity: stations
+          manual: "stacje_*.geojson"
+          format: json
+  ```
+
+- **`landing: extract`** (`ingestion/to_landing/patterns/manual_drop.py`) lands every drop of each
+  entity not landed yet, oldest folder first: reads the object, checks its size and format, applies
+  `reduce`, and writes it in the normal layout with a core receipt only when the bytes differ from the
+  newest copy. `version_token` is the folder's date (`YYYYMMDDT000000Z`, basis `manual drop date`),
+  `source_url` is `r2://<bucket>/<drop key>`, and `detail.drop` names the drop (key, ETag, size,
+  SHA-256). A drop older than the newest landed version fails the run and stays where it is. Bronze,
+  `landing.archive` and retention then treat the copy like any other Landing file.
+- **Clearing:** a drop file is deleted only once the Archive holds its bytes (the receipt that landed it
+  names it, or it is byte-identical to an archived copy), so raw data is never deleted without a verified
+  Archive copy. Until then it is skipped.
+- **Left alone:** a file in `manual/` that no declared file matches, or one outside a `YYYY-MM-DD`
+  folder, is reported as a warning and never moved, deleted or guessed at.
+- **`landing: inspect`** lists, per entity, the drops waiting and the newest drop date without reading
+  them (`stale` = a drop is waiting); `landing: verify` is the shared check.
+- **After the merge of a source on this route** the builder posts the exact download list for the owner
+  (page, file names, the folder to upload to) on the source's issue.
+
+UOKiK's upload of 30 Nov 2026 sits at `01_landing/uokik_decisions/snapshot/data/uokik.json`, outside the
+drop folder and without a receipt, so no Landing code reads it; it is taken in once it is copied to
+`01_landing/uokik_decisions/manual/<upload date>/uokik.json` (the source's PR names that step).
 
 ### Migration order and acceptance
 
