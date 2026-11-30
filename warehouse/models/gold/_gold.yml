@@ -63,6 +63,21 @@ models:
         tests: [not_null]
       - name: status
         tests: [not_null]
+  - name: poc_measure_catalog
+    description: >-
+      The measure catalogue read by zohelo-bi: every row of dim_measure with its bilingual names from measure_name
+      (O47); name_pl, name_en and name_unclear are null for a measure without a reviewed name. A leaf, so a names
+      pull request rebuilds this table only (warehouse/changed.py).
+    columns:
+      - name: measure_key
+        tests: [not_null, unique]
+      - name: status
+        tests: [not_null]
+      - name: name_en
+        tests:
+          - not_null:
+              config:
+                where: name_pl is not null
   - name: poc_measure_dimensions
     description: Which dimensions each activated measure offers (geography levels, time, breakdowns with members).
     columns:
