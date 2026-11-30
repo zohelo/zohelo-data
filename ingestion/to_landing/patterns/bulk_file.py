@@ -27,7 +27,7 @@ framework")::
 
           - entity: policy_rates           # a file the owner uploads (host refuses runners; D43,
             manual: "stopy_*.xlsx"       # patterns/manual_drop.py): drop folder 01_landing/<source>/manual/<date>/
-            format: zip
+            format: raw              # an xlsx lands as published (raw), like any URL xlsx
 
 Each file lands as ``01_landing/<source>/snapshot/data/<entity>/<version>__<ingested>.<ext>``
 with a receipt, only when its SHA-256 differs from the newest landed copy. The download

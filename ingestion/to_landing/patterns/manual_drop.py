@@ -10,7 +10,8 @@ A file of the source YAML declares ``manual: <file-name pattern>`` instead of ``
 Landing never contacts the host. ``landing: extract`` reads every drop of the entity not landed yet, oldest
 folder first, checks its format and lands it in the normal layout with a core receipt (version = the folder's
 date, ``source_url`` = the drop object), only when its bytes differ from the newest copy; Bronze reads it like
-any Landing file. A drop older than the newest landed version is an error and stays where it is.
+any Landing file. A drop older than the newest landed version is an error and stays where it is, unless its
+bytes match a landed copy (then it is redundant: deleted once that copy is archived, skipped until then).
 
 A drop file is deleted only when the Archive holds its bytes (verified by ``landing.archive``): the receipt
 that landed it names it (``detail.drop``: key, ETag, size, SHA-256), or the drop is byte-identical to a copy
@@ -33,7 +34,9 @@ DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 
 def root(source: str, landing_root: str = "01_landing") -> str:
     """The source's drop folder."""
-    return f"{landing_root}/{source}/manual/"
+    from ingestion.common.r2 import MANUAL
+
+    return f"{landing_root}/{source}/{MANUAL}"
 
 
 def listing(client: Any, bucket: str, source: str, landing_root: str = "01_landing") -> dict[str, list[dict]]:
@@ -142,11 +145,7 @@ def load(
         if recorded(drop, held):
             results.append({**row, "outcome": "landed, waiting for the Archive"})
             continue
-        if held and version(drop["date"]) < held[-1]["version_token"]:
-            raise RuntimeError(
-                f"{drop['key']}: older than the newest landed version {held[-1]['version_token']}; "
-                "move it out of manual/ or into a newer dated folder"
-            )
+        older = bool(held) and version(drop["date"]) < held[-1]["version_token"]
         with tempfile.TemporaryDirectory(prefix=f"zohelo-{source}-") as temporary:
             path = Path(temporary) / f"file.{bulk_file.EXTENSIONS[fmt]}"
             raw_digest, raw_size = fetch(client, bucket, drop["key"], path)
@@ -157,7 +156,16 @@ def load(
             if spec.get("reduce"):
                 digest, size = bulk_file.reduce_file(path, spec["reduce"])
                 detail = {**detail, "reduced": spec["reduce"]}
-            if held and held[-1]["sha256"] == digest:
+            # A drop older than the newest landed version is redundant when its bytes match any landed copy
+            # (e.g. an unchanged drop kept until the Archive held it, then a changed newer drop landed); a
+            # newer drop is redundant only when it matches the newest copy (a return to older bytes is a change).
+            same = any(r["sha256"] == digest for r in held) if older else bool(held) and held[-1]["sha256"] == digest
+            if older and not same:
+                raise RuntimeError(
+                    f"{drop['key']}: older than the newest landed version {held[-1]['version_token']} and not a "
+                    "copy of a landed file; move it out of manual/ or into a newer dated folder"
+                )
+            if same:
                 if digest in stored:  # identical bytes are archived already: the drop is redundant
                     client.delete_object(Bucket=bucket, Key=drop["key"])
                     results.append({**row, "outcome": "unchanged, drop cleared (archived)"})

@@ -212,11 +212,14 @@ PLG-032.
   `reduce`, and writes it in the normal layout with a core receipt only when the bytes differ from the
   newest copy. `version_token` is the folder's date (`YYYYMMDDT000000Z`, basis `manual drop date`),
   `source_url` is `r2://<bucket>/<drop key>`, and `detail.drop` names the drop (key, ETag, size,
-  SHA-256). A drop older than the newest landed version fails the run and stays where it is. Bronze,
-  `landing.archive` and retention then treat the copy like any other Landing file.
+  SHA-256). A drop older than the newest landed version fails the run and stays where it is, unless its
+  bytes match a landed copy (then it is redundant, see Clearing). Bronze, `landing.archive` and retention
+  then treat the copy like any other Landing file; they never read `manual/` itself
+  (`r2.landing_objects` skips it).
 - **Clearing:** a drop file is deleted only once the Archive holds its bytes (the receipt that landed it
   names it, or it is byte-identical to an archived copy), so raw data is never deleted without a verified
-  Archive copy. Until then it is skipped.
+  Archive copy. Until then it is skipped. With `reduce`, the Archive holds the reduced bytes and the raw
+  drop is deleted once they are archived, the same as a URL file, whose raw download is never kept.
 - **Left alone:** a file in `manual/` that no declared file matches, or one outside a `YYYY-MM-DD`
   folder, is reported as a warning and never moved, deleted or guessed at.
 - **`landing: inspect`** lists, per entity, the drops waiting and the newest drop date without reading
