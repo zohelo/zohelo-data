@@ -18,7 +18,8 @@
           "name_en": {"type": "string"},
           "last_loaded_at": {"type": ["string", "null"], "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(:[0-9]{2}(\\.[0-9]+)?)?Z$"},
           "next_expected_at": {"type": ["string", "null"], "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(:[0-9]{2}(\\.[0-9]+)?)?Z$"},
-          "lag_days": {"type": ["integer", "null"]}
+          "lag_days": {"type": ["integer", "null"]},
+          "late": {"type": ["boolean", "null"]}
         },
         "additionalProperties": true
       }
