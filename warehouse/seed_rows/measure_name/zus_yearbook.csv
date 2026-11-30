@@ -1,0 +1,4 @@
+measure_key,name_pl,name_en,unclear
+zus_yearbook:insured_voiv:persons:insured:payer_seat,"Osoby ubezpieczone w ZUS (emerytalne) wg siedziby płatnika, stan na 31 grudnia","Persons insured in ZUS pension insurance by payer seat, as of 31 December",false
+zus_yearbook:insured_voiv:persons:insured:residence,"Osoby ubezpieczone w ZUS (emerytalne) wg miejsca zamieszkania, stan na 31 grudnia","Persons insured in ZUS pension insurance by residence, as of 31 December",false
+zus_yearbook:payers_voiv:payers:payers,"Płatnicy składek w ZUS (aktywne konta), stan na 31 grudnia","Contribution payers (active accounts) in ZUS, as of 31 December",false

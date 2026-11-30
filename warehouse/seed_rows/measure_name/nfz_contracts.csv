@@ -1,0 +1,4 @@
+measure_key,name_pl,name_en,unclear
+nfz_contracts:agreements:agreements:agreements,Liczba umów z NFZ w roku umowy,Number of NFZ agreements in the contract year,false
+nfz_contracts:agreements:healthcare_providers:providers,Liczba świadczeniodawców z umową z NFZ w roku umowy,Number of healthcare providers with an NFZ agreement in the contract year,false
+nfz_contracts:agreements:pln:contracted_amount,Kwota umów z NFZ w roku umowy (bez wyrobów medycznych),Contracted amount of NFZ agreements in the contract year (excl. medical devices),false

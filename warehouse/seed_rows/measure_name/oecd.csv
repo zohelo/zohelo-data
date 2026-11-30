@@ -1,0 +1,4 @@
+measure_key,name_pl,name_en,unclear
+oecd:cli:IX:BCICP:AA,"Wskaźnik zaufania przedsiębiorstw (BCI), wyrównany amplitudowo","Business confidence indicator (BCI), amplitude adjusted",false
+oecd:cli:IX:CCICP:AA,"Wskaźnik zaufania konsumentów (CCI), wyrównany amplitudowo","Consumer confidence indicator (CCI), amplitude adjusted",false
+oecd:cli:IX:LI:AA,"Złożony wskaźnik wwyprzedzający (CLI), wyrównany amplitudowo","Composite leading indicator (CLI), amplitude adjusted",false

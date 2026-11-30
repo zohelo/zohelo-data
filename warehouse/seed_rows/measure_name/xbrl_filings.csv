@@ -1,0 +1,3 @@
+measure_key,name_pl,name_en,unclear
+xbrl_filings:esef_reports:entities:issuers,Emitenci z rocznym sprawozdaniem finansowym ESEF w filings.xbrl.org (unikalne LEI),Issuers with an ESEF annual financial report in filings.xbrl.org (distinct LEI),false
+xbrl_filings:esef_reports:filings,Roczne sprawozdania finansowe ESEF w filings.xbrl.org (z wersjami językowymi i korektami),ESEF annual financial reports in filings.xbrl.org (incl. language versions and refilings),false

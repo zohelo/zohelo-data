@@ -1,0 +1,268 @@
+measure_key,name_pl,name_en,unclear
+gus_bdl:P1341,Ludność według pojedynczych roczników wieku i płci,Population by single year of age and sex,false
+gus_bdl:P1343,Zgony według płci i grup wieku,Deaths by sex and age group,false
+gus_bdl:P1368,"Poszkodowani w wypadkach przy pracy według sektorów własności, płci i sekcji PKD 2004","Persons injured in accidents at work by ownership sector, sex and NACE 2004 section",false
+gus_bdl:P1410:ha:ogółem w ha,Powierzchnia ogółem w hektarach,Total area in hectares,false
+gus_bdl:P1410:km2:ogółem w km2,Powierzchnia ogółem w kilometrach kwadratowych,Total area in square kilometres,false
+gus_bdl:P1466,Żywność i napoje bezalkoholowe,Food and non-alcoholic beverages,true
+gus_bdl:P1691,Biblioteki publiczne według organu prowadzącego,Public libraries by managing authority,false
+gus_bdl:P1775,Przedszkola według typu i organu prowadzącego,Kindergartens by type and managing authority,false
+gus_bdl:P1781,"Szkoły podstawowe dla dzieci, młodzieży i dorosłych według gestora","Primary schools for children, youth and adults by managing body",false
+gus_bdl:P1782,"Gimnazja dla dzieci, młodzieży i dorosłych","Lower secondary schools for children, youth and adults",false
+gus_bdl:P1785,Licea ogólnokształcące dla młodzieży ogółem,"General upper secondary schools for youth, total",false
+gus_bdl:P1808,"Szpitale ogólne, oddziały, leczeni i łóżka na oddziałach","General hospitals, wards, patients treated and ward beds",false
+gus_bdl:P1836,Nauczyciele akademiccy,Academic teachers,false
+gus_bdl:P1869:%,Przeciętny miesięczny dochód rozporządzalny na 1 osobę (wskaźnik procentowy),Average monthly disposable income per person (percentage index),true
+gus_bdl:P1869:zł,Przeciętny miesięczny dochód rozporządzalny na 1 osobę,Average monthly disposable income per person,false
+gus_bdl:P1873:-:Przyrost naturalny,Przyrost naturalny,Natural increase,false
+gus_bdl:P1873:-:Urodzenia żywe,Urodzenia żywe,Live births,false
+gus_bdl:P1873:-:Zgony niemowląt,Zgony niemowląt,Infant deaths,false
+gus_bdl:P1873:-:Zgony ogółem,Zgony ogółem,Total deaths,false
+gus_bdl:P1882,"Migracje zagraniczne na pobyt stały według typu, kontynentów i płci migrantów","International permanent migration by type, continent and sex of migrants",false
+gus_bdl:P1959,"Poszkodowani w wypadkach przy pracy według skutków, płci i sekcji PKD 2004","Persons injured in accidents at work by outcome, sex and NACE 2004 section",false
+gus_bdl:P2020,Uczący się języków obcych w szkołach dla dzieci i młodzieży oraz policealnych,Foreign language learners in schools for children and youth and post-secondary schools,false
+gus_bdl:P2031,Licea ogólnokształcące dla dorosłych,General upper secondary schools for adults,false
+gus_bdl:P2137:osoba,Ludność według grup wieku i płci,Population by age group and sex,false
+gus_bdl:P2141,Zgony według płci i wieku,Deaths by sex and age,false
+gus_bdl:P2143,Zasadnicze szkoły zawodowe według gestora i typu,Basic vocational schools by managing body and type,false
+gus_bdl:P2144,Szkoły zawodowe według typu i gestora,Vocational schools by type and managing body,false
+gus_bdl:P2161,Migracje wewnętrzne międzywojewódzkie na pobyt stały według wieku i płci,Interregional permanent internal migration by age and sex of migrants,false
+gus_bdl:P2165,Migracje zagraniczne na pobyt stały według typu i wieku migrantów,International permanent migration by type and age of migrants,false
+gus_bdl:P2169,"Nowożeńcy według płci, wieku, stanu cywilnego i miejsca zamieszkania przed ślubem","Newlyweds by sex, age, marital status and place of residence before marriage",false
+gus_bdl:P2178,Szkoły policealne według typu i gestora,Post-secondary schools by type and managing body,false
+gus_bdl:P2346:-:dzietność,Współczynnik dzietności,Total fertility rate,false
+gus_bdl:P2346:-:reprodukcja brutto,Współczynnik reprodukcji brutto,Gross reproduction rate,false
+gus_bdl:P2359:%:wartość liczbowa,"Współczynnik aktywności zawodowej (BAEL, średnioroczny)","Activity rate (LFS, annual average)",false
+gus_bdl:P2359:%:wskaźnik precyzji,"Wskaźnik precyzji współczynnika aktywności zawodowej (BAEL, średnioroczny)","Precision indicator of the activity rate (LFS, annual average)",false
+gus_bdl:P2360:%:wartość liczbowa,"Wskaźnik zatrudnienia (BAEL, średnioroczny)","Employment rate (LFS, annual average)",false
+gus_bdl:P2360:%:wskaźnik precyzji,"Wskaźnik precyzji wskaźnika zatrudnienia (BAEL, średnioroczny)","Precision indicator of the employment rate (LFS, annual average)",false
+gus_bdl:P2361:%:wartość liczbowa,"Stopa bezrobocia (BAEL, średnioroczna)","Unemployment rate (LFS, annual average)",false
+gus_bdl:P2361:%:wskaźnik precyzji,"Wskaźnik precyzji stopy bezrobocia (BAEL, średnioroczny)","Precision indicator of the unemployment rate (LFS, annual average)",false
+gus_bdl:P2392:%,Stopa bezrobocia rejestrowanego,Registered unemployment rate,false
+gus_bdl:P2425:%:wskaźnik urbanizacji,Wskaźnik urbanizacji,Urbanisation rate,false
+gus_bdl:P2425:osoba:gęstość zaludnienia powierzchni zabudowanej i zurbanizowanej (osoby/km2),Gęstość zaludnienia powierzchni zabudowanej i zurbanizowanej,Population density of built-up and urbanised area,false
+gus_bdl:P2425:osoba:ludność na 1 km2,Ludność na 1 km2,Population per km2,false
+gus_bdl:P2425:osoba:zmiana liczby ludności na 1000 mieszkańców,Zmiana liczby ludności na 1000 mieszkańców,Population change per 1000 inhabitants,false
+gus_bdl:P2425:tys. osób:ludność w tysiącach,Ludność ogółem (w tysiącach),Total population (thousands),false
+gus_bdl:P2425:tys. osób:ludność w tysiącach kobiety,Ludność – kobiety (w tysiącach),Population – women (thousands),false
+gus_bdl:P2425:tys. osób:ludność w tysiącach mężczyźni,Ludność – mężczyźni (w tysiącach),Population – men (thousands),false
+gus_bdl:P2426:osoba:ludność w wieku nieprodukcyjnym na 100 osób w wieku produkcyjnym,Ludność w wieku nieprodukcyjnym na 100 osób w wieku produkcyjnym,Non-working-age population per 100 working-age persons,false
+gus_bdl:P2426:osoba:ludność w wieku poprodukcyjnym na 100 osób w wieku produkcyjnym,Ludność w wieku poprodukcyjnym na 100 osób w wieku produkcyjnym,Post-working-age population per 100 working-age persons,false
+gus_bdl:P2426:osoba:ludność w wieku poprodukcyjnym na 100 osób w wieku przedprodukcyjnym,Ludność w wieku poprodukcyjnym na 100 osób w wieku przedprodukcyjnym,Post-working-age population per 100 pre-working-age persons,false
+gus_bdl:P2426:osoba:odsetek osób w wieku 65 lat i więcej w populacji ogółem,Odsetek osób w wieku 65 lat i więcej w populacji ogółem,Share of people aged 65 and over in total population,false
+gus_bdl:P2426:osoba:odsetek osób w wieku 65 lat i więcej w populacji ogółem - kobiety,Odsetek kobiet w wieku 65 lat i więcej w populacji ogółem,Share of women aged 65 and over in total population,false
+gus_bdl:P2426:osoba:odsetek osób w wieku 65 lat i więcej w populacji ogółem - mężczyźni,Odsetek mężczyzn w wieku 65 lat i więcej w populacji ogółem,Share of men aged 65 and over in total population,false
+gus_bdl:P2426:osoba:współczynnik obciążenia demograficznego osobami starszymi,Współczynnik obciążenia demograficznego osobami starszymi,Old-age dependency ratio,false
+gus_bdl:P2449,Uzupełniające licea ogólnokształcące,Supplementary general secondary schools,true
+gus_bdl:P2483,Bydło (dane półroczne),Cattle (half-yearly data),true
+gus_bdl:P2496:-:edukacja - analogiczny okres poprzedniego roku = 100,"Wskaźnik cen konsumpcyjnych: edukacja, rok do roku","Consumer price index: education, same period of previous year = 100",false
+gus_bdl:P2496:-:edukacja - okres poprzedni = 100,"Wskaźnik cen konsumpcyjnych: edukacja, do poprzedniego okresu","Consumer price index: education, previous period = 100",false
+gus_bdl:P2496:-:mieszkanie - analogiczny okres poprzedniego roku = 100,"Wskaźnik cen konsumpcyjnych: mieszkanie, rok do roku","Consumer price index: housing, same period of previous year = 100",false
+gus_bdl:P2496:-:mieszkanie - okres poprzedni = 100,"Wskaźnik cen konsumpcyjnych: mieszkanie, do poprzedniego okresu","Consumer price index: housing, previous period = 100",false
+gus_bdl:P2496:-:napoje alkoholowe i wyroby tytoniowe - analogiczny okres poprzedniego roku = 100,"Wskaźnik cen konsumpcyjnych: napoje alkoholowe i tytoń, rok do roku","Consumer price index: alcoholic beverages and tobacco, same period of previous year = 100",false
+gus_bdl:P2496:-:napoje alkoholowe i wyroby tytoniowe - okres poprzedni = 100,"Wskaźnik cen konsumpcyjnych: napoje alkoholowe i tytoń, do poprzedniego okresu","Consumer price index: alcoholic beverages and tobacco, previous period = 100",false
+gus_bdl:P2496:-:odzież i obuwie - analogiczny okres poprzedniego roku = 100,"Wskaźnik cen konsumpcyjnych: odzież i obuwie, rok do roku","Consumer price index: clothing and footwear, same period of previous year = 100",false
+gus_bdl:P2496:-:odzież i obuwie - okres poprzedni = 100,"Wskaźnik cen konsumpcyjnych: odzież i obuwie, do poprzedniego okresu","Consumer price index: clothing and footwear, previous period = 100",false
+gus_bdl:P2496:-:ogółem - analogiczny okres poprzedniego roku = 100,"Wskaźnik cen konsumpcyjnych: ogółem, rok do roku","Consumer price index: total, same period of previous year = 100",false
+gus_bdl:P2496:-:ogółem - okres poprzedni = 100,"Wskaźnik cen konsumpcyjnych: ogółem, do poprzedniego okresu","Consumer price index: total, previous period = 100",false
+gus_bdl:P2496:-:rekreacja i kultura - analogiczny okres poprzedniego roku = 100,"Wskaźnik cen konsumpcyjnych: rekreacja i kultura, rok do roku","Consumer price index: recreation and culture, same period of previous year = 100",false
+gus_bdl:P2496:-:rekreacja i kultura - okres poprzedni = 100,"Wskaźnik cen konsumpcyjnych: rekreacja i kultura, do poprzedniego okresu","Consumer price index: recreation and culture, previous period = 100",false
+gus_bdl:P2496:-:transport - analogiczny okres poprzedniego roku = 100,"Wskaźnik cen konsumpcyjnych: transport, rok do roku","Consumer price index: transport, same period of previous year = 100",false
+gus_bdl:P2496:-:transport - okres poprzedni = 100,"Wskaźnik cen konsumpcyjnych: transport, do poprzedniego okresu","Consumer price index: transport, previous period = 100",false
+gus_bdl:P2496:-:zdrowie - analogiczny okres poprzedniego roku = 100,"Wskaźnik cen konsumpcyjnych: zdrowie, rok do roku","Consumer price index: health, same period of previous year = 100",false
+gus_bdl:P2496:-:zdrowie - okres poprzedni = 100,"Wskaźnik cen konsumpcyjnych: zdrowie, do poprzedniego okresu","Consumer price index: health, previous period = 100",false
+gus_bdl:P2496:-:żywność i napoje bezalkoholowe - analogiczny okres poprzedniego roku = 100,"Wskaźnik cen konsumpcyjnych: żywność i napoje bezalkoholowe, rok do roku","Consumer price index: food and non-alcoholic beverages, same period of previous year = 100",false
+gus_bdl:P2496:-:żywność i napoje bezalkoholowe - okres poprzedni = 100,"Wskaźnik cen konsumpcyjnych: żywność i napoje bezalk., do poprzedniego okresu","Consumer price index: food and non-alcoholic beverages, previous period = 100",false
+gus_bdl:P2497:%,Przeciętne miesięczne wynagrodzenie brutto – wskaźnik zmiany,Average monthly gross wage – index of change,true
+gus_bdl:P2497:zł,Przeciętne miesięczne wynagrodzenie brutto,Average monthly gross wage,false
+gus_bdl:P2561,Wyniki finansowe według sekcji PKD 2004,Financial results by NACE Rev. 1.1 section,true
+gus_bdl:P2562,Wyniki finansowe według sektorów własności (PKD 2004),Financial results by ownership sector (NACE Rev. 1.1),true
+gus_bdl:P2566,BAEL kwartalnie: ludność w wieku 15 lat i więcej wg płci i wieku,LFS quarterly: population aged 15+ by sex and age,true
+gus_bdl:P2567,BAEL kwartalnie: aktywność ekonomiczna ludności wg miejsca zamieszkania,LFS quarterly: economic activity of population by place of residence,true
+gus_bdl:P2614,Podmioty gospodarki narodowej wg sektorów własności i sekcji PKD 2004 (kwartalnie),Entities in the national economy by ownership sector and NACE 2004 section (quarterly),false
+gus_bdl:P2616,Podmioty sektora prywatnego wg form prawnych,Private sector entities by legal form,false
+gus_bdl:P2622,Dochody własne,Own revenue,true
+gus_bdl:P2624,Dotacje,Grants,true
+gus_bdl:P2633,Wydatki z budżetu ogółem,Total budget expenditure,false
+gus_bdl:P2635,Wydatki budżetu w dziale 600 – Transport i łączność,Budget expenditure in division 600 – Transport and communications,false
+gus_bdl:P2638,Wydatki budżetu w dziale 801 – Oświata i wychowanie,Budget expenditure in division 801 – Education and upbringing,false
+gus_bdl:P2639,Wydatki budżetu w dziale 921 – Kultura i ochrona dziedzictwa narodowego,Budget expenditure in division 921 – Culture and national heritage protection,false
+gus_bdl:P2640,Wydatki budżetu w dziale 851 – Ochrona zdrowia,Budget expenditure in division 851 – Health care,false
+gus_bdl:P2656:%:wskaźnik precyzji,Wskaźnik precyzji udziału osób dorosłych (25–64 lata) w kształceniu lub szkoleniu (BAEL),Precision indicator of share of adults (25–64) in education or training (LFS),false
+gus_bdl:P2667,"Aktywni zawodowo wg płci i wieku (BAEL, kwartalnie)","Economically active persons by sex and age (LFS, quarterly)",false
+gus_bdl:P2668,"Współczynnik aktywności zawodowej wg płci i wieku (BAEL, kwartalnie)","Activity rate by sex and age (LFS, quarterly)",false
+gus_bdl:P2692:-:przemysł - przetwórstwo przemysłowe / wskaźnik dynamiki w cenach stałych,"Dynamika produkcji sprzedanej przetwórstwa przemysłowego, ceny stałe","Sold production index of manufacturing, constant prices",false
+gus_bdl:P2692:-:przemysł ogółem / wskaźnik dynamiki w cenach stałych,"Dynamika produkcji sprzedanej przemysłu ogółem, ceny stałe","Sold production index of total industry, constant prices",false
+gus_bdl:P2692:-:przemysł ogółem / wskaźnik dynamiki w cenach stałych / rok,"Dynamika produkcji sprzedanej przemysłu ogółem, ceny stałe, narastająco od początku roku","Sold production index of total industry, constant prices, year to date",true
+gus_bdl:P2692:mln zł:przemysł - przetwórstwo przemysłowe / w cenach bieżących (w mln zł),"Produkcja sprzedana przetwórstwa przemysłowego, ceny bieżące","Sold production of manufacturing, current prices",false
+gus_bdl:P2692:mln zł:przemysł - przetwórstwo przemysłowe / w cenach bieżących (w mln zł) / rok,"Produkcja sprzedana przetwórstwa przemysłowego, ceny bieżące, narastająco od początku roku","Sold production of manufacturing, current prices, year to date",true
+gus_bdl:P2692:mln zł:przemysł ogółem / w cenach bieżących (w mln zł),"Produkcja sprzedana przemysłu ogółem, ceny bieżące","Sold production of total industry, current prices",false
+gus_bdl:P2692:mln zł:przemysł ogółem / w cenach bieżących (w mln zł) / rok,"Produkcja sprzedana przemysłu ogółem, ceny bieżące, narastająco od początku roku","Sold production of total industry, current prices, year to date",true
+gus_bdl:P2695,Wyniki finansowe przedsiębiorstw wg sekcji PKD 2007,Financial results of enterprises by NACE 2007 section,false
+gus_bdl:P2698,Wyniki finansowe przedsiębiorstw wg sektorów własności (PKD 2007),Financial results of enterprises by ownership sector (NACE 2007),false
+gus_bdl:P2713:%,Zasięg ubóstwa – odsetek osób w gospodarstwach o wydatkach poniżej granicy ubóstwa,Poverty rate – share of persons in households with spending below the poverty line,true
+gus_bdl:P2721:-:wskaźnik dynamiki w cenach bieżących,"Dynamika produkcji sprzedanej budownictwa, ceny bieżące","Sold construction production index, current prices",false
+gus_bdl:P2721:-:wskaźnik dynamiki w cenach bieżących / rok,"Dynamika produkcji sprzedanej budownictwa, ceny bieżące, narastająco od początku roku","Sold construction production index, current prices, year to date",true
+gus_bdl:P2721:mln zł:w cenach bieżących (w mln zł),"Produkcja sprzedana budownictwa, ceny bieżące","Sold construction production, current prices",false
+gus_bdl:P2721:mln zł:w cenach bieżących (w mln zł) / rok,"Produkcja sprzedana budownictwa, ceny bieżące, narastająco od początku roku","Sold construction production, current prices, year to date",true
+gus_bdl:P2721:tys. zł:w cenach bieżących (w tys. zł),"Produkcja sprzedana budownictwa, ceny bieżące (w tys. zł)","Sold construction production, current prices (thousand PLN)",false
+gus_bdl:P2721:tys. zł:w cenach bieżących (w tys. zł) / rok,"Produkcja sprzedana budownictwa, ceny bieżące (w tys. zł), narastająco od początku roku","Sold construction production, current prices (thousand PLN), year to date",true
+gus_bdl:P2727,"Wskaźnik zatrudnienia wg grup wieku i płci (BAEL, kwartalnie)","Employment rate by age group and sex (LFS, quarterly)",false
+gus_bdl:P2730:lata:kobiety / 0,Przeciętne dalsze trwanie życia kobiet w wieku 0 lat,Life expectancy of women at age 0,false
+gus_bdl:P2730:lata:kobiety / 15,Przeciętne dalsze trwanie życia kobiet w wieku 15 lat,Life expectancy of women at age 15,false
+gus_bdl:P2730:lata:kobiety / 30,Przeciętne dalsze trwanie życia kobiet w wieku 30 lat,Life expectancy of women at age 30,false
+gus_bdl:P2730:lata:kobiety / 45,Przeciętne dalsze trwanie życia kobiet w wieku 45 lat,Life expectancy of women at age 45,false
+gus_bdl:P2730:lata:kobiety / 60,Przeciętne dalsze trwanie życia kobiet w wieku 60 lat,Life expectancy of women at age 60,false
+gus_bdl:P2730:lata:kobiety / 65,Przeciętne dalsze trwanie życia kobiet w wieku 65 lat,Life expectancy of women at age 65,false
+gus_bdl:P2730:lata:mężczyźni / 0,Przeciętne dalsze trwanie życia mężczyzn w wieku 0 lat,Life expectancy of men at age 0,false
+gus_bdl:P2730:lata:mężczyźni / 15,Przeciętne dalsze trwanie życia mężczyzn w wieku 15 lat,Life expectancy of men aged 15,false
+gus_bdl:P2730:lata:mężczyźni / 30,Przeciętne dalsze trwanie życia mężczyzn w wieku 30 lat,Life expectancy of men aged 30,false
+gus_bdl:P2730:lata:mężczyźni / 45,Przeciętne dalsze trwanie życia mężczyzn w wieku 45 lat,Life expectancy of men aged 45,false
+gus_bdl:P2730:lata:mężczyźni / 60,Przeciętne dalsze trwanie życia mężczyzn w wieku 60 lat,Life expectancy of men aged 60,false
+gus_bdl:P2730:lata:mężczyźni / 65,Przeciętne dalsze trwanie życia mężczyzn w wieku 65 lat,Life expectancy of men aged 65,false
+gus_bdl:P2759,Turyści zagraniczni w turystycznych obiektach noclegowych według krajów,Foreign tourists in tourist accommodation establishments by selected countries,false
+gus_bdl:P2777,Podmioty nowo zarejestrowane wg sekcji i działów PKD 2007 oraz sektorów własności,Newly registered entities by NACE 2007 section and division and ownership sector,false
+gus_bdl:P2778,Podmioty wyrejestrowane wg sekcji i działów PKD 2007 oraz sektorów własności,Deregistered entities by NACE 2007 section and division and ownership sector,false
+gus_bdl:P2809,Podmioty wg sekcji i działów PKD 2007 oraz sektorów własności,Entities by NACE 2007 section and division and ownership sector,false
+gus_bdl:P2831,"Mieszkania oddane do użytkowania (definicje do 2017 r., dane kwartalne)","Dwellings completed (definitions applicable until 2017, quarterly data)",false
+gus_bdl:P2837:osoba,Pracujący w sektorze przedsiębiorstw (dane krótkookresowe),Persons employed in the enterprise sector (short-term data),false
+gus_bdl:P2860:zł:rolników indywidualnych,Przeciętna miesięczna emerytura i renta brutto rolników indywidualnych,"Average monthly gross pension and disability benefit, individual farmers",false
+gus_bdl:P2860:zł:z pozarolniczego systemu ubezpieczeń społecznych emerytury,Przeciętna miesięczna emerytura brutto z pozarolniczego systemu ubezpieczeń społecznych,"Average monthly gross retirement pension, non-agricultural social insurance system",false
+gus_bdl:P2860:zł:z pozarolniczego systemu ubezpieczeń społecznych razem,"Przeciętna miesięczna emerytura i renta brutto z pozarolniczego systemu, ogółem","Average monthly gross pension and benefit, non-agricultural system, total",false
+gus_bdl:P2860:zł:z pozarolniczego systemu ubezpieczeń społecznych renty z tytułu niezdolności do pracy,"Przeciętna miesięczna renta brutto z tytułu niezdolności do pracy, system pozarolniczy","Average monthly gross disability pension, non-agricultural system",false
+"gus_bdl:P2861:osoba:osoby pobierające emerytury i renty, rolnicy indywidualni",Rolnicy indywidualni pobierający emerytury i renty,Individual farmers receiving pensions and disability benefits,false
+gus_bdl:P2861:osoba:osoby pobierające świadczenia z pozarolniczego systemu ubezpieczeń społecznych razem,"Osoby pobierające świadczenia z pozarolniczego systemu ubezpieczeń społecznych, ogółem","Persons receiving non-agricultural social insurance benefits, total",false
+gus_bdl:P2861:osoba:osoby z pozarolniczego systemu ubezpieczeń społecznych pobierające emerytury,Osoby pobierające emerytury z pozarolniczego systemu ubezpieczeń społecznych,"Persons receiving retirement pensions, non-agricultural social insurance system",false
+gus_bdl:P2861:osoba:osoby z pozarolniczego systemu ubezpieczeń społecznych pobierające renty rodzinne,Osoby pobierające renty rodzinne z pozarolniczego systemu ubezpieczeń społecznych,"Persons receiving survivor's pensions, non-agricultural social insurance system",false
+gus_bdl:P2861:osoba:osoby z pozarolniczego systemu ubezpieczeń społecznych pobierające renty z tytułu niezdolności do pracy,"Osoby pobierające renty z tytułu niezdolności do pracy, system pozarolniczy","Persons receiving disability pensions, non-agricultural system",false
+gus_bdl:P2861:osoba:osoby z pozarolniczego systemu ubezpieczeń społecznych pobierające renty z tytułu niezdolności do pracy na 1000 mieszkańców,"Osoby z rentą z tytułu niezdolności do pracy, system pozarolniczy, na 1000 mieszkańców","Disability pension recipients, non-agricultural system, per 1,000 inhabitants",false
+gus_bdl:P2861:osoba:przeciętna liczba emerytów i rencistów ogółem,Przeciętna liczba emerytów i rencistów ogółem,"Average number of pensioners (retirement and disability), total",false
+gus_bdl:P2862:%:nakłady inwestycyjne w przedsiębiorstwach,Nakłady inwestycyjne w przedsiębiorstwach (struktura procentowa),Investment outlays in enterprises (percentage structure),true
+gus_bdl:P2862:%:wartość brutto środków trwałych w przedsiębiorstwach,Wartość brutto środków trwałych w przedsiębiorstwach (struktura procentowa),Gross value of fixed assets in enterprises (percentage structure),true
+gus_bdl:P2862:tys. zł:nakłady inwestycyjne w przedsiębiorstwach,Nakłady inwestycyjne w przedsiębiorstwach,Investment outlays in enterprises,false
+gus_bdl:P2862:tys. zł:wartość brutto środków trwałych w przedsiębiorstwach,Wartość brutto środków trwałych w przedsiębiorstwach,Gross value of fixed assets in enterprises,false
+gus_bdl:P2869,Strukturalna statystyka przedsiębiorstw wg PKD 2007 (jednostki lokalne),Structural business statistics by NACE 2007 (local units),true
+gus_bdl:P2917,Ceny detaliczne wybranych towarów i usług konsumpcyjnych (dane miesięczne),Retail prices of selected consumer goods and services (monthly data),false
+gus_bdl:P2919,Dochody ogółem wg działów Klasyfikacji Budżetowej,Total revenue by budget classification division,false
+gus_bdl:P2920,Wydatki ogółem wg działów Klasyfikacji Budżetowej,Total expenditure by budget classification division,false
+gus_bdl:P2955:-,Wskaźnik cen towarów i usług konsumpcyjnych (COICOP 1999),Consumer price index (COICOP 1999),true
+gus_bdl:P2961:osoba,Bezrobotni zarejestrowani według płci (dane miesięczne),Registered unemployed by sex (monthly data),false
+gus_bdl:P2968,Przeciętne ceny uzyskiwane przez rolników na targowiskach (dane miesięczne),Average prices received by farmers at marketplaces (monthly data),false
+gus_bdl:P2969,"Budynki niemieszkalne, zbiorowego zamieszkania i domy letnie oddane do użytkowania","Non-residential, communal residence buildings and holiday houses completed",false
+gus_bdl:P2988,"Zatrudnieni wg sekcji, sektorów własności i płci","Employed persons by section, ownership sector and sex",false
+gus_bdl:P3001,Podmioty wg sekcji i działów PKD 2007 oraz sektorów własności,Entities by NACE 2007 section and division and ownership sector,false
+gus_bdl:P3002,Podmioty nowo zarejestrowane wg sekcji i działów PKD 2007 oraz sektorów własności,Newly registered entities by NACE 2007 section and division and ownership sector,false
+gus_bdl:P3003,Podmioty wyrejestrowane wg sekcji i działów PKD 2007 oraz sektorów własności,Deregistered entities by NACE 2007 section and division and ownership sector,false
+gus_bdl:P3135,NSRO 2007–2013: wartość projektów PO Innowacyjna Gospodarka wg osi i źródeł finansowania,NSRO 2007–2013: Innovative Economy OP project value by axis and funding source,false
+gus_bdl:P3136,NSRO 2007–2013: wartość projektów PO Kapitał Ludzki wg osi i źródeł finansowania,NSRO 2007–2013: Human Capital OP project value by axis and funding source,false
+gus_bdl:P3138,NSRO 2007–2013: wartość projektów PO Rozwój Polski Wschodniej wg osi i źródeł finansowania,NSRO 2007–2013: Development of Eastern Poland OP project value by axis and funding source,false
+gus_bdl:P3139,NSRO 2007–2013: wartość projektów RPO woj. dolnośląskiego wg osi i źródeł finansowania,NSRO 2007–2013: Lower Silesia regional OP project value by axis and funding source,false
+gus_bdl:P3141,NSRO 2007–2013: wartość projektów RPO woj. lubelskiego wg osi i źródeł finansowania,NSRO 2007–2013: Lublin regional OP project value by axis and funding source,false
+gus_bdl:P3142,NSRO 2007–2013: wartość projektów RPO woj. lubuskiego wg osi i źródeł finansowania,NSRO 2007–2013: Lubusz regional OP project value by axis and funding source,false
+gus_bdl:P3143,NSRO 2007–2013: wartość projektów RPO woj. łódzkiego wg osi i źródeł finansowania,NSRO 2007–2013: Łódź regional OP project value by axis and funding source,false
+gus_bdl:P3144,NSRO 2007–2013: wartość projektów RPO woj. małopolskiego wg osi i źródeł finansowania,NSRO 2007–2013: Lesser Poland regional OP project value by axis and funding source,false
+gus_bdl:P3145,NSRO 2007–2013: wartość projektów RPO woj. mazowieckiego wg osi i źródeł finansowania,NSRO 2007–2013: Mazovia regional OP project value by axis and funding source,false
+gus_bdl:P3146,NSRO 2007–2013: wartość projektów RPO woj. opolskiego wg osi i źródeł finansowania,NSRO 2007–2013: Opole regional OP project value by axis and funding source,false
+gus_bdl:P3147,NSRO 2007–2013: wartość projektów RPO woj. podkarpackiego wg osi i źródeł finansowania,NSRO 2007–2013: Subcarpathia regional OP project value by axis and funding source,false
+gus_bdl:P3148,NSRO 2007–2013: wartość projektów RPO woj. podlaskiego wg osi i źródeł finansowania,NSRO 2007–2013: Podlasie regional OP project value by axis and funding source,false
+gus_bdl:P3149,NSRO 2007–2013: wartość projektów RPO woj. pomorskiego wg osi i źródeł finansowania,NSRO 2007–2013: Pomerania regional OP project value by axis and funding source,false
+gus_bdl:P3150,NSRO 2007–2013: wartość projektów RPO woj. śląskiego wg osi i źródeł finansowania,NSRO 2007–2013: Silesia regional OP project value by axis and funding source,false
+gus_bdl:P3151,NSRO 2007–2013: wartość projektów RPO woj. świętokrzyskiego wg osi i źródeł finansowania,NSRO 2007–2013: Świętokrzyskie regional OP project value by axis and funding source,false
+gus_bdl:P3153,NSRO 2007–2013: wartość projektów RPO woj. wielkopolskiego wg osi i źródeł finansowania,NSRO 2007–2013: Greater Poland regional OP project value by axis and funding source,false
+gus_bdl:P3215,PO Ryby 2007–2013: całkowita wartość projektów wg osi priorytetowych i źródeł finansowania,Fisheries OP 2007–2013: total project value by priority axis and funding source,false
+gus_bdl:P3318,Płatności narastająco dla kampanii 2007–2023,Cumulative payments for campaigns 2007–2023,true
+gus_bdl:P3438,"Dzieci w przedszkolach wg wieku, płci i organu prowadzącego","Children in kindergartens by age, sex and managing authority",false
+gus_bdl:P3447,"Ludność wg funkcjonalnych grup wieku i płci, miasto i wieś","Population by functional age group and sex, urban and rural areas",false
+gus_bdl:P3472,Ludność wg pojedynczych roczników wieku i płci (dane półroczne),Population by single year of age and sex (half-yearly data),false
+"gus_bdl:P3502:-:dynamika produktu krajowego brutto ogółem, rok poprzedni=100","Produkt krajowy brutto ogółem, dynamika (rok poprzedni = 100)","Gross domestic product, total, growth index (previous year = 100)",false
+gus_bdl:P3561,Prognoza ludności wg płci i funkcjonalnych grup wieku (na bazie NSP 2011),Population projection by sex and functional age group (based on 2011 Census),false
+gus_bdl:P3568,Wydatki funduszu sołeckiego w wybranych działach,Village fund expenditure in selected sections,false
+gus_bdl:P3576,Wnioski o przyznanie płatności w ramach jednej kampanii,Payment applications within a single campaign,false
+gus_bdl:P3577,Powierzchnia lub ilość objęta wnioskami o płatność w jednej kampanii,Area or quantity covered by payment applications in a single campaign,false
+gus_bdl:P3578,Płatności w ramach jednej kampanii,Payments within a single campaign,false
+gus_bdl:P3682,Wartość umów i decyzji o dofinansowanie wg programów operacyjnych i źródeł finansowania,Value of co-financing agreements and decisions by operational programme and funding source,false
+gus_bdl:P3683,Umowy o dofinansowanie: PO Infrastruktura i Środowisko wg osi i źródeł finansowania,Co-financing agreements: Infrastructure and Environment OP by axis and funding source,true
+gus_bdl:P3684,Umowy o dofinansowanie: PO Inteligentny Rozwój wg osi i źródeł finansowania,Co-financing agreements: Smart Growth OP by axis and funding source,true
+gus_bdl:P3685,Umowy o dofinansowanie: PO Polska Cyfrowa wg osi i źródeł finansowania,Co-financing agreements: Digital Poland OP by axis and funding source,true
+gus_bdl:P3686,Umowy o dofinansowanie: PO Polska Wschodnia wg osi i źródeł finansowania,Co-financing agreements: Eastern Poland OP by axis and funding source,true
+gus_bdl:P3690,Umowy o dofinansowanie: PO Wiedza Edukacja Rozwój wg osi i źródeł finansowania,Co-financing agreements: Knowledge Education Development OP by axis and funding source,true
+gus_bdl:P3691,Umowy o dofinansowanie: RPO woj. dolnośląskiego wg osi i źródeł finansowania,Co-financing agreements: Lower Silesia regional OP by axis and funding source,true
+gus_bdl:P3692,RPO woj. kujawsko-pomorskiego wg osi priorytetowych i źródeł finansowania,Kujawsko-Pomorskie Regional Operational Programme by priority axis and funding source,false
+gus_bdl:P3693,RPO woj. lubelskiego wg osi priorytetowych i źródeł finansowania,Lubelskie Regional Operational Programme by priority axis and funding source,false
+gus_bdl:P3695,RPO woj. łódzkiego wg osi priorytetowych i źródeł finansowania,Łódzkie Regional Operational Programme by priority axis and funding source,false
+gus_bdl:P3696,RPO woj. małopolskiego wg osi priorytetowych i źródeł finansowania,Małopolskie Regional Operational Programme by priority axis and funding source,false
+gus_bdl:P3697,RPO woj. mazowieckiego wg osi priorytetowych i źródeł finansowania,Mazowieckie Regional Operational Programme by priority axis and funding source,false
+gus_bdl:P3698,RPO woj. opolskiego wg osi priorytetowych i źródeł finansowania,Opolskie Regional Operational Programme by priority axis and funding source,false
+gus_bdl:P3701,RPO woj. pomorskiego wg osi priorytetowych i źródeł finansowania,Pomorskie Regional Operational Programme by priority axis and funding source,false
+gus_bdl:P3702,RPO woj. śląskiego wg osi priorytetowych i źródeł finansowania,Śląskie Regional Operational Programme by priority axis and funding source,false
+gus_bdl:P3703,RPO woj. świętokrzyskiego wg osi priorytetowych i źródeł finansowania,Świętokrzyskie Regional Operational Programme by priority axis and funding source,false
+gus_bdl:P3704,RPO woj. warmińsko-mazurskiego wg osi priorytetowych i źródeł finansowania,Warmińsko-Mazurskie Regional Operational Programme by priority axis and funding source,false
+gus_bdl:P3707,Wartość skorygowanych wniosków o płatność do certyfikacji wg źródeł finansowania,Value of corrected payment claims for certification by funding source,false
+gus_bdl:P3718,RPO woj. łódzkiego wg osi priorytetowych i źródeł finansowania (druga seria),Łódzkie Regional Operational Programme by priority axis and funding source (second series),true
+gus_bdl:P3722,RPO woj. podkarpackiego wg osi priorytetowych i źródeł finansowania,Podkarpackie Regional Operational Programme by priority axis and funding source,false
+gus_bdl:P3731,Liczba i wartość złożonych wniosków o dofinansowanie wg priorytetów,Number and value of submitted funding applications by priority,false
+gus_bdl:P3762,Branżowe szkoły I i II stopnia wg organu prowadzącego i typu,"Sectoral vocational schools, levels I and II, by governing body and type",false
+gus_bdl:P3788:zł:ogółem,Średnia cena za 1 m2 lokali mieszkalnych sprzedanych na rynku – ogółem,Average price per m2 of dwellings sold in market transactions – total,false
+gus_bdl:P3788:zł:rynek pierwotny,Średnia cena za 1 m2 lokali mieszkalnych sprzedanych na rynku pierwotnym,Average price per m2 of dwellings sold in market transactions – primary market,false
+gus_bdl:P3788:zł:rynek wtórny,Średnia cena za 1 m2 lokali mieszkalnych sprzedanych na rynku wtórnym,Average price per m2 of dwellings sold in market transactions – secondary market,false
+gus_bdl:P3794:zł:ogółem,Średnia cena za 1 m2 lokali mieszkalnych sprzedanych na rynku – ogółem (kwartalna),Average price per m2 of dwellings sold in market transactions – total (quarterly),false
+gus_bdl:P3794:zł:rynek pierwotny,Średnia cena za 1 m2 lokali mieszkalnych sprzedanych na rynku pierwotnym (kwartalna),Average price per m2 of dwellings sold – primary market (quarterly),false
+gus_bdl:P3794:zł:rynek wtórny,Średnia cena za 1 m2 lokali mieszkalnych sprzedanych na rynku wtórnym (kwartalna),Average price per m2 of dwellings sold – secondary market (quarterly),false
+gus_bdl:P3821,Mieszkania oddane do użytkowania (kwartalnie),Dwellings completed (quarterly),false
+gus_bdl:P3824:-:izby,Mieszkania oddane do użytkowania – liczba izb,Dwellings completed – number of rooms,false
+gus_bdl:P3824:-:mieszkania,Mieszkania oddane do użytkowania – liczba mieszkań,Dwellings completed – number of dwellings,false
+gus_bdl:P3824:m2:powierzchnia użytkowa mieszkań,Mieszkania oddane do użytkowania – powierzchnia użytkowa,Dwellings completed – usable floor area,false
+gus_bdl:P3883,Wydatki rozwojowe ze środków krajowych,Development expenditure from national funds,false
+gus_bdl:P3968,Ludność w wieku 15–89 lat wg płci i wieku,Population aged 15–89 by sex and age,false
+gus_bdl:P3969,Aktywność ekonomiczna ludności wg miejsca zamieszkania,Economic activity of the population by place of residence,false
+gus_bdl:P3974,Współczynnik aktywności zawodowej wg płci i wieku,Labour force participation rate by sex and age,false
+gus_bdl:P3977,"Zgony wg wybranych przyczyn i płci, miasta i wieś, na 100 tys. ludności","Deaths by selected causes and sex, urban and rural, per 100,000 population",false
+gus_bdl:P3980,Aktywni zawodowo wg płci i wieku,Economically active persons by sex and age,false
+gus_bdl:P3984,"Zgony niemowląt wg wybranych przyczyn i płci, na 100 tys. urodzeń żywych","Infant deaths by selected causes and sex, per 100,000 live births",false
+gus_bdl:P4013,Dzieci w wieku przedszkolnym i objęte wychowaniem przedszkolnym oraz odsetek objętych,"Preschool-age children, children in preschool education and enrolment share",false
+gus_bdl:P4040,Małżeństwa zawarte wg wieku nowożeńców,Marriages contracted by age of spouses,false
+gus_bdl:P4135,Nowe budynki mieszkalne oddane do użytkowania wg technologii (kwartalnie),New residential buildings completed by construction technology (quarterly),false
+gus_bdl:P4136,Nowe budynki mieszkalne oddane do użytkowania według kondygnacji (kwartalnie),New residential buildings completed by number of storeys (quarterly),false
+gus_bdl:P4216,Mieszkania (dane kwartalne),Dwellings (quarterly data),true
+gus_bdl:P4217,Nowe budynki mieszkalne (dane kwartalne),New residential buildings (quarterly data),true
+gus_bdl:P4304,"Ludność według płci, kraju urodzenia i grup wieku","Population by sex, country of birth and age group",false
+gus_bdl:P4310,"Ludność według płci, kraju obywatelstwa i grup wieku","Population by sex, country of citizenship and age group",false
+gus_bdl:P4316,"Ludność rezydująca według płci, kraju urodzenia i grup wieku","Resident population by sex, country of birth and age group",false
+gus_bdl:P4317,"Ludność rezydująca według płci, kraju obywatelstwa i grup wieku","Resident population by sex, country of citizenship and age group",false
+gus_bdl:P4334:-:oferty pracy w ciągu roku,Oferty pracy w ciągu roku,Job offers during the year,false
+gus_bdl:P4334:osoba:zarejestrowani bezrobotni na 1 ofertę pracy,Zarejestrowani bezrobotni na 1 ofertę pracy,Registered unemployed per job offer,false
+gus_bdl:P4334:osoba:zarejestrowani bezrobotni ogółem - suma stanów miesięcznych,Zarejestrowani bezrobotni ogółem – suma stanów miesięcznych,Total registered unemployed – sum of monthly stocks,false
+gus_bdl:P4567,"Fundusze Europejskie na Infrastrukturę, Klimat, Środowisko 2021–2027 wg priorytetów","European Funds for Infrastructure, Climate, Environment 2021–2027 by priority",false
+gus_bdl:P4574,Fundusze Europejskie dla Dolnego Śląska 2021–2027 wg priorytetów,European Funds for Lower Silesia 2021–2027 by priority,false
+gus_bdl:P4575,Fundusze Europejskie dla Kujaw i Pomorza 2021–2027 wg priorytetów,European Funds for Kujawy and Pomerania 2021–2027 by priority,false
+gus_bdl:P4576,Fundusze Europejskie dla Lubelskiego 2021–2027 wg priorytetów,European Funds for Lubelskie 2021–2027 by priority,false
+gus_bdl:P4577,Fundusze Europejskie dla Lubuskiego 2021–2027 wg priorytetów,European Funds for Lubuskie 2021–2027 by priority,false
+gus_bdl:P4578,Fundusze Europejskie dla Łódzkiego 2021–2027 wg priorytetów,European Funds for Łódzkie 2021–2027 by priority,false
+gus_bdl:P4579,Fundusze Europejskie dla Małopolski 2021–2027 wg priorytetów,European Funds for Małopolska 2021–2027 by priority,false
+gus_bdl:P4580,Fundusze Europejskie dla Mazowsza 2021–2027 wg priorytetów,European Funds for Mazovia 2021–2027 by priority,false
+gus_bdl:P4581,Fundusze Europejskie dla Opolskiego 2021–2027 wg priorytetów,European Funds for Opolskie 2021–2027 by priority,false
+gus_bdl:P4582,Fundusze Europejskie dla Podkarpacia 2021–2027 wg priorytetów,European Funds for Podkarpacie 2021–2027 by priority,false
+gus_bdl:P4583,Fundusze Europejskie dla Podlaskiego 2021–2027 wg priorytetów,European Funds for Podlaskie 2021–2027 by priority,false
+gus_bdl:P4584,Fundusze Europejskie dla Pomorza 2021–2027 wg priorytetów,European Funds for Pomerania 2021–2027 by priority,false
+gus_bdl:P4585,Fundusze Europejskie dla Śląskiego 2021–2027 wg priorytetów,European Funds for Silesia 2021–2027 by priority,false
+gus_bdl:P4586,Fundusze Europejskie dla Świętokrzyskiego 2021–2027 wg priorytetów,European Funds for Świętokrzyskie 2021–2027 by priority,false
+gus_bdl:P4587,Fundusze Europejskie dla Warmii i Mazur 2021–2027 wg priorytetów,European Funds for Warmia and Mazury 2021–2027 by priority,false
+gus_bdl:P4588,Fundusze Europejskie dla Wielkopolski 2021–2027 wg priorytetów,European Funds for Wielkopolska 2021–2027 by priority,false
+gus_bdl:P4589,Fundusze Europejskie dla Pomorza Zachodniego 2021–2027 wg priorytetów,European Funds for West Pomerania 2021–2027 by priority,false
+gus_bdl:P4610:zł:wg miejsca zamieszkania,Mediana miesięcznych wynagrodzeń brutto wg miejsca zamieszkania,Median monthly gross wages by place of residence,false
+gus_bdl:P4610:zł:wg siedziby podmiotu,Mediana miesięcznych wynagrodzeń brutto wg siedziby podmiotu,Median monthly gross wages by location of employer,false
+gus_bdl:P4635:-:edukacja - analogiczny okres poprzedniego roku = 100,"Wskaźnik cen konsumpcyjnych: edukacja, analogiczny okres roku poprzedniego = 100","Consumer price index: education, same period of previous year = 100",false
+gus_bdl:P4635:-:edukacja - okres poprzedni = 100,"Wskaźnik cen konsumpcyjnych: edukacja, okres poprzedni = 100","Consumer price index: education, previous period = 100",false
+gus_bdl:P4635:-:mieszkanie - analogiczny okres poprzedniego roku = 100,"Wskaźnik cen konsumpcyjnych: mieszkanie, analogiczny okres roku poprzedniego = 100","Consumer price index: housing, same period of previous year = 100",false
+gus_bdl:P4635:-:mieszkanie - okres poprzedni = 100,"Wskaźnik cen konsumpcyjnych: mieszkanie, okres poprzedni = 100","Consumer price index: housing, previous period = 100",false
+gus_bdl:P4635:-:napoje alkoholowe i wyroby tytoniowe - okres poprzedni = 100,"Wskaźnik cen konsumpcyjnych: napoje alkoholowe i wyroby tytoniowe, okres poprzedni = 100","Consumer price index: alcoholic beverages and tobacco, previous period = 100",false
+gus_bdl:P4635:-:odzież i obuwie - analogiczny okres poprzedniego roku = 100,"Wskaźnik cen konsumpcyjnych: odzież i obuwie, analogiczny okres roku poprzedniego = 100","Consumer price index: clothing and footwear, same period of previous year = 100",false
+gus_bdl:P4635:-:odzież i obuwie - okres poprzedni = 100,"Wskaźnik cen konsumpcyjnych: odzież i obuwie, okres poprzedni = 100","Consumer price index: clothing and footwear, previous period = 100",false
+gus_bdl:P4635:-:ogółem - analogiczny okres poprzedniego roku = 100,"Wskaźnik cen konsumpcyjnych ogółem, analogiczny okres poprzedniego roku = 100","Consumer price index, total, same period of previous year = 100",false
+gus_bdl:P4635:-:ogółem - okres poprzedni = 100,"Wskaźnik cen konsumpcyjnych ogółem, okres poprzedni = 100","Consumer price index, total, previous period = 100",false
+"gus_bdl:P4635:-:rekreacja, sport i kultura - okres poprzedni = 100","Wskaźnik cen konsumpcyjnych: rekreacja, sport i kultura, okres poprzedni = 100","Consumer price index: recreation, sport and culture, previous period = 100",false
+gus_bdl:P4635:-:transport - analogiczny okres poprzedniego roku = 100,"Wskaźnik cen konsumpcyjnych: transport, analogiczny okres poprzedniego roku = 100","Consumer price index: transport, same period of previous year = 100",false
+gus_bdl:P4635:-:transport - okres poprzedni = 100,"Wskaźnik cen konsumpcyjnych: transport, okres poprzedni = 100","Consumer price index: transport, previous period = 100",false
+gus_bdl:P4635:-:zdrowie - analogiczny okres poprzedniego roku = 100,"Wskaźnik cen konsumpcyjnych: zdrowie, analogiczny okres poprzedniego roku = 100","Consumer price index: health, same period of previous year = 100",false
+gus_bdl:P4635:-:zdrowie - okres poprzedni = 100,"Wskaźnik cen konsumpcyjnych: zdrowie, okres poprzedni = 100","Consumer price index: health, previous period = 100",false
+gus_bdl:P4635:-:żywność i napoje bezalkoholowe - okres poprzedni = 100,"Wskaźnik cen konsumpcyjnych: żywność i napoje bezalkoholowe, okres poprzedni = 100","Consumer price index: food and non-alcoholic beverages, previous period = 100",false

@@ -1,0 +1,10 @@
+measure_key,name_pl,name_en,unclear
+un_wpp:LEx:estimate,"Oczekiwana długość życia przy urodzeniu, ogółem (oszacowanie)","Life expectancy at birth, both sexes (estimate)",false
+un_wpp:LEx:projection,"Oczekiwana długość życia przy urodzeniu, ogółem (prognoza, wariant średni)","Life expectancy at birth, both sexes (projection, medium variant)",false
+un_wpp:MedianAgePop:estimate,Mediana wieku ludności (oszacowanie),Median age of the population (estimate),false
+un_wpp:MedianAgePop:projection,"Mediana wieku ludności (prognoza, wariant średni)","Median age of the population (projection, medium variant)",false
+un_wpp:OldAgeDependency:projection,Współczynnik obciążenia demograficznego osobami 65+ na 100 osób w wieku 15–64 (prognoza),"Old-age dependency ratio, 65+ per 100 aged 15–64 (projection, medium variant)",false
+un_wpp:TFR:estimate,Współczynnik dzietności ogółem (oszacowanie),Total fertility rate (estimate),false
+un_wpp:TFR:projection,"Współczynnik dzietności ogółem (prognoza, wariant średni)","Total fertility rate (projection, medium variant)",false
+un_wpp:TPopulation1July:estimate,Ludność ogółem na 1 lipca (oszacowanie),Total population on 1 July (estimate),false
+un_wpp:TPopulation1July:projection,"Ludność ogółem na 1 lipca (prognoza, wariant średni)","Total population on 1 July (projection, medium variant)",false

@@ -1,0 +1,44 @@
+measure_key,name_pl,name_en,unclear
+ecb:BSI:M10:1:E,"Agregat pieniężny M1, stan","Monetary aggregate M1, stocks",false
+ecb:BSI:M10:I:A,"Agregat pieniężny M1, roczna stopa wzrostu","Monetary aggregate M1, annual growth rate",false
+ecb:BSI:M10:I:E,"Agregat pieniężny M1, indeks","Monetary aggregate M1, index",false
+ecb:BSI:M20:1:E,"Agregat pieniężny M2, stan","Monetary aggregate M2, stocks",false
+ecb:BSI:M20:I:A,"Agregat pieniężny M2, roczna stopa wzrostu","Monetary aggregate M2, annual growth rate",false
+ecb:BSI:M20:I:E,"Agregat pieniężny M2, indeks","Monetary aggregate M2, index",false
+ecb:BSI:M30:1:E,"Agregat pieniężny M3, stan","Monetary aggregate M3, stocks",false
+ecb:BSI:M30:I:A,"Agregat pieniężny M3, roczna stopa wzrostu","Monetary aggregate M3, annual growth rate",false
+ecb:BSI:M30:I:E,"Agregat pieniężny M3, indeks","Monetary aggregate M3, index",false
+ecb:EST:WT,Krótkoterminowa stopa euro (€STR),Euro short-term rate (€STR),false
+ecb:EXR:D:BGN:EUR,"Kurs euro do lewa bułgarskiego, dzienny kurs referencyjny EBC","Euro to Bulgarian lev, ECB daily reference rate",false
+ecb:EXR:D:CHF:EUR,"Kurs euro do franka szwajcarskiego, dzienny kurs referencyjny EBC","Euro to Swiss franc, ECB daily reference rate",false
+ecb:EXR:D:CNY:EUR,"Kurs euro do juana chińskiego, dzienny kurs referencyjny EBC","Euro to Chinese yuan renminbi, ECB daily reference rate",false
+ecb:EXR:D:CZK:EUR,"Kurs euro do korony czeskiej, dzienny kurs referencyjny EBC","Euro to Czech koruna, ECB daily reference rate",false
+ecb:EXR:D:DKK:EUR,"Kurs euro do korony duńskiej, dzienny kurs referencyjny EBC","Euro to Danish krone, ECB daily reference rate",false
+ecb:EXR:D:GBP:EUR,"Kurs euro do funta szterlinga, dzienny kurs referencyjny EBC","Euro to pound sterling, ECB daily reference rate",false
+ecb:EXR:D:HUF:EUR,"Kurs euro do forinta węgierskiego, dzienny kurs referencyjny EBC","Euro to Hungarian forint, ECB daily reference rate",false
+ecb:EXR:D:JPY:EUR,"Kurs euro do jena japońskiego, dzienny kurs referencyjny EBC","Euro to Japanese yen, ECB daily reference rate",false
+ecb:EXR:D:NOK:EUR,"Kurs euro do korony norweskiej, dzienny kurs referencyjny EBC","Euro to Norwegian krone, ECB daily reference rate",false
+ecb:EXR:D:PLN:EUR,"Kurs euro do złotego, dzienny kurs referencyjny EBC","Euro to Polish zloty, ECB daily reference rate",false
+ecb:EXR:D:RON:EUR,"Kurs euro do lei rumuńskiego, dzienny kurs referencyjny EBC","Euro to Romanian leu, ECB daily reference rate",false
+ecb:EXR:D:SEK:EUR,"Kurs euro do korony szwedzkiej, dzienny kurs referencyjny EBC","Euro to Swedish krona, ECB daily reference rate",false
+ecb:EXR:D:USD:EUR,"Kurs euro do dolara amerykańskiego, dzienny kurs referencyjny EBC","Euro to US dollar, ECB daily reference rate",false
+ecb:EXR:M:BGN:EUR,"Kurs euro do lewa bułgarskiego, średni miesięczny kurs referencyjny EBC","Euro to Bulgarian lev, ECB monthly average reference rate",false
+ecb:EXR:M:CHF:EUR,"Kurs euro do franka szwajcarskiego, średni miesięczny kurs referencyjny EBC","Euro to Swiss franc, ECB monthly average reference rate",false
+ecb:EXR:M:CNY:EUR,"Kurs euro do juana chińskiego, średni miesięczny kurs referencyjny EBC","Euro to Chinese yuan renminbi, ECB monthly average reference rate",false
+ecb:EXR:M:CZK:EUR,"Kurs euro do korony czeskiej, średni miesięczny kurs referencyjny EBC","Euro to Czech koruna, ECB monthly average reference rate",false
+ecb:EXR:M:DKK:EUR,"Kurs euro do korony duńskiej, średni miesięczny kurs referencyjny EBC","Euro to Danish krone, ECB monthly average reference rate",false
+ecb:EXR:M:GBP:EUR,"Kurs euro do funta szterlinga, średni miesięczny kurs referencyjny EBC","Euro to pound sterling, ECB monthly average reference rate",false
+ecb:EXR:M:HUF:EUR,"Kurs euro do forinta węgierskiego, średni miesięczny kurs referencyjny EBC","Euro to Hungarian forint, ECB monthly average reference rate",false
+ecb:EXR:M:JPY:EUR,"Kurs euro do jena japońskiego, średni miesięczny kurs referencyjny EBC","Euro to Japanese yen, ECB monthly average reference rate",false
+ecb:EXR:M:NOK:EUR,"Kurs euro do korony norweskiej, średni miesięczny kurs referencyjny EBC","Euro to Norwegian krone, ECB monthly average reference rate",false
+ecb:EXR:M:PLN:EUR,"Kurs euro do złotego, średni miesięczny kurs referencyjny EBC","Euro to Polish zloty, ECB monthly average reference rate",false
+ecb:EXR:M:RON:EUR,"Kurs euro do lei rumuńskiego, średni miesięczny kurs referencyjny EBC","Euro to Romanian leu, ECB monthly average reference rate",false
+ecb:EXR:M:SEK:EUR,"Kurs euro do korony szwedzkiej, średni miesięczny kurs referencyjny EBC","Euro to Swedish krona, ECB monthly average reference rate",false
+ecb:EXR:M:USD:EUR,"Kurs euro do dolara amerykańskiego, średni miesięczny kurs referencyjny EBC","Euro to US dollar, ECB monthly average reference rate",false
+ecb:FM:DFR,"Stopa depozytowa EBC (na koniec dnia), poziom w dniach zmian","ECB deposit facility rate, level at dates of changes",false
+ecb:FM:MLFR,"Stopa kredytu lombardowego EBC (krańcowa linia kredytowa), poziom w dniach zmian","ECB marginal lending facility rate, level at dates of changes",false
+ecb:FM:MRR_FR,"Stopa główna EBC: przetargi o stałej stopie (operacje refinansujące), poziom","ECB main refinancing operations, fixed rate tenders, level at dates of changes",false
+ecb:FM:MRR_MBR,"Stopa główna EBC: przetargi o zmiennej stopie (minimalna stopa oferty), poziom","ECB main refinancing operations, variable rate tenders (minimum bid rate), level",false
+ecb:HICP:000000:ANR,Inflacja HICP ogółem – roczna zmiana,"HICP inflation, all items – annual rate of change",false
+ecb:ICP:000000:ANR,"Inflacja HICP, indeks ogólny – roczna zmiana (seria wygaszona)",HICP overall index – annual rate of change (discontinued series),false
+ecb:IRS:L40,Długoterminowa stopa procentowa do oceny konwergencji (10 lat),Long-term interest rate for convergence assessment (10-year),false

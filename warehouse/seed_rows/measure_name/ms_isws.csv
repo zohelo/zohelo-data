@@ -1,0 +1,10 @@
+measure_key,name_pl,name_en,unclear
+ms_isws:adoptions:cases:granted,Przysposobienia orzeczone przez sądy rodzinne,Adoptions granted by family courts,false
+ms_isws:adoptions:cases:incoming,"Sprawy o przysposobienie, które wpłynęły do sądów rodzinnych",Adoption cases received by family courts,false
+ms_isws:adoptions:cases:pending,Sprawy o przysposobienie pozostałe na koniec roku,Adoption cases pending at end of year,false
+ms_isws:adoptions:cases:resolved,Sprawy o przysposobienie załatwione przez sądy rodzinne,Adoption cases resolved by family courts,false
+ms_isws:caseload:cases:incoming,"Sprawy, które wpłynęły do sądów powszechnych",Cases received by common courts,false
+ms_isws:caseload:cases:pending,Sprawy w sądach powszechnych pozostałe na koniec roku,Cases pending in common courts at end of year,false
+ms_isws:caseload:cases:resolved,Sprawy załatwione przez sądy powszechne,Cases resolved by common courts,false
+ms_isws:duration:months:avg_duration,Średni czas trwania postępowań sądowych w wybranych kategoriach spraw,"Average duration of court proceedings, selected case categories",false
+ms_isws:notarial_acts:acts:acts,Sporządzone akty notarialne,Notarial acts drawn up,false
