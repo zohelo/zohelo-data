@@ -2,7 +2,7 @@ id: GL-034
 name: IEA Data Explorer
 short_name: IEA Data Explorer
 provider: International Energy Agency
-status: reviewing
+status: parked
 family: G
 kpi: true
 geography: worldwide
@@ -43,6 +43,7 @@ research:
   evidence: tested
   connection: tested
   blockers:
+  - 'Owner decision 30 Nov 2026 (register review, group C international organisations): parked for now. Permission emails, policy questions and approvals are handled later in a dedicated owner session; the owner question below stays the open item.'
   - 'Owner question: IEA datasets are "Non-CC Material" (https://www.iea.org/terms/terms-of-use-for-non-cc-material, as
     recorded in this entry''s licence notes): no sharing, only insubstantial amounts in public work, anything more needs a separate licence from rights@iea.org,
     possibly paid; www.iea.org also refuses GitHub runners (robots.txt answers HTTP 403). Do you want us to ask IEA (rights@iea.org)

@@ -2,7 +2,7 @@ id: PLS-008
 name: BIR1 – Internet Database of REGON API
 short_name: GUS REGON BIR1
 provider: Główny Urząd Statystyczny (GUS / Statistics Poland)
-status: reviewing
+status: parked
 family: E
 kpi: false
 geography: Poland
@@ -40,6 +40,7 @@ research:
   evidence: documented
   connection: tested
   blockers:
+  - 'Owner decision 30 Nov 2026 (register review): parked for now. Permission emails, policy questions and approvals are handled later in a dedicated owner session; the owner question below stays the open item.'
   - 'Owner question: the BIR1 API needs a production user key that GUS issues by e-mail (regon_bir@stat.gov.pl) to a named
     applicant who states the calling IP addresses and the expected monthly volume (as recorded in this entry''s licence notes); GitHub-hosted runners
     have no fixed IP addresses, and REGON records of natural persons running a business are personal data. Do you want to

@@ -1,0 +1,9 @@
+measure_key,name_pl,name_en,unclear
+world_bank_gem:CORESA:index,"Inflacja bazowa CPI, wyrównana sezonowo","Core CPI, seasonally adjusted",false
+world_bank_gem:CPTOTSAXN:index,"Indeks cen konsumenckich CPI, wyrównany sezonowo","Consumer price index (CPI), seasonally adjusted",false
+world_bank_gem:CPTOTSAXNZGY:pct,"Wskaźnik cen konsumenckich CPI, rok do roku, bez wyrównania sezonowego","Consumer price index (CPI), year-on-year change, not seasonally adjusted",false
+world_bank_gem:DPANUSSPB:lcu_per_usd,"Kurs walutowy za dolara USA, średnia okresu (nowa waluta, szereg wydłużony wstecz)","Exchange rate per US dollar, period average (new currency, extended backward)",false
+world_bank_gem:IPTOTSAKD:constant_usd,"Produkcja przemysłowa w stałych cenach USD, wyrównana sezonowo","Industrial production, constant US$, seasonally adjusted",false
+world_bank_gem:NYGDPMKTPSAKD:mln_constant_2010_usd,"PKB w stałych cenach 2010 USD, wyrównany sezonowo","GDP, constant 2010 US$, seasonally adjusted",false
+world_bank_gem:RETSALESSA:index,"Indeks wolumenu sprzedaży detalicznej, wyrównany sezonowo","Retail sales volume index, seasonally adjusted",false
+world_bank_gem:UNEMPSA_:pct,"Stopa bezrobocia, wyrównana sezonowo","Unemployment rate, seasonally adjusted",false

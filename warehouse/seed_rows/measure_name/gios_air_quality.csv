@@ -1,0 +1,6 @@
+measure_key,name_pl,name_en,unclear
+gios_air_quality:air_daily:ug_m3:NO2,Średnie dobowe stężenie dwutlenku azotu (NO2),Daily mean concentration of nitrogen dioxide (NO2),false
+gios_air_quality:air_daily:ug_m3:O3,Średnie dobowe stężenie ozonu (O3),Daily mean concentration of ozone (O3),false
+gios_air_quality:air_daily:ug_m3:PM10,Średnie dobowe stężenie pyłu zawieszonego PM10,Daily mean concentration of PM10 particulate matter,false
+gios_air_quality:air_daily:ug_m3:PM2.5,"Średnie dobowe stężenie pyłu zawieszonego PM2,5",Daily mean concentration of PM2.5 particulate matter,false
+gios_air_quality:air_daily:ug_m3:SO2,Średnie dobowe stężenie dwutlenku siarki (SO2),Daily mean concentration of sulphur dioxide (SO2),false

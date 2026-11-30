@@ -1,0 +1,240 @@
+measure_key,name_pl,name_en,unclear
+nbp_bop:bop_m:EUR:balance_on_goods,Saldo obrotów towarowych,Balance on goods,false
+nbp_bop:bop_m:EUR:balance_on_goods.goods_exports,Towary: eksport,Goods: exports,false
+nbp_bop:bop_m:EUR:balance_on_goods.goods_imports,Towary: import,Goods: imports,false
+nbp_bop:bop_m:EUR:balance_on_primary_income,Saldo dochodów pierwotnych,Balance on primary income,false
+nbp_bop:bop_m:EUR:balance_on_primary_income.primary_income_credit,Dochody pierwotne: uznania (przychody),Primary income: credit,false
+nbp_bop:bop_m:EUR:balance_on_primary_income.primary_income_debit,Dochody pierwotne: obciążenia (rozchody),Primary income: debit,false
+nbp_bop:bop_m:EUR:balance_on_secondary_income,Saldo dochodów wtórnych,Balance on secondary income,false
+nbp_bop:bop_m:EUR:balance_on_secondary_income.secondary_income_credit,Dochody wtórne: uznania (przychody),Secondary income: credit,false
+nbp_bop:bop_m:EUR:balance_on_secondary_income.secondary_income_debit,Dochody wtórne: obciążenia (rozchody),Secondary income: debit,false
+nbp_bop:bop_m:EUR:balance_on_services,Saldo usług,Balance on services,false
+nbp_bop:bop_m:EUR:balance_on_services.services_credit,Usługi: uznania (przychody),Services: credit,false
+nbp_bop:bop_m:EUR:balance_on_services.services_debit,Usługi: obciążenia (rozchody),Services: debit,false
+nbp_bop:bop_m:EUR:capital_account,Saldo rachunku kapitałowego,Capital account balance,false
+nbp_bop:bop_m:EUR:capital_account.capital_account_credit,Rachunek kapitałowy: uznania (przychody),Capital account: credit,false
+nbp_bop:bop_m:EUR:capital_account.capital_account_debit,Rachunek kapitałowy: obciążenia (rozchody),Capital account: debit,false
+nbp_bop:bop_m:EUR:current_account,Saldo rachunku bieżącego,Current account balance,false
+nbp_bop:bop_m:EUR:direct_investment_assets,Inwestycje bezpośrednie: aktywa,Direct investment: assets,false
+nbp_bop:bop_m:EUR:direct_investment_assets.debt_instruments,"Inwestycje bezpośrednie, aktywa: instrumenty dłużne","Direct investment, assets: debt instruments",false
+nbp_bop:bop_m:EUR:direct_investment_assets.equity_and_investment_fund_shares,"Inwestycje bezpośrednie, aktywa: udziały kapitałowe i w funduszach inwestycyjnych","Direct investment, assets: equity and investment fund shares",false
+nbp_bop:bop_m:EUR:direct_investment_liabilities,Inwestycje bezpośrednie: pasywa,Direct investment: liabilities,false
+nbp_bop:bop_m:EUR:direct_investment_liabilities.debt_instruments,"Inwestycje bezpośrednie, pasywa: instrumenty dłużne","Direct investment, liabilities: debt instruments",false
+nbp_bop:bop_m:EUR:direct_investment_liabilities.equity_and_investment_fund_shares,"Inwestycje bezpośrednie, pasywa: udziały kapitałowe i w funduszach inwestycyjnych","Direct investment, liabilities: equity and investment fund shares",false
+nbp_bop:bop_m:EUR:financial_account,Saldo rachunku finansowego,Financial account balance,false
+nbp_bop:bop_m:EUR:financial_derivatives,Instrumenty pochodne,Financial derivatives,false
+nbp_bop:bop_m:EUR:net_errors_and_omissions,Błędy i pominięcia netto,Net errors and omissions,false
+nbp_bop:bop_m:EUR:official_reserve_assets,Oficjalne aktywa rezerwowe,Official reserve assets,false
+nbp_bop:bop_m:EUR:other_investment_assets,Pozostałe inwestycje: aktywa,Other investment: assets,false
+nbp_bop:bop_m:EUR:other_investment_assets.general_government,"Pozostałe inwestycje, aktywa: sektor rządowy i samorządowy","Other investment, assets: general government",false
+nbp_bop:bop_m:EUR:other_investment_assets.mfis,"Pozostałe inwestycje, aktywa: monetarne instytucje finansowe","Other investment, assets: monetary financial institutions",false
+nbp_bop:bop_m:EUR:other_investment_assets.monetary_authorities,"Pozostałe inwestycje, aktywa: władze monetarne","Other investment, assets: monetary authorities",false
+nbp_bop:bop_m:EUR:other_investment_assets.other_sectors,"Pozostałe inwestycje, aktywa: pozostałe sektory","Other investment, assets: other sectors",false
+nbp_bop:bop_m:EUR:other_investment_liabilities,Pozostałe inwestycje: pasywa,Other investment: liabilities,false
+nbp_bop:bop_m:EUR:other_investment_liabilities.general_government,"Pozostałe inwestycje, pasywa: sektor rządowy i samorządowy","Other investment, liabilities: general government",false
+nbp_bop:bop_m:EUR:other_investment_liabilities.mfis,"Pozostałe inwestycje, pasywa: monetarne instytucje finansowe","Other investment, liabilities: monetary financial institutions",false
+nbp_bop:bop_m:EUR:other_investment_liabilities.monetary_authorities,"Pozostałe inwestycje, pasywa: władze monetarne","Other investment, liabilities: monetary authorities",false
+nbp_bop:bop_m:EUR:other_investment_liabilities.other_sectors,"Pozostałe inwestycje, pasywa: pozostałe sektory","Other investment, liabilities: other sectors",false
+nbp_bop:bop_m:EUR:portfolio_investment_assets,Inwestycje portfelowe: aktywa,Portfolio investment: assets,false
+nbp_bop:bop_m:EUR:portfolio_investment_assets.debt_securities,"Inwestycje portfelowe, aktywa: dłużne papiery wartościowe","Portfolio investment, assets: debt securities",false
+nbp_bop:bop_m:EUR:portfolio_investment_assets.equity_securities,"Inwestycje portfelowe, aktywa: udziałowe papiery wartościowe","Portfolio investment, assets: equity securities",false
+nbp_bop:bop_m:EUR:portfolio_investment_liabilities,Inwestycje portfelowe: pasywa,Portfolio investment: liabilities,false
+nbp_bop:bop_m:EUR:portfolio_investment_liabilities.debt_securities,Inwestycje portfelowe – zobowiązania: dłużne papiery wartościowe,Portfolio investment liabilities: debt securities,false
+nbp_bop:bop_m:EUR:portfolio_investment_liabilities.equity_securities,Inwestycje portfelowe – zobowiązania: udziałowe papiery wartościowe,Portfolio investment liabilities: equity securities,false
+nbp_bop:bop_m:PLN:balance_on_goods,Saldo obrotów towarowych,Balance on goods,false
+nbp_bop:bop_m:PLN:balance_on_goods.goods_exports,Towary: eksport,Goods: exports,false
+nbp_bop:bop_m:PLN:balance_on_goods.goods_imports,Towary: import,Goods: imports,false
+nbp_bop:bop_m:PLN:balance_on_primary_income,Saldo dochodów pierwotnych,Balance on primary income,false
+nbp_bop:bop_m:PLN:balance_on_primary_income.primary_income_credit,Dochody pierwotne: wpływy (credit),Primary income: credit,false
+nbp_bop:bop_m:PLN:balance_on_primary_income.primary_income_debit,Dochody pierwotne: wydatki (debit),Primary income: debit,false
+nbp_bop:bop_m:PLN:balance_on_secondary_income,Saldo dochodów wtórnych,Balance on secondary income,false
+nbp_bop:bop_m:PLN:balance_on_secondary_income.secondary_income_credit,Dochody wtórne: wpływy (credit),Secondary income: credit,false
+nbp_bop:bop_m:PLN:balance_on_secondary_income.secondary_income_debit,Dochody wtórne: wydatki (debit),Secondary income: debit,false
+nbp_bop:bop_m:PLN:balance_on_services,Saldo obrotów usługowych,Balance on services,false
+nbp_bop:bop_m:PLN:balance_on_services.services_credit,Usługi: wpływy (credit),Services: credit,false
+nbp_bop:bop_m:PLN:balance_on_services.services_debit,Usługi: wydatki (debit),Services: debit,false
+nbp_bop:bop_m:PLN:capital_account,Saldo rachunku kapitałowego,Capital account balance,false
+nbp_bop:bop_m:PLN:capital_account.capital_account_credit,Rachunek kapitałowy: wpływy (credit),Capital account: credit,false
+nbp_bop:bop_m:PLN:capital_account.capital_account_debit,Rachunek kapitałowy: wydatki (debit),Capital account: debit,false
+nbp_bop:bop_m:PLN:current_account,Saldo rachunku obrotów bieżących,Current account balance,false
+nbp_bop:bop_m:PLN:direct_investment_assets,Inwestycje bezpośrednie – aktywa,Direct investment: assets,false
+nbp_bop:bop_m:PLN:direct_investment_assets.debt_instruments,Inwestycje bezpośrednie – aktywa: instrumenty dłużne,Direct investment assets: debt instruments,false
+nbp_bop:bop_m:PLN:direct_investment_assets.equity_and_investment_fund_shares,Inwestycje bezpośrednie – aktywa: udziały kapitałowe i jednostki funduszy inwestycyjnych,Direct investment assets: equity and investment fund shares,false
+nbp_bop:bop_m:PLN:direct_investment_liabilities,Inwestycje bezpośrednie – zobowiązania,Direct investment: liabilities,false
+nbp_bop:bop_m:PLN:direct_investment_liabilities.debt_instruments,Inwestycje bezpośrednie – zobowiązania: instrumenty dłużne,Direct investment liabilities: debt instruments,false
+nbp_bop:bop_m:PLN:direct_investment_liabilities.equity_and_investment_fund_shares,Inwestycje bezpośrednie – zobowiązania: udziały kapitałowe i jednostki funduszy,Direct investment liabilities: equity and investment fund shares,false
+nbp_bop:bop_m:PLN:financial_account,Saldo rachunku finansowego,Financial account balance,false
+nbp_bop:bop_m:PLN:financial_derivatives,Pochodne instrumenty finansowe,Financial derivatives,false
+nbp_bop:bop_m:PLN:net_errors_and_omissions,Błędy i pominięcia netto,Net errors and omissions,false
+nbp_bop:bop_m:PLN:official_reserve_assets,Oficjalne aktywa rezerwowe,Official reserve assets,false
+nbp_bop:bop_m:PLN:other_investment_assets,Pozostałe inwestycje – aktywa,Other investment: assets,false
+nbp_bop:bop_m:PLN:other_investment_assets.general_government,Pozostałe inwestycje – aktywa: sektor instytucji rządowych i samorządowych,Other investment assets: general government,false
+nbp_bop:bop_m:PLN:other_investment_assets.mfis,Pozostałe inwestycje – aktywa: monetarne instytucje finansowe (MIF),Other investment assets: monetary financial institutions (MFIs),false
+nbp_bop:bop_m:PLN:other_investment_assets.monetary_authorities,Pozostałe inwestycje – aktywa: władze monetarne,Other investment assets: monetary authorities,false
+nbp_bop:bop_m:PLN:other_investment_assets.other_sectors,Pozostałe inwestycje – aktywa: pozostałe sektory,Other investment assets: other sectors,false
+nbp_bop:bop_m:PLN:other_investment_liabilities,Pozostałe inwestycje – zobowiązania,Other investment: liabilities,false
+nbp_bop:bop_m:PLN:other_investment_liabilities.general_government,Pozostałe inwestycje – zobowiązania: sektor instytucji rządowych i samorządowych,Other investment liabilities: general government,false
+nbp_bop:bop_m:PLN:other_investment_liabilities.mfis,Pozostałe inwestycje – zobowiązania: monetarne instytucje finansowe (MIF),Other investment liabilities: monetary financial institutions (MFIs),false
+nbp_bop:bop_m:PLN:other_investment_liabilities.monetary_authorities,Pozostałe inwestycje – zobowiązania: władze monetarne,Other investment liabilities: monetary authorities,false
+nbp_bop:bop_m:PLN:other_investment_liabilities.other_sectors,Pozostałe inwestycje – zobowiązania: pozostałe sektory,Other investment liabilities: other sectors,false
+nbp_bop:bop_m:PLN:portfolio_investment_assets,Inwestycje portfelowe – aktywa,Portfolio investment: assets,false
+nbp_bop:bop_m:PLN:portfolio_investment_assets.debt_securities,Inwestycje portfelowe – aktywa: dłużne papiery wartościowe,Portfolio investment assets: debt securities,false
+nbp_bop:bop_m:PLN:portfolio_investment_assets.equity_securities,Inwestycje portfelowe – aktywa: papiery wartościowe udziałowe,Portfolio investment assets: equity securities,false
+nbp_bop:bop_m:PLN:portfolio_investment_liabilities,Inwestycje portfelowe – zobowiązania,Portfolio investment liabilities,false
+nbp_bop:bop_m:PLN:portfolio_investment_liabilities.debt_securities,Inwestycje portfelowe – zobowiązania: dłużne papiery wartościowe,Portfolio investment liabilities: debt securities,false
+nbp_bop:bop_m:PLN:portfolio_investment_liabilities.equity_securities,Inwestycje portfelowe – zobowiązania: papiery wartościowe udziałowe,Portfolio investment liabilities: equity securities,false
+nbp_bop:bop_q:EUR:balance_on_goods,Saldo obrotów towarowych,Balance on goods,false
+nbp_bop:bop_q:EUR:balance_on_goods.goods_exports,Towary – eksport,Goods: exports,false
+nbp_bop:bop_q:EUR:balance_on_goods.goods_imports,Towary – import,Goods: imports,false
+nbp_bop:bop_q:EUR:balance_on_primary_income,Saldo dochodów pierwotnych,Balance on primary income,false
+nbp_bop:bop_q:EUR:balance_on_primary_income.primary_income_credit,Dochody pierwotne – przychody (credit),Primary income: credit,false
+nbp_bop:bop_q:EUR:balance_on_primary_income.primary_income_debit,Dochody pierwotne – rozchody (debet),Primary income: debit,false
+nbp_bop:bop_q:EUR:balance_on_secondary_income,Saldo dochodów wtórnych,Balance on secondary income,false
+nbp_bop:bop_q:EUR:balance_on_secondary_income.secondary_income_credit,Dochody wtórne – przychody (credit),Secondary income: credit,false
+nbp_bop:bop_q:EUR:balance_on_secondary_income.secondary_income_debit,Dochody wtórne – rozchody (debet),Secondary income: debit,false
+nbp_bop:bop_q:EUR:balance_on_services,Saldo usług,Balance on services,false
+nbp_bop:bop_q:EUR:balance_on_services.services_credit,Usługi – przychody (credit),Services: credit,false
+nbp_bop:bop_q:EUR:balance_on_services.services_debit,Usługi – rozchody (debet),Services: debit,false
+nbp_bop:bop_q:EUR:capital_account,Saldo rachunku kapitałowego,Capital account balance,false
+nbp_bop:bop_q:EUR:capital_account.capital_account_credit,Rachunek kapitałowy – przychody (credit),Capital account: credit,false
+nbp_bop:bop_q:EUR:capital_account.capital_account_debit,Rachunek kapitałowy – rozchody (debet),Capital account: debit,false
+nbp_bop:bop_q:EUR:current_account,Saldo rachunku bieżącego,Current account balance,false
+nbp_bop:bop_q:EUR:direct_investment_assets,Inwestycje bezpośrednie – aktywa,Direct investment assets,false
+nbp_bop:bop_q:EUR:direct_investment_assets.debt_instruments,Inwestycje bezpośrednie – aktywa: instrumenty dłużne,Direct investment assets: debt instruments,false
+nbp_bop:bop_q:EUR:direct_investment_assets.equity_and_investment_fund_shares,Inwestycje bezpośrednie – aktywa: udziały kapitałowe i jednostki funduszy,Direct investment assets: equity and investment fund shares,false
+nbp_bop:bop_q:EUR:direct_investment_liabilities,Inwestycje bezpośrednie – zobowiązania,Direct investment liabilities,false
+nbp_bop:bop_q:EUR:direct_investment_liabilities.debt_instruments,Inwestycje bezpośrednie – zobowiązania: instrumenty dłużne,Direct investment liabilities: debt instruments,false
+nbp_bop:bop_q:EUR:direct_investment_liabilities.equity_and_investment_fund_shares,Inwestycje bezpośrednie – zobowiązania: udziały kapitałowe i jednostki funduszy,Direct investment liabilities: equity and investment fund shares,false
+nbp_bop:bop_q:EUR:financial_account,Saldo rachunku finansowego,Financial account balance,false
+nbp_bop:bop_q:EUR:financial_derivatives,Instrumenty pochodne,Financial derivatives,false
+nbp_bop:bop_q:EUR:net_errors_and_omissions,Błędy i opuszczenia netto,Net errors and omissions,false
+nbp_bop:bop_q:EUR:official_reserve_assets,Oficjalne aktywa rezerwowe,Official reserve assets,false
+nbp_bop:bop_q:EUR:other_investment_assets,Pozostałe inwestycje – aktywa,Other investment assets,false
+nbp_bop:bop_q:EUR:other_investment_assets.general_government,Pozostałe inwestycje – aktywa: sektor rządowy i samorządowy,Other investment assets: general government,false
+nbp_bop:bop_q:EUR:other_investment_assets.mfis,Pozostałe inwestycje – aktywa: monetarne instytucje finansowe,Other investment assets: monetary financial institutions,false
+nbp_bop:bop_q:EUR:other_investment_assets.monetary_authorities,Pozostałe inwestycje – aktywa: władze monetarne,Other investment assets: monetary authorities,false
+nbp_bop:bop_q:EUR:other_investment_assets.other_sectors,Pozostałe inwestycje – aktywa: pozostałe sektory,Other investment assets: other sectors,false
+nbp_bop:bop_q:EUR:other_investment_liabilities,Pozostałe inwestycje – zobowiązania,Other investment liabilities,false
+nbp_bop:bop_q:EUR:other_investment_liabilities.general_government,Pozostałe inwestycje – zobowiązania: sektor rządowy i samorządowy,Other investment liabilities: general government,false
+nbp_bop:bop_q:EUR:other_investment_liabilities.mfis,Pozostałe inwestycje – zobowiązania: monetarne instytucje finansowe,Other investment liabilities: monetary financial institutions,false
+nbp_bop:bop_q:EUR:other_investment_liabilities.monetary_authorities,Pozostałe inwestycje – zobowiązania: władze monetarne,Other investment liabilities: monetary authorities,false
+nbp_bop:bop_q:EUR:other_investment_liabilities.other_sectors,Pozostałe inwestycje – zobowiązania: pozostałe sektory,Other investment liabilities: other sectors,false
+nbp_bop:bop_q:EUR:portfolio_investment_assets,Inwestycje portfelowe – aktywa,Portfolio investment – assets,false
+nbp_bop:bop_q:EUR:portfolio_investment_assets.debt_securities,Inwestycje portfelowe – aktywa: dłużne papiery wartościowe,Portfolio investment assets: debt securities,false
+nbp_bop:bop_q:EUR:portfolio_investment_assets.equity_securities,Inwestycje portfelowe – aktywa: udziałowe papiery wartościowe,Portfolio investment assets: equity securities,false
+nbp_bop:bop_q:EUR:portfolio_investment_liabilities,Inwestycje portfelowe – pasywa,Portfolio investment – liabilities,false
+nbp_bop:bop_q:EUR:portfolio_investment_liabilities.debt_securities,Inwestycje portfelowe – pasywa: dłużne papiery wartościowe,Portfolio investment liabilities: debt securities,false
+nbp_bop:bop_q:EUR:portfolio_investment_liabilities.equity_securities,Inwestycje portfelowe – pasywa: udziałowe papiery wartościowe,Portfolio investment liabilities: equity securities,false
+nbp_bop:bop_q:PLN:balance_on_goods,Saldo obrotów towarowych,Balance on goods,false
+nbp_bop:bop_q:PLN:balance_on_goods.goods_exports,Towary: eksport,Goods: exports,false
+nbp_bop:bop_q:PLN:balance_on_goods.goods_imports,Towary: import,Goods: imports,false
+nbp_bop:bop_q:PLN:balance_on_primary_income,Saldo dochodów pierwotnych,Balance on primary income,false
+nbp_bop:bop_q:PLN:balance_on_primary_income.primary_income_credit,Dochody pierwotne: przychody (credit),Primary income: credit,false
+nbp_bop:bop_q:PLN:balance_on_primary_income.primary_income_debit,Dochody pierwotne: rozchody (debet),Primary income: debit,false
+nbp_bop:bop_q:PLN:balance_on_secondary_income,Saldo dochodów wtórnych,Balance on secondary income,false
+nbp_bop:bop_q:PLN:balance_on_secondary_income.secondary_income_credit,Dochody wtórne: przychody (credit),Secondary income: credit,false
+nbp_bop:bop_q:PLN:balance_on_secondary_income.secondary_income_debit,Dochody wtórne: rozchody (debet),Secondary income: debit,false
+nbp_bop:bop_q:PLN:balance_on_services,Saldo obrotów usługowych,Balance on services,false
+nbp_bop:bop_q:PLN:balance_on_services.services_credit,Usługi: przychody (credit),Services: credit,false
+nbp_bop:bop_q:PLN:balance_on_services.services_debit,Usługi: rozchody (debet),Services: debit,false
+nbp_bop:bop_q:PLN:capital_account,Saldo rachunku kapitałowego,Capital account balance,false
+nbp_bop:bop_q:PLN:capital_account.capital_account_credit,Rachunek kapitałowy: przychody (credit),Capital account: credit,false
+nbp_bop:bop_q:PLN:capital_account.capital_account_debit,Rachunek kapitałowy: rozchody (debet),Capital account: debit,false
+nbp_bop:bop_q:PLN:current_account,Saldo rachunku bieżącego,Current account balance,false
+nbp_bop:bop_q:PLN:direct_investment_assets,Inwestycje bezpośrednie – aktywa,Direct investment – assets,false
+nbp_bop:bop_q:PLN:direct_investment_assets.debt_instruments,Inwestycje bezpośrednie – aktywa: instrumenty dłużne,Direct investment assets: debt instruments,false
+nbp_bop:bop_q:PLN:direct_investment_assets.equity_and_investment_fund_shares,Inwestycje bezpośrednie – aktywa: udziały kapitałowe i w funduszach inwestycyjnych,Direct investment assets: equity and investment fund shares,false
+nbp_bop:bop_q:PLN:direct_investment_liabilities,Inwestycje bezpośrednie – pasywa,Direct investment – liabilities,false
+nbp_bop:bop_q:PLN:direct_investment_liabilities.debt_instruments,Inwestycje bezpośrednie – pasywa: instrumenty dłużne,Direct investment liabilities: debt instruments,false
+nbp_bop:bop_q:PLN:direct_investment_liabilities.equity_and_investment_fund_shares,Inwestycje bezpośrednie – pasywa: udziały kapitałowe i w funduszach inwestycyjnych,Direct investment liabilities: equity and investment fund shares,false
+nbp_bop:bop_q:PLN:financial_account,Saldo rachunku finansowego,Financial account balance,false
+nbp_bop:bop_q:PLN:financial_derivatives,Instrumenty pochodne,Financial derivatives,false
+nbp_bop:bop_q:PLN:net_errors_and_omissions,Błędy i opuszczenia netto,Net errors and omissions,false
+nbp_bop:bop_q:PLN:official_reserve_assets,Oficjalne aktywa rezerwowe,Official reserve assets,false
+nbp_bop:bop_q:PLN:other_investment_assets,Pozostałe inwestycje – aktywa,Other investment – assets,false
+nbp_bop:bop_q:PLN:other_investment_assets.general_government,Pozostałe inwestycje – aktywa: sektor rządowy i samorządowy,Other investment assets: general government,false
+nbp_bop:bop_q:PLN:other_investment_assets.mfis,Pozostałe inwestycje – aktywa: monetarne instytucje finansowe,Other investment assets: monetary financial institutions,false
+nbp_bop:bop_q:PLN:other_investment_assets.monetary_authorities,Pozostałe inwestycje – aktywa: władze monetarne,Other investment assets: monetary authorities,false
+nbp_bop:bop_q:PLN:other_investment_assets.other_sectors,Pozostałe inwestycje – aktywa: pozostałe sektory,Other investment assets: other sectors,false
+nbp_bop:bop_q:PLN:other_investment_liabilities,Pozostałe inwestycje – pasywa,Other investment – liabilities,false
+nbp_bop:bop_q:PLN:other_investment_liabilities.general_government,Pozostałe inwestycje – pasywa: sektor rządowy i samorządowy,Other investment liabilities: general government,false
+nbp_bop:bop_q:PLN:other_investment_liabilities.mfis,Pozostałe inwestycje – pasywa: monetarne instytucje finansowe,Other investment liabilities: monetary financial institutions,false
+nbp_bop:bop_q:PLN:other_investment_liabilities.monetary_authorities,"Pozostałe inwestycje, zobowiązania: władze monetarne","Other investment, liabilities: monetary authorities",false
+nbp_bop:bop_q:PLN:other_investment_liabilities.other_sectors,"Pozostałe inwestycje, zobowiązania: pozostałe sektory","Other investment, liabilities: other sectors",false
+nbp_bop:bop_q:PLN:portfolio_investment_assets,Inwestycje portfelowe – aktywa,Portfolio investment – assets,false
+nbp_bop:bop_q:PLN:portfolio_investment_assets.debt_securities,"Inwestycje portfelowe, aktywa: dłużne papiery wartościowe","Portfolio investment, assets: debt securities",false
+nbp_bop:bop_q:PLN:portfolio_investment_assets.equity_securities,"Inwestycje portfelowe, aktywa: udziałowe papiery wartościowe","Portfolio investment, assets: equity securities",false
+nbp_bop:bop_q:PLN:portfolio_investment_liabilities,Inwestycje portfelowe – zobowiązania,Portfolio investment – liabilities,false
+nbp_bop:bop_q:PLN:portfolio_investment_liabilities.debt_securities,"Inwestycje portfelowe, zobowiązania: dłużne papiery wartościowe","Portfolio investment, liabilities: debt securities",false
+nbp_bop:bop_q:PLN:portfolio_investment_liabilities.equity_securities,"Inwestycje portfelowe, zobowiązania: udziałowe papiery wartościowe","Portfolio investment, liabilities: equity securities",false
+nbp_bop:iip_q:EUR:assets,Międzynarodowa pozycja inwestycyjna – aktywa ogółem,International investment position – total assets,false
+nbp_bop:iip_q:EUR:assets.direct_investment,Aktywa: inwestycje bezpośrednie,Assets: direct investment,false
+nbp_bop:iip_q:EUR:assets.direct_investment.debt_instruments,"Aktywa, inwestycje bezpośrednie: instrumenty dłużne","Assets, direct investment: debt instruments",false
+nbp_bop:iip_q:EUR:assets.direct_investment.equity_and_investment_fund_shares,"Aktywa, inwestycje bezpośrednie: udziały kapitałowe i jednostki funduszy inwestycyjnych","Assets, direct investment: equity and investment fund shares",false
+nbp_bop:iip_q:EUR:assets.financial_derivatives,Aktywa: instrumenty pochodne,Assets: financial derivatives,false
+nbp_bop:iip_q:EUR:assets.other_investment,Aktywa: pozostałe inwestycje,Assets: other investment,false
+nbp_bop:iip_q:EUR:assets.other_investment.financial_corporations,"Aktywa, pozostałe inwestycje: korporacje finansowe","Assets, other investment: financial corporations",false
+nbp_bop:iip_q:EUR:assets.other_investment.general_government,"Aktywa, pozostałe inwestycje: sektor instytucji rządowych i samorządowych","Assets, other investment: general government",false
+nbp_bop:iip_q:EUR:assets.other_investment.mfis,"Aktywa, pozostałe inwestycje: monetarne instytucje finansowe","Assets, other investment: monetary financial institutions",false
+nbp_bop:iip_q:EUR:assets.other_investment.monetary_authorities,"Aktywa, pozostałe inwestycje: władze monetarne","Assets, other investment: monetary authorities",false
+nbp_bop:iip_q:EUR:assets.other_investment.non_financial_corporations,"Aktywa, pozostałe inwestycje: przedsiębiorstwa niefinansowe","Assets, other investment: non-financial corporations",false
+nbp_bop:iip_q:EUR:assets.other_investment.other_sectors,"Aktywa, pozostałe inwestycje: pozostałe sektory","Assets, other investment: other sectors",false
+nbp_bop:iip_q:EUR:assets.portfolio_investment,Aktywa: inwestycje portfelowe,Assets: portfolio investment,false
+nbp_bop:iip_q:EUR:assets.portfolio_investment.bonds_and_notes,"Aktywa, inwestycje portfelowe: obligacje i weksle","Assets, portfolio investment: bonds and notes",false
+nbp_bop:iip_q:EUR:assets.portfolio_investment.debt_securities,"Aktywa, inwestycje portfelowe: dłużne papiery wartościowe","Assets, portfolio investment: debt securities",false
+nbp_bop:iip_q:EUR:assets.portfolio_investment.equity_securities,"Aktywa, inwestycje portfelowe: udziałowe papiery wartościowe","Assets, portfolio investment: equity securities",false
+nbp_bop:iip_q:EUR:assets.portfolio_investment.money_market_instruments,"Aktywa, inwestycje portfelowe: instrumenty rynku pieniężnego","Assets, portfolio investment: money-market instruments",false
+nbp_bop:iip_q:EUR:assets.reserve_assets,Aktywa: oficjalne aktywa rezerwowe,Assets: reserve assets,false
+nbp_bop:iip_q:EUR:international_investment_position_net,Międzynarodowa pozycja inwestycyjna netto,Net international investment position,false
+nbp_bop:iip_q:EUR:liabilities,Międzynarodowa pozycja inwestycyjna – zobowiązania ogółem,International investment position – total liabilities,false
+nbp_bop:iip_q:EUR:liabilities.direct_investment,Zobowiązania: inwestycje bezpośrednie,Liabilities: direct investment,false
+nbp_bop:iip_q:EUR:liabilities.direct_investment.debt_instruments,"Zobowiązania, inwestycje bezpośrednie: instrumenty dłużne","Liabilities, direct investment: debt instruments",false
+nbp_bop:iip_q:EUR:liabilities.financial_derivatives,Zobowiązania: instrumenty pochodne,Liabilities: financial derivatives,false
+nbp_bop:iip_q:EUR:liabilities.other_investment,Zobowiązania: pozostałe inwestycje,Liabilities: other investment,false
+nbp_bop:iip_q:EUR:liabilities.other_investment.financial_corporations,"Zobowiązania, pozostałe inwestycje: korporacje finansowe","Liabilities, other investment: financial corporations",false
+nbp_bop:iip_q:EUR:liabilities.other_investment.general_government,"Zobowiązania, pozostałe inwestycje: sektor instytucji rządowych i samorządowych","Liabilities, other investment: general government",false
+nbp_bop:iip_q:EUR:liabilities.other_investment.mfis,"Zobowiązania, pozostałe inwestycje: monetarne instytucje finansowe","Liabilities, other investment: monetary financial institutions",false
+nbp_bop:iip_q:EUR:liabilities.other_investment.monetary_authorities,"Zobowiązania, pozostałe inwestycje: władze monetarne","Liabilities, other investment: monetary authorities",false
+nbp_bop:iip_q:EUR:liabilities.other_investment.non_financial_corporations,"Zobowiązania, pozostałe inwestycje: przedsiębiorstwa niefinansowe","Liabilities, other investment: non-financial corporations",false
+nbp_bop:iip_q:EUR:liabilities.other_investment.other_sectors,"Zobowiązania, pozostałe inwestycje: pozostałe sektory","Liabilities, other investment: other sectors",false
+nbp_bop:iip_q:EUR:liabilities.portfolio_investment,Zobowiązania: inwestycje portfelowe,Liabilities: portfolio investment,false
+nbp_bop:iip_q:EUR:liabilities.portfolio_investment.bonds_and_notes,Zobowiązania: inwestycje portfelowe – obligacje i noty,Liabilities: portfolio investment – bonds and notes,false
+nbp_bop:iip_q:EUR:liabilities.portfolio_investment.debt_securities,Zobowiązania: inwestycje portfelowe – dłużne papiery wartościowe,Liabilities: portfolio investment – debt securities,false
+nbp_bop:iip_q:EUR:liabilities.portfolio_investment.equity_securities,Zobowiązania: inwestycje portfelowe – udziałowe papiery wartościowe,Liabilities: portfolio investment – equity securities,false
+nbp_bop:iip_q:EUR:liabilities.portfolio_investment.money_market_instruments,Zobowiązania: inwestycje portfelowe – instrumenty rynku pieniężnego,Liabilities: portfolio investment – money-market instruments,false
+nbp_bop:iip_q:PLN:assets,Aktywa zagraniczne ogółem,Total external assets,false
+nbp_bop:iip_q:PLN:assets.direct_investment,Aktywa: inwestycje bezpośrednie,Assets: direct investment,false
+nbp_bop:iip_q:PLN:assets.direct_investment.debt_instruments,Aktywa: inwestycje bezpośrednie – instrumenty dłużne,Assets: direct investment – debt instruments,false
+nbp_bop:iip_q:PLN:assets.direct_investment.equity_and_investment_fund_shares,Aktywa: inwestycje bezpośrednie – udziały kapitałowe i jednostki funduszy,Assets: direct investment – equity and investment fund shares,false
+nbp_bop:iip_q:PLN:assets.financial_derivatives,Aktywa: instrumenty pochodne,Assets: financial derivatives,false
+nbp_bop:iip_q:PLN:assets.other_investment,Aktywa: pozostałe inwestycje,Assets: other investment,false
+nbp_bop:iip_q:PLN:assets.other_investment.financial_corporations,Aktywa: pozostałe inwestycje – korporacje finansowe,Assets: other investment – financial corporations,false
+nbp_bop:iip_q:PLN:assets.other_investment.general_government,Aktywa: pozostałe inwestycje – sektor instytucji rządowych i samorządowych,Assets: other investment – general government,false
+nbp_bop:iip_q:PLN:assets.other_investment.mfis,Aktywa: pozostałe inwestycje – monetarne instytucje finansowe (MIF),Assets: other investment – monetary financial institutions (MFIs),false
+nbp_bop:iip_q:PLN:assets.other_investment.monetary_authorities,Aktywa: pozostałe inwestycje – władze monetarne,Assets: other investment – monetary authorities,false
+nbp_bop:iip_q:PLN:assets.other_investment.non_financial_corporations,Aktywa: pozostałe inwestycje – korporacje niefinansowe,Assets: other investment – non-financial corporations,false
+nbp_bop:iip_q:PLN:assets.other_investment.other_sectors,Aktywa: pozostałe inwestycje – pozostałe sektory,Assets: other investment – other sectors,false
+nbp_bop:iip_q:PLN:assets.portfolio_investment,Aktywa: inwestycje portfelowe,Assets: portfolio investment,false
+nbp_bop:iip_q:PLN:assets.portfolio_investment.bonds_and_notes,Aktywa: inwestycje portfelowe – obligacje i noty,Assets: portfolio investment – bonds and notes,false
+nbp_bop:iip_q:PLN:assets.portfolio_investment.debt_securities,Aktywa: inwestycje portfelowe – dłużne papiery wartościowe,Assets: portfolio investment – debt securities,false
+nbp_bop:iip_q:PLN:assets.portfolio_investment.equity_securities,Aktywa: inwestycje portfelowe – udziałowe papiery wartościowe,Assets: portfolio investment – equity securities,false
+nbp_bop:iip_q:PLN:assets.portfolio_investment.money_market_instruments,Aktywa: inwestycje portfelowe – instrumenty rynku pieniężnego,Assets: portfolio investment – money-market instruments,false
+nbp_bop:iip_q:PLN:assets.reserve_assets,Aktywa rezerwowe,Reserve assets,false
+nbp_bop:iip_q:PLN:international_investment_position_net,Międzynarodowa pozycja inwestycyjna netto,Net international investment position,false
+nbp_bop:iip_q:PLN:liabilities,Zobowiązania zagraniczne ogółem,Total external liabilities,false
+nbp_bop:iip_q:PLN:liabilities.direct_investment,Zobowiązania: inwestycje bezpośrednie,Liabilities: direct investment,false
+nbp_bop:iip_q:PLN:liabilities.direct_investment.debt_instruments,Zobowiązania: inwestycje bezpośrednie – instrumenty dłużne,Liabilities: direct investment – debt instruments,false
+nbp_bop:iip_q:PLN:liabilities.direct_investment.equity_and_investment_fund_shares,Zobowiązania: inwestycje bezpośrednie – udziały kapitałowe i jednostki funduszy,Liabilities: direct investment – equity and investment fund shares,false
+nbp_bop:iip_q:PLN:liabilities.financial_derivatives,Zobowiązania: instrumenty pochodne,Liabilities: financial derivatives,false
+nbp_bop:iip_q:PLN:liabilities.other_investment,Zobowiązania: pozostałe inwestycje,Liabilities: other investment,false
+nbp_bop:iip_q:PLN:liabilities.other_investment.financial_corporations,Zobowiązania: pozostałe inwestycje – korporacje finansowe,Liabilities: other investment – financial corporations,false
+nbp_bop:iip_q:PLN:liabilities.other_investment.general_government,Zobowiązania: pozostałe inwestycje – sektor instytucji rządowych i samorządowych,Liabilities: other investment – general government,false
+nbp_bop:iip_q:PLN:liabilities.other_investment.mfis,Zobowiązania: pozostałe inwestycje – monetarne instytucje finansowe (MIF),Liabilities: other investment – monetary financial institutions (MFIs),false
+nbp_bop:iip_q:PLN:liabilities.other_investment.monetary_authorities,Zobowiązania: pozostałe inwestycje – władze monetarne,Liabilities: other investment – monetary authorities,false
+nbp_bop:iip_q:PLN:liabilities.other_investment.non_financial_corporations,Zobowiązania: pozostałe inwestycje – korporacje niefinansowe,Liabilities: other investment – non-financial corporations,false
+nbp_bop:iip_q:PLN:liabilities.other_investment.other_sectors,Zobowiązania: pozostałe inwestycje – pozostałe sektory,Liabilities: other investment – other sectors,false
+nbp_bop:iip_q:PLN:liabilities.portfolio_investment,Zobowiązania: inwestycje portfelowe,Liabilities: portfolio investment,false
+nbp_bop:iip_q:PLN:liabilities.portfolio_investment.bonds_and_notes,Zobowiązania: inwestycje portfelowe – obligacje i noty,Liabilities: portfolio investment – bonds and notes,false
+nbp_bop:iip_q:PLN:liabilities.portfolio_investment.debt_securities,Zobowiązania: inwestycje portfelowe – dłużne papiery wartościowe,Liabilities: portfolio investment – debt securities,false
+nbp_bop:iip_q:PLN:liabilities.portfolio_investment.equity_securities,Zobowiązania: inwestycje portfelowe – udziałowe papiery wartościowe,Liabilities: portfolio investment – equity securities,false
+nbp_bop:iip_q:PLN:liabilities.portfolio_investment.money_market_instruments,Zobowiązania: inwestycje portfelowe – instrumenty rynku pieniężnego,Liabilities: portfolio investment – money-market instruments,false

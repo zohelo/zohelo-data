@@ -1,0 +1,9 @@
+kpi_key,source_system,measure_key_pattern,definition,priority,unit_key
+money_supply_m3,nbp_monetary,nbp_monetary:monetary:mln_pln:m3,"NBP M3 and counterparts, M3 stock, Poland",1,
+money_supply_m1,nbp_monetary,nbp_monetary:monetary:mln_pln:m1,"NBP M3 and counterparts, M1 stock, Poland",1,
+currency_in_circulation,nbp_monetary,nbp_monetary:monetary:mln_pln:currency_in_circulation,"NBP M3 and counterparts, currency in circulation excluding MFIs' vault cash, Poland",1,
+m3_growth,nbp_monetary,nbp_monetary:monetary:pct:m3_growth_transactions,"Poland, M3 annual growth rate, transaction-based, not seasonally adjusted (NBP)",2,
+household_loans,nbp_monetary,nbp_monetary:monetary:mln_pln:household_loans,"NBP assets and liabilities of MFIs, loans to households (total), Poland",1,
+nfc_loans,nbp_monetary,nbp_monetary:monetary:mln_pln:nfc_loans,"NBP assets and liabilities of MFIs, loans to non-financial corporations (total), Poland",1,
+household_deposits,nbp_monetary,nbp_monetary:monetary:mln_pln:household_deposits,"NBP assets and liabilities of MFIs, deposits and other liabilities to households excluding repos (total), Poland",1,
+nfc_deposits,nbp_monetary,nbp_monetary:monetary:mln_pln:nfc_deposits,"NBP assets and liabilities of MFIs, deposits and other liabilities to non-financial corporations excluding repos (total), Poland",1,

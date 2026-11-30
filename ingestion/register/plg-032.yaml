@@ -2,7 +2,7 @@ id: PLG-032
 name: Prison statistics
 short_name: Prison Service statistics
 provider: Prison Service (Służba Więzienna)
-status: reviewing
+status: approved
 family: F
 kpi: true
 geography: Poland
@@ -43,6 +43,7 @@ research:
   evidence: documented
   connection: not-tested
   blockers:
+  - 'Owner decision 30 Nov 2026 (register review): build from a MANUAL export. The site blocks GitHub runners, so the owner downloads the files in a browser and uploads them to the private R2 landing bucket under 01_landing/<source_system>/manual/<YYYY-MM-DD>/. Landing reads the newest manual drop and never contacts the host. Keep the most granular data offered (owner rule). Licence follows the producer''s page; if no reuse terms are stated, the status is unresolved and the source stays internal.'
   - 'Owner question: the Prison Service site fails TLS certificate verification from GitHub runners on both hostnames (sw.gov.pl
     and www.sw.gov.pl), TLS checks are never disabled, and dane.gov.pl does not answer runners. Eurostat crim_pris_cap,
     which we load, gives prison capacity and persons held for Poland per year (2008-2024), but not the monthly figures or

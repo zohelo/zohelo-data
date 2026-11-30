@@ -1,0 +1,8 @@
+measure_key,name_pl,name_en,unclear
+undp_hdr:composite_indices:2021 PPP $:gnipc,Dochód narodowy brutto na mieszkańca,Gross national income per capita,false
+undp_hdr:composite_indices:index:gii,Wskaźnik nierówności płci (GII),Gender Inequality Index (GII),false
+undp_hdr:composite_indices:index:hdi,Wskaźnik rozwoju społecznego (HDI),Human Development Index (HDI),false
+undp_hdr:composite_indices:index:ihdi,Wskaźnik rozwoju społecznego skorygowany o nierówności (IHDI),Inequality-adjusted Human Development Index (IHDI),false
+undp_hdr:composite_indices:years:eys,Oczekiwana liczba lat nauki,Expected years of schooling,false
+undp_hdr:composite_indices:years:le,Oczekiwane trwanie życia przy urodzeniu,Life expectancy at birth,false
+undp_hdr:composite_indices:years:mys,Średnia liczba lat nauki,Mean years of schooling,false

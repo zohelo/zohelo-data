@@ -1,0 +1,30 @@
+measure_key,name_pl,name_en,unclear
+unece:0_en_MECCIndProdY_r:2021=100:c0000741,Indeks produkcji przemysłowej,Industrial production index,false
+unece:0_en_MECCIndProdY_r:percent:c0000740,"Indeks produkcji przemysłowej, tempo wzrostu","Industrial production index, growth rate",false
+unece:0_en_MECCPriceInterestY_r:2021=100:c0000772,Indeks cen towarów i usług konsumpcyjnych,Consumer price index,false
+unece:0_en_MECCPriceInterestY_r:2021=100:c0000774,Indeks cen producentów,Producer price index,false
+unece:0_en_MECCPriceInterestY_r:percent:c0000771,"Indeks cen towarów i usług konsumpcyjnych, tempo wzrostu","Consumer price index, growth rate",false
+unece:0_en_MECCPriceInterestY_r:percent:c0000773,"Indeks cen producentów, tempo wzrostu","Producer price index, growth rate",false
+unece:10_en_MELFOverviewY_r:Thousands of persons:ME.45.c0000803,Zatrudnienie ogółem,Total employment,false
+unece:10_en_MELFOverviewY_r:Thousands of persons:ME.47.c0000803,Liczba ludności ogółem,Total population,false
+unece:10_en_MELFOverviewY_r:percent:ME.45.c0000802,"Zatrudnienie ogółem, tempo wzrostu","Total employment, growth rate",false
+unece:10_en_MELFOverviewY_r:percent:ME.47.c0000802,"Liczba ludności ogółem, tempo wzrostu","Total population, growth rate",false
+unece:1_en_MECCPriceInterestQ_r:2021=100:c0000768,Indeks cen towarów i usług konsumpcyjnych,Consumer price index,false
+unece:1_en_MECCPriceInterestQ_r:2021=100:c0000770,Indeks cen producentów,Producer price index,false
+unece:1_en_MECCPriceInterestQ_r:percent:c0000767,"Indeks cen towarów i usług konsumpcyjnych, wzrost r/r","Consumer price index, growth over same period of previous year",false
+unece:1_en_MECCPriceInterestQ_r:percent:c0000769,"Indeks cen producentów, wzrost r/r","Producer price index, growth over same period of previous year",false
+unece:30_en_MECCExchPPPsNEWY_r:NCU per Euro:ME.610,"Kurs walutowy, waluta krajowa za euro","Exchange rate, national currency per euro",false
+unece:30_en_MECCExchPPPsNEWY_r:NCU per Ruble:ME.4869,"Kurs walutowy, waluta krajowa za rubla","Exchange rate, national currency per rouble",false
+unece:30_en_MECCExchPPPsNEWY_r:NCU per US$:ME.42,"Kurs walutowy, waluta krajowa za dolara USA","Exchange rate, national currency per US dollar",false
+unece:30_en_MECCExchPPPsNEWY_r:NCU per US$:ME.43,"Parytet siły nabywczej (PPP), waluta krajowa za dolara USA","Purchasing power parity (PPP), national currency per US dollar",false
+unece:30_en_MEEmpTotQ_r:Thousands of persons:c0000788,Zatrudnienie ogółem,Total employment,false
+unece:30_en_MEEmpTotQ_r:Thousands of persons:c0000790,"Zatrudnienie ogółem, dane wyrównane sezonowo","Total employment, seasonally adjusted",false
+unece:30_en_MEEmpTotQ_r:percent:c0000785,"Zatrudnienie ogółem, wzrost kw./kw., dane wyrównane sezonowo","Total employment, quarter-on-quarter growth, seasonally adjusted",false
+unece:30_en_MEEmpTotQ_r:percent:c0000786,"Zatrudnienie ogółem, wzrost r/r","Total employment, year-on-year growth",false
+unece:30_en_MEEmpTotQ_r:percent:c0000787,"Zatrudnienie ogółem, wzrost r/r, dane wyrównane sezonowo","Total employment, year-on-year growth, seasonally adjusted",false
+unece:30_en_MEEmpTotQ_r:percent:c0000789,"Zatrudnienie ogółem, wzrost kw./kw. w skali roku, dane wyrównane sezonowo","Total employment, annualised quarter-on-quarter growth, seasonally adjusted",false
+unece:40_en_MEUnRateY_r:percent,Stopa bezrobocia,Unemployment rate,false
+unece:55_en_MEUnRateM_r:percent:c0000862,Stopa bezrobocia,Unemployment rate,false
+unece:55_en_MEUnRateM_r:percent:c0000863,"Stopa bezrobocia, dane wyrównane sezonowo","Unemployment rate, seasonally adjusted",false
+unece:60_en_MECCWagesY_r:NC:c0000778,"Przeciętne miesięczne wynagrodzenie brutto, waluta krajowa, ceny bieżące","Gross average monthly wages, national currency, current prices",false
+unece:60_en_MECCWagesY_r:US$:c0000777,"Przeciętne miesięczne wynagrodzenie brutto, USD, bieżące kursy walutowe","Gross average monthly wages, US$, current exchange rates",false

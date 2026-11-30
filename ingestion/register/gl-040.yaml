@@ -2,7 +2,7 @@ id: GL-040
 name: UNIDO Statistics Data Portal / INDSTAT
 short_name: UNIDO INDSTAT
 provider: United Nations Industrial Development Organization
-status: reviewing
+status: parked
 family: A
 kpi: true
 geography: worldwide
@@ -41,6 +41,7 @@ research:
   evidence: tested
   connection: tested
   blockers:
+  - 'Owner decision 30 Nov 2026 (register review, group C international organisations): parked for now. Permission emails, policy questions and approvals are handled later in a dedicated owner session; the owner question below stays the open item.'
   - 'Owner question: stat.unido.org refuses GitHub runners (its robots.txt answers HTTP 403, so no page or download was requested),
     and its terms grant "secondary data dissemination" only with a licensed database. Do you want us to write to UNIDO''s Statistics Division (the contact on stat.unido.org)
     asking for automated access to the free INDSTAT 2 data for internal use and for the price of a database licence with

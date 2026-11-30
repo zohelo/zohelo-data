@@ -1,0 +1,4 @@
+measure_key,name_pl,name_en,unclear
+world_bank_edstats:pisa_mathematics:score:LO.PISA.MAT,Średni wynik PISA z matematyki,"PISA mean score, mathematics",false
+world_bank_edstats:pisa_reading:score:LO.PISA.REA,Średni wynik PISA z czytania,"PISA mean score, reading",false
+world_bank_edstats:pisa_science:score:LO.PISA.SCI,Średni wynik PISA z przedmiotów przyrodniczych,"PISA mean score, science",false

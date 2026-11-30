@@ -2,7 +2,7 @@ id: CD-004
 name: Nasdaq Data Link
 short_name: Nasdaq Data Link
 provider: Nasdaq
-status: reviewing
+status: parked
 family: I
 kpi: false
 geography: worldwide
@@ -55,6 +55,7 @@ research:
   evidence: documented
   connection: not-tested
   blockers:
+  - 'Owner decision 30 Nov 2026 (register review, groups A paid market data and B platform APIs): parked for now, to be revisited later. Not public statistics about Poland, and every route needs a paid licence, a platform account or app review, or eligibility zohelo lacks.'
   - 'Owner question (account, key): Nasdaq Data Link needs an account and an API key that you would create, almost all of
     its data is paid, and the only free product found is the US CFTC Commitments of Traders table (no data about Poland).
     Create a free account and key for it, or park CD-004? Recommendation: park.'
