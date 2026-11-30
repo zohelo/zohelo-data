@@ -31,7 +31,8 @@ def isnum(t: str) -> bool:
 
 
 def main(argv) -> int:
-    pattern = argv[0] if argv else r"^Tabl\. ?([2-9]|1[0-2])\b"
+    mode = argv[0] if argv else "dedupe"
+    pattern = argv[1] if len(argv) > 1 else r"^Tabl\. ?([2-9]|1[0-2])\b"
     r = requests.get(URL, headers={"User-Agent": bulk_file.USER_AGENT}, timeout=120)
     r.raise_for_status()
     t = gus_publications.decode(r.content, {"entity": "charakterystyka_cz1", "sha256": "x", "version_token": "v",
@@ -53,6 +54,15 @@ def main(argv) -> int:
                 out.append(f"{rn}>" + "|".join(f"{c}:{a(v, 22)}" for c, v in sorted(cells.items())))
                 continue
             label = a(cells.get(1, ""), 30)
+            if mode == "full":
+                rest = "|".join(f"{c}:{a(v, 14)}" for c, v in sorted(cells.items()) if c != 1 and not isnum(v))
+                out.append(f"{rn}{'=' if nums else '#'}{label}" + (f"/{len(nums)}" if nums else "")
+                           + (f"[{rest}]" if rest else ""))
+                continue
+            if mode == "head":
+                if not nums:
+                    out.append(f"{rn}#{a(cells.get(1, ''), 24)}")
+                continue
             if nums:
                 key = (label, True)
                 if key in seen:
