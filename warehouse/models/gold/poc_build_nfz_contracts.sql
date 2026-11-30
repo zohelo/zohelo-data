@@ -1,9 +1,8 @@
 {{ config(alias='build_nfz_contracts', tags=['gold_block']) }}
 {# Gold build stage: NFZ contracts API (register PLS-014), counts and sums over silver.nfz_contracts_agreements, by
    contract year (frequency A) and NFZ regional branch (= voivodeship, poc_geography__nfz_contracts), totals over all
-   service types only: every row of a block model enters poc_fact_annual, which is above its warning ceiling (#2294),
-   so the breakdown by service type waits for the per-block Gold load (D35). These are zohelo calculations over the
-   published register, not values NFZ publishes: agreements (rows of the register), providers (distinct NFZ provider
+   service types only; the breakdown by service type is left to the per-block Gold load (D35). These are zohelo
+   calculations over the published register, not values NFZ publishes: agreements (rows of the register), providers (distinct NFZ provider
    codes; a code belongs to one branch, so Poland is the sum of the branches and a provider contracting with two
    branches counts twice) and contracted amount (sum of the published agreement amounts in PLN; agreements without an
    amount, all of service type 12 (medical devices), are left out of the sum and named in measure_name, never counted
