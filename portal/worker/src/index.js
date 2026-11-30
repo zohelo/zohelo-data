@@ -8,7 +8,8 @@ const CATALOG_CURRENT = "_portal_catalog/v1/catalog.json";
 const PREFIX = "/api";
 // The published layer (docs/published.md), served read-only after sign-in at /api/published/v1/<path>.
 const PUBLISHED_PREFIX = "06_published/v1/";
-const PUBLISHED_PATH = /^(catalog\/catalog\.json|catalog\/[a-z_]+\.parquet|manifest\.json|status\.json|kpi\/[a-z0-9_]+\/(latest\.json|series\.parquet)|geo\/[a-z0-9]+\.geojson|feed\/(changes\.json|calendar\.ics))$/;
+// review/topics.json is the internal topics review copy while topics.publish is false (docs/topics.md, "Internal review").
+const PUBLISHED_PATH = /^(catalog\/catalog\.json|catalog\/[a-z_]+\.parquet|manifest\.json|status\.json|kpi\/[a-z0-9_]+\/(latest\.json|series\.parquet)|geo\/[a-z0-9]+\.geojson|feed\/(changes\.json|calendar\.ics)|review\/topics\.json)$/;
 const DEV_ORIGINS = new Set(["http://localhost:5173", "http://127.0.0.1:5173"]);
 
 let currentCache = null;
