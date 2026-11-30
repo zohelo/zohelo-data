@@ -15,8 +15,8 @@
 --                 base), constant_usd, mln_usd, mln_constant_usd, mln_constant_2010_usd, mln_lcu,
 --                 mln_constant_2010_lcu, lcu_per_usd, old_lcu_per_usd (DPANUSSPF: the old currency unit extended
 --                 forward), price_usd (merchandise price in US$ terms), stock_index_usd and stock_index_lcu (a stock
---                 market index level in US$ or local currency terms), months, and `as named` for TOTRESV, whose
---                 name states no unit. All 36 series of source 15 (30 Nov 2026) are listed; a series not listed
+--                 market index level in US$ or local currency terms), months, and `as named` for TOTRESV and TOT,
+--                 whose names state no unit (TOT is published as a ratio near 1, not an index of 100). All 36 series of source 15 (30 Nov 2026) are listed; a series not listed
 --                 has no unit and so no measure_key: the block is rejected, never cut silently
 --   date_key    = the first day of the period (Silver period_start); period_label the published code (2025, 2025Q3,
 --                 2025M07)
@@ -95,7 +95,7 @@ with series (series_code, unit_code, unit_name, series_name) as (
     ),
     ('REER', 'index', 'index', 'Real effective exchange rate'),
     ('RETSALESSA', 'index', 'index', 'Retail sales volume index, seasonally adjusted'),
-    ('TOT', 'index', 'index', 'Terms of trade'),
+    ('TOT', 'as named', 'as GEM names the series (no unit stated; a ratio near 1)', 'Terms of trade'),
     ('TOTRESV', 'as named', 'as GEM names the series (no unit stated)', 'Total reserves'),
     ('UNEMPSA_', 'pct', '%', 'Unemployment rate, seasonally adjusted')
 ),

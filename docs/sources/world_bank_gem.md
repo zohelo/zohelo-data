@@ -23,6 +23,6 @@ production, unemployment rate, retail sales volume, LCU per US$, real GDP), each
 GDP quarterly), EU27 members; KPIs `cpi_annual_rate` and `unemployment_rate_monthly_sa` (draft). Every series,
 economy and frequency is in Gold by rule (`gold.world_bank_gem_observations`, `warehouse/entity/gold_world_bank_gem_build.sql`):
 the unit as the series name states it (D33, nothing rescaled; `index` where the name gives no base, `as named` for
-TOTRESV), WLT = World (`WB:WLD`), the World Bank's other groups (AME, DEV, EMD …) `_X` with their code. Retail sales
+TOTRESV and TOT), WLT = World (`WB:WLD`), the World Bank's other groups (AME, DEV, EMD …) `_X` with their code. Retail sales
 cover 16 EU members, not Poland. Refresh full (D32). Terms: CC BY 4.0 (Data Catalog record 0037798), licence row
 `cc_by_4_0_world_bank_gem`. Restart unit: one series × country group.
