@@ -44,5 +44,13 @@ wards), both draft. Eurostat `crim_pris_cap` (GL-001) holds the annual figures f
 Left out: tables 3 and 5-42 (in Bronze, not modelled), the previous-month column of each workbook (that month's own
 workbook gives it), the quarterly and annual workbooks, the PDFs.
 
-Licence: `unresolved`. sw.gov.pl states no reuse terms for the statistics (trial run below); the source stays
-internal.
+Dev trial 46475914298 (30 Nov 2026): 74 files, 76.5 MB, in 473 s, and a second run downloaded nothing; 525,569 Bronze
+cells, 0 rejected, a second load appended nothing; Silver and Gold 5,283 rows (table 1: 592, table 2: 3,808, table 4:
+883), 20 measures, 84 series, 0 duplicates by series_key x date_key, no zero values. Poland, October 2026: 70,191
+persons held (3,805 women), registered capacity 88,187 places, residential wards 83.8 % occupied. Known gap, as
+published: the October 2021 workbook dates its capacity column 31.10.2010, so that month has no capacity rows.
+
+Licence: `unresolved`, internal. The footer of every sw.gov.pl page reads "Treści tekstowe publikowane w serwisie (z
+wyłączeniem treści audiowizualnych) są udostępniane na licencji Creative Commons: uznanie autorstwa – na tych samych
+warunkach 4.0 (CC BY-SA 4.0). © Służba Więzienna · Wszelkie prawa zastrzeżone." It names the pages' text content and
+does not say whether the attached workbooks are covered (register PLG-032).

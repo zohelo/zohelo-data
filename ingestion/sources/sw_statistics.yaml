@@ -10,8 +10,8 @@ description: "Prison Service (Służba Więzienna) monthly statistical informati
 # TLS: the server omits the intermediate certificate; it is pinned next to certifi's roots (module docstring),
 # verification stays on. Left out: the quarterly and annual workbooks of the same page, the PDFs, tables 3 and 5-42
 # (units, employment, foreigners, events and others: in Bronze, not modelled). Probes: Dev runs 46467843365,
-# 46468246922, 46468688690, 46475066475. Dev trial 46471888643: 74 files (76.5 MB) in 485 s, the second run downloaded
-# nothing (29 s); 525,569 Bronze cells, 0 rejected, second load appended nothing; Silver and Gold 5,283 rows.
+# 46468246922, 46468688690, 46475066475. Dev trial 46475914298: 74 files (76.5 MB) in 473 s, the second run downloaded
+# nothing (31 s); 525,569 Bronze cells, 0 rejected, second load appended nothing; Silver and Gold 5,283 rows.
 extraction:
   initial: bulk
   production: snapshot                  # every monthly workbook is that month's complete report
@@ -28,7 +28,7 @@ bronze: [bronze.sw_statistics_cells, bronze.sw_statistics_rejected_files]
 silver: [silver.sw_statistics_monthly]
 gold: [gold.build_sw_statistics]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822); both grow by about 70 rows a month
-  sw_statistics_monthly: {rows: 8000}  # 5,283 rows, 74 months 2020-09..2026-10 (Dev trial 46471888643): 1.5x
+  sw_statistics_monthly: {rows: 8000}  # 5,283 rows, 74 months 2020-09..2026-10 (Dev trial 46475914298): 1.5x
   poc_build_sw_statistics: {rows: 8000}  # 5,283 rows, 0 duplicates by series_key x date_key (the same trial)
 
 bronze_latest_only: true   # policy #822/#845

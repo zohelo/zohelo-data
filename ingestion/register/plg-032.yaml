@@ -26,7 +26,7 @@ access:
     switched off. bip.sw.gov.pl does not resolve.'
 licence:
   status: unresolved
-  notes: 'Terms: https://sw.gov.pl/strona/Statystyka (footer of every page, read in Dev trial 46471888643, 30 Nov 2026):
+  notes: 'Terms: https://sw.gov.pl/strona/Statystyka (footer of every page, read in Dev trials 46471888643 and 46475914298, 30 Nov 2026):
     "Treści tekstowe publikowane w serwisie (z wyłączeniem treści audiowizualnych) są udostępniane na licencji Creative
     Commons: uznanie autorstwa – na tych samych warunkach 4.0 (CC BY-SA 4.0). © Służba Więzienna · Wszelkie prawa
     zastrzeżone." The licence names the text content of the pages; the statistics workbooks are attached files, and
