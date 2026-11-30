@@ -3,7 +3,8 @@
    printed number of the sitting). Source: bronze.senat_sittings (the sittings list: the days with a votes page and
    the dates as printed, e.g. '4, 5 i 6 listopada 2026 r.') and bronze.senat_day_votes (votes listed per day).
    Planned sittings have no days yet and are not here (a plan is not an event).
-   day_date: the printed dates are split on ',', ' i ', ' oraz '; a date without a month or year takes them from the
+   day_date: 'r.' and trailing ' r', commas and dots are dropped (the list once prints '28 stycznia 2026 r,'), then
+   the printed dates are split on ',', ' i ', ' oraz '; a date without a month or year takes them from the
    next date that has them; day n is the n-th date. A finished sitting must print as many dates as it has days; a
    running sitting (status other than 'Zakończone') prints the dates of the whole sitting while only its first days
    have a votes page, so it may have fewer days than dates. Otherwise, or when a date does not read as
@@ -44,7 +45,8 @@ parts as (
         select
             sitting_id,
             regexp_split_to_array(
-                trim(regexp_replace(date_text, '\s*\br\.', '', 'g')), '\s*,\s*|\s+i\s+|\s+oraz\s+'
+                trim(regexp_replace(regexp_replace(date_text, '\s*\br\.', '', 'g'), '(\s+r)?[\s,.]*$', '')),
+                '\s*,\s*|\s+i\s+|\s+oraz\s+'
             ) as parts
         from listed
     ) as split
