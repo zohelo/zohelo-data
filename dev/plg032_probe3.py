@@ -16,8 +16,7 @@ from ingestion.to_landing.patterns import bulk_file
 
 HOST = "https://sw.gov.pl"
 AIA = "http://certumovtlsg2r39ca.repository.certum.pl/certumovtlsg2r39ca.cer"
-WANT = ["grudzień 2020 r. korekta tabl. 4", "grudzień 2020 r.", "kwiecień 2026 r. korekta tabl",
-        "maj 2025 r. korekta tabl. 31,32", "wrzesień 2020r.", "grudzień 2021 r. korekta tabl. 3"]
+WANT = ["październik 2021 r.", "wrzesień 2021 r."]
 
 
 def main() -> None:
@@ -50,7 +49,7 @@ def main() -> None:
         annotate("notice", text, {"bytes": len(r.content), "last_modified": r.headers.get("Last-Modified"),
                                   "titles": list(titles.values()),
                                   "t1_dates": [v for v in sheets.get(t1, []) if re.match(r"[DE]4=", v)],
-                                  "t4": [v for v in sheets.get(t4, []) if re.match(r"[A-J]([3-9]|10|11)=", v)][:60]})
+                                  "t4": [v for v in sheets.get(t4, []) if re.match(r"[A-L]([1-9]|10|11)=", v)][:80]})
 
 
 if __name__ == "__main__":
