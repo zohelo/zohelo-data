@@ -28,6 +28,12 @@ silver: [silver.gem_observations]
 gold: [gold.build_world_bank_gem,
        gold.world_bank_gem_observations, gold.world_bank_gem_series, gold.world_bank_gem_measures, gold.world_bank_gem_geography,
        gold.observations_rejected]
+# Per-block Gold (D35; keys in docs/gold-coverage.md, read by warehouse/observations.py):
+# #3314: every series by rule; the curated build_world_bank_gem (one frequency per series) stays
+# the KPI layer.
+gold_observations:
+  tables: {gem_observations: gold_world_bank_gem_build}
+  geo_map: true
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   gem_observations: {rows: 127000}  # 84,618: 8 series × EU27 × A/Q/M periods 1987-2026 (Dev trial 43283254888)
   poc_build_world_bank_gem: {rows: 116000}  # 77,656: 8 series × up to 27 members, monthly (GDP quarterly), 1987-2026 (Dev trial 43283254888)

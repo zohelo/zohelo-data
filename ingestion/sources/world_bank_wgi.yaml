@@ -29,6 +29,14 @@ silver: [silver.wgi_observations, silver.wgi_indicators]
 # gold.observations (warehouse/observations.py), not by dbt; the block is the Silver table wgi_observations.
 gold: [gold.build_wgi, gold.world_bank_wgi_observations, gold.world_bank_wgi_series, gold.world_bank_wgi_measures,
        gold.world_bank_wgi_geography, gold.observations_rejected]
+# Per-block Gold (D35; keys in docs/gold-coverage.md, read by warehouse/observations.py):
+# Every series by rule (economy codes as WDI), indicator names from silver.wgi_indicators; the
+# curated build_wgi stays the KPI layer.
+gold_observations:
+  tables: {wgi_observations: gold_world_bank_wgi_build}
+  geo_map: true
+  lookups:
+    indicators: [silver, wgi_indicators, [indicator_code, indicator_name, unit_of_measure]]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   wgi_observations: {rows: 300000}  # 202,092 (Dev trial 43085820597)
   wgi_indicators: {rows: 1000}  # 36

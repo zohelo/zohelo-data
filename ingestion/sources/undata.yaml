@@ -141,6 +141,16 @@ silver: [silver.undata_syb_values]
 # gold.observations (warehouse/observations.py), not by dbt; the block is the Silver table undata_syb_values.
 gold: [gold.build_undata, gold.undata_observations, gold.undata_series, gold.undata_measures, gold.undata_geography,
        gold.observations_rejected]
+# Per-block Gold (D35; keys in docs/gold-coverage.md, read by warehouse/observations.py):
+# UN M49 codes mapped by rule (gold_undata_map.sql: M49 -> ISO 3166-1 numeric -> alpha-3 -> country;
+# the curated map holds the EU27 members and the World only); the curated build_undata stays the KPI layer.
+gold_observations:
+  tables: {undata_syb_values: gold_undata_build}
+  geo_map: true
+  lookups:
+    areas: [gold, dim_geography, [geography_key, iso3, level_name]]
+  map_model: gold_undata_map
+  map_views: {iso3166_numeric: gold_iso3166_numeric}
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   poc_build_undata: {rows: 1600}  # 1,059: 28 areas, 6 series, the years the Yearbook prints (Dev trial 43290214779); 1.5 x
   undata_syb_values: {rows: 200000}  # 126,703 (Dev trial 43163356932)

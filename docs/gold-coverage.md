@@ -72,12 +72,23 @@ A **block** is the unit of rebuild: a Silver entity (Eurostat dataset, BDL subgr
 entities (DBW: the files of one block), or, for a source whose Silver is a dbt table, the table
 itself; a table too large for one block is split by an entity column first.
 
-**A source whose Silver is dbt tables** (#2998, #2943; World Bank WDI, OECD, NBP, BIS, ILOSTAT, UNDP HDR,
-UNdata, UNECE, FAOSTAT, World Bank IDS, EEA, ECB, UNCTAD, World Bank Findex, ICP and WGI, NBP balance of
-payments, UN WPP, UNESCO UIS, World Bank EdStats and GEM, OWID, WHO, the Ministry of Finance's public
-debt, Treasury debt, state budget and local-government budget summaries, ENTSOG gas flows and KNF monthly banking-sector
-data so far) declares them in the
-builder (`tables` of its `SOURCES` entry): each table is one block, named after the table, with its own
+**A source whose Silver is dbt tables** (#2998, #2943; every per-block source except Eurostat, GUS BDL and GUS
+DBW) declares them in its own `ingestion/sources/<source>.yaml` (D34, [source-registration.md](source-registration.md)):
+
+```yaml
+gold_observations:
+  tables: {knf_banking_series: gold_knf_banking_build}   # Silver table (one block) -> warehouse/entity/<stage>.sql
+  geo_map: true          # optional: the source's rows of gold.map_geography decide the areas (lookup geo_map)
+  lookups:               # optional: further small tables the stage reads, name: [namespace, table, [columns]]
+    indicators: [silver, wgi_indicators, [indicator_code, indicator_name, unit_of_measure]]
+  map_model: gold_undata_map                             # optional: codes mapped by rule (UNdata, WHO; section 5)
+  map_views: {iso3166_numeric: gold_iso3166_numeric}
+```
+
+`warehouse/observations.py` turns it into the builder's entry (`tables` of `SOURCES`); Eurostat, GUS BDL and GUS
+DBW keep their entries in that file because they carry code (block functions, a code rewrite). `repo_check` fails
+when a source with `gold.observations` in `activities` has no entry, a declared stage file is missing, or a table is
+not in the source's `silver:` list. Each table is one block, named after the table, with its own
 build stage, because two tables of one source rarely share a shape (UNCTAD's nine tables do, one macro
 builds them all, so they share one stage). The block's Silver files are the
 table's current data files, taken from the table's file list, so the plan still reads metadata only.

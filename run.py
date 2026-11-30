@@ -175,6 +175,7 @@ SOURCE_KEYS = {
     "bronze",
     "silver",
     "gold",
+    "gold_observations",  # per-block Gold entry (warehouse/observations.py, docs/gold-coverage.md)
     "full_rebuild",
     "legacy_tables",
     "activities",
