@@ -156,7 +156,9 @@ def main(argv) -> int:
 
     def out(title, data, level="notice"):
         bad = isinstance(data, dict) and data.get("test_failures") not in (None, "none")
+        os.environ["GITHUB_ACTIONS"] = "true"
         annotate("error" if bad else level, f"uokik trial {title}", data)
+        os.environ["GITHUB_ACTIONS"] = "false"
 
     client, land_bucket, lake_bucket = s3(), req("STORAGE_LANDING_BUCKET_NAME"), req("STORAGE_LAKEHOUSE_BUCKET_NAME")
     cat = bf.retry(catalog, "catalog")
@@ -226,6 +228,7 @@ def main(argv) -> int:
             print("drop failed", type(exc).__name__)
         left = sum(len(p.get("Contents", [])) for b in (land_bucket, lake_bucket)
                    for p in client.get_paginator("list_objects_v2").paginate(Bucket=b, Prefix=f"{SCRATCH}/"))  # fmt: skip
+        os.environ["GITHUB_ACTIONS"] = "true"
         prod = client.head_object(Bucket=land_bucket, Key=PROD_KEY)["ContentLength"]
         annotate("notice" if not left else "error", "uokik trial cleanup",
                  {"objects_removed": removed, "tables_dropped": dropped, "objects_left": left, "production_export_untouched_bytes": prod})  # fmt: skip
