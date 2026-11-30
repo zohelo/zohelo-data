@@ -38,8 +38,7 @@ properties of an incremental table (it is the same table, unlike a swapped one):
 for the blocks newer than its last recorded build and replaces each of them again (``since``).
 
 A model whose source table does not exist yet (a new source before its first Bronze load), directly or
-through other models, is left out and listed under ``waiting``. A source table that exists without a snapshot
-(created, never written: a first read that failed) counts as not existing (``never_written``). A Gold block (a model tagged ``gold_block``,
+through other models, is left out and listed under ``waiting``. A Gold block (a model tagged ``gold_block``,
 listed by ``poc_block_models()``, macros/source_registration.sql) stops that: it waits itself, but the models that
 union the blocks (facts, dimensions, metrics) are planned as usual and read only the blocks whose table
 exists (``poc_observations()``), so a new source's block contributes zero rows until its first run instead
@@ -49,7 +48,11 @@ meta ``optional_parents``, read through ``poc_optional_ref()``: the Silver table
 only for a source's own codes), so one source without Bronze cannot hold back the map and every block that
 reads it (#2903).
 
-A waiting model that already has a written table (one with a snapshot) is not a new source: an input it was built from is gone, or a new
+A source table that exists without a snapshot (created, never written: a source whose first read failed after
+the loader created the table) counts as not existing (``never_written``), and so does a waiting model's own table
+without a snapshot: it holds no rows that could go stale, so the model waits instead of stalling the build.
+
+A waiting model that already has a table is not a new source: an input it was built from is gone, or a new
 input was added to it before that input's first load. It is listed under ``stalled`` with the missing source
 tables, and the build stops before dbt runs (warehouse/build.py): such a model would otherwise stay frozen
 without a word, and a stalled Gold block must never be passed on as an empty one.
