@@ -139,6 +139,16 @@ latest slot has no successful run since is dispatched again, at most twice per s
 `python run.py schedule --check` validates the declarations.
 `python run.py schedule --next` prints each scheduled source's next run (UTC), the basis of next_expected_at in status.json.
 
+**Release dates instead of a cron (#1096).** An entry may carry `release: {after_minutes: <0–1440>}` in place of
+`cron`: its slots are the `release_at` times of the source's rows in `warehouse/seeds/release_calendar.csv` (rows whose
+`source_key` is the source; `kpi_key` or `dataset_key` in the mapping narrow them, `source_key` names another
+publisher's rows) plus `after_minutes`. Such a slot is due, caught up when missed and shown by `--next` like a weekly
+cron slot, and it counts for `late` in status.json. O46 counts its real dates: a release entry past Landing whose
+slots fall fewer than 7 days apart is refused, and a source cannot have both a release entry and a cron entry past
+Landing. Only reviewed seed rows can start runs; the scraped calendars in `silver.releases` cannot (the scheduler job
+reads only the repository). When the seed's rows run out, the entry starts nothing and `--next` shows no run, so a
+source scheduled this way needs its calendar rows extended in time.
+
 ## Source declarations
 
 Every source is declared in `ingestion/sources/<source>.yaml` with one key set, validated by
@@ -148,7 +158,7 @@ Every source is declared in `ingestion/sources/<source>.yaml` with one key set, 
 |---|---|
 | `source_system` | the source id (= file name) |
 | `description` | what the source is |
-| `extraction` | `initial`, `production`, `incremental_policy`, `schedule` (cron in UTC + run + optional filter) |
+| `extraction` | `initial`, `production`, `incremental_policy`, `schedule` (cron in UTC, or `release` dates, + run + optional filter) |
 | `landing` | Landing folder |
 | `archive_policy` | `move`, `retention` (`keep_latest`, `keep_days`), `prune` (`report`/`delete`), optional `without_bronze`; required when `bronze.load` is authorized |
 | `archive_folder` | Archive folder of a source not yet rebuilt (default `05_archive/<source>/`) |

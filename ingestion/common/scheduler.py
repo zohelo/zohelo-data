@@ -18,19 +18,36 @@ failed, or a scheduler run failed) is dispatched again, at most twice per slot (
 dispatched run is an ordinary Pipeline run (same plan, authorization and concurrency), so
 a scheduled run and a manual run are the same thing. ``schedule: null`` or ``[]`` means
 manual only.
+
+An entry may name release dates instead of a cron (#1096):
+
+    schedule:
+      - release: {after_minutes: 90}   # source_key (default: this source), kpi_key, dataset_key narrow the rows
+        run: "landing only: inspect, extract and verify landing"
+
+Its slots are the ``release_at`` times of the matching rows of ``warehouse/seeds/release_calendar.csv`` plus
+``after_minutes`` (0 to 1440), one slot per distinct time. Such an entry is due, caught up, counted for O46 and shown
+as the next run exactly like a weekly cron slot; O46 counts its real dates, so two slots past Landing fewer than
+7 days apart are refused, and a source cannot mix it with a cron entry past Landing.
 """
 
 from __future__ import annotations
 
+import csv
 from datetime import UTC, datetime, timedelta
+from functools import cache
+from itertools import pairwise
 import json
 import os
+from pathlib import Path
 
 import requests
 
 from ingestion.common.report import annotate, step_summary
 
 FIELDS = ((0, 59), (0, 23), (1, 31), (1, 12), (0, 6))
+RELEASE_CALENDAR = Path(__file__).resolve().parents[2] / "warehouse" / "seeds" / "release_calendar.csv"
+RELEASE_KEYS = {"source_key", "kpi_key", "dataset_key", "after_minutes"}
 
 
 def _field(spec: str, low: int, high: int) -> set[int]:
@@ -74,6 +91,60 @@ def due(cron: str, now: datetime, window_minutes: int = 60) -> bool:
     return any(matches(fields, start - timedelta(minutes=m)) for m in range(window_minutes))
 
 
+@cache
+def _calendar() -> tuple[dict[str, str], ...]:
+    """The rows of release_calendar.csv (read once per process; stdlib only: the scheduler job has no pandas)."""
+    with RELEASE_CALENDAR.open(encoding="utf-8", newline="") as handle:
+        return tuple(csv.DictReader(handle))
+
+
+def release_times(entry: dict) -> list[datetime]:
+    """The sorted, distinct slots of a ``release:`` entry: matching release_at + after_minutes (UTC minutes)."""
+    spec = entry["release"]
+    if not isinstance(spec, dict) or not set(spec) <= RELEASE_KEYS:
+        raise ValueError(f"release needs a mapping of {sorted(RELEASE_KEYS)}, not {spec!r}")
+    after = spec.get("after_minutes", 0)
+    if not isinstance(after, int) or isinstance(after, bool) or not 0 <= after <= 1440:
+        raise ValueError(f"release after_minutes must be 0-1440, not {after!r}")
+    want = {"source_key": entry["source"], **{k: v for k, v in spec.items() if k != "after_minutes"}}
+    out = set()
+    for row in _calendar():
+        if all(str(row.get(k) or "") == str(v) for k, v in want.items()):
+            at = datetime.strptime(row["release_at"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=UTC)
+            out.add(at + timedelta(minutes=after))
+    if not out:
+        raise ValueError(f"release {spec!r} matches no row of {RELEASE_CALENDAR.name}")
+    return sorted(out)
+
+
+def entry_due(entry: dict, end: datetime, minutes: int) -> bool:
+    """True when a slot of the entry (cron or release) fell in (end - minutes, end]."""
+    if "release" not in entry:
+        return due(str(entry["cron"]), end, minutes)
+    start = end.replace(second=0, microsecond=0)
+    return any(start - timedelta(minutes=minutes) < t <= start for t in release_times(entry))
+
+
+def entry_last_slot(entry: dict, end: datetime) -> datetime | None:
+    """The latest slot of the entry at or before ``end`` within CATCH_UP_DAYS (last_slot for a cron)."""
+    if "release" not in entry:
+        return last_slot(str(entry["cron"]), end)
+    floor = end - timedelta(days=CATCH_UP_DAYS + 1)
+    return max((t for t in release_times(entry) if floor <= t <= end), default=None)
+
+
+def entry_next_slot(entry: dict, start: datetime) -> datetime | None:
+    """The earliest slot strictly after ``start`` (next_slot for a cron; any later release date)."""
+    if "release" not in entry:
+        return next_slot(str(entry["cron"]), start)
+    return min((t for t in release_times(entry) if t > start), default=None)
+
+
+def entry_periodic(entry: dict) -> bool:
+    """Whether a missed slot is caught up (#839): weekly or monthly crons and every release entry."""
+    return "release" in entry or periodic(str(entry["cron"]))
+
+
 def entries(config: dict) -> list[dict]:
     out = []
     for source, cfg in config["sources"].items():
@@ -111,17 +182,36 @@ def _days(fields: list[set[int]]) -> list[int]:
 def weekly_problems(config: dict, plan) -> list[str]:
     """O46 (weekly until production use): at most one scheduled run past Landing per source in any 7 days."""
     per_source: dict[str, list[int]] = {}
+    released: dict[str, list[datetime]] = {}  # release entries count on their real dates
     for e in entries(config):
         try:
             steps = plan(e["source"], e.get("run", ""), config)
-            days = _days(parse(str(e.get("cron", ""))))
+            if "release" in e:
+                times = release_times(e)
+            else:
+                days = _days(parse(str(e.get("cron", ""))))
         except (ValueError, SystemExit, KeyError):
             continue  # reported by validate
         if set(steps) <= LANDING_ONLY:
             continue
+        if "release" in e:
+            released.setdefault(e["source"], []).extend(times)
+            continue
         counts = per_source.setdefault(e["source"], [0] * len(days))
         per_source[e["source"]] = [a + b for a, b in zip(counts, days, strict=True)]
     problems = []
+    for source, times in sorted(released.items()):
+        if source in per_source:
+            problems.append(f"{source}: a release entry and a cron entry both go past Landing (O46 cannot count them)")
+            continue
+        dates = sorted({t.date() for t in times})
+        close = [f"{a} and {b}" for a, b in pairwise(dates) if (b - a).days < 7]
+        if len(dates) < len(times) or close:
+            first = close[0] if close else "two slots on one day"
+            problems.append(
+                f"{source}: release slots past Landing fewer than 7 days apart ({first});"
+                " at most 1 a week until production use (O46)"
+            )
     for source, counts in sorted(per_source.items()):
         most = max(sum(counts[i : i + 7]) for i in range(len(counts) - 6))
         if most > 1:
@@ -137,7 +227,12 @@ def validate(config: dict, plan) -> list[str]:
     problems = []
     for e in entries(config):
         try:
-            parse(str(e.get("cron", "")))
+            if ("cron" in e) == ("release" in e):
+                raise ValueError("needs exactly one of cron and release")
+            if "release" in e:
+                release_times(e)
+            else:
+                parse(str(e.get("cron", "")))
             plan(e["source"], e.get("run", ""), config)
             if e.get("parallel_jobs") is not None and e["parallel_jobs"] not in range(1, 9):
                 raise ValueError(f"parallel_jobs must be 1-8, not {e['parallel_jobs']!r}")
@@ -266,7 +361,8 @@ def next_runs(config: dict, now: datetime) -> dict[str, str]:
     """Per scheduled source (not platform), its next scheduled run as ISO 8601 UTC ('%Y-%m-%dT%H:%MZ')."""
     out = {}
     for source, cfg in config["sources"].items():
-        slots = [next_slot(item["cron"], now) for item in (cfg.get("extraction") or {}).get("schedule") or []]
+        items = (cfg.get("extraction") or {}).get("schedule") or []
+        slots = [entry_next_slot({"source": source, **item}, now) for item in items]
         slots = [s for s in slots if s is not None]
         if slots:
             out[source] = min(slots).strftime("%Y-%m-%dT%H:%MZ")
@@ -287,7 +383,7 @@ def due_loads(config: dict, plan, now: datetime) -> dict[str, str | None]:
             continue
         try:
             steps = plan(e["source"], e.get("run", ""), config)
-            slot = last_slot(str(e.get("cron", "")), end)
+            slot = entry_last_slot(e, end)
         except (ValueError, SystemExit, KeyError):
             continue  # reported by validate
         if "bronze.verify" not in steps:
@@ -334,10 +430,12 @@ def catch_up(config: dict, end: datetime, start: datetime, repo: str, token: str
     started since it (so a run that keeps failing is retried once, not every 30 minutes)."""
     slots = []
     for e in entries(config):
-        cron = str(e["cron"])
-        if not periodic(cron):
-            continue
-        slot = last_slot(cron, end)
+        try:
+            if not entry_periodic(e):
+                continue
+            slot = entry_last_slot(e, end)
+        except (ValueError, KeyError):
+            continue  # reported by validate
         if slot is None or slot > start:
             continue
         slots.append((e, slot))
@@ -377,7 +475,11 @@ def main(config: dict, plan, now: datetime | None = None) -> int:
     chunks = _windows(end, start, minutes, gap)
     for e in entries(config):
         for chunk_end, chunk_minutes in chunks:
-            if not due(str(e["cron"]), chunk_end, chunk_minutes):
+            try:
+                if not entry_due(e, chunk_end, chunk_minutes):
+                    continue
+            except (ValueError, KeyError):  # an invalid entry is reported by validate, never dispatched
+                break
                 continue
             inputs = _inputs(e)
             if not repo or not token:
