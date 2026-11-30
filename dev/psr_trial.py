@@ -178,10 +178,13 @@ def main(argv) -> int:  # noqa: C901
         headers = con.sql("""select table_code || ' ' || group_code || ': ' || string_agg(distinct
                 left(regexp_replace(header_path, '\\s+', ' ', 'g'), 48), ' / ') || case when count(distinct column_number)
                 > 1 then ' [COLUMNS ' || count(distinct column_number) || ']' else '' end
-            from s where table_code like 'report_%' or table_code = 'area_groups'
+            from s where table_code like 'report_%'
             group by table_code, group_code order by (count(distinct column_number) > 1) desc,
                 table_code = 'report_household_income' desc, table_code, group_code""").fetchall()
-        note("notice", "psr trial silver header paths", [h[0] for h in headers])
+        income = con.sql("""select distinct group_code || ': ' || header_path from s
+            where table_code = 'report_household_income' order by 1""").fetchall()
+        note("notice", "psr trial silver header paths", {"household_income": [r[0] for r in income],
+                                                          "others": [h[0] for h in headers if "household" not in h[0]]})
 
         # the macro change: main's macro and the branch's give the same rows for every model that uses it
         main_macro = (ROOT / "dev/gus_tables_main.sql").read_text()
