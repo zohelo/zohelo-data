@@ -1,0 +1,10 @@
+measure_key,name_pl,name_en,unclear
+gus_nsp2021:housing_2021:dwellings:dwellings,"Mieszkania zamieszkane, spis (31 marca)","Inhabited dwellings, census (31 March)",false
+gus_nsp2021:housing_2021:rooms:rooms,"Izby w mieszkaniach zamieszkanych, spis (31 marca)","Rooms in inhabited dwellings, census (31 March)",false
+gus_nsp2021:housing_2021:m2:floor_area,"Powierzchnia użytkowa mieszkań zamieszkanych, spis (31 marca)","Useful floor area of inhabited dwellings, census (31 March)",false
+gus_nsp2021:housing_2021:persons:population_in_dwellings,"Ludność w mieszkaniach, spis (31 marca)","Population in dwellings, census (31 March)",false
+gus_nsp2021:housing_2021:rooms_per_dwelling:rooms_per_dwelling,"Przeciętna liczba izb w 1 mieszkaniu, spis (31 marca)","Average number of rooms per dwelling, census (31 March)",false
+gus_nsp2021:housing_2021:persons_per_dwelling:persons_per_dwelling,"Przeciętna liczba osób w 1 mieszkaniu, spis (31 marca)","Average number of persons per dwelling, census (31 March)",false
+gus_nsp2021:housing_2021:persons_per_room:persons_per_room,"Przeciętna liczba osób na 1 izbę, spis (31 marca)","Average number of persons per room, census (31 March)",false
+gus_nsp2021:housing_2021:m2_per_dwelling:floor_area_per_dwelling,"Przeciętna powierzchnia użytkowa 1 mieszkania, spis (31 marca)","Average useful floor area per dwelling, census (31 March)",false
+gus_nsp2021:housing_2021:m2_per_person:floor_area_per_person,"Przeciętna powierzchnia użytkowa mieszkania na 1 osobę, spis (31 marca)","Average useful floor area per person, census (31 March)",false

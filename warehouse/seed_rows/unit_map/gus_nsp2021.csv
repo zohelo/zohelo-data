@@ -1,0 +1,9 @@
+source_system,unit_code,measure_key_pattern,unit_key
+gus_nsp2021,dwellings,,dwellings
+gus_nsp2021,rooms,,rooms
+gus_nsp2021,m2,,m2
+gus_nsp2021,rooms_per_dwelling,,rooms_per_dwelling
+gus_nsp2021,persons_per_dwelling,,persons_per_dwelling
+gus_nsp2021,persons_per_room,,persons_per_room
+gus_nsp2021,m2_per_dwelling,,m2_per_dwelling
+gus_nsp2021,m2_per_person,,m2_per_person
