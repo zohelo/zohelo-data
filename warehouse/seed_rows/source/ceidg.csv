@@ -1,0 +1,2 @@
+source_key,register_id,name_pl,name_en,publisher,family,block_kind,provider_type,licence_key,url
+ceidg,PLG-014,CEIDG (Centralna Ewidencja i Informacja o Działalności Gospodarczej): liczba wpisów według województwa i statusu,CEIDG (Central Register and Information on Economic Activity): entries by voivodeship and status,Ministerstwo Rozwoju i Technologii,registry,api,national-public,unresolved,https://dane.biznes.gov.pl/

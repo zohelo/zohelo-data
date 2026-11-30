@@ -1,0 +1,33 @@
+version: 2
+models:
+  - name: ceidg_entry_counts
+    description: >-
+      CEIDG data warehouse API v3 (register PLG-014; licence unresolved, internal): counts of CEIDG entries (sole
+      traders and the other entrepreneurs CEIDG registers) by area (PL, or the TERC code of the voivodeship of the
+      business address) and status (_T = all), one snapshot per read day; entries as published, HTTP 204 for one
+      status = no_match (0). Counts only: no entry, name, NIP or address is read into the platform. Grain:
+      snapshot_date x area_code x status_code.
+    tests:
+      - unique:
+          column_name: "cast(snapshot_date as varchar) || '|' || area_code || '|' || status_code"
+    columns:
+      - name: snapshot_date
+        tests: [not_null]
+      - name: area_code
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['PL', '02', '04', '06', '08', '10', '12', '14', '16', '18', '20', '22', '24', '26', '28', '30', '32']
+      - name: status_code
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['_T', AKTYWNY, WYKRESLONY, ZAWIESZONY, OCZEKUJE_NA_ROZPOCZECIE_DZIALANOSCI, WYLACZNIE_W_FORMIE_SPOLKI]
+      - name: entries
+        tests: [not_null]
+      - name: answer_status
+        tests: [not_null, {accepted_values: {arguments: {values: [ok, no_match]}}}]
+      - name: raw_sha256
+        tests: [not_null]
