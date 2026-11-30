@@ -1,0 +1,3 @@
+v2_key,dashboards,frequency,concept_key,source_key,dataset,measure_key_pattern,frequency_available,geographies,dimensions,aggregation,polarity,status,note
+floor_area_per_person,poland,A,floor_area_per_person,gus_nsp2021,housing_2021,gus_nsp2021:housing_2021:m2_per_person:floor_area_per_person,A,PL;VOIV,,rate,up,ready,"censuses 2011 and 2021, 31 March"
+persons_per_room,poland,A,persons_per_room,gus_nsp2021,housing_2021,gus_nsp2021:housing_2021:persons_per_room:persons_per_room,A,PL;VOIV,,rate,down,ready,"censuses 2011 and 2021, 31 March"
