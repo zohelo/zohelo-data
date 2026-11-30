@@ -3,6 +3,9 @@
 -- equals table 1's total and whose districts add up to its total in every column. A layout change, a sheet title
 -- found twice or a header date that is not the month's last day fails here instead of thinning Gold silently. One
 -- test per Silver model (it reads only this model); no rows at all is the source before its first load.
+-- Known gap, as published: the October 2021 workbook dates its capacity column 31.10.2010 (cell F4 = 40482, Dev probe
+-- 46475066475; persons held and occupancy are dated 31.10.2021), so its five capacity rows are not read and not
+-- required.
 with m as (
     select * from {{ ref('sw_statistics_monthly') }}
 ),
@@ -40,7 +43,9 @@ missing as (
         on
             q.entity = m.entity and q.table_code = m.table_code and q.measure_code = m.measure_code
             and q.sex_code = m.sex_code and m.breakdown_code = 'total' and m.cell_status = 'ok'
-    where m.entity is null
+    where
+        m.entity is null
+        and not (q.entity = '2021-10' and q.table_code = 't4_capacity' and starts_with(q.measure_code, 'capacity_'))
 ),
 
 t2_vs_t1 as (
