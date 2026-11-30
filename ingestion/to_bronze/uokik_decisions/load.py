@@ -34,7 +34,7 @@ ENTRY_KEYS = {  # by depth, as in the export of 30 Nov 2026 (Dev probe 464532498
     2: {"@position", "@noteid", "@siblings", "@children", "@descendants", "entrydata"},
     3: {"@position", "@noteid", "@siblings", "@unid", "entrydata"},
 }
-COLUMN_KEYS = {"@columnnumber", "@name", "text"}
+COLUMN_KEYS = {"@columnnumber", "@name", "@category", "text"}  # @category: "true" on the category and year columns
 COLUMNS = [
     ("entity", "VARCHAR"),
     ("position", "VARCHAR"),
@@ -108,7 +108,9 @@ def check_counts(rows: list[dict[str, Any]], toplevel: str | None) -> None:
         raise ValueError("export without decisions")
     off = [p for p in set(stated) | set(found) if stated.get(p) != found.get(p, 0)]
     if off:
-        raise ValueError(f"{len(off)} categories or years whose decisions differ from @descendants, e.g. {sorted(off)[:3]}")
+        raise ValueError(
+            f"{len(off)} categories or years whose decisions differ from @descendants, e.g. {sorted(off)[:3]}"
+        )
 
 
 def decode(body: bytes, receipt: dict[str, Any]) -> pa.Table:
