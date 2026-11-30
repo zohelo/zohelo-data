@@ -17,7 +17,7 @@ out_of_scope:
   - BDL steady state and WDI archive decisions (source Epics data/src-pls-001, data/src-gl-005)
 done_when:
   - every KPI source declaration has a schedule tied to its release pattern with the reason in a comment
-  - warehouse/seeds/release_calendar.csv lists the next 3 months of releases for the five KPI sources
+  - the next 3 months of announced releases of every KPI publisher that announces dates are in silver.releases or warehouse/seeds/release_calendar.csv (DBW and WDI announce none, docs/sources/release_calendars.md)
 depends_on: [data/src-pls-001]
 deliverables:
   - key: data/ingestion/release-scheduling/schedules
@@ -101,5 +101,25 @@ deliverables:
             expect: all checks ok
         out_of_scope: [other publishers' dates, calendar.ics events (Task calendar-events), schedules]
         notes: ["seeds_trial.py: gh api 'repos/zohelo/zohelo-data/contents/dev/seeds_trial.py?ref=b62f65e' --jq .content | base64 -d"]
-    todo:
-      - "Add GUS (harmonogram), Eurostat (release calendar), DBW and WDI release dates to release_calendar.csv after nbp-seed (needs each publisher's calendar URL and format first)"
+      - key: data/ingestion/release-scheduling/calendar/publishers
+        type: Task
+        title: Record where each KPI publisher's release dates come from
+        effort: S
+        state: open
+        context: >-
+          The last todo of this Deliverable asked for GUS, Eurostat, DBW and WDI release dates in release_calendar.csv.
+          GUS (kalendarium) and Eurostat (euro indicators) arrive through source release_calendars (silver.releases),
+          which v2 calendar.json and the topics layer read beside the seed. DBW has no calendar of
+          its own (its indicators follow GUS publications, already in silver.releases); WDI announces no future
+          update dates (its release notes list past updates only, on varying days). Seed rows for them would be
+          guesses.
+        files:
+          - edit: docs/sources/release_calendars.md
+        steps:
+          - "docs/sources/release_calendars.md: one paragraph naming, per publisher (GUS, Eurostat, NBP table A, GUS DBW, World Bank WDI), where its release dates come from or why none are kept, with the WDI pages read."
+        acceptance:
+          - "the paragraph names all five publishers; release_calendar.csv is unchanged"
+        verify:
+          - run: python -m ops.repo_check
+            expect: all checks ok
+        out_of_scope: [release_calendar.csv rows, schedules, new calendar sources]
