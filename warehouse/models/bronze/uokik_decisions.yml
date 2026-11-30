@@ -4,7 +4,7 @@ sources:
 - name: uokik_decisions
   description: >-
     Database of decisions of the President of UOKiK (register PLG-020, PLG-021), https://decyzje.uokik.gov.pl/bp/dec_prez.nsf,
-    view WWW-wszystkie: one reduced JSON document per subject-area category (index fields only), newest copy.
+    view WWW-wszystkie as the owner's manual export (one JSON file per drop, D43, O48), newest copy.
   database: r2
   schema: bronze
   meta:
@@ -12,12 +12,13 @@ sources:
     loaded_by: ingestion/to_bronze/uokik_decisions/
     config: ingestion/sources/uokik_decisions.yaml
   tables:
-  - name: uokik_decisions_index
+  - name: uokik_decisions_entries
     description: >-
-      One row per decision of the newest landed copy of each category (entity category_<slug>), values as text:
-      unid and noteid (the view entry's @unid and @noteid), category (subject area as listed), year_category (the
-      view's year category), decision_number and decision_date as the cell labels them (closed shapes; no free-text label is kept); descendants =
-      the entries (years and decisions) the view states for the category; provenance raw_sha256, source_version,
-      ingested_at, source_row_number. No party names (they can be natural persons), no PDFs. Partitioned by entity.
+      One row per view entry of the newest landed export, values as text and as exported: position (n = subject-area
+      category, n.m = year, n.m.k = decision), unid (decisions only), noteid, siblings, children, descendants
+      (categories and years), the entry's one filled cell (column_number, column_name, cell with the Domino pass-thru
+      HTML), view_timestamp and toplevel_entries of the export; provenance raw_sha256, source_version, ingested_at,
+      source_row_number. The decision cell names the parties (a party can be a natural person): private lake bucket
+      only, never selected into Silver or Gold except the closed-shape number and date (O48). Partitioned by entity.
   - name: uokik_decisions_rejected_files
-    description: UOKiK decisions Landing files the Bronze decoder rejected (unknown document shape), with the reason.
+    description: UOKiK decisions Landing files the Bronze decoder rejected (unknown export shape or counts), with the reason.

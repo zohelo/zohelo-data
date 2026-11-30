@@ -2,11 +2,11 @@
 {# Gold entity table (documents, docs/model.md "Fact kinds"): one row per decision of the President of UOKiK in the
    decisions database (register PLG-020; concentration decisions, PLG-021, flagged), keyed by the view entry's @unid,
    from silver.uokik_decisions; date_key = the decision date. Number, department signature and year as the view gives
-   them; categories = every subject-area category that lists the decision (Silver has one row per unid x category),
+   them (number and date only in their closed shapes, else null: one entry of the export of 30 Nov 2026 has none); categories = every subject-area category that lists the decision (Silver has one row per unid x category),
    sorted and joined with " | ". The decision's own fields are grouped, never picked: two numbers, dates or years for
    one unid give two rows and fail the unique test. raw_sha256 / source_version = the newest category document that
    lists it. The index names no enterprise identifier (KRS, NIP, REGON, LEI), so the table joins no entity table; party
-   names are not stored (a party can be a natural person). #}
+   names and subjects are not stored (a party can be a natural person; the cell stays in Bronze, O48). #}
 select
     unid,
     decision_number,
