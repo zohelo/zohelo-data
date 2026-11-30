@@ -2,7 +2,8 @@ id: PLG-036
 name: Inflation expectations of enterprises (NBP business survey)
 short_name: NBP firms' inflation expectations
 provider: Narodowy Bank Polski (NBP)
-status: approved
+source_system: nbp_prices
+status: built
 family: C
 kpi: true
 geography: Poland

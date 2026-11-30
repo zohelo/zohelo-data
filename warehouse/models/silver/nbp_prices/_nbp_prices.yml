@@ -1,0 +1,71 @@
+version: 2
+models:
+  - name: nbp_prices_core_inflation
+    description: >-
+      NBP core inflation indices (PLG-035, core.xlsx): every value of the sheets monthly_data (from January 2001),
+      quarterly_data (from 2001Q1) and annual_data (from 2001): CPI and the four core measures (net of administered
+      prices, net of most volatile prices, net of food and energy prices, 15% trimmed mean), as indices with the
+      same period of the previous year = 100 (annual: annual average) and, on the monthly and quarterly sheets, with
+      the previous period = 100. Grain: sheet_name x index_code x base_code x period_date, one frequency per sheet.
+      Values as stored, never rescaled; an empty cell is no row. Layout and trial run: see the model header and
+      ingestion/sources/nbp_prices.yaml.
+    tests:
+      - unique:
+          column_name: "concat_ws('|', sheet_name, index_code, base_code, period_date)"
+    columns:
+      - name: sheet_name
+        tests: [not_null, {accepted_values: {arguments: {values: [monthly_data, quarterly_data, annual_data]}}}]
+      - name: index_code
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [cpi, excl_administered, excl_volatile, excl_food_energy, trimmed_mean_15]
+      - name: base_code
+        tests: [not_null, {accepted_values: {arguments: {values: [py, pp]}}}]
+      - name: unit_code
+        tests: [not_null, {accepted_values: {arguments: {values: [index_py_100, index_pp_100]}}}]
+      - name: frequency
+        tests: [not_null, {accepted_values: {arguments: {values: [M, Q, A]}}}]
+      - name: period_date
+        tests: [not_null]
+      - name: value
+        tests: [not_null]
+      - name: cell_status
+        tests: [not_null, {accepted_values: {arguments: {values: [ok]}}}]
+      - name: raw_sha256
+        tests: [not_null]
+  - name: nbp_prices_inflation_expectations
+    description: >-
+      NBP inflation expectations of enterprises (PLG-036, NBP Quick Monitoring survey): every value of the sheet
+      Data, one survey a quarter from 2008Q3: the per cent of firms expecting prices over the next 12 months to rise
+      faster than current inflation, at a similar pace, at a slower pace, to stay the same, to fall, or not knowing,
+      and the balance statistic B = (E1 + 1/2 E2) - (1/2 E4 + E5). The question's wording changed in 2014Q3-2016Q4
+      and before 2014Q3 (docs/sources/nbp_prices.md). Grain: answer_code x period_date; the survey month (the
+      quarter's last month) is kept. Values as stored; an empty cell is no row.
+    tests:
+      - unique:
+          column_name: "concat_ws('|', answer_code, period_date)"
+    columns:
+      - name: item_code
+        tests: [not_null, {accepted_values: {arguments: {values: ['2', '3', '4', '5', '6', '7', '8']}}}]
+      - name: answer_code
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [rise_faster, rise_similar, rise_slower, unchanged, fall, dont_know, balance]
+      - name: unit_code
+        tests: [not_null, {accepted_values: {arguments: {values: [pct_firms, balance]}}}]
+      - name: frequency
+        tests: [not_null, {accepted_values: {arguments: {values: [Q]}}}]
+      - name: survey_month
+        tests: [not_null, {accepted_values: {arguments: {values: [3, 6, 9, 12]}}}]
+      - name: period_date
+        tests: [not_null]
+      - name: value
+        tests: [not_null]
+      - name: cell_status
+        tests: [not_null, {accepted_values: {arguments: {values: [ok]}}}]
+      - name: raw_sha256
+        tests: [not_null]
