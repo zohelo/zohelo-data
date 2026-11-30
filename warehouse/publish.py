@@ -600,10 +600,16 @@ def catalog_json(entries: list[dict[str, Any]], generated_at: str) -> dict[str, 
 
 
 def status_json(
-    sources: list[dict[str, str]], checked_at: dict[str, str], next_at: dict[str, str], generated_at: str
+    sources: list[dict[str, str]],
+    checked_at: dict[str, str],
+    next_at: dict[str, str],
+    generated_at: str,
+    due_at: dict[str, str | None] | None = None,
 ) -> dict[str, Any]:
-    """status.json: per source its last load, next expected run and lag in whole days (docs/published.md)."""
+    """status.json: per source its last load, next expected run, lag in whole days and whether it is late
+    (docs/published.md). ``due_at``: scheduler.due_loads; a source not in it has ``late`` null (not judged)."""
     generated = datetime.strptime(generated_at, "%Y-%m-%dT%H:%M:%SZ")
+    due_at = due_at or {}
     entries = []
     for row in sources:
         key = row["source_key"]
@@ -611,6 +617,13 @@ def status_json(
         lag = None
         if loaded_at is not None:
             lag = (generated - datetime.strptime(loaded_at, "%Y-%m-%dT%H:%M:%SZ")).days
+        late = None
+        if key in due_at:
+            due = due_at[key]
+            late = due is not None and (
+                loaded_at is None
+                or datetime.strptime(loaded_at, "%Y-%m-%dT%H:%M:%SZ") < datetime.strptime(due, "%Y-%m-%dT%H:%MZ")
+            )
         entries.append(
             {
                 "source_key": key,
@@ -619,6 +632,7 @@ def status_json(
                 "last_loaded_at": loaded_at,
                 "next_expected_at": next_at.get(key),
                 "lag_days": lag,
+                "late": late,
             }
         )
     return {"version": 1, "generated_at": generated_at, "sources": entries}
@@ -1048,8 +1062,12 @@ def main(prefix: str = PREFIX, namespace: str = "gold") -> dict[str, Any]:
     from ingestion.common import scheduler
     import run
 
-    next_at = scheduler.next_runs(run.load_config(), datetime.now(UTC))
-    status = schema_checked(status_json(seed("source"), checked_at, next_at, generated_at), "status")
+    config = run.load_config()
+    next_at = scheduler.next_runs(config, datetime.now(UTC))
+    due_at = scheduler.due_loads(
+        config, run.plan, datetime.strptime(generated_at, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=UTC)
+    )
+    status = schema_checked(status_json(seed("source"), checked_at, next_at, generated_at, due_at), "status")
     body = json.dumps(status, ensure_ascii=False, separators=(",", ":")).encode()
     if len(body) > STATUS_LIMIT:
         raise ValueError(f"status.json is {len(body)} bytes, over {STATUS_LIMIT}")
