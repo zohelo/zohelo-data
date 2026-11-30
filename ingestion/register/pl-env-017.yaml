@@ -20,17 +20,19 @@ access:
   limits: None published. GitHub runners got HTTP 403 for https://sdi.gdos.gov.pl/robots.txt (12 Nov and 26 Nov 2026), so
     nothing else was requested from that host.
 licence:
-  status: open
-  notes: 'Terms: the WFS 2.0 capabilities of https://sdi.gdos.gov.pl/wfs (GetCapabilities, ServiceIdentification), read
-    in the owner''s browser on 30 Nov 2026 (#2873 comment 7276001283; not reopened by this lane: the runner gets HTTP 403
-    and the session proxy refuses the host): Fees "brak", AccessConstraints "brak" (none). In OGC and INSPIRE service
-    metadata AccessConstraints carries the conditions on access and use, so GDOŚ states no conditions: commercial reuse
-    and modification are not restricted. Consistent with GDOŚ''s own dane.gov.pl records for its data, dataset 175 (Natura
-    2000) and 485 (Geoserwis), both CC0 1.0 (Dev probe 45851940348, 26 Nov 2026). The GDOŚ data page https://www.gov.pl/web/gdos/dostep-do-danych-geoprzestrzennych
-    (read 12 Nov 2026) names no licence; the gov.pl footer CC BY-SA 4.0 covers the page text only. Limit to show with
-    the data: the map data "nie stanowią jednak prawnego ustalenia lokalizacji i przebiegu granicy form ochrony przyrody";
-    species records are generalised to a 1 km grid. Attribution we give: "Źródło: Generalna Dyrekcja Ochrony Środowiska,
-    Centralny Rejestr Form Ochrony Przyrody" with the download date.'
+  status: unresolved
+  notes: 'Terms: not stated for the site the route reads. The WFS 2.0 capabilities of https://sdi.gdos.gov.pl/wfs (GetCapabilities,
+    ServiceIdentification), read in the owner''s browser on 30 Nov 2026 (#2873 comment 7276001283; not reopened by this
+    lane: the runner gets HTTP 403 and the session proxy refuses the host), say only Fees "brak" and AccessConstraints
+    "brak" (none). That states that access is unconstrained, not that reuse is allowed, so commercial reuse and modification
+    are not stated and the status is unresolved (internal; licence gate). The GDOŚ data page https://www.gov.pl/web/gdos/dostep-do-danych-geoprzestrzennych
+    (read 12 Nov 2026) names no licence; the gov.pl footer CC BY-SA 4.0 covers the page text only. Lead for the builder:
+    GDOŚ''s own dane.gov.pl records, dataset 175 (Natura 2000) and 485 (Geoserwis), are both CC0 1.0 (Dev probe 45851940348,
+    26 Nov 2026), but they cover those copies on dane.gov.pl, not the WFS; a route reading a reachable dane.gov.pl copy
+    would be open (as for PLS-017 and PLS-020). Limit to show with the data: the map data "nie stanowią jednak prawnego
+    ustalenia lokalizacji i przebiegu granicy form ochrony przyrody"; species records are generalised to a 1 km grid.
+    Attribution we give: "Źródło: Generalna Dyrekcja Ochrony Środowiska, Centralny Rejestr Form Ochrony Przyrody" with
+    the download date.'
 updates: Source-dependent updates; authoritative legal acts, not map geometry, determine protected boundaries. No update
   dates are published for the layers.
 ingestion:

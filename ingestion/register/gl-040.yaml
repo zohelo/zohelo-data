@@ -19,16 +19,16 @@ access:
   cost: mixed
   limits: Unknown; no explicit numeric quota found in reviewed documentation.
 licence:
-  status: open-conditional
+  status: unresolved
   notes: 'Terms: UNIDO Statistics Portal Terms and Conditions https://stat.unido.org/content/legal/Terms%20and%20Conditions,
-    read in the owner''s browser on 30 Nov 2026 (#2873 comment 7276001283; not reopened by this lane: the runner meets a
-    Cloudflare challenge and the session proxy refuses the host): "All Material … licensed under a Creative Commons Attribution
-    4.0 International License" (quoted with the ellipsis as recorded). CC BY 4.0: commercial reuse and modification allowed
-    with attribution. This corrects the reading of 26 Nov 2026, which took the clause that "secondary data dissemination"
-    rights are granted only to users that have licensed a database as the governing term; to confirm when the page is next
-    opened in full: whether that clause still stands next to the CC BY grant and applies only to the paid databases (if
-    it covers the free INDSTAT data, the status goes back to restricted). Attribution: "Source: UNIDO, <database> (<edition>),
-    https://stat.unido.org/" as the FAQ asks. Data provided "as is" and "as available".'
+    not opened in full by this lane (the runner meets a Cloudflare challenge, the session proxy refuses the host, and the
+    session fetch tool refused the URL on 30 Nov 2026; not worked around). Two readings conflict: the owner''s browser on
+    30 Nov 2026 (#2873 comment 7276001283) recorded "All Material … licensed under a Creative Commons Attribution 4.0 International
+    License" (elided as recorded), and the reading of 26 Nov 2026 found a clause granting "secondary data dissemination"
+    rights only to users that have licensed a database. Until the full page text is quoted and shows whether that clause
+    covers the free INDSTAT data, commercial reuse and modification are not confirmed, so the status is unresolved (internal;
+    licence gate); if the CC BY grant is confirmed for INDSTAT it becomes open, if the clause covers it, restricted. Attribution
+    the FAQ asks for: "Source: UNIDO, <database> (<edition>), https://stat.unido.org/". Data provided "as is" and "as available".'
 updates: Annual editions and national revisions; no public CDC or common schedule established.
 ingestion:
   history: Only ingest licensed named edition, metadata and ISIC version.
@@ -44,8 +44,8 @@ research:
   blockers:
   - 'Owner decision 30 Nov 2026 (register review, group C international organisations): parked for now. Permission emails, policy questions and approvals are handled later in a dedicated owner session; the owner question below stays the open item.'
   - 'Owner question: stat.unido.org refuses GitHub runners (its robots.txt answered HTTP 403 on 26 Nov, and Dev run
-    46402340052 of 30 Nov 2026 met a Cloudflare challenge), so no page or download was requested. The licence is
-    CC BY 4.0 (30 Nov 2026), so only access remains: do you want us to write to UNIDO''s Statistics Division (the contact
+    46402340052 of 30 Nov 2026 met a Cloudflare challenge), so no page or download was requested. The licence reads
+    as CC BY 4.0 in the owner''s browser (30 Nov 2026; full text to confirm, see licence notes), so the question is access: do you want us to write to UNIDO''s Statistics Division (the contact
     on stat.unido.org) asking for automated access to the free INDSTAT data from GitHub runners, or leave UNIDO out?'
   - 'Re-review 26 Nov 2026 (Task #2917): Dev probe run 45826667517 (job 139932480070, branch test/src-parked-probe, script dev/src_parked5_probe.py, 26 Nov 2026): robots.txt of stat.unido.org HTTP 403; the "databases for free" page, the
     terms page and the home page were therefore not requested by the runner (the terms were read from this session). Not
