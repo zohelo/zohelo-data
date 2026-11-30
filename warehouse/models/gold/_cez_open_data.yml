@@ -1,0 +1,30 @@
+version: 2
+models:
+  - name: poc_build_cez_open_data
+    description: >-
+      Build stage — Centrum e-Zdrowia open data on dane.gov.pl (registers PLS-036, PLS-037; licence CC0 1.0).
+      Block vaccinations: covid_persons = "Liczba osób zaszczepionych przeciw COVID-19 w aptekach", persons
+      vaccinated against COVID-19 in pharmacies by powiat and day of vaccination (D, from 2021-07-01); flu_persons =
+      "Liczba osób zaszczepionych przeciw grypie w aptekach", persons vaccinated against influenza in pharmacies by
+      voivodeship and day (D, season 2022/23); covid_vaccinations, flu_vaccinations = vaccinations
+      ("l_szczepien_p_covid", "l_szczepien_p_grypie") and covid_staff, flu_staff = medical staff who vaccinated
+      ("l_pracowników_szczep_p_*"), by staff type and provider type (pharmacy or other provider), Poland, per year
+      (A, 2020 to 2022). Block prescriptions: rx_voivodeship = "Liczba wystawionych recept farmaceutycznych w
+      aptekach", pharmaceutical prescriptions (issued by pharmacists, not pro auctore / pro familiae) by voivodeship
+      and month, breakdown status (issued, dispensed, partly dispensed; M, from 2020-04); rx_atc = the same by ATC
+      code and month, Poland (M, 2022-01 to 2023-05). Values and units as published; "<5" cells are not loaded and no
+      total is derived from the parts.
+    tests:
+      - unique:
+          column_name: "measure_key || '|' || geography_key || '|' || breakdown_json || '|' || date_key"
+    columns:
+      - name: measure_key
+        tests: [not_null]
+      - name: date_key
+        tests: [not_null]
+      - name: geography_key
+        tests: [not_null]
+      - name: value
+        tests: [not_null]
+      - name: raw_sha256
+        tests: [not_null]

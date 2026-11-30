@@ -2,7 +2,8 @@ id: PLS-036
 name: Vaccinations in pharmacies (COVID-19 and influenza)
 short_name: CeZ pharmacy vaccinations
 provider: Centrum e-Zdrowia (CeZ)
-status: approved
+source_system: cez_open_data
+status: built
 family: B
 kpi: true
 geography: Poland
@@ -13,7 +14,7 @@ entities:
 - event-aggregate
 granularity: 'Number of persons vaccinated in pharmacies by day: COVID-19 by powiat (TERYT woj + pow columns), influenza by
   voivodeship; vaccinations by facility type and staff type by year.'
-coverage: COVID-19 in pharmacies from December 2021 to 31 Oct 2026 (newest resource 9 Nov 2026); influenza February-June 2023;
+coverage: COVID-19 in pharmacies from 1 July 2021 (newest file, Dev probe 46511551188) to 31 Oct 2026 (newest resource 9 Nov 2026); influenza 1 Sep 2022 to 4 Jun 2023 (resources from February 2023);
   facility-type table 2023.
 access:
   endpoint: https://api.dane.gov.pl/1.4/datasets/2592/resources

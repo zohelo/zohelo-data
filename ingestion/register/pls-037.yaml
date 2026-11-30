@@ -2,7 +2,8 @@ id: PLS-037
 name: Prescriptions issued by pharmacists
 short_name: CeZ pharmacist prescriptions
 provider: Centrum e-Zdrowia (CeZ)
-status: approved
+source_system: cez_open_data
+status: built
 family: B
 kpi: true
 geography: Poland

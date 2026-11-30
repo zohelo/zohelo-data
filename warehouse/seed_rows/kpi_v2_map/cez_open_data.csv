@@ -1,0 +1,2 @@
+v2_key,dashboards,frequency,concept_key,source_key,dataset,measure_key_pattern,frequency_available,geographies,dimensions,aggregation,polarity,status,note
+pharmacist_prescriptions,poland,M,pharmacist_prescriptions,cez_open_data,rx-voivodeship-monthly,cez_open_data:prescriptions:prescriptions:rx_voivodeship,M,VOIV,status,sum,neutral,needs-block,"in Gold (build_cez_open_data, voivodeships by month, status as breakdown); waits for its metrics model poc_metrics_pharmacist_prescriptions and a metrics_value_range model"

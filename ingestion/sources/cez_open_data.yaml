@@ -1,0 +1,40 @@
+source_system: cez_open_data
+description: "Centrum e-Zdrowia open data on dane.gov.pl: persons vaccinated in pharmacies (COVID-19 by powiat and day, influenza by voivodeship and day, vaccinations by staff and provider type) and pharmaceutical prescriptions (by voivodeship and month, by ATC code and month)"
+
+# Extraction strategy (docs/landing.md). Registers PLS-036 (vaccinations in pharmacies, dane.gov.pl datasets 2592, 3010,
+# 3021) and PLS-037 (pharmacist prescriptions, dataset 3248). Bulk feature: CeZ's own CSV resources on dane.gov.pl
+# (licence "CC0 1.0" on each dataset record); the e-zdrowie Power BI dashboards (PLS-016) are not used.
+# ingestion/to_landing/cez_open_data/ reads the four resource lists from the portal's public API once per run and
+# lands the newest file of each of five series (entities) when its URL is not landed yet, 3 s apart. Each newest file
+# is cumulative (the whole history of its series), so older resources are not landed. Entity = series; version =
+# Last-Modified. Restart unit: one file. Probe: Dev run 46511551188 (headers, layouts, ranges of the newest files).
+# Dev trial 46516251593: 5 files (9.8 MB) in 93 s, the second run downloaded nothing (18 s); 213,758 Bronze rows, 0
+# rejected, the second load appended nothing; Silver 210,444 + 3,437 rows, 31 tests, 0 failures; Gold 92,801 rows.
+extraction:
+  initial: bulk
+  production: snapshot                  # each newest file is the complete history of its series
+  incremental_policy: changed_since_last  # a newest-resource URL not landed yet
+  schedule: # UTC; COVID-19 resource about monthly between the 2nd and the 12th, prescriptions between the 2nd and the 20th
+    # (2026: 3 Sep, 2 Oct, 12 Oct, 9 Nov); monthly on the 21st, 06:41; four API requests and no download when nothing is new
+    - {cron: "41 6 21 * *", run: "full dataflow: landing → bronze → silver → gold → portal"}
+
+landing: 01_landing/cez_open_data/
+archive_policy:
+  move: true
+  retention: {keep_latest: 1, keep_days: 90}
+  prune: report
+bronze: [bronze.cez_open_data_rows, bronze.cez_open_data_rejected_files]
+silver: [silver.cez_vaccinations, silver.cez_prescriptions]
+gold: [gold.build_cez_open_data]
+full_rebuild:   # model: {rows: ceiling} (owner policy #822); measured in Dev trial 46516251593, about 1.5x; the COVID-19
+  # file grows by about 3,500 powiat-days a month
+  cez_vaccinations: {rows: 320000}  # 210,444 (COVID-19 206,343 of which 120,867 "<5"; influenza 3,937; staff 164)
+  cez_prescriptions: {rows: 5200}  # 3,437 (voivodeship file 2,043, ATC file 1,394)
+  poc_build_cez_open_data: {rows: 140000}  # 92,801: the "ok" values; 0 duplicates by series_key x date_key
+
+bronze_latest_only: true   # policy #822/#845: a Bronze load removes superseded versions of a file
+# Refresh policy for all layers (D32): five files, about 10 MB and 215,000 rows in all, one or two new files a month,
+# each replacing its series whole; no changed-since filter; small, rebuilt in full.
+refresh: {mode: full, decided: "D32 + #3436, #3437"}
+
+activities: [landing.inspect, landing.extract, landing.verify, bronze.load, bronze.verify, landing.archive, archive.prune]
