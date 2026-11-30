@@ -17,7 +17,8 @@ Modes:
   verify   every receipt has its data file (in Landing or in the Archive)
 
 Polite access: one request at a time, a pause between requests, bounded retries with backoff
-on 429/5xx and timeouts, an identifying User-Agent.
+on 429/5xx and timeouts (a 429's Retry-After when it gives one; no wait after the last attempt; a wait
+that would pass the time budget stops the series as ``stopped_time_budget``), an identifying User-Agent.
 A series that still fails after its retries is recorded (failed_series) and the others are
 still landed; the run then exits 1 so the gap is visible, and the next run fetches it again.
 """
@@ -53,8 +54,23 @@ def prefix(root: str) -> str:
     return f"{root.rstrip('/')}/{SOURCE}/snapshot/data/"
 
 
-def fetch(session: requests.Session, address: str) -> tuple[bytes, dict[str, str]]:
-    """GET with bounded retries: network errors, 429 and 5xx back off; other statuses fail at once."""
+class TimeBudgetSpent(Exception):
+    """The next retry's wait would end after the run's time budget: stop instead of waiting (a gap, not a failure)."""
+
+
+def retry_wait(response: requests.Response | None, attempt: int) -> float:
+    """Seconds before the next attempt: a 429's Retry-After (delta seconds) when it gives one, else exponential
+    backoff; at most 300 either way."""
+    if response is not None and response.status_code == 429:
+        after = (response.headers.get("Retry-After") or "").strip()
+        if after.isdigit():
+            return float(min(300, int(after)))
+    return float(min(300, 15 * 2**attempt))
+
+
+def fetch(session: requests.Session, address: str, deadline: float | None = None) -> tuple[bytes, dict[str, str]]:
+    """GET with bounded retries: network errors, 429 and 5xx back off; other statuses fail at once. No wait after
+    the last attempt. ``deadline`` (time.monotonic()): a wait that would end after it raises TimeBudgetSpent."""
     for attempt in range(RETRIES):
         try:
             response = session.get(address, timeout=TIMEOUT_SECONDS)
@@ -64,7 +80,12 @@ def fetch(session: requests.Session, address: str) -> tuple[bytes, dict[str, str
             return response.content, dict(response.headers)
         if response is not None and response.status_code not in (429, 500, 502, 503, 504):
             raise RuntimeError(f"World Bank API {response.status_code} for {address}: {response.text[:200]}")
-        time.sleep(min(300, 15 * 2**attempt))
+        if attempt == RETRIES - 1:
+            break
+        wait = retry_wait(response, attempt)
+        if deadline is not None and time.monotonic() + wait > deadline:
+            raise TimeBudgetSpent(address)
+        time.sleep(wait)
     raise RuntimeError(f"World Bank API kept failing: {address}")
 
 
@@ -144,7 +165,14 @@ def put_new(client, bucket: str, key: str, body: bytes, content_type: str) -> No
 
 
 def land_series(
-    client, bucket: str, root: str, session: requests.Session, series_id: str, version: str, held: list | None
+    client,
+    bucket: str,
+    root: str,
+    session: requests.Session,
+    series_id: str,
+    version: str,
+    held: list | None,
+    deadline: float | None = None,
 ) -> Counter:
     """Every page of one series; a page whose bytes equal the newest landed copy is skipped."""
     outcomes: Counter = Counter()
@@ -153,7 +181,7 @@ def land_series(
     while page <= pages:
         time.sleep(PAUSE_SECONDS)
         address = series_url(series_id, page)
-        body, headers = fetch(session, address)
+        body, headers = fetch(session, address, deadline)
         parsed = as_json(body, address)
         pages, total = int(parsed["pages"]), int(parsed["total"])
         digest = sha256(body).hexdigest()
@@ -261,8 +289,20 @@ def main(argv=None) -> int:
                     continue
                 try:
                     outcomes.update(
-                        land_series(client, bucket, args.landing_root, session, series_id, version, held.get(series_id))
+                        land_series(
+                            client,
+                            bucket,
+                            args.landing_root,
+                            session,
+                            series_id,
+                            version,
+                            held.get(series_id),
+                            deadline,
+                        )
                     )
+                except TimeBudgetSpent:  # pages landed so far stay; the series is stale and comes first next run
+                    outcomes["stopped_time_budget"] += 1
+                    continue
                 except RuntimeError as exc:  # one series failing must not stop the others; recorded, run ends red
                     failed.append({"series": series_id, "error": str(exc)[:200]})
                     continue
@@ -270,7 +310,7 @@ def main(argv=None) -> int:
             summary.update(outcomes)
             summary["failed_series"] = len(failed)
             summary["failed_sample"] = failed[:5]
-            status = 1 if failed else 2 if outcomes["not_started_time_budget"] else 0
+            status = 1 if failed else 2 if outcomes["not_started_time_budget"] or outcomes["stopped_time_budget"] else 0
     print(json.dumps(summary, sort_keys=True, default=str))
     annotate("error" if status == 1 else "notice", f"world_bank_icp landing {args.mode}", summary)
     step_summary(
