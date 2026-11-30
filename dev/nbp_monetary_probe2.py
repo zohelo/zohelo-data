@@ -19,12 +19,8 @@ from ingestion.to_landing.patterns import bulk_file
 BASE = "https://static.nbp.pl/dane/monetarno-finansowa/"
 # file -> annotation groups (sheets per annotation); "*list*" = the sheet names
 PLAN = {
-    "podaz_bilansowa_en.xlsx": [["AM"], ["CK"], ["AM_1M", "AM_12MP"]],
-    "nalez_zobow_mif_en.zip": [["*list*", "MIF_Z_REPO"], ["MIF_Z_MIF1", "MIF_N_MIF1"], ["MIF_Z_IRSC"]],
-    "nalez_zobow_banki_en.zip": [["*list*", "B_Z_MIF1"]],
-    "bilans_skons_en.xlsx": [["MIF_A", "MIF_P"]],
-    "pieniadz_rezerwowy_en.xlsx": [["PR_CK"]],
-    "miarypieniadza_nowe_en.xlsx": [["Arkusz1"]],
+    "nalez_zobow_banki_en.zip": [["B_N_GD"], ["B_N_SK"], ["B_N_RI", "B_PW_AU"]],
+    "nalez_zobow_mif_en.zip": [["MIF_N_RI"], ["MIF_DP_1"]],
 }
 LIMIT = 10
 
@@ -35,7 +31,7 @@ def merges(z, part):
 
 
 def first_data_row(cs):
-    rows = [c["row_number"] for c in cs if c["column_number"] == 1 and "yy" in (c["number_format"] or "").lower()]
+    rows = [c["row_number"] for c in cs if c["column_number"] == 1 and c["cell_type"] == "n" and "yy" in (c["number_format"] or "").lower()]
     return min(rows) if rows else None
 
 
@@ -69,7 +65,7 @@ def main(argv):
                     out[s] = "missing"
                     continue
                 first = first_data_row(cs)
-                limit = first if first else 40
+                limit = (first + 1) if first else 40
                 head = sorted((c for c in cs if c["row_number"] < limit), key=lambda c: (c["row_number"], c["column_number"]))
                 txt = " | ".join(f'{c["row_number"]}.{c["column_number"]}:{" ".join(c["value_text"].split())[:34]}' for c in head)
                 row1 = [c["value_text"][:10] for c in cs if c["row_number"] == first][:6] if first else []
