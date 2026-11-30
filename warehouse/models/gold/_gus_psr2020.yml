@@ -1,0 +1,27 @@
+version: 2
+models:
+  - name: poc_build_gus_psr2020
+    description: >-
+      Build stage — GUS PSR 2020 agricultural census (register PLS-006): block agricultural_census_2020 (part 2 of
+      "Charakterystyka gospodarstw rolnych w 2020 r.": holdings 2010 and 2020, agricultural land, average
+      agricultural land per holding, cattle, pigs by voivodeship; part 1 TABL. 1: holdings and agricultural land of
+      Poland by area group, 2010 and 2020) and block agricultural_census_report (the voivodeship tables of the
+      "Raport z wyników" annex, 2010 and 2020: holdings by type of activity and area group, average area, land use,
+      sown area, livestock and livestock density, fertilisers, machines per 100 holdings, households by source of
+      income; #2922). Poland and the 16 voivodeships, annual (census year); values and units as published (the
+      annex in thousands where it says so); the breakdown printed across the columns or rows in breakdown_json.
+    columns:
+      - name: block_id
+        tests: [not_null]
+      - name: measure_key
+        tests: [not_null]
+      - name: geography_key
+        tests: [not_null]
+      - name: date_key
+        tests: [not_null]
+      - name: value
+        tests: [not_null]
+  - name: poc_metrics_agricultural_holdings
+    description: KPI agricultural_holdings (draft) from every source that publishes it; today the PSR 2010 and 2020 censuses (gus_psr2020), holdings.
+  - name: poc_metrics_average_farm_area
+    description: KPI average_farm_area (draft) from every source that publishes it; today the PSR 2020 census (gus_psr2020), ha per holding.

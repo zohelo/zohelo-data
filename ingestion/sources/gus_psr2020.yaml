@@ -4,18 +4,27 @@ description: "GUS — Powszechny Spis Rolny 2020 (agricultural census 2020), tab
 # Extraction strategy (docs/landing.md). Register PLS-006. Bulk feature: the PSR 2020 results pages
 # (https://stat.gov.pl/spisy-powszechne/powszechny-spis-rolny-2020/wyniki-spisu-psr-2020/) link the publication
 # "Charakterystyka gospodarstw rolnych w 2020 r." with two XLSX table workbooks at fixed /download/ URLs; part 2 holds
-# the tables by voivodeship (Dev probes 43270655323, 43271452794, 43271980321 on test/w3-gus-probe). The "Raport z
-# wyników" annex is XLS only (not loaded). A one-off census: declared files of the shared bulk_file pattern (no
-# extractor code); entity = one workbook, version = download time, written only when the SHA-256 changed. Restart
-# unit: one file.
+# the tables by voivodeship (Dev probes 43270655323, 43271452794, 43271980321 on test/w3-gus-probe); part 1 holds the
+# national tables, and the "Raport z wyników" publication has a table annex in the old binary .xls format, read in
+# Bronze with xlrd (#2922; Dev probes 46511461877, 46511933728, 46512338216 on test/2922-psr-probe). A one-off census:
+# declared files of the shared bulk_file pattern (no extractor code); entity = one workbook, version = download time,
+# written only when the SHA-256 changed. Restart unit: one file.
 # Dev trial 43298219762: 1 file, 9,263 Bronze cells, 102 Silver and Gold rows, 0 duplicate keys, 0 rejected; second runs
 # wrote nothing.
 extraction:
   kind: bulk_file
   bulk_file:
     files:
+      - entity: charakterystyka_cz1      # tables 1-12: national tables by area group, activity, economic size, type
+        url: "https://stat.gov.pl/download/gfx/portalinformacyjny/pl/defaultaktualnosci/6479/6/1/1/powszechny_spis_rolny_2020_-_charakterystyka_gospodarstw_rolnych_w_2020_r._tablice_-_cz._1.xlsx"
+        format: raw
+        version: ingested
       - entity: charakterystyka_cz2      # tables 13-33: holdings, land use, crops, livestock, labour by voivodeship
         url: "https://stat.gov.pl/download/gfx/portalinformacyjny/pl/defaultaktualnosci/6479/6/1/1/powszechny_spis_rolny_2020_-_charakterystyka_gospodarstw_rolnych_w_2020_r._tablice_-_cz._2.xlsx"
+        format: raw
+        version: ingested
+      - entity: raport_aneks             # "Raport z wyników" table annex (.xls): tables 1-34, 2010 and 2020
+        url: "https://stat.gov.pl/download/gfx/portalinformacyjny/pl/defaultaktualnosci/6479/4/1/1/aneks_tabelaryczny_psr_2020_raport_z_wynikow_em.xls"
         format: raw
         version: ingested
   initial: bulk

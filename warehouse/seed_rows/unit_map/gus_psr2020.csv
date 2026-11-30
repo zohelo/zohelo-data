@@ -1,0 +1,9 @@
+source_system,unit_code,measure_key_pattern,unit_key
+gus_psr2020,thousand_farms,,thousand_farms
+gus_psr2020,thousand_ha,,thousand_ha
+gus_psr2020,thousand_heads,,thousand_heads
+gus_psr2020,heads_per_100_ha,,heads_per_100_ha
+gus_psr2020,thousand_tonnes,,thousand_tonnes
+gus_psr2020,kg_per_ha,,kg_per_ha
+gus_psr2020,units_per_100_farms,,units_per_100_farms
+gus_psr2020,thousand_households,,thousand_households
