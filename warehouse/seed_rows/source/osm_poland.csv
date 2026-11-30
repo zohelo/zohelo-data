@@ -1,0 +1,2 @@
+source_key,register_id,name_pl,name_en,publisher,family,block_kind,provider_type,licence_key,url
+osm_poland,CD-027,"OpenStreetMap, Polska (liczby obiektów według tagów i województw)","OpenStreetMap, Poland (object counts by tag and voivodeship)",OpenStreetMap contributors (extracts: Geofabrik GmbH),reference,file,community-academic,odbl_1_0,https://www.openstreetmap.org/copyright
