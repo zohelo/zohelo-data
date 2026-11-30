@@ -161,7 +161,6 @@ nfz_services:1a:hospitalisations:5.51.01.0004028:hospitalisations,Choroby nowotw
 nfz_services:1a:hospitalisations:5.51.01.0004036:hospitalisations,Zaburzenia oddychania w czasie snu,Sleep-related breathing disorders,false
 nfz_services:1a:hospitalisations:5.51.01.0004037:hospitalisations,Inne choroby układu oddechowego,Other respiratory system diseases,false
 nfz_services:1a:hospitalisations:5.51.01.0004038:hospitalisations,Obrzęk płuc,Pulmonary oedema,false
-nfz_services:1a:hospitalisations:5.51.01.0004045:hospitalisations,"Leczenie niewydolności oddychania nieinwazyjną wentylacją mechaniczną, powyżej 17 r.ż.","Respiratory failure treated with non-invasive mechanical ventilation, over 17 years",false
 nfz_services:1a:hospitalisations:5.51.01.0004046:hospitalisations,POChP i inne obturacyjne choroby układu oddechowego,COPD and other obstructive respiratory diseases,false
 nfz_services:1a:hospitalisations:5.51.01.0004047:hospitalisations,Zapalenie płuc z powikłaniami lub chorobami współistniejącymi,Pneumonia with complications or comorbidities,false
 nfz_services:1a:hospitalisations:5.51.01.0004048:hospitalisations,Zapalenie płuc bez powikłań i chorób współistniejących,Pneumonia without complications or comorbidities,false
@@ -180,18 +179,12 @@ nfz_services:1a:hospitalisations:5.51.01.0004062:hospitalisations,"Inne choroby 
 nfz_services:1a:hospitalisations:5.51.01.0005002:hospitalisations,"Inne zabiegi kardiochirurgiczne, powyżej 17 r.ż.","Other cardiac surgery procedures, over 17 years",false
 nfz_services:1a:hospitalisations:5.51.01.0005003:hospitalisations,"Inne zabiegi kardiochirurgiczne, poniżej 18 r.ż.","Other cardiac surgery procedures, under 18 years",false
 nfz_services:1a:hospitalisations:5.51.01.0005004:hospitalisations,Pomostowanie naczyń wieńcowych z plastyką,Coronary artery bypass grafting with plasty,false
-nfz_services:1a:hospitalisations:5.51.01.0005005:hospitalisations,"Pomostowanie naczyń wieńcowych, powyżej 69 r.ż. lub z powikłaniami","Coronary artery bypass grafting, over 69 years or with complications",false
-nfz_services:1a:hospitalisations:5.51.01.0005006:hospitalisations,"Pomostowanie naczyń wieńcowych, poniżej 70 r.ż., bez powikłań","Coronary artery bypass grafting, under 70 years, without complications",false
 nfz_services:1a:hospitalisations:5.51.01.0005007:hospitalisations,"Pomostowanie naczyń wieńcowych, powyżej 75 r.ż. i pobyt ponad 16 dni","Coronary artery bypass grafting, over 75 years and stay over 16 days",false
-nfz_services:1a:hospitalisations:5.51.01.0005008:hospitalisations,Pomostowanie naczyń wieńcowych z co najmniej dwoma powikłaniami,Coronary artery bypass grafting with at least two complications,true
-nfz_services:1a:hospitalisations:5.51.01.0005009:hospitalisations,Pomostowanie naczyń wieńcowych bez powikłań,Coronary artery bypass grafting without complications,true
 nfz_services:1a:hospitalisations:5.51.01.0005010:hospitalisations,Ostry zespół wieńcowy – diagnostyka inwazyjna,Acute coronary syndrome – invasive diagnostics,false
 nfz_services:1a:hospitalisations:5.51.01.0005011:hospitalisations,"Ostry zespół wieńcowy – leczenie inwazyjne dwuetapowe, powyżej 3 dni","Acute coronary syndrome – two-stage invasive treatment, over 3 days",false
 nfz_services:1a:hospitalisations:5.51.01.0005012:hospitalisations,Ostry zespół wieńcowy – leczenie inwazyjne złożone,Acute coronary syndrome – complex invasive treatment,false
 nfz_services:1a:hospitalisations:5.51.01.0005013:hospitalisations,"Ostry zespół wieńcowy – leczenie inwazyjne, powyżej 3 dni","Acute coronary syndrome – invasive treatment, over 3 days",false
 nfz_services:1a:hospitalisations:5.51.01.0005014:hospitalisations,"Ostry zespół wieńcowy – leczenie inwazyjne, poniżej 4 dni","Acute coronary syndrome – invasive treatment, under 4 days",false
-nfz_services:1a:hospitalisations:5.51.01.0005015:hospitalisations,"Ostry zespół wieńcowy – leczenie inwazyjne, powyżej 7 dni, z powikłaniami","Acute coronary syndrome – invasive treatment, over 7 days, with complications",false
-nfz_services:1a:hospitalisations:5.51.01.0005016:hospitalisations,"Ostry zespół wieńcowy, powyżej 69 r.ż. lub z powikłaniami","Acute coronary syndrome, over 69 years or with complications",false
 nfz_services:1a:hospitalisations:5.51.01.0005017:hospitalisations,"Ostry zespół wieńcowy, poniżej 70. roku życia","Acute coronary syndrome, under 70 years of age",true
 nfz_services:1a:hospitalisations:5.51.01.0005018:hospitalisations,Ostry zespół wieńcowy bez uniesienia odcinka ST,Acute coronary syndrome without ST elevation,false
 nfz_services:1a:hospitalisations:5.51.01.0005019:hospitalisations,Ostry zespół wieńcowy – leczenie lekiem trombolitycznym II/III generacji,Acute coronary syndrome – treatment with 2nd/3rd generation thrombolytic,false
@@ -222,7 +215,6 @@ nfz_services:1a:hospitalisations:5.51.01.0005046:hospitalisations,Ablacja prosta
 nfz_services:1a:hospitalisations:5.51.01.0005047:hospitalisations,Ablacja złożona zaburzeń rytmu z systemem elektroanatomicznym 3D,Complex arrhythmia ablation using 3D electroanatomic mapping system,false
 nfz_services:1a:hospitalisations:5.51.01.0005048:hospitalisations,Ablacja migotania przedsionków – izolacja żył płucnych,Atrial fibrillation ablation – pulmonary vein isolation,false
 nfz_services:1a:hospitalisations:5.51.01.0005050:hospitalisations,Ostra lub zdekompensowana niewydolność krążenia – leczenie w OINK,Acute or decompensated heart failure – treatment in intensive cardiac care unit,false
-nfz_services:1a:hospitalisations:5.51.01.0005051:hospitalisations,Zapalenie wsierdzia,Endocarditis,false
 nfz_services:1a:hospitalisations:5.51.01.0005052:hospitalisations,Zaawansowana niewydolność krążenia,Advanced heart failure,false
 nfz_services:1a:hospitalisations:5.51.01.0005053:hospitalisations,"Niewydolność krążenia, powyżej 69. roku życia lub z powikłaniami","Heart failure, over 69 years of age or with complications",false
 nfz_services:1a:hospitalisations:5.51.01.0005054:hospitalisations,"Niewydolność krążenia, poniżej 70. roku życia, bez powikłań","Heart failure, under 70 years of age, without complications",false
@@ -332,14 +324,9 @@ nfz_services:1a:hospitalisations:5.51.01.0007011:hospitalisations,Kompleksowe za
 nfz_services:1a:hospitalisations:5.51.01.0007012:hospitalisations,Duże zabiegi wątroby – hospitalizacje,Major liver procedures – hospitalisations,false
 nfz_services:1a:hospitalisations:5.51.01.0007013:hospitalisations,Średnie zabiegi wątroby – hospitalizacje,Medium liver procedures – hospitalisations,false
 nfz_services:1a:hospitalisations:5.51.01.0007014:hospitalisations,Małe zabiegi wątroby – hospitalizacje,Minor liver procedures – hospitalisations,false
-nfz_services:1a:hospitalisations:5.51.01.0007015:hospitalisations,"Przewlekłe choroby wątroby bez powikłań, wiek powyżej 17 lat – hospitalizacje","Chronic liver diseases without complications, age over 17 – hospitalisations",true
 nfz_services:1a:hospitalisations:5.51.01.0007016:hospitalisations,Ostre choroby wątroby – hospitalizacje,Acute liver diseases – hospitalisations,false
-nfz_services:1a:hospitalisations:5.51.01.0007017:hospitalisations,"Przewlekłe choroby wątroby z powikłaniami, pobyt powyżej 5 dni – hospitalizacje","Chronic liver diseases with complications, stay over 5 days – hospitalisations",true
-nfz_services:1a:hospitalisations:5.51.01.0007018:hospitalisations,Przewlekłe choroby wątroby bez powikłań – hospitalizacje,Chronic liver diseases without complications – hospitalisations,true
-nfz_services:1a:hospitalisations:5.51.01.0007019:hospitalisations,"Przewlekłe choroby wątroby bez powikłań, wiek poniżej 18 lat – hospitalizacje","Chronic liver diseases without complications, age under 18 – hospitalisations",true
 nfz_services:1a:hospitalisations:5.51.01.0007021:hospitalisations,Kompleksowe zabiegi dróg żółciowych – hospitalizacje,Complex bile duct procedures – hospitalisations,false
 nfz_services:1a:hospitalisations:5.51.01.0007022:hospitalisations,Duże zabiegi dróg żółciowych – hospitalizacje,Major bile duct procedures – hospitalisations,false
-nfz_services:1a:hospitalisations:5.51.01.0007024:hospitalisations,Wycięcie pęcherzyka żółciowego z powikłaniami – hospitalizacje,Cholecystectomy with complications – hospitalisations,true
 nfz_services:1a:hospitalisations:5.51.01.0007025:hospitalisations,Wycięcie pęcherzyka żółciowego – hospitalizacje,Cholecystectomy – hospitalisations,false
 nfz_services:1a:hospitalisations:5.51.01.0007026:hospitalisations,Choroby dróg żółciowych – hospitalizacje,Biliary tract diseases – hospitalisations,false
 nfz_services:1a:hospitalisations:5.51.01.0007028:hospitalisations,Nowotwory dróg żółciowych – hospitalizacje,Biliary tract neoplasms – hospitalisations,false
@@ -390,8 +377,6 @@ nfz_services:1a:hospitalisations:5.51.01.0008055:hospitalisations,Zabiegi artros
 nfz_services:1a:hospitalisations:5.51.01.0008056:hospitalisations,"Zespoły bólowe kręgosłupa, pobyt dłuższy niż 3 dni","Spinal pain syndromes, stay longer than 3 days",false
 nfz_services:1a:hospitalisations:5.51.01.0008057:hospitalisations,"Zespoły bólowe kręgosłupa, pobyt krótszy niż 4 dni","Spinal pain syndromes, stay shorter than 4 days",false
 nfz_services:1a:hospitalisations:5.51.01.0008058:hospitalisations,"Zespoły bólowe kręgosłupa, pobyt dłuższy niż 3 dni (grupa D)","Spinal pain syndromes, stay longer than 3 days (group D)",false
-nfz_services:1a:hospitalisations:5.51.01.0008060:hospitalisations,Rekonstrukcja złamań miednicy z przemieszczeniem w pierścieniu (PW),Reconstruction of pelvic fractures with PW,true
-nfz_services:1a:hospitalisations:5.51.01.0008061:hospitalisations,Rekonstrukcja złamań miednicy bez PW,Reconstruction of pelvic fractures without PW,true
 nfz_services:1a:hospitalisations:5.51.01.0008062:hospitalisations,Złamania lub zwichnięcia miednicy lub kończyny dolnej,Fractures or dislocations of the pelvis or lower limb,false
 nfz_services:1a:hospitalisations:5.51.01.0008063:hospitalisations,Złamania lub zwichnięcia kończyny górnej,Fractures or dislocations of the upper limb,false
 nfz_services:1a:hospitalisations:5.51.01.0008064:hospitalisations,Mniejsze złamania lub zwichnięcia,Minor fractures or dislocations,false
@@ -445,14 +430,6 @@ nfz_services:1a:hospitalisations:5.51.01.0009010:hospitalisations,Biopsja mammot
 nfz_services:1a:hospitalisations:5.51.01.0009011:hospitalisations,"Poważne oparzenia lub odmrożenia (3° >19% pow. ciała) z przeszczepem skóry, >10 dni","Major burns or frostbite (3rd degree, >19% TBSA) with skin graft, over 10 days",false
 nfz_services:1a:hospitalisations:5.51.01.0009012:hospitalisations,"Poważne oparzenia 3° >19% pow. ciała, przeniesione do oddziału specjalistycznego","Major burns (3rd degree, >19% TBSA) transferred to a specialist unit",false
 nfz_services:1a:hospitalisations:5.51.01.0009013:hospitalisations,"Poważne oparzenia lub odmrożenia (3° >19% pow. ciała) bez przeszczepu skóry, >10 dni","Major burns or frostbite (3rd degree, >19% TBSA) without skin graft, over 10 days",false
-nfz_services:1a:hospitalisations:5.51.01.0009014:hospitalisations,"Oparzenia lub odmrożenia z wieloma przeszczepami skóry, z przedłużoną wentylacją","Burns or frostbite with multiple skin grafts, with prolonged ventilation",false
-nfz_services:1a:hospitalisations:5.51.01.0009015:hospitalisations,"Oparzenia lub odmrożenia z wieloma przeszczepami skóry, bez przedłużonej wentylacji","Burns or frostbite with multiple skin grafts, without prolonged ventilation",false
-nfz_services:1a:hospitalisations:5.51.01.0009016:hospitalisations,"Oparzenia z jednym przeszczepem skóry, z przedłużoną wentylacją","Burns with a single skin graft, with prolonged ventilation",false
-nfz_services:1a:hospitalisations:5.51.01.0009017:hospitalisations,"Oparzenia z jednym przeszczepem skóry, bez przedłużonej wentylacji","Burns with a single skin graft, without prolonged ventilation",false
-nfz_services:1a:hospitalisations:5.51.01.0009018:hospitalisations,"Oparzenia lub odmrożenia z innymi procedurami, z przedłużoną wentylacją","Burns or frostbite with other procedures, with prolonged ventilation",false
-nfz_services:1a:hospitalisations:5.51.01.0009019:hospitalisations,"Oparzenia lub odmrożenia z innymi procedurami, bez przedłużonej wentylacji","Burns or frostbite with other procedures, without prolonged ventilation",false
-nfz_services:1a:hospitalisations:5.51.01.0009020:hospitalisations,"Inne oparzenia lub odmrożenia, z przedłużoną wentylacją","Other burns or frostbite, with prolonged ventilation",false
-nfz_services:1a:hospitalisations:5.51.01.0009021:hospitalisations,"Inne oparzenia lub odmrożenia, bez przedłużonej wentylacji","Other burns or frostbite, without prolonged ventilation",false
 nfz_services:1a:hospitalisations:5.51.01.0009022:hospitalisations,"Ekstremalne oparzenia z zabiegiem chirurgicznym, pobyt powyżej 15 dni","Extreme burns with surgical procedure, stay over 15 days",false
 nfz_services:1a:hospitalisations:5.51.01.0009023:hospitalisations,"Ciężkie oparzenia z zabiegiem chirurgicznym, pobyt powyżej 10 dni","Severe burns with surgical procedure, stay over 10 days",false
 nfz_services:1a:hospitalisations:5.51.01.0009024:hospitalisations,"Średnie oparzenia lub odmrożenia z zabiegiem chirurgicznym, pobyt powyżej 5 dni","Moderate burns or frostbite with surgical procedure, stay over 5 days",false
@@ -575,14 +552,10 @@ nfz_services:1a:hospitalisations:5.51.01.0011107:hospitalisations,"Duże i śred
 nfz_services:1a:hospitalisations:5.51.01.0011108:hospitalisations,"Duże i średnie zabiegi prącia, do 65 lat – hospitalizacje","Major and intermediate procedures on the penis, under 66 – hospitalisations",false
 nfz_services:1a:hospitalisations:5.51.01.0011109:hospitalisations,"Litotrypsja pozaustrojowa (ESWL), do 17 lat – hospitalizacje","Extracorporeal shock wave lithotripsy (ESWL), under 18 – hospitalisations",false
 nfz_services:1a:hospitalisations:5.51.01.0011110:hospitalisations,"Zabiegowe procedury diagnostyczne układu moczowo-płciowego, poniżej 18. roku życia","Diagnostic surgical procedures of the genitourinary system, under 18 years of age",false
-nfz_services:1a:hospitalisations:5.51.01.0012001:hospitalisations,"Kompleksowe zabiegi dolnej części układu rozrodczego, bez PW","Complex procedures of the lower reproductive tract, without PW",false
 nfz_services:1a:hospitalisations:5.51.01.0012002:hospitalisations,Duże zabiegi dolnej części układu rozrodczego,Major procedures of the lower reproductive tract,false
 nfz_services:1a:hospitalisations:5.51.01.0012003:hospitalisations,Średnie zabiegi dolnej części układu rozrodczego,Medium procedures of the lower reproductive tract,false
 nfz_services:1a:hospitalisations:5.51.01.0012004:hospitalisations,Małe zabiegi dolnej części układu rozrodczego,Minor procedures of the lower reproductive tract,false
 nfz_services:1a:hospitalisations:5.51.01.0012005:hospitalisations,Zabiegi w nietrzymaniu moczu,Procedures for urinary incontinence,false
-nfz_services:1a:hospitalisations:5.51.01.0012006:hospitalisations,"Kompleksowe zabiegi dolnej części układu rozrodczego, z PW","Complex procedures of the lower reproductive tract, with PW",false
-nfz_services:1a:hospitalisations:5.51.01.0012011:hospitalisations,"Kompleksowe zabiegi górnej części układu rozrodczego, bez PW","Complex procedures of the upper reproductive tract, without PW",false
-nfz_services:1a:hospitalisations:5.51.01.0012012:hospitalisations,"Bardzo duże zabiegi górnej części układu rozrodczego, bez PW","Very major procedures of the upper reproductive tract, without PW",false
 nfz_services:1a:hospitalisations:5.51.01.0012013:hospitalisations,Duże zabiegi górnej części układu rozrodczego,Major procedures of the upper reproductive tract,false
 nfz_services:1a:hospitalisations:5.51.01.0012014:hospitalisations,Średnie zabiegi górnej części układu rozrodczego,Medium procedures of the upper reproductive tract,false
 nfz_services:1a:hospitalisations:5.51.01.0012015:hospitalisations,Małe zabiegi górnej części układu rozrodczego,Minor procedures of the upper reproductive tract,false
@@ -590,13 +563,9 @@ nfz_services:1a:hospitalisations:5.51.01.0012016:hospitalisations,"Zagrażające
 nfz_services:1a:hospitalisations:5.51.01.0012017:hospitalisations,Indukcja poronienia,Induction of abortion,false
 nfz_services:1a:hospitalisations:5.51.01.0012018:hospitalisations,Leczenie zachowawcze dolnej części układu rozrodczego,Conservative treatment of the lower reproductive tract,false
 nfz_services:1a:hospitalisations:5.51.01.0012019:hospitalisations,Leczenie zachowawcze zaburzeń statyki narządu rodnego,Conservative treatment of pelvic organ prolapse,false
-nfz_services:1a:hospitalisations:5.51.01.0012020:hospitalisations,"Kompleksowe zabiegi górnej części układu rozrodczego, z PW","Complex procedures of the upper reproductive tract, with PW",false
-nfz_services:1a:hospitalisations:5.51.01.0012021:hospitalisations,"Bardzo duże zabiegi górnej części układu rozrodczego, z PW","Very major procedures of the upper reproductive tract, with PW",false
 nfz_services:1a:hospitalisations:5.51.01.0012022:hospitalisations,Chirurgiczne leczenie nowotworu złośliwego macicy z użyciem systemu robotowego,Surgical treatment of uterine cancer using a robotic system,false
 nfz_services:1a:hospitalisations:5.51.01.0012026:hospitalisations,Leczenie zachowawcze górnej części układu rozrodczego,Conservative treatment of the upper reproductive tract,false
 nfz_services:1a:hospitalisations:5.51.01.0012027:hospitalisations,"Leczenie zachowawcze jajników, jajowodów i miednicy mniejszej","Conservative treatment of the ovaries, fallopian tubes and lesser pelvis",false
-nfz_services:1a:hospitalisations:5.51.01.0012028:hospitalisations,"Leczenie zachowawcze nowotworów złośliwych układu rozrodczego, z PW, powyżej 4 dni","Conservative treatment of reproductive system cancers, with PW, over 4 days",false
-nfz_services:1a:hospitalisations:5.51.01.0012029:hospitalisations,"Leczenie zachowawcze nowotworów złośliwych układu rozrodczego, bez PW","Conservative treatment of reproductive system cancers, without PW",false
 nfz_services:1a:hospitalisations:5.51.01.0012030:hospitalisations,Leczenie zachowawcze w innych chorobach układu rozrodczego,Conservative treatment of other diseases of the reproductive system,false
 nfz_services:1a:hospitalisations:5.51.01.0012031:hospitalisations,Leczenie niepłodności żeńskiej,Treatment of female infertility,false
 nfz_services:1a:hospitalisations:5.51.01.0013001:hospitalisations,Poród,Childbirth,false
@@ -609,7 +578,6 @@ nfz_services:1a:hospitalisations:5.51.01.0013007:hospitalisations,"Ciężka pato
 nfz_services:1a:hospitalisations:5.51.01.0013008:hospitalisations,Ciężka patologia płodu: diagnostyka i leczenie,Severe fetal pathology: diagnostics and treatment,false
 nfz_services:1a:hospitalisations:5.51.01.0013009:hospitalisations,"Ciężka patologia ciąży z porodem, diagnostyka rozszerzona, leczenie kompleksowe >6 dni","Severe pregnancy pathology with delivery, extended diagnostics, complex care >6 days",false
 nfz_services:1a:hospitalisations:5.51.01.0013010:hospitalisations,Noworodek zdrowy,Healthy newborn,false
-nfz_services:1a:hospitalisations:5.51.01.0013011:hospitalisations,"Ciężka patologia ciąży z porodem, diagnostyka i leczenie kompleksowe >10 dni, z PW","Severe pregnancy pathology with delivery, complex care >10 days, with PW",false
 nfz_services:1a:hospitalisations:5.51.01.0013012:hospitalisations,"Patologia ciąży i połogu: diagnostyka, obserwacja, leczenie, poniżej 12 dni","Pregnancy and puerperium pathology: diagnostics, observation, treatment, under 12 days",false
 nfz_services:1a:hospitalisations:5.51.01.0013013:hospitalisations,"Ciężka patologia ciąży: diagnostyka rozszerzona, leczenie kompleksowe, poniżej 5 dni","Severe pregnancy pathology: extended diagnostics, complex treatment, under 5 days",false
 nfz_services:1a:hospitalisations:5.51.01.0013014:hospitalisations,"Ciężka patologia ciąży: diagnostyka rozszerzona, leczenie kompleksowe, powyżej 4 dni","Severe pregnancy pathology: extended diagnostics, complex treatment, over 4 days",false
@@ -653,7 +621,6 @@ nfz_services:1a:hospitalisations:5.51.01.0014022:hospitalisations,Infekcyjne i n
 nfz_services:1a:hospitalisations:5.51.01.0014023:hospitalisations,Padaczka – hospitalizacje,Epilepsy – hospitalisations,false
 nfz_services:1a:hospitalisations:5.51.01.0014024:hospitalisations,Cukrzyca – hospitalizacje,Diabetes – hospitalisations,false
 nfz_services:1a:hospitalisations:5.51.01.0014025:hospitalisations,Uraz głowy z urazem mózgu – hospitalizacje,Head injury with brain injury – hospitalisations,false
-nfz_services:1a:hospitalisations:5.51.01.0014026:hospitalisations,Leczenie nowotworów z pobytem powyżej 7 dni – hospitalizacje,Cancer treatment with stay over 7 days – hospitalisations,true
 nfz_services:1a:hospitalisations:5.51.01.0014027:hospitalisations,Guzy lite układu nerwowego,Solid tumours of the nervous system,false
 nfz_services:1a:hospitalisations:5.51.01.0014028:hospitalisations,"Guzy lite narządów, tkanek i innych układów","Solid tumours of organs, tissues and other systems",false
 nfz_services:1a:hospitalisations:5.51.01.0014029:hospitalisations,Bóle głowy – diagnostyka i leczenie powyżej 3 dni,Headaches – diagnosis and treatment over 3 days,false
@@ -664,10 +631,7 @@ nfz_services:1a:hospitalisations:5.51.01.0014033:hospitalisations,Cukrzyca powik
 nfz_services:1a:hospitalisations:5.51.01.0014034:hospitalisations,Cukrzyca niepowikłana śpiączką ani kwasicą ketonową,Diabetes not complicated by coma or ketoacidosis,false
 nfz_services:1a:hospitalisations:5.51.01.0014035:hospitalisations,"Leczenie zachowawcze urazów, poniżej 18 r.ż.","Conservative treatment of injuries, under 18 years of age",false
 nfz_services:1a:hospitalisations:5.51.01.0014036:hospitalisations,"Poważne choroby gardła, ucha i nosa, poniżej 18 r.ż.","Serious throat, ear and nose diseases, under 18 years of age",false
-nfz_services:1a:hospitalisations:5.51.01.0014037:hospitalisations,"Zaburzenia rytmu serca, poniżej 1 r.ż. lub poniżej 18 r.ż. z PW","Heart rhythm disorders, under 1 year or under 18 with PW",true
-nfz_services:1a:hospitalisations:5.51.01.0014038:hospitalisations,"Wrodzone wady serca, poniżej 1 r.ż. lub poniżej 18 r.ż. z PW","Congenital heart defects, under 1 year or under 18 with PW",true
 nfz_services:1a:hospitalisations:5.51.01.0014039:hospitalisations,"Wrodzone wady serca, powyżej 0 i poniżej 18 r.ż.","Congenital heart defects, over 0 and under 18 years of age",false
-nfz_services:1a:hospitalisations:5.51.01.0014040:hospitalisations,"Inne choroby układu krążenia, poniżej 1 r.ż. lub poniżej 18 r.ż. z PW","Other circulatory diseases, under 1 year or under 18 with PW",true
 nfz_services:1a:hospitalisations:5.51.01.0014041:hospitalisations,"Choroby zapalne jelit, poniżej 18 r.ż.","Inflammatory bowel diseases, under 18 years of age",false
 nfz_services:1a:hospitalisations:5.51.01.0014042:hospitalisations,"Przewlekłe choroby wątroby, poniżej 18 r.ż.","Chronic liver diseases, under 18 years of age",false
 nfz_services:1a:hospitalisations:5.51.01.0014043:hospitalisations,"Ciężkie oparzenia, powyżej 10 dni, poniżej 18 r.ż.","Severe burns, over 10 days, under 18 years of age",false
@@ -682,7 +646,6 @@ nfz_services:1a:hospitalisations:5.51.01.0014051:hospitalisations,Posocznica o c
 nfz_services:1a:hospitalisations:5.51.01.0014052:hospitalisations,"Wrodzone wady metaboliczne, poniżej 18 r.ż.","Congenital metabolic defects, under 18 years of age",false
 nfz_services:1a:hospitalisations:5.51.01.0014099:hospitalisations,Inne choroby dzieci,Other childhood diseases,false
 nfz_services:1a:hospitalisations:5.51.01.0015001:hospitalisations,Endowaskularne zaopatrzenie tętniaka aorty,Endovascular repair of aortic aneurysm,false
-nfz_services:1a:hospitalisations:5.51.01.0015002:hospitalisations,Zabiegi naczyniowe w obszarze brzusznym z PW i reoperacje,Abdominal vascular procedures with PW and reoperations,true
 nfz_services:1a:hospitalisations:5.51.01.0015003:hospitalisations,Zabiegi naczyniowe w obszarze brzusznym,Abdominal vascular procedures,false
 nfz_services:1a:hospitalisations:5.51.01.0015011:hospitalisations,Zabiegi hybrydowe w obrębie naczyń obwodowych,Hybrid procedures on peripheral vessels,false
 nfz_services:1a:hospitalisations:5.51.01.0015012:hospitalisations,Zabiegi na tętnicach kończyn dolnych,Procedures on lower limb arteries,false
@@ -755,14 +718,10 @@ nfz_services:1a:hospitalisations:5.51.01.0016071:hospitalisations,"Skazy krwotoc
 nfz_services:1a:hospitalisations:5.51.01.0016072:hospitalisations,"Skazy krwotoczne – ocena stanu zdrowia, poniżej 2 dni","Bleeding disorders – health assessment, under 2 days",false
 nfz_services:1a:hospitalisations:5.51.01.0016073:hospitalisations,"AIDS – leczenie choroby pełnoobjawowej, poniżej 6 dni","AIDS – treatment of full-blown disease, under 6 days",false
 nfz_services:1a:hospitalisations:5.51.01.0016074:hospitalisations,"AIDS – leczenie choroby pełnoobjawowej, powyżej 5 dni","AIDS – treatment of full-blown disease, over 5 days",false
-nfz_services:1a:hospitalisations:5.51.01.0017001:hospitalisations,Kraniotomia w określonych obrażeniach mnogich z procedurą wysokospecjalistyczną,Craniotomy in specified multiple injuries with high-specialty procedure,true
 nfz_services:1a:hospitalisations:5.51.01.0017002:hospitalisations,Kraniotomia w określonych obrażeniach mnogich,Craniotomy in specified multiple injuries,false
-nfz_services:1a:hospitalisations:5.51.01.0017003:hospitalisations,Zaopatrzenie miednicy i uda w obrażeniach mnogich z procedurą wysokospecjalistyczną,Pelvis and thigh surgery in multiple injuries with high-specialty procedure,true
 nfz_services:1a:hospitalisations:5.51.01.0017004:hospitalisations,Zaopatrzenie miednicy i uda w obrażeniach mnogich,Pelvis and thigh surgery in multiple injuries,false
-nfz_services:1a:hospitalisations:5.51.01.0017005:hospitalisations,Inne zabiegi w obrażeniach mnogich z procedurą wysokospecjalistyczną,Other procedures in multiple injuries with high-specialty procedure,true
 nfz_services:1a:hospitalisations:5.51.01.0017006:hospitalisations,Inne zabiegi w obrażeniach mnogich,Other procedures in multiple injuries,false
 nfz_services:1a:hospitalisations:5.51.01.0017007:hospitalisations,Leczenie zachowawcze urazów,Conservative treatment of injuries,false
-nfz_services:1a:hospitalisations:5.51.01.0017008:hospitalisations,Leczenie zachowawcze obrażeń mnogich z procedurą wysokospecjalistyczną,Conservative treatment of multiple injuries with high-specialty procedure,true
 nfz_services:1a:hospitalisations:5.51.01.0017009:hospitalisations,Leczenie zachowawcze obrażeń mnogich,Conservative treatment of multiple injuries,false
 nfz_services:1a:hospitalisations:5.51.01.0017011:hospitalisations,"Kompleksowe zabiegi chirurgiczne w urazach wielonarządowych, poniżej 18 lat","Comprehensive surgery in multi-organ trauma, under 18 years",false
 nfz_services:1a:hospitalisations:5.51.01.0017012:hospitalisations,"Duże zabiegi chirurgiczne w urazach wielonarządowych, poniżej 18 lat","Major surgery in multi-organ trauma, under 18 years",false
@@ -1024,7 +983,6 @@ nfz_services:1a:persons:5.51.01.0004028:patients,Choroby nowotworowe układu odd
 nfz_services:1a:persons:5.51.01.0004036:patients,Zaburzenia oddychania w czasie snu – liczba pacjentów,Sleep-related breathing disorders – number of patients,false
 nfz_services:1a:persons:5.51.01.0004037:patients,Inne choroby układu oddechowego – liczba pacjentów,Other respiratory system diseases – number of patients,false
 nfz_services:1a:persons:5.51.01.0004038:patients,Obrzęk płuc – liczba pacjentów,Pulmonary edema – number of patients,false
-nfz_services:1a:persons:5.51.01.0004045:patients,"Leczenie niewydolności oddychania nieinwazyjną wentylacją mechaniczną, powyżej 17 lat","Respiratory failure treated with non-invasive mechanical ventilation, over 17 – patients",false
 nfz_services:1a:persons:5.51.01.0004046:patients,POChP i inne obturacyjne choroby układu oddechowego – liczba pacjentów,COPD and other obstructive respiratory diseases – number of patients,false
 nfz_services:1a:persons:5.51.01.0004047:patients,Zapalenie płuc z powikłaniami – liczba pacjentów,Pneumonia with complications – number of patients,true
 nfz_services:1a:persons:5.51.01.0004048:patients,Zapalenie płuc bez powikłań – liczba pacjentów,Pneumonia without complications – number of patients,true
@@ -1043,18 +1001,12 @@ nfz_services:1a:persons:5.51.01.0004062:patients,"Inne choroby układu oddechowe
 nfz_services:1a:persons:5.51.01.0005002:patients,"Inne zabiegi kardiochirurgiczne, wiek powyżej 17 lat – liczba pacjentów","Other cardiac surgery procedures, aged over 17 – number of patients",false
 nfz_services:1a:persons:5.51.01.0005003:patients,"Inne zabiegi kardiochirurgiczne, wiek poniżej 18 lat","Other cardiac surgery procedures, under 18 years",false
 nfz_services:1a:persons:5.51.01.0005004:patients,Pomostowanie naczyń wieńcowych z plastyką,Coronary artery bypass grafting with angioplasty,false
-nfz_services:1a:persons:5.51.01.0005005:patients,"Pomostowanie naczyń wieńcowych, wiek powyżej 69 lat lub z PW","Coronary artery bypass grafting, over 69 years or with PW",true
-nfz_services:1a:persons:5.51.01.0005006:patients,"Pomostowanie naczyń wieńcowych, wiek poniżej 70 lat, bez PW","Coronary artery bypass grafting, under 70 years, without PW",true
 nfz_services:1a:persons:5.51.01.0005007:patients,"Pomostowanie naczyń wieńcowych, wiek powyżej 75 lat i pobyt powyżej 16 dni","Coronary artery bypass grafting, over 75 years and stay over 16 days",false
-nfz_services:1a:persons:5.51.01.0005008:patients,Pomostowanie naczyń wieńcowych z PW (co najmniej 2),Coronary artery bypass grafting with PW (at least 2),true
-nfz_services:1a:persons:5.51.01.0005009:patients,Pomostowanie naczyń wieńcowych bez PW,Coronary artery bypass grafting without PW,true
 nfz_services:1a:persons:5.51.01.0005010:patients,Ostry zespół wieńcowy (OZW) – diagnostyka inwazyjna,Acute coronary syndrome – invasive diagnostics,false
 nfz_services:1a:persons:5.51.01.0005011:patients,"OZW – leczenie inwazyjne dwuetapowe, pobyt powyżej 3 dni","Acute coronary syndrome – two-stage invasive treatment, stay over 3 days",false
 nfz_services:1a:persons:5.51.01.0005012:patients,OZW – leczenie inwazyjne złożone,Acute coronary syndrome – complex invasive treatment,false
 nfz_services:1a:persons:5.51.01.0005013:patients,"OZW – leczenie inwazyjne, pobyt powyżej 3 dni","Acute coronary syndrome – invasive treatment, stay over 3 days",false
 nfz_services:1a:persons:5.51.01.0005014:patients,"OZW – leczenie inwazyjne, pobyt poniżej 4 dni","Acute coronary syndrome – invasive treatment, stay under 4 days",false
-nfz_services:1a:persons:5.51.01.0005015:patients,"OZW – leczenie inwazyjne, pobyt powyżej 7 dni, z PW","Acute coronary syndrome – invasive treatment, stay over 7 days, with PW",true
-nfz_services:1a:persons:5.51.01.0005016:patients,"OZW, wiek powyżej 69 lat lub z PW","Acute coronary syndrome, over 69 years or with PW",true
 nfz_services:1a:persons:5.51.01.0005017:patients,"OZW, wiek poniżej 70 lat","Acute coronary syndrome, under 70 years",false
 nfz_services:1a:persons:5.51.01.0005018:patients,OZW bez uniesienia odcinka ST,Acute coronary syndrome without ST elevation,false
 nfz_services:1a:persons:5.51.01.0005019:patients,OZW – leczenie lekiem trombolitycznym drugiej lub trzeciej generacji,Acute coronary syndrome – treatment with 2nd/3rd generation thrombolytic,false
@@ -1086,7 +1038,6 @@ nfz_services:1a:persons:5.51.01.0005046:patients,Ablacja (prosta) zaburzeń rytm
 nfz_services:1a:persons:5.51.01.0005047:patients,Ablacja (złożona) zaburzeń rytmu z użyciem systemu elektroanatomicznego 3D,Complex ablation of rhythm disorders using 3D electroanatomical system,false
 nfz_services:1a:persons:5.51.01.0005048:patients,Ablacja migotania przedsionków – izolacja żył płucnych,Atrial fibrillation ablation – pulmonary vein isolation,false
 nfz_services:1a:persons:5.51.01.0005050:patients,Ostra lub zdekompensowana niewydolność krążenia – leczenie w OINK,Acute or decompensated heart failure – treatment in cardiac intensive care unit,false
-nfz_services:1a:persons:5.51.01.0005051:patients,Zapalenie wsierdzia,Endocarditis,false
 nfz_services:1a:persons:5.51.01.0005052:patients,Zaawansowana niewydolność krążenia,Advanced heart failure,false
 nfz_services:1a:persons:5.51.01.0005053:patients,"Niewydolność krążenia, powyżej 69 lat lub z powikłaniami","Heart failure, over 69 years or with complications",false
 nfz_services:1a:persons:5.51.01.0005054:patients,"Niewydolność krążenia, poniżej 70 lat, bez powikłań","Heart failure, under 70 years, without complications",false
@@ -1196,14 +1147,9 @@ nfz_services:1a:persons:5.51.01.0007011:patients,Kompleksowe zabiegi wątroby,Co
 nfz_services:1a:persons:5.51.01.0007012:patients,Duże zabiegi wątroby,Major liver procedures,false
 nfz_services:1a:persons:5.51.01.0007013:patients,Średnie zabiegi wątroby,Medium liver procedures,false
 nfz_services:1a:persons:5.51.01.0007014:patients,Małe zabiegi wątroby,Minor liver procedures,false
-nfz_services:1a:persons:5.51.01.0007015:patients,"Przewlekłe choroby wątroby bez PW, wiek powyżej 17 lat","Chronic liver diseases without PW, age over 17",true
 nfz_services:1a:persons:5.51.01.0007016:patients,Ostre choroby wątroby,Acute liver diseases,false
-nfz_services:1a:persons:5.51.01.0007017:patients,"Przewlekłe choroby wątroby z PW, powyżej 5 dni","Chronic liver diseases with PW, over 5 days",true
-nfz_services:1a:persons:5.51.01.0007018:patients,Przewlekłe choroby wątroby bez procedur wysokospecjalistycznych – liczba pacjentów,Chronic liver diseases without major procedures – number of patients,true
-nfz_services:1a:persons:5.51.01.0007019:patients,"Przewlekłe choroby wątroby bez PW, poniżej 18 r.ż. – liczba pacjentów","Chronic liver diseases without major procedures, under 18 – number of patients",true
 nfz_services:1a:persons:5.51.01.0007021:patients,Kompleksowe zabiegi przewodów żółciowych – liczba pacjentów,Complex bile duct procedures – number of patients,false
 nfz_services:1a:persons:5.51.01.0007022:patients,Duże zabiegi przewodów żółciowych – liczba pacjentów,Major bile duct procedures – number of patients,false
-nfz_services:1a:persons:5.51.01.0007024:patients,Wycięcie pęcherzyka żółciowego z PW – liczba pacjentów,Gallbladder removal with major procedures – number of patients,true
 nfz_services:1a:persons:5.51.01.0007025:patients,Wycięcie pęcherzyka żółciowego – liczba pacjentów,Gallbladder removal – number of patients,false
 nfz_services:1a:persons:5.51.01.0007026:patients,Choroby dróg żółciowych – liczba pacjentów,Bile duct diseases – number of patients,false
 nfz_services:1a:persons:5.51.01.0007028:patients,Nowotwory dróg żółciowych – liczba pacjentów,Bile duct neoplasms – number of patients,false
@@ -1260,8 +1206,6 @@ nfz_services:1a:persons:5.51.01.0008055:patients,Zabiegi artroskopowe i przezsk�
 nfz_services:1a:persons:5.51.01.0008056:patients,"Zespoły bólowe kręgosłupa, pobyt dłuższy niż 3 dni – liczba pacjentów","Spinal pain syndromes, stay over 3 days – number of patients",false
 nfz_services:1a:persons:5.51.01.0008057:patients,"Zespoły bólowe kręgosłupa, pobyt krótszy niż 4 dni – liczba pacjentów","Spinal pain syndromes, stay under 4 days – number of patients",false
 nfz_services:1a:persons:5.51.01.0008058:patients,"Zespoły bólowe kręgosłupa, pobyt powyżej 3 dni (grupa H56D) – liczba pacjentów","Spinal pain syndromes, stay over 3 days (group H56D) – number of patients",false
-nfz_services:1a:persons:5.51.01.0008060:patients,Rekonstrukcja złamań miednicy z procedurą wysokospecjalistyczną – liczba pacjentów,Pelvic fracture reconstruction with high-specialty procedure – number of patients,true
-nfz_services:1a:persons:5.51.01.0008061:patients,Rekonstrukcja złamań miednicy bez procedury wysokospecjalistycznej – liczba pacjentów,Pelvic fracture reconstruction without high-specialty procedure – number of patients,true
 nfz_services:1a:persons:5.51.01.0008062:patients,Złamania lub zwichnięcia miednicy lub kończyny dolnej – liczba pacjentów,Fractures or dislocations of the pelvis or lower limb – number of patients,false
 nfz_services:1a:persons:5.51.01.0008063:patients,Złamania lub zwichnięcia kończyny górnej – liczba pacjentów,Fractures or dislocations of the upper limb – number of patients,false
 nfz_services:1a:persons:5.51.01.0008064:patients,Mniejsze złamania lub zwichnięcia – liczba pacjentów,Minor fractures or dislocations – number of patients,false
@@ -1315,14 +1259,6 @@ nfz_services:1a:persons:5.51.01.0009010:patients,Biopsja mammotomiczna,Vacuum-as
 nfz_services:1a:persons:5.51.01.0009011:patients,"Poważne oparzenia/odmrożenia, 3. st. >19% pow. ciała, z przeszczepem skóry, >10 dni","Severe burns/frostbite, 3rd degree >19% TBSA, with skin graft, over 10 days",false
 nfz_services:1a:persons:5.51.01.0009012:patients,"Poważne oparzenia, >19% pow. ciała, przeniesione do oddziału specjalistycznego","Severe burns >19% TBSA, transferred to a specialist unit",false
 nfz_services:1a:persons:5.51.01.0009013:patients,"Poważne oparzenia/odmrożenia, 3. st. >19% pow. ciała, bez przeszczepu skóry, >10 dni","Severe burns/frostbite, 3rd degree >19% TBSA, without skin graft, over 10 days",false
-nfz_services:1a:persons:5.51.01.0009014:patients,Oparzenia (odmrożenia) z wieloma przeszczepami skóry,Burns (frostbite) with multiple skin grafts,true
-nfz_services:1a:persons:5.51.01.0009015:patients,"Oparzenia (odmrożenia) z wieloma przeszczepami skóry, bez PW – pacjenci","Burns (frostbite) with multiple skin grafts, without PW – patients",true
-nfz_services:1a:persons:5.51.01.0009016:patients,"Oparzenia z jednym przeszczepem skóry, z PW – pacjenci","Burns with one skin graft, with PW – patients",true
-nfz_services:1a:persons:5.51.01.0009017:patients,"Oparzenia z jednym przeszczepem skóry, bez PW – pacjenci","Burns with one skin graft, without PW – patients",true
-nfz_services:1a:persons:5.51.01.0009018:patients,"Oparzenia (odmrożenia) z innymi procedurami, z PW – pacjenci","Burns (frostbite) with other procedures, with PW – patients",true
-nfz_services:1a:persons:5.51.01.0009019:patients,"Oparzenia (odmrożenia) z innymi procedurami, bez PW – pacjenci","Burns (frostbite) with other procedures, without PW – patients",true
-nfz_services:1a:persons:5.51.01.0009020:patients,"Inne oparzenia (odmrożenia), z PW – pacjenci","Other burns (frostbite), with PW – patients",true
-nfz_services:1a:persons:5.51.01.0009021:patients,"Inne oparzenia (odmrożenia), bez PW – pacjenci","Other burns (frostbite), without PW – patients",true
 nfz_services:1a:persons:5.51.01.0009022:patients,"Ekstremalne oparzenia z zabiegiem chirurgicznym, powyżej 15 dni – pacjenci","Extreme burns with surgical procedure, over 15 days – patients",false
 nfz_services:1a:persons:5.51.01.0009023:patients,"Ciężkie oparzenia z zabiegiem chirurgicznym, powyżej 10 dni – pacjenci","Severe burns with surgical procedure, over 10 days – patients",false
 nfz_services:1a:persons:5.51.01.0009024:patients,"Średnie oparzenia/odmrożenia z zabiegiem chirurgicznym, powyżej 5 dni – pacjenci","Moderate burns/frostbite with surgical procedure, over 5 days – patients",false
@@ -1450,14 +1386,10 @@ nfz_services:1a:persons:5.51.01.0011107:patients,"Duże i średnie zabiegi prąc
 nfz_services:1a:persons:5.51.01.0011108:patients,"Duże i średnie zabiegi prącia, do 65 lat","Major and medium penis procedures, 65 and under",false
 nfz_services:1a:persons:5.51.01.0011109:patients,"ESWL (litotrypsja pozaustrojowa), poniżej 18 lat","ESWL (extracorporeal shock wave lithotripsy), under 18",false
 nfz_services:1a:persons:5.51.01.0011110:patients,"Zabiegowe procedury diagnostyczne układu moczowo-płciowego, poniżej 18 lat","Diagnostic surgical procedures of genitourinary system, under 18",false
-nfz_services:1a:persons:5.51.01.0012001:patients,Kompleksowe zabiegi dolnej części układu rozrodczego bez PW,Complex lower reproductive tract procedures without PW,true
 nfz_services:1a:persons:5.51.01.0012002:patients,Duże zabiegi dolnej części układu rozrodczego,Major lower reproductive tract procedures,false
 nfz_services:1a:persons:5.51.01.0012003:patients,Średnie zabiegi dolnej części układu rozrodczego,Medium lower reproductive tract procedures,false
 nfz_services:1a:persons:5.51.01.0012004:patients,Małe zabiegi dolnej części układu rozrodczego,Minor lower reproductive tract procedures,false
 nfz_services:1a:persons:5.51.01.0012005:patients,Zabiegi w nietrzymaniu moczu,Urinary incontinence procedures,false
-nfz_services:1a:persons:5.51.01.0012006:patients,Kompleksowe zabiegi dolnej części układu rozrodczego z PW,Complex lower reproductive tract procedures with PW,true
-nfz_services:1a:persons:5.51.01.0012011:patients,Kompleksowe zabiegi górnej części układu rozrodczego bez PW,Complex upper reproductive tract procedures without PW,true
-nfz_services:1a:persons:5.51.01.0012012:patients,Bardzo duże zabiegi górnej części układu rozrodczego bez PW,Very major upper reproductive tract procedures without PW,true
 nfz_services:1a:persons:5.51.01.0012013:patients,Duże zabiegi górnej części układu rozrodczego,Major upper reproductive tract procedures,false
 nfz_services:1a:persons:5.51.01.0012014:patients,Średnie zabiegi górnej części układu rozrodczego,Medium upper reproductive tract procedures,false
 nfz_services:1a:persons:5.51.01.0012015:patients,Małe zabiegi górnej części układu rozrodczego,Minor upper reproductive tract procedures,false
@@ -1465,13 +1397,9 @@ nfz_services:1a:persons:5.51.01.0012016:patients,"Zagrażające lub dokonane por
 nfz_services:1a:persons:5.51.01.0012017:patients,Indukcja poronienia,Induced abortion,false
 nfz_services:1a:persons:5.51.01.0012018:patients,Leczenie zachowawcze dolnej części układu rozrodczego,Conservative treatment of the lower reproductive tract,false
 nfz_services:1a:persons:5.51.01.0012019:patients,Leczenie zachowawcze zaburzeń statyki narządu rodnego,Conservative treatment of pelvic organ prolapse,false
-nfz_services:1a:persons:5.51.01.0012020:patients,Kompleksowe zabiegi górnej części układu rozrodczego z PW,Complex upper reproductive tract procedures with PW,true
-nfz_services:1a:persons:5.51.01.0012021:patients,Bardzo duże zabiegi górnej części układu rozrodczego z PW,Very major upper reproductive tract procedures with PW,true
 nfz_services:1a:persons:5.51.01.0012022:patients,Chirurgiczne leczenie nowotworu złośliwego macicy z użyciem systemu robotowego,Robot-assisted surgical treatment of malignant uterine cancer,false
 nfz_services:1a:persons:5.51.01.0012026:patients,Leczenie zachowawcze górnej części układu rozrodczego,Conservative treatment of the upper reproductive tract,false
 nfz_services:1a:persons:5.51.01.0012027:patients,"Leczenie zachowawcze jajników, jajowodów i miednicy mniejszej","Conservative treatment of ovaries, fallopian tubes and lesser pelvis",false
-nfz_services:1a:persons:5.51.01.0012028:patients,"Leczenie zachowawcze nowotworów złośliwych układu rozrodczego z PW, pobyt > 4 dni","Conservative treatment of reproductive system cancers with PW, stay over 4 days",true
-nfz_services:1a:persons:5.51.01.0012029:patients,Leczenie zachowawcze nowotworów złośliwych układu rozrodczego bez PW,Conservative treatment of reproductive system cancers without PW,true
 nfz_services:1a:persons:5.51.01.0012030:patients,Leczenie zachowawcze w innych chorobach układu rozrodczego,Conservative treatment of other reproductive system diseases,false
 nfz_services:1a:persons:5.51.01.0012031:patients,Leczenie niepłodności żeńskiej,Treatment of female infertility,false
 nfz_services:1a:persons:5.51.01.0013001:patients,Poród,Childbirth,false
@@ -1527,7 +1455,6 @@ nfz_services:1a:persons:5.51.01.0014022:patients,Infekcyjne i nieinfekcyjne zapa
 nfz_services:1a:persons:5.51.01.0014023:patients,Padaczka,Epilepsy,false
 nfz_services:1a:persons:5.51.01.0014024:patients,Cukrzyca,Diabetes,false
 nfz_services:1a:persons:5.51.01.0014025:patients,Uraz głowy z urazem mózgu,Head injury with brain injury,false
-nfz_services:1a:persons:5.51.01.0014026:patients,Leczenie nowotworów z PW > 7 dni,"Cancer treatment with PW, over 7 days",true
 nfz_services:1a:persons:5.51.01.0014027:patients,Guzy lite układu nerwowego,Solid tumours of the nervous system,false
 nfz_services:1a:persons:5.51.01.0014028:patients,"Guzy lite narządów, tkanek i innych układów","Solid tumours of organs, tissues and other systems",false
 nfz_services:1a:persons:5.51.01.0014029:patients,Bóle głowy – diagnostyka i leczenie powyżej 3 dni,Headaches – diagnosis and treatment over 3 days,false
@@ -1538,10 +1465,7 @@ nfz_services:1a:persons:5.51.01.0014033:patients,Cukrzyca powikłana śpiączką
 nfz_services:1a:persons:5.51.01.0014034:patients,Cukrzyca niepowikłana śpiączką ani kwasicą ketonową,Diabetes not complicated by coma or ketoacidosis,false
 nfz_services:1a:persons:5.51.01.0014035:patients,Leczenie zachowawcze urazów poniżej 18 r.ż.,"Conservative treatment of injuries, under 18 years of age",false
 nfz_services:1a:persons:5.51.01.0014036:patients,"Poważne choroby gardła, ucha i nosa poniżej 18 r.ż.","Serious throat, ear and nose diseases, under 18 years of age",false
-nfz_services:1a:persons:5.51.01.0014037:patients,Zaburzenia rytmu serca poniżej 1 r.ż. lub poniżej 18 r.ż. z PW,"Heart rhythm disorders, under 1 year or under 18 years with PW",true
-nfz_services:1a:persons:5.51.01.0014038:patients,Wrodzone wady serca poniżej 1 r.ż. lub poniżej 18 r.ż. z PW,"Congenital heart defects, under 1 year or under 18 years with PW",true
 nfz_services:1a:persons:5.51.01.0014039:patients,Wrodzone wady serca powyżej 0 r.ż. i poniżej 18 r.ż.,"Congenital heart defects, over 0 and under 18 years of age",false
-nfz_services:1a:persons:5.51.01.0014040:patients,Inne choroby układu krążenia poniżej 1 r.ż. lub poniżej 18 r.ż. z PW,"Other circulatory diseases, under 1 year or under 18 years with PW",true
 nfz_services:1a:persons:5.51.01.0014041:patients,Choroby zapalne jelit poniżej 18 r.ż.,"Inflammatory bowel diseases, under 18 years of age",false
 nfz_services:1a:persons:5.51.01.0014042:patients,Przewlekłe choroby wątroby poniżej 18 r.ż.,"Chronic liver diseases, under 18 years of age",false
 nfz_services:1a:persons:5.51.01.0014043:patients,Ciężkie oparzenia powyżej 10 dni poniżej 18 r.ż.,"Severe burns over 10 days, under 18 years of age",false
@@ -1625,14 +1549,10 @@ nfz_services:1a:persons:5.51.01.0016071:patients,"Skazy krwotoczne – rozszerzo
 nfz_services:1a:persons:5.51.01.0016072:patients,"Skazy krwotoczne – ocena stanu zdrowia, pobyt poniżej 2 dni","Bleeding disorders – health assessment, stay under 2 days",false
 nfz_services:1a:persons:5.51.01.0016073:patients,"AIDS – leczenie choroby pełnoobjawowej, pobyt poniżej 6 dni","AIDS – treatment of full-blown disease, stay under 6 days",false
 nfz_services:1a:persons:5.51.01.0016074:patients,"AIDS – leczenie choroby pełnoobjawowej, pobyt powyżej 5 dni","AIDS – treatment of full-blown disease, stay over 5 days",false
-nfz_services:1a:persons:5.51.01.0017001:patients,Kraniotomia w określonych obrażeniach mnogich z PW,"Craniotomy in specified multiple injuries, with PW",true
 nfz_services:1a:persons:5.51.01.0017002:patients,Kraniotomia w określonych obrażeniach mnogich,Craniotomy in specified multiple injuries,false
-nfz_services:1a:persons:5.51.01.0017003:patients,Zaopatrzenie miednicy i uda w obrażeniach mnogich z PW,"Pelvis and thigh management in multiple injuries, with PW",true
 nfz_services:1a:persons:5.51.01.0017004:patients,Zaopatrzenie miednicy i uda w obrażeniach mnogich,Pelvis and thigh management in multiple injuries,false
-nfz_services:1a:persons:5.51.01.0017005:patients,Inne zabiegi w obrażeniach mnogich z PW,"Other procedures in multiple injuries, with PW",true
 nfz_services:1a:persons:5.51.01.0017006:patients,Pacjenci: inne zabiegi w obrażeniach mnogich,Patients: other procedures in multiple injuries,false
 nfz_services:1a:persons:5.51.01.0017007:patients,Pacjenci: leczenie zachowawcze urazów,Patients: conservative treatment of injuries,false
-nfz_services:1a:persons:5.51.01.0017008:patients,Pacjenci: leczenie zachowawcze obrażeń mnogich z przedłużoną wentylacją,Patients: conservative treatment of multiple injuries with prolonged ventilation,true
 nfz_services:1a:persons:5.51.01.0017009:patients,Pacjenci: leczenie zachowawcze obrażeń mnogich,Patients: conservative treatment of multiple injuries,false
 nfz_services:1a:persons:5.51.01.0017011:patients,Pacjenci do 18 r.ż.: kompleksowe zabiegi chirurgiczne w urazach wielonarządowych,Patients under 18: complex surgical procedures in multi-organ trauma,false
 nfz_services:1a:persons:5.51.01.0017012:patients,Pacjenci do 18 r.ż.: duże zabiegi chirurgiczne w urazach wielonarządowych,Patients under 18: major surgical procedures in multi-organ trauma,false
@@ -1731,7 +1651,6 @@ nfz_services:1a:points:5.51.01.0013001:value_per_stay_points,Poród – średnia
 nfz_services:1b:hospitalisations:5.52.01.0000029:hospitalisations,Hospitalizacja przed przekazaniem do ośrodka o wyższym poziomie referencyjnym,Hospitalisation before transfer to a higher-reference-level centre,false
 nfz_services:1b:hospitalisations:5.52.01.0000035:hospitalisations,Implantacja portu naczyniowego z hospitalizacją,Vascular port implantation with hospitalisation,false
 nfz_services:1b:hospitalisations:5.52.01.0000036:hospitalisations,Usunięcie portu naczyniowego z hospitalizacją,Vascular port removal with hospitalisation,false
-nfz_services:1b:hospitalisations:5.52.01.0000243:hospitalisations,Przewlekła wentylacja pacjenta w oddziale,Chronic ventilation of a patient in a ward,false
 nfz_services:1b:hospitalisations:5.52.01.0000261:hospitalisations,Badanie audiologiczne dzieci do 4 r.ż.,Audiological examination of children up to age 4,false
 nfz_services:1b:hospitalisations:5.52.01.0000263:hospitalisations,Wielospecjalistyczna diagnostyka przed wszczepieniem implantu w głuchocie całkowitej,Multispecialist diagnostics for implant in total deafness,false
 nfz_services:1b:hospitalisations:5.52.01.0000264:hospitalisations,Badanie pedoaudiologiczne przy podejrzeniu głuchoty u dziecka,Paediatric audiology exam for suspected deafness in a child,false
@@ -1759,7 +1678,6 @@ nfz_services:1b:hospitalisations:5.52.01.0001423:hospitalisations,"Stały dostę
 nfz_services:1b:hospitalisations:5.52.01.0001424:hospitalisations,Hospitalizacja do brachyterapii i terapii izotopowej,Hospitalisation for brachytherapy and isotope therapy,false
 nfz_services:1b:hospitalisations:5.52.01.0001446:hospitalisations,Hospitalizacja do procedury MZ 12,Hospitalisation for Ministry of Health procedure MZ 12,true
 nfz_services:1b:hospitalisations:5.52.01.0001447:hospitalisations,Hospitalizacja do procedury MZ 13,Hospitalisation for Ministry of Health procedure MZ 13,true
-nfz_services:1b:hospitalisations:5.52.01.0001457:hospitalisations,"Hospitalizacja złożona do procedury MZ 15, w tym z IZW","Complex hospitalisation for Ministry of Health procedure MZ 15, incl. with IZW",true
 nfz_services:1b:hospitalisations:5.52.01.0001458:hospitalisations,Hospitalizacja do procedur MZ 8 i MZ 9,Hospitalisation for Ministry of Health procedures MZ 8 and MZ 9,true
 nfz_services:1b:hospitalisations:5.52.01.0001459:hospitalisations,"Gruźlica wielolekooporna, mykobakteriozy – leczenie długoterminowe","Multidrug-resistant tuberculosis, mycobacterioses – long-term treatment",false
 nfz_services:1b:hospitalisations:5.52.01.0001462:hospitalisations,"Powikłania infekcyjne po przeszczepieniu narządu lub szpiku, od 31. dnia, >3 dni","Infectious complications after organ or marrow transplant, from day 31, over 3 days",false
@@ -1768,7 +1686,6 @@ nfz_services:1b:hospitalisations:5.52.01.0001466:hospitalisations,Hospitalizacja
 nfz_services:1b:hospitalisations:5.52.01.0001467:hospitalisations,Hospitalizacja wyłącznie na oddziale anestezjologii i intensywnej terapii,Hospitalisation solely in an anaesthesiology and intensive care unit,false
 nfz_services:1b:hospitalisations:5.52.01.0001468:hospitalisations,"Teleradioterapia, brachyterapia i terapia izotopowa w trybie ambulatoryjnym","Teleradiotherapy, brachytherapy and isotope therapy on an outpatient basis",false
 nfz_services:1b:hospitalisations:5.52.01.0001471:hospitalisations,Hospitalizacja do teleradioterapii w oddziale radioterapii/onkologii klinicznej,Hospitalisation for teleradiotherapy in radiotherapy/clinical oncology ward,false
-nfz_services:1b:hospitalisations:5.52.01.0001472:hospitalisations,Hospitalizacja do procedury MZ 9 z IZW,Hospitalisation for Ministry of Health procedure MZ 9 with IZW,true
 nfz_services:1b:hospitalisations:5.52.01.0001473:hospitalisations,Dopasowanie procesora mowy implantu ślimakowego lub zakotwiczonego na przewodnictwo kostne,Speech processor fitting for cochlear or bone-anchored implant system,false
 nfz_services:1b:hospitalisations:5.52.01.0001474:hospitalisations,Hospitalizacja do procedury MZ 7,Hospitalisation for Ministry of Health procedure MZ 7,true
 nfz_services:1b:hospitalisations:5.52.01.0001475:hospitalisations,Hospitalizacja do procedury MZ 10,Hospitalisation for Ministry of Health procedure MZ 10,true
@@ -1791,18 +1708,9 @@ nfz_services:1b:hospitalisations:5.52.01.0001504:hospitalisations,"Hospitalizacj
 nfz_services:1b:hospitalisations:5.52.01.0001505:hospitalisations,Ablacja u chorych z rozpoznaniem burzy elektrycznej,Ablation in patients diagnosed with electrical storm,false
 nfz_services:1b:hospitalisations:5.52.01.0001509:hospitalisations,Ratunkowy dostęp do technologii lekowych w trybie ambulatoryjnym,"Rescue access to drug technologies, outpatient",false
 nfz_services:1b:hospitalisations:5.52.01.0001511:hospitalisations,Badanie genetyczne materiału archiwalnego,Genetic testing of archival material,false
-nfz_services:1b:hospitalisations:5.52.01.0001513:hospitalisations,Hospitalizacja do świadczenia wysokospecjalistycznego 7,Hospitalisation for highly specialised service 7,true
-nfz_services:1b:hospitalisations:5.52.01.0001515:hospitalisations,"Hospitalizacja do świadczenia wysokospecjalistycznego 9, od 18 lat","Hospitalisation for highly specialised service 9, aged 18 or over",true
-nfz_services:1b:hospitalisations:5.52.01.0001516:hospitalisations,"Hospitalizacja do świadczenia wysokospecjalistycznego 9, od 18 lat z IZW lub od 80 lat","Hospitalisation for highly specialised service 9, aged 18+ with IZW or aged 80+",true
-nfz_services:1b:hospitalisations:5.52.01.0001517:hospitalisations,"Hospitalizacja do świadczenia wysokospecjalistycznego 9, poniżej 18 lat","Hospitalisation for highly specialised service 9, under 18 years",true
-nfz_services:1b:hospitalisations:5.52.01.0001518:hospitalisations,"Hospitalizacja do świadczenia wysokospecjalistycznego, 9–<18 lat, z izw","Hospitalisation for highly specialised service, aged 9 to <18, with ICU stay (izw)",true
-nfz_services:1b:hospitalisations:5.52.01.0001519:hospitalisations,Hospitalizacja do świadczenia wysokospecjalistycznego 10,Hospitalisation for highly specialised service 10,true
-nfz_services:1b:hospitalisations:5.52.01.0001520:hospitalisations,"Hospitalizacja do świadczenia wysokospecjalistycznego 10, z powikłaniami lub od 80 lat","Hospitalisation for highly specialised service 10, with complications or aged 80+",true
-nfz_services:1b:hospitalisations:5.52.01.0001521:hospitalisations,Hospitalizacja do świadczenia wysokospecjalistycznego 11,Hospitalisation for highly specialised service 11,true
 nfz_services:1b:hospitalisations:5.52.01.0001524:hospitalisations,Pobyt diagnostyczny w trybie ambulatoryjnym,Outpatient diagnostic stay,false
 nfz_services:1b:hospitalisations:5.52.01.0001526:hospitalisations,Kontrolna porada specjalistyczna po zabiegu leczenia zaćmy,Follow-up specialist consultation after cataract treatment,false
 nfz_services:1b:hospitalisations:5.52.01.0001528:hospitalisations,Wizyta kwalifikacyjna do usunięcia zaćmy w trybie ambulatoryjnym,Outpatient qualifying visit for cataract removal,false
-nfz_services:1b:hospitalisations:5.52.01.0001529:hospitalisations,Hospitalizacja do świadczenia wysokospecjalistycznego na oddziale intensywnej terapii,Hospitalisation for highly specialised service in anaesthesiology and intensive care unit,false
 nfz_services:1b:hospitalisations:5.52.01.0001530:hospitalisations,Wprowadzenie protezy metalowej do moczowodu,Insertion of metal ureteral stent,false
 nfz_services:1b:hospitalisations:5.52.01.0001532:hospitalisations,"Neuromodulacja krzyżowa, etap I – wszczepienie elektrody testowej","Sacral neuromodulation, stage I – test electrode implantation",false
 nfz_services:1b:hospitalisations:5.52.01.0001533:hospitalisations,Chemioterapia dootrzewnowa w hipertermii (HIPEC),Hyperthermic intraperitoneal chemotherapy (HIPEC),false
@@ -1829,7 +1737,6 @@ nfz_services:1b:hospitalisations:5.52.01.0001579:hospitalisations,Wszczepienie r
 nfz_services:1b:persons:5.52.01.0000029:patients,Hospitalizacja przed przekazaniem do ośrodka o wyższym poziomie referencyjnym,Hospitalisation before transfer to a higher-reference-level centre,false
 nfz_services:1b:persons:5.52.01.0000035:patients,Implantacja portu naczyniowego z hospitalizacją,Vascular port implantation with hospitalisation,false
 nfz_services:1b:persons:5.52.01.0000036:patients,Usunięcie portu naczyniowego z hospitalizacją,Vascular port removal with hospitalisation,false
-nfz_services:1b:persons:5.52.01.0000243:patients,Przewlekła wentylacja pacjenta w oddziale,Chronic ventilation of a patient on a ward,false
 nfz_services:1b:persons:5.52.01.0000261:patients,Badanie audiologiczne dzieci do 4 r.ż.,Audiological examination of children up to age 4,false
 nfz_services:1b:persons:5.52.01.0000263:patients,Wielospecjalistyczna diagnostyka w kierunku wszczepienia implantu w całkowitej głuchocie,Multispecialist diagnostics for implant in total deafness,false
 nfz_services:1b:persons:5.52.01.0000264:patients,Badanie pedoaudiologiczne w podejrzeniu głuchoty u dziecka,Paediatric audiological examination for suspected deafness in a child,false
@@ -1856,14 +1763,12 @@ nfz_services:1b:persons:5.52.01.0001423:patients,Stały dostęp naczyniowy z tun
 nfz_services:1b:persons:5.52.01.0001424:patients,Hospitalizacja do brachyterapii i terapii izotopowej,Hospitalisation for brachytherapy and isotope therapy,false
 nfz_services:1b:persons:5.52.01.0001446:patients,Hospitalizacja do procedury MZ 12,Hospitalisation for Ministry of Health procedure MZ 12,true
 nfz_services:1b:persons:5.52.01.0001447:patients,Hospitalizacja do procedury MZ 13,Hospitalisation for Ministry of Health procedure MZ 13,true
-nfz_services:1b:persons:5.52.01.0001457:patients,"Hospitalizacja złożona do procedury MZ 15, w tym z IZW","Complex hospitalisation for procedure MZ 15, including with infective endocarditis (IZW)",true
 nfz_services:1b:persons:5.52.01.0001458:patients,Hospitalizacja do procedur MZ 8 i MZ 9,Hospitalisation for Ministry of Health procedures MZ 8 and MZ 9,true
 nfz_services:1b:persons:5.52.01.0001459:patients,Pacjenci: gruźlica wielolekooporna i mykobakteriozy – leczenie długoterminowe,Patients: multidrug-resistant tuberculosis and mycobacterioses – long-term treatment,false
 nfz_services:1b:persons:5.52.01.0001466:patients,Pacjenci: hospitalizacja z LDL-aferezą,Patients: hospitalisation for LDL apheresis,false
 nfz_services:1b:persons:5.52.01.0001467:patients,Pacjenci: hospitalizacja wyłącznie na oddziale anestezjologii i intensywnej terapii,Patients: hospitalisation solely in an anaesthesiology and intensive care unit,false
 nfz_services:1b:persons:5.52.01.0001468:patients,"Pacjenci: teleradioterapia, brachyterapia i terapia izotopowa w trybie ambulatoryjnym","Patients: outpatient teleradiotherapy, brachytherapy and isotope therapy",false
 nfz_services:1b:persons:5.52.01.0001471:patients,Pacjenci: hospitalizacja do teleradioterapii na oddziale radioterapii/onkologii klinicznej,Patients: hospitalisation for teleradiotherapy in a radiotherapy/clinical oncology unit,false
-nfz_services:1b:persons:5.52.01.0001472:patients,Pacjenci: hospitalizacja do procedury MZ 9 z IZW,Patients: hospitalisation for Ministry of Health procedure MZ 9 with IZW,true
 nfz_services:1b:persons:5.52.01.0001474:patients,Pacjenci: hospitalizacja do procedury MZ 7,Patients: hospitalisation for Ministry of Health procedure MZ 7,true
 nfz_services:1b:persons:5.52.01.0001475:patients,Pacjenci: hospitalizacja do procedury MZ 10,Patients: hospitalisation for Ministry of Health procedure MZ 10,true
 nfz_services:1b:persons:5.52.01.0001477:patients,Pacjenci: brachyterapia guza wewnątrzgałkowego rutenem-106,Patients: brachytherapy of intraocular tumour with ruthenium-106,false
@@ -1924,7 +1829,6 @@ nfz_services:1c:hospitalisations:5.53.01.0001456:hospitalisations,Przetoczenie u
 nfz_services:1c:hospitalisations:5.53.01.0001465:hospitalisations,Afereza lecznicza poza plazmaferezą i LDL-aferezą,Therapeutic apheresis other than plasmapheresis and LDL apheresis,false
 nfz_services:1c:hospitalisations:5.53.01.0001466:hospitalisations,LDL-afereza,LDL apheresis,false
 nfz_services:1c:hospitalisations:5.53.01.0001468:hospitalisations,Kompletne żywienie pozajelitowe,Complete parenteral nutrition,false
-nfz_services:1c:hospitalisations:5.53.01.0001470:hospitalisations,Infekcyjne zapalenie wsierdzia u chorych operowanych kardiochirurgicznie,Infective endocarditis in patients after cardiac surgery,false
 nfz_services:1c:hospitalisations:5.53.01.0001472:hospitalisations,Ciągłe leczenie nerkozastępcze,Continuous renal replacement therapy,false
 nfz_services:1c:hospitalisations:5.53.01.0001473:hospitalisations,Znieczulenie ogólne lub dożylne u dziecka,General or intravenous anaesthesia in a child,false
 nfz_services:1c:hospitalisations:5.53.01.0001474:hospitalisations,Hipertermia w czasie radioterapii,Hyperthermia during radiotherapy,false
@@ -2031,103 +1935,6 @@ nfz_services:1c:hospitalisations:5.53.01.0001656:hospitalisations,Dodatkowy kosz
 nfz_services:1c:hospitalisations:5.53.01.0001657:hospitalisations,Wytworzenie sztucznego dostępu do przewodu pokarmowego do użytku długoterminowego,Creation of artificial long-term access to the digestive tract,false
 nfz_services:1c:hospitalisations:5.53.01.0001658:hospitalisations,Leczenie ostrej fazy udaru niedokrwiennego trombektomią mechaniczną przezcewnikową,Acute ischaemic stroke treatment by transcatheter mechanical thrombectomy,false
 nfz_services:1c:hospitalisations:5.53.01.0001659:hospitalisations,Koszt remdesiviru w leczeniu ciężkiej postaci zakażenia SARS-CoV-2,Cost of remdesivir for treating severe SARS-CoV-2 infection,false
-nfz_services:1c:hospitalisations:5.53.01.0003019:hospitalisations,Leczenie w OAiIT dla dorosłych – ocena w skali TISS-28: 19 pkt,Adult ICU treatment – TISS-28 score: 19 points,false
-nfz_services:1c:hospitalisations:5.53.01.0003020:hospitalisations,Leczenie w OAiIT dla dorosłych – ocena w skali TISS-28: 20 pkt,Adult ICU treatment – TISS-28 score: 20 points,false
-nfz_services:1c:hospitalisations:5.53.01.0003021:hospitalisations,Leczenie w OAiIT dla dorosłych – ocena w skali TISS-28: 21 pkt,Adult ICU treatment – TISS-28 score: 21 points,false
-nfz_services:1c:hospitalisations:5.53.01.0003022:hospitalisations,Leczenie w OAiIT dla dorosłych – ocena w skali TISS-28: 22 pkt,Adult ICU treatment – TISS-28 score: 22 points,false
-nfz_services:1c:hospitalisations:5.53.01.0003023:hospitalisations,Leczenie w OAiIT dla dorosłych – ocena w skali TISS-28: 23 pkt,Adult ICU treatment – TISS-28 score: 23 points,false
-nfz_services:1c:hospitalisations:5.53.01.0003024:hospitalisations,Leczenie w OAiIT dla dorosłych – ocena w skali TISS-28: 24 pkt,Adult ICU treatment – TISS-28 score: 24 points,false
-nfz_services:1c:hospitalisations:5.53.01.0003025:hospitalisations,Leczenie w OAiIT dla dorosłych – ocena w skali TISS-28: 25 pkt,Adult ICU treatment – TISS-28 score: 25 points,false
-nfz_services:1c:hospitalisations:5.53.01.0003026:hospitalisations,Leczenie w OAiIT dla dorosłych – ocena w skali TISS-28: 26 pkt,Adult ICU treatment – TISS-28 score: 26 points,false
-nfz_services:1c:hospitalisations:5.53.01.0003027:hospitalisations,Leczenie w OAiIT dla dorosłych – ocena w skali TISS-28: 27 pkt,Adult ICU treatment – TISS-28 score: 27 points,false
-nfz_services:1c:hospitalisations:5.53.01.0003028:hospitalisations,Leczenie w OAiIT dla dorosłych – ocena w skali TISS-28: 28 pkt,Adult ICU treatment – TISS-28 score: 28 points,false
-nfz_services:1c:hospitalisations:5.53.01.0003029:hospitalisations,Leczenie w OAiIT dla dorosłych – ocena w skali TISS-28: 29 pkt,Adult ICU treatment – TISS-28 score: 29 points,false
-nfz_services:1c:hospitalisations:5.53.01.0003030:hospitalisations,Leczenie w OAiIT dla dorosłych – ocena w skali TISS-28: 30 pkt,Adult ICU treatment – TISS-28 score: 30 points,false
-nfz_services:1c:hospitalisations:5.53.01.0003031:hospitalisations,Leczenie w OAiIT dla dorosłych – ocena w skali TISS-28: 31 pkt,Adult ICU treatment – TISS-28 score: 31 points,false
-nfz_services:1c:hospitalisations:5.53.01.0003032:hospitalisations,Leczenie w OAiIT dla dorosłych – ocena w skali TISS-28: 32 pkt,Adult ICU treatment – TISS-28 score: 32 points,false
-nfz_services:1c:hospitalisations:5.53.01.0003033:hospitalisations,Leczenie w OAiIT dla dorosłych – ocena w skali TISS-28: 33 pkt,Adult ICU treatment – TISS-28 score: 33 points,false
-nfz_services:1c:hospitalisations:5.53.01.0003034:hospitalisations,Leczenie w OAiIT dla dorosłych – ocena w skali TISS-28: 34 pkt,Adult ICU treatment – TISS-28 score: 34 points,false
-nfz_services:1c:hospitalisations:5.53.01.0003035:hospitalisations,Leczenie w OAiIT dla dorosłych – ocena w skali TISS-28: 35 pkt,Adult ICU treatment – TISS-28 score: 35 points,false
-nfz_services:1c:hospitalisations:5.53.01.0003036:hospitalisations,Leczenie w OAiIT dla dorosłych – ocena w skali TISS-28: 36 pkt,Adult ICU treatment – TISS-28 score: 36 points,false
-nfz_services:1c:hospitalisations:5.53.01.0003037:hospitalisations,Leczenie w OAiIT dla dorosłych – ocena w skali TISS-28: 37 pkt,Adult ICU treatment – TISS-28 score: 37 points,false
-nfz_services:1c:hospitalisations:5.53.01.0003038:hospitalisations,Leczenie w OAiIT dla dorosłych – ocena w skali TISS-28: 38 pkt,Adult ICU treatment – TISS-28 score: 38 points,false
-nfz_services:1c:hospitalisations:5.53.01.0003039:hospitalisations,"Leczenie w OAIIT dla dorosłych, TISS-28: 39 pkt – hospitalizacje","Adult ICU treatment, TISS-28 score 39 points – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0003040:hospitalisations,"Leczenie w OAIIT dla dorosłych, TISS-28: 40 pkt – hospitalizacje","Adult ICU treatment, TISS-28 score 40 points – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0003041:hospitalisations,"Leczenie w OAIIT dla dorosłych, TISS-28: 41 pkt – hospitalizacje","Adult ICU treatment, TISS-28 score 41 points – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0003042:hospitalisations,"Leczenie w OAIIT dla dorosłych, TISS-28: 42 pkt – hospitalizacje","Adult ICU treatment, TISS-28 score 42 points – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0003043:hospitalisations,"Leczenie w OAIIT dla dorosłych, TISS-28: 43 pkt – hospitalizacje","Adult ICU treatment, TISS-28 score 43 points – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0003044:hospitalisations,"Leczenie w OAIIT dla dorosłych, TISS-28: 44 pkt – hospitalizacje","Adult ICU treatment, TISS-28 score 44 points – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0003045:hospitalisations,"Leczenie w OAIIT dla dorosłych, TISS-28: 45 pkt – hospitalizacje","Adult ICU treatment, TISS-28 score 45 points – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0003046:hospitalisations,"Leczenie w OAIIT dla dorosłych, TISS-28: 46 pkt – hospitalizacje","Adult ICU treatment, TISS-28 score 46 points – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0003047:hospitalisations,"Leczenie w OAIIT dla dorosłych, TISS-28: 47 pkt – hospitalizacje","Adult ICU treatment, TISS-28 score 47 points – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0003048:hospitalisations,"Leczenie w OAIIT dla dorosłych, TISS-28: 48 pkt – hospitalizacje","Adult ICU treatment, TISS-28 score 48 points – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0003049:hospitalisations,"Leczenie w OAIIT dla dorosłych, TISS-28: 49 pkt – hospitalizacje","Adult ICU treatment, TISS-28 score 49 points – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0003050:hospitalisations,"Leczenie w OAIIT dla dorosłych, TISS-28: 50 pkt – hospitalizacje","Adult ICU treatment, TISS-28 score 50 points – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0003051:hospitalisations,"Leczenie w OAIIT dla dorosłych, TISS-28: 51 pkt – hospitalizacje","Adult ICU treatment, TISS-28 score 51 points – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0003052:hospitalisations,"Leczenie w OAIIT dla dorosłych, TISS-28: 52 pkt – hospitalizacje","Adult ICU treatment, TISS-28 score 52 points – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0003053:hospitalisations,"Leczenie w OAIIT dla dorosłych, TISS-28: 53 pkt – hospitalizacje","Adult ICU treatment, TISS-28 score 53 points – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0003054:hospitalisations,"Leczenie w OAIIT dla dorosłych, TISS-28: 54 pkt – hospitalizacje","Adult ICU treatment, TISS-28 score 54 points – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0003055:hospitalisations,"Leczenie w OAIIT dla dorosłych, TISS-28: 55 pkt – hospitalizacje","Adult ICU treatment, TISS-28 score 55 points – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0003056:hospitalisations,"Leczenie w OAIIT dla dorosłych, TISS-28: 56 pkt – hospitalizacje","Adult ICU treatment, TISS-28 score 56 points – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0003057:hospitalisations,"Leczenie w OAIIT dla dorosłych, TISS-28: 57 pkt – hospitalizacje","Adult ICU treatment, TISS-28 score 57 points – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0003058:hospitalisations,"Leczenie w OAIIT dla dorosłych, TISS-28: 58 pkt – hospitalizacje","Adult ICU treatment, TISS-28 score 58 points – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0003059:hospitalisations,"Leczenie w OAIIT dla dorosłych, TISS-28: 59 pkt – hospitalizacje","Adult ICU treatment, TISS-28 score 59 points – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0003060:hospitalisations,"Leczenie w OAIIT dla dorosłych, TISS-28: 60 pkt – hospitalizacje","Adult ICU treatment, TISS-28 score 60 points – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0003061:hospitalisations,"Leczenie w OAIIT dla dorosłych, TISS-28: 61 pkt – hospitalizacje","Adult ICU treatment, TISS-28 score 61 points – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0003062:hospitalisations,"Leczenie w OAIIT dla dorosłych, TISS-28: 62 pkt – hospitalizacje","Adult ICU treatment, TISS-28 score 62 points – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0003063:hospitalisations,"Leczenie w OAIIT dla dorosłych, TISS-28: 63 pkt – hospitalizacje","Adult ICU treatment, TISS-28 score 63 points – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0003064:hospitalisations,"Leczenie w OAIIT dla dorosłych, TISS-28: 64 pkt – hospitalizacje","Adult ICU treatment, TISS-28 score 64 points – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0003065:hospitalisations,"Leczenie w OAIIT dla dorosłych, TISS-28: 65 pkt – hospitalizacje","Adult ICU treatment, TISS-28 score 65 points – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0003067:hospitalisations,"Leczenie w OAIIT dla dorosłych, TISS-28: 67 pkt – hospitalizacje","Adult ICU treatment, TISS-28 score 67 points – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0004016:hospitalisations,"Leczenie w OAIIT dla dzieci, TISS-28 dla dzieci: 16 pkt – hospitalizacje","Paediatric ICU treatment, paediatric TISS-28 score 16 points – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0004017:hospitalisations,"Leczenie w OAIIT dla dzieci, TISS-28 dla dzieci: 17 pkt – hospitalizacje","Paediatric ICU treatment, paediatric TISS-28 score 17 points – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0004018:hospitalisations,"Leczenie w OAIIT dla dzieci, TISS-28 dla dzieci: 18 pkt – hospitalizacje","Paediatric ICU treatment, paediatric TISS-28 score 18 points – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0004019:hospitalisations,"Leczenie w OAIIT dla dzieci lub dorosłych II poziomu, TISS-28: 19 pkt – hospitalizacje","Paediatric or level II adult ICU treatment, TISS-28 score 19 points – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0004020:hospitalisations,"Leczenie w OAIIT dla dzieci lub dorosłych II poziomu, TISS-28: 20 pkt – hospitalizacje","Paediatric or level II adult ICU treatment, TISS-28 score 20 points – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0004021:hospitalisations,"Leczenie w OAIIT dla dzieci lub dorosłych II poziomu, TISS-28: 21 pkt – hospitalizacje","Paediatric or level II adult ICU treatment, TISS-28 score 21 points – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0004022:hospitalisations,"Leczenie w OAIIT dla dzieci lub dorosłych II poziomu, TISS-28: 22 pkt – hospitalizacje","Paediatric or level II adult ICU treatment, TISS-28 score 22 points – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0004023:hospitalisations,"Leczenie w OAIIT dla dzieci lub dorosłych II poziomu, TISS-28: 23 pkt – hospitalizacje","Paediatric or level II adult ICU treatment, TISS-28 score 23 points – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0004024:hospitalisations,"Leczenie w OAIIT dla dzieci lub dorosłych II poziomu, TISS-28: 24 pkt – hospitalizacje","Paediatric or level II adult ICU treatment, TISS-28 score 24 points – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0004025:hospitalisations,"Leczenie w OAIIT dla dzieci lub dorosłych II poziomu, TISS-28: 25 pkt – hospitalizacje","Paediatric or level II adult ICU treatment, TISS-28 score 25 points – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0004026:hospitalisations,"Leczenie w OAIIT dla dzieci lub dorosłych II poziomu, TISS-28: 26 pkt – hospitalizacje","Paediatric or level II adult ICU treatment, TISS-28 score 26 points – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0004027:hospitalisations,"Leczenie w OAIIT dla dzieci lub dorosłych II poziomu, TISS-28: 27 pkt – hospitalizacje","Paediatric or level II adult ICU treatment, TISS-28 score 27 points – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0004028:hospitalisations,"Leczenie w OAIIT dla dzieci/dorosłych II poziomu, TISS-28: 28 pkt – hospitalizacje","Treatment in paediatric/adult level II ICU, TISS-28 score 28 – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0004029:hospitalisations,"Leczenie w OAIIT dla dzieci/dorosłych II poziomu, TISS-28: 29 pkt – hospitalizacje","Treatment in paediatric/adult level II ICU, TISS-28 score 29 – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0004030:hospitalisations,"Leczenie w OAIIT dla dzieci/dorosłych II poziomu, TISS-28: 30 pkt – hospitalizacje","Treatment in paediatric/adult level II ICU, TISS-28 score 30 – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0004031:hospitalisations,"Leczenie w OAIIT dla dzieci/dorosłych II poziomu, TISS-28: 31 pkt – hospitalizacje","Treatment in paediatric/adult level II ICU, TISS-28 score 31 – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0004032:hospitalisations,"Leczenie w OAIIT dla dzieci/dorosłych II poziomu, TISS-28: 32 pkt – hospitalizacje","Treatment in paediatric/adult level II ICU, TISS-28 score 32 – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0004033:hospitalisations,"Leczenie w OAIIT dla dzieci/dorosłych II poziomu, TISS-28: 33 pkt – hospitalizacje","Treatment in paediatric/adult level II ICU, TISS-28 score 33 – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0004034:hospitalisations,"Leczenie w OAIIT dla dzieci/dorosłych II poziomu, TISS-28: 34 pkt – hospitalizacje","Treatment in paediatric/adult level II ICU, TISS-28 score 34 – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0004035:hospitalisations,"Leczenie w OAIIT dla dzieci/dorosłych II poziomu, TISS-28: 35 pkt – hospitalizacje","Treatment in paediatric/adult level II ICU, TISS-28 score 35 – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0004036:hospitalisations,"Leczenie w OAIIT dla dzieci/dorosłych II poziomu, TISS-28: 36 pkt – hospitalizacje","Treatment in paediatric/adult level II ICU, TISS-28 score 36 – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0004037:hospitalisations,"Leczenie w OAIIT dla dzieci/dorosłych II poziomu, TISS-28: 37 pkt – hospitalizacje","Treatment in paediatric/adult level II ICU, TISS-28 score 37 – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0004038:hospitalisations,"Leczenie w OAIIT dla dzieci/dorosłych II poziomu, TISS-28: 38 pkt – hospitalizacje","Treatment in paediatric/adult level II ICU, TISS-28 score 38 – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0004039:hospitalisations,"Leczenie w OAIIT dla dzieci/dorosłych II poziomu, TISS-28: 39 pkt – hospitalizacje","Treatment in paediatric/adult level II ICU, TISS-28 score 39 – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0004040:hospitalisations,"Leczenie w OAIIT dla dzieci/dorosłych II poziomu, TISS-28: 40 pkt – hospitalizacje","Treatment in paediatric/adult level II ICU, TISS-28 score 40 – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0004041:hospitalisations,"Leczenie w OAIIT dla dzieci/dorosłych II poziomu, TISS-28: 41 pkt – hospitalizacje","Treatment in paediatric/adult level II ICU, TISS-28 score 41 – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0004042:hospitalisations,"Leczenie w OAIIT dla dzieci/dorosłych II poziomu, TISS-28: 42 pkt – hospitalizacje","Treatment in paediatric/adult level II ICU, TISS-28 score 42 – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0004043:hospitalisations,"Leczenie w OAIIT dla dzieci/dorosłych II poziomu, TISS-28: 43 pkt – hospitalizacje","Treatment in paediatric/adult level II ICU, TISS-28 score 43 – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0004044:hospitalisations,"Leczenie w OAIIT dla dzieci/dorosłych II poziomu, TISS-28: 44 pkt – hospitalizacje","Treatment in paediatric/adult level II ICU, TISS-28 score 44 – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0004045:hospitalisations,"Leczenie w OAIIT dla dzieci/dorosłych II poziomu, TISS-28: 45 pkt – hospitalizacje","Treatment in paediatric/adult level II ICU, TISS-28 score 45 – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0004046:hospitalisations,"Leczenie w OAIIT dla dzieci/dorosłych II poziomu, TISS-28: 46 pkt – hospitalizacje","Treatment in paediatric/adult level II ICU, TISS-28 score 46 – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0004047:hospitalisations,"Leczenie w OAIIT dla dzieci/dorosłych II poziomu, TISS-28: 47 pkt – hospitalizacje","Treatment in paediatric/adult level II ICU, TISS-28 score 47 – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0004048:hospitalisations,"Leczenie w OAIIT dla dzieci/dorosłych II poziomu, TISS-28: 48 pkt – hospitalizacje","Treatment in paediatric/adult level II ICU, TISS-28 score 48 – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0004049:hospitalisations,"Leczenie w OAIIT dla dzieci/dorosłych II poziomu, TISS-28: 49 pkt – hospitalizacje","Treatment in paediatric/adult level II ICU, TISS-28 score 49 – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0004050:hospitalisations,"Leczenie w OAIIT dla dzieci/dorosłych II poziomu, TISS-28: 50 pkt – hospitalizacje","Treatment in paediatric/adult level II ICU, TISS-28 score 50 – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0004051:hospitalisations,"Leczenie w OAIIT dla dzieci/dorosłych II poziomu, TISS-28: 51 pkt – hospitalizacje","Treatment in paediatric/adult level II ICU, TISS-28 score 51 – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0004052:hospitalisations,"Leczenie w OAIIT dla dzieci/dorosłych II poziomu, TISS-28: 52 pkt – hospitalizacje","Treatment in paediatric/adult level II ICU, TISS-28 score 52 – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0004053:hospitalisations,"Leczenie w OAIIT dla dzieci/dorosłych II poziomu, TISS-28: 53 pkt – hospitalizacje","Treatment in paediatric/adult level II ICU, TISS-28 score 53 – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0004054:hospitalisations,"Leczenie w OAIIT dla dzieci/dorosłych II poziomu, TISS-28: 54 pkt – hospitalizacje","Treatment in paediatric/adult level II ICU, TISS-28 score 54 – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0004055:hospitalisations,"Leczenie w OAIIT dla dzieci/dorosłych II poziomu, TISS-28: 55 pkt – hospitalizacje","Treatment in paediatric/adult level II ICU, TISS-28 score 55 – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0004056:hospitalisations,"Leczenie w OAIIT dla dzieci/dorosłych II poziomu, TISS-28: 56 pkt – hospitalizacje","Treatment in paediatric/adult level II ICU, TISS-28 score 56 – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0004057:hospitalisations,"Leczenie w OAIIT dla dzieci/dorosłych II poziomu, TISS-28: 57 pkt – hospitalizacje","Treatment in paediatric/adult level II ICU, TISS-28 score 57 – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0004058:hospitalisations,"Leczenie w OAIIT dla dzieci/dorosłych II poziomu, TISS-28: 58 pkt – hospitalizacje","Treatment in paediatric/adult level II ICU, TISS-28 score 58 – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0004059:hospitalisations,"Leczenie w OAIIT dla dzieci/dorosłych II poziomu, TISS-28: 59 pkt – hospitalizacje","Treatment in paediatric/adult level II ICU, TISS-28 score 59 – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0004060:hospitalisations,"Leczenie w OAIIT dla dzieci/dorosłych II poziomu, TISS-28: 60 pkt – hospitalizacje","Treatment in paediatric/adult level II ICU, TISS-28 score 60 – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0004061:hospitalisations,"Leczenie w OAIIT dla dzieci/dorosłych II poziomu, TISS-28: 61 pkt – hospitalizacje","Treatment in paediatric/adult level II ICU, TISS-28 score 61 – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0004062:hospitalisations,"Leczenie w OAIIT dla dzieci/dorosłych II poziomu, TISS-28: 62 pkt – hospitalizacje","Treatment in paediatric/adult level II ICU, TISS-28 score 62 – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0004063:hospitalisations,"Leczenie w OAIIT dla dzieci/dorosłych II poziomu, TISS-28: 63 pkt – hospitalizacje","Treatment in paediatric/adult level II ICU, TISS-28 score 63 – hospitalisations",false
-nfz_services:1c:hospitalisations:5.53.01.0004064:hospitalisations,"Leczenie w OAIIT dla dzieci/dorosłych II poziomu, TISS-28: 64 pkt – hospitalizacje","Treatment in paediatric/adult level II ICU, TISS-28 score 64 – hospitalisations",false
 nfz_services:1c:hospitalisations:5.53.01.0005001:hospitalisations,Podstawowe badanie genetyczne w chorobach nowotworowych – hospitalizacje,Basic genetic test in neoplastic diseases – hospitalisations,false
 nfz_services:1c:hospitalisations:5.53.01.0005002:hospitalisations,Złożone badanie genetyczne w chorobach nowotworowych – hospitalizacje,Complex genetic test in neoplastic diseases – hospitalisations,false
 nfz_services:1c:hospitalisations:5.53.01.0005003:hospitalisations,Zaawansowane badanie genetyczne w chorobach nowotworowych – hospitalizacje,Advanced genetic test in neoplastic diseases – hospitalisations,false
@@ -2275,103 +2082,6 @@ nfz_services:1c:persons:5.53.01.0001654:patients,Dodatkowy koszt diagnostyki pat
 nfz_services:1c:persons:5.53.01.0001656:patients,Dodatkowy koszt diagnostyki patomorfologicznej – materiał śródoperacyjny – pacjenci,Additional pathomorphological diagnostics cost – intraoperative specimen – patients,false
 nfz_services:1c:persons:5.53.01.0001658:patients,Leczenie ostrej fazy udaru niedokrwiennego trombektomią mechaniczną – pacjenci,Acute ischaemic stroke treatment with mechanical thrombectomy – patients,false
 nfz_services:1c:persons:5.53.01.0001659:patients,Koszt remdesiviru w leczeniu ciężkiej postaci zakażenia SARS-CoV-2 – pacjenci,Cost of remdesivir for severe SARS-CoV-2 infection – patients,false
-nfz_services:1c:persons:5.53.01.0003019:patients,Leczenie w OAIIT dla dorosłych – ocena TISS-28: 19 pkt – pacjenci,Adult ICU treatment – TISS-28 score 19 – patients,false
-nfz_services:1c:persons:5.53.01.0003020:patients,Leczenie w OAIIT dla dorosłych – ocena TISS-28: 20 pkt – pacjenci,Adult ICU treatment – TISS-28 score 20 – patients,false
-nfz_services:1c:persons:5.53.01.0003021:patients,Leczenie w OAIIT dla dorosłych – ocena TISS-28: 21 pkt – pacjenci,Adult ICU treatment – TISS-28 score 21 – patients,false
-nfz_services:1c:persons:5.53.01.0003022:patients,Leczenie w OAIIT dla dorosłych – ocena TISS-28: 22 pkt – pacjenci,Adult ICU treatment – TISS-28 score 22 – patients,false
-nfz_services:1c:persons:5.53.01.0003023:patients,Leczenie w OAIIT dla dorosłych – ocena TISS-28: 23 pkt – pacjenci,Adult ICU treatment – TISS-28 score 23 – patients,false
-nfz_services:1c:persons:5.53.01.0003024:patients,Leczenie w OAIIT dla dorosłych – ocena TISS-28: 24 pkt – pacjenci,Adult ICU treatment – TISS-28 score 24 – patients,false
-nfz_services:1c:persons:5.53.01.0003025:patients,Leczenie w OAIIT dla dorosłych – ocena TISS-28: 25 pkt – pacjenci,Adult ICU treatment – TISS-28 score 25 – patients,false
-nfz_services:1c:persons:5.53.01.0003026:patients,Leczenie w OAIIT dla dorosłych – ocena TISS-28: 26 pkt – pacjenci,Adult ICU treatment – TISS-28 score 26 – patients,false
-nfz_services:1c:persons:5.53.01.0003027:patients,Leczenie w OAIIT dla dorosłych – ocena TISS-28: 27 pkt – pacjenci,Adult ICU treatment – TISS-28 score 27 – patients,false
-nfz_services:1c:persons:5.53.01.0003028:patients,Leczenie w OAIIT dla dorosłych – ocena TISS-28: 28 pkt – pacjenci,Adult ICU treatment – TISS-28 score 28 – patients,false
-nfz_services:1c:persons:5.53.01.0003029:patients,Leczenie w OAIIT dla dorosłych – ocena TISS-28: 29 pkt – pacjenci,Adult ICU treatment – TISS-28 score 29 – patients,false
-nfz_services:1c:persons:5.53.01.0003030:patients,Leczenie w OAIIT dla dorosłych – ocena TISS-28: 30 pkt – pacjenci,Adult ICU treatment – TISS-28 score 30 – patients,false
-nfz_services:1c:persons:5.53.01.0003031:patients,Leczenie w OAIIT dla dorosłych – ocena TISS-28: 31 pkt – pacjenci,Adult ICU treatment – TISS-28 score 31 – patients,false
-nfz_services:1c:persons:5.53.01.0003032:patients,Leczenie w OAIIT dla dorosłych – ocena TISS-28: 32 pkt – pacjenci,Adult ICU treatment – TISS-28 score 32 – patients,false
-nfz_services:1c:persons:5.53.01.0003033:patients,Leczenie w OAIIT dla dorosłych – ocena TISS-28: 33 pkt – pacjenci,Adult ICU treatment – TISS-28 score 33 – patients,false
-nfz_services:1c:persons:5.53.01.0003034:patients,Leczenie w OAIIT dla dorosłych – ocena TISS-28: 34 pkt – pacjenci,Adult ICU treatment – TISS-28 score 34 – patients,false
-nfz_services:1c:persons:5.53.01.0003035:patients,Leczenie w OAIIT dla dorosłych – ocena TISS-28: 35 pkt – pacjenci,Adult ICU treatment – TISS-28 score 35 – patients,false
-nfz_services:1c:persons:5.53.01.0003036:patients,Leczenie w OAIIT dla dorosłych – ocena TISS-28: 36 pkt – pacjenci,Adult ICU treatment – TISS-28 score 36 – patients,false
-nfz_services:1c:persons:5.53.01.0003037:patients,Leczenie w OAIIT dla dorosłych – ocena TISS-28: 37 pkt – pacjenci,Adult ICU treatment – TISS-28 score 37 – patients,false
-nfz_services:1c:persons:5.53.01.0003038:patients,Leczenie w OAIIT dla dorosłych – ocena TISS-28: 38 pkt – pacjenci,Adult ICU treatment – TISS-28 score 38 – patients,false
-nfz_services:1c:persons:5.53.01.0003039:patients,Leczenie w OAIIT dla dorosłych – ocena TISS-28: 39 pkt – pacjenci,Adult ICU treatment – TISS-28 score 39 – patients,false
-nfz_services:1c:persons:5.53.01.0003040:patients,Leczenie w OAIIT dla dorosłych – ocena TISS-28: 40 pkt – pacjenci,Adult ICU treatment – TISS-28 score 40 – patients,false
-nfz_services:1c:persons:5.53.01.0003041:patients,Leczenie w OAIIT dla dorosłych – ocena TISS-28: 41 pkt – pacjenci,Adult ICU treatment – TISS-28 score 41 – patients,false
-nfz_services:1c:persons:5.53.01.0003042:patients,Leczenie w OAIIT dla dorosłych – ocena TISS-28: 42 pkt – pacjenci,Adult ICU treatment – TISS-28 score 42 – patients,false
-nfz_services:1c:persons:5.53.01.0003043:patients,Leczenie w OAIIT dla dorosłych – ocena TISS-28: 43 pkt – pacjenci,Adult ICU treatment – TISS-28 score 43 – patients,false
-nfz_services:1c:persons:5.53.01.0003044:patients,Leczenie w OAIIT dla dorosłych – ocena TISS-28: 44 pkt – pacjenci,Adult ICU treatment – TISS-28 score 44 – patients,false
-nfz_services:1c:persons:5.53.01.0003045:patients,Leczenie w OAIIT dla dorosłych – ocena TISS-28: 45 pkt – pacjenci,Adult ICU treatment – TISS-28 score 45 – patients,false
-nfz_services:1c:persons:5.53.01.0003046:patients,"Leczenie w OAIIT dla dorosłych, ocena TISS-28: 46 pkt","Treatment in adult ICU (OAIIT), TISS-28 score: 46 points",false
-nfz_services:1c:persons:5.53.01.0003047:patients,"Leczenie w OAIIT dla dorosłych, ocena TISS-28: 47 pkt","Treatment in adult ICU (OAIIT), TISS-28 score: 47 points",false
-nfz_services:1c:persons:5.53.01.0003048:patients,"Leczenie w OAIIT dla dorosłych, ocena TISS-28: 48 pkt","Treatment in adult ICU (OAIIT), TISS-28 score: 48 points",false
-nfz_services:1c:persons:5.53.01.0003049:patients,"Leczenie w OAIIT dla dorosłych, ocena TISS-28: 49 pkt","Treatment in adult ICU (OAIIT), TISS-28 score: 49 points",false
-nfz_services:1c:persons:5.53.01.0003050:patients,"Leczenie w OAIIT dla dorosłych, ocena TISS-28: 50 pkt","Treatment in adult ICU (OAIIT), TISS-28 score: 50 points",false
-nfz_services:1c:persons:5.53.01.0003051:patients,"Leczenie w OAIIT dla dorosłych, ocena TISS-28: 51 pkt","Treatment in adult ICU (OAIIT), TISS-28 score: 51 points",false
-nfz_services:1c:persons:5.53.01.0003052:patients,"Leczenie w OAIIT dla dorosłych, ocena TISS-28: 52 pkt","Treatment in adult ICU (OAIIT), TISS-28 score: 52 points",false
-nfz_services:1c:persons:5.53.01.0003053:patients,"Leczenie w OAIIT dla dorosłych, ocena TISS-28: 53 pkt","Treatment in adult ICU (OAIIT), TISS-28 score: 53 points",false
-nfz_services:1c:persons:5.53.01.0003054:patients,"Leczenie w OAIIT dla dorosłych, ocena TISS-28: 54 pkt","Treatment in adult ICU (OAIIT), TISS-28 score: 54 points",false
-nfz_services:1c:persons:5.53.01.0003055:patients,"Leczenie w OAIIT dla dorosłych, ocena TISS-28: 55 pkt","Treatment in adult ICU (OAIIT), TISS-28 score: 55 points",false
-nfz_services:1c:persons:5.53.01.0003056:patients,"Leczenie w OAIIT dla dorosłych, ocena TISS-28: 56 pkt","Treatment in adult ICU (OAIIT), TISS-28 score: 56 points",false
-nfz_services:1c:persons:5.53.01.0003057:patients,"Leczenie w OAIIT dla dorosłych, ocena TISS-28: 57 pkt","Treatment in adult ICU (OAIIT), TISS-28 score: 57 points",false
-nfz_services:1c:persons:5.53.01.0003058:patients,"Leczenie w OAIIT dla dorosłych, ocena TISS-28: 58 pkt","Treatment in adult ICU (OAIIT), TISS-28 score: 58 points",false
-nfz_services:1c:persons:5.53.01.0003059:patients,"Leczenie w OAIIT dla dorosłych, ocena TISS-28: 59 pkt","Treatment in adult ICU (OAIIT), TISS-28 score: 59 points",false
-nfz_services:1c:persons:5.53.01.0003060:patients,"Leczenie w OAIIT dla dorosłych, ocena TISS-28: 60 pkt","Treatment in adult ICU (OAIIT), TISS-28 score: 60 points",false
-nfz_services:1c:persons:5.53.01.0003061:patients,"Leczenie w OAIIT dla dorosłych, ocena TISS-28: 61 pkt","Treatment in adult ICU (OAIIT), TISS-28 score: 61 points",false
-nfz_services:1c:persons:5.53.01.0003062:patients,"Leczenie w OAIIT dla dorosłych, ocena TISS-28: 62 pkt","Treatment in adult ICU (OAIIT), TISS-28 score: 62 points",false
-nfz_services:1c:persons:5.53.01.0003063:patients,"Leczenie w OAIIT dla dorosłych, ocena TISS-28: 63 pkt","Treatment in adult ICU (OAIIT), TISS-28 score: 63 points",false
-nfz_services:1c:persons:5.53.01.0003064:patients,"Leczenie w OAIIT dla dorosłych, ocena TISS-28: 64 pkt","Treatment in adult ICU (OAIIT), TISS-28 score: 64 points",false
-nfz_services:1c:persons:5.53.01.0003065:patients,"Leczenie w OAIIT dla dorosłych, ocena TISS-28: 65 pkt","Treatment in adult ICU (OAIIT), TISS-28 score: 65 points",false
-nfz_services:1c:persons:5.53.01.0003067:patients,"Leczenie w OAIIT dla dorosłych, ocena TISS-28: 67 pkt","Treatment in adult ICU (OAIIT), TISS-28 score: 67 points",false
-nfz_services:1c:persons:5.53.01.0004016:patients,"Leczenie w OAIIT dla dzieci, ocena TISS-28 dla dzieci: 16 pkt","Treatment in paediatric ICU (OAIIT), paediatric TISS-28 score: 16 points",false
-nfz_services:1c:persons:5.53.01.0004017:patients,"Leczenie w OAIIT dla dzieci, ocena TISS-28 dla dzieci: 17 pkt","Treatment in paediatric ICU (OAIIT), paediatric TISS-28 score: 17 points",false
-nfz_services:1c:persons:5.53.01.0004018:patients,"Leczenie w OAIIT dla dzieci, ocena TISS-28 dla dzieci: 18 pkt","Treatment in paediatric ICU (OAIIT), paediatric TISS-28 score: 18 points",false
-nfz_services:1c:persons:5.53.01.0004019:patients,"Leczenie w OAIIT dla dzieci lub OAIIT dla dorosłych II poziomu, TISS-28: 19 pkt","Treatment in paediatric or level II adult ICU (OAIIT), TISS-28: 19 points",false
-nfz_services:1c:persons:5.53.01.0004020:patients,"Leczenie w OAIIT dla dzieci lub OAIIT dla dorosłych II poziomu, TISS-28: 20 pkt","Treatment in paediatric or level II adult ICU (OAIIT), TISS-28: 20 points",false
-nfz_services:1c:persons:5.53.01.0004021:patients,"Leczenie w OAIIT dla dzieci lub OAIIT dla dorosłych II poziomu, TISS-28: 21 pkt","Treatment in paediatric or level II adult ICU (OAIIT), TISS-28: 21 points",false
-nfz_services:1c:persons:5.53.01.0004022:patients,"Leczenie w OAIIT dla dzieci lub OAIIT dla dorosłych II poziomu, TISS-28: 22 pkt","Treatment in paediatric or level II adult ICU (OAIIT), TISS-28: 22 points",false
-nfz_services:1c:persons:5.53.01.0004023:patients,"Leczenie w OAIIT dla dzieci lub OAIIT dla dorosłych II poziomu, TISS-28: 23 pkt","Treatment in paediatric or level II adult ICU (OAIIT), TISS-28: 23 points",false
-nfz_services:1c:persons:5.53.01.0004024:patients,"Leczenie w OAIIT dla dzieci lub OAIIT dla dorosłych II poziomu, TISS-28: 24 pkt","Treatment in paediatric or level II adult ICU (OAIIT), TISS-28: 24 points",false
-nfz_services:1c:persons:5.53.01.0004025:patients,"Leczenie w OAIIT dla dzieci lub OAIIT dla dorosłych II poziomu, TISS-28: 25 pkt","Treatment in paediatric or level II adult ICU (OAIIT), TISS-28: 25 points",false
-nfz_services:1c:persons:5.53.01.0004026:patients,"Leczenie w OAIIT dla dzieci lub OAIIT dla dorosłych II poziomu, TISS-28: 26 pkt","Treatment in paediatric or level II adult ICU (OAIIT), TISS-28: 26 points",false
-nfz_services:1c:persons:5.53.01.0004027:patients,"Leczenie w OAIIT dla dzieci lub OAIIT dla dorosłych II poziomu, TISS-28: 27 pkt","Treatment in paediatric or level II adult ICU (OAIIT), TISS-28: 27 points",false
-nfz_services:1c:persons:5.53.01.0004028:patients,"Leczenie w OAIIT dla dzieci lub OAIIT dla dorosłych II poziomu, TISS-28: 28 pkt","Treatment in paediatric or level II adult ICU (OAIIT), TISS-28: 28 points",false
-nfz_services:1c:persons:5.53.01.0004029:patients,"Leczenie w OAIIT dla dzieci lub OAIIT dla dorosłych II poziomu, TISS-28: 29 pkt","Treatment in paediatric or level II adult ICU (OAIIT), TISS-28: 29 points",false
-nfz_services:1c:persons:5.53.01.0004030:patients,"Leczenie w OAIIT dla dzieci lub OAIIT dla dorosłych II poziomu, TISS-28: 30 pkt","Treatment in paediatric or level II adult ICU (OAIIT), TISS-28: 30 points",false
-nfz_services:1c:persons:5.53.01.0004031:patients,"Leczenie w OAIIT dla dzieci lub OAIIT dla dorosłych II poziomu, TISS-28: 31 pkt","Treatment in paediatric or level II adult ICU (OAIIT), TISS-28: 31 points",false
-nfz_services:1c:persons:5.53.01.0004032:patients,"Leczenie w OAIIT dla dzieci lub OAIIT dla dorosłych II poziomu, TISS-28: 32 pkt","Treatment in paediatric or level II adult ICU (OAIIT), TISS-28: 32 points",false
-nfz_services:1c:persons:5.53.01.0004033:patients,"Leczenie w OAIIT dla dzieci lub OAIIT dla dorosłych II poziomu, TISS-28: 33 pkt","Treatment in paediatric or level II adult ICU (OAIIT), TISS-28: 33 points",false
-nfz_services:1c:persons:5.53.01.0004034:patients,"Leczenie w OAIIT dla dzieci lub OAIIT dla dorosłych II poziomu, TISS-28: 34 pkt","Treatment in paediatric or level II adult ICU (OAIIT), TISS-28: 34 points",false
-nfz_services:1c:persons:5.53.01.0004035:patients,"Leczenie w OAIIT dla dzieci/OAIIT dla dorosłych II poziomu – TISS-28, 35 pkt: pacjenci",Treatment in paediatric/adult level II intensive care unit – TISS-28 score 35: patients,false
-nfz_services:1c:persons:5.53.01.0004036:patients,"Leczenie w OAIIT dla dzieci/OAIIT dla dorosłych II poziomu – TISS-28, 36 pkt: pacjenci",Treatment in paediatric/adult level II intensive care unit – TISS-28 score 36: patients,false
-nfz_services:1c:persons:5.53.01.0004037:patients,"Leczenie w OAIIT dla dzieci/OAIIT dla dorosłych II poziomu – TISS-28, 37 pkt: pacjenci",Treatment in paediatric/adult level II intensive care unit – TISS-28 score 37: patients,false
-nfz_services:1c:persons:5.53.01.0004038:patients,"Leczenie w OAIIT dla dzieci/OAIIT dla dorosłych II poziomu – TISS-28, 38 pkt: pacjenci",Treatment in paediatric/adult level II intensive care unit – TISS-28 score 38: patients,false
-nfz_services:1c:persons:5.53.01.0004039:patients,"Leczenie w OAIIT dla dzieci/OAIIT dla dorosłych II poziomu – TISS-28, 39 pkt: pacjenci",Treatment in paediatric/adult level II intensive care unit – TISS-28 score 39: patients,false
-nfz_services:1c:persons:5.53.01.0004040:patients,"Leczenie w OAIIT dla dzieci/OAIIT dla dorosłych II poziomu – TISS-28, 40 pkt: pacjenci",Treatment in paediatric/adult level II intensive care unit – TISS-28 score 40: patients,false
-nfz_services:1c:persons:5.53.01.0004041:patients,"Leczenie w OAIIT dla dzieci/OAIIT dla dorosłych II poziomu – TISS-28, 41 pkt: pacjenci",Treatment in paediatric/adult level II intensive care unit – TISS-28 score 41: patients,false
-nfz_services:1c:persons:5.53.01.0004042:patients,"Leczenie w OAIIT dla dzieci/OAIIT dla dorosłych II poziomu – TISS-28, 42 pkt: pacjenci",Treatment in paediatric/adult level II intensive care unit – TISS-28 score 42: patients,false
-nfz_services:1c:persons:5.53.01.0004043:patients,"Leczenie w OAIIT dla dzieci/OAIIT dla dorosłych II poziomu – TISS-28, 43 pkt: pacjenci",Treatment in paediatric/adult level II intensive care unit – TISS-28 score 43: patients,false
-nfz_services:1c:persons:5.53.01.0004044:patients,"Leczenie w OAIIT dla dzieci/OAIIT dla dorosłych II poziomu – TISS-28, 44 pkt: pacjenci",Treatment in paediatric/adult level II intensive care unit – TISS-28 score 44: patients,false
-nfz_services:1c:persons:5.53.01.0004045:patients,"Leczenie w OAIIT dla dzieci/OAIIT dla dorosłych II poziomu – TISS-28, 45 pkt: pacjenci",Treatment in paediatric/adult level II intensive care unit – TISS-28 score 45: patients,false
-nfz_services:1c:persons:5.53.01.0004046:patients,"Leczenie w OAIIT dla dzieci/OAIIT dla dorosłych II poziomu – TISS-28, 46 pkt: pacjenci",Treatment in paediatric/adult level II intensive care unit – TISS-28 score 46: patients,false
-nfz_services:1c:persons:5.53.01.0004047:patients,"Leczenie w OAIIT dla dzieci/OAIIT dla dorosłych II poziomu – TISS-28, 47 pkt: pacjenci",Treatment in paediatric/adult level II intensive care unit – TISS-28 score 47: patients,false
-nfz_services:1c:persons:5.53.01.0004048:patients,"Leczenie w OAIIT dla dzieci/OAIIT dla dorosłych II poziomu – TISS-28, 48 pkt: pacjenci",Treatment in paediatric/adult level II intensive care unit – TISS-28 score 48: patients,false
-nfz_services:1c:persons:5.53.01.0004049:patients,"Leczenie w OAIIT dla dzieci/OAIIT dla dorosłych II poziomu – TISS-28, 49 pkt: pacjenci",Treatment in paediatric/adult level II intensive care unit – TISS-28 score 49: patients,false
-nfz_services:1c:persons:5.53.01.0004050:patients,"Leczenie w OAIIT dla dzieci/OAIIT dla dorosłych II poziomu – TISS-28, 50 pkt: pacjenci",Treatment in paediatric/adult level II intensive care unit – TISS-28 score 50: patients,false
-nfz_services:1c:persons:5.53.01.0004051:patients,"Leczenie w OAIIT dla dzieci/OAIIT dla dorosłych II poziomu – TISS-28, 51 pkt: pacjenci",Treatment in paediatric/adult level II intensive care unit – TISS-28 score 51: patients,false
-nfz_services:1c:persons:5.53.01.0004052:patients,"Leczenie w OAIIT dla dzieci/OAIIT dla dorosłych II poziomu – TISS-28, 52 pkt: pacjenci",Treatment in paediatric/adult level II intensive care unit – TISS-28 score 52: patients,false
-nfz_services:1c:persons:5.53.01.0004053:patients,"Leczenie w OAIIT dla dzieci/OAIIT dla dorosłych II poziomu – TISS-28, 53 pkt: pacjenci",Treatment in paediatric/adult level II intensive care unit – TISS-28 score 53: patients,false
-nfz_services:1c:persons:5.53.01.0004054:patients,"Leczenie w OAIIT dla dzieci/OAIIT dla dorosłych II poziomu – TISS-28, 54 pkt: pacjenci",Treatment in paediatric/adult level II intensive care unit – TISS-28 score 54: patients,false
-nfz_services:1c:persons:5.53.01.0004055:patients,"Leczenie w OAIIT dla dzieci/OAIIT dla dorosłych II poziomu – TISS-28, 55 pkt: pacjenci",Treatment in paediatric/adult level II intensive care unit – TISS-28 score 55: patients,false
-nfz_services:1c:persons:5.53.01.0004056:patients,"Leczenie w OAIIT dla dzieci/OAIIT dla dorosłych II poziomu – TISS-28, 56 pkt: pacjenci",Treatment in paediatric/adult level II intensive care unit – TISS-28 score 56: patients,false
-nfz_services:1c:persons:5.53.01.0004057:patients,"Leczenie w OAIIT dla dzieci/OAIIT dla dorosłych II poziomu – TISS-28, 57 pkt: pacjenci",Treatment in paediatric/adult level II intensive care unit – TISS-28 score 57: patients,false
-nfz_services:1c:persons:5.53.01.0004058:patients,"Leczenie w OAIIT dla dzieci/OAIIT dla dorosłych II poziomu – TISS-28, 58 pkt: pacjenci",Treatment in paediatric/adult level II intensive care unit – TISS-28 score 58: patients,false
-nfz_services:1c:persons:5.53.01.0004059:patients,"Leczenie w OAIIT dla dzieci/OAIIT dla dorosłych II poziomu – TISS-28, 59 pkt: pacjenci",Treatment in paediatric/adult level II intensive care unit – TISS-28 score 59: patients,false
-nfz_services:1c:persons:5.53.01.0004060:patients,"Leczenie w OAIIT dla dzieci/OAIIT dla dorosłych II poziomu – TISS-28, 60 pkt: pacjenci",Treatment in paediatric/adult level II intensive care unit – TISS-28 score 60: patients,false
-nfz_services:1c:persons:5.53.01.0004061:patients,"Leczenie w OAIIT dla dzieci/OAIIT dla dorosłych II poziomu – TISS-28, 61 pkt: pacjenci",Treatment in paediatric/adult level II intensive care unit – TISS-28 score 61: patients,false
-nfz_services:1c:persons:5.53.01.0004062:patients,"Leczenie w OAIIT dla dzieci/OAIIT dla dorosłych II poziomu – TISS-28, 62 pkt: pacjenci",Treatment in paediatric/adult level II intensive care unit – TISS-28 score 62: patients,false
-nfz_services:1c:persons:5.53.01.0004063:patients,"Leczenie w OAIIT dla dzieci/OAIIT dla dorosłych II poziomu – TISS-28, 63 pkt: pacjenci",Treatment in paediatric/adult level II intensive care unit – TISS-28 score 63: patients,false
-nfz_services:1c:persons:5.53.01.0004064:patients,"Leczenie w OAIIT dla dzieci/OAIIT dla dorosłych II poziomu – TISS-28, 64 pkt: pacjenci",Treatment in paediatric/adult level II intensive care unit – TISS-28 score 64: patients,false
 nfz_services:1c:persons:5.53.01.0005001:patients,Podstawowe badanie genetyczne w chorobach nowotworowych: pacjenci,Basic genetic test in cancer: patients,false
 nfz_services:1c:persons:5.53.01.0005002:patients,Złożone badanie genetyczne w chorobach nowotworowych: pacjenci,Complex genetic test in cancer: patients,false
 nfz_services:1c:persons:5.53.01.0005003:patients,Zaawansowane badanie genetyczne w chorobach nowotworowych: pacjenci,Advanced genetic test in cancer: patients,false

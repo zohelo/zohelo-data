@@ -43,9 +43,9 @@ gus_bdl:P2425:%:wskaźnik urbanizacji,Wskaźnik urbanizacji,Urbanisation rate,fa
 gus_bdl:P2425:osoba:gęstość zaludnienia powierzchni zabudowanej i zurbanizowanej (osoby/km2),Gęstość zaludnienia powierzchni zabudowanej i zurbanizowanej,Population density of built-up and urbanised area,false
 gus_bdl:P2425:osoba:ludność na 1 km2,Ludność na 1 km2,Population per km2,false
 gus_bdl:P2425:osoba:zmiana liczby ludności na 1000 mieszkańców,Zmiana liczby ludności na 1000 mieszkańców,Population change per 1000 inhabitants,false
-gus_bdl:P2425:tys. osób:ludność w tysiącach,Ludność ogółem (w tysiącach),Total population (thousands),false
-gus_bdl:P2425:tys. osób:ludność w tysiącach kobiety,Ludność – kobiety (w tysiącach),Population – women (thousands),false
-gus_bdl:P2425:tys. osób:ludność w tysiącach mężczyźni,Ludność – mężczyźni (w tysiącach),Population – men (thousands),false
+gus_bdl:P2425:tys. osób:ludność w tysiącach,Ludność ogółem,Total population,false
+gus_bdl:P2425:tys. osób:ludność w tysiącach kobiety,Ludność – kobiety,Population – women,false
+gus_bdl:P2425:tys. osób:ludność w tysiącach mężczyźni,Ludność – mężczyźni,Population – men,false
 gus_bdl:P2426:osoba:ludność w wieku nieprodukcyjnym na 100 osób w wieku produkcyjnym,Ludność w wieku nieprodukcyjnym na 100 osób w wieku produkcyjnym,Non-working-age population per 100 working-age persons,false
 gus_bdl:P2426:osoba:ludność w wieku poprodukcyjnym na 100 osób w wieku produkcyjnym,Ludność w wieku poprodukcyjnym na 100 osób w wieku produkcyjnym,Post-working-age population per 100 working-age persons,false
 gus_bdl:P2426:osoba:ludność w wieku poprodukcyjnym na 100 osób w wieku przedprodukcyjnym,Ludność w wieku poprodukcyjnym na 100 osób w wieku przedprodukcyjnym,Post-working-age population per 100 pre-working-age persons,false
@@ -105,8 +105,8 @@ gus_bdl:P2721:-:wskaźnik dynamiki w cenach bieżących,"Dynamika produkcji sprz
 gus_bdl:P2721:-:wskaźnik dynamiki w cenach bieżących / rok,"Dynamika produkcji sprzedanej budownictwa, ceny bieżące, narastająco od początku roku","Sold construction production index, current prices, year to date",true
 gus_bdl:P2721:mln zł:w cenach bieżących (w mln zł),"Produkcja sprzedana budownictwa, ceny bieżące","Sold construction production, current prices",false
 gus_bdl:P2721:mln zł:w cenach bieżących (w mln zł) / rok,"Produkcja sprzedana budownictwa, ceny bieżące, narastająco od początku roku","Sold construction production, current prices, year to date",true
-gus_bdl:P2721:tys. zł:w cenach bieżących (w tys. zł),"Produkcja sprzedana budownictwa, ceny bieżące (w tys. zł)","Sold construction production, current prices (thousand PLN)",false
-gus_bdl:P2721:tys. zł:w cenach bieżących (w tys. zł) / rok,"Produkcja sprzedana budownictwa, ceny bieżące (w tys. zł), narastająco od początku roku","Sold construction production, current prices (thousand PLN), year to date",true
+gus_bdl:P2721:tys. zł:w cenach bieżących (w tys. zł),"Produkcja sprzedana budownictwa, ceny bieżące","Sold construction production, current prices",false
+gus_bdl:P2721:tys. zł:w cenach bieżących (w tys. zł) / rok,"Produkcja sprzedana budownictwa, ceny bieżące, narastająco od początku roku","Sold construction production, current prices, year to date",true
 gus_bdl:P2727,"Wskaźnik zatrudnienia wg grup wieku i płci (BAEL, kwartalnie)","Employment rate by age group and sex (LFS, quarterly)",false
 gus_bdl:P2730:lata:kobiety / 0,Przeciętne dalsze trwanie życia kobiet w wieku 0 lat,Life expectancy of women at age 0,false
 gus_bdl:P2730:lata:kobiety / 15,Przeciętne dalsze trwanie życia kobiet w wieku 15 lat,Life expectancy of women at age 15,false
