@@ -29,6 +29,13 @@ date holds all 16 voivodeships). Gold build stage `build_osm_poland`: one block 
 date, geography = the voivodeship's TERC key. There is no Poland total, because Geofabrik's extracts overlap at the
 borders. Unit `osm_objects`. kpi false: no KPI yet.
 
+Long tail in Gold (#3266 review): OSM allows any value, so the tagged values include misspellings, `a;b` multi-values
+and free text (for example `shop=<a shop's name>`). Silver keeps every value as tagged; the Gold build stage gives a
+value its own series only when it has at least 100 objects in Poland for that kind at that extract date (the sum over
+the 16 voivodeship files, which counts border objects twice and serves only as the threshold). The objects of rarer
+values stay in the key's total, so a key's value rows sum to at most its total. The threshold is applied to each
+release, so a value can enter or leave between releases. It must stay in place before any OSM measure becomes a KPI.
+
 Licence: ODbL 1.0 (https://www.openstreetmap.org/copyright: "You are free to copy, distribute, transmit and adapt our
 data, as long as you credit OpenStreetMap and its contributors. If you alter or build upon our data, you may
 distribute the result only under the same license."). Attribution: "© OpenStreetMap contributors". `licence.csv`
