@@ -43,20 +43,11 @@ def main(argv) -> int:
         titles[sheet] = t[:110]
     note("housing probe sheets", {"status": r.status_code, "bytes": len(body), "cells": len(cells),
                                   "sheets": [f"{s}: {t}" for s, t in titles.items()]})
-    voiv = [s for s, g in by_sheet.items() if re.search(r"(?i)województw", titles[s])]
-    budget = 9
-    for sheet in voiv:
+    for sheet in ("TABL. 1.", "TABL. 2."):
         grid = by_sheet[sheet]
-        lines = []
-        for row in sorted({k[0] for k in grid}):
-            vals = [f"{col}={re.sub(r'\s+', ' ', grid[(row, col)])[:28]}" for col in sorted(c for (rr, c) in grid if rr == row)]
-            lines.append(f"r{row}:" + "|".join(vals))
-        text = "\n".join(lines)
-        for i in range(0, len(text), 3700):
-            if budget <= 0:
-                break
-            note(f"housing probe {sheet} part {i // 3700 + 1}", text[i:i + 3700])
-            budget -= 1
+        last = max(k[0] for k in grid)
+        keep = {k: re.sub(r"\s+", " ", v) for k, v in grid.items() if k[0] <= 9 or k[0] >= last - 12}
+        note(f"housing probe {sheet} header and notes", [f"r{r}c{c}={v}" for (r, c), v in sorted(keep.items())])
     return 0
 
 
