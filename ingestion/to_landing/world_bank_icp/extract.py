@@ -13,7 +13,8 @@ Layout (docs/landing.md):
 
 Modes:
   inspect  series of the source vs Landing (missing / stale / current); two small requests
-  load     fetch missing, then stale series; unchanged bytes are not written again
+  load     fetch missing, then stale series; unchanged bytes of the same version are not written again (under a
+           newer version they are, with that version's receipt)
   verify   every receipt has its data file (in Landing or in the Archive)
 
 Polite access: one request at a time, a pause between requests, bounded retries with backoff
@@ -174,7 +175,10 @@ def land_series(
     held: list | None,
     deadline: float | None = None,
 ) -> Counter:
-    """Every page of one series; a page whose bytes equal the newest landed copy is skipped."""
+    """Every page of one series. A page whose bytes equal its newest landed copy of this version (or a newer one) is
+    skipped; under a newer source version the same bytes are landed again with a receipt of that version (#2523),
+    so the series becomes current and later runs do not download it again. Bronze already holds those bytes
+    (it loads by entity and SHA-256) and the Archive stores them once (content-addressed)."""
     outcomes: Counter = Counter()
     previous = {r["page"]: r for r in held or []}  # newest receipt per page (rows are sorted)
     page, pages = 1, 1
@@ -186,7 +190,8 @@ def land_series(
         pages, total = int(parsed["pages"]), int(parsed["total"])
         digest = sha256(body).hexdigest()
         before = previous.get(page)
-        if before and before["sha256"] == digest:
+        same = bool(before and before["sha256"] == digest)
+        if same and before["version_token"] >= version:
             outcomes["unchanged_pages"] += 1
             page += 1
             continue
@@ -223,7 +228,9 @@ def land_series(
             json.dumps(receipt, indent=2, sort_keys=True).encode(),
             "application/json",
         )
-        outcomes["landed_new_pages" if not before else "landed_changed_pages"] += 1
+        outcomes[
+            "landed_new_pages" if not before else "landed_same_bytes_pages" if same else "landed_changed_pages"
+        ] += 1
         outcomes["bytes"] += len(body)
         page += 1
     return outcomes
