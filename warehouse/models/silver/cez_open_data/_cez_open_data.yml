@@ -98,7 +98,7 @@ models:
               arguments:
                 values: ['Wystawiona', 'Zrealizowana', 'Częściowo zrealizowana']
       - name: atc_code
-        description: ATC code as published, 3 characters (ATC file only); _EMPTY for the file's empty ATC field (one row a month).
+        description: ATC code as published, 3 characters (ATC file only; BE0 and QJ0 besides shapes like C09); _EMPTY for the file's empty ATC field (one row a month).
       - name: value_status
         tests:
           - not_null
