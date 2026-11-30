@@ -1,9 +1,8 @@
 """Dev trial of #3169 on the branch's code (latest.remove dropping 0-row files).
 
 1. Scratch: namespace zz_dev_3169, one table partitioned by entity like a bulk_bronze table; files A (0 rows, as an empty
-   Landing list loads), B (2 rows, entity e1), C (0 rows), D (1 row, e2). Shows that a row-filter delete leaves the
-   0-row file C (the cause), then runs latest.remove for A and B and checks the file list and rows; runs drop_files
-   again (idempotent). Everything written is removed at the end (finally).
+   Landing list loads; superseded), B (2 rows, entity e1; superseded), C (0 rows; latest, must stay), D (1 row, e2).
+   Runs latest.remove for A and B and checks the file list and rows; runs drop_files again (idempotent). Everything written is removed at the end (finally).
 2. Production, read-only: bronze.nfz_contracts_agreements, the superseded hashes prune() reports without apply, their
    files' record counts and partition values, and what remove() would drop. Nothing is written there. Never merged.
 """
@@ -17,7 +16,6 @@ import tempfile
 
 import pyarrow as pa
 import pyarrow.parquet as pq
-from pyiceberg.expressions import In
 
 from ingestion.common import bronze_files as bf
 from ingestion.common import latest
@@ -74,10 +72,10 @@ def scratch(cat, client, lake) -> None:
             uris.append(bf.upload(client, lake, f"{SCRATCH}/bronze/{entity}/{digest}.parquet", path, digest))
     bf.commit(cat, TABLE, uris, ["entity", "raw_sha256"], "zz-dev-3169")
     note("3169 trial 1 loaded", state(cat))
-    cat.load_table(TABLE).delete(In("raw_sha256", [C]))
-    note("3169 trial 2 after a row-filter delete of C (main's way)", state(cat))
-    removed = latest.remove(cat, TABLE, cat.load_table(TABLE), [A, B, C])
-    note("3169 trial 3 after latest.remove(A, B, C)", {"removed": removed, **state(cat)})
+    groups = latest.partition_groups(cat.load_table(TABLE), [A, B])
+    note("3169 trial 2 partition groups of A, B (main skips a group without values)", [[g[0], [h[:6] for h in g[1]]] for g in groups])
+    removed = latest.remove(cat, TABLE, cat.load_table(TABLE), [A, B])
+    note("3169 trial 3 after latest.remove(A, B): A and B gone, C (latest, empty) and D kept", {"removed": removed, **state(cat)})
     latest.drop_files(cat, TABLE, {f"s3://{lake}/{SCRATCH}/bronze/e1/{A}.parquet"})
     note("3169 trial 4 drop_files again (no-op)", state(cat))
 
