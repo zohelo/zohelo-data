@@ -33,4 +33,24 @@ rebuilds only changed blocks. Every DBW block is Polish, so the load order is on
   ("DOLNOŚLĄSKIE", "REGION DOLNOŚLĄSKIE") gives two rows for one Gold area. The twin's row is left out
   only when the voivodeship's row has the same value; otherwise both stay and the block is rejected on
   the grain.
-- **Signs:** see gold-coverage.md decision 5. A 0 with a no-value sign is never a value.
+- **Signs:** see "Gold by rule" below. A 0 with a no-value sign is never a value.
+
+## Gold by rule
+
+The source's rules for the per-block Gold load (`gold.observations`, D35; the shared design is
+[gold-coverage.md](../gold-coverage.md)).
+
+**Measure key.** `gus_dbw:<block>:<presentation id>[:<cycle>]@<frequency>`: measure = indicator × presentation, as
+`poc_build_dbw.sql`. The frequency comes from the period's own name (`id_okres`: "kind of data" annual, half-yearly,
+quarterly, monthly), not from the block id; `<cycle>` appears only where a monthly figure is taken once a quarter or
+once a year. The territorial dimension is the dimension slot with the most positions named like Polish areas in the
+block's own dictionary; the other dimensions are breakdowns, DBW's dimension and position ids as published. Detail:
+[sources/gus_dbw.md](sources/gus_dbw.md).
+
+**Cells that are not plain observed values.** An empty value is not loaded; a 0 with a no-value sign
+(`id_brak_wartosci` other than 253 "Nie dotyczy") or under confidentiality (`id_tajnosci` other than 43 "Dane
+jawne") is not loaded; a non-zero number under confidentiality or with sign 38 (figure withheld) is loaded as
+`confidential`, one with another no-value sign (42, 725) as `flagged`; `id_flaga` gives `provisional`, `estimated`,
+`break`, `low_reliability` and `forecast` (30 "Prognoza"), none, 0 and the final, revised, full population, not
+applicable and informative-note flags are `ok`. These ids are every id in DBW's Silver (Dev run 45745873785); the
+run summary counts the rows left out by reason (`gold_gus_dbw_not_loaded.sql`).

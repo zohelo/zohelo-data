@@ -62,3 +62,46 @@ Primary evidence:
 
 - [Official English BDL API guide](https://api.stat.gov.pl/Home/BdlApi?lang=en)
 - [BDL v1 OpenAPI](https://bdl.stat.gov.pl/api/v1/swagger/doc/swagger.json)
+
+## Gold by rule
+
+The source's rules for the per-block Gold load (`gold.observations`, D35; the shared design is
+[gold-coverage.md](../gold-coverage.md)).
+
+**Measure key.** The rule of `poc_build_bdl.sql`, read from the subgroup's own Silver file
+(`gold_gus_bdl_labels.sql`): label positions where no variable of the subgroup says `ogółem` name the measure; a
+first label that names a month, a quarter or `rok` becomes the frequency and the date. A cumulative period (`1-3
+kwartały`, `styczeń-maj`, `półrocze`) cannot be placed and is counted as not loaded. The curated stage's hand-made
+exceptions (measure positions of two subgroups, chained price bases, year and level filters) are not part of the
+rule.
+
+**Cells that are not plain observed values.** An empty value is not loaded; a 0 under a no-value sign is not loaded
+(#2852: website signs `x`, `X`, `n`; API attribute ids 4, 14, 50, 91), a number other than 0 under such a sign is;
+two different published values for one key reject the subgroup in Silver already. A value for a year after the year
+of the subgroup's version, and every row of a subgroup named a projection (`prognoza`), has status `forecast`. An
+exact 0 without such a sign is a zero BDL publishes and is loaded as published, as Eurostat's (#2973): the API gives
+it attribute 0 (`/attributes`: name "0", no symbol), apart from the no-value signs and from 15 `-` (no information
+after a change of units or variables; no Silver row carries it), and the website export writes an empty cell empty
+and this zero as `0`, both within one variable and unit (`/attributes` as read in Dev run 43275462132; counts in Dev
+runs 45829968475 and 45833898232, #1178). In the subgroups of gminas and statistical localities most rows are such
+zeros (P2179 97%, P2035 89%, P2017 84% of the values); a reader that wants no zeros filters on `value`.
+
+**GUS BDL geography by code.** A BDL unit id carries the TERYT code of its area, so Poland, a
+voivodeship, a powiat and a gmina are mapped by that code through the map's rows of the 7-digit
+TERYT codes (`gold_gus_bdl_map.sql`, run once per run; the build stage and the builder's check of
+a changed map read its result). The rows `gold.map_geography` holds for these ids are matched by
+name and are not used here: they leave four in ten gmina ids unmatched and give some gminas the
+area of a namesake. A code TERYT no longer has stays unmatched; it is never matched by name.
+
+**One area, several units (GUS BDL).** BDL publishes one area under several units: a region
+(level 3) that is a whole voivodeship, a gmina before and after it got town rights, the TERYT code
+of an older export beside the unit id, another unit under a borrowed id. Two rows under one
+`geography_key` would repeat `series_key × date_key`, and choosing between them would be a silent
+pick. `gold_gus_bdl_units.sql` orders the units of an area by rule (the area's own unit before a
+region that stands in for it, the current TERYT code before a changed one, the unit id before the
+TERYT code), and `gold_gus_bdl_cells.sql` gives each cell (series × year) to the first unit that
+has it. The same cell of a later unit stays in Gold under `_X` with the source code
+`<code>#<area>`, whatever its value, so no row is dropped and no value is chosen; so does every
+row of a unit whose name is not the name of its id (a borrowed id) and of units the rule cannot
+order. The builder reads that form when the map changes, so giving regions their own keys later
+rebuilds only the blocks that hold one.

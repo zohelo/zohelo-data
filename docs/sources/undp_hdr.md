@@ -14,3 +14,14 @@ Restart unit: the file.
 Gold (#2861): `gold.build_undp_hdr` — HDI, life expectancy at birth, expected and mean years of schooling and GNI
 per capita (total, female, male), IHDI and GII for the EU27 members and World; additional source of KPI
 `life_expectancy` (next to Eurostat, GUS BDL, UN WPP, WHO and the World Bank), draft KPI `hdi`.
+
+## Gold by rule
+
+The source's rules for the per-block Gold load (`gold.observations`, D35; the shared design is
+[gold-coverage.md](../gold-coverage.md)).
+
+**Measure key.** `undp_hdr:undp_hdr_indices:_Z:<indicator>@A`: an indicator (column name without the year) is one
+measure whole (`hdi_f`, `gii_rank` are the HDR's own indicators); unit `as named`. HDR groups and regions (`ZZA` …
+`ZZJ`) stay `_X`.
+
+**Cells that are not plain observed values.** No flags, `ok`.

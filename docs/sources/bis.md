@@ -18,3 +18,15 @@ residential property prices, credit as % of GDP, credit-to-GDP gap, debt service
 for the countries the BIS publishes and the euro area; additional source of KPI `reer` (next to the World Bank), draft KPIs
 `policy_rate`, `house_price_growth`, `real_house_price_growth`, `credit_to_gdp`, `debt_service_ratio`.
 `tests/bis_gold_units.sql` fails when the BIS changes the unit of a built series.
+
+## Gold by rule
+
+The source's rules for the per-block Gold load (`gold.observations`, D35; the shared design is
+[gold-coverage.md](../gold-coverage.md)).
+
+**Measure key.** `bis:bis_observations:<UNIT_MEASURE>[*10^<UNIT_MULT>]:<selection>:<series codes>@<FREQ>`: the
+series key as published without FREQ and the area (REF_AREA, or BORROWERS_CTY in the credit dataflows); every other
+dimension defines the measure. The BIS aggregates (4T, 5R, 5A, G2, XW) stay `_X` with their code.
+
+**Cells that are not plain observed values.** `NaN` (OBS_STATUS M) is no value; OBS_STATUS A/none ok, B, P, E; any
+other code `flagged`.

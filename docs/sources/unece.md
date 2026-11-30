@@ -22,3 +22,18 @@ source of KPIs `unemployment_rate`, `unemployment_rate_monthly_sa`, `cpi_annual_
 `industrial_production` and `population`. The other 20 tables (about 2.3 million rows: GDP by expenditure and
 activity, the overviews, monthly prices, exchange rates and industrial production) are outside this curated
 selection and reach Gold with the per-block full coverage (D35, docs/gold-coverage.md). `tests/unece_measures_match.sql` fails when a built table's codes change.
+
+## Gold by rule
+
+The source's rules for the per-block Gold load (`gold.observations`, D35; the shared design is
+[gold-coverage.md](../gold-coverage.md)).
+
+**Measure key.** `unece:unece_observations:_Z:<table id>[:<codes>]@<freq>`: the value codes of every variable other
+than the area define the measure; frequency from the period (`1990`, `2025Q2`, `2025M07`); unit `as named` (the
+value labels). The UNECE groupings (CIS, CWG, EAEU, ECE, NA, ST7) stay `_X`.
+
+**Cells that are not plain observed values.** ILOSTAT, UNECE: a period that had not ended on the day of the file's
+version is a projection or an incomplete period and is not loaded (the ILO aggregates carry years ahead). A 0 in a
+series whose value labels name no rate, growth, change, per cent or balance (an index, a level, an exchange rate) is
+a value below the printed precision or a cell without a value and is not loaded, as in the curated stage; a rate of
+0 is kept.

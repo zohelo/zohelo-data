@@ -23,3 +23,15 @@ seasonally adjusted, from 1980). Bronze: `bronze.ecb_observations`, the generic 
 inflation (HICP), bond_yield_10y (IRS), m3_growth and ecb_deposit_rate. Areas: ISO two-letter countries
 (GR), U2 → EA, I8 → EA19, I9 → EA20, B6 → EU27_2020 (fixed composition), B0/D0 → EU (changing composition). Weekly schedule
 (Thursday 05:40 UTC), full rebuild (D32: about 300,000 rows).
+
+## Gold by rule
+
+The source's rules for the per-block Gold load (`gold.observations`, D35; the shared design is
+[gold-coverage.md](../gold-coverage.md)).
+
+**Measure key.** `ecb:ecb_observations:<UNIT>[*10^<UNIT_MULT>]:<dataflow>:<series codes>@<FREQ>`: the series key as
+published without FREQ and REF_AREA, as for BIS; B (business days) is loaded as `D`; FM, EST and BSI without
+REF_AREA are the euro area (U2) and EXR has no area (`_Z`), as in the curated stage.
+
+**Cells that are not plain observed values.** OBS_STATUS `F` (forecast) is not loaded; A/none ok, P, E, B, D
+(`definition_differs`), any other code `flagged`; a period Silver cannot place (weekly, half-yearly) is not loaded.

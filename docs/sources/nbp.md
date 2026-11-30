@@ -102,3 +102,14 @@ Primary evidence:
 - [NBP balance-of-payments statistics](https://nbp.pl/en/statistic-and-financial-reporting/balance-of-payments-statistics/)
 - [NBP payment-system statistical data](https://nbp.pl/en/payment-system/statistical-data/)
 - [NBP regulations / Terms of Use entry point](https://nbp.pl/en/about-nbp/contact/nbps-regulations/)
+
+## Gold by rule
+
+The source's rules for the per-block Gold load (`gold.observations`, D35; the shared design is
+[gold-coverage.md](../gold-coverage.md)).
+
+**Measure key.** `nbp:nbp_fx_rates:PLN:<table>:<mid|bid|ask>@D` with the currency as the breakdown;
+`nbp:nbp_gold_fixings:PLN/g:price@D`. No area (`_Z`).
+
+**Cells that are not plain observed values.** A rate a table does not publish (bid and ask in A and B, mid in C) is
+no row; table B is published weekly and its days in between are not filled.
