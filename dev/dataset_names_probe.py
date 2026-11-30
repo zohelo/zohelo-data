@@ -99,6 +99,16 @@ def main() -> int:
     with open("dev/dim_dataset_main.sql", encoding="utf-8") as handle:
         con.execute(f"create temp table main_ds as {handle.read()}")
     note(
+        "new 6 outside the probe regex",
+        q(
+            con,
+            f"select n.source_key, n.code, o.name old_name, n.name new_name from new_ds n join main_ds o "
+            f"using (dataset_key) where n.name is distinct from o.name and not (o.name is null or trim(o.name) = '' "
+            f"or regexp_matches(o.name, '{FILE_LIKE}'))",
+            20,
+        ),
+    )
+    note(
         "new 5 vs main model on the same data",
         q(
             con,
