@@ -60,6 +60,26 @@ def superseded_rows(table, hashes: set[str]) -> int:
     return total
 
 
+def nonempty_hashes(table, hashes: set[str]) -> set[str]:
+    """Those of these hashes that some data file with rows holds: a file with rows named after the hash, or a file
+    with another name (compacted) whose raw_sha256 values include it."""
+    if not hashes:
+        return set()
+    files = table.inspect.data_files()
+    found: set[str] = set()
+    for path, count in zip(
+        files.column("file_path").to_pylist(), files.column("record_count").to_pylist(), strict=True
+    ):
+        if int(count) == 0:
+            continue
+        stem = path.rsplit("/", 1)[-1].split(".", 1)[0]
+        if stem in hashes:
+            found.add(stem)
+        elif not SHA_RE.fullmatch(stem):
+            found |= set(pc.unique(read_columns(table, path, ["raw_sha256"]).column("raw_sha256")).to_pylist()) & hashes
+    return found
+
+
 def partition_groups(table, hashes: list[str]) -> list[tuple[dict[str, Any], list[str]]]:
     """Superseded hashes grouped by the identity-partition values of the files that hold them.
 
@@ -97,12 +117,73 @@ def partition_groups(table, hashes: list[str]) -> list[tuple[dict[str, Any], lis
     return [(dict(key), sorted(group)) for key, group in groups.items()]
 
 
+def empty_files(table, hashes: list[str]) -> dict[str, list[str]]:
+    """Paths of the 0-row data files named after these hashes, by hash.
+
+    A Landing file with no records (a list with no entries) is loaded as a Bronze file with 0 rows and, in a table
+    partitioned by entity, no partition value. ``remove`` scopes its row deletes to a partition, so such a file was
+    skipped (an unscoped delete would read the whole table); it is removed from the file list instead (``drop_files``).
+    (A row-filter delete does drop a 0-row file in a manifest it reads, whatever the file's partition: PyIceberg's
+    strict metrics evaluator counts no rows as all rows matching. That reaches only files that share a manifest with
+    the scoped partition's files, so it cannot be relied on; Dev trial #3169.)"""
+    wanted, out = set(hashes), {}
+    if table.current_snapshot() is None or not wanted:
+        return out
+    files = table.inspect.data_files()
+    for path, count in zip(
+        files.column("file_path").to_pylist(), files.column("record_count").to_pylist(), strict=True
+    ):
+        stem = path.rsplit("/", 1)[-1].split(".", 1)[0]
+        if stem in wanted and int(count) == 0:
+            out.setdefault(stem, []).append(path)
+    return out
+
+
+def drop_files(cat, table_id: tuple[str, str], paths: set[str]) -> None:
+    """Remove these 0-row data files from the table's file list in one commit (an OVERWRITE snapshot that adds
+    nothing); rows of other files are untouched. A path that is no longer listed is ignored, so a retry after a lost
+    commit response does nothing twice."""
+
+    def commit() -> None:
+        table = cat.load_table(table_id)
+        snapshot = table.current_snapshot()
+        if snapshot is None:
+            return
+        found = [
+            entry.data_file
+            for manifest in snapshot.manifests(table.io)
+            for entry in manifest.fetch_manifest_entry(table.io, discard_deleted=True)
+            if entry.data_file.file_path in paths and entry.data_file.record_count == 0
+        ]
+        if not found:
+            return
+        with (
+            table.transaction() as tx,
+            tx.update_snapshot(
+                snapshot_properties={"zohelo.operation": "bronze-latest-only-empty-files"}
+            ).overwrite() as overwrite,
+        ):
+            for data_file in found:
+                overwrite.delete_data_file(data_file)
+
+    retry(commit, f"prune empty files {'.'.join(table_id)}")
+
+
 def remove(cat, table_id: tuple[str, str], table, hashes: list[str]) -> int:
     """Delete the rows of these Landing files, one partition at a time, in chunks; returns the count removed.
 
-    Hashes found in no file of a partitioned table are skipped (an unscoped delete reads the table
-    whole); they stay listed as superseded."""
+    0-row files of these hashes are removed by dropping them from the file list (#3169: four empty predecessors of
+    nfz_contracts lists were skipped on every run and failed bronze.verify). Other hashes found in no
+    partitioned file of a partitioned table are skipped (an unscoped delete reads the table whole); they stay
+    listed as superseded."""
     removed: set[str] = set()
+    empty = empty_files(table, hashes)
+    if empty:
+        also_rows = nonempty_hashes(table, set(empty))  # their rows elsewhere are deleted below as before
+        drop_files(cat, table_id, {p for paths in empty.values() for p in paths})
+        removed.update(empty)
+        hashes = [h for h in hashes if h not in empty or h in also_rows]
+        table = retry(lambda: cat.load_table(table_id), f"load {'.'.join(table_id)}")
     partitioned = bool(table.spec().fields)
     for values, group in partition_groups(table, hashes):
         if partitioned and not values:
