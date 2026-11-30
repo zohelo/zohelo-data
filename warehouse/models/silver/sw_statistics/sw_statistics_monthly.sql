@@ -50,7 +50,7 @@ titled as (
     select
         entity,
         sheet_name,
-        cast(regexp_extract(txt, '^TABL\.\s*([0-9]+)', 1) as integer) as table_no
+        try_cast(regexp_extract(txt, '^TABL\.\s*([0-9]+)', 1) as integer) as table_no
     from cells
     where row_number = 1 and column_number = 1 and regexp_matches(txt, '^TABL\.\s*[0-9]+')
 ),
