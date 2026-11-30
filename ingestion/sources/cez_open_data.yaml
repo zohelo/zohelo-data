@@ -8,6 +8,8 @@ description: "Centrum e-Zdrowia open data on dane.gov.pl: persons vaccinated in 
 # lands the newest file of each of five series (entities) when its URL is not landed yet, 3 s apart. Each newest file
 # is cumulative (the whole history of its series), so older resources are not landed. Entity = series; version =
 # Last-Modified. Restart unit: one file. Probe: Dev run 46511551188 (headers, layouts, ranges of the newest files).
+# Dev trial 46516251593: 5 files (9.8 MB) in 93 s, the second run downloaded nothing (18 s); 213,758 Bronze rows, 0
+# rejected, the second load appended nothing; Silver 210,444 + 3,437 rows, 31 tests, 0 failures; Gold 92,801 rows.
 extraction:
   initial: bulk
   production: snapshot                  # each newest file is the complete history of its series
@@ -24,11 +26,11 @@ archive_policy:
 bronze: [bronze.cez_open_data_rows, bronze.cez_open_data_rejected_files]
 silver: [silver.cez_vaccinations, silver.cez_prescriptions]
 gold: [gold.build_cez_open_data]
-full_rebuild:   # model: {rows: ceiling} (owner policy #822); measured in Dev trial TRIAL_RUN, about 1.5x; the COVID-19
+full_rebuild:   # model: {rows: ceiling} (owner policy #822); measured in Dev trial 46516251593, about 1.5x; the COVID-19
   # file grows by about 3,500 powiat-days a month
   cez_vaccinations: {rows: 320000}  # 210,444 (COVID-19 206,343 of which 120,867 "<5"; influenza 3,937; staff 164)
   cez_prescriptions: {rows: 5200}  # 3,437 (voivodeship file 2,043, ATC file 1,394)
-  poc_build_cez_open_data: {rows: 140000}  # GOLD_ROWS: the "ok" values; 0 duplicates by series_key x date_key
+  poc_build_cez_open_data: {rows: 140000}  # 92,801: the "ok" values; 0 duplicates by series_key x date_key
 
 bronze_latest_only: true   # policy #822/#845: a Bronze load removes superseded versions of a file
 # Refresh policy for all layers (D32): five files, about 10 MB and 215,000 rows in all, one or two new files a month,

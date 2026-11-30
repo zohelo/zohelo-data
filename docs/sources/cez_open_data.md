@@ -46,7 +46,16 @@ publishable total or metrics model yet).
 Left out: the older resources of each series (contained in the newest), PLS-038 (the frozen COVID-19 archive of all
 settings), PLS-039 (weekly ARI consultation rates), PLS-040 (MZ-06 and MZ-11 tables) and the other CeZ datasets.
 
-TRIAL_TEXT
+Dev trial 46516251593 (30 Nov 2026): 5 files, 9.8 MB, in 93 s, and a second run downloaded nothing; 213,758 Bronze
+rows, 0 rejected, a second load appended nothing. Silver `cez_vaccinations` 210,444 rows (COVID-19 206,343, of which
+120,867 are `<5`; influenza 3,937; staff table 164, of which 44 in the partial year 2023) and `cez_prescriptions`
+3,437 rows (voivodeship file 2,043, of which 91 `<5`; ATC file 1,394, one empty ATC field in each of 17 months); 31
+tests, 0 failures. Gold 92,801 rows, 8 measures, 525 series, 0 duplicates by series_key x date_key, every geography
+code matched (360 powiat codes). Published zeros are kept (1,286 influenza voivodeship-days, 17 staff-table cells).
+Values: Warszawa (powiat 1465) 708 persons vaccinated against COVID-19 in pharmacies on 30 Oct 2026; all powiats in
+October 2026 113,348 in the published cells (3,616 powiat-days; `<5` cells not in it); dispensed pharmaceutical
+prescriptions in September 2026 389,982 (16 voivodeships), mazowieckie 45,071; pharmacists in pharmacies gave
+1,607,514 COVID-19 vaccinations in 2022.
 
 Licence: `cc0_cez_open_data`, open. Dataset records 2592, 3010, 3021 and 3248 on dane.gov.pl state license_name
 "CC0 1.0" (read through the API in Dev probe 46403991867, 30 Nov 2026). Attribution given anyway: "Źródło: Centrum
