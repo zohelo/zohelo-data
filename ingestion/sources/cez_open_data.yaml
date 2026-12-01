@@ -9,9 +9,13 @@ description: "Centrum e-Zdrowia open data on dane.gov.pl: persons vaccinated in 
 # lands the newest file of each of nine series (entities) when its URL is not landed yet, 3 s apart (two of them ZIP
 # archives of one CSV per report day). Each newest file
 # is cumulative (the whole history of its series), so older resources are not landed. Entity = series; version =
-# Last-Modified. Restart unit: one file. Probe: Dev run 46511551188 (headers, layouts, ranges of the newest files).
+# Last-Modified. Restart unit: one file. Probe: Dev run 46511551188 (headers, layouts, ranges of the newest files);
+# PLS-038: Dev probes 46566716265 (layouts of datasets 2476, 2477) and 46574431613 (listing order: sort=id).
 # Dev trial 46516251593: 5 files (9.8 MB) in 93 s, the second run downloaded nothing (18 s); 213,758 Bronze rows, 0
 # rejected, the second load appended nothing; Silver 210,444 + 3,437 rows, 31 tests, 0 failures; Gold 92,801 rows.
+# Dev trial 46574697204 (with PLS-038, final code): 9 files (19.0 MB) in 135 s, the second run downloaded nothing (38 s);
+# Bronze 213,758 + 120,949 wide rows, 0 rejected, the second load appended nothing; Silver four models, 59 tests, 0
+# failures; Gold 369,088 rows, 0 duplicates, every geography code matched.
 extraction:
   initial: bulk
   production: snapshot                  # each newest file is the complete history of its series
@@ -32,13 +36,13 @@ full_rebuild:   # model: {rows: ceiling} (owner policy #822); measured in Dev tr
   # file grows by about 3,500 powiat-days a month
   cez_vaccinations: {rows: 320000}  # 210,444 (COVID-19 206,343 of which 120,867 "<5"; influenza 3,937; staff 164)
   cez_prescriptions: {rows: 5200}  # 3,437 (voivodeship file 2,043, ATC file 1,394)
-  cez_covid_daily: {rows: 180000}  # TRIAL
-  cez_vaccination_coverage: {rows: 64000}  # TRIAL
-  poc_build_cez_open_data: {rows: 560000}  # TRIAL
+  cez_covid_daily: {rows: 180000}  # 118,472 (Dev trial 46574697204): powiat archive 113,157, voivodeship 5,049, history 266; frozen
+  cez_vaccination_coverage: {rows: 64000}  # 42,109 (2,477 gminas x 17 values; frozen)
+  poc_build_cez_open_data: {rows: 560000}  # 369,088 (Dev trial 46574697204; block covid 276,287); 0 duplicates by series_key x date_key
 
 bronze_latest_only: true   # policy #822/#845: a Bronze load removes superseded versions of a file
-# Refresh policy for all layers (D32): five files, about 10 MB and 215,000 rows in all, one or two new files a month,
-# each replacing its series whole; no changed-since filter; small, rebuilt in full.
+# Refresh policy for all layers (D32): nine files, about 19 MB and 335,000 Bronze rows in all, one or two new files a
+# month (the PLS-038 files are frozen), each replacing its series whole; no changed-since filter; small, rebuilt in full.
 refresh: {mode: full, decided: "D32 + #3436, #3437, #3478"}
 
 activities: [landing.inspect, landing.extract, landing.verify, bronze.load, bronze.verify, landing.archive, archive.prune]

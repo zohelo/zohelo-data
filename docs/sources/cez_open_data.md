@@ -84,7 +84,19 @@ October 2026 113,348 in the published cells (3,616 powiat-days; `<5` cells not i
 prescriptions in September 2026 389,982 (16 voivodeships), mazowieckie 45,071; pharmacists in pharmacies gave
 1,607,514 COVID-19 vaccinations in 2022.
 
-PLS-038, Dev trial TRIALRUN (1 Dec 2026, final code): TRIALTEXT
+PLS-038, Dev trial 46574697204 (1 Dec 2026, final code, all nine entities): 9 files, 19.0 MB, in 135 s, and a
+second run downloaded nothing; Bronze 213,758 rows plus 120,949 wide rows (two archives of 297 report CSVs each, the
+history and the gmina file), 0 rejected, a second load appended nothing. Silver `cez_covid_daily` 118,472 rows
+(powiat archive 113,157, voivodeship archive 5,049, history 266), `stan_rekordu_na` is the day before the report day
+on all 104,276 rows that have it, the Poland rows of the two archives agree on every day, empty fields 102 cases and
+2,054 deaths (powiat) not loaded; `cez_vaccination_coverage` 42,109 rows (2,477 gminas, 608 codes padded); 59 tests
+on the four models, 0 failures. Gold 369,088 rows (block covid 276,287), 0 duplicates by series_key x date_key,
+every geography code matched (17 voivodeship and Poland codes, 380 powiats, 2,477 gminas, 72 of them by six digits).
+Values: Poland's peak 35,251 cases reported on 1 Apr 2021 and 954 deaths on 8 Apr 2021, 75,454 deaths reported from
+3 Mar 2020 to 16 Sep 2021; 470,300 cases in April 2021 (voivodeships 464,859, powiats 464,395: the parts are
+published as they are); Warszawa (powiat 1465) 2,143 cases and 14 deaths reported on 26 Mar 2021; Warszawa (gmina
+1465011) 1,363,587 residents fully vaccinated on 29 Mar 2022, 76.0 % of 1,794,166; shares per gmina 25.6 % to
+79.5 %. Published zeros are kept (32,543 area-days with no case, 84,421 with no death).
 
 Licence: `cc0_cez_open_data`, open. Dataset records 2592, 3010, 3021, 3248, 2476 and 2477 on dane.gov.pl state
 license_name "CC0 1.0" (read through the API in Dev probe 46403991867, 30 Nov 2026). Attribution given anyway: "Źródło: Centrum
