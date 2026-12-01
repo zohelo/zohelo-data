@@ -71,6 +71,7 @@ def macro_rows(cat) -> dict:
     geo = (
         cat.load_table(("gold", "dim_geography"))
         .scan(selected_fields=("geography_key", "iso2", "level_name"))
+        .to_arrow()
         .to_pylist()
     )
     by_iso = {g["iso2"]: g["geography_key"] for g in geo if g["level_name"] == "country" and g["iso2"]}
