@@ -41,7 +41,21 @@ archive_policy:
   prune: report
 bronze: [bronze.wipo_ip_stats_counts, bronze.wipo_ip_stats_rejected_files]
 silver: [silver.wipo_ip_stats_patent_publications, silver.wipo_ip_stats_patent_grants, silver.wipo_ip_stats_designs]
-gold: [gold.build_wipo_ip_stats, gold.metrics_patent_grants_filing_office, gold.metrics_patent_grants_applicant_origin]
+# The curated build_wipo_ip_stats (sums by office and by origin) and its metrics models are the KPI layer; every
+# published count of the three Silver tables goes to Gold by rule, written by gold.observations
+# (warehouse/observations.py, D35), not by dbt; each Silver table is one block (#3493).
+gold: [gold.build_wipo_ip_stats, gold.metrics_patent_grants_filing_office, gold.metrics_patent_grants_applicant_origin,
+       gold.wipo_ip_stats_observations, gold.wipo_ip_stats_series, gold.wipo_ip_stats_measures,
+       gold.wipo_ip_stats_geography, gold.observations_rejected]
+# Per-block Gold (D35; rule in docs/sources/wipo_ip_stats.md "Gold by rule"): every filing office x applicant origin x
+# technology field or Locarno class x year, counts and units as published; offices through the source's static ISO2
+# rows of gold.map_geography, the origin in the breakdown. Dev trial: see the PR of #3493.
+gold_observations:
+  tables:
+    wipo_ip_stats_patent_publications: gold_wipo_ip_stats_patents_build
+    wipo_ip_stats_patent_grants: gold_wipo_ip_stats_patents_build
+    wipo_ip_stats_designs: gold_wipo_ip_stats_designs_build
+  geo_map: true
 full_rebuild:   # model: {rows: ceiling} (owner policy #822), measured in the Dev trial of the final code (PR body), 1.5 x
   wipo_ip_stats_patent_publications: {rows: 995000}  # 663,584 (office x origin x technology field x year, 2000-2022)
   wipo_ip_stats_patent_grants: {rows: 643000}  # 428,490
@@ -55,4 +69,8 @@ bronze_latest_only: true   # policy #822/#845: a Bronze load removes superseded 
 # year with no changed-since filter; each copy restates the whole history, so Silver and Gold are rebuilt in full.
 refresh: {mode: full, decided: "D32 + #1262"}
 
-activities: [landing.inspect, landing.extract, landing.verify, bronze.load, bronze.verify, landing.archive, archive.prune]
+# gold.observations (owner decisions O36, O43; D35): the last step of the full dataflow keeps the per-block Gold tables
+# current with the Silver tables dbt rebuilt; the first load is started by hand (Pipeline run "gold: observations",
+# filter *), and every later run continues it.
+activities: [landing.inspect, landing.extract, landing.verify, bronze.load, bronze.verify, landing.archive, archive.prune,
+             gold.observations]
