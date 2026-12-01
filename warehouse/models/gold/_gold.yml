@@ -17,7 +17,9 @@ models:
     description: >-
       Geography keyed by area: one row per area with the codes each source uses as attributes
       (iso2, nuts_code, terc_code, bdl_unit_id, wb_code); Polish hierarchy country → makroregion →
-      województwo → region → podregion → powiat → gmina; special members _T, _Z, _X.
+      województwo → region → podregion → powiat → gmina; special members _T, _Z, _X. Older Polish NUTS codes
+      (seed nuts_pl, D47) are areas of their own outside the hierarchy, linked by nuts_relation and
+      nuts_related_keys only.
     columns:
       - name: geography_key
         tests: [not_null, unique]

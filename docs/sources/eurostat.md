@@ -127,6 +127,16 @@ the indicator-like dimensions (`indic_*`, `na_item`, `bop_item`, `nrg_bal`, `stk
 stage) and `s_adj`, because seasonal adjustment belongs to the measure. Every other dimension is a breakdown, codes
 as published in `breakdown_json`.
 
+**Areas.** By code through `gold.map_geography` (`poc_geography__eurostat()`). Polish codes go through seed `nuts_pl`
+(D47): current NUTS 1 and NUTS 2 to the macroregion, voivodeship or Mazowieckie region; current NUTS 3 to the
+podregion `BDL:<unit id>`; every older Polish code (NUTS 2013, 2010, 2003, the statistical regions of 2001) and the
+extra-regio (`PLZ`, `PLZZ`, `PLZZZ`) and not-regionalised codes (`PLX`, `PLXX`, `PLXXX`) to an area of its own,
+`NUTS:<code>`. A series under an older code stays its own series as published: `PL127 Miasto Warszawa (NUTS 2013)`
+is never added to, or replaced by, `PL911`; the attributes `nuts_relation` and `nuts_related_keys` of
+`dim_geography` say how the area relates to today's (`same_area`, `within`, `union`). A code keeps its area across
+NUTS versions when Eurostat kept the code. A Polish code the seed does not list is `_X` with the code kept, and
+`tests/eurostat_nuts_pl_listed.sql` warns.
+
 **Cells that are not plain observed values.** `:` is no value and the row is not loaded. A value flagged `c` is
 loaded with status `confidential`; a value flagged `f` with status `forecast`; every row of a projection dataset
 (`PROJ_*`) is `forecast`, whatever its flag. A row keeps its status in every table it reaches; a reader that wants
