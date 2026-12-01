@@ -34,7 +34,10 @@ gold: [gold.build_cez_care_reports, gold.cez_care_reports_observations, gold.cez
 # Per-block Gold (D35; rule in docs/sources/cez_care_reports.md "Gold by rule"): one measure per column of the eleven
 # plain tables; in the condition tables one measure per condition group (keyed by its place) and kind (persons by age,
 # age total _T; persons found for the first time), values and unit as published, areas through the source's static
-# rows of gold.map_geography. Dev trial: TRIAL.
+# rows of gold.map_geography. Dev trial 46641265613 (#3523; Silver of main built from production Bronze of 1 Dec into
+# scratch, its yml and data tests passing): 700,355 rows (every Silver value, 13 tables, 2019 to 2023), 140,071 series,
+# 261 measures, 0 duplicates by series_key x date_key, 0 rejected, all 397 area codes matched; the 136,475 curated rows
+# found with the same value.
 gold_observations:
   tables:
     cez_care_values: gold_cez_care_reports_build

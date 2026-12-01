@@ -42,15 +42,16 @@ are kept as published; the publisher re-spelt some between years ('ucznów'/'ucz
 'objetych'/'objętych', numbered repeats 'w tym na terenie szkoły2'), so `heading_key` unifies them and the test
 `cez_care_values_complete` requires one heading_key per table and column position in every year: the position is the
 key, with that guard. Known publisher defect kept as published: in `conditions_adults` some headings are shifted by
-one column (position 6 reads "C00-C97, D00-D48 … po raz pierwszy" after the five A15-A19 columns); this table is not in
-the build stage.
+one column (position 7, the first-time column of the A15-A19 group, reads "C00-C97, D00-D48 … po raz pierwszy" in every
+year); the curated build stage leaves the condition tables out, the per-block load names their columns by place
+("Gold by rule").
 
 Gold: block model `poc_build_cez_care_reports` (`macros/sources/cez_care_reports.sql`), frequency A, unit `number` as
 published ("Liczba …"), one measure per table column, `cez_care_reports:<mz06|mz11>:number:<table>_c<column>`,
 measure name = the table's English name and the newest year's heading as published. MZ-06 school years have date_key
 1 January of the year they start (period_label `2023/2024`); MZ-11 report years 1 January. Areas: `PL`, powiats by
 their 4-digit TERYT code, voivodeships by name. Not in the build stage: the two ICD-10 condition tables (about 114,000
-values a year), left for the per-block Gold load (D35). Draft KPIs `phc_declared_persons` (phc_declarations_c02) and
+values a year); they are in the per-block Gold load with every other value ("Gold by rule"). Draft KPIs `phc_declared_persons` (phc_declarations_c02) and
 `pupils_school_nurse_active_care` (school_nurses_all_c09); no metrics models yet.
 
 Dev trial 46625028081 (probe 46620761972): 65 files, 3.25 MB, in 444 s, the second Landing run downloaded nothing;
@@ -60,3 +61,56 @@ failures; Gold 136,475 rows, 171 measures, 0 duplicates by series_key × date_ke
 
 Limits stated by the publisher: providers with an NFZ contract only, not those of the Ministries of the Interior and
 of Justice. Attribution: "Źródło: Centrum e-Zdrowia, dane.gov.pl".
+
+**Full coverage (#3523, owner decision O36):** every published value of `silver.cez_care_values`, all thirteen tables
+and report years, the two ICD-10 condition tables included, goes to the per-block Gold tables
+(`gold.cez_care_reports_observations`, `_series`, `_measures`, `_geography`; activity `gold.observations`, D35; rule
+under "Gold by rule" below). The curated `build_cez_care_reports`, its KPIs and the published layer are unchanged. Dev
+trial 46641265613 (1 Dec 2026; production had Bronze from Pipeline run 46635248473 but no Silver yet, so main's Silver
+model was built from it into scratch, its yml tests and `cez_care_values_complete` passing): 700,355 rows, every
+Silver value (condition tables 563,880), 140,071 series, 261 measures (condition tables 90: 26 children's and 19
+adults' groups × 2), 0 duplicates by series_key × date_key, 0 rejected, all 397 area codes matched; every one of the
+136,475 rows of the curated stage found under its rule key with the same value. Poland, I10-I15 (hypertensive
+diseases), persons aged 19+ with the condition: 4,646,119 in 2023 (501,778 found for the first time); J45 (asthma),
+children and youth: 245,236 (39,108). In 85,720 of the 85,725 group × area × year totals the printed total equals the
+sum of the age columns; 5 differ by at most 5 and are kept as published. No first-time count exceeds its group's
+total.
+
+## Gold by rule
+
+The source's rules for the per-block Gold load (`gold.observations`, D35; the shared design is
+[gold-coverage.md](../gold-coverage.md)). The Silver table is one block (`cez_care_values`); its stage is
+`warehouse/entity/gold_cez_care_reports_build.sql`.
+
+**Measure key.** `cez_care_reports:cez_care_values:number:<measure codes>@A`, unit `number` as published ("Liczba …";
+`unit_map` → `number`), frequency A: 1 January of the report year (MZ-11, period label `2023`) or of the year the
+school year starts (MZ-06, period label `2023/2024`).
+
+- The eleven plain tables: `<table>.c<column, two digits>`, one measure per column, no breakdown, as the curated
+  stage (`<table>_c<nn>` there). Name: the table and the column heading of the newest report year as published.
+- The two condition tables: each is a row of ICD-10 groups, every group a run of columns in a fixed order: children 7
+  (total, ages 0-2, 3-4, 5-9, 10-14, 15-18, persons in whom the condition was found for the first time in the year),
+  adults 6 (total, 19-34, 35-54, 55-64, 65 and more, first time). Group `g<gg>` (from 01) holds positions
+  2 + (g − 1) × run to 1 + g × run. Measures `<table>.g<gg>.persons` (persons with the condition on 31 December,
+  breakdown `{"age": …}`, `_T` = the printed total, label "ogółem"; `is_total` on `_T` only) and
+  `<table>.g<gg>.first_time` (no breakdown). Name: the table, the ICD-10 code as printed in the group's total column of
+  the newest year, the column range and the kind.
+
+**Why by place, and the guard.** The position is the key because the Silver test `cez_care_values_complete` keeps one
+heading per table and position in every year (a moved column fails Silver). The Dev trial checked every heading of
+both tables against its place in the run (total, each age band, first time): all 296 positions match. Names are taken
+only from the total column of each group, because the publisher's other headings carry defects: adults' position 7
+reads "C00-C97, D00-D48 osoby u których … po raz pierwszy" but is the A15-A19, B90 group's first-time column (the
+group's total, position 2, is the sum of positions 3-6; the C00-C97 group's own first-time column is position 13);
+children's position 46 reads "EF50" and 75 "H52w"; the first-time column of "Inne wady rozwojowe" (155) is worded
+"osoby u których stwierdzono inne wady rozwojowe". The children's table prints **G80 for two groups** (columns 23-29
+and 65-71) with different values; both are loaded as printed, the column range in the name tells them apart, and the
+group number, not the code, is in the key. Which ICD-10 group columns 23-29 really hold is not stated by the
+publisher (by their place between E00-E07 and E40-E46 they may be E10-E14); this is not guessed.
+
+**Geography.** `PL`, the powiat by its 4-digit TERYT code, the voivodeship by its name in capitals, through the source's
+static rows of the map (`macros/sources/cez_care_reports.sql`); a code without a Gold area would stay `_X` with its code.
+
+**Cells that are not plain observed values.** None are dropped: Silver holds only numbers (`value_status` `ok`, its
+test); an empty field is no cell in Bronze and no row in Silver, never 0. A published 0 stays 0 (70,831). Printed
+totals are kept as published even where they differ from the sum of the age columns; nothing is summed or derived.
