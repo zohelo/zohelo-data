@@ -139,7 +139,7 @@ WIDE_COLUMNS: dict[str, list[str]] = {
 _P1 = _COVID  # 232 powiat files (Dev probe 46566716265)
 _P2 = _without(_COVID, "stan_rekordu_na")  # 34 files of December 2020 and January 2021
 _P3 = _without(_COVID, "liczba_ozdrowiencow")  # 30 files from 24 November 2020
-_P4 = _COVID[:7] + ["teryt"]  # one file, 20210107054535_rap_gov_pow_eksport.csv
+_P4 = [*_COVID[:7], "teryt"]  # one file, 20210107054535_rap_gov_pow_eksport.csv
 WIDE_LAYOUTS: dict[str, list[list[str]]] = {
     "covid_powiat_archive": [_P1, _P2, _P3, _P4],
     "covid_voivodeship_archive": [_without(x, "powiat_miasto") for x in (_P1, _P2, _P3)],

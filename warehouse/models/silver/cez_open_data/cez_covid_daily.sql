@@ -40,8 +40,8 @@ fields as (
         entity,
         member,
         case
-            when entity = 'covid_national_history' then try_strptime(trim(col_2), '%d.%m.%Y')::date
-            else try_strptime(left(member, 8), '%Y%m%d')::date
+            when entity = 'covid_national_history' then cast(try_strptime(trim(col_2), '%d.%m.%Y') as date)
+            else cast(try_strptime(left(member, 8), '%Y%m%d') as date)
         end as report_date,
         case when entity <> 'covid_national_history' then try_cast(trim(col_16) as date) end as record_date,
         case
@@ -64,15 +64,25 @@ fields as (
         case when entity <> 'covid_national_history' then trim(col_1) end as voivodeship_name,
         case when entity <> 'covid_national_history' then trim(col_4) end as rate_text,
         {% for name, archive, history in counts %}
-        replace(replace(trim(
-            case when entity = 'covid_national_history' then {{ history }} else {{ archive }} end
-        ), ' ', ''), chr(160), '') as {{ name }}_text,
+            replace(replace(trim(
+                case when entity = 'covid_national_history' then {{ history }} else {{ archive }} end
+            ), ' ', ''), chr(160), '') as {{ name }}_text,
         {% endfor %}
         source_row_number,
         raw_sha256,
         source_version,
         ingested_at
     from newest
+),
+
+checked as (
+    select
+        *,
+        {% for name, archive, history in counts %}
+            regexp_full_match({{ name }}_text, '[0-9]+(\.0+)?') as {{ name }}_ok,
+        {% endfor %}
+        regexp_full_match(rate_text, '[0-9]+([.,][0-9]+)?') as rate_ok
+    from fields
 )
 
 select
@@ -86,19 +96,16 @@ select
     area_name,
     voivodeship_name,
     {% for name, archive, history in counts %}
-    case when regexp_full_match({{ name }}_text, '[0-9]+(\.0+)?') then cast(cast({{ name }}_text as double) as bigint) end
-        as {{ name }},
+        case when {{ name }}_ok then cast(cast({{ name }}_text as double) as bigint) end as {{ name }},
     {% endfor %}
-    case
-        when regexp_full_match(rate_text, '[0-9]+([.,][0-9]+)?') then cast(replace(rate_text, ',', '.') as double)
-    end as cases_per_10k,
-    (case when rate_text <> '' and not regexp_full_match(rate_text, '[0-9]+([.,][0-9]+)?') then 1 else 0 end)
+    case when rate_ok then cast(replace(rate_text, ',', '.') as double) end as cases_per_10k,
+    (case when rate_text <> '' and not rate_ok then 1 else 0 end)
     {% for name, archive, history in counts %}
-    + (case when {{ name }}_text <> '' and not regexp_full_match({{ name }}_text, '[0-9]+(\.0+)?') then 1 else 0 end)
+        + (case when {{ name }}_text <> '' and not {{ name }}_ok then 1 else 0 end)
     {% endfor %}
         as unparsed_cells,
     source_row_number,
     raw_sha256,
     source_version,
     ingested_at
-from fields
+from checked

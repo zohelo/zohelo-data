@@ -48,7 +48,7 @@ columns_map as (
 typed as (
     select
         l.entity,
-        try_strptime(regexp_extract(l.member, 'w_dniu_([0-9]{8})', 1), '%Y%m%d')::date as snapshot_date,
+        cast(try_strptime(regexp_extract(l.member, 'w_dniu_([0-9]{8})', 1), '%Y%m%d') as date) as snapshot_date,
         case when regexp_full_match(trim(l.col_1), '[0-9]') then '0' || trim(l.col_1) else trim(l.col_1) end
             as voivodeship_code,
         case when regexp_full_match(trim(l.col_3), '[0-9]{3}') then '0' || trim(l.col_3) else trim(l.col_3) end
