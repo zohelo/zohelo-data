@@ -33,8 +33,20 @@ archive_policy:
   prune: report
 bronze: [bronze.world_bank_es_observations, bronze.world_bank_es_rejected_files]
 silver: [silver.world_bank_es_observations]
+# The curated build_world_bank_es (all-firms totals of WB_ES_T_*) and its metrics models are the KPI layer; every
+# published value of silver.world_bank_es_observations goes to Gold by rule, written by gold.observations
+# (warehouse/observations.py, D35), not by dbt; the block is the Silver table (#3488).
 gold: [gold.build_world_bank_es, gold.metrics_firms_bribery_incidence, gold.metrics_firms_finance_constraint,
-       gold.metrics_operating_licence_days]
+       gold.metrics_operating_licence_days, gold.world_bank_es_observations, gold.world_bank_es_series,
+       gold.world_bank_es_measures, gold.world_bank_es_geography, gold.observations_rejected]
+# Per-block Gold (D35; rule in docs/sources/world_bank_es.md "Gold by rule"): every indicator (WB_ES_T_*, _M_*, _S_*),
+# economy, survey year and breakdown (sector, firm size, other firm characteristic), values and units as published;
+# economies through the source's static ISO3 rows of gold.map_geography. Dev trial 46585685500 (#3488, production
+# Silver): 1,195,422 rows (every Silver row), 615,136 series, 561 measures, 0 duplicates by series_key x date_key,
+# 0 rejected; every row of build_world_bank_es found in it.
+gold_observations:
+  tables: {world_bank_es_observations: gold_world_bank_es_build}
+  geo_map: true
 full_rebuild:   # model: {rows: ceiling} (owner policy #822); measured in Dev trial 45932158707 (27 Nov 2026), 1.5 x
   world_bank_es_observations: {rows: 1800000, exception: "#3315"}  # 1,195,422: every row of WB_ES.csv; #822 exception recorded on #3315 (D32: one file replaced whole by each Data360 update, no changed-since; rebuilt only when Bronze changes, monthly at most; review 2027-11-27)
   poc_build_world_bank_es: {rows: 105000}  # 70,029: every all-firms total of the 191 WB_ES_T_* indicators, 181 economies (TWN without a Gold country, _X), 2006-2026
@@ -47,4 +59,8 @@ bronze_latest_only: true   # policy #822/#845: a Bronze load removes superseded 
 # Data360 update with no changed-since and no smaller unit to replace; rebuilt in full when the file changed.
 refresh: {mode: full, decided: "D32 + #3315"}
 
-activities: [landing.inspect, landing.extract, landing.verify, bronze.load, bronze.verify, landing.archive, archive.prune]
+# gold.observations (owner decisions O36, O43; D35): the last step of the full dataflow keeps the per-block Gold table
+# current with the Silver table dbt rebuilt; the first load is started by hand (Pipeline run "gold: observations",
+# filter *), and every later run continues it.
+activities: [landing.inspect, landing.extract, landing.verify, bronze.load, bronze.verify, landing.archive, archive.prune,
+             gold.observations]

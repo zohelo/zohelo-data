@@ -42,10 +42,22 @@ very severe constraint) and `operating_licence_days` (WB_ES_T_BUS2, days to obta
 (survey years 2009, 2013, 2019, 2025), 2025: bribery incidence 8.02 % of firms, access to finance a major constraint
 24.82 %, 2.94 days to obtain an operating licence.
 
-Left out of Gold (kept in Silver): the breakdowns of `WB_ES_T_*` by major sector, size, exporter and ownership type,
-and the `WB_ES_M_*` / `WB_ES_S_*` indicators (manufacturing- or services-only, by detailed sector). The trial compared the 69,483 `WB_ES_M_*` rows for
-all manufacturing (`WB_ES_M_SECTOR_1`) with `WB_ES_T_*` by major sector manufacturing: every value is equal, so these
-indicators repeat the all-firms ones by sector.
+Left out of the curated block (kept in Silver and in Gold by rule, below): the breakdowns of `WB_ES_T_*` by major
+sector, size, exporter and ownership type, and the `WB_ES_M_*` / `WB_ES_S_*` indicators (manufacturing- or
+services-only, by detailed sector). The trial compared the 69,483 `WB_ES_M_*` rows for all manufacturing
+(`WB_ES_M_SECTOR_1`) with `WB_ES_T_*` by major sector manufacturing: every value is equal, so these indicators repeat
+the all-firms ones by sector.
+
+**Full coverage (#3488, owner decision O36):** every published value of `silver.world_bank_es_observations`, every
+indicator, economy, survey year and breakdown, goes to the per-block Gold tables (`gold.world_bank_es_observations`,
+`_series`, `_measures`, `_geography`; activity `gold.observations`, D35; rule under "Gold by rule" below). The curated
+`build_world_bank_es`, its KPIs and metrics models stay the KPI layer and are unchanged; each of its rows is also a
+row of the new table (same indicator, economy, year and value, all breakdowns `_T`). Dev trial
+46585685500 (production Silver, 1 Dec 2026, file version 20261119T073417Z): 1,195,422 rows, every Silver row (all
+have a value and status `A`; `WB_ES_T_*` 811,867, `WB_ES_M_*` 192,362, `WB_ES_S_*` 191,193), 615,136 series (33,379
+totals), 561 measures, 2006-2026, 180 economies matched and `TWN` `_X`; 0 duplicates by series_key × date_key; all
+70,029 curated rows found with the same value. Poland: 11,066 rows, 4,636 series, survey years 2009, 2013, 2019 and
+2025. Nothing is left out today; the rule's exclusions (below) match no row.
 
 Overlap: WDI (GL-005) repeats about 20 of these indicators (`IC.FRM.*`, `IC.TAX.*`); both are kept, each its own
 source (O31).
@@ -61,3 +73,31 @@ parties, and may not be redistributed or reused without the consent of the origi
 Surveys page https://www.enterprisesurveys.org/en/citing-the-data restricts only the microdata. The WB_ES catalogue
 label could not be read (HTTP 429), so the status stays unresolved until it is. Attribution if published: "Source:
 World Bank Enterprise Surveys, www.enterprisesurveys.org".
+
+## Gold by rule
+
+The source's rules for the per-block Gold load (`gold.observations`, D35; the shared design is
+[gold-coverage.md](../gold-coverage.md)). The block is `world_bank_es_observations` (the Silver table; stage
+`warehouse/entity/gold_world_bank_es_build.sql`).
+
+**Measure key.** `world_bank_es:world_bank_es_observations:<unit>:<INDICATOR>@A`: one measure per indicator, as in
+the curated stage (each indicator has one unit). `<unit>` is `UNIT_MEASURE` as published (`PT_F`, `PT`, `D`, `IX`,
+`SCORE`, `COUNT`, `YR`, `H`, `WK`, `M`, each with a `unit_map` row of the source), with `_E<UNIT_MULT>` when the
+multiplier is not 0 (0 in every row so far; such a code would stay unmapped and be reported). The survey year is the
+period (1 January, frequency A). The name is the indicator label and the unit label.
+
+**Breakdown.** The published codes of `COMP_BREAKDOWN_1` (sector), `COMP_BREAKDOWN_2` (firm size) and
+`COMP_BREAKDOWN_3` (other firm characteristic: exporter, ownership, …), always, as
+`{"comp_breakdown_1": …, "comp_breakdown_2": …, "comp_breakdown_3": …}`; `SEX`, `AGE` and `URBANISATION` are added
+only when they are not `_Z` (they are `_Z` in every row so far). `is_total` when each of them is `_T` (total) or `_Z`
+(not applicable). The `WB_ES_M_*` and `WB_ES_S_*` indicators have no all-sector total, so none of their series is a
+total. Names of breakdown codes are not stored per series (gold-coverage decision 7).
+
+**Areas.** Economies by ISO3 through the source's static rows of the map (every Gold country); `TWN` (Taiwan, China)
+has no Gold country and stays `_X` with its code.
+
+**Cells that are not plain observed values.** A row without a number (Silver value null: `OBS_VALUE` empty or not
+numeric; none so far) is no row; nothing is 0-filled, and published zeros are loaded. A row flagged `F` (forecast) is
+not loaded: projections are not observations. `OBS_STATUS` `A` or empty is `ok`, `P` `provisional`, `E` `estimated`,
+any other flag `flagged` (every row is `A` so far). A year after the year of the file's version (the first 4-digit
+year in `source_version`) is not loaded: the file publishes survey results only.
