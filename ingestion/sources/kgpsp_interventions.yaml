@@ -27,11 +27,27 @@ archive_policy:
   prune: report
 bronze: [bronze.kgpsp_interventions_cells, bronze.kgpsp_interventions_rejected_files]
 silver: [silver.kgpsp_interventions_counts]
+# The curated build_kgpsp_interventions (Poland and voivodeships; from 2023 summed from the gmina rows) and the KPI
+# models are the KPI layer; every published value of silver.kgpsp_interventions_counts goes to Gold by rule, written by
+# gold.observations (warehouse/observations.py, D35), not by dbt; the Silver table is one block (#3508).
 gold:
   - gold.build_kgpsp_interventions
   - gold.metrics_fire_service_fires
   - gold.metrics_fire_service_local_hazards
   - gold.metrics_fire_service_false_alarms
+  - gold.kgpsp_interventions_observations
+  - gold.kgpsp_interventions_series
+  - gold.kgpsp_interventions_measures
+  - gold.kgpsp_interventions_geography
+  - gold.observations_rejected
+# Per-block Gold (D35; rule in docs/sources/kgpsp_interventions.md "Gold by rule"): every year x table x area x measure
+# with a number, values and units as published, no sums; areas through the source's static TERYT rows of
+# gold.map_geography (PL, voivodeships, gminas WWPPGG); a code printed for two gminas and the WWPP01 rows of the five
+# cities with districts stay _X with their code. Dev trial: see the PR of #3508.
+gold_observations:
+  tables:
+    kgpsp_interventions_counts: gold_kgpsp_interventions_build
+  geo_map: true
 full_rebuild:   # model: {rows: ceiling} (owner policy #822); measured in Dev trial 45756529767 and the PR's final trial
   kgpsp_interventions_counts: {rows: 400000}  # 259,454: 2016-2022 voivodeship rows 4,046, 2023-2025 gmina rows 255,408
   poc_build_kgpsp_interventions: {rows: 8500}  # 5,576: 34 measures x 17 areas x 10 years, less 2025 for PL and 5 voivodeships
@@ -43,4 +59,8 @@ bronze_latest_only: true   # policy #822/#845
 # Refresh policy for all layers (D32): ten yearly ZIPs of about 8-12 MB, one new a year; small, rebuilt in full.
 refresh: {mode: full, decided: "D32 + #2970"}
 
-activities: [landing.inspect, landing.extract, landing.verify, bronze.load, bronze.verify, landing.archive, archive.prune]
+# gold.observations (owner decisions O36, O43; D35): the last step of the full dataflow keeps the per-block Gold tables
+# current with the Silver table dbt rebuilt; the first load is started by hand (Pipeline run "gold: observations",
+# filter *), and every later run continues it.
+activities: [landing.inspect, landing.extract, landing.verify, bronze.load, bronze.verify, landing.archive, archive.prune,
+             gold.observations]
