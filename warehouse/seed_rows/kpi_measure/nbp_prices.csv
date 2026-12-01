@@ -1,0 +1,6 @@
+kpi_key,source_system,measure_key_pattern,definition,priority,unit_key
+core_inflation,nbp_prices,nbp_prices:core_inflation:index_py_100:excl_food_energy_py_m,"NBP core inflation net of food and energy prices (CPI-based national measure), same month of the previous year = 100 (rate = value - 100), Poland",2,index_py_100
+core_inflation_net_administered,nbp_prices,nbp_prices:core_inflation:index_py_100:excl_administered_py_m,"NBP core inflation net of administered prices, same month of the previous year = 100 (rate = value - 100), Poland",1,index_py_100
+core_inflation_net_volatile,nbp_prices,nbp_prices:core_inflation:index_py_100:excl_volatile_py_m,"NBP core inflation net of most volatile prices, same month of the previous year = 100 (rate = value - 100), Poland",1,index_py_100
+core_inflation_trimmed_mean,nbp_prices,nbp_prices:core_inflation:index_py_100:trimmed_mean_15_py_m,"NBP core inflation, 15% trimmed mean, same month of the previous year = 100 (rate = value - 100), Poland",1,index_py_100
+inflation_expectations_firms,nbp_prices,nbp_prices:inflation_expectations:balance:balance,"NBP Quick Monitoring survey, balance statistic of enterprises' 12-month price expectations, Poland",1,balance

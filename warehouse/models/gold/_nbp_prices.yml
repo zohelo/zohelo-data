@@ -1,0 +1,20 @@
+version: 2
+models:
+  - name: poc_build_nbp_prices
+    description: >-
+      Build stage — NBP core inflation indices (PLG-035) and inflation expectations of enterprises (PLG-036). Block
+      core_inflation: the CPI and the four core measures as indices (same period of the previous year = 100, and
+      previous period = 100), monthly from January 2001, quarterly from 2001Q1 and annual from 2001, one measure per
+      index x base x frequency. Block inflation_expectations: the per cent of firms per answer and the balance
+      statistic, quarterly from 2008Q3. Poland; values as published.
+    columns:
+      - name: measure_key
+        tests: [not_null]
+      - name: date_key
+        tests: [not_null]
+      - name: geography_key
+        tests: [not_null]
+      - name: frequency
+        tests: [not_null, {accepted_values: {arguments: {values: [M, Q, A]}}}]
+      - name: value
+        tests: [not_null]

@@ -1,0 +1,2 @@
+v2_key,dashboards,frequency,concept_key,source_key,dataset,measure_key_pattern,frequency_available,geographies,dimensions,aggregation,polarity,status,note
+core_inflation,economy,M,core_inflation,nbp_prices,core_inflation,nbp_prices:core_inflation:index_py_100:excl_food_energy_py_m,M,PL,,rate,neutral,ready,"NBP core inflation net of food and energy prices, a CPI-based national measure (not HICP); index, same month a year earlier = 100 (rate = value - 100)"
