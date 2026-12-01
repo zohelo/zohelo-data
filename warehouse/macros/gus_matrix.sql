@@ -37,9 +37,10 @@
    - anything else (chapter titles, their English lines, footnotes) is not read.
    item_path = context [> sub] > [prefix ]label, without the headings' closing ':' (item_path_en the same from the
    English labels).
-   An item path that occurs twice in one table, scope and column (the same label under the same headings, told
-   apart in print only by a value row above it) is ambiguous: it is kept with ambiguous = true and no value is
-   loaded to Gold from it (the trial counts these rows).
+   An item path printed on more than one row of one table, scope and unit (the same label under the same
+   headings, told apart in print only by a value row above it) is ambiguous: decided per printed row, not per cell,
+   so a copy whose cell in some column is empty still makes the other copy's cell ambiguous; every cell of those
+   rows is kept with ambiguous = true and no value is loaded to Gold from it (the trial counts these rows).
    Values: as stored; GUS symbols as in gus_table_values ('-' magnitude zero: value 0, ok; a stored 0: below_half_unit;
    '.' missing, '#' confidential, 'x' not applicable: no value; other text: unparsed, no value). #}
 
@@ -341,6 +342,15 @@
         from paths as p
         inner join matched as m using (entity, member, sheet_name)
         inner join read_columns as rc using (entity, member, sheet_name)
+    ),
+
+    -- the printed rows of each item path (per row, not per cell: a copy with an empty cell still counts)
+    printed as (
+        select
+            table_code, scope_code, unit_code, item_path, period_year,
+            count(distinct concat_ws('|', entity, member, sheet_name, row_number)) > 1 as ambiguous
+        from picked
+        group by all
     )
 
     select
@@ -370,12 +380,11 @@
             when lower(c.txt) = 'x' then 'not_applicable'
             else 'unparsed'
         end as cell_status,
-        count(*) over (
-            partition by p.table_code, p.scope_code, p.unit_code, p.item_path, p.group_code, p.period_year
-        ) > 1 as ambiguous,
+        r.ambiguous,
         c.source_version,
         c.raw_sha256
     from picked as p
+    inner join printed as r using (table_code, scope_code, unit_code, item_path, period_year)
     inner join sheet_cells as c
         on p.entity = c.entity and p.member = c.member and p.sheet_name = c.sheet_name
         and p.row_number = c.row_number and p.column_number = c.column_number

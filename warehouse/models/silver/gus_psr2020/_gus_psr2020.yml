@@ -39,7 +39,7 @@ models:
       (identified by text, never by row position; item_path_en from the English column), group_code the column's
       breakdown ('_T' the table's total, else 'dimension=code[,dimension=code]'), unit_code from the unit line above
       the item (warehouse/macros/gus_matrix.sql). Value as published, cell_status from the GUS symbols; an empty cell
-      is no row. ambiguous marks an item path printed twice in one table, scope and column (kept, not loaded to
+      is no row. ambiguous marks an item path printed on two rows of one table, scope and unit (kept, not loaded to
       Gold). Trial run: see ingestion/sources/gus_psr2020.yaml.
     tests:
       - unique:

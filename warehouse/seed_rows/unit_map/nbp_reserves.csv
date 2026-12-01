@@ -1,0 +1,5 @@
+source_system,unit_code,measure_key_pattern,unit_key
+nbp_reserves,mln_pln,,mln_pln
+nbp_reserves,mln_eur,,mln_eur
+nbp_reserves,mln_usd,,mln_usd
+nbp_reserves,mln_troy_oz,,mln_troy_oz
