@@ -14,3 +14,80 @@ models:
         tests: [not_null]
       - name: value
         tests: [not_null]
+  - name: cez_pharmacy
+    description: >-
+      Gold entity table (register source): one row per pharmacy permit record of the Centrum e-Zdrowia register of
+      pharmacies (register PLS-041) at the newest daily export, keyed by the register's own pharmacy_id, every status,
+      every Silver attribute as published (type, status, permit kind and dates, issuing authority, printed voivodeship,
+      powiat and gmina names, locality, TERC and SIMC, mail order). No name, street, contact, owner or manager (never
+      loaded). voivodeship_key and powiat_key through poc_map_geography source cez_registers by the build stage's
+      rule; '_X' when the map does not hold the code (source code kept). Licence cc_by_4_0_cez_registers
+      (open-conditional); attribution "Źródło: Centrum e-Zdrowia, dane.gov.pl" with the dataset title and date.
+    columns:
+      - name: pharmacy_id
+        description: The register's own id of the pharmacy record.
+        tests: [not_null, unique]
+      - name: state_date
+        tests: [not_null]
+      - name: status
+        tests: [not_null]
+      - name: pharmacy_type
+        tests: [not_null]
+      - name: voivodeship_key
+        description: >-
+          TERC:<WW> of the voivodeship of the printed name; '_X' when the map does not hold it. No relationships test:
+          it would be selected by builds of poc_dim_geography before this table exists.
+        tests: [not_null]
+      - name: powiat_source_code
+        description: Voivodeship code | normalised printed powiat name (silver.cez_pharmacies powiat_key).
+        tests: [not_null]
+      - name: powiat_key
+        description: TERC:<WWPP> of the matched powiat; '_X' when the name is not matched within its voivodeship.
+        tests: [not_null]
+      - name: raw_sha256
+        tests: [not_null]
+  - name: cez_medicinal_product
+    description: >-
+      Gold entity table (register source): one row per medicinal product (human or veterinary) of the Centrum e-Zdrowia
+      register of medicinal products (register PLS-042) at the newest daily export, keyed by the register's own
+      product_id, every Silver attribute as published (names, form, strength, authorisation holder, procedure,
+      authorisation number and validity, legal basis, animal-use ban, ATC codes). National register: no territory key.
+      Licence as gold.cez_pharmacy.
+    columns:
+      - name: product_id
+        description: The register's own id of the product.
+        tests: [not_null, unique]
+      - name: state_date
+        tests: [not_null]
+      - name: product_type
+        tests: [not_null]
+      - name: procedure_type
+        tests: [not_null]
+      - name: atc_codes
+        tests: [not_null]
+      - name: raw_sha256
+        tests: [not_null]
+  - name: cez_wholesaler
+    description: >-
+      Gold entity table (register source): one row per wholesaler permit record of the Centrum e-Zdrowia register of
+      pharmaceutical wholesalers (register PLS-043) at the newest daily export, keyed by the register's own
+      wholesaler_id, every status, every Silver attribute as published (type, status, permit dates, printed
+      voivodeship, powiat and gmina names, locality, TERC and SIMC). No name, street, owner or case signature (never
+      loaded). voivodeship_key and powiat_key through poc_map_geography source cez_registers; powiat_key '_Z' for an
+      empty powiat name, '_X' when the map does not hold the code. Licence as gold.cez_pharmacy.
+    columns:
+      - name: wholesaler_id
+        description: The register's own id of the wholesaler record.
+        tests: [not_null, unique]
+      - name: state_date
+        tests: [not_null]
+      - name: status
+        tests: [not_null]
+      - name: wholesaler_type
+        tests: [not_null]
+      - name: voivodeship_key
+        tests: [not_null]
+      - name: powiat_key
+        tests: [not_null]
+      - name: raw_sha256
+        tests: [not_null]
