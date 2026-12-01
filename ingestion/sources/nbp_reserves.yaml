@@ -44,9 +44,9 @@ bronze: [bronze.nbp_reserves_cells, bronze.nbp_reserves_rejected_files]
 silver: [silver.nbp_reserves_reserve_assets, silver.nbp_reserves_liquidity]
 gold: [gold.build_nbp_reserves]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
-  nbp_reserves_reserve_assets: {rows: 8000}  # 5,289 measured (layout probe 46549148928): 5 components x 3 currencies x 346 months, 3 x 33 year ends
-  nbp_reserves_liquidity: {rows: 140000}  # 93,456 measured (the same probe): 264 lines x 3 currencies x 118 months
-  poc_build_nbp_reserves: {rows: 148000}  # 98,509 measured (the same probe): Silver less two of the three gold-volume copies
+  nbp_reserves_reserve_assets: {rows: 8000}  # 5,289 measured (Dev trial 46551478337): 5 components x 3 currencies x 346 months, 3 x 33 year ends
+  nbp_reserves_liquidity: {rows: 140000}  # 93,456 measured (the same trial): 264 lines x 3 currencies x 118 months
+  poc_build_nbp_reserves: {rows: 148000}  # 98,509 measured (the same trial): Silver less two of the three gold-volume copies
 
 bronze_latest_only: true   # policy #822/#845: a Bronze load removes superseded versions
 # Refresh policy for all layers (D32): three workbooks of together about 660 kB (about 100,000 cells), each replaced
