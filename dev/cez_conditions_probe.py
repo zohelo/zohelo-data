@@ -87,8 +87,11 @@ def main() -> None:
                 "above_rows": {r: len(cs) for r, cs in above[f"{t}_d{d}"].items()},
             }
         alld[t] = diffs
-    sv = cat.load_table(("silver", "cez_care_values"))
-    snap = sv.current_snapshot()
+    try:
+        snap = cat.load_table(("silver", "cez_care_values")).current_snapshot()
+    except Exception as exc:
+        snap = None
+        alld["silver_error"] = type(exc).__name__
     out.append(
         ("other years vs 2023, silver", {"diffs": alld, "silver_rows": snap.summary["total-records"] if snap else None})
     )
