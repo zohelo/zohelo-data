@@ -1,0 +1,97 @@
+version: 2
+models:
+  - name: nbp_financial_accounts
+    description: >-
+      NBP financial accounts (PLG-039): every value of the long tables of krf_szeregi.xlsx (entity krf_series:
+      quarterly stocks from Q4 2003 and transactions from 2004, by sector), KRF_w-t-w_Szeregi.xlsx (krf_wtw_series:
+      quarterly from-whom-to-whom stocks from Q4 2012, by debtor and creditor sector) and rrf_szeregi.xlsx
+      (rrf_series: annual, consolidated and non-consolidated, from 2003). Grain: entity x consolidation x data_type x
+      item x instrument x sector x debtor x creditor x period_date, one frequency per entity (Q, A); a column an
+      entity does not have is 'none'. Codes as printed (ESA 2010 instruments and sectors); million PLN as stored,
+      never rescaled; NBP's printed zeros kept; an empty cell is no row. Layout and probe run: see the model header
+      and ingestion/sources/nbp_financial.yaml.
+    tests:
+      - unique:
+          column_name: "concat_ws('|', entity, consolidation, data_type, item, instrument, sector, debtor, creditor, period_date)"
+    columns:
+      - name: entity
+        tests: [not_null, {accepted_values: {arguments: {values: [krf_series, krf_wtw_series, rrf_series]}}}]
+      - name: consolidation
+        tests: [not_null, {accepted_values: {arguments: {values: [S, N, none]}}}]
+      - name: data_type
+        tests: [not_null, {accepted_values: {arguments: {values: [S, T]}}}]
+      - name: item
+        tests: [not_null, {accepted_values: {arguments: {values: [A, Z, B, none]}}}]
+      - name: instrument
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['(A)F.11', '(A)F.12', '(A)F.21', '(A)F.22', '(A)F.29', '(A)F.22+(A)F.29', '(A)F.31', '(A)F.32',
+                         '(A)F.41', '(A)F.42', '(A)F.511', '(A)F.512', '(A)F.519', '(A)F.52', '(A)F.521', '(A)F.522',
+                         '(A)F.61+(A)F.66', '(A)F.62', '(A)F.63+(A)F.64+(A)F.65', '(A)F.7', '(A)F.81', '(A)F.89',
+                         'BF.90/B.9F']
+      - name: sector
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [S.11, S.121+S.122+S.123, S.121, S.122+S.123, S.124, S.125+S.126+S.127, S.128, S.129,
+                         S.128+S.129, S.13, S.14, S.15, S.2, none]
+      - name: debtor
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [S.11, S.121+S.122+S.123, S.124, S.125+S.126+S.127, S.128, S.129, S.13, S.14+S.15, S.2, none]
+      - name: creditor
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [S.11, S.121+S.122+S.123, S.124, S.125+S.126+S.127, S.128, S.129, S.13, S.14+S.15, S.2, none]
+      - name: frequency
+        tests: [not_null, {accepted_values: {arguments: {values: [Q, A]}}}]
+      - name: period_date
+        tests: [not_null]
+      - name: unit_code
+        tests: [not_null, {accepted_values: {arguments: {values: [mln_pln]}}}]
+      - name: value
+        tests: [not_null]
+      - name: cell_status
+        tests: [not_null, {accepted_values: {arguments: {values: [ok]}}}]
+      - name: raw_sha256
+        tests: [not_null]
+  - name: nbp_financial_investment_funds
+    description: >-
+      NBP investment funds statistics (PLG-040): every value cell of the sheets Tab.1 to Tab.6 of
+      investment-funds-statistics-quaterly-data.xlsx, quarterly from Q2 2010: Tab.1 entities of the investment funds'
+      market (counts), Tab.2 assets, liabilities and net asset value of selected groups of funds, Tab.3 to Tab.5 the
+      same for open-end, specialised open-end and closed-end funds by instrument and holder, Tab.6 sales and
+      redemptions of fund units by investment policy (million PLN). Grain: sheet_name x item_code x period_date.
+      item_code is the sheet and the item's path of labels (parents found by indentation, model header); nested
+      items are never to be summed with their parents. Values as stored; '*' (confidential) and '(.)' (no
+      information) are rows with cell_status confidential / not_available and no value, never 0; an empty cell is
+      no row.
+    tests:
+      - unique:
+          column_name: "concat_ws('|', sheet_name, item_code, period_date)"
+    columns:
+      - name: sheet_name
+        tests: [not_null, {accepted_values: {arguments: {values: [Tab.1, Tab.2, Tab.3, Tab.4, Tab.5, Tab.6]}}}]
+      - name: item_code
+        tests: [not_null]
+      - name: item_path
+        tests: [not_null]
+      - name: frequency
+        tests: [not_null, {accepted_values: {arguments: {values: [Q]}}}]
+      - name: period_date
+        tests: [not_null]
+      - name: unit_code
+        tests: [not_null, {accepted_values: {arguments: {values: [mln_pln, number]}}}]
+      - name: cell_status
+        tests: [not_null, {accepted_values: {arguments: {values: [ok, confidential, not_available]}}}]
+      - name: is_estimated
+        tests: [not_null]
+      - name: raw_sha256
+        tests: [not_null]

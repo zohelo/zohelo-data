@@ -2,7 +2,8 @@ id: PLG-039
 name: Financial accounts (quarterly and annual)
 short_name: NBP financial accounts
 provider: Narodowy Bank Polski (NBP)
-status: approved
+source_system: nbp_financial
+status: built
 family: C
 kpi: true
 geography: Poland

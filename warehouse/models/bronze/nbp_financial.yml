@@ -1,0 +1,20 @@
+version: 2
+sources:
+- name: nbp_financial
+  description: >-
+    NBP financial accounts (register PLG-039: krf_szeregi.xlsx, KRF_w-t-w_Szeregi.xlsx, rrf_szeregi.xlsx) and
+    investment funds statistics (PLG-040: investment-funds-statistics-quaterly-data.xlsx), four workbooks (.xlsx) on
+    static.nbp.pl
+  database: r2
+  schema: bronze
+  meta:
+    landing: 01_landing/nbp_financial/
+    loaded_by: ingestion/to_bronze/nbp_financial/
+    config: ingestion/sources/nbp_financial.yaml
+  tables:
+  - name: nbp_financial_cells
+    description: >-
+      One row per non-empty cell (value as stored, sheet, row, column, number format) of the newest copy of each
+      workbook, without the pivot sheet 'Tabela - Table' of the financial accounts files; partitioned by entity.
+  - name: nbp_financial_rejected_files
+    description: Files of nbp_financial the Bronze decoder rejected, with the reason.
