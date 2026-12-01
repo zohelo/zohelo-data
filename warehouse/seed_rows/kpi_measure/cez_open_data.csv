@@ -1,3 +1,6 @@
 kpi_key,source_system,measure_key_pattern,definition,priority,unit_key
 pharmacy_covid_vaccinated_persons,cez_open_data,cez_open_data:vaccinations:persons:covid_persons,"persons vaccinated against COVID-19 in pharmacies, by powiat and day, as published; <5 cells not loaded",1,persons
 pharmacist_prescriptions,cez_open_data,cez_open_data:prescriptions:prescriptions:rx_voivodeship,"pharmaceutical prescriptions by voivodeship and month, fulfilment status as breakdown, as published; <5 cells not loaded",1,prescriptions
+covid_new_cases,cez_open_data,cez_open_data:covid:persons:covid_cases,"persons with a positive COVID-19 test by report day, Poland, voivodeships and powiats, as published; empty fields not loaded",1,persons
+covid_deaths,cez_open_data,cez_open_data:covid:persons:covid_deaths,"deaths of persons with COVID-19 by report day, Poland, voivodeships and powiats, as published; empty fields not loaded",1,persons
+covid_fully_vaccinated_share,cez_open_data,cez_open_data:covid:pct_population:full_share,"share of residents fully vaccinated per gmina on 29 Mar 2022, % of population as published",1,pct_population

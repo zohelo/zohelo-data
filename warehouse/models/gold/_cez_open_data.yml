@@ -2,7 +2,7 @@ version: 2
 models:
   - name: poc_build_cez_open_data
     description: >-
-      Build stage — Centrum e-Zdrowia open data on dane.gov.pl (registers PLS-036, PLS-037; licence CC0 1.0).
+      Build stage — Centrum e-Zdrowia open data on dane.gov.pl (registers PLS-036, PLS-037, PLS-038; licence CC0 1.0).
       Block vaccinations: covid_persons = "Liczba osób zaszczepionych przeciw COVID-19 w aptekach", persons
       vaccinated against COVID-19 in pharmacies by powiat and day of vaccination (D, from 2021-07-01); flu_persons =
       "Liczba osób zaszczepionych przeciw grypie w aptekach", persons vaccinated against influenza in pharmacies by
@@ -12,8 +12,15 @@ models:
       (A, 2020 to 2022). Block prescriptions: rx_voivodeship = "Liczba wystawionych recept farmaceutycznych w
       aptekach", pharmaceutical prescriptions (issued by pharmacists, not pro auctore / pro familiae) by voivodeship
       and month, breakdown status (issued, dispensed, partly dispensed; M, from 2020-04); rx_atc = the same by ATC
-      code and month, Poland (M, 2022-01 to 2023-05). Values and units as published; "<5" cells are not loaded and no
-      total is derived from the parts.
+      code and month, Poland (M, 2022-01 to 2023-05). Block covid (PLS-038, frozen): covid_cases =
+      "liczba_przypadkow" / "Nowe przypadki", persons with a positive COVID-19 test reported on the day, and
+      covid_deaths = "zgony" / "Zgony", deaths of persons with COVID-19 reported on the day, by report day (D) per
+      powiat and voivodeship (24 Nov 2020 to 16 Sep 2021) and for Poland (3 Mar 2020 to 16 Sep 2021); vaccination
+      coverage per gmina on 29 Mar 2022 (D): coverage_population = "liczba_ludnosci", first_dose_persons =
+      "w1_zaszczepieni_*" and full_persons = "w3_zaszczepieni_*" (all ages and six age bands, breakdown age_group),
+      first_dose_share = "%_zaszczepionych" and full_share = "%_zaszczepionych_pełną_dawką" (% of population).
+      Values and units as published; "<5" cells and empty fields are not loaded and no total is derived from the
+      parts.
     tests:
       - unique:
           column_name: "measure_key || '|' || geography_key || '|' || breakdown_json || '|' || date_key"
