@@ -5,8 +5,8 @@
    breakdown {"age_group"} (18 groups as published, two spreadsheet-mangled labels mapped back in Silver).
    measure_key cez_ari:ari:medical_events:ari_events. Values and unit as published (D33); published zeros are kept.
    Not in Gold: all medical events (lb_zdarzen_med) stay in Silver only (both counts would be about 1.46 M rows here),
-   and a cell whose text is not an integer (status unparsed; none in the file). No total is derived: the file has no
-   all-ages row, and a sum is an own calculation. #}
+   and a cell whose text is not an integer (status unparsed; none in the file). A cell the file lacks has no row. No
+   total is derived: the file has no all-ages row, and a sum is an own calculation. #}
 with obs as (
     select
         period_label,
