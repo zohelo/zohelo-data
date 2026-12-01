@@ -2,7 +2,8 @@ id: PLS-039
 name: Outpatient consultations for acute respiratory infections
 short_name: CeZ acute respiratory infections
 provider: Centrum e-Zdrowia (CeZ)
-status: approved
+source_system: cez_ari
+status: built
 family: B
 kpi: true
 geography: Poland
@@ -13,7 +14,9 @@ entities:
 - age group
 granularity: Rate of outpatient consultations for acute respiratory infections by age group and week (the report shows rates,
   not counts, because of the large differences between age groups).
-coverage: Weekly, resources 21 Nov 2023 to 16 Sep 2024.
+coverage: 'Weekly, resources 21 Nov 2023 to 16 Sep 2024; the newest CSV holds ISO weeks 2022-35 to 2024-37 by age group (18)
+  and powiat (380) as counts (medical events for ARI and all medical events), not rates. Built as source_system cez_ari
+  (#3479), Dev trial 46569942917 (1 Dec 2026): 731,874 rows in Bronze, Silver and Gold, 0 test failures.'
 access:
   endpoint: https://api.dane.gov.pl/1.4/datasets/3413/resources
   kind: bulk_file
