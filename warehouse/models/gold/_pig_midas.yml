@@ -15,3 +15,91 @@ models:
         tests: [not_null]
       - name: value
         tests: [not_null]
+  - name: pig_midas_deposit
+    description: >-
+      Gold entity table (register source, #3533): one row per mineral deposit contour of PIG-PIB MIDAS (register
+      PL-ENV-015) at the newest WFS download (snapshot_date), documented deposits (layer deposits) and deposits removed
+      from the balance (layer deposits_removed, archival selection), keyed by layer x objectid as the WFS publishes them;
+      deposit_number is the MIDAS deposit number, repeated on the contours of one deposit (one per field and mineral).
+      Every Silver attribute as published, the centroid and a point on the surface (EPSG:4326). The gmina, powiat and
+      voivodeship as TERC:<code> keys of dim_geography by the rule of gold.pig_borehole (the point on the surface in a
+      PRG gmina boundary; '_Z' outside every gmina or on a border between two units of that level). Licence:
+      open-conditional, PIG-PIB rules for re-use of public sector information (licence.csv); attribution "Źródło:
+      Państwowy Instytut Geologiczny - PIB, System Gospodarki i Ochrony Bogactw Mineralnych Polski MIDAS".
+    tests:
+      - unique:
+          column_name: "layer || '|' || objectid"
+    columns:
+      - name: layer
+        tests: [not_null, {accepted_values: {arguments: {values: ['deposits', 'deposits_removed']}}}]
+      - name: objectid
+        description: The contour's feature number in the WFS layer (the Silver grain with layer).
+        tests: [not_null]
+      - name: deposit_number
+        description: MIDAS deposit number (Numer złoża), the register's identifier of the deposit.
+        tests: [not_null]
+      - name: gmina_teryt_code
+        description: PRG/TERYT code of the one gmina whose boundary covers the point; null outside every gmina or on a gmina border.
+      - name: gmina_key
+        description: >-
+          TERC:<WWPPGGR> of that gmina through poc_map_geography (source gugik_prg); '_Z' when there is none; '_X'
+          when the map does not hold the code. No relationships test: it would be selected by builds of
+          poc_dim_geography before this table exists.
+        tests: [not_null]
+      - name: powiat_key
+        tests: [not_null]
+      - name: voivodeship_key
+        tests: [not_null]
+      - name: point_lon
+        tests: [not_null]
+      - name: point_lat
+        tests: [not_null]
+      - name: snapshot_date
+        description: Download date of the WFS layer = the register state on that date.
+        tests: [not_null]
+  - name: pig_midas_mining_area
+    description: >-
+      Gold entity table (register source, #3533): one row per mining area contour (obszar górniczy) of PIG-PIB MIDAS
+      (register PL-ENV-015) at the newest WFS download (snapshot_date), current (layer mining_areas, status aktualny)
+      and abolished (layer mining_areas_archival, status zniesiony, archival selection), keyed by layer x contour_id
+      (ID_konturu). Name, register number, legal dates, decisions and their authorities, legal area in m2 as published,
+      GIS area, deposit and mineral, the centroid and a point on the surface. Areas as gold.pig_midas_deposit. Licence
+      as gold.pig_midas_deposit.
+    tests:
+      - unique:
+          column_name: "layer || '|' || contour_id"
+    columns: &midas_area_columns
+      - name: layer
+        tests: [not_null]
+      - name: contour_id
+        description: MIDAS contour id (ID_konturu) as published.
+        tests: [not_null]
+      - name: status
+        description: As published; NULL on a record the producer has not completed.
+      - name: gmina_teryt_code
+        description: PRG/TERYT code of the one gmina whose boundary covers the point; null outside every gmina or on a gmina border.
+      - name: gmina_key
+        description: >-
+          TERC:<WWPPGGR> through poc_map_geography (source gugik_prg); '_Z' when there is none; '_X' when the map does
+          not hold the code. No relationships test (see gold.pig_midas_deposit).
+        tests: [not_null]
+      - name: powiat_key
+        tests: [not_null]
+      - name: voivodeship_key
+        tests: [not_null]
+      - name: point_lon
+        tests: [not_null]
+      - name: point_lat
+        tests: [not_null]
+      - name: snapshot_date
+        tests: [not_null]
+  - name: pig_midas_mining_terrain
+    description: >-
+      Gold entity table (register source, #3533): one row per mining terrain contour (teren górniczy) of PIG-PIB MIDAS
+      (register PL-ENV-015) at the newest WFS download (snapshot_date), current (layer mining_terrains, status aktualny)
+      and abolished (layer mining_terrains_archival, status zniesiony, archival selection), keyed by layer x contour_id
+      (ID_konturu). Same columns, areas and licence as gold.pig_midas_mining_area.
+    tests:
+      - unique:
+          column_name: "layer || '|' || contour_id"
+    columns: *midas_area_columns

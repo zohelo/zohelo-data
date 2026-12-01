@@ -23,6 +23,15 @@ lands only when its SHA-256 changed; restart unit one layer.
   voivodeships, at the download date (frequency D). The WFS has no territory attribute: a contour counts in the
   voivodeship of the PRG gmina (`silver.prg_units`) whose boundary holds the point on its surface; contours at sea
   count for Poland only. Archival layers and mining terrains stay out of Gold. No KPI (register `kpi: false`).
+- Gold entity tables (#3533), the register's Gold coverage (docs/gold-coverage.md): every loaded contour is in
+  Gold, one row per Silver row, every Silver attribute as published; no observation is invented.
+  `gold.pig_midas_deposit` (documented and removed deposits, keyed by layer × OBJECTID as the WFS publishes them; the
+  deposit number repeats on the contours of one deposit, one per field and mineral), `gold.pig_midas_mining_area` and
+  `gold.pig_midas_mining_terrain` (current and abolished, keyed by layer × `ID_konturu`). `gmina_key`, `powiat_key`
+  and `voivodeship_key` are `TERC:<code>` keys by the rule of `gold.pig_borehole`: the point on the contour's surface
+  in the PRG gmina boundary that covers it; a level without one agreeing code (a point on a border) and every level of
+  a point outside every gmina (at sea) is `_Z`. Mapped through the `gugik_prg` rows of `gold.map_geography`. The
+  decisions name offices (OUG, minister, starosta), not persons; the geometry stays in Bronze.
 - Schedule: monthly, the 17th at 04:55 UTC (O46). Refresh full (D32).
 - Licence: open-conditional, PIG-PIB rules for re-use of public sector information
   (`https://www.pgi.gov.pl/rejestry-i-bazy-danych-geologicznych/zasady-korzystania-z-isp.html`), named by the MIDAS
