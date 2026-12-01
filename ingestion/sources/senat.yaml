@@ -1,0 +1,68 @@
+source_system: senat
+description: "Senate of the Republic of Poland (www.senat.gov.pl): term XI sittings, sitting days, votes and senators"
+
+# Extraction strategy (docs/landing.md). Register PLG-025. Route: owner decision O50 (30 Nov 2026, #3241), a polite
+# weekly read of the server-rendered pages of www.senat.gov.pl that robots.txt allows: the sittings list
+# (/prace/posiedzenia/, page,<n>.html), the votes page of each sitting day
+# (/prace/posiedzenia/przebieg,<id>,<day>,glosowania.html), the print page of each vote with its totals and each
+# senator's mark (/prace/posiedzenia/glosowanie-drukuj,<vote id>.html), the senators list (/sklad/senatorowie/) and
+# the clubs list (/sklad/kluby-i-kola/). The dane.gov.pl XML (dataset 4648) is not read: it indexes per-vote CSVs
+# under /gfx/, which robots.txt disallows. Never /gfx/ or /pdf/, no stenograms, speeches, senator profiles or photos;
+# bip.senat.gov.pl is not used. robots.txt is read first in every run; one connection, one request at a time, at
+# least 1.1 s apart, a clear user agent; a Cloudflare challenge, 401/403/429 or a bot page stops the run, is not
+# retried and is recorded on #3241 (ingestion/to_landing/senat/). Entity = one page; version = download time (the
+# server's Last-Modified is the response time), written only when the SHA-256 changed. Incremental by sitting: a
+# landed sitting day is read again only while its sitting runs and for the newest finished sitting; a vote page is
+# read once. Restart unit: one page; a run stops at 2,000 requests or 75 minutes and the next run continues (the
+# first load, about 3,500 pages, takes two or three runs).
+# Size (Dev probe 46526609699 and trial 46530051154, 30 Nov 2026): 7 list pages (644 KB), 107 day pages (9.8 MB),
+# 1,977 vote pages of about 73 KB (about 144 MB for the term), senators list 120 KB (103 senators), clubs list 86 KB
+# (9 blocks); 518 requests took 22.5 minutes.
+# History: term XI from its first sitting (November 2023).
+extraction:
+  initial: web_pages
+  production: snapshot                  # each page as published; a changed page replaces its entity
+  incremental_policy: changed_since_last  # new sitting days and votes; the list pages and open sittings again
+  # Weekly under O50 (O46; the Senate sits Tuesday to Thursday), but not scheduled yet: Cloudflare let Dev probe
+  # 46526609699 and Dev trial 46530051154 through on 30 Nov 2026 and answered the next trial, 46536533075 (23:25 UTC),
+  # with its challenge on /robots.txt (HTTP 403 "Just a moment..."). O50 sends the route back to the owner on a
+  # challenge (#3241). The slot, once the owner confirms:
+  #   - {cron: "20 19 * * 3", run: "full dataflow: landing → bronze → silver → gold → portal"}
+  schedule: []
+
+landing: 01_landing/senat/
+archive_policy:
+  move: true
+  retention: {keep_latest: 1, keep_days: 90}
+  prune: report
+bronze:
+  - bronze.senat_sittings
+  - bronze.senat_day_votes
+  - bronze.senat_vote_results
+  - bronze.senat_senators
+  - bronze.senat_clubs
+  - bronze.senat_rejected_files
+silver: [silver.senat_sitting_days, silver.senat_votes, silver.senat_senators, silver.senat_senator_votes, silver.senat_clubs]
+gold: [gold.senate_sitting_days, gold.senate_votes, gold.build_senat, gold.metrics_senate_sitting_days, gold.metrics_senate_votes]
+# Ceilings about 1.5x the counts of Dev trial 46530051154 (30 Nov 2026; all 7 list pages, all 107 sitting days, the
+# 400 newest of 1,977 vote pages): 70 sittings (69 finished), 107 sitting days, 1,977 votes, 103 senators, 99-100
+# senator rows per print page (39,608 on 399 pages, so about 196,000 for the term), 84 build rows (2 blocks x
+# (37 months + 5 years)), 37 months per metrics model.
+full_rebuild:   # model: {rows: ceiling} (owner policy #822)
+  senat_sitting_days: {rows: 160}  # 107 measured
+  senat_votes: {rows: 3000}  # 1,977 measured
+  senat_senators: {rows: 160}  # 103 measured
+  senat_senator_votes: {rows: 300000}  # about 196,000 (39,608 rows on 399 of 1,977 vote pages)
+  senat_clubs: {rows: 160}  # about 100: one row per senator listed in a club or circle (page rejected in the trial)
+  senate_sitting_days: {rows: 160}  # 107 measured
+  senate_votes: {rows: 3000}  # 1,977 measured
+  poc_build_senat: {rows: 130}  # 84 measured
+  poc_metrics_senate_sitting_days: {rows: 60}  # 37 months
+  poc_metrics_senate_votes: {rows: 60}  # 37 months
+
+bronze_latest_only: true   # policy #822/#845: a Bronze load removes superseded versions
+# Refresh policy for all layers (D32): a few thousand small pages for the whole term, a few hundred new ones after
+# each sitting, no changed-since filter on the site; Silver and Gold are a few thousand rows: small, rebuilt in full.
+refresh: {mode: full, decided: "D32 + #482"}
+
+activities: [landing.inspect, landing.extract, landing.verify, bronze.load, bronze.verify, landing.archive, archive.prune]
