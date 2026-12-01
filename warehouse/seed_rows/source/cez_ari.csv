@@ -1,0 +1,2 @@
+source_key,register_id,name_pl,name_en,publisher,family,block_kind,provider_type,licence_key,url
+cez_ari,PLS-039,"Centrum e-Zdrowia: porady ambulatoryjne z powodu ostrych infekcji układu oddechowego (dane.gov.pl)","Centrum e-Zdrowia: outpatient consultations for acute respiratory infections (dane.gov.pl)",Centrum e-Zdrowia (CeZ),cube,file,national-public,cc0_cez_ari,https://dane.gov.pl/pl/dataset/3413

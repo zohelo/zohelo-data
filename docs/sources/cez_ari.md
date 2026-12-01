@@ -1,0 +1,54 @@
+# Centrum e-Zdrowia acute respiratory infections report (`cez_ari`)
+
+**Built (1 Dec 2026, register PLS-039, #3479).** Centrum e-Zdrowia (CeZ, dane.gov.pl institution 51) publishes dataset
+3413, "Raport o poradach ambulatoryjnych udzielonych z powodu ostrych infekcji układu oddechowego": medical events in
+outpatient care reported for acute respiratory infections (ARI) and all medical events, by ISO week, age group and
+powiat. The dataset record states the licence "CC0 1.0". The register calls the values rates (what the report shows);
+the file holds counts, and they are modelled as published.
+
+Route (`ingestion/to_landing/cez_ari/`): the public API lists the dataset's resources
+(`https://api.dane.gov.pl/1.4/datasets/3413/resources`, no key, one request at a time, 3 s apart, bounded retries).
+Four resources share the report's title: an XLSX and an HTML copy and two CSV files (Dev probe 46566716265, 1 Dec
+2026). The entity `ari_powiat_weekly` is the CSV resource with the newest `data_date`: the file of 16 Sep 2024 (weeks
+2022-35 to 2024-37), which holds every week of the 2023 file (2022-35 to 2023-52), so the older CSV is not landed. A
+resource counts as CSV by its file URL (a regex that allows an encoded suffix such as `%3B%20size%3D1565`); two CSV
+resources with the same newest date fail Landing; a resource id listed twice collapses when identical and fails
+Landing otherwise. Version = Last-Modified; the file is downloaded only when its URL is not landed yet (each upload is
+a new dated path). Restart unit: the one file. Declared weekly, but nothing was published after 16 Sep 2024: a
+monthly run on the 28th makes one API request and downloads nothing until a new resource appears.
+
+| entity | what | period | updates |
+|---|---|---|---|
+| `ari_powiat_weekly` | `lb_zdarzen_med_ari` (medical events for ARI) and `lb_zdarzen_med` (all medical events), by ISO week (`rok_tydzien`), season and season week, age group (18) and powiat (TERYT, 380) | 2022-35 to 2024-37 | frozen since 16 Sep 2024 |
+
+Bronze `bronze.cez_ari_rows` (`ingestion/to_bronze/cez_ari/load.py`): one row per data row, the seven fields as
+published text under the file's column names. The column names must be exactly the layout (`sezon;tydzien_sezonu;
+rok_tydzien;grupa_wiekowa;teryt_pow;lb_zdarzen_med_ari;lb_zdarzen_med`, delimiter `;`); a row of another width,
+another layout or an empty file rejects the file into `bronze.cez_ari_rejected_files`. UTF-8 (the 2023 file), else
+Windows-1250 (the 2024 file); rows parsed by Arrow's CSV reader, every column as text.
+
+Silver `silver.cez_ari_weekly`: one row per ISO week x age group x powiat, both counts as columns (unpivoted they
+would be about 1.46 M rows). `week_start` is the Monday of the ISO week (D35). Two repairs of the 2024 file, each an
+explicit rule with the published text kept beside it: powiat codes lost their leading zero (`201`), so a 3-digit
+code is left-padded to 4 digits (`area_code_published` keeps the text; any other shape fails the completeness test);
+a spreadsheet turned two age groups into dates, `05.wrz` = `5-9` and `paź.14` = `10-14` (`age_group_published` keeps
+the text; any other label fails `accepted_values`). Counts as published; published zeros are kept; a cell that is not
+an integer (none in the file; the source has no suppression marker) gets status `unparsed` and no value, never 0, and
+fails the `accepted_values` test. Tests: the grain, closed lists (entity, frequency, the 18 age groups, statuses),
+not-null keys and `raw_sha256`, every Bronze entity yields Silver rows, and `cez_ari_weekly_complete`: 4-digit powiat
+codes, real ISO week labels, 380 powiats x 18 age groups in every week, no missing week, ARI events never above all
+events, one file.
+
+Gold (`poc_build_cez_ari`, registered in `warehouse/macros/sources/cez_ari.sql`): block `ari`, one measure
+`cez_ari:ari:medical_events:ari_events` (the ARI count) by powiat and week (frequency W, `date_key` = Monday),
+breakdown `{"age_group"}`. All medical events stay in Silver only (both counts would be about 1.46 M Gold rows). No
+all-ages total is derived. Geography: the 4-digit code → powiat through `geo` (`left(terc_code, 4)`). Unit
+`medical_events` (new, count, decimals 0). Draft KPI `ari_outpatient_events` (`health.public_health`, frequency W); no
+`kpi_v2_map` row and no metrics model: weekly series have no curated fact model yet (playbook "Time").
+
+Left out: the XLSX and HTML copies (the same report), the 2023 CSV (contained in the newest file).
+
+Dev trial TRIAL_RUN: TRIAL_NUMBERS
+
+Licence: `cc0_cez_ari`, open. The dataset record 3413 on dane.gov.pl states license_name "CC0 1.0" (read through the
+API in Dev probe 46403991867, 30 Nov 2026). Attribution given anyway: "Źródło: Centrum e-Zdrowia, dane.gov.pl".
