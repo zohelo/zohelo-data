@@ -23,10 +23,10 @@ def main() -> None:
     ).to_arrow()
     con.register("c", c)
     note(
-        "nuts ids 1 map rows PL82 to PL9 (code, key)",
+        "nuts ids 1 map rows PL82 to PL9 (code, key, names)",
         [list(r) for r in con.execute(
-            "select source_code, geography_key from m where source_code >= 'PL82' and source_code < 'PLA' "
-            "order by 1"
+            "select m.source_code, m.geography_key, list(distinct c.name_en) from m join c on c.code = m.source_code "
+            "where m.source_code >= 'PL82' and m.source_code < 'PLA' group by 1, 2 order by 1"
         ).fetchall()],
     )
     note(
