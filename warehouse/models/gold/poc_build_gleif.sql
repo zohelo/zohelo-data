@@ -7,7 +7,10 @@
    Geography: the country of the legal jurisdiction (US-DE → US) and, for entities under Polish
    jurisdiction with a Polish legal address, the voivodeship of that address (ISO 3166-2 PL-<TERC>,
    legacy letter codes included), both through map_geography; voivodeships do not add up to Poland
-   when the region is missing (about 5 %). #}
+   when the region is missing (about 5 %).
+   History (#2797, macros/snapshot_history.sql): the country and voivodeship totals by registration status
+   (is_total: entity status, legal form and entity category all _T) keep every snapshot date this table has held;
+   the breakdown series hold the newest snapshot only. #}
 with entities as (
     select
         substr(legal_jurisdiction, 1, 2) as country_code,
@@ -85,31 +88,35 @@ snapshot as (
         max(source_version) as source_version,
         any_value(raw_sha256) as raw_sha256
     from entities
+),
+
+newest as (
+    select
+        'gleif' as source_system,
+        'lei2' as block_id,
+        'GLEIF LEI records (golden copy)' as block_name,
+        'gleif:lei2:entities:' || c.registration_status as measure_key,
+        'Legal entities with an LEI, registration status ' || c.registration_status as measure_name,
+        c.registration_status as measure_codes,
+        'entities' as unit_code,
+        'legal entities' as unit_name,
+        c.geo_code as geography_source_code,
+        c.geography_key,
+        'D' as frequency,
+        cast(strptime(s.source_version, '%Y%m%dT%H%M%SZ') as date) as date_key,
+        cast(cast(strptime(s.source_version, '%Y%m%dT%H%M%SZ') as date) as varchar) as period_label,
+        cast(json_object(
+            'entity_category', c.entity_category, 'entity_status', c.entity_status, 'legal_form', c.legal_form
+        ) as varchar) as breakdown_json,
+        cast(null as varchar) as breakdown_label_json,
+        cast(null as varchar) as sex_code,
+        c.entity_category = '_T' and c.entity_status = '_T' and c.legal_form = '_T' as is_total,
+        cast(c.entities as double) as value,
+        'ok' as observation_status_key,
+        s.source_version,
+        s.raw_sha256
+    from counted as c
+    cross join snapshot as s
 )
 
-select
-    'gleif' as source_system,
-    'lei2' as block_id,
-    'GLEIF LEI records (golden copy)' as block_name,
-    'gleif:lei2:entities:' || c.registration_status as measure_key,
-    'Legal entities with an LEI, registration status ' || c.registration_status as measure_name,
-    c.registration_status as measure_codes,
-    'entities' as unit_code,
-    'legal entities' as unit_name,
-    c.geo_code as geography_source_code,
-    c.geography_key,
-    'D' as frequency,
-    cast(strptime(s.source_version, '%Y%m%dT%H%M%SZ') as date) as date_key,
-    cast(cast(strptime(s.source_version, '%Y%m%dT%H%M%SZ') as date) as varchar) as period_label,
-    cast(json_object(
-        'entity_category', c.entity_category, 'entity_status', c.entity_status, 'legal_form', c.legal_form
-    ) as varchar) as breakdown_json,
-    cast(null as varchar) as breakdown_label_json,
-    cast(null as varchar) as sex_code,
-    c.entity_category = '_T' and c.entity_status = '_T' and c.legal_form = '_T' as is_total,
-    cast(c.entities as double) as value,
-    'ok' as observation_status_key,
-    s.source_version,
-    s.raw_sha256
-from counted as c
-cross join snapshot as s
+{{ poc_snapshot_history('newest', 'is_total') }}
