@@ -8,7 +8,8 @@ models:
       (all_events), by ISO week (week_start = Monday), age group (18 groups, 0-4 to 85+) and powiat (4-digit TERYT
       code), weeks 2022-35 to 2024-37, frozen since the file of 16 Sep 2024. Counts as published (the register's
       "rates" are what the report derives; the file holds counts). Grain: period_label x age_group x area_code.
-      Non-integer text is status unparsed with no value, never 0. Trial run: see ingestion/sources/cez_ari.yaml.
+      Non-integer text is status unparsed with no value, never 0; a cell the file lacks (6 cells in 5 weeks) has no
+      row, never 0. Trial run: see ingestion/sources/cez_ari.yaml.
     tests:
       - unique:
           column_name: "concat_ws('|', period_label, age_group, area_code)"

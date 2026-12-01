@@ -11,7 +11,8 @@
    - ari_events (lb_zdarzen_med_ari: medical events reported for ARI, the report's outpatient consultations) and
      all_events (lb_zdarzen_med: all medical events), counts as published; published zeros are kept. *_status is 'ok'
      for an integer; any other text (the source has no marker) is 'unparsed' with no value, never 0, and fails the
-     accepted_values test. #}
+     accepted_values test. A cell the file lacks (6 of 731,880 in the file of 16 Sep 2024, presumably no medical event
+     at all: the file has no cell with 0 events) has no row here; it is never filled with 0. #}
 with newest as (
     select *
     from {{ source('cez_ari', 'cez_ari_rows') }}
