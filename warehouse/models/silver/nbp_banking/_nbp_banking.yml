@@ -101,7 +101,7 @@ models:
       (assets, loans and advances by sector, purpose and currency, impairment by stage, car loans, mortgages, debt
       instruments, liabilities, deposits, income statement cumulated from January) and of the 2 sheets of
       pozycje_pozabilansowe_OTC_EN.xlsx (OTC interest-rate and foreign-exchange derivatives, notional amounts), monthly
-      from 2018-01, and of the 37 data sheets of the four frozen workbooks of 13 Aug 2018 (Loans_and_advances,
+      from 2018-01, and of the 42 data sheets of the four frozen workbooks of 13 Aug 2018 (Loans_and_advances,
       Liabilities, Income_statement, Derivatives-otc; 2009-03, 2010-03 or 2011-01 to 2017-12), Poland's banking sector.
       Grain: entity x sheet_name x item_path x period_date; item_code is unique per period too. The item is the column's
       heading path (merged headings resolved, 'of which:' read with the heading on its left; see the model header).

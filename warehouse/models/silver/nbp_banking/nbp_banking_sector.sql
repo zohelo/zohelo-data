@@ -1,7 +1,7 @@
 {# NBP banking sector financial data (register PLG-037): every value of the banking-sector and OTC derivatives
    workbooks (2018-01 on, monthly) and of the four frozen workbooks of 13 Aug 2018 (2009/2010-2017), newest Landing
    copy in bronze.nbp_banking_cells. Grain: entity x sheet_name x item_path x period_date (one value a period).
-   Layout (header dump 46585355090), the same in all 55 data sheets:
+   Layout (header dump 46585355090), the same in all 62 data sheets:
    - one cell 'Period' heads the period column (column 1 in the current workbooks, 2 in the frozen ones); below it,
      one row per period 'YYYY-MM', with a trailing '*'...'*****' where the sheet's footnote (the rows under the last
      period, the same marks in the period column) reports a significant change against the period before, i.e. a

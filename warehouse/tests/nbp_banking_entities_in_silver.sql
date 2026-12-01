@@ -1,7 +1,7 @@
 -- nbp_banking: every workbook (entity) in Bronze yields Silver rows from its data sheets. A sheet whose period column
 -- or headings the Silver models no longer find would otherwise drop out silently; returns the entity and data sheet
 -- without Silver rows. The survey's 'Questions and definitions ' and 'Metadata' sheets are text and feed no model.
--- PLG-037 (banking sector data): every sheet with a 'Period' heading is a data sheet (55 of 62; the frozen workbooks'
+-- PLG-037 (banking sector data): every sheet with a 'Period' heading is a data sheet (62 of 69; the frozen workbooks'
 -- 'Scheme-*' navigation diagrams and 'About' pages have none).
 with bronze_sheets as (
     select distinct
