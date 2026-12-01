@@ -493,7 +493,8 @@ def silver_blocks(cat, source: str) -> dict[str, dict[str, Any]]:
     """Block -> its Silver files, their size and rows, and the digest of their names, from file lists only.
     An entity source: the partitions of its Silver table. A source of dbt tables: each declared table is
     one block holding all the table's data files (dbt writes new files when it rebuilds a table, so their
-    names tell a rebuild). A declared table that is missing or holds no file stops the run: it is a fault
+    names tell a rebuild); an incremental model's delete files count in the recipe too, and such a block is read
+    through an Iceberg scan (D44). A declared table that is missing or holds no file stops the run: it is a fault
     of the build, never a block that left the source, so nothing is removed from Gold for it."""
     spec = SOURCES[source]
     if "tables" not in spec:
@@ -506,18 +507,65 @@ def silver_blocks(cat, source: str) -> dict[str, dict[str, Any]]:
     out: dict[str, dict[str, Any]] = {}
     for block, (table_id, _) in spec["tables"].items():
         table = load_swapped(cat, table_id)
-        held = list(et.state(table, "").values())  # every file, whatever the table's partitioning
-        item = {
-            "paths": sorted(path for h in held for path in h["paths"]),
-            "bytes": sum(h["bytes"] for h in held),
-            "rows": sum(h["rows"] for h in held),
+        data, deletes = dbt_table_files(table)
+        item: dict[str, Any] = {
+            "paths": sorted(data),
+            "bytes": sum(data.values()),
+            "rows": table_rows(table),
         }
         if not item["paths"]:
             raise RuntimeError(f"{source}: {'.'.join(table_id)} holds no data file; nothing is built or removed")
-        names = "\n".join(et.recipe_of(p) for p in item["paths"])
+        names = "\n".join(et.recipe_of(p) for p in sorted([*data, *deletes]))
         item["silver_recipe"] = sha256(names.encode()).hexdigest()[:16]
+        if deletes:
+            # An incremental model (strategy silver_units, D44) replaced some of its units: its data files still
+            # hold the deleted rows, so the block is read through an Iceberg scan of this snapshot (work()).
+            item["scan"] = {"table": list(table_id), "snapshot_id": table.current_snapshot().snapshot_id}
         out[block] = item
     return out
+
+
+def dbt_table_files(table) -> tuple[dict[str, int], list[str]]:
+    """The live files of a dbt Silver table, from its file list only: data file -> bytes, and the delete files
+    (position or equality deletes, which an incremental model's replacements write; D44)."""
+    if table.current_snapshot() is None:
+        return {}, []
+    files = table.inspect.files()
+    data: dict[str, int] = {}
+    deletes: list[str] = []
+    for path, content, size in zip(  # noqa: B905 - columns of one arrow table
+        files.column("file_path").to_pylist(),
+        files.column("content").to_pylist(),
+        files.column("file_size_in_bytes").to_pylist(),
+    ):
+        if content == 0:
+            data[path] = size
+        else:
+            deletes.append(path)
+    return data, deletes
+
+
+def table_rows(table) -> int:
+    """Rows of a table's current snapshot, net of position deletes, from its summary (no file read)."""
+    snapshot = table.current_snapshot()
+    summary = snapshot.summary if snapshot and snapshot.summary else None
+    if summary is None:
+        return 0
+    return int(summary["total-records"] or 0) - int(summary["total-position-deletes"] or 0)
+
+
+def scan_local(scan: dict[str, Any], directory: Path) -> list[str]:
+    """A block whose dbt Silver table has delete files (silver_blocks): the table's planned snapshot read through
+    pyiceberg, which applies the deletes, written to one local Parquet file."""
+    import pyarrow.parquet as pq
+
+    from ingestion.common.r2 import catalog
+
+    table = load_swapped(catalog(), tuple(scan["table"]))
+    data = bf.retry(lambda: table.scan(snapshot_id=scan["snapshot_id"]).to_arrow(), "silver_scan")
+    path = directory / "silver-scan.parquet"
+    pq.write_table(data, path, row_group_size=ROW_GROUP)
+    return [str(path)]
 
 
 def model_digest(source: str) -> str:
@@ -806,7 +854,10 @@ def work(source: str, item: dict[str, Any], lookups: dict[str, str], memory: str
     started = time.monotonic()
     try:
         client, bucket = s3(), req("STORAGE_LAKEHOUSE_BUCKET_NAME")
-        inputs = fetch(client, item["paths"], work_dir) if spec.get("local_input") else item["paths"]
+        if item.get("scan"):
+            inputs = scan_local(item["scan"], work_dir)
+        else:
+            inputs = fetch(client, item["paths"], work_dir) if spec.get("local_input") else item["paths"]
         extra = item.get("with", {})
         if spec.get("local_input"):
             extra = {relation: fetch(client, paths, work_dir, relation) for relation, paths in extra.items()}
