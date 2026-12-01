@@ -51,6 +51,7 @@ select
     b.rdos,
     b.voivodeships,
     b.voivodeship_codes,
+    b.voivodeship_parts,
     b.voivodeship_count,
     case
         when b.voivodeship_count <> 1 then '_Z'
