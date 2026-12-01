@@ -101,4 +101,10 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    import traceback
+
+    try:
+        main()
+    except Exception:
+        annotate("error", "probe failed", traceback.format_exc()[-3500:])
+        raise
