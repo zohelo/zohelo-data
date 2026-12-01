@@ -30,7 +30,28 @@ archive_policy:
   prune: report
 bronze: [bronze.nfz_waiting_times_queues, bronze.nfz_waiting_times_rejected_files]
 silver: [silver.nfz_waiting_times_queues, silver.nfz_waiting_times_providers, silver.nfz_waiting_times_monthly]
-gold: [gold.build_nfz_waiting_times, gold.metrics_waiting_list_persons, gold.metrics_waiting_lists]
+# The curated build_nfz_waiting_times (monthly counts by voivodeship, its own keys) and the metrics are the KPI layer;
+# every published statistic of every queue entry of silver.nfz_waiting_times_queues goes to Gold by rule, written by
+# gold.observations (warehouse/observations.py, D35), not by dbt; the Silver table is one block (rule in
+# docs/sources/nfz_waiting_times.md "Gold by rule").
+gold:
+  - gold.build_nfz_waiting_times
+  - gold.metrics_waiting_list_persons
+  - gold.metrics_waiting_lists
+  - gold.nfz_waiting_times_observations
+  - gold.nfz_waiting_times_series
+  - gold.nfz_waiting_times_measures
+  - gold.nfz_waiting_times_geography
+  - gold.observations_rejected
+# Per-block Gold (D35): persons awaiting, persons removed, the provider's and NFZ's average waiting period of each queue
+# entry, monthly (M), by the NFZ branch's voivodeship (static map rows), breakdown benefit x provider x place x queue;
+# values and units as published (persons, days). nfz_waiting_times_monthly is wholly in the curated block (zohelo
+# counts) and nfz_waiting_times_providers is an entity table of counts derived from the queue entries: neither is a
+# block. Dev trial: see the PR and docs/sources/nfz_waiting_times.md.
+gold_observations:
+  tables:
+    nfz_waiting_times_queues: gold_nfz_waiting_times_build
+  geo_map: true
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   nfz_waiting_times_queues: {rows: 225000}  # 148,144 (Dev trial 45705953620; newest month only)
   nfz_waiting_times_providers: {rows: 18000}  # 11,939 (Dev trial 45705953620; newest month only)
@@ -45,4 +66,8 @@ bronze_latest_only: true   # policy #822/#845: a Bronze load removes superseded 
 # months (about 100 rows each), rebuilt in full.
 refresh: {mode: full, decided: "D32 + #2956"}
 
-activities: [landing.inspect, landing.extract, landing.verify, bronze.load, bronze.verify, landing.archive, archive.prune]
+# gold.observations (owner decisions O36, O43; D35): the last step of the full dataflow keeps the per-block Gold tables
+# current with the Silver table dbt rebuilt; the first load is started by hand (Pipeline run "gold: observations",
+# filter *), and every later run continues it.
+activities: [landing.inspect, landing.extract, landing.verify, bronze.load, bronze.verify, landing.archive, archive.prune,
+             gold.observations]
