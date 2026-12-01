@@ -11,3 +11,7 @@ lsu,SD,livestock units,sztuki duże (przeliczeniowe),false,lsu,1,LSU
 awu,AWU,annual work units (full-time equivalents),roczne jednostki pracy (pełnozatrudnieni),false,awu,1,AWU
 thousand_awu,tys. AWU,thousand annual work units,tysiące rocznych jednostek pracy,false,awu,1000,thousand AWU
 thousand_eur,tys. EUR,thousand euro,tysiące euro,false,eur,1000,thousand EUR
+thousand_lsu,tys. SD,thousand livestock units,tysiące sztuk dużych (przeliczeniowych),false,lsu,1000,thousand LSU
+lsu_per_100_ha,SD/100 ha UR,livestock units per 100 ha of agricultural land,sztuki duże na 100 ha użytków rolnych,true,lsu_per_100_ha,1,LSU/100 ha
+thousand_pieces,tys. szt.,thousand pieces,tysiące sztuk,false,pieces,1000,thousand pcs
+pieces_per_100_ha,szt./100 ha UR,pieces per 100 ha of agricultural land,sztuki na 100 ha użytków rolnych,true,pieces_per_100_ha,1,pcs/100 ha

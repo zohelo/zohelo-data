@@ -13,3 +13,7 @@ gus_psr2020,lsu,,lsu
 gus_psr2020,thousand_awu,,thousand_awu
 gus_psr2020,thousand_persons,,thousand_persons
 gus_psr2020,thousand_eur,,thousand_eur
+gus_psr2020,thousand_lsu,,thousand_lsu
+gus_psr2020,lsu_per_100_ha,,lsu_per_100_ha
+gus_psr2020,thousand_pieces,,thousand_pieces
+gus_psr2020,pieces_per_100_ha,,pieces_per_100_ha
