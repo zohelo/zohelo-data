@@ -70,6 +70,9 @@ gold: [gold.build_nbp_monetary, gold.nbp_monetary_observations, gold.nbp_monetar
        gold.nbp_monetary_geography, gold.observations_rejected]
 # Per-block Gold (D35; rule in docs/sources/nbp_monetary.md "Gold by rule"): every item of every table of the eight
 # workbooks, monthly, Poland; values and units as published (PLN million, per cent); the published 'n/a' is no row.
+# Dev trial 46593497927 (#3496, Silver of main built from production Bronze): 462,376 rows (every Silver row with a
+# number), 1,372 series and measures, 0 duplicates by series_key x date_key, 0 rejected; every row of
+# build_nbp_monetary found in it.
 gold_observations:
   tables: {nbp_monetary_series: gold_nbp_monetary_build}
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)

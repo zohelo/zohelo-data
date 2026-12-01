@@ -39,7 +39,12 @@ number and guarded by its label (`tests/nbp_monetary_selected_items.sql`).
 every table of the eight workbooks, goes to the per-block Gold tables (`gold.nbp_monetary_observations`, `_series`,
 `_measures`, `_geography`; activity `gold.observations`, D35; rule under "Gold by rule" below). The curated
 `build_nbp_monetary`, its KPIs and seeds stay the KPI layer and are unchanged; each of its rows is also a row of the
-new table (same workbook, sheet, table, item code, month and value). TRIAL_NUMBERS
+new table (same workbook, sheet, table, item code, month and value). Dev trial 46593497927 (1 Dec 2026; production
+had Bronze but no Silver yet, so the trial built Silver of main from production `bronze.nbp_monetary_cells`, workbook
+versions of 18-23 Nov 2026): 462,376 rows, every Silver row with a number (462,388 rows, 12 `n/a`), 1,372 series and
+measures (1,325 in PLN million, 47 in per cent; 28 of them carry the item label because NBP repeats their number),
+December 1996 to October 2026; 0 duplicates by series_key × date_key; all 3,134 curated rows found with the same value.
+Poland, October 2026: M3 2,993,114.892 PLN million, M3 annual growth (transactions) 11.7451 %.
 
 **Terms.** NBP website terms (https://static.nbp.pl/dokumenty/regulaminy/regulamin_nbppl_en.pdf): saving and copying
 "for personal use", the source and a link to www.nbp.pl must be given; reuse is not stated, so the licence is
