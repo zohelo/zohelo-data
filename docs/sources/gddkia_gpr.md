@@ -22,7 +22,16 @@ syntheses, editions before 2020/21 (archive site, not reachable from runners).
 measured section and vehicle class and each section's length, both road classes and both editions, goes to the
 per-block Gold tables (`gold.gddkia_gpr_observations`, `_series`, `_measures`, `_geography`; activity
 `gold.observations`, D35; rule under "Gold by rule" below). The curated `build_gddkia_gpr`, its KPI and the published
-layer are unchanged. TRIAL_EVIDENCE
+layer are unchanged. Dev trial 46627165149 (1 Dec 2026; production had Bronze from Pipeline run 46623640415 but no
+Silver yet, so main's Silver model was built from it into scratch, its yml tests passing): 104,497 rows, every one of
+the 93,364 measured SDRR cells of the 94,793 Silver rows (1,429 `-` cells left out) and the 11,133 section lengths;
+68,301 series, 22 measures, editions 2020/21 (47,657 rows) and 2025 (56,840); 0 duplicates by series_key x date_key,
+0 rejected; all 16 voivodeship codes matched; 1,322 published zeros kept as 0. The curated network means recomputed
+from the new rows equal all 68 motor-vehicle values of `build_gddkia_gpr` (national roads, Poland: 13,568 vehicles
+per day in 2020/21, 14,872 in 2025). Busiest national-road section of 2025: S8 in Warsaw, section 10944 (Prymasa
+Tysiąclecia – Powązkowska), 195,600 vehicles per day. Across the editions, 1,928 national-road and 2,732
+voivodeship-road sections carry the same road and section number in both; 200 section numbers belong to another road
+in 2025 and start a new series.
 
 ## Gold by rule
 
@@ -44,7 +53,10 @@ code), through the source's static rows of the map; a code without a Gold area w
 breakdown is `{"road": <road number>, "section": <section number, 5 digits>}`, with the road number and the section
 name as label: a section is a point of the census, not a total, and no row is a sum over sections (the curated network
 means are zohelo calculations and stay in `build_gddkia_gpr`). The road number is part of the key so that a section
-number GDDKiA gives to another road in a later edition does not continue the earlier section's series.
+number GDDKiA gives to another road in a later edition does not continue the earlier section's series. GDDKiA does
+not state that a section number keeps its stretch between editions (names match for about half of the sections that
+keep road and number, often with changed spelling), so a series over both editions is a section key, not a certified
+same stretch.
 
 **Cells that are not plain observed values.** `-` (no measurement on the section; `value_status` `not_measured` in
 Silver, no value) is no row, never 0. A published 0 stays 0. The length is the section's own attribute, which Silver

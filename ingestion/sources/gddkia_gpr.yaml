@@ -33,7 +33,9 @@ gold: [gold.build_gddkia_gpr, gold.metrics_average_daily_traffic_national_roads,
 # Per-block Gold (D35; rule in docs/sources/gddkia_gpr.md "Gold by rule"): every measured section x vehicle class x
 # edition SDRR and each section's length, values and units as published; the area is the voivodeship the file states
 # for the section, through the source's static TERYT rows of gold.map_geography; road and section in the breakdown.
-# TRIAL_EVIDENCE
+# Dev trial 46627165149 (#3515; Silver of main built from production Bronze of 1 Dec into scratch): 104,497 rows
+# (93,364 measured SDRR cells of the 94,793 Silver rows, 11,133 section lengths), 68,301 series, 22 measures,
+# 0 duplicates by series_key x date_key, 0 rejected; 16 voivodeship codes, all matched.
 gold_observations:
   tables:
     gddkia_gpr_sdrr: gold_gddkia_gpr_build
