@@ -25,7 +25,25 @@ archive_policy:
   prune: report
 bronze: [bronze.kowr_markets_cells, bronze.kowr_markets_rejected_files]
 silver: [silver.kowr_markets_fob_prices, silver.kowr_markets_eu_prices, silver.kowr_markets_exchange_offers]
-gold: [gold.build_kowr_markets]
+# The curated build_kowr_markets (FOB block, its own keys) is the KPI layer; every published price of the three Silver
+# tables goes to Gold by rule, written by gold.observations (warehouse/observations.py, D35), not by dbt; each Silver
+# table is one block (rule in docs/sources/kowr_markets.md "Gold by rule").
+gold:
+  - gold.build_kowr_markets
+  - gold.kowr_markets_observations
+  - gold.kowr_markets_series
+  - gold.kowr_markets_measures
+  - gold.kowr_markets_geography
+  - gold.observations_rejected
+# Per-block Gold (D35): FOB prices daily at the quotation date (D), the EU purchase prices by member state and the
+# exchange offers weekly (W, the week's Monday); values and units as published (EUR_T, PLN_T); areas through the
+# source's static rows of gold.map_geography; a period of two weeks (EU 18-31.12.2023) is not loaded, never folded.
+gold_observations:
+  tables:
+    kowr_markets_fob_prices: gold_kowr_markets_build
+    kowr_markets_eu_prices: gold_kowr_markets_build_eu
+    kowr_markets_exchange_offers: gold_kowr_markets_build_exchange
+  geo_map: true
 full_rebuild:   # model: {rows: ceiling} (owner policy #822); about 1.5 x the rows of Dev trial 45920665418 (Mar 2023 to
   # Nov 2026, 149 of 179 reports loaded); growth about 9 FOB rows, 84 EU rows and 5 exchange rows a week
   kowr_markets_fob_prices: {rows: 1750}  # 1,158
@@ -38,4 +56,8 @@ bronze_latest_only: true   # policy #822/#845: a Bronze load removes superseded 
 # small, so every layer is rebuilt in full.
 refresh: {mode: full, decided: "D32 + #457"}
 
-activities: [landing.inspect, landing.extract, landing.verify, bronze.load, bronze.verify, landing.archive, archive.prune]
+# gold.observations (owner decisions O36, O43; D35): the last step of the full dataflow keeps the per-block Gold tables
+# current with the Silver tables dbt rebuilt; the first load is started by hand (Pipeline run "gold: observations",
+# filter *), and every later run continues it.
+activities: [landing.inspect, landing.extract, landing.verify, bronze.load, bronze.verify, landing.archive, archive.prune,
+             gold.observations]
