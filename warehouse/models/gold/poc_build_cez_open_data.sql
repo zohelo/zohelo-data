@@ -100,6 +100,16 @@ obs as (
     select * from coverage
 ),
 
+keyed as (
+    select
+        *,
+        case
+            when regexp_full_match(area_code, '[0-9]{7}') then 'g' || left(area_code, 6)
+            else area_code
+        end as geo_code
+    from obs
+),
+
 measures as ({{ poc_cez_open_data_measures() }}),
 
 geo_map as (
@@ -136,7 +146,6 @@ select
     'ok' as observation_status_key,
     o.source_version,
     o.raw_sha256
-from obs as o
+from keyed as o
 inner join measures as m on o.measure_code = m.measure_code
-left join geo_map as g
-    on case when length(o.area_code) = 7 then 'g' || left(o.area_code, 6) else o.area_code end = g.source_code
+left join geo_map as g on o.geo_code = g.source_code
