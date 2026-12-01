@@ -1,0 +1,57 @@
+source_system: nbp_banking
+description: "Narodowy Bank Polski — capital adequacy of the banking sector (COREP, quarterly) and the senior loan officer opinion survey on bank lending policy and credit demand (quarterly), XLSX workbooks"
+
+# Extraction strategy (docs/landing.md). Registers PLG-038 (capital adequacy, COREP) and PLG-044 (senior loan officer
+# survey), Tasks #3464 and #3465. Bulk feature: NBP publishes each table as one complete workbook at a fixed URL on
+# static.nbp.pl, with the whole history in every release. The nbp.pl pages that link them answer runners with a
+# bot-protection page, which we never work around; the owner copied the file links in a browser (30 Nov 2026, #2873
+# comment 7275670218), and static.nbp.pl answers runners (robots.txt 404, no rules; Dev probe 46403991867, layout
+# probe 46553206750). Landed through the shared bulk_file pattern, one request at a time; version = Last-Modified, a
+# copy is written only when the SHA-256 changed. Restart unit: one file. Not declared: the banking-sector workbook
+# (PLG-037, 4.5 MB, a later step of this source), the Polish copies and the survey reports (PDF).
+extraction:
+  kind: bulk_file
+  bulk_file:
+    files:
+      # PLG-038
+      - entity: capital_adequacy        # capital ratios and own funds of the banking sector, quarterly (~24 kB)
+        url: https://static.nbp.pl/dane/statystyka/inne/capital_adequacy_corep_its.xlsx
+        format: raw
+        version: last_modified
+      # PLG-044
+      - entity: credit_survey_net       # senior loan officer survey, net percentages (~146 kB)
+        url: https://static.nbp.pl/dane/rynek-kredytowy/source-net.xlsx
+        format: raw
+        version: last_modified
+      - entity: credit_survey_dif       # the same survey, diffusion indices (~146 kB)
+        url: https://static.nbp.pl/dane/rynek-kredytowy/source-dif.xlsx
+        format: raw
+        version: last_modified
+  initial: bulk
+  production: snapshot                  # each workbook holds the whole history, earlier periods revised in place
+  incremental_policy: changed_since_last  # Last-Modified / SHA-256
+  schedule: # UTC; release: both quarterly. The survey with its report in late January, April, July and October
+    # (files of 26 Oct 2026); COREP about ten weeks after the quarter (file of 7 Sep 2026 for June). One run a quarter
+    # after each: unchanged files are not landed again.
+    - {cron: "41 13 6 2,5,8,11 *", run: "full dataflow: landing → bronze → silver → gold → portal"}
+    - {cron: "41 13 24 3,6,9,12 *", run: "full dataflow: landing → bronze → silver → gold → portal"}
+
+landing: 01_landing/nbp_banking/
+archive_policy:
+  move: true
+  retention: {keep_latest: 1, keep_days: 90}
+  prune: report   # each version is the whole history; a revision of past periods replaces them
+bronze: [bronze.nbp_banking_cells, bronze.nbp_banking_rejected_files]
+silver: [silver.nbp_banking_capital_adequacy, silver.nbp_banking_credit_survey]
+gold: [gold.build_nbp_banking]
+full_rebuild:   # model: {rows: ceiling} (owner policy #822)
+  nbp_banking_capital_adequacy: {rows: 1800}  # 1,194 measured (Dev trial 46555481004): 24 items x 50 quarters, 2014Q1..2026Q2, less confidential cells
+  nbp_banking_credit_survey: {rows: 25400}  # 16,928 measured (the same trial): 2 statistics x 92 series x 92 surveys
+  poc_build_nbp_banking: {rows: 27200}  # 18,122 measured (the same trial): 208 measures, Poland, Q
+
+bronze_latest_only: true   # policy #822/#845: a Bronze load removes superseded versions
+# Refresh policy for all layers (D32): three workbooks of together about 320 kB (about 19,000 cells), each replaced
+# whole after its quarterly release; small, rebuilt in full.
+refresh: {mode: full, decided: "D32 + #3464"}
+
+activities: [landing.inspect, landing.extract, landing.verify, bronze.load, bronze.verify, landing.archive, archive.prune]

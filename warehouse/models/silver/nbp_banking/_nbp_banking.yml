@@ -1,0 +1,97 @@
+version: 2
+models:
+  - name: nbp_banking_capital_adequacy
+    description: >-
+      NBP capital adequacy of the banking sector (PLG-038, COREP ITS, capital_adequacy_corep_its.xlsx): every value of
+      the sheets Capital_Ratio (own funds, CET1 and Tier 1 capital, total risk exposure amount and its credit,
+      operational and market components, total capital, CET1 and Tier 1 ratios) and Own_Funds (CET1 components,
+      Additional Tier 1 and Tier 2 capital), quarterly from 2014Q1, Poland's banking sector. Grain: sheet_name x
+      item_code x period_date. Values as stored (PLN million, per cent), never rescaled; a cell left empty for
+      statistical confidentiality is no row. Layout and trial run: see the model header and
+      ingestion/sources/nbp_banking.yaml.
+    tests:
+      - unique:
+          column_name: "concat_ws('|', sheet_name, item_code, period_date)"
+    columns:
+      - name: sheet_name
+        tests: [not_null, {accepted_values: {arguments: {values: [Capital_Ratio, Own_Funds]}}}]
+      - name: item_code
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - own_funds
+                  - cet1_capital
+                  - tier1_capital
+                  - total_risk_exposure
+                  - rwea_credit
+                  - rwea_credit_sa
+                  - rwea_credit_irb
+                  - rea_operational
+                  - rea_operational_bia
+                  - rea_market
+                  - rea_market_sa
+                  - total_capital_ratio
+                  - cet1_ratio
+                  - tier1_ratio
+                  - cet1_instruments
+                  - retained_earnings
+                  - retained_earnings_previous_years
+                  - eligible_profit
+                  - eligible_loss
+                  - other_reserves
+                  - general_banking_risk_funds
+                  - at1_capital
+                  - tier2_capital
+      - name: unit_code
+        tests: [not_null, {accepted_values: {arguments: {values: [mln_pln, pct]}}}]
+      - name: frequency
+        tests: [not_null, {accepted_values: {arguments: {values: [Q]}}}]
+      - name: period_month
+        tests: [not_null, {accepted_values: {arguments: {values: [3, 6, 9, 12]}}}]
+      - name: period_date
+        tests: [not_null]
+      - name: value
+        tests: [not_null]
+      - name: cell_status
+        tests: [not_null, {accepted_values: {arguments: {values: [ok]}}}]
+      - name: raw_sha256
+        tests: [not_null]
+  - name: nbp_banking_credit_survey
+    description: >-
+      NBP senior loan officer opinion survey (PLG-044, source-net.xlsx and source-dif.xlsx): every value of the sheet
+      Time series of both workbooks, one survey a quarter from the survey of January 2004 (state questions from
+      2003Q4): 17 questions on credit standards, terms, the factors behind them and loan demand, for enterprises
+      (questions 1-7) and households (8-17), each item as a net percentage (statistic_code net) and a diffusion index
+      (diffusion), stored as fractions (0.25 = 25%). State questions (horizon S) are dated by the quarter they
+      describe, prediction questions (P) by the quarter they ask about, the quarter the survey is run in. Grain:
+      statistic_code x question_no x item_code x period_date. Values as stored; an empty cell is no row.
+    tests:
+      - unique:
+          column_name: "concat_ws('|', statistic_code, question_no, item_code, period_date)"
+    columns:
+      - name: statistic_code
+        tests: [not_null, {accepted_values: {arguments: {values: [net, diffusion]}}}]
+      - name: question_no
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+      - name: horizon
+        tests: [not_null, {accepted_values: {arguments: {values: [S, P]}}}]
+      - name: item_code
+        tests: [not_null]
+      - name: unit_code
+        tests: [not_null, {accepted_values: {arguments: {values: [share]}}}]
+      - name: frequency
+        tests: [not_null, {accepted_values: {arguments: {values: [Q]}}}]
+      - name: period_date
+        tests: [not_null]
+      - name: value
+        tests: [not_null]
+      - name: cell_status
+        tests: [not_null, {accepted_values: {arguments: {values: [ok]}}}]
+      - name: raw_sha256
+        tests: [not_null]
