@@ -1,10 +1,11 @@
-{# Per-block incremental Gold models (#3204 PR B, decision D39): the five facts and poc_dim_series. Each row carries
-   its block model in `gold_block` (poc_observations). In the changed-only build warehouse/changed.py lists the
+{# Incremental models. Per-block Gold (#3204 PR B, decision D39): the five facts and poc_dim_series; per-unit Silver
+   (decision D44, strategy silver_units at the end of this file): silver.ilostat_observations.
+   Per-block Gold models: each row carries its block model in `gold_block` (poc_observations). In the changed-only build warehouse/changed.py lists the
    blocks to replace (`changed_blocks`) and warehouse/build.py passes them as a dbt var; the model reads only those
    blocks (poc_observations(is_incremental())) and this strategy replaces them in its table. #}
 
-{# The `full_refresh` config of a per-block incremental model: true when the plan lists the model under
-   `full_refresh` (code changed, no build properties, table missing, too many position deletes, file growth) or
+{# The `full_refresh` config of an incremental model (per-block Gold, or per-unit Silver, D44): true when the plan
+   lists the model under `full_refresh` (code changed, no build properties, table missing, too many position deletes, file growth) or
    when the build is not the changed-only plan (no var `changed_blocks`: an explicit filter or "fqn:*" rebuilds it
    in full, as a table was); else none, so dbt's own --full-refresh flag still applies. #}
 {% macro poc_block_full_refresh(model_name) %}
@@ -40,4 +41,44 @@
 {# 'a', 'b' from a list of names. #}
 {% macro poc_quoted(names) %}
     {%- for name in names -%}'{{ name | replace("'", "''") }}'{{ ', ' if not loop.last }}{%- endfor -%}
+{% endmacro %}
+
+{# incremental_strategy='silver_units' (decision D44, #2832): a Silver model whose rows each come from one unit (the
+   config `unique_key`, one column, e.g. the Bronze entity) and that, in an incremental run, selects every row of
+   the units it rebuilds (only those). Deletes the target's rows of the units in the temp relation, then inserts
+   the temp relation: the units read are replaced whole and the others are left as they are. One explicit
+   transaction, one Iceberg commit, as gold_blocks above. A unit that left Bronze altogether is not seen by an
+   incremental run; the full refresh (every build that is not the changed-only plan) removes it. #}
+{% macro get_incremental_silver_units_sql(arg_dict) %}
+    {%- set target = arg_dict['target_relation'] -%}
+    {%- set unit = arg_dict['unique_key'] -%}
+    {%- if unit is none or unit is not string -%}
+        {{ exceptions.raise_compiler_error("silver_units needs unique_key: one column naming the unit") }}
+    {%- endif -%}
+    {%- set columns = arg_dict['dest_columns'] | map(attribute='quoted') | join(', ') -%}
+    {%- do adapter.ensure_transaction() -%}
+    delete from {{ target }}
+    where {{ unit }} in (select {{ unit }} from {{ arg_dict['temp_relation'] }});
+    insert into {{ target }} ({{ columns }})
+    select {{ columns }} from {{ arg_dict['temp_relation'] }}
+{% endmacro %}
+
+{# The filter of a silver_units model's Bronze rows: in an incremental run, the units whose newest copy in
+   `source_relation` (max of `version_column`, two columns read) is not the copy the model's table holds, or that it
+   does not hold yet; otherwise (a full build) true. #}
+{% macro poc_changed_units(unit, source_relation, version_column='ingested_at') %}
+    {%- if is_incremental() -%}
+    {{ unit }} in (
+        select bronze.{{ unit }}
+        from (
+            select {{ unit }}, max({{ version_column }}) as copy_at from {{ source_relation }} group by 1
+        ) as bronze
+        left join (
+            select {{ unit }}, max({{ version_column }}) as copy_at from {{ this }} group by 1
+        ) as held on bronze.{{ unit }} = held.{{ unit }}
+        where held.copy_at is distinct from bronze.copy_at
+    )
+    {%- else -%}
+    true
+    {%- endif -%}
 {% endmacro %}
