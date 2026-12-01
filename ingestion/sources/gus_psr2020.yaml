@@ -15,6 +15,10 @@ description: "GUS — Powszechny Spis Rolny 2020 (agricultural census 2020), tab
 # Dev trial 46539358168 (#2922 step 2, test/2922-psr-matrix): part 1 TABL. 3 to 9, 11 and 12 in silver.gus_psr2020_matrix,
 # 20,352 rows, 591 item paths, every value cell of the sheets read; gold.observations (--trial) built the block
 # gus_psr2020_matrix: 19,992 rows and series, 1,416 measures, 0 duplicates by series_key x date_key, 0 rejected.
+# Dev trial 46567537937 (#2922 step 4, test/2922-psr-national): part 1 TABL. 2 and 10 and twelve national tables of
+# the annex (explicit row lists, warehouse/macros/gus_grid.sql) add 1,712 Silver rows (22,064); annex Tabl. 31 adds
+# 238 curated rows (2,856); main's rows unchanged; gold.observations (--trial): 21,702 rows, 20,926 series, 1,498
+# measures, 0 duplicates by series_key x date_key, 0 rejected.
 extraction:
   kind: bulk_file
   bulk_file:
@@ -44,19 +48,19 @@ archive_policy:
   prune: report
 bronze: [bronze.gus_psr2020_cells, bronze.gus_psr2020_rejected_files]
 silver: [silver.gus_psr2020_tables, silver.gus_psr2020_matrix]
-# The curated build_gus_psr2020 (gus_psr2020_tables: part 2, part 1 TABL. 1, the annex) is the KPI layer; the part 1
-# characteristics matrices (silver.gus_psr2020_matrix, #2922) go to Gold by rule, written by gold.observations
-# (warehouse/observations.py, D35), not by dbt; the block is the Silver table.
+# The curated build_gus_psr2020 (gus_psr2020_tables: part 2, part 1 TABL. 1, the annex's voivodeship tables) is the KPI
+# layer; the national tables (silver.gus_psr2020_matrix: part 1 TABL. 2 to 12, the annex's national tables; #2922) go to
+# Gold by rule, written by gold.observations (warehouse/observations.py, D35), not by dbt; the block is the Silver table.
 gold: [gold.build_gus_psr2020, gold.gus_psr2020_observations, gold.gus_psr2020_series, gold.gus_psr2020_measures,
        gold.gus_psr2020_geography, gold.observations_rejected]
-# Per-block Gold (D35; rule in docs/sources/gus_psr2020.md "Gold by rule"): every item of part 1 TABL. 3 to 9, 11 and
-# 12 (national tables, geography PL, no lookup).
+# Per-block Gold (D35; rule in docs/sources/gus_psr2020.md "Gold by rule"): every item of part 1 TABL. 2 to 12 and of
+# the annex's national tables (geography PL, no lookup).
 gold_observations:
   tables: {gus_psr2020_matrix: gold_gus_psr2020_build}
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
-  gus_psr2020_tables: {rows: 3900}  # 2,618 rows, censuses 2010 and 2020 (Dev trial 46516338717)
-  poc_build_gus_psr2020: {rows: 3900}  # 2,618 (Dev trial 46516338717)
-  gus_psr2020_matrix: {rows: 31000}  # 20,352 (part 1 TABL. 3 to 9, 11 and 12; #2922, Dev trial 46539358168)
+  gus_psr2020_tables: {rows: 4300}  # 2,856 rows, censuses 2010 and 2020 (with annex Tabl. 31; Dev trial 46567537937)
+  poc_build_gus_psr2020: {rows: 4300}  # 2,856 (Dev trial 46567537937)
+  gus_psr2020_matrix: {rows: 33000}  # 22,064 (part 1 TABL. 2 to 12, annex national tables; #2922, Dev trial 46567537937)
 
 bronze_latest_only: true   # policy #822/#845
 # Refresh policy for all layers (D32): one workbook of a one-off census; small, rebuilt in full.
