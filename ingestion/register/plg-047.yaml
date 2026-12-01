@@ -2,7 +2,8 @@ id: PLG-047
 name: International reserves and foreign currency liquidity (IMF template)
 short_name: NBP reserves and FX liquidity
 provider: Narodowy Bank Polski (NBP)
-status: approved
+source_system: nbp_reserves
+status: built
 family: C
 kpi: true
 geography: Poland
