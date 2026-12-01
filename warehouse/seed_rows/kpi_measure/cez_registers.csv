@@ -1,0 +1,4 @@
+kpi_key,source_system,measure_key_pattern,definition,priority,unit_key
+active_pharmacies,cez_registers,cez_registers:pharmacies:facilities:active_pharmacies,"Rejestr Aptek, pharmacies with status AKTYWNA on the export day, type as breakdown, Poland, voivodeship and powiat",1,
+medicinal_products_registered,cez_registers,cez_registers:medicinal_products:medicinal_products:listed,"Rejestr Produktów Leczniczych, every product on the export day, product type, procedure and ATC group as breakdowns, Poland",1,
+active_pharmaceutical_wholesalers,cez_registers,cez_registers:wholesalers:facilities:active_wholesalers,"Rejestr Hurtowni Farmaceutycznych, wholesalers with status Aktywna on the export day, type as breakdown, Poland and voivodeship",1,
