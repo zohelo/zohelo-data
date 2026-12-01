@@ -1,0 +1,319 @@
+"""Dev trial (scratch only): per-block Gold of NBP monetary statistics, nbp_monetary (#3496).
+
+Runs warehouse/observations.py for nbp_monetary into the scratch namespace and prefix zz_dev_nbpmongold: the
+first-load guard, the load, a second run with nothing to do, then checks of the scratch tables against production
+Silver (expected rows = Silver rows with status ok, a finite value and a month ending by the version day, per
+workbook), the grain (series_key x date_key), null keys, units against the unit_map seed rows, the repeated item
+codes, Poland's newest values, and every row of the curated gold.build_nbp_monetary looked up in the new table by
+workbook, sheet, table, item code, month and value. Reads production Silver and the curated build table; writes
+nothing outside the scratch, which it removes. At most 10 annotations. Deleted before merge.
+
+python -m dev.nbp_monetary_gold_trial
+"""
+
+from __future__ import annotations
+
+import contextlib
+import csv
+import glob
+import os
+import subprocess
+import tempfile
+import time
+import traceback
+
+import duckdb
+
+from ingestion.common import entity_tables as et
+from ingestion.common.r2 import catalog, req, s3
+from ingestion.common.report import annotate
+from warehouse import observations as obs
+
+NS = "zz_dev_nbpmongold"
+SOURCE = "nbp_monetary"
+
+
+def connect():
+    con = duckdb.connect()
+    con.execute("SET memory_limit = '8GB'; SET preserve_insertion_order = false")
+    con.execute("INSTALL httpfs; LOAD httpfs")
+    endpoint = req("STORAGE_ENDPOINT_URL").replace("https://", "").rstrip("/")
+    con.execute(
+        "CREATE SECRET r2 (TYPE s3, KEY_ID ?, SECRET ?, ENDPOINT ?, REGION 'auto', URL_STYLE 'path')",
+        [req("STORAGE_WRITE_ACCESS_KEY"), req("STORAGE_WRITE_SECRET_KEY"), endpoint],
+    )
+    return con
+
+
+def files(paths: list[str]) -> str:
+    return "read_parquet([" + ", ".join("'" + p.replace("'", "''") + "'" for p in paths) + "])"
+
+
+def run(*extra: str) -> list:
+    started = time.monotonic()
+    out = obs.run(["--source", SOURCE, "--trial", NS, "--minutes", "60", *extra])
+    brief = [out["result"], out.get("built", 0), out.get("rows", 0), out.get("rejected", 0), out.get("failed", 0)]
+    if out.get("rejected_blocks") or out.get("failed_blocks"):
+        brief.append({"rejected": out.get("rejected_blocks"), "failed": out.get("failed_blocks")})
+    if "coverage" in out:
+        c = out["coverage"]
+        brief.append([c["blocks_in_gold"], c["blocks_in_silver"], c["series_in_gold"], c["coverage_pct"]])
+    brief.append(round(time.monotonic() - started))
+    return brief
+
+
+def cleanup(cat, client) -> dict:
+    gone = {"tables": 0, "objects": 0}
+    names = [f"{SOURCE}_{t}" for t in obs.TABLES] + [obs.REJECTED[1]]
+    errors = []
+    for _ in range(3):
+        listed = [t[1] for t in cat.list_tables(NS)] if (NS,) in cat.list_namespaces() else []
+        if not listed:
+            break
+        for name in listed:
+            try:
+                cat.drop_table((NS, name))
+                gone["tables"] += 1
+            except Exception as exc:
+                errors.append(f"{name}: {type(exc).__name__}")
+        time.sleep(5)
+    with contextlib.suppress(Exception):
+        cat.drop_namespace(NS)
+    bucket = req("STORAGE_LAKEHOUSE_BUCKET_NAME")
+    for page in client.get_paginator("list_objects_v2").paginate(Bucket=bucket, Prefix=NS + "/"):
+        keys = [{"Key": o["Key"]} for o in page.get("Contents", [])]
+        if keys:
+            client.delete_objects(Bucket=bucket, Delete={"Objects": keys, "Quiet": True})
+            gone["objects"] += len(keys)
+    left = sum(
+        len(p.get("Contents", []))
+        for p in client.get_paginator("list_objects_v2").paginate(Bucket=bucket, Prefix=NS + "/")
+    )
+    production = {t[1] for t in cat.list_tables("gold")}
+    return {
+        **gone,
+        "objects_left": left,
+        "namespace_left": (NS,) in cat.list_namespaces(),
+        "drop_errors": errors[:5],
+        "production_gold_tables_of_this_load": sorted(production & set(names) - {obs.REJECTED[1]}),
+    }
+
+
+def views(con, cat) -> dict:
+    state = {name: et.state(cat.load_table(t), obs.ENTITY) for name, t in obs.table_ids(SOURCE, NS).items()}
+    for name, short in (("observations", "o"), ("series", "s"), ("measures", "m"), ("geography", "g")):
+        paths = [p for h in state[name].values() for p in h["paths"]]
+        con.execute(f"create or replace view {short} as select * from {files(paths)}")
+    silver = obs.silver_blocks(cat, SOURCE)
+    ((block, item),) = silver.items()
+    con.execute(f"create or replace view silver as select * from {files(item['paths'])}")
+    return {
+        "silver": [block, len(item["paths"]), item["rows"], round(item["bytes"] / 1e6, 1)],
+        "gold_mb": {n: round(sum(h["bytes"] for h in s.values()) / 1e6, 2) for n, s in state.items()},
+    }
+
+
+def one(con, sql: str):
+    return con.execute(sql).fetchall()[0]
+
+
+def common(con) -> dict:
+    rows, dup = one(
+        con,
+        "select coalesce(sum(n), 0), count(*) filter (where n > 1) "
+        "from (select count(*) as n from o group by series_key, date_key)",
+    )
+    return {
+        "rows": rows,
+        "dup_series_x_date": dup,
+        "null_keys": one(
+            con,
+            "select count(*) from o where series_key is null or measure_key is null or geography_key is null "
+            "or date_key is null or frequency is null or value is null or observation_status_key is null",
+        )[0],
+        "series_measures": one(con, "select (select count(*) from s), (select count(*) from m)"),
+        "freq": con.execute(
+            "select frequency, count(*), min(date_key)::varchar, max(date_key)::varchar from o group by 1 order by 1"
+        ).fetchall(),
+        "freq_per_measure_max": one(
+            con, "select max(n) from (select count(distinct frequency) as n from o group by measure_key)"
+        )[0],
+        "status": con.execute("select observation_status_key, count(*) from o group by 1 order by 2 desc").fetchall(),
+        "zero_nan_inf": one(
+            con,
+            "select count(*) filter (where value = 0), count(*) filter (where isnan(value)), "
+            "count(*) filter (where isinf(value)) from o",
+        ),
+        "geo": con.execute("select geography_source_code, geography_key, points from g order by 1").fetchall(),
+        "areas": con.execute("select geography_key, count(*) from o group by 1 order by 1").fetchall(),
+        "units": con.execute("select unit_key, count(*), sum(points) from m group by 1 order by 3 desc").fetchall(),
+        "measure_name_null_or_dup": one(
+            con,
+            "select count(*) filter (where measure_name is null or unit_name is null), "
+            "count(*) - count(distinct measure_key), max(length(measure_key)), "
+            "count(*) filter (where contains(measure_key, '|')) from m",
+        ),
+    }
+
+
+# the curated items of poc_build_nbp_monetary: measure code -> workbook, sheet, table, item code
+CURATED = {
+    "m3": ("podaz_bilansowa", "AM", 1, "23", "M3"),
+    "m2": ("podaz_bilansowa", "AM", 1, "19", "M2"),
+    "m1": ("podaz_bilansowa", "AM", 1, "11", "M1"),
+    "currency_in_circulation": (
+        "podaz_bilansowa",
+        "AM",
+        1,
+        "1",
+        "Currency in circulation (excluding MFIs' vault cash)",
+    ),
+    "m3_growth_transactions": ("podaz_bilansowa", "AM_12MP", 1, "21", "M3 > transactions"),
+    "household_loans": ("nalez_zobow_mif", "MIF_N_GD", 1, "7", "Loans > total"),
+    "nfc_loans": ("nalez_zobow_mif", "MIF_N_P", 1, "7", "Loans > total"),
+    "household_deposits": (
+        "nalez_zobow_mif",
+        "MIF_Z_GD",
+        1,
+        "18",
+        "MFIs deposits and other liabilities to households > total",
+    ),
+    "nfc_deposits": (
+        "nalez_zobow_mif",
+        "MIF_Z_P",
+        1,
+        "17",
+        "MFIs deposits and other liabilities to non-financial corporations > total",
+    ),
+}
+VDAY = "coalesce(cast(try_strptime(left(source_version, 8), '%Y%m%d') as date), period_end)"
+
+
+def checks(con) -> dict:
+    unit_map = set()
+    for f in glob.glob("warehouse/seed_rows/unit_map/*.csv"):
+        with open(f, encoding="utf-8") as fh:
+            for r in csv.DictReader(fh):
+                if r["source_system"] == SOURCE and not r["measure_key_pattern"]:
+                    unit_map.add(r["unit_code"])
+    units = {r[0] for r in con.execute("select distinct unit_key from m").fetchall()}
+    ok = "cell_status = 'ok' and value is not null and not isnan(value) and not isinf(value)"
+    return {
+        "silver": one(
+            con,
+            "select count(*), count(value), count(distinct entity), count(distinct entity || sheet_name), "
+            "min(period_date)::varchar, max(period_date)::varchar, count(distinct source_version) from silver",
+        ),
+        "cell_status_silver": con.execute(
+            "select cell_status, count(*), count(value) from silver group by 1 order by 2 desc"
+        ).fetchall(),
+        "expected_rows": one(con, f"select count(*) from silver where {ok} and period_end <= {VDAY}")[0],
+        "after_version_day": one(con, f"select count(*) from silver where {ok} and period_end > {VDAY}")[0],
+        "by_entity_silver_vs_gold": con.execute(
+            f"with s as (select entity, count(*) as n from silver where {ok} group by 1), "
+            "g as (select split_part(measure_key, ':', 4) as entity, count(*) as n, count(distinct measure_key) as k "
+            "from o group by 1) select s.entity, s.n, g.n, g.k from s full join g using (entity) order by 1"
+        ).fetchall(),
+        "versions": con.execute(
+            "select entity, any_value(source_version), max(period_date)::varchar from silver group by 1 order by 1"
+        ).fetchall(),
+        "repeated_codes": one(
+            con,
+            "select count(*), count(distinct entity || sheet_name || table_no || item_code), "
+            "count(distinct entity || sheet_name) from (select distinct entity, sheet_name, table_no, item_code, "
+            "item_label from silver where code_repeated)",
+        ),
+        "measures_with_label": one(
+            con, "select count(*) from m where length(measure_key) - length(replace(measure_key, ':', '')) > 6"
+        )[0],
+        "units_without_unit_map": sorted(units - unit_map),
+        "names_per_measure_max": one(
+            con, "select max(n) from (select count(distinct measure_name) as n from m group by measure_key)"
+        )[0],
+        "zeros": one(con, "select count(*) from o where value = 0")[0],
+        "zeros_silver": one(con, f"select count(*) from silver where {ok} and value = 0")[0],
+        "measure_key_samples": [
+            r[0] for r in con.execute("select measure_key from m order by length(measure_key) desc limit 2").fetchall()
+        ],
+    }
+
+
+def curated(con, cat) -> dict:
+    """Every row of the curated build_nbp_monetary looked up in the new table; Poland's newest curated values."""
+    arrow = (
+        cat.load_table(("gold", "build_nbp_monetary"))
+        .scan(selected_fields=("measure_key", "geography_key", "date_key", "value"))
+        .to_arrow()
+    )
+    con.register("cur", arrow)
+    con.execute("create or replace temp table cmap (measure_code varchar, codes varchar, label varchar)")
+    for code, (entity, sheet, table_no, item, label) in CURATED.items():
+        con.execute("insert into cmap values (?, ?, ?)", [code, f"{entity}:{sheet}:{table_no}:{item}", label])
+    con.execute(
+        """create or replace temp table cur_found as
+           select c.*, x.codes, n.value as new_value,
+                  n.value is not null and abs(n.value - c.value) <= 1e-9 * greatest(1, abs(c.value)) as found
+           from cur as c
+           left join cmap as x on x.measure_code = split_part(c.measure_key, ':', 4)
+           left join m as mm on mm.measure_codes = x.codes and starts_with(mm.measure_name, x.label || ' — ')
+           left join o as n
+             on n.measure_key = mm.measure_key and n.geography_key = c.geography_key and n.date_key = c.date_key"""
+    )
+    return {
+        "curated_rows_found": one(con, "select count(*), count(*) filter (where found) from cur_found"),
+        "misses": con.execute(
+            "select measure_key, date_key::varchar, value, new_value from cur_found where not found limit 6"
+        ).fetchall(),
+        "poland_newest": con.execute(
+            "select split_part(measure_key, ':', 4), date_key::varchar, value from cur_found "
+            "qualify date_key = max(date_key) over (partition by measure_key) order by 1"
+        ).fetchall(),
+    }
+
+
+def main() -> None:
+    tmp = "/mnt/duckdb_tmp"
+    try:
+        subprocess.run(["sudo", "mkdir", "-p", tmp], check=True)
+        subprocess.run(["sudo", "chown", str(os.getuid()), tmp], check=True)
+    except Exception:
+        tmp = tempfile.mkdtemp(prefix="duckdb_tmp")
+    os.environ["DUCKDB_TEMP_DIRECTORY"] = tmp
+    cat, client = catalog(), s3()
+    before = cleanup(cat, client)
+    obs.annotate = lambda *a, **k: None  # the trial writes its own compact annotations
+    try:
+        runs = {
+            "guard": run("--continue-only"),
+            "tables_after_guard": (
+                sorted(t[1] for t in cat.list_tables(NS) if t[1].startswith(SOURCE + "_"))
+                if (NS,) in cat.list_namespaces()
+                else []
+            ),
+            "load": run(),
+            "again": run(),
+            "again_continue_only": run("--continue-only"),
+        }
+        con = connect()
+        head = {
+            "cleanup_before": before,
+            "model_digest": obs.model_digest(SOURCE),
+            "duckdb": duckdb.__version__,
+            "runs": runs,
+            **views(con, cat),
+            **common(con),
+        }
+        annotate("notice", "nbp monetary gold trial: gold", head)
+        found = checks(con)
+        found.update(curated(con, cat))
+        annotate("notice", "nbp monetary gold trial: checks", found)
+        con.close()
+    except Exception:
+        annotate("error", "nbp monetary gold trial: failed", {"traceback": traceback.format_exc()[-3000:]})
+        raise
+    finally:
+        annotate("notice", "nbp monetary gold trial: cleanup", cleanup(cat, client))
+
+
+if __name__ == "__main__":
+    main()
