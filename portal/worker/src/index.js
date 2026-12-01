@@ -3,12 +3,15 @@
 // any request reaches it; authorize() still checks the signed-in email against the allowed list.
 const FOLDER = "application/vnd.google-apps.folder";  // folder type the app's file browser expects
 const INDEX_CURRENT = "_portal_index/v1/current.json";
-// Published by warehouse/catalog.py after each production model build.
-const CATALOG_CURRENT = "_portal_catalog/v1/catalog.json";
+// The internal table catalog, written by gold.publish (warehouse/publish.py tables_json) after each weekly build.
+const CATALOG_CURRENT = "06_published/v1/review/tables.json";
+// Read only until the first gold.publish has written CATALOG_CURRENT; removed with its writer (#1130).
+const CATALOG_PREVIOUS = "_portal_catalog/v1/catalog.json";
 const PREFIX = "/api";
 // The published layer (docs/published.md), served read-only after sign-in at /api/published/v1/<path>.
 const PUBLISHED_PREFIX = "06_published/v1/";
-const PUBLISHED_PATH = /^(catalog\/catalog\.json|catalog\/[a-z_]+\.parquet|manifest\.json|status\.json|kpi\/[a-z0-9_]+\/(latest\.json|series\.parquet)|geo\/[a-z0-9]+\.geojson|feed\/(changes\.json|calendar\.ics))$/;
+// review/topics.json is the internal topics review copy while topics.publish is false (docs/topics.md, "Internal review").
+const PUBLISHED_PATH = /^(catalog\/catalog\.json|catalog\/[a-z_]+\.parquet|manifest\.json|status\.json|kpi\/[a-z0-9_]+\/(latest\.json|series\.parquet)|geo\/[a-z0-9]+\.geojson|feed\/(changes\.json|calendar\.ics)|review\/topics\.json)$/;
 const DEV_ORIGINS = new Set(["http://localhost:5173", "http://127.0.0.1:5173"]);
 
 let currentCache = null;
@@ -287,7 +290,7 @@ export default {
       if (url.pathname==="/health") return json({ok:true,storage:"cloudflare-r2"},200,origin);
       if (url.pathname==="/drive/v3/files") return json(await listFiles(url,env),200,origin);
       if (url.pathname==="/drive/v3/catalog") {
-        const catalog=await env.LAKEHOUSE.get(CATALOG_CURRENT);
+        const catalog=(await env.LAKEHOUSE.get(CATALOG_CURRENT))||(await env.LAKEHOUSE.get(CATALOG_PREVIOUS));
         if (!catalog) return json({error:{status:"NOT_FOUND",message:"The data catalog has not been published yet."}},404,origin);
         return json(await catalog.json(),200,origin);
       }

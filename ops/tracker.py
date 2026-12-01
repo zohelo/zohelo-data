@@ -50,7 +50,7 @@ LAYERS = ("bronze", "silver", "gold")
 STAGES = ("landing", "bronze", "silver", "gold", "semantic", "catalog", "portal")
 TEMP = re.compile(r"__dbt_(tmp|backup)$")
 RUN_PAGES = 10  # up to 1,000 finished Pipeline runs, newest first
-CATALOG_KEY = "_portal_catalog/v1/catalog.json"
+CATALOG_KEY = "06_published/v1/review/tables.json"  # the internal table catalog, written by gold.publish (#1130)
 
 
 # Sources whose loaders replace whole entities (design #875): their Bronze and Silver cells show

@@ -1,6 +1,6 @@
 /**
- * The platform data catalog (warehouse/catalog.py → _portal_catalog/v1/catalog.json),
- * served by the portal worker at /drive/v3/catalog.
+ * The platform table catalog (warehouse/catalog.py build, written by gold.publish to
+ * 06_published/v1/review/tables.json), served by the portal worker at /drive/v3/catalog.
  */
 import { getStoredToken } from "./auth";
 import { apiRequest, apiUrl } from "./api";
