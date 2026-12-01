@@ -1,14 +1,15 @@
 source_system: nbp_banking
-description: "Narodowy Bank Polski — capital adequacy of the banking sector (COREP, quarterly) and the senior loan officer opinion survey on bank lending policy and credit demand (quarterly), XLSX workbooks"
+description: "Narodowy Bank Polski — banking sector financial data (balance sheet, impairment, income statement, OTC derivatives; monthly), capital adequacy of the banking sector (COREP, quarterly) and the senior loan officer opinion survey on bank lending policy and credit demand (quarterly), XLSX workbooks"
 
-# Extraction strategy (docs/landing.md). Registers PLG-038 (capital adequacy, COREP) and PLG-044 (senior loan officer
-# survey), Tasks #3464 and #3465. Bulk feature: NBP publishes each table as one complete workbook at a fixed URL on
+# Extraction strategy (docs/landing.md). Registers PLG-038 (capital adequacy, COREP), PLG-044 (senior loan officer
+# survey) and PLG-037 (banking sector financial data), Tasks #3464, #3465 and #3489. Bulk feature: NBP publishes each table as one complete workbook at a fixed URL on
 # static.nbp.pl, with the whole history in every release. The nbp.pl pages that link them answer runners with a
 # bot-protection page, which we never work around; the owner copied the file links in a browser (30 Nov 2026, #2873
 # comment 7275670218), and static.nbp.pl answers runners (robots.txt 404, no rules; Dev probe 46403991867, layout
 # probe 46553206750). Landed through the shared bulk_file pattern, one request at a time; version = Last-Modified, a
-# copy is written only when the SHA-256 changed. Restart unit: one file. Not declared: the banking-sector workbook
-# (PLG-037, 4.5 MB, a later step of this source), the Polish copies and the survey reports (PDF).
+# copy is written only when the SHA-256 changed. Restart unit: one file. PLG-037: the current banking-sector and OTC
+# workbooks (2018 on, monthly) and the four workbooks of 13 Aug 2018 with the history before (2009/2010-2017, no longer
+# updated; header dump 46585355090). Not declared: the Polish copies and the survey reports (PDF).
 extraction:
   kind: bulk_file
   bulk_file:
@@ -27,13 +28,40 @@ extraction:
         url: https://static.nbp.pl/dane/rynek-kredytowy/source-dif.xlsx
         format: raw
         version: last_modified
+      # PLG-037
+      - entity: banking_sector          # 18 sheets: assets, loans, impairment, deposits, income statement (~4.5 MB)
+        url: https://static.nbp.pl/dane/sektor-bankowy/dane_sektora_bankowego_EN.xlsx
+        format: raw
+        version: last_modified
+      - entity: otc_derivatives         # positions in OTC interest-rate and foreign-exchange derivatives (~0.5 MB)
+        url: https://static.nbp.pl/dane/sektor-bankowy/pozycje_pozabilansowe_OTC_EN.xlsx
+        format: raw
+        version: last_modified
+      - entity: loans_1995              # loans, impairment, balance sheet of banks to 2017-12 (frozen, ~0.3 MB)
+        url: https://static.nbp.pl/dane/sektor-bankowy/Loans_and_advances.xlsx
+        format: raw
+        version: last_modified
+      - entity: liabilities_1995        # liabilities to 2017-12 (frozen, ~0.1 MB)
+        url: https://static.nbp.pl/dane/sektor-bankowy/Liabilities.xlsx
+        format: raw
+        version: last_modified
+      - entity: income_1995             # income statement to 2017-12 (frozen, ~0.1 MB)
+        url: https://static.nbp.pl/dane/sektor-bankowy/Income_statement.xlsx
+        format: raw
+        version: last_modified
+      - entity: derivatives_1995        # OTC derivatives 2011-01 to 2017-12 (frozen, ~30 kB)
+        url: https://static.nbp.pl/dane/sektor-bankowy/Derivatives-otc.xlsx
+        format: raw
+        version: last_modified
   initial: bulk
   production: snapshot                  # each workbook holds the whole history, earlier periods revised in place
   incremental_policy: changed_since_last  # Last-Modified / SHA-256
-  schedule: # UTC; release: both quarterly. The survey with its report in late January, April, July and October
-    # (files of 26 Oct 2026); COREP about ten weeks after the quarter (file of 7 Sep 2026 for June). One run a quarter
-    # after each: unchanged files are not landed again.
-    - {cron: "41 13 6 2,5,8,11 *", run: "full dataflow: landing → bronze → silver → gold → portal"}
+  schedule: # UTC; release: the banking-sector and OTC workbooks monthly, early in the month (files of 3 Nov 2026 hold
+    # September); the survey with its report in late January, April, July and October (files of 26 Oct 2026); COREP
+    # about ten weeks after the quarter (file of 7 Sep 2026 for June). One run a month on the 8th (it also picks up the
+    # survey published late in the month before) and the quarterly run on the 24th after COREP; unchanged files are not
+    # landed again.
+    - {cron: "41 13 8 * *", run: "full dataflow: landing → bronze → silver → gold → portal"}
     - {cron: "41 13 24 3,6,9,12 *", run: "full dataflow: landing → bronze → silver → gold → portal"}
 
 landing: 01_landing/nbp_banking/
@@ -42,16 +70,17 @@ archive_policy:
   retention: {keep_latest: 1, keep_days: 90}
   prune: report   # each version is the whole history; a revision of past periods replaces them
 bronze: [bronze.nbp_banking_cells, bronze.nbp_banking_rejected_files]
-silver: [silver.nbp_banking_capital_adequacy, silver.nbp_banking_credit_survey]
+silver: [silver.nbp_banking_capital_adequacy, silver.nbp_banking_credit_survey, silver.nbp_banking_sector]
 gold: [gold.build_nbp_banking]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   nbp_banking_capital_adequacy: {rows: 1800}  # 1,194 measured (Dev trial 46555481004): 24 items x 50 quarters, 2014Q1..2026Q2, less confidential cells
   nbp_banking_credit_survey: {rows: 25400}  # 16,928 measured (the same trial): 2 statistics x 92 series x 92 surveys
-  poc_build_nbp_banking: {rows: 27200}  # 18,122 measured (the same trial): 208 measures, Poland, Q
+  nbp_banking_sector: {rows: 82000}  # 54,686 measured (Dev trial 46589584278): 557 monthly and 17 quarterly items, 2009-03..2026-09
+  poc_build_nbp_banking: {rows: 109200}  # 72,808 measured (Dev trial 46589584278): 782 measures, Poland, Q and M
 
 bronze_latest_only: true   # policy #822/#845: a Bronze load removes superseded versions
-# Refresh policy for all layers (D32): three workbooks of together about 320 kB (about 19,000 cells), each replaced
-# whole after its quarterly release; small, rebuilt in full.
-refresh: {mode: full, decided: "D32 + #3464"}
+# Refresh policy for all layers (D32): nine workbooks of together about 5.9 MB (about 80,000 cells), each replaced
+# whole after its release (monthly or quarterly; four never change); small, rebuilt in full.
+refresh: {mode: full, decided: "D32 + #3464 + #3489"}
 
 activities: [landing.inspect, landing.extract, landing.verify, bronze.load, bronze.verify, landing.archive, archive.prune]

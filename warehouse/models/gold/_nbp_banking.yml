@@ -2,12 +2,15 @@ version: 2
 models:
   - name: poc_build_nbp_banking
     description: >-
-      Build stage — NBP capital adequacy of the banking sector (PLG-038, COREP) and senior loan officer opinion
-      survey (PLG-044). Block capital_adequacy: own funds, capital tiers, risk exposure amounts and the total capital,
+      Build stage — NBP capital adequacy of the banking sector (PLG-038, COREP), senior loan officer opinion
+      survey (PLG-044) and banking sector financial data (PLG-037). Block capital_adequacy: own funds, capital tiers, risk exposure amounts and the total capital,
       CET1 and Tier 1 ratios of the banking sector, quarterly from 2014Q1, one measure per sheet x item. Block
       credit_survey: net percentages and diffusion indices of the banks' answers on credit standards, terms, their
-      factors and loan demand, quarterly from 2003Q4, one measure per statistic x question x item. Poland; values as
-      published (PLN million, per cent, fractions).
+      factors and loan demand, quarterly from 2003Q4, one measure per statistic x question x item. Block
+      banking_sector: balance sheet, loans, impairment, deposits, income statement (cumulated from January) and OTC
+      derivatives of the banking sector, monthly from 2018-01 (and the frozen 2009-2017 tables as measures of their
+      own, monthly or quarterly per sheet), one measure per workbook x sheet x heading path; marked periods are
+      'break'. Poland; values as published (PLN million, per cent, fractions).
     columns:
       - name: measure_key
         tests: [not_null]
@@ -16,6 +19,8 @@ models:
       - name: geography_key
         tests: [not_null]
       - name: frequency
-        tests: [not_null, {accepted_values: {arguments: {values: [Q]}}}]
+        tests: [not_null, {accepted_values: {arguments: {values: [M, Q]}}}]
       - name: value
         tests: [not_null]
+      - name: observation_status_key
+        tests: [not_null, {accepted_values: {arguments: {values: [ok, break]}}}]
