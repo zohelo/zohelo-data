@@ -66,14 +66,16 @@ lines as (  -- rows with a yield or a date are lines
         case
             when regexp_matches(label, '^bony skarbowe z [0-9]+-tygodniowym terminem wykupu$')
                 then 'tbill_' || regexp_extract(label, '([0-9]+)-tygodniowym', 1) || 'w'
-            when regexp_matches(label, '^obligacje [A-Z]{2}[0-9]{4} o terminie wykupu w dniu [0-9]{2}\.[0-9]{2}\.[0-9]{4}')
+            when
+                regexp_matches(label, '^obligacje [A-Z]{2}[0-9]{4} o terminie wykupu w dniu [0-9.]{10}')
                 then lower(regexp_extract(label, '^obligacje ([A-Z]{2}[0-9]{4})', 1))
         end as line_code,
         case
             when regexp_matches(label, '^bony skarbowe') then 'bill'
             when regexp_matches(label, '^obligacje') then 'bond'
         end as security_type,
-        try_strptime(regexp_extract(label, 'w dniu ([0-9]{2}\.[0-9]{2}\.[0-9]{4})', 1), '%d.%m.%Y')::date as maturity_date,
+        cast(try_strptime(regexp_extract(label, 'w dniu ([0-9]{2}\.[0-9]{2}\.[0-9]{4})', 1), '%d.%m.%Y') as date)
+            as maturity_date,
         try_cast(yield_text as double) as yield_value,
         try_cast(date_text as integer) as date_serial
     from sections
@@ -129,7 +131,8 @@ select
     o.source_version,
     o.raw_sha256
 from observed as o
-left join seen as s on o.line_code is not distinct from s.line_code and o.auction_date is not distinct from s.auction_date
+left join seen as s
+    on o.line_code is not distinct from s.line_code and o.auction_date is not distinct from s.auction_date
 qualify rank() over (
-    partition by o.line_code, o.auction_date order by o.source_version desc, o.ingested_at desc, o.raw_sha256
+    partition by o.line_code, o.auction_date order by o.source_version desc, o.ingested_at desc, o.raw_sha256 asc
 ) = 1

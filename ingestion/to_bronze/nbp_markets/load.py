@@ -7,7 +7,8 @@ copy may no longer show: the source accumulates (``all_versions=True``, no ``bro
 every line × auction date seen in any copy. One row per non-empty cell (sheet, row, column, source text, number
 format), decoded by the shared ingestion/common/xlsx_cells.py. The workbook must hold exactly the sheets 'PL' and
 'ENG' (layout probe 46611572012, 1 Dec 2026); any other sheet set rejects the file (bronze.nbp_markets_rejected_files),
-so a renamed or added sheet is never loaded silently. Silver reads the PL sheet. Loader: ingestion/common/bulk_bronze.py.
+so a renamed or added sheet is never loaded silently. Silver reads the PL sheet.
+Loader: ingestion/common/bulk_bronze.py.
 """
 
 from __future__ import annotations

@@ -2,7 +2,8 @@ id: PLG-048
 name: International trade in services by country and service
 short_name: NBP trade in services
 provider: Narodowy Bank Polski (NBP)
-status: approved
+source_system: nbp_bop
+status: built
 family: C
 kpi: true
 geography: Poland
@@ -13,7 +14,7 @@ entities:
 - partner country
 - service item
 granularity: Exports and imports of services by partner country and service item (EBOPS), by year.
-coverage: From 2010 (years seen 2010-2026).
+coverage: 2010-2025 (layout probe 46611572012; the 2026 release of 6 Oct 2026 ends with 2025).
 access:
   endpoint: https://static.nbp.pl/dane/bilans-platniczy/mhu-dane-en.xlsx
   kind: bulk_file
@@ -39,9 +40,10 @@ ingestion:
     of 30 Nov 2026 (#2873 comment 7275670218: the owner''s browser, the nbp.pl pages being behind bot protection for runners
     and for this session); measured in Dev probe run 46403991867 (job 141797442420, branch test/src-nbp-cez-probe, script
     dev/src_nbp_cez_probe.py, 30 Nov 2026): https://static.nbp.pl/dane/bilans-platniczy/mhu-dane-en.xlsx 2,278 KB, Last-Modified
-    7 Oct 2026, sheets Explanatory notes, Pivot table, Data (A1:XFC92: header Data type, Year, Country name, International
-    accounting item). Most granular: the Data sheet (92 rows by up to 16,383 columns: very wide; the builder reads it cell-wise
-    and unpivots). The Pivot table sheet is a summary, not loaded.'
+    7 Oct 2026, sheets Explanatory notes, Pivot table, Data. Correction (layout probe 46611572012, 1 Dec 2026): the Data sheet
+    is a long table, not a wide one: header Data type, Year, Country name, International accounting item, Services Name,
+    Value, then 66,048 records (3 flows x 16 years 2010-2025 x 43 partners x 32 EBOPS items), 4,380 of them without a
+    value. Most granular: the Data sheet. The Pivot table sheet is a summary; it is in Bronze but not read by Silver.'
   incremental: 'Entity = file, version = Last-Modified; re-download when Last-Modified changes and replace the entity (snapshot,
     small source: refresh full). Fits the fixed-URL bulk_file pattern of nbp_bop (suggested source_system nbp_bop, next to
     PLG-002).'
