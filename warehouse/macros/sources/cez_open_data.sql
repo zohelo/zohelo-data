@@ -3,7 +3,9 @@
    prescriptions (PLS-037) and covid (PLS-038). Geography from geo only (the map never waits for the source's Silver
    tables): the 4-digit TERYT powiat code → its powiat (a code no longer in TERYT stays unmatched, _X), the voivodeship
    name in capitals as published → its voivodeship (TERYT names, upper-cased), the 2-digit TERYT voivodeship code →
-   its voivodeship, the 7-digit TERYT gmina code → its gmina, PL → Poland. #}
+   its voivodeship, g + the first six digits of a TERYT gmina code → its gmina (types 1, 2, 3: one per six-digit
+   code; the type digit changed for gminas that became urban-rural after the 2022 file, so the build stage joins a
+   7-digit code by its first six), PL → Poland. #}
 {% macro poc_source__cez_open_data() %}
     {{ return({
         'block_model': 'poc_build_cez_open_data',
@@ -77,10 +79,10 @@ cez_open_data as (
     union all
     select
         'cez_open_data' as source_system,
-        g.terc_code as source_code,
+        'g' || left(g.terc_code, 6) as source_code,
         g.geography_key
     from geo as g
-    where g.level_name = 'gmina' and length(g.terc_code) = 7
+    where g.level_name = 'gmina' and length(g.terc_code) = 7 and right(g.terc_code, 1) in ('1', '2', '3')
     union all
     select
         'cez_open_data' as source_system,
