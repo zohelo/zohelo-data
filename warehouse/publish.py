@@ -6,6 +6,8 @@ files described in docs/published.md (schemas in warehouse/published/schemas/): 
 ``feed/calendar.ics``, ``status.json`` and ``geo/country.geojson`` / ``geo/voivodeship.geojson``; and the topics
 ranking (O32): ``06_published/v2/topics.json`` once warehouse.yaml ``topics.publish`` is true, until then only the
 internal review copy ``06_published/v1/review/topics.json`` (data portal, after sign-in) and the run's job summary;
+the internal table catalog ``06_published/v1/review/tables.json`` (warehouse/catalog.py ``build``: every dbt table with
+its columns, tests and lineage, for the data portal's catalog panel and ops/tracker.py; not part of the contract);
 and contract v2 for zohelo-bi under ``06_published/v2/`` (warehouse/publish_v2.py) when warehouse.yaml
 ``published_v2`` is true.
 
@@ -44,6 +46,7 @@ V2_ONLY_SOURCES = {"ecb", "bis", "ilostat", "undp_hdr", "undata", "unece", "owid
 LATEST_LIMIT = 100_000  # bytes, docs/published.md size limits (D22)
 TOPICS_KEY = "06_published/v2/topics.json"  # docs/published.md, "topics.json"
 TOPICS_REVIEW_KEY = "06_published/v1/review/topics.json"  # internal review (docs/topics.md, "Internal review")
+TABLES_NAME = "review/tables.json"  # internal table catalog under the run's prefix (docs/published.md, "review/")
 TOPICS_GZIP_LIMIT = 150_000  # bytes gzipped, docs/published.md size limits
 TOPIC_PERIODS = ("day", "week", "month", "quarter", "year")
 STATUS_LIMIT = 50_000  # bytes, docs/published.md size limits
@@ -781,6 +784,17 @@ def manifest_json(client, prefix: str) -> int:
     return len(obj["metrics"])
 
 
+def tables_json(client, prefix: str) -> dict[str, int]:
+    """Write the internal table catalog review/tables.json under prefix (not part of the contract): warehouse/catalog.py
+    build() from the target/ of the dbt parse that manifest_json ran; returns its counts and bytes. It replaces
+    _portal_catalog/v1/catalog.json, written by silver_gold.build until both readers have moved (#1130)."""
+    from warehouse import catalog
+
+    obj = catalog.build()
+    body = json.dumps(obj, ensure_ascii=False, separators=(",", ":")).encode()
+    return {**obj["counts"], "bytes": put(client, prefix + TABLES_NAME, body)}
+
+
 def topics_json(con: duckdb.DuckDBPyConnection, cfg: dict[str, Any], generated_at: str) -> dict[str, Any]:
     """topics.json (docs/published.md) from the tables topic_rank, topic, topic_kpi, topic_matches, news_outlet,
     releases, release_calendar and kpi_v2_map of a DuckDB connection (Gold tables and seeds)."""
@@ -1073,6 +1087,7 @@ def main(prefix: str = PREFIX, namespace: str = "gold") -> dict[str, Any]:
         raise ValueError(f"status.json is {len(body)} bytes, over {STATUS_LIMIT}")
     result["status"] = {"sources": len(status["sources"]), "bytes": put(client, prefix + "status.json", body)}
     result["manifest"] = manifest_json(client, prefix)
+    result["tables"] = tables_json(client, prefix)  # after manifest_json: reads the target/ of its dbt parse
     result["calendar"] = calendar(client, prefix, generated_at)
     result["geo"] = geo(client, prefix, read[GEO_UNITS], read[GEO_NAMES])
     if prefix == PREFIX:  # topics: the production run only (a trial prefix writes v1 files alone)
