@@ -34,6 +34,16 @@ amount (e.g. medical devices, service type 12) are not in the sum. Draft KPIs `n
 `nfz_contracted_providers`, `nfz_contracted_amount`; no `kpi_v2_map` row, so nothing is published until the reading
 of the no-modification clause for derived figures is decided (register research blocker).
 
+Gold entity tables (the register's Gold coverage, docs/gold-coverage.md rule 8): every loaded agreement and
+provider code is in Gold, one row per Silver row, every Silver attribute as published; no observation is invented.
+`gold.nfz_contracts_agreement` (key: the API's agreement id, one per agreement and contract year; amounts as published,
+null and 0.00 kept apart) and `gold.nfz_contracts_provider` (key: branch × NFZ provider code; first and last contract
+year, contract years, agreements). Both carry `voivodeship_key`, the TERC key of the branch's voivodeship from the
+static branch list of `poc_geography__nfz_contracts`. No provider name, NIP, REGON, registry number or place (none is
+in Bronze). Left out, as in Silver: contract years 2008–2018 and each agreement's plans by contract product, months and
+packages; the breakdown of the build stage's counts by service type stays with the per-block load (D35), and an
+agreement's service type is in the entity table.
+
 **Licence.** Terms of "API Umowy NFZ" v1.2 (https://api.nfz.gov.pl/app-umw-api/terms): the source must be given with
 the address https://api.nfz.gov.pl/; the user may not modify the data; no overloading (10 requests per second per IP);
 no licence name and no clause on commercial reuse. Licence row `nfz_api_terms_umw`; Silver keeps the published

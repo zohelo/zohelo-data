@@ -20,3 +20,60 @@ models:
         tests: [not_null, {accepted_values: {arguments: {values: [PL, 'TERC:02', 'TERC:04', 'TERC:06', 'TERC:08', 'TERC:10', 'TERC:12', 'TERC:14', 'TERC:16', 'TERC:18', 'TERC:20', 'TERC:22', 'TERC:24', 'TERC:26', 'TERC:28', 'TERC:30', 'TERC:32']}}}]
       - name: value
         tests: [not_null]
+  - name: nfz_contracts_agreement
+    description: >-
+      Gold entity table (register source, docs/gold-coverage.md rule 8): one row per agreement of the NFZ contracts API
+      (register PLS-014) in the landed contract years, keyed by the API's agreement_id (one id per agreement and
+      contract year), every Silver attribute as published: contract year, branch, agreement, technical and origin
+      codes, service type code and name, amount_pln (the agreement's value for the year as NFZ states it, a contract
+      ceiling and not expenditure; null where NFZ publishes none, 0.00 where it publishes 0.00), updated_at and the
+      NFZ provider code. No provider name, NIP, REGON, registry number or place (providers include natural persons).
+      voivodeship_key is the TERC key of the branch's voivodeship. Licence nfz_api_terms_umw (source
+      https://api.nfz.gov.pl/; the data may not be modified).
+    tests:
+      - unique:
+          column_name: agreement_id
+    columns:
+      - name: agreement_id
+        tests: [not_null]
+      - name: contract_year
+        tests: [not_null]
+      - name: branch_code
+        tests: [not_null]
+      - name: voivodeship_key
+        description: >-
+          TERC:<WW> of the branch's voivodeship through poc_map_geography (source nfz_contracts); '_X' when the map
+          does not hold the code. No relationships test: it would be selected by builds of poc_dim_geography before
+          this table exists.
+        tests: [not_null]
+      - name: service_type_code
+        tests: [not_null]
+      - name: provider_code
+        tests: [not_null]
+      - name: updated_at
+        tests: [not_null]
+      - name: raw_sha256
+        tests: [not_null]
+  - name: nfz_contracts_provider
+    description: >-
+      Gold entity table (register source, docs/gold-coverage.md rule 8): one row per healthcare provider holding an
+      NFZ agreement in the landed contract years, keyed by branch_code x provider_code (NFZ provider codes are per
+      branch), with first and last contract year, contract years and agreements as in silver.nfz_contracts_providers.
+      Known by its NFZ code only: no name, NIP, REGON, registry number or place. voivodeship_key as
+      gold.nfz_contracts_agreement. Licence nfz_api_terms_umw.
+    tests:
+      - unique:
+          column_name: "branch_code || '|' || provider_code"
+    columns:
+      - name: branch_code
+        tests: [not_null]
+      - name: provider_code
+        tests: [not_null]
+      - name: voivodeship_key
+        tests: [not_null]
+      - name: first_contract_year
+        tests: [not_null]
+      - name: last_contract_year
+        tests: [not_null]
+      - name: agreements
+        tests: [not_null]
