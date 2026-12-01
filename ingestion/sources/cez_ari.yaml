@@ -27,7 +27,7 @@ gold: [gold.build_cez_ari]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822 caps full rebuilds at 1 M); measured in Dev trial TRIAL_RUN.
   # Under 1.5x because the file is frozen (no new resource since 16 Sep 2024, so no growth); a restarted series adds
   # 6,840 rows a week, about 39 weeks before a ceiling is reached.
-  cez_ari_weekly: {rows: 1000000}  # 731,874 (107 weeks x 380 powiats x 18 age groups)
+  cez_ari_weekly: {rows: 1000000}  # 731,874 (107 weeks x 380 powiats x 18 age groups = 731,880, 6 cells absent)
   poc_build_cez_ari: {rows: 1000000}  # 731,874: the ARI count of every Silver row with status ok
 
 bronze_latest_only: true   # policy #822/#845: a Bronze load removes superseded versions of the file

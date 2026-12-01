@@ -36,8 +36,10 @@ the text; any other label fails `accepted_values`). Counts as published; publish
 an integer (none in the file; the source has no suppression marker) gets status `unparsed` and no value, never 0, and
 fails the `accepted_values` test. Tests: the grain, closed lists (entity, frequency, the 18 age groups, statuses),
 not-null keys and `raw_sha256`, every Bronze entity yields Silver rows, and `cez_ari_weekly_complete`: 4-digit powiat
-codes, real ISO week labels, 380 powiats x 18 age groups in every week, no missing week, ARI events never above all
-events, one file.
+codes, real ISO week labels, all 380 powiats and 18 age groups in every week with at most 10 of the 6,840 cells
+absent, no missing week, ARI events never above all events, one file. Absent cells: the file lacks 6 of 731,880
+cells (107 weeks x 380 x 18) in 5 weeks and holds no cell with 0 medical events, so a powiat x age group without any
+event in a week presumably has no row; an absent cell stays absent in Silver and Gold, never 0.
 
 Gold (`poc_build_cez_ari`, registered in `warehouse/macros/sources/cez_ari.sql`): block `ari`, one measure
 `cez_ari:ari:medical_events:ari_events` (the ARI count) by powiat and week (frequency W, `date_key` = Monday),
