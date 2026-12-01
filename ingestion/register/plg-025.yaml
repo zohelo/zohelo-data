@@ -3,7 +3,7 @@ name: Senate legislative process, sittings, votes and members
 short_name: Senate data
 provider: Chancellery of the Senate
 source_system: senat
-status: reviewing
+status: parked
 family: F
 kpi: false
 geography: Poland
@@ -50,6 +50,10 @@ research:
   evidence: documented
   connection: tested
   blockers:
+  - 'Owner decision 1 Dec 2026 (O52, #482): parked for now. Cloudflare blocks the runners on the robots-allowed HTML
+    pages as well, so the remaining route is a request to the Kancelaria Senatu (bulk export or permission for a polite
+    weekly download). Permission emails, policy questions and approvals are handled later in a dedicated owner session;
+    the code stays on main unscheduled (schedule: []).'
   - 'Route decided by the owner on 30 Nov 2026 (O50, https://github.com/zohelo/zohelo-data/pull/3241#issuecomment-7293743306):
     polite weekly crawl of the robots-allowed HTML pages; the dane.gov.pl XML is dropped. A Cloudflare challenge, 403 or
     429 stops the run, is recorded on #3241 and returns the route to the owner (bulk export from the Kancelaria Senatu).'
