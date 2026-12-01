@@ -88,7 +88,8 @@ DATASETS = sorted({d for d, _ in TITLES.values()})
 
 
 def resources(dataset: int, get=None) -> list[dict[str, Any]]:
-    """Every resource of one dataset (id, title, data_date, file URL), page by page; bounded retries with backoff."""
+    """Every resource of one dataset (id, title, data_date, file URL), page by page in id order; bounded retries with
+    backoff; fewer distinct resources than the listing's count is an error (a page skipped some)."""
     import requests
 
     from ingestion.to_landing.patterns import bulk_file
@@ -112,11 +113,17 @@ def resources(dataset: int, get=None) -> list[dict[str, Any]]:
         raise RuntimeError(f"{url}: no answer after 4 attempts ({error})")
 
     out: list[dict[str, Any]] = []
-    url: str | None = f"{API.format(dataset=dataset)}?per_page=100&page=1"
+    # sort=id: without a sort the API pages in no stable order, and the pages of a dataset of more than 100 resources
+    # repeat some and skip others (dataset 2476: 174 or 222 distinct ids of 235 in two plain listings, 235 with
+    # sort=id; Dev probe 46574431613, 1 Dec 2026)
+    url: str | None = f"{API.format(dataset=dataset)}?per_page=100&page=1&sort=id"
+    count = None
     for _ in range(PAGES):
         if not url:
             break
         body = (get or fetch)(url)
+        if count is None:
+            count = (body.get("meta") or {}).get("count")
         for item in body.get("data", []):
             a = item.get("attributes") or {}
             out.append(
@@ -131,6 +138,9 @@ def resources(dataset: int, get=None) -> list[dict[str, Any]]:
         url = (body.get("links") or {}).get("next")
         if url:
             time.sleep(PAUSE)
+    ids = {r["id"] for r in out}
+    if count is not None and len(ids) != int(count):
+        raise RuntimeError(f"{SOURCE}: dataset {dataset} listed {len(ids)} distinct resources of {count}")
     return out
 
 

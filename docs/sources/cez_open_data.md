@@ -6,7 +6,9 @@
 they share the route, the producer and the file shape.
 
 Route (`ingestion/to_landing/cez_open_data/`): the public API lists each dataset's resources
-(`https://api.dane.gov.pl/1.4/datasets/<id>/resources`, no key, one request at a time, 3 s apart). A resource belongs
+(`https://api.dane.gov.pl/1.4/datasets/<id>/resources`, no key, one request at a time, 3 s apart), in id order
+(`sort=id`: unsorted, the pages of a dataset of more than 100 resources repeat some and skip others, Dev probe
+46574431613); fewer distinct resources than the listing's count fails Landing. A resource belongs
 to an entity by its dataset and title; its file is the resource with the newest `data_date`. Each newest file is
 cumulative (the whole history of its series), so older resources are not landed. Two files with the same newest date
 fail Landing; a resource without a file is listed, not landed. Version = Last-Modified; a file is downloaded only when
