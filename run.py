@@ -268,7 +268,27 @@ def config_problems(config: dict) -> list[str]:
                 problems.append(f"{source}: bronze.load needs archive_policy with move and retention")
             if not any(str(t).endswith("rejected_files") for t in cfg.get("bronze") or []):
                 problems.append(f"{source}: bronze.load needs a *_rejected_files table in bronze")
+            problems += _version_policy_problems(source, cfg)
     return problems
+
+
+def _version_policy_problems(source: str, cfg: dict) -> list[str]:
+    """Bronze keeps one version or every copy, and the declaration says which (#3498). `bronze.verify`
+    (ingestion/common/lineage.py) gates latest-only exactly for the sources declaring `bronze_latest_only: true`, whose
+    loads prune superseded versions. So a loader that keeps every copy (`all_versions=True`) must not declare it (the
+    prune would delete the history), and a loaded source that does not declare it must keep every copy or replace
+    whole entities (`entities.verify`); otherwise superseded versions would pile up unchecked."""
+    code = "".join(p.read_text() for p in sorted((ROOT / "ingestion" / "to_bronze" / source).glob("*.py")))
+    keeps_all = "all_versions=True" in code.replace(" ", "")
+    latest_only = bool(cfg.get("bronze_latest_only"))
+    if keeps_all and latest_only:
+        return [f"{source}: its Bronze load keeps every copy (all_versions=True) but declares bronze_latest_only: true"]
+    if not keeps_all and not latest_only and "entities.verify" not in code:
+        return [
+            f"{source}: declare bronze_latest_only: true, or load every copy (all_versions=True) if Bronze is meant "
+            "to keep the history"
+        ]
+    return []
 
 
 def _bulk_file():
