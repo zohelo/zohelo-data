@@ -34,7 +34,16 @@ archive_policy:
   prune: report
 bronze: [bronze.nfz_services_benefits, bronze.nfz_services_basic_data, bronze.nfz_services_rejected_files]
 silver: [silver.nfz_services_benefits, silver.nfz_services_basic_data]
-gold: [gold.build_nfz_services]
+# The curated build_nfz_services (whole-year tables: two counts of every benefit for Poland, every measure of the four
+# KPI groups by branch) is the KPI layer; every published value of silver.nfz_services_basic_data goes to Gold by rule,
+# written by gold.observations (warehouse/observations.py, D35), not by dbt; the block is the Silver table (#3486).
+gold: [gold.build_nfz_services, gold.nfz_services_observations, gold.nfz_services_series, gold.nfz_services_measures,
+       gold.nfz_services_geography, gold.observations_rejected]
+# Per-block Gold (D35; rule in docs/sources/nfz_services.md "Gold by rule"): every benefit, every basic-data field,
+# Poland and the 16 NFZ branches (the source's static rows of gold.map_geography), whole-year tables.
+gold_observations:
+  tables: {nfz_services_basic_data: gold_nfz_services_build}
+  geo_map: true
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   nfz_services_benefits: {rows: 2100}  # 1,347 dictionary entries (Dev probe 43311426786)
   # 9,754 rows for 655 tables of 84 benefits = 14.89 rows per table (Dev trial 43328619774); tables per benefit
@@ -51,4 +60,8 @@ bronze_latest_only: true   # policy #822/#845: a Bronze load removes superseded 
 # from Bronze (a few seconds of DuckDB). Landing alone is incremental (changed benefits only).
 refresh: {mode: full, decided: "D32 + #2929"}
 
-activities: [landing.inspect, landing.extract, landing.verify, bronze.load, bronze.verify, landing.archive, archive.prune]
+# gold.observations (owner decisions O36, O43; D35): the last step of the full dataflow keeps the per-block Gold table
+# current with the Silver table dbt rebuilt; the first load is started by hand (Pipeline run "gold: observations",
+# filter *), and every later run continues it.
+activities: [landing.inspect, landing.extract, landing.verify, bronze.load, bronze.verify, landing.archive, archive.prune,
+             gold.observations]
