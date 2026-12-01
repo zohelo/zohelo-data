@@ -16,6 +16,7 @@ with cells as (
         *,
         trim(value_text) as txt
     from ({{ xlsx_newest_cells(source('nbp_bop', 'nbp_bop_cells')) }})
+    where entity in ('bop_m', 'bop_q', 'iip_q')  -- the trade in services workbook (PLG-048) is nbp_bop_services
 ),
 
 year_cells as (

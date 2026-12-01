@@ -1,0 +1,49 @@
+source_system: nbp_markets
+description: "Narodowy Bank Polski — yields on Treasury bills and bonds at the last primary auction, with the auction date (a current table, XLSX; every changed copy kept)"
+
+# Extraction strategy (docs/landing.md). Register PLG-043, Task #3509. Bulk feature: NBP publishes the table "Information
+# on Treasury securities yield at sale auctions" as one small workbook at a fixed URL on static.nbp.pl
+# (dane/rynki/rynki.xlsx, about 24 kB, sheets PL and ENG): one row per Treasury bill and bond line with the yield at the
+# stop price of its last primary auction and that auction's date. The file overwrites itself after auctions (several a
+# month), so it holds no history: each changed copy is a snapshot, and the history is the set of copies we keep
+# (accumulating, like ceidg). The nbp.pl pages that link the file answer runners with a bot-protection page, which we
+# never work around; the owner copied the link in a browser (30 Nov 2026, #2873 comment 7275670218), and static.nbp.pl
+# answers runners (robots.txt 404, no rules; Dev probe 46403991867, layout probe 46611572012). Landed through the shared
+# bulk_file pattern, one request; version = Last-Modified, a copy is written only when the SHA-256 changed. Restart
+# unit: one file.
+extraction:
+  kind: bulk_file
+  bulk_file:
+    files:
+      - entity: auction_yields   # 24 kB, Last-Modified 25 Nov 2026
+        url: https://static.nbp.pl/dane/rynki/rynki.xlsx
+        format: raw
+        version: last_modified
+  initial: bulk
+  production: snapshot                  # each copy is the table as served; copies accumulate in Bronze
+  incremental_policy: changed_since_last  # Last-Modified / SHA-256
+  schedule: # UTC; release: after Treasury auctions (bills and bonds, several a month; the Ministry of Finance auction
+    # calendar), the file replaced in place. A copy left unread is lost when the next auction replaces it, so a
+    # Landing-only slot reads it every weekday (one request, unchanged bytes are not landed; O46 short-window rule), and
+    # one full run a week loads what was landed.
+    - {cron: "37 16 * * 1-5", run: "landing: extract"}
+    - {cron: "13 17 * * 5", run: "full dataflow: landing → bronze → silver → gold → portal"}
+
+landing: 01_landing/nbp_markets/
+archive_policy:
+  move: true
+  retention: {keep_latest: 1, keep_days: 3650}   # about 24 kB a copy; Bronze keeps every copy (the history)
+  prune: report
+bronze: [bronze.nbp_markets_cells, bronze.nbp_markets_rejected_files]
+silver: [silver.nbp_markets_auction_yields]
+gold: [gold.build_nbp_markets]
+full_rebuild:   # model: {rows: ceiling} (owner policy #822); both grow by the auctions of each new copy
+  nbp_markets_auction_yields: {rows: 300}  # 23 measured (Dev trial 46617057539, one copy); grows by each new auction date of a line (roughly 100 a year)
+  poc_build_nbp_markets: {rows: 300}  # 23 measured (the same trial); raise with the measured count as copies accumulate
+
+# Every copy stays in Bronze (all_versions: each copy is one snapshot of the table); no bronze_latest_only.
+# Refresh policy for all layers (D32): one workbook of about 24 kB a copy, a few hundred cells; Silver and Gold are
+# rebuilt in full from all copies.
+refresh: {mode: full, decided: "D32 + #3509"}
+
+activities: [landing.inspect, landing.extract, landing.verify, bronze.load, bronze.verify, landing.archive, archive.prune]
