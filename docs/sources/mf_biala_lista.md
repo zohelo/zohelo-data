@@ -9,3 +9,8 @@ and three lists: SHA-512 hashes of active taxpayers (3.33 M on 24 Oct 2026), of 
 a NIP + account pair is checked by hashing it the published number of times. The shared
 `bulk_file` pattern lands the day's file (`url_date: Europe/Warsaw`, format `7z`, tested with
 the runner's 7-Zip); Bronze keeps the list items as published, Silver splits hashes and masks.
+
+**Gold history (#2797).** `build_mf_biala_lista` counts the newest file (Silver is latest-only) and keeps every
+earlier file date its previous table held, for all four series (`macros/snapshot_history.sql`): one value per
+loaded file (weekly under O46) from December 2026 on. The days between loads are not kept; earlier files cannot be
+rebuilt.
