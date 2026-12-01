@@ -227,9 +227,11 @@ PLG-032.
 - **After the merge of a source on this route** the builder posts the exact download list for the owner
   (page, file names, the folder to upload to) on the source's issue.
 
-UOKiK's upload of 30 Nov 2026 sits at `01_landing/uokik_decisions/snapshot/data/uokik.json`, outside the
-drop folder and without a receipt, so no Landing code reads it; it is taken in once it is copied to
-`01_landing/uokik_decisions/manual/<upload date>/uokik.json` (the source's PR names that step).
+An object directly under `snapshot/` or `snapshot/<area>/` (no entity folder) was not written by a
+Landing step: `r2.landing_objects` leaves it out and reports it as a warning, and no activity reads,
+moves or deletes it. UOKiK's Drive-era upload of 30 Nov 2026 at `01_landing/uokik_decisions/snapshot/data/uokik.json`
+is such an object (no receipt, no SHA-256 metadata); its bytes were landed through
+`manual/2026-11-30/`, and removing it is the owner's decision (#3545).
 
 ### Migration order and acceptance
 

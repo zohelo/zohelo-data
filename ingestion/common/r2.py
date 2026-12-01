@@ -286,9 +286,11 @@ def landing_objects(client, bucket: str, source: str) -> dict[str, dict[str, Any
     by its SHA-256 object metadata. Content-addressed raw-/response-<sha>.bin names of earlier
     layouts are included as they are. Owner drops under ``manual/`` (D43) are not Landing copies yet and are
     left out; ``manual_drop`` lands them into ``snapshot/`` and deletes them once the Archive holds the copy.
+    An object directly under ``snapshot/`` or ``snapshot/<area>/`` (no entity folder) was not written by a
+    Landing step: it is left out and reported as a warning, never read, moved or deleted.
     """
     prefix = f"01_landing/{source}/"
-    objects, receipt_keys, result = {}, [], {}
+    objects, receipt_keys, result, outside = {}, [], {}, []
     for page in client.get_paginator("list_objects_v2").paginate(Bucket=bucket, Prefix=prefix):
         for item in page.get("Contents", []):
             key, size = str(item["Key"]), int(item.get("Size", 0))
@@ -298,7 +300,9 @@ def landing_objects(client, bucket: str, source: str) -> dict[str, dict[str, Any
             if rest.startswith(KEPT_OLD_FOLDERS.get(source, ())) or rest.startswith(MANUAL):
                 continue
             if rest.startswith(SNAPSHOT):
-                if key.endswith(".receipt.json"):
+                if rest[len(SNAPSHOT) :].count("/") < 2:  # not <area>/<entity>/<file>: no Landing step wrote it
+                    outside.append((key, size))
+                elif key.endswith(".receipt.json"):
                     receipt_keys.append(key)
                 else:
                     objects[key] = size
@@ -318,6 +322,15 @@ def landing_objects(client, bucket: str, source: str) -> dict[str, dict[str, Any
                     "sha256": digest,
                 },
             )
+
+    if outside:  # e.g. a copy put there by hand (#3545); left in place, never read, moved or deleted
+        from ingestion.common.report import annotate
+
+        annotate(
+            "warning",
+            f"{source} Landing objects outside the snapshot layout skipped",
+            {"objects": len(outside), "bytes": sum(n for _, n in outside), "keys": [k for k, _ in outside[:5]]},
+        )
 
     def read(key: str) -> tuple[str, str, int, str | None] | None:
         receipt = json.loads(get_with_backoff(client, bucket, key))
