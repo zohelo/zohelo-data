@@ -15,3 +15,37 @@ models:
         tests: [not_null]
       - name: value
         tests: [not_null]
+  - name: pig_borehole
+    description: >-
+      Gold entity table (register source, #3529): one row per borehole of the PIG-PIB Central Geological Database
+      (CBDG), subsystem boreholes (register PL-ENV-014), keyed by the register's own identifier id_cbdg, at the newest
+      WFS download (snapshot_date). Depth, stratigraphy, drilling purpose and year, elevation, coordinates, location
+      basis, locality, archive, inventory number, core store, geophysics, analyses and studies as published (Polish,
+      with the WFS's English labels). The gmina, powiat and voivodeship as TERC:<code> keys of dim_geography by the
+      build stage's rule (the point in a PRG gmina boundary; '_Z' outside every gmina or on a border between two units
+      of that level). Borehole names are not in Gold. Licence: CC BY 4.0 with PIG-PIB's re-use rules (licence.csv).
+    columns:
+      - name: id_cbdg
+        description: CBDG borehole id as published.
+        tests: [not_null, unique]
+      - name: objectid
+        description: The feature's number in the WFS layer; unique too, not stable across downloads.
+      - name: gmina_teryt_code
+        description: PRG/TERYT code of the one gmina whose boundary covers the point; null outside every gmina or on a gmina border.
+      - name: gmina_key
+        description: >-
+          TERC:<WWPPGGR> of that gmina through poc_map_geography (source gugik_prg); '_Z' when there is none; '_X'
+          when the map does not hold the code. No relationships test: it would be selected by builds of
+          poc_dim_geography before this table exists.
+        tests: [not_null]
+      - name: powiat_key
+        tests: [not_null]
+      - name: voivodeship_key
+        tests: [not_null]
+      - name: point_lon
+        tests: [not_null]
+      - name: point_lat
+        tests: [not_null]
+      - name: snapshot_date
+        description: Download date of the WFS layer = the register state on that date.
+        tests: [not_null]
