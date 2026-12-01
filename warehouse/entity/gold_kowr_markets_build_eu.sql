@@ -19,7 +19,7 @@
 --   a cell without a price (value null: "-" brak danych, "0" printed for a member state without a report, or a cell
 --   whose PLN price disagrees with its EUR price, value_flag pln_mismatch); never 0
 --   a period that is not one week (Monday to Sunday): the two-week period 18-31.12.2023 (a two-week average is no
---   ISO week and is never folded into one; counted in the PR and the source document)
+--   ISO week and is never folded into one; 84 rows, 31 prices in Dev trial 46633785979)
 select
     'kowr_markets' as source_system,
     'kowr_markets_eu_prices' as block_id,

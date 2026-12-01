@@ -46,8 +46,9 @@ null, never 0, as do the rows marked `kontrola` (`value_flag`). The FOB table is
 
 **Gold.** Block `fob_export_prices` (`poc_build_kowr_markets`, frequency D at the quotation date, one quotation a
 week; EUR/t as published, unit `eur_per_tonne`); areas US and FR, the Black Sea ports stay `_X` (`BLACK_SEA`, no area
-in `dim_geography`). The two weekly tables stay in Silver: curated Gold has no weekly fact model, as for the weekly
-tables of `mrirw_zsrir`. Draft KPI `wheat_export_price_fob` (Rouen; no metrics model and no `kpi_v2_map` row yet).
+in `dim_geography`). The two weekly tables are not in the curated facts (no weekly fact model, as for the weekly
+tables of `mrirw_zsrir`); every published price of all three tables is in Gold by rule (section below). Draft KPI
+`wheat_export_price_fob` (Rouen; no metrics model and no `kpi_v2_map` row yet).
 
 **Not read.** The ZSRIR weekly price table and summary box of the grain report (MRiRW ZSRIR, loaded as
 `mrirw_zsrir`), its charts, its narrative (MATIF futures from Kaack Terminhandel GmbH, GUS monthly prices and
@@ -58,3 +59,43 @@ use; the files carry no licence of their own. The tables are KOWR's compilations
 Commission, ECB, NBP, the commodity exchanges), whose terms stay with their owners; each row keeps the stated source.
 `licence_key = unresolved` (internal, licence gate): the three tables loaded are all stated as compiled from others' data, whose reuse terms were not read, so the gov.pl terms are not claimed for them. **Schedule:** Tuesday 09:25 UTC (the grain report of week N appears on Monday of
 week N+2); the run ends with Bronze, Silver and Gold are built on Sunday (O46).
+
+## Gold by rule
+
+The source's rules for the per-block Gold load (`gold.observations`, D35; the shared design is
+[gold-coverage.md](../gold-coverage.md)). Each Silver table is one block with its own stage:
+`kowr_markets_fob_prices` (`warehouse/entity/gold_kowr_markets_build.sql`), `kowr_markets_eu_prices`
+(`gold_kowr_markets_build_eu.sql`) and `kowr_markets_exchange_offers` (`gold_kowr_markets_build_exchange.sql`). The
+curated `build_kowr_markets` (FOB, its own keys) stays the KPI layer; each of its rows is a row of the FOB block.
+
+**Measure keys.** One frequency per measure; breakdown `{}` and the total series everywhere.
+
+| Block | Measure key | Frequency, date | Unit | Areas |
+|---|---|---|---|---|
+| FOB export prices | `kowr_markets:kowr_markets_fob_prices:EUR_T:<commodity>.<market>@D` | D, the quotation date | EUR_T | US, FR; `BLACK_SEA` stays `_X` |
+| EU purchase prices | `kowr_markets:kowr_markets_eu_prices:EUR_T:<wheat\|barley\|maize>@W` | W, the Monday of the printed week | EUR_T | each member state; "Średnio w UE" = `EUROSTAT:EU27_2020` |
+| Exchange offers | `kowr_markets:kowr_markets_exchange_offers:PLN_T:<commodity>.<min\|max\|avg>@W` | W, the Monday of the printed week | PLN_T | PL |
+
+The exchange commodities are `milling_wheat`, `feed_wheat`, `milling_rye`, `feed_barley` and `maize` (the five names
+of the Bronze guard). A name outside them gives no key, and the builder rejects the block whole. These are sale
+offers, not transaction prices: each statistic (minimum, maximum, average) is its own measure. The EU average is
+KOWR's "Średnio w UE" from the European Commission over the 27 member states the table prints. It is not recomputed.
+
+**Geography.** Static rows of `macros/sources/kowr_markets.sql`, which never read Silver: the 27 member-state names
+as printed (the Bronze guard's list), each to its country by ISO code; `Średnio w UE` to `EUROSTAT:EU27_2020`; `PL`
+for the exchanges; `US` and `FR` for the ports.
+
+**Cells that are not plain observed values.** Not loaded, never 0: a price Silver keeps null ("-" brak danych, "0"
+printed for a member state without a report or a lone FOB "0", and the rows a Bronze control marked: FOB
+`zl_t_mismatch`, EU `pln_mismatch`, exchange `avg_outside_range`). A period that is not one week (Monday to Sunday)
+is not loaded and never folded into a week: the EU table of the report of 18-24.12.2023 prints 18-31.12.2023 (84 rows,
+31 prices), and the exchange table has one two-week period too (5 rows, 15 prices). The tables carry no flags, so every
+loaded row has status `ok`.
+
+**Trial** (Dev run 46633785979, production Silver): 9,761 rows in 3 blocks, 81 series, 27 measures; 0 duplicates by
+series_key × date_key, 0 null keys, 0 rejected, coverage 100%. FOB 1,090 rows (every Silver price), EU 6,607 (every
+one-week price), exchange 2,064 (every one-week price); row counts and value sums equal Silver per block. All 27
+member-state names and the EU average matched; only `BLACK_SEA` stays `_X` (352 rows). All 1,090 curated rows found
+with the same value. Poland, wheat purchase price, week 46 of 2026: 221 EUR/t (EU average 222); milling wheat offers on
+the exchanges the same week: minimum 950, average 1,011, maximum 1,050 zł/t.
+

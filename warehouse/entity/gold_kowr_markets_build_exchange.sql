@@ -16,7 +16,7 @@
 --   status      = ok
 -- Not loaded: a price that is null ("-" brak danych, or all three of a row whose average lies outside its minimum
 -- and maximum, value_flag avg_outside_range); never 0. A period that is not one week (Monday to Sunday) is not
--- loaded and never folded into a week (none so far).
+-- loaded and never folded into a week (one two-week period: 5 rows, 15 prices; Dev trial 46633785979).
 with prices as (
     select
         s.*,
