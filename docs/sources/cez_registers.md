@@ -57,7 +57,7 @@ its export day (an entity snapshot, as GLEIF and NID):
 Draft KPIs `active_pharmacies`, `medicinal_products_registered`, `active_pharmaceutical_wholesalers` (no metrics models
 yet; per 10,000 residents needs the population join).
 
-Dev trial 46597033124 (final code): 3 files, 109.8 MB, in 236 s, the second Landing run downloaded nothing; Bronze
+Dev trial 46598429049 (final code): 3 files, 109.8 MB, in 234 s, the second Landing run downloaded nothing; Bronze
 24,039 + 23,040 + 1,099 rows, 0 rejected, the second load appended nothing; Silver 35 yml tests and the four data
 tests pass; Gold 1,911 rows (pharmacies 1,837 over Poland, 16 voivodeships and 380 powiats; products 40; wholesalers
 34), 0 duplicates by series_key x date_key, every area matched. Poland: 13,697 active pharmacies on 30 Nov 2026
