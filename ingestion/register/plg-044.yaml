@@ -2,7 +2,8 @@ id: PLG-044
 name: Senior loan officer opinion survey
 short_name: NBP senior loan officer survey
 provider: Narodowy Bank Polski (NBP)
-status: approved
+source_system: nbp_banking
+status: built
 family: C
 kpi: true
 geography: Poland

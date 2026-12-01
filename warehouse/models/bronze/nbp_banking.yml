@@ -1,0 +1,19 @@
+version: 2
+sources:
+- name: nbp_banking
+  description: >-
+    NBP capital adequacy of the banking sector (register PLG-038, COREP) and senior loan officer opinion survey
+    (PLG-044, net percentages and diffusion indices), three workbooks (.xlsx) on static.nbp.pl
+  database: r2
+  schema: bronze
+  meta:
+    landing: 01_landing/nbp_banking/
+    loaded_by: ingestion/to_bronze/nbp_banking/
+    config: ingestion/sources/nbp_banking.yaml
+  tables:
+  - name: nbp_banking_cells
+    description: >-
+      One row per non-empty cell (value as stored, sheet, row, column, number format) of the newest copy of each
+      workbook; partitioned by entity.
+  - name: nbp_banking_rejected_files
+    description: Files of nbp_banking the Bronze decoder rejected, with the reason.
