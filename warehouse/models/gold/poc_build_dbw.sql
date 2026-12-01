@@ -88,7 +88,12 @@ long as (
         e.pos_id,
         coalesce(w.label, 'dim' || e.k) as dim_name,
         d.label as pos_label,
-        g.geography_key
+        -- the map lists a position whose name is not one unit by `<NAME> #<position id>` (seed dbw_area, D46),
+        -- looked up before the name; such a row that maps to '_X' (a unit that no longer exists) stays unmatched
+        case
+            when gi.source_code is not null then (case when gi.matched then gi.geography_key end)
+            else g.geography_key
+        end as geography_key
     from fields as e
     left join dict as d
         on
@@ -100,6 +105,7 @@ long as (
             e.entity_id = w.entity_id
             and w.column_name = 'id_wymiar_' || e.k
             and w.element_id = cast(e.dim_id as varchar)
+    left join geo_map as gi on upper(trim(d.label)) || ' #' || cast(e.pos_id as varchar) = gi.source_code
     left join geo_map as g on upper(trim(d.label)) = g.source_code and g.matched
     where e.pos_id is not null
 ),
