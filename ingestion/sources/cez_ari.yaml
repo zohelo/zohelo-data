@@ -7,8 +7,9 @@ description: "Centrum e-Zdrowia report on outpatient consultations for acute res
 # newest file (16 Sep 2024, weeks 2022-35 to 2024-37) holds every week of the 2023 file (2022-35 to 2023-52), so the
 # older CSV, the XLSX and the HTML copies are not landed. Entity = ari_powiat_weekly; version = Last-Modified. Restart
 # unit: the one file. Probe: Dev run 46566716265 (1 Dec 2026).
-# Dev trial 46569942917: 1 file (25.2 MB, cp1250) in 117 s, the second run downloaded nothing (2 s); 731,874 Bronze
-# rows, 0 rejected, the second load appended nothing; Silver 731,874 rows, 20 tests, 0 failures; Gold 731,874 rows.
+# Dev trial 46581197437 (final code, per-block Gold): 1 file (25.2 MB, cp1250) in 106 s, the second run downloaded
+# nothing (2 s); 731,874 Bronze rows, 0 rejected, the second load appended nothing; Silver 731,874 rows, 20 tests, 0
+# failures; gold.observations 1 block, 731,874 rows, 6,840 series, 0 duplicates by series_key x date_key, 0 rejected.
 extraction:
   initial: bulk
   production: snapshot                  # the newest file is the complete history of the report
