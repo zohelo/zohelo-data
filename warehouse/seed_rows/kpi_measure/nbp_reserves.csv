@@ -1,0 +1,4 @@
+kpi_key,source_system,measure_key_pattern,definition,priority,unit_key
+official_reserve_assets,nbp_reserves,nbp_reserves:reserve_assets:mln_eur:total_m,"NBP official reserve assets, end of month, million EUR (rez_m.xlsx), Poland",1,mln_eur
+monetary_gold_volume,nbp_reserves,nbp_reserves:reserves_liquidity:mln_troy_oz:i_a_4_volume,"NBP reserves template, I.A(4) gold, volume in million fine troy ounces, end of month, Poland",1,mln_troy_oz
+reserves_predetermined_drains,nbp_reserves,nbp_reserves:reserves_liquidity:mln_eur:ii_1_total,"NBP reserves template, II.1 foreign currency loans, securities and deposits, total up to 1 year (net), million EUR, end of month, Poland",1,mln_eur

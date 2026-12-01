@@ -1,0 +1,19 @@
+version: 2
+sources:
+- name: nbp_reserves
+  description: >-
+    NBP official reserve assets (register PLG-046, rez_m.xlsx and rez_y.xlsx) and the template on international
+    reserves and foreign currency liquidity (PLG-047, pap.xlsx), three workbooks (.xlsx) on static.nbp.pl
+  database: r2
+  schema: bronze
+  meta:
+    landing: 01_landing/nbp_reserves/
+    loaded_by: ingestion/to_bronze/nbp_reserves/
+    config: ingestion/sources/nbp_reserves.yaml
+  tables:
+  - name: nbp_reserves_cells
+    description: >-
+      One row per non-empty cell (value as stored, sheet, row, column, number format) of the newest copy of each
+      workbook; partitioned by entity.
+  - name: nbp_reserves_rejected_files
+    description: Files of nbp_reserves the Bronze decoder rejected, with the reason.
