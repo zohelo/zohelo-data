@@ -65,9 +65,9 @@ bronze: [bronze.nbp_payments_cells, bronze.nbp_payments_rejected_files]
 silver: [silver.nbp_payments_cash, silver.nbp_payments_cards]
 gold: [gold.build_nbp_payments]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
-  nbp_payments_cash: {rows: 8700}  # 5,813 measured (layout probe 46562110939): 21 columns x 238 months, 8 x 79 and 4 x 76 quarters
-  nbp_payments_cards: {rows: 25800}  # 17,201 measured (the same probe): 145 items over 11 sheets, quarterly and annual
-  poc_build_nbp_payments: {rows: 34500}  # 23,014 measured (the same probe): every Silver value, Poland
+  nbp_payments_cash: {rows: 8700}  # 5,813 measured (Dev trial 46564148452): 21 columns x 238 months, 8 x 79 and 4 x 76 quarters
+  nbp_payments_cards: {rows: 25800}  # 17,201 measured (the same trial): 145 items over 11 sheets, quarterly and annual
+  poc_build_nbp_payments: {rows: 34500}  # 23,014 measured (the same trial): every Silver value, Poland
 
 bronze_latest_only: true   # policy #822/#845: a Bronze load removes superseded versions
 # Refresh policy for all layers (D32): eight workbooks of together about 610 kB (about 33,000 cells), each replaced
