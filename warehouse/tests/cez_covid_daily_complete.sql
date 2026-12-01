@@ -21,7 +21,12 @@ days as (
 checks as (
     select 'entity missing: ' || e.entity as problem
     from (values ('covid_powiat_archive'), ('covid_voivodeship_archive'), ('covid_national_history')) as e (entity)
-    where exists (select 1 from c) and not exists (select 1 from c where c.entity = e.entity)
+    where
+        exists (select 1 from c)
+        and not exists (
+            select 1 from c
+            where c.entity = e.entity
+        )
     union all
     select 'powiat archive day without 380 powiats and Poland: ' || report_date
     from days

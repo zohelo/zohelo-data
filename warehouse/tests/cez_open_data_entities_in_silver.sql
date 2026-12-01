@@ -13,6 +13,10 @@ silver_entities as (
     select distinct entity from {{ ref('cez_vaccinations') }}
     union
     select distinct entity from {{ ref('cez_prescriptions') }}
+    union
+    select distinct entity from {{ ref('cez_covid_daily') }}
+    union
+    select distinct entity from {{ ref('cez_vaccination_coverage') }}
 )
 
 select b.entity

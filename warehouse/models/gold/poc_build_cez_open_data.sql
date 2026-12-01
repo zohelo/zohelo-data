@@ -13,7 +13,9 @@
    from one file), and Poland from 3 Mar to 23 Nov 2020 (national history; the archives start on 24 Nov 2020, so the
    two are one series without overlap, checked by the grain test); empty fields are not loaded. Vaccination coverage
    per gmina on the newest report day (29 Mar 2022, D): population, first-dose and fully vaccinated persons (all ages,
-   and by age band as breakdown {"age_group"}), and the two shares in % of the population as published. The other
+   and by age band as breakdown {"age_group"}), and the two shares in % of the population as published; a gmina is
+   matched by its first six TERYT digits (voivodeship, powiat, gmina number), because the seventh, the gmina type,
+   changed for gminas that became urban-rural after 2022 (geography_source_code keeps the published code). The other
    report fields (tests, quarantine, recoveries) stay in Silver. #}
 with vacc as (
     select
@@ -136,4 +138,5 @@ select
     o.raw_sha256
 from obs as o
 inner join measures as m on o.measure_code = m.measure_code
-left join geo_map as g on o.area_code = g.source_code
+left join geo_map as g
+    on case when length(o.area_code) = 7 then 'g' || left(o.area_code, 6) else o.area_code end = g.source_code

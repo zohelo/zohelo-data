@@ -2,7 +2,8 @@ id: PLS-038
 name: COVID-19 statistics archive (infections, deaths, vaccinations)
 short_name: CeZ COVID-19 archive
 provider: Centrum e-Zdrowia (CeZ) / Ministerstwo Zdrowia
-status: approved
+source_system: cez_open_data
+status: built
 family: B
 kpi: true
 geography: Poland
@@ -15,7 +16,10 @@ granularity: Daily infections, deaths and tests by voivodeship and powiat (from 
   (first dose, fully) per gmina; vaccinations report; infections and deaths by vaccination status.
 coverage: 'Frozen history: infection reports 24 Nov 2020 to 15 Sep 2021 resources; gmina vaccination coverage 27 Sep 2021
   to 8 Mar 2022 (daily files); vaccinations up to 10 Sep 2023; infections and deaths by vaccination status 13 Dec 2021 to
-  23 Mar 2023.'
+  23 Mar 2023. Built in source_system cez_open_data (#3478; Dev probe 46566716265, 1 Dec 2026): the daily report archives
+  by powiat and voivodeship (297 report days, 24 Nov 2020 to 16 Sep 2021), the national history (3 Mar to 23 Nov 2020)
+  and the newest gmina coverage file (29 Mar 2022, dataset 2476 runs to 29 Mar 2022, not 8 Mar). Left out: dataset 2538
+  (vaccinations report, a 651 MB record-level CSV) and 2582 (2.9 GB record-level files).'
 access:
   endpoint: https://api.dane.gov.pl/1.4/datasets/2477/resources
   kind: bulk_file

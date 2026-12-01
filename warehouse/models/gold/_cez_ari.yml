@@ -1,0 +1,25 @@
+version: 2
+models:
+  - name: poc_build_cez_ari
+    description: >-
+      Build stage — Centrum e-Zdrowia, "Raport o poradach ambulatoryjnych udzielonych z powodu ostrych infekcji układu
+      oddechowego" on dane.gov.pl (register PLS-039, dataset 3413; licence CC0 1.0). Block ari, one measure:
+      ari_events = "lb_zdarzen_med_ari", medical events reported for acute respiratory infections (the report's
+      outpatient consultations), by powiat and ISO week (W, date_key = Monday, weeks 2022-35 to 2024-37), breakdown
+      age_group (18 groups, 0-4 to 85+). Counts as published, published zeros kept. All medical events
+      ("lb_zdarzen_med") stay in silver.cez_ari_weekly only: both counts would be about 1.46 M rows here. No all-ages
+      total is derived.
+    tests:
+      - unique:
+          column_name: "measure_key || '|' || geography_key || '|' || breakdown_json || '|' || date_key"
+    columns:
+      - name: measure_key
+        tests: [not_null]
+      - name: date_key
+        tests: [not_null]
+      - name: geography_key
+        tests: [not_null]
+      - name: value
+        tests: [not_null]
+      - name: raw_sha256
+        tests: [not_null]

@@ -1,0 +1,20 @@
+version: 2
+sources:
+- name: cez_ari
+  description: >-
+    Centrum e-Zdrowia report on outpatient consultations for acute respiratory infections on dane.gov.pl (register
+    PLS-039, dataset 3413): the newest CSV resource, values as published text.
+  database: r2
+  schema: bronze
+  meta:
+    landing: 01_landing/cez_ari/
+    loaded_by: ingestion/to_bronze/cez_ari/
+    config: ingestion/sources/cez_ari.yaml
+  tables:
+  - name: cez_ari_rows
+    description: >-
+      One row per data row of the newest copy of the file (entity ari_powiat_weekly): sezon, tydzien_sezonu,
+      rok_tydzien, grupa_wiekowa, teryt_pow, lb_zdarzen_med_ari, lb_zdarzen_med as published text,
+      source_row_number; partitioned by entity.
+  - name: cez_ari_rejected_files
+    description: Files of cez_ari the Bronze decoder rejected, with the reason.
