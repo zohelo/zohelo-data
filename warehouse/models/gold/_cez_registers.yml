@@ -1,0 +1,16 @@
+version: 2
+
+models:
+  - name: poc_build_cez_registers
+    description: >-
+      Build stage — Centrum e-Zdrowia registers (registers PLS-041, PLS-042, PLS-043), counts of the newest daily
+      export, one date per register (frequency D): active pharmacies by type (Poland, voivodeships, powiats), medicinal
+      products by product type, procedure type and ATC group (Poland; ATC groups not additive), active pharmaceutical
+      wholesalers by type (Poland, voivodeships).
+    columns:
+      - name: measure_key
+        tests: [not_null]
+      - name: date_key
+        tests: [not_null]
+      - name: value
+        tests: [not_null]

@@ -1,0 +1,2 @@
+source_key,register_id,name_pl,name_en,publisher,family,block_kind,provider_type,licence_key,url
+cez_registers,PLS-041,Rejestr Aptek; Rejestr Produktów Leczniczych; Rejestr Hurtowni Farmaceutycznych (eksporty dzienne),"Registers of pharmacies, medicinal products and pharmaceutical wholesalers (daily exports)",Centrum e-Zdrowia,registry,file,national-public,cc_by_4_0_cez_registers,https://dane.gov.pl/pl/dataset/1925

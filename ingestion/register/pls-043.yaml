@@ -2,7 +2,8 @@ id: PLS-043
 name: Register of pharmaceutical wholesalers (Rejestr Hurtowni Farmaceutycznych)
 short_name: CeZ pharma wholesalers register
 provider: Główny Inspektorat Farmaceutyczny via Centrum e-Zdrowia (CeZ)
-status: approved
+source_system: cez_registers
+status: built
 family: E
 kpi: false
 geography: Poland
@@ -12,7 +13,8 @@ entities:
 - wholesaler
 - territorial unit
 granularity: 'One record per wholesale permit: permit holder (company), address, scope, status, dates.'
-coverage: Current register.
+coverage: 'Current register. Built in source_system cez_registers (#3501; Dev probe 46594684256, 1 Dec 2026): the CSV
+  export, 1,099 permit records on 29 Nov 2026, 364 active.'
 access:
   endpoint: https://api.dane.gov.pl/1.4/datasets/2134/resources
   kind: bulk_file

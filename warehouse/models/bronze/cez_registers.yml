@@ -1,0 +1,26 @@
+version: 2
+sources:
+- name: cez_registers
+  description: >-
+    Centrum e-Zdrowia registers on dane.gov.pl (registers PLS-041, PLS-042, PLS-043): the newest daily export of the
+    register of pharmacies (dataset 1925, XLS), of medicinal products (dataset 397, XML) and of pharmaceutical
+    wholesalers (dataset 2134, CSV); allowlisted fields only (no names of pharmacies or wholesalers, no addresses below
+    the locality, no contacts, no owners, managers or their identifiers), values as source text, the register's day
+    from the file name.
+  database: r2
+  schema: bronze
+  meta:
+    landing: 01_landing/cez_registers/
+    loaded_by: ingestion/to_bronze/cez_registers/
+    config: ingestion/sources/cez_registers.yaml
+  tables:
+  - name: cez_registers_pharmacies
+    description: One row per pharmacy (sheet row) of the newest export of the register of pharmacies (entity pharmacies).
+  - name: cez_registers_products
+    description: >-
+      One row per medicinal product (produktLeczniczy element) of the newest export of the register of medicinal
+      products (entity medicinal_products); atc_codes = its kodATC values in document order joined with '|'.
+  - name: cez_registers_wholesalers
+    description: One row per wholesaler (CSV line) of the newest export of the register of wholesalers (entity wholesalers).
+  - name: cez_registers_rejected_files
+    description: Files of cez_registers the Bronze decoder rejected, with the reason.
