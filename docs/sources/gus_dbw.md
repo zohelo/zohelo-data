@@ -43,9 +43,19 @@ rebuilds only changed blocks. Every DBW block is Polish, so the load order is on
     2 blocks, 156 rows). These four blocks (`872_1221_5_2`, `872_1221_117_2`, `872_1221_5_4`, `872_1221_117_4`)
     hold nothing else and stay rejected as empty (Dev trial 46741420444).
   Values are as published; a year to date is never differenced into months.
-- **Geography:** DBW has names, not codes. The source code is `<NAME> #<position id>`; the name is looked up
-  in `gold.map_geography` (Poland, voivodeships, NUTS macroregions, regions and subregions); powiaty,
-  gminas and countries stay `_X` with the code kept; a block without a territorial dimension is `_Z`.
+- **Geography:** DBW has names, not codes. The source code is `<NAME> #<position id>`; it is looked up in
+  `gold.map_geography` whole first, then by the name (D46). The map's DBW rows are generated from
+  `dim_geography` (current TERC) and read no DBW table: POLSKA, the voivodeships (also `REGION <NAME>`), the NUTS
+  macroregions and regions, the subregions, and the powiaty: `POWIAT <NAME>`, a city with powiat rights
+  `POWIAT M. <NAME>` (the capital also `POWIAT M. ST. WARSZAWA`). A name is kept only where it is one unit. Ten
+  pairs of land powiaty share a name (bielski, brzeski, grodziski, krośnieński, nowodworski, opolski, ostrowski,
+  tomaszowski, średzki, świdnicki): their DBW position ids map through seed `dbw_area` (a position id is the same
+  in every block; the evidence per row is the voivodeship DBW lists before the powiat, which agrees with TERC for
+  99.7% of the uniquely named powiaty). A position of a unit that was merged keeps `_X` there (the city powiat
+  Wałbrzych of 1999–2002). Former powiaty without a current name (`POWIAT WARSZAWSKI`), gminas, towns, Warsaw
+  districts and countries stay `_X` with the code kept; a block without a territorial dimension is `_Z`.
+  Gminas need more than a name: DBW words them as bare names (`KRAKÓW`, `DOBRA`, `DOBRA - OBSZAR WIEJSKI`) and
+  435 names have two or more position ids (Dev probe 46743530855).
 - **NUTS twins:** a cross-section that lists a voivodeship and the NUTS region that is the same area
   ("DOLNOŚLĄSKIE", "REGION DOLNOŚLĄSKIE") gives two rows for one Gold area. The twin's row is left out
   only when the voivodeship's row has the same value; otherwise both stay and the block is rejected on

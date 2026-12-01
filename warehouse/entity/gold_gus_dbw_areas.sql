@@ -5,9 +5,10 @@
 -- first slot): a slot of countries that only holds "Polska" loses to the slot of the reporting area. The
 -- rule reads the block's own dictionary only, so a changed geography map changes keys, never the slot.
 --   geography_source_code = <NAME IN UPPER CASE> #<position id>: the id keeps same-name areas apart (two
---     powiaty are "Powiat bielski"), the name is the key of gold.map_geography (`geo_map`);
---   geography_key by name through the map: Poland, voivodeships (TERC), NUTS macroregions, regions and
---     subregions; other names (powiaty, gminas, countries) are _X with the code kept;
+--     powiaty are "Powiat bielski"); gold.map_geography (`geo_map`) is looked up by this whole code first
+--     (seed dbw_area: a unit whose name is not one unit, D46), then by the name;
+--   geography_key through the map: Poland, voivodeships (TERC), NUTS macroregions, regions, subregions and
+--     powiaty (TERC); other names (gminas, towns, districts, countries) are _X with the code kept;
 --   is_twin: a NUTS region or macroregion that is one voivodeship ("REGION DOLNOŚLĄSKIE", "MAKROREGION
 --     WOJEWÓDZTWO MAZOWIECKIE") and therefore maps to the voivodeship's key (gold_gus_dbw_twins.sql).
 with positions as (
@@ -51,16 +52,36 @@ mapped as (  -- a name the map lists twice with one key is one mapping; with two
         source_code,
         geography_key
     from geo_map
+),
+
+coded as (
+    select
+        p.slot,
+        p.position_id,
+        p.name,
+        p.name || ' #' || cast(p.position_id as varchar) as geography_source_code
+    from positions as p
+    inner join territory as t on p.slot = t.slot
+    where p.position_id is not null
+),
+
+keyed as (
+    select
+        c.slot,
+        c.position_id,
+        c.name,
+        c.geography_source_code,
+        coalesce(by_id.geography_key, by_name.geography_key, '_X') as geography_key
+    from coded as c
+    left join mapped as by_id on c.geography_source_code = by_id.source_code
+    left join mapped as by_name on c.name = by_name.source_code
 )
 
 select
-    p.slot,
-    p.position_id,
-    p.name || ' #' || cast(p.position_id as varchar) as geography_source_code,
-    coalesce(g.geography_key, '_X') as geography_key,
-    regexp_matches(p.name, '^(REGION|MAKROREGION) ')
-    and regexp_matches(coalesce(g.geography_key, ''), '^TERC:[0-9]{2}$') as is_twin
-from positions as p
-inner join territory as t on p.slot = t.slot
-left join mapped as g on p.name = g.source_code
-where p.position_id is not null
+    slot,
+    position_id,
+    geography_source_code,
+    geography_key,
+    regexp_matches(name, '^(REGION|MAKROREGION) ')
+    and regexp_matches(geography_key, '^TERC:[0-9]{2}$') as is_twin
+from keyed

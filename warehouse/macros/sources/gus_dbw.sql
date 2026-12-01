@@ -1,38 +1,82 @@
 {# GUS DBW geography codes (D34 registration, docs/source-registration.md): territory names of the
-   cross-section positions. #}
+   cross-section positions, generated from dim_geography, and seed dbw_area by position id (D46). #}
 {% macro poc_geography__gus_dbw() %}
--- DBW cross-section positions are territory names; matched by name (upper) to Polish areas.
-gus_dbw_names as (  -- position labels of the activated DBW blocks (extracted dictionaries)
-    select distinct upper(trim(opis)) as source_code
-    from {{ ref('poc_src_dbw_dictionary') }}
-    where lower(nazwa_kolumny) like 'id_pozycja_%'
+-- DBW cross-section positions are territory names without codes (warehouse/entity/gold_gus_dbw_areas.sql). The
+-- map lists the names DBW gives Polish areas, generated from the areas themselves (geo, current TERC), and reads
+-- no DBW table (D46): POLSKA, the voivodeships (also as "REGION <NAME>"), the NUTS macroregions and regions, the
+-- subregions, and the powiaty ("POWIAT <NAME>"; a city with powiat rights "POWIAT M. <NAME>", the capital also
+-- "POWIAT M. ST. WARSZAWA"). A name is kept only where it is one unit: where the most specific rule (rank) gives
+-- one name two areas (ten pairs of land powiaty share a name), it maps to '_X'. Such a unit is mapped by its
+-- DBW position id instead, in seed dbw_area (source code "<NAME> #<position id>", the areas step tries it first;
+-- evidence per row). DBW names of gminas, towns, districts and countries are not generated: they stay '_X' with
+-- the code kept.
+gus_dbw_named as (
+    select
+        1 as name_rank,
+        'POLSKA' as source_code,
+        'PL' as geography_key
+    union all
+    select
+        1 as name_rank,
+        'MAKROREGION WOJEWÓDZTWO MAZOWIECKIE' as source_code,
+        'TERC:14' as geography_key
+    union all
+    select
+        2 as name_rank,
+        v.prefix || upper(g.name_pl) as source_code,
+        g.geography_key
+    from geo as g
+    cross join (values (''), ('REGION ')) as v (prefix)
+    where g.level_name = 'wojewodztwo'
+    union all
+    select
+        3 as name_rank,
+        v.prefix || regexp_replace(upper(g.name_pl), '^(MAKROREGION|REGION) ', '') as source_code,
+        g.geography_key
+    from geo as g
+    cross join (values ('MAKROREGION '), ('REGION ')) as v (prefix)
+    where g.level_name in ('makroregion', 'region')
+    union all
+    select
+        4 as name_rank,
+        'PODREGION ' || v.prefix
+        || regexp_replace(regexp_replace(upper(g.name_pl), '^PODREGION ', ''), '^(M\. ST\. |M\. |MIASTO )', '')
+            as source_code,
+        g.geography_key
+    from geo as g
+    cross join (values (''), ('M. '), ('MIASTO '), ('M. ST. ')) as v (prefix)
+    where g.level_name = 'podregion'
+    union all
+    select
+        5 as name_rank,
+        case when substr(g.terc_code, 3, 2) >= '61' then 'POWIAT M. ' else 'POWIAT ' end || upper(g.name_pl)
+            as source_code,
+        g.geography_key
+    from geo as g
+    where g.level_name = 'powiat'
+    union all
+    select
+        5 as name_rank,
+        'POWIAT M. ST. ' || upper(g.name_pl) as source_code,
+        g.geography_key
+    from geo as g
+    where g.level_name = 'powiat' and g.terc_code = '1465'
+    union all
+    select
+        0 as name_rank,
+        upper(trim(a.name)) || ' #' || cast(a.position_id as varchar) as source_code,
+        a.geography_key
+    from {{ ref('dbw_area') }} as a
 ),
 
 gus_dbw as (
     select
         'gus_dbw' as source_system,
-        d.source_code,
-        coalesce(
-            case when d.source_code = 'POLSKA' then 'PL' end,
-            case when d.source_code like 'MAKROREGION WOJEW%MAZOWIECKIE' then 'TERC:14' end,
-            g_woj.geography_key,
-            g_nuts.geography_key,
-            g_pod.geography_key,
-            '_X'
-        ) as geography_key
-    from gus_dbw_names as d
-    left join geo as g_woj
-        on g_woj.level_name = 'wojewodztwo' and upper(g_woj.name_pl) = regexp_replace(d.source_code, '^REGION ', '')
-    left join geo as g_nuts
-        on
-            g_nuts.level_name in ('makroregion', 'region')
-            and regexp_replace(upper(g_nuts.name_pl), '^(MAKROREGION|REGION) ', '')
-            = regexp_replace(d.source_code, '^(MAKROREGION|REGION) ', '')
-    left join geo as g_pod
-        on
-            g_pod.level_name = 'podregion'
-            and regexp_replace(regexp_replace(upper(g_pod.name_pl), '^PODREGION ', ''), '^(M\. ST\. |M\. |MIASTO )', '')
-            = regexp_replace(regexp_replace(d.source_code, '^PODREGION ', ''), '^(M\. ST\. |M\. |MIASTO )', '')
+        source_code,
+        case when count(distinct geography_key) = 1 then min(geography_key) else '_X' end as geography_key
+    from gus_dbw_named
+    group by source_code, name_rank
+    qualify name_rank = min(name_rank) over (partition by source_code)
 )
 {% endmacro %}
 
