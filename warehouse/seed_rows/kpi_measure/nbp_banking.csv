@@ -3,3 +3,5 @@ bank_total_capital_ratio,nbp_banking,nbp_banking:capital_adequacy:pct:total_capi
 bank_cet1_ratio,nbp_banking,nbp_banking:capital_adequacy:pct:cet1_ratio,"NBP capital adequacy statistics (COREP), CET1 capital ratio of the banking sector, per cent, quarterly, Poland",1,pct
 credit_standards_housing_loans,nbp_banking,nbp_banking:credit_survey:share:net_q8_housing_loans,"NBP senior loan officer survey, question 8, housing loans, net percentage as a fraction, past three months, Poland",1,share
 credit_standards_consumer_loans,nbp_banking,nbp_banking:credit_survey:share:net_q8_other_consumer_loans,"NBP senior loan officer survey, question 8, other consumer loans, net percentage as a fraction, past three months, Poland",1,share
+bank_total_assets,nbp_banking,nbp_banking:banking_sector:mln_pln:assets_f3e908c7,"NBP banking sector financial data, sheet Assets, 'Assets, total', PLN million, monthly, Poland",2,
+bank_nonfinancial_deposits,nbp_banking,nbp_banking:banking_sector:mln_pln:deposits_623b3876,"NBP banking sector financial data, sheet Deposits, 'Deposits > Non-financial sector > Total', PLN million, monthly, Poland",2,

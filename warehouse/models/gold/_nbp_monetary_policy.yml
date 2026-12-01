@@ -1,0 +1,18 @@
+version: 2
+models:
+  - name: poc_build_nbp_monetary_policy
+    description: >-
+      Build stage — NBP central bank interest rates by month (PLG-042): refinancing, rediscount, lombard, deposit,
+      discount and reference rates, reserve requirement ratios and the interest rate on required reserves, the rate in
+      force at the end of each month from 2022-01, one measure per item. Poland; per cent per annum as published.
+    columns:
+      - name: measure_key
+        tests: [not_null]
+      - name: date_key
+        tests: [not_null]
+      - name: geography_key
+        tests: [not_null]
+      - name: frequency
+        tests: [not_null, {accepted_values: {arguments: {values: [M]}}}]
+      - name: value
+        tests: [not_null]
