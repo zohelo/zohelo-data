@@ -32,7 +32,21 @@ archive_policy:
   prune: report
 bronze: [bronze.wto_stats_batis, bronze.wto_stats_batis_codes, bronze.wto_stats_rejected_files]
 silver: [silver.wto_stats_services_trade]
-gold: [gold.build_wto_stats]
+# The curated build_wto_stats (Poland as reporter, main items) is the KPI layer; every published value of
+# silver.wto_stats_services_trade goes to Gold by rule, written by gold.observations (warehouse/observations.py, D35),
+# not by dbt; the Silver table is one block (#3512).
+gold: [gold.build_wto_stats, gold.wto_stats_observations, gold.wto_stats_series, gold.wto_stats_measures,
+       gold.wto_stats_geography, gold.observations_rejected]
+# Per-block Gold (D35; rule in docs/sources/wto_stats.md "Gold by rule"): every reporter x partner x flow x EBOPS item
+# x year x value kind (reported, final, balanced), values and unit as published; reporters through the source's static
+# ISO2 rows of gold.map_geography (World WL as WB:WLD), the partner in the breakdown, BaTIS' other groups kept as _X
+# with their code. Dev trial 46615545137 (#3512, production Silver): 1,127,312 rows (every non-null value: 80,380
+# reported, 523,466 final, 523,466 balanced), 55,876 series, 178 measures, 0 duplicates by series_key x date_key,
+# 0 rejected; all 218,972 rows of build_wto_stats found with the same value and status.
+gold_observations:
+  tables:
+    wto_stats_services_trade: gold_wto_stats_build
+  geo_map: true
 full_rebuild:   # model: {rows: ceiling} (owner policy #822); measured in Dev trial 45935187389 (27 Nov 2026), 1.5 x
   wto_stats_services_trade: {rows: 785000}  # 523,466: 261,082 PL reporter, 258,478 PL partner, 3,906 EU and WL reporter
   poc_build_wto_stats: {rows: 330000}  # 218,972: PL x 203 partners x 13 items x 2 flows x 2 value kinds, 2005-2025
@@ -42,4 +56,8 @@ bronze_latest_only: true   # policy #822/#845
 # kept in Bronze and Silver is about half a million rows, rebuilt in full when the file's bytes change.
 refresh: {mode: full, decided: "D32 + #3317"}
 
-activities: [landing.inspect, landing.extract, landing.verify, bronze.load, bronze.verify, landing.archive, archive.prune]
+# gold.observations (owner decisions O36, O43; D35): the last step of the full dataflow keeps the per-block Gold tables
+# current with the Silver table dbt rebuilt; the first load is started by hand (Pipeline run "gold: observations",
+# filter *), and every later run continues it.
+activities: [landing.inspect, landing.extract, landing.verify, bronze.load, bronze.verify, landing.archive, archive.prune,
+             gold.observations]
