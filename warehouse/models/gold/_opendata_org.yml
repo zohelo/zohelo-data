@@ -1,0 +1,15 @@
+version: 2
+models:
+  - name: poc_build_opendata_org
+    description: >-
+      Build stage — OpenData.org (BrightQuery) counts of the newest Senzing snapshot (entity snapshot, daily):
+      organizations, business contacts and locations (one measure each) per country of the address, broken down
+      by state (organizations, locations) or role (business contacts), one breakdown at a time with its total.
+      Counts only: no names, addresses or person fields.
+    columns:
+      - name: measure_key
+        tests: [not_null]
+      - name: date_key
+        tests: [not_null]
+      - name: value
+        tests: [not_null]
