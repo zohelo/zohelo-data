@@ -1,6 +1,44 @@
 version: 2
 
 seeds:
+  - name: nuts_pl
+    description: >-
+      Every Polish NUTS code Eurostat uses (D47, docs/sources/eurostat.md): one row per code with its NUTS level,
+      Eurostat's English name, the last NUTS version it belongs to ('current' for NUTS 2016 to 2024, which are the
+      same for Poland) and its area. Current NUTS 1 and NUTS 2 codes keep the area of poc_nuts_pl(); the 73 current
+      NUTS 3 codes key their podregion 'BDL:<unit id>'; every older code (NUTS 2013, 2010 and 2003, the statistical
+      regions of 2001) and the extra-regio and not-regionalised codes have their own area 'NUTS:<code>' (built by
+      poc_dim_geography from this seed), linked to today's areas by relation and related_keys only (same_area: the
+      same voivodeship under an older code; within: part of the related area; union: the related areas together;
+      extra_regio: the part of Poland outside any region; not_regionalised: Polish data not assigned to a region),
+      never restated. poc_geography__eurostat() maps by
+      it. Tests: eurostat_nuts_pl_current, eurostat_nuts_pl_former (errors), eurostat_nuts_pl_keys and
+      eurostat_nuts_pl_listed (warnings).
+    config:
+      column_types:
+        nuts_code: varchar
+        nuts_level: integer
+        name_en: varchar
+        last_version: varchar
+        geography_key: varchar
+        relation: varchar
+        related_keys: varchar
+        evidence: varchar
+    columns:
+      - name: nuts_code
+        tests: [not_null, unique]
+      - name: nuts_level
+        tests: [not_null, {accepted_values: {arguments: {values: [1, 2, 3], quote: false}}}]
+      - name: name_en
+        tests: [not_null]
+      - name: last_version
+        tests: [not_null]
+      - name: geography_key
+        tests: [not_null]
+      - name: relation
+        tests: [not_null, {accepted_values: {arguments: {values: [current, same_area, within, union, extra_regio, not_regionalised]}}}]
+      - name: evidence
+        tests: [not_null]
   - name: release_calendar
     config: {column_types: {release_at: varchar}}
     columns:
