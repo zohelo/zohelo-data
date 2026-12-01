@@ -54,13 +54,45 @@ its own measure, `nfz_services:<catalog>:<unit>:<product code>:<measure>` (no to
 hospitalisations and patients of every benefit for Poland, and every published measure for Poland and the 16
 branches (branch code n → voivodeship TERC 2n, `poc_geography__nfz_services()`) of the JGP groups N01 childbirth,
 H13 primary total hip replacement, H15 primary total knee replacement and A48 stroke unit > 7 days. The other
-series stay in Silver: every published value of every benefit by branch would be about 1.5 million rows (≈ 196,500
+series are not in this stage (they are in the per-block tables, below): every published value of every benefit by branch would be about 1.5 million rows (≈ 196,500
 Silver rows × 7.7 published values), above the 1 M limit of a build stage and more than `gold.fact_annual` holds in
-all (1,500,334 rows on 12 Nov 2026, ceiling then 1,500,000, D28 exception #2294); they wait for the per-block Gold tables
-of D35. The built scope is about 33,000 rows. KPIs
+all (1,500,334 rows on 12 Nov 2026, ceiling then 1,500,000, D28 exception #2294). The built scope is about 33,000 rows. KPIs
 (draft): `childbirth_hospitalisations`, `hip_replacements`, `knee_replacements`, `stroke_unit_hospitalisations`.
+
+**Gold, full coverage (#3486).** Every published basic-data value of every benefit, for Poland and the 16 branches,
+from the whole-year tables of `silver.nfz_services_basic_data`, by rule in `gold.nfz_services_*` (`gold.observations`,
+D35; rule under "Gold by rule" below). The curated `build_nfz_services` stays the KPI layer and is unchanged; each of
+its rows is also a row of the new table (same area, year and value). Dev trial 46582696005 (production Silver, 1 Dec
+2026): 1,588,034 rows (every non-null field of the 195,659 whole-year, single-record Silver rows), 199,103 series,
+12,498 measures of 1,342 benefits, 2009-2024, Poland and all 16 branches matched; 0 duplicates by series_key ×
+date_key; all 30,900 curated rows found. Left out: the part-year tables (1,173 Silver rows, 10,465 values, 63
+benefit-years, 2013-2020; mostly the halves of 2013 and 2018, 6 of them beside a whole-year table) and the repeated
+areas (56 records, 336 values, 28 tables of 2023). Exact halves could be loaded as frequency S (D35) later.
 
 **Terms:** Regulamin API Statystyki NFZ – Świadczenia v1.1 (https://api.nfz.gov.pl/app-stat-api-jgp/terms, read in
 the probe of 12 Nov 2026): the source must be stated by giving https://api.nfz.gov.pl/; the user may not modify the
 data; no overloading; no licence is named and commercial reuse is not addressed. Licence row
 `nfz_api_terms_services` (open-conditional): values are kept and shown as published, never rescaled or rounded.
+
+## Gold by rule
+
+The source's rules for the per-block Gold load (`gold.observations`, D35; the shared design is
+[gold-coverage.md](../gold-coverage.md)). The block is `nfz_services_basic_data` (the Silver table; stage
+`warehouse/entity/gold_nfz_services_build.sql`).
+
+**Measure key.** `nfz_services:nfz_services_basic_data:<unit>:<catalog>:<benefit code>:<field>@A`: each benefit is its
+own measure, as in the curated stage (the API publishes no total over benefits, and the catalogs overlap), the catalog
+stays in the key because a product code is only unique within it, and the eleven basic-data fields (`hospitalisations`,
+`patients`, `hospitalisations_per_patient`, `percentage`, `percentage_of_section`, `stay_median`, `stay_mode`,
+`value_per_stay`, `value_per_stay_points`, `value_per_group`, `value_per_group_points`) each have their unit as
+published (`hospitalisations`, `persons`, `hospitalisations_per_patient`, `pct`, `days`, `PLN`, `points`; the
+source's `unit_map` rows). The year is the period (1 January, frequency A); breakdown `{}`. The name is the benefit's
+name in its newest year, its catalog and code, and the field. Areas by the source's static rows of the map (`PL`;
+branch code n → `TERC:2n`).
+
+**Cells that are not plain observed values.** A null is no row: a value the API does not publish (average values after
+2016, `percentage-of-sections` of several benefits) and the ratio, lengths of stay and average values of a row without
+hospitalisations (the API's placeholder 0, null in Silver). The counts and shares of such a row are published zeros and
+are loaded. A part-year table (a benefit changed within a year, with its own dates) fits no frequency and is not
+loaded. A table whose answer repeats an area keeps every record in Silver (`area_records` > 1); none of them is loaded
+and nothing is chosen between. Values are never rescaled or rounded (the API terms forbid modifying the data).
