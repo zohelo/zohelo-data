@@ -300,9 +300,9 @@ def main(argv) -> int:
         annotate("notice" if gold_ok else "error", "cez_ari trial gold (per block)", gold_stats)
         j = "from g_observations o join g_series s using (series_key)"
         spot = {
-            "poland_peak_week": n(f"select o.period_label || ' ' || sum(o.value)::bigint {j} group by 1 "
+            "poland_peak_week": n(f"select o.period_label || ' ' || sum(o.value)::bigint {j} group by o.period_label "
                                   f"order by sum(o.value) desc limit 1"),
-            "poland_low_week": n(f"select o.period_label || ' ' || sum(o.value)::bigint {j} group by 1 "
+            "poland_low_week": n(f"select o.period_label || ' ' || sum(o.value)::bigint {j} group by o.period_label "
                                  f"order by sum(o.value) limit 1"),
             "poland_2024_02": n("select sum(value)::bigint from g_observations where period_label = '2024-02'"),
             "warszawa_1465_2024_02": n("select sum(value)::bigint || ' (' || count(*) || ' age groups) ' || "
