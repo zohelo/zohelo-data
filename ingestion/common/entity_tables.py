@@ -16,6 +16,7 @@ digest of their inputs), so the table's file list alone tells what it holds:
 from __future__ import annotations
 
 from collections import defaultdict
+import json
 from pathlib import Path
 import time
 from typing import Any
@@ -121,6 +122,8 @@ def replace(
                 retryable = bf.transient(exc) or isinstance(exc, (CommitFailedException, ValidationException))
                 if not retryable or attempt == len(bf.RETRY_DELAYS):
                     raise
+                status = {"status": "commit_retry", "table": ".".join(table_id), "attempt": attempt + 1}
+                print(json.dumps({**status, "error": type(exc).__name__}), flush=True)  # in the job log
                 time.sleep(bf.RETRY_DELAYS[attempt])
         held = state(bf.retry(lambda: cat.load_table(table_id), "load_table"), entity_column)
         wrong = [e for e in chunk if set(held.get(e, {}).get("paths", [])) != set(wanted[e])]
