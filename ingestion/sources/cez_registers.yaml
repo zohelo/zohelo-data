@@ -1,0 +1,41 @@
+source_system: cez_registers
+description: "Centrum e-Zdrowia registers on dane.gov.pl, daily exports of the Platform of Medical Registers: pharmacies (Rejestr Aptek), medicinal products authorised in Poland (Rejestr Produktów Leczniczych) and pharmaceutical wholesalers (Rejestr Hurtowni Farmaceutycznych)"
+
+# Extraction strategy (docs/landing.md). Registers PLS-041 (pharmacies, dane.gov.pl dataset 1925), PLS-042 (medicinal
+# products, dataset 397) and PLS-043 (pharmaceutical wholesalers, dataset 2134); licence "CC BY 4.0" on each dataset
+# record. Bulk feature: CeZ's own daily exports on dane.gov.pl; the registers' search pages (rejestry.ezdrowie.gov.pl)
+# are not used. ingestion/to_landing/cez_registers/ reads the three resource lists from the portal's public API once
+# per run (sort=id, the count checked) and lands, per register, the newest resource of one format when its URL is not
+# landed yet (each daily export is a new dated URL), 3 s apart: pharmacies XLS (the dataset's CSV and XML stopped on
+# 9 Feb 2026), products XML, wholesalers CSV. Each file is the whole register on its day (a snapshot), so older
+# resources are not landed. Entity = register; version = Last-Modified. Restart unit: one file. Probes: Dev runs
+# 46592612964 (deleted on 1 Dec 2026: its XML attribute dump printed register fields of natural persons) and
+# 46594684256 (layouts and counts only).
+extraction:
+  initial: bulk
+  production: snapshot                  # each export is the whole register on its day
+  incremental_policy: changed_since_last  # a newest-resource URL not landed yet
+  schedule: # UTC; the exports are regenerated daily; weekly (O46), Thursday 04:23; three API requests and three
+    # downloads (about 110 MB) a run
+    - {cron: "23 4 * * 4", run: "full dataflow: landing → bronze → silver → gold → portal"}
+
+landing: 01_landing/cez_registers/
+archive_policy:
+  move: true
+  retention: {keep_latest: 1, keep_days: 90}
+  prune: report
+bronze: [bronze.cez_registers_pharmacies, bronze.cez_registers_products, bronze.cez_registers_wholesalers, bronze.cez_registers_rejected_files]
+silver: [silver.cez_pharmacies, silver.cez_medicinal_products, silver.cez_wholesalers]
+gold: [gold.build_cez_registers]
+full_rebuild:   # model: {rows: ceiling} (owner policy #822); measured in Dev trial TRIAL, about 1.5x
+  cez_pharmacies: {rows: 36000}  # 24,039 (Dev probe 46594684256)
+  cez_medicinal_products: {rows: 35000}  # 23,040 (Dev probe 46594684256)
+  cez_wholesalers: {rows: 1700}  # 1,099 (Dev probe 46594684256)
+  poc_build_cez_registers: {rows: 12000}  # TRIAL
+
+bronze_latest_only: true   # policy #822/#845: a Bronze load removes superseded exports
+# Refresh policy for all layers (D32): three files, about 110 MB and 48,000 records in all, each export replacing its
+# register whole; no changed-since filter; small, rebuilt in full.
+refresh: {mode: full, decided: "D32 + #3499, #3500, #3501"}
+
+activities: [landing.inspect, landing.extract, landing.verify, bronze.load, bronze.verify, landing.archive, archive.prune]

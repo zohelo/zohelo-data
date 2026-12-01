@@ -1,0 +1,94 @@
+version: 2
+# Centrum e-Zdrowia registers (PLS-041 pharmacies, PLS-042 medicinal products, PLS-043 pharmaceutical wholesalers):
+# the newest daily export of each, dane.gov.pl datasets 1925, 397 and 2134; route, trial run and counts:
+# ingestion/sources/cez_registers.yaml and docs/sources/cez_registers.md. Privacy allowlist in
+# ingestion/to_bronze/cez_registers/load.py. Closed lists below are the values of the exports of 29-30 Nov 2026 (Dev
+# probe 46594684256); a new value fails the build. tests/cez_*_complete.sql check one file per model and the counts;
+# tests/cez_registers_entities_in_silver.sql that every Bronze entity yields Silver rows.
+models:
+  - name: cez_pharmacies
+    description: >-
+      Pharmacies of the register of pharmacies (general pharmacies, pharmacy points, hospital and company pharmacies,
+      hospital pharmacy departments), every status, on the export's day: type, status, permit kind and dates,
+      voivodeship code and powiat key, gmina, locality, TERC and SIMC as published. Grain: pharmacy_id.
+    columns:
+      - name: pharmacy_id
+        tests: [not_null, unique]
+      - name: state_date
+        tests: [not_null]
+      - name: status
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['AKTYWNA', 'NIEAKTYWNA', 'NIEAKTYWNA - ZAWIESZENIE DZIAŁALNOŚCI', 'CZASOWO NIECZYNNA',
+                         'OCZEKUJĄCA']
+      - name: pharmacy_type
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['APTEKA OGÓLNODOSTĘPNA', 'PUNKT APTECZNY', 'DZIAŁ FARMACJI SZPITALNEJ',
+                         'APTEKA SZPITALNA BEZ ZGODY', 'APTEKA SZPITALNA', 'APTEKA ZAKŁADOWA', 'APTEKA ZAKŁADOWA MON',
+                         'APTEKA ZAKŁADOWA BEZ ZGODY', 'DZIAŁ FARMACJI SZPITALNEJ MON',
+                         'APTEKA ZAKŁADOWA MON BEZ ZGODY']
+      - name: permit_kind
+        tests: [{accepted_values: {arguments: {values: ['Zezwolenie', 'Koncesja', 'Zgoda']}}}]
+      - name: voivodeship_code
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['02', '04', '06', '08', '10', '12', '14', '16', '18', '20', '22', '24', '26', '28', '30', '32']
+      - name: powiat_key
+        tests: [not_null]
+      - name: raw_sha256
+        tests: [not_null]
+  - name: cez_medicinal_products
+    description: >-
+      Medicinal products (human and veterinary) of the register of medicinal products on the export's day: names,
+      form, strength, authorisation holder, procedure, authorisation number, validity and legal basis as published,
+      and the product's ATC codes. Grain: product_id.
+    columns:
+      - name: product_id
+        tests: [not_null, unique]
+      - name: state_date
+        tests: [not_null]
+      - name: product_type
+        tests: [not_null, {accepted_values: {arguments: {values: ['ludzki', 'weterynaryjny']}}}]
+      - name: procedure_type
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['DCP', 'NAR', 'CEN', 'IR', 'MRP', 'SRP', 'MRPh']
+      - name: atc_codes
+        tests: [not_null]
+      - name: raw_sha256
+        tests: [not_null]
+  - name: cez_wholesalers
+    description: >-
+      Pharmaceutical wholesalers, consignment and customs warehouses of the register of wholesalers, every status, on
+      the export's day: type, status, permit dates, voivodeship code, powiat, gmina, locality, TERC and SIMC as
+      published. Grain: wholesaler_id.
+    columns:
+      - name: wholesaler_id
+        tests: [not_null, unique]
+      - name: state_date
+        tests: [not_null]
+      - name: status
+        tests: [not_null, {accepted_values: {arguments: {values: ['Aktywna', 'Nieaktywna', 'Unieruchomiona przez GIF']}}}]
+      - name: wholesaler_type
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Hurtownia', 'Skład konsygnacyjny', 'Skład celny']
+      - name: voivodeship_code
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['02', '04', '06', '08', '10', '12', '14', '16', '18', '20', '22', '24', '26', '28', '30', '32']
+      - name: raw_sha256
+        tests: [not_null]

@@ -2,7 +2,8 @@ id: PLS-041
 name: Register of pharmacies (Rejestr Aptek)
 short_name: CeZ pharmacies register
 provider: Wojewódzkie Inspektoraty Farmaceutyczne via Centrum e-Zdrowia (CeZ)
-status: approved
+source_system: cez_registers
+status: built
 family: E
 kpi: false
 geography: Poland
@@ -13,7 +14,9 @@ entities:
 - territorial unit
 granularity: 'One record per pharmacy permit (general pharmacies, pharmacy points, hospital and company pharmacies): type,
   status, address, permit dates.'
-coverage: Current register (daily export), with closed permits as the export includes them.
+coverage: 'Current register (daily export), with closed permits as the export includes them. Built in source_system
+  cez_registers (#3499; Dev probe 46594684256, 1 Dec 2026): the XLS export is the only current resource (CSV and XML
+  stopped on 9 Feb 2026); 24,039 pharmacy records on 30 Nov 2026, 13,697 active.'
 access:
   endpoint: https://api.dane.gov.pl/1.4/datasets/1925/resources
   kind: bulk_file

@@ -2,7 +2,8 @@ id: PLS-042
 name: Register of medicinal products (Rejestr Produktów Leczniczych)
 short_name: CeZ medicinal products register
 provider: Urząd Rejestracji Produktów Leczniczych via Centrum e-Zdrowia (CeZ)
-status: approved
+source_system: cez_registers
+status: built
 family: E
 kpi: false
 geography: Poland
@@ -12,7 +13,9 @@ entities:
 - medicinal product
 granularity: 'One record per medicinal product authorised in Poland (human and veterinary): name, form, strength, ATC code,
   authorisation holder, procedure, status, packages.'
-coverage: Current register (daily export).
+coverage: 'Current register (daily export). Built in source_system cez_registers (#3500; Dev probe 46594684256, 1 Dec
+  2026): the XML export, 23,040 products with 1-4 ATC codes each (1,161 without) on 29 Nov 2026; packages, substances
+  and manufacturers not loaded yet.'
 access:
   endpoint: https://api.dane.gov.pl/1.4/datasets/397/resources
   kind: bulk_file
