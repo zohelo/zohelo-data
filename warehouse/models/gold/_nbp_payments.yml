@@ -1,0 +1,21 @@
+version: 2
+models:
+  - name: poc_build_nbp_payments
+    description: >-
+      Build stage — NBP banknotes and coins in circulation (PLG-041) and payment cards, card transactions, ATMs and
+      acquiring (PLG-045). Block cash: circulation by denomination at the end of the month (million pieces, million
+      zł) from January 2007, lodgements at and withdrawals from NBP per quarter from 2007Q1, frequency rates of return
+      from 2007Q4. Block cards: cards in issue by type (quarterly from 1998Q4), number and value of card transactions
+      (quarterly from 1999Q1, annual from 1998), ATMs and CDMs with their transactions (from 2004Q4) and card acquiring
+      (from 2015Q2), quarterly and annual sheets as separate measures. Poland; values as published.
+    columns:
+      - name: measure_key
+        tests: [not_null]
+      - name: date_key
+        tests: [not_null]
+      - name: geography_key
+        tests: [not_null]
+      - name: frequency
+        tests: [not_null, {accepted_values: {arguments: {values: [M, Q, A]}}}]
+      - name: value
+        tests: [not_null]
