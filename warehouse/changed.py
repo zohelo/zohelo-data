@@ -29,7 +29,8 @@ five facts and poc_dim_series replace only the Gold blocks listed in ``changed_b
 run, and those changed after the model's last build) and delete the rows of blocks no longer registered. Their
 fingerprint leaves out the block list and the per-source macro files (the "core"), so a new source is a block
 change, not "code changed"; the block list they were built with is the property ``zohelo.build_blocks``, and a
-different list ("blocks changed") rebuilds them incrementally. Once more than half of a table's counted rows are
+different list ("blocks changed") rebuilds them incrementally. Once more than half of an incremental table's counted
+rows (per-block or not, e.g. the Silver models of strategy ``silver_units``, D44) are
 position deletes ("position deletes"), it is rebuilt in full. Compaction is off (#875), so every replacement adds a
 data file and delete files, and a small block replaced every run never reaches that share: the live data and delete
 files after their last full build are the property ``zohelo.base_files``, and once more than FILE_GROWTH_LIMIT files
@@ -645,6 +646,11 @@ def live_files(summary: Any) -> int | None:
     return int(summary["total-data-files"]) + int(summary["total-delete-files"] or 0)
 
 
+def too_many_deletes(own: dict[str, Any]) -> bool:
+    """True when more than POSITION_DELETE_SHARE of the table's counted rows are position deletes."""
+    return own.get("position_deletes", 0) > POSITION_DELETE_SHARE * own.get("records", 0)
+
+
 def file_growth(own: dict[str, Any]) -> bool:
     """True when more than FILE_GROWTH_LIMIT data + delete files were added since the last full build."""
     files, base = own.get("files"), own.get("base_files")
@@ -723,9 +729,9 @@ def plan(cat, meta: dict[str, Any], scoped: bool | None = None) -> dict[str, Any
                 reason = "no build properties"
             elif own["fingerprint"] != model["fingerprint"]:
                 reason = "code changed"
-            elif model["per_block"] and own.get("position_deletes", 0) > POSITION_DELETE_SHARE * own.get("records", 0):
+            elif model["incremental"] and too_many_deletes(own):
                 reason = "position deletes"
-            elif model["per_block"] and file_growth(own):
+            elif model["incremental"] and file_growth(own):
                 reason = "file growth"
             elif upstream:
                 reason = "upstream rebuilt: " + ", ".join(graph[p]["name"] for p in upstream[:3])
@@ -819,7 +825,7 @@ def record(
     properties (the build swapped in a new table) and is rebuilt (and tested) next time; write failures are reported,
     not raised. An incremental table keeps its old properties instead, so the next plan finds its inputs newer than
     its last recorded build ("input changed") and, for a per-block model, replaces those blocks again.
-    ``full_refresh``: the plan's full refreshes; a per-block model among them (or one without the property yet)
+    ``full_refresh``: the plan's full refreshes; an incremental model among them (or one without the property yet)
     records its live files as BASE_FILES, the baseline of "file growth".
     A `warn` result is a pass at the severity the project declared (e.g. bdl_observations.year
     not_null warns on every build), so only `fail`, `error`, `skipped` and unknown statuses
@@ -849,6 +855,7 @@ def record(
             props = {BUILT_FROM: str(started_ms - START_MARGIN_MS), FINGERPRINT: model["fingerprint"]}
             if model["per_block"]:
                 props[BUILD_BLOCKS] = blocks_now
+            if model["incremental"]:
                 snapshot = table.current_snapshot()
                 files = live_files(snapshot.summary if snapshot else None)
                 if files is not None and (name in full_refresh or BASE_FILES not in table.properties):
