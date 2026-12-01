@@ -1,0 +1,20 @@
+version: 2
+sources:
+- name: nbp_payments
+  description: >-
+    NBP banknotes and coins in circulation (register PLG-041: structure by denomination, lodgements and withdrawals,
+    frequency rate of return) and payment cards, card transactions, ATMs and acquiring (PLG-045), eight workbooks
+    (.xlsx) on static.nbp.pl
+  database: r2
+  schema: bronze
+  meta:
+    landing: 01_landing/nbp_payments/
+    loaded_by: ingestion/to_bronze/nbp_payments/
+    config: ingestion/sources/nbp_payments.yaml
+  tables:
+  - name: nbp_payments_cells
+    description: >-
+      One row per non-empty cell (value as stored, sheet, row, column, number format) of the newest copy of each
+      workbook; partitioned by entity.
+  - name: nbp_payments_rejected_files
+    description: Files of nbp_payments the Bronze decoder rejected, with the reason.

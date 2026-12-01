@@ -1,0 +1,252 @@
+version: 2
+models:
+  - name: nbp_payments_cash
+    description: >-
+      NBP banknotes and coins in circulation (PLG-041): every value of structure.xlsx (circulation at the end of the
+      month by denomination in million pieces, and its value in million zł, from January 2007),
+      lodgements-withdrawals.xlsx (volume and value of the banknotes and coins lodged at and withdrawn from NBP in the
+      quarter, from 2007Q1) and frequency-rate.xlsx (frequency rate of return by cycles and by days, rolling four
+      quarters, from 2007Q4). Grain: entity x item_code x period_date (cash_structure monthly, the others quarterly).
+      Values as stored, never rescaled; '-' (a denomination not issued) is no row. Layout and probe: see the model
+      header and ingestion/sources/nbp_payments.yaml.
+    tests:
+      - unique:
+          column_name: "concat_ws('|', entity, item_code, period_date)"
+    columns:
+      - name: entity
+        tests: [not_null, {accepted_values: {arguments: {values: [cash_structure, cash_flows, cash_return_rate]}}}]
+      - name: item_code
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - banknotes_500_zl
+                  - banknotes_200_zl
+                  - banknotes_100_zl
+                  - banknotes_50_zl
+                  - banknotes_20_zl
+                  - banknotes_10_zl
+                  - banknotes_total
+                  - banknotes_value
+                  - coins_5_zl
+                  - coins_2_zl
+                  - coins_2_zl_nordic_gold
+                  - coins_1_zl
+                  - coins_50_gr
+                  - coins_20_gr
+                  - coins_10_gr
+                  - coins_5_gr
+                  - coins_2_gr
+                  - coins_1_gr
+                  - coins_total
+                  - coins_value
+                  - total_value
+                  - volume_banknotes_lodgements
+                  - volume_banknotes_withdrawals
+                  - volume_coins_lodgements
+                  - volume_coins_withdrawals
+                  - value_banknotes_lodgements
+                  - value_banknotes_withdrawals
+                  - value_coins_lodgements
+                  - value_coins_withdrawals
+                  - banknotes_return_cycles
+                  - banknotes_return_days
+                  - coins_return_cycles
+                  - coins_return_days
+      - name: unit_code
+        tests: [not_null, {accepted_values: {arguments: {values: [mln_pieces, mln_pln, times, days]}}}]
+      - name: frequency
+        tests: [not_null, {accepted_values: {arguments: {values: [M, Q]}}}]
+      - name: period_date
+        tests: [not_null]
+      - name: value
+        tests: [not_null]
+      - name: cell_status
+        tests: [not_null, {accepted_values: {arguments: {values: [ok]}}}]
+      - name: raw_sha256
+        tests: [not_null]
+  - name: nbp_payments_cards
+    description: >-
+      NBP payment cards, card transactions, ATMs and acquiring (PLG-045): every value of cards_number.xlsx (cards in
+      issue by type, quarterly from 1998Q4), transactions_number.xlsx and transactions_value.xlsx (number and value of
+      card transactions by card type, cash and cashless, inside and outside Poland, quarterly from 1999Q1 and annual
+      from 1998), ATMs.xlsx (ATMs, CDMs and their transactions, quarterly from 2004Q4 and annual from 2005) and
+      aquiring.xlsx (merchants, outlets, POS terminals and acquired transactions, quarterly from 2015Q2 and annual from
+      2016). Quarterly and annual sheets are separate rows (frequency Q, A). item_code is the slug of the item's
+      outline path ('debit_cards__cash_transactions__domestic'); share rows end in '__share' (per cent of the parent).
+      Grain: entity x frequency x item_code x period_date. Values as stored (number, zł, per cent), never rescaled;
+      ' - ' is no row.
+    tests:
+      - unique:
+          column_name: "concat_ws('|', entity, frequency, item_code, period_date)"
+    columns:
+      - name: entity
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [cards, card_transactions_number, card_transactions_value, atms, acquiring]
+      - name: frequency
+        tests: [not_null, {accepted_values: {arguments: {values: [Q, A]}}}]
+      - name: item_code
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - cash_transactions
+                  - cash_transactions__atm_cash_withdrawal
+                  - cash_transactions__atm_cash_withdrawal__abroad
+                  - cash_transactions__atm_cash_withdrawal__domestic
+                  - cash_transactions__cash_back
+                  - cash_transactions__cash_back__abroad
+                  - cash_transactions__cash_back__domestic
+                  - cash_transactions__cash_withdrawal_initiated_in_a_branch
+                  - cash_transactions__cash_withdrawal_initiated_in_a_branch__abroad
+                  - cash_transactions__cash_withdrawal_initiated_in_a_branch__domestic
+                  - cash_transactions__other
+                  - cash_transactions__other__abroad
+                  - cash_transactions__other__domestic
+                  - cash_transactions__share
+                  - cash_transactions__total__abroad
+                  - cash_transactions__total__abroad__share
+                  - cash_transactions__total__domestic
+                  - cash_transactions__total__domestic__share
+                  - cashless_transactions
+                  - cashless_transactions__card_not_present
+                  - cashless_transactions__card_not_present__abroad
+                  - cashless_transactions__card_not_present__domestic
+                  - cashless_transactions__devices_accepting_payment_cards
+                  - cashless_transactions__devices_accepting_payment_cards__abroad
+                  - cashless_transactions__devices_accepting_payment_cards__domestic
+                  - cashless_transactions__share
+                  - cashless_transactions__total__abroad
+                  - cashless_transactions__total__abroad__share
+                  - cashless_transactions__total__domestic
+                  - cashless_transactions__total__domestic__share
+                  - charge_cards
+                  - charge_cards__cash_transactions
+                  - charge_cards__cash_transactions__abroad
+                  - charge_cards__cash_transactions__domestic
+                  - charge_cards__cashless_transactions
+                  - charge_cards__cashless_transactions__abroad
+                  - charge_cards__cashless_transactions__domestic
+                  - charge_cards__share
+                  - credit_cards
+                  - credit_cards__cash_transactions
+                  - credit_cards__cash_transactions__abroad
+                  - credit_cards__cash_transactions__domestic
+                  - credit_cards__cashless_transactions
+                  - credit_cards__cashless_transactions__abroad
+                  - credit_cards__cashless_transactions__domestic
+                  - credit_cards__share
+                  - debit_cards
+                  - debit_cards__cash_transactions
+                  - debit_cards__cash_transactions__abroad
+                  - debit_cards__cash_transactions__domestic
+                  - debit_cards__cashless_transactions
+                  - debit_cards__cashless_transactions__abroad
+                  - debit_cards__cashless_transactions__domestic
+                  - debit_cards__share
+                  - merchants
+                  - merchants__internet
+                  - merchants__pos_terminals
+                  - merchants__pos_terminals__for_cash_back
+                  - merchants__pos_terminals__for_mobile_payments
+                  - number_of_atms
+                  - number_of_cdms
+                  - number_of_transactions
+                  - number_of_transactions__cards_issued_in_poland
+                  - number_of_transactions__cards_issued_outside_poland
+                  - number_of_transactions__cash_back
+                  - number_of_transactions__cash_back__cards_issued_in_poland
+                  - number_of_transactions__cash_back__cards_issued_outside_poland
+                  - number_of_transactions__internet
+                  - number_of_transactions__internet__cards_issued_in_poland
+                  - number_of_transactions__internet__cards_issued_outside_poland
+                  - number_of_transactions__pos_terminals
+                  - number_of_transactions__pos_terminals__cards_issued_in_poland
+                  - number_of_transactions__pos_terminals__cards_issued_outside_poland
+                  - outlets
+                  - outlets__internet
+                  - outlets__pos_terminals
+                  - outlets__pos_terminals__for_cash_back
+                  - outlets__pos_terminals__for_mobile_payments
+                  - pos_terminals
+                  - pos_terminals__cash_back
+                  - pos_terminals__contactless_payments
+                  - pos_terminals__mobile_payments
+                  - prepaid_cards
+                  - prepaid_cards__cash_transactions
+                  - prepaid_cards__cash_transactions__abroad
+                  - prepaid_cards__cash_transactions__domestic
+                  - prepaid_cards__cashless_transactions
+                  - prepaid_cards__cashless_transactions__abroad
+                  - prepaid_cards__cashless_transactions__domestic
+                  - prepaid_cards__share
+                  - total
+                  - total__business_customers_cards
+                  - total__business_customers_cards__share
+                  - total__individual_customers_cards
+                  - total__individual_customers_cards__share
+                  - total_number
+                  - total_number__business_customers_cards
+                  - total_number__business_customers_cards__share
+                  - total_number__cards_with_a_cash_function_only
+                  - total_number__cards_with_emv_chip_only
+                  - total_number__cards_with_magnetic_stripe_and_chip
+                  - total_number__cards_with_magnetic_stripe_only
+                  - total_number__cards_with_non_emv_chip_only
+                  - total_number__charge_cards
+                  - total_number__charge_cards__share
+                  - total_number__contactless_cards
+                  - total_number__contactless_cards__share
+                  - total_number__credit_cards
+                  - total_number__credit_cards__share
+                  - total_number__debit_cards
+                  - total_number__debit_cards__share
+                  - total_number__individual_customers_cards
+                  - total_number__individual_customers_cards__share
+                  - total_number__payment_cards_with_a_cash_function
+                  - total_number__payment_cards_without_a_cash_function
+                  - total_number__prepaid_cards
+                  - total_number__prepaid_cards__share
+                  - total_number__virtual_cards
+                  - transactions_abroad
+                  - transactions_abroad__share
+                  - transactions_domestic
+                  - transactions_domestic__share
+                  - value_of_transactions
+                  - value_of_transactions__cards_issued_in_poland
+                  - value_of_transactions__cards_issued_outside_poland
+                  - value_of_transactions__cash_back
+                  - value_of_transactions__cash_back__cards_issued_in_poland
+                  - value_of_transactions__cash_back__cards_issued_outside_poland
+                  - value_of_transactions__cash_deposits
+                  - value_of_transactions__cash_withdrawals
+                  - value_of_transactions__internet
+                  - value_of_transactions__internet__cards_issued_in_poland
+                  - value_of_transactions__internet__cards_issued_outside_poland
+                  - value_of_transactions__pos_terminals
+                  - value_of_transactions__pos_terminals__cards_issued_in_poland
+                  - value_of_transactions__pos_terminals__cards_issued_outside_poland
+                  - value_of_transactions__purchase_of_goods_and_services
+                  - value_of_transactions__total
+                  - value_of_transactions__transfers
+                  - volume_of_transactions__cash_deposits
+                  - volume_of_transactions__cash_withdrawals
+                  - volume_of_transactions__other
+                  - volume_of_transactions__purchase_of_goods_and_services
+                  - volume_of_transactions__total
+                  - volume_of_transactions__transfers
+      - name: unit_code
+        tests: [not_null, {accepted_values: {arguments: {values: [number, pln, pct]}}}]
+      - name: period_date
+        tests: [not_null]
+      - name: value
+        tests: [not_null]
+      - name: cell_status
+        tests: [not_null, {accepted_values: {arguments: {values: [ok]}}}]
+      - name: raw_sha256
+        tests: [not_null]

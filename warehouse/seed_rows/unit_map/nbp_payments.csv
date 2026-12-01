@@ -1,0 +1,8 @@
+source_system,unit_code,measure_key_pattern,unit_key
+nbp_payments,mln_pieces,,mln_pieces
+nbp_payments,mln_pln,,mln_pln
+nbp_payments,times,,times
+nbp_payments,days,,days
+nbp_payments,number,,number
+nbp_payments,pln,,pln
+nbp_payments,pct,,pct

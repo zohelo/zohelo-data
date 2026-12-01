@@ -2,7 +2,8 @@ id: PLG-041
 name: Banknotes and coins in circulation
 short_name: NBP banknotes and coins
 provider: Narodowy Bank Polski (NBP)
-status: approved
+source_system: nbp_payments
+status: built
 family: C
 kpi: true
 geography: Poland
