@@ -128,6 +128,7 @@ def build_silver(cat) -> dict:
     con.execute("create table b_silver as " + sql)
     tests = yml_tests(con)
     arrow = con.sql("select * from b_silver").arrow()
+    arrow = arrow.read_all() if hasattr(arrow, "read_all") else arrow  # duckdb 2.0 returns a reader
     if (SILVER_NS,) not in cat.list_namespaces():
         cat.create_namespace(SILVER_NS)
     table = cat.create_table((SILVER_NS, SM), schema=arrow.schema)
