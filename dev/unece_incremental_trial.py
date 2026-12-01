@@ -214,7 +214,7 @@ def main() -> int:
         full["vs_production"] = diff(db["con"], silver, "r2.silver.unece_observations")
         # production Silver was built from the Bronze of its last build: tables with a newer Bronze copy since then
         # differ in their provenance columns only; the value columns must match
-        cols = "columns(c -> c not in ('raw_sha256', 'source_version', 'ingested_at'))::varchar"
+        cols = "columns(lambda c: c not in ('raw_sha256', 'source_version', 'ingested_at'))::varchar"
         prod = "r2.silver.unece_observations"
         full["vs_production_values"] = list(
             db["con"]
@@ -228,10 +228,10 @@ def main() -> int:
             list(map(str, r))
             for r in db["con"]
             .execute(
-                f"with t as (select table_id, count(*) n, max(ingested_at) at from {silver} group by 1), "
-                "p as (select table_id, count(*) n, max(ingested_at) at from r2.silver.unece_observations group by 1) "
-                "select t.table_id, t.n, p.n, t.at, p.at from t full join p using (table_id) "
-                "where t.at is distinct from p.at or t.n is distinct from p.n order by 1"
+                f"with t as (select table_id, count(*) n, max(ingested_at) as copy_at from {silver} group by 1), "
+                f"p as (select table_id, count(*) n, max(ingested_at) as copy_at from {prod} group by 1) "
+                "select t.table_id, t.n, p.n, t.copy_at, p.copy_at from t full join p using (table_id) "
+                "where t.copy_at is distinct from p.copy_at or t.n is distinct from p.n order by 1"
             )
             .fetchall()
         ]
