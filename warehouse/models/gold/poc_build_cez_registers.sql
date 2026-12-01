@@ -61,7 +61,12 @@ product_atc as (  -- the ATC groups of each product (codes of the shape letter, 
     select distinct
         product_id,
         regexp_extract(atc_code, '^(Q?[A-Z])[0-9]{2}', 1) as atc_group
-    from (select product_id, unnest(atc_codes) as atc_code from products) as c
+    from (
+        select
+            product_id,
+            unnest(atc_codes) as atc_code
+        from products
+    ) as c
     where regexp_matches(atc_code, '^Q?[A-Z][0-9]{2}')
 ),
 
@@ -75,7 +80,11 @@ product_groups as (  -- '_Z' for a product without a code of that shape
         p.product_id,
         '_Z' as atc_group
     from products as p
-    where not exists (select 1 from product_atc as a where a.product_id = p.product_id)
+    where not exists (
+        select 1
+        from product_atc as a
+        where a.product_id = p.product_id
+    )
 ),
 
 product_cuts as (
