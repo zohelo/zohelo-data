@@ -72,7 +72,9 @@ gold: [gold.build_pkw, gold.pkw_elections, gold.metrics_voter_turnout,
        gold.pkw_observations, gold.pkw_series, gold.pkw_measures, gold.pkw_geography, gold.observations_rejected]
 # Per-block Gold (D35; rule in docs/sources/pkw.md "Gold by rule"): every election x level x area x protocol column,
 # list or candidate, values and units as published; areas through the source's static TERYT rows of
-# gold.map_geography, abroad and ships kept as _X with their code. Dev trial: see the PR of #3502.
+# gold.map_geography, abroad and ships kept as _X with their code. Dev trial 46596690360 (#3502, production Silver):
+# 633,203 rows (every Silver cell with a number, less the 12 is_ambiguous cells), 552,604 series, 133 measures, 0
+# duplicates by series_key x date_key, 0 rejected; all 21,616 rows of build_pkw found with the same value.
 gold_observations:
   tables:
     pkw_results: gold_pkw_build

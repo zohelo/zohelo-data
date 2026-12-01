@@ -35,8 +35,13 @@ powiat and gmina, and the sejmiki town/country file (Poland).
   level, area, protocol column, list and candidate, including the votes per list or candidate by powiat and gmina and
   the abroad and ships rows, goes to the per-block Gold tables (`gold.pkw_observations`, `_series`, `_measures`,
   `_geography`; activity `gold.observations`, D35; rule under "Gold by rule" below). The curated `build_pkw`, its KPI
-  and `pkw_elections` stay the KPI layer and are unchanged; each of its rows is a row of the new tables. Dev trial:
-  see the pull request of #3502.
+  and `pkw_elections` stay the KPI layer and are unchanged; each of its rows is a row of the new tables. Dev trial
+  46596690360 (production Silver, 1 Dec 2026): 633,203 rows, every Silver cell with a number less the 12
+  `is_ambiguous` cells; 552,604 series and 133 measures (protocol columns 101 of them), frequency D, 2023-10-15 to
+  2025-06-01; 0 duplicates by series_key x date_key, 0 rejected; 2,974 area codes matched, abroad (95 codes) and ships
+  (2) kept as `_X` (14,878 rows); all 21,616 curated rows found with the same value. President 2025, round 2, summed
+  over the gmina files: Nawrocki 10,386,173 in Polish areas and 220,420 abroad and on ships, Trzaskowski 9,853,459 and
+  383,649.
 - **Licence.** Unresolved: PKW and KBW state no reuse terms; internal only (licence gate). Attribution if used:
   "Źródło: Państwowa Komisja Wyborcza".
 
