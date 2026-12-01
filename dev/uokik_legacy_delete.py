@@ -3,7 +3,7 @@
 Deletes the Drive-era copy of the UOKiK export that sits outside the snapshot layout:
   01_landing/uokik_decisions/snapshot/data/uokik.json
 Only if its exact bytes are already kept in the content-addressed Archive copy
-05_archive/uokik_decisions/raw/<sha256> (same SHA-256 and same size). Otherwise nothing is deleted.
+05_archive/uokik_decisions/raw/<sha256>.bin|.zst (its source-sha256 and source-size metadata match). Otherwise nothing is deleted.
 Prints key names, sizes and the match result only, never content.
 """
 import hashlib
@@ -27,14 +27,20 @@ def main() -> int:
     for chunk in iter(lambda: body.read(1 << 20), b""):
         digest.update(chunk)
     sha = digest.hexdigest()
-    archive_key = f"05_archive/uokik_decisions/raw/{sha}"
-    try:
-        arch = client.head_object(Bucket=bucket, Key=archive_key)
-    except client.exceptions.ClientError:
-        print(f"::error::no Archive copy with the same SHA-256 ({archive_key}); legacy object kept ({size} bytes)")
+    arch, archive_key = None, None
+    for ext in (".bin", ".zst"):
+        key = f"05_archive/uokik_decisions/raw/{sha}{ext}"
+        try:
+            arch, archive_key = client.head_object(Bucket=bucket, Key=key), key
+            break
+        except client.exceptions.ClientError:
+            continue
+    if arch is None:
+        print(f"::error::no Archive copy for SHA-256 {sha} (.bin or .zst); legacy object kept ({size} bytes)")
         return 1
-    if arch["ContentLength"] != size:
-        print(f"::error::Archive copy size differs ({arch['ContentLength']} vs {size}); legacy object kept")
+    meta = arch.get("Metadata") or {}
+    if meta.get("source-sha256") != sha or meta.get("source-size") != str(size):
+        print(f"::error::Archive copy metadata does not match ({archive_key}); legacy object kept")
         return 1
     client.delete_object(Bucket=bucket, Key=LEGACY)
     try:
@@ -43,7 +49,7 @@ def main() -> int:
         return 1
     except client.exceptions.ClientError:
         pass
-    print(f"::notice::deleted {LEGACY} ({size} bytes); identical bytes kept at {archive_key} ({arch['ContentLength']} bytes)")
+    print(f"::notice::deleted {LEGACY} ({size} bytes); identical bytes kept at {archive_key} (source-sha256 and source-size match)")
     return 0
 
 
