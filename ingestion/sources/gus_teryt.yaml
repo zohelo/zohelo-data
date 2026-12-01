@@ -26,7 +26,7 @@ gold: [gold.build_gus_teryt]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   teryt_simc: {rows: 300000}  # 101,865
   teryt_terc: {rows: 20000}  # 4,360
-  poc_build_gus_teryt: {rows: 30000}  # MEASURED
+  poc_build_gus_teryt: {rows: 27000}  # 17,683 (Dev 46579748251)
 # Tables of retired code still in the catalog, replaced by the tables above (globs allowed).
 legacy_tables: [bronze.teryt_terc, bronze.teryt_simc, bronze.teryt_ulic, silver.teryt_ulic,
                 gold.dim_territory, gold.dim_locality, gold.dim_street]
