@@ -173,7 +173,8 @@ def silver(con, n, source, models, tables, label, extra) -> dict:
 
 def gold(con, n, source, gm, tables, label, spot_keys, spot_where="true"):
     con.sql(f"create table {gm} as " + render(ROOT / f"warehouse/models/gold/{gm}.sql", tables))
-    gold_failures = yml_tests(con, n, ROOT / f"warehouse/models/gold/_{source}.yml")
+    gy = ROOT / f"warehouse/models/gold/_{source}.yml"
+    gold_failures = yml_tests(con, n, gy) if gy.exists() else {}
     series = "measure_key || '|' || geography_key || '|' || breakdown_json"
     kp = ROOT / f"warehouse/seed_rows/kpi_measure/{source}.csv"
     kpm = list(csv.DictReader(kp.open())) if kp.exists() else []
