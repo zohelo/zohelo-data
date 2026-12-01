@@ -212,8 +212,31 @@ def main() -> int:
         full["tables"] = len(tables)
         full["revised_table"] = tables.get(revised_table)
         full["vs_production"] = diff(db["con"], silver, "r2.silver.unece_observations")
-        if full["vs_production"][1] or full["vs_production"][2]:
-            problems.append(f"full: differs from production {full['vs_production']} (info if Bronze changed since)")
+        # production Silver was built from the Bronze of its last build: tables with a newer Bronze copy since then
+        # differ in their provenance columns only; the value columns must match
+        cols = "columns(c -> c not in ('raw_sha256', 'source_version', 'ingested_at'))::varchar"
+        prod = "r2.silver.unece_observations"
+        full["vs_production_values"] = list(
+            db["con"]
+            .execute(
+                f"select (select count(*) from (select {cols} from {silver} except all select {cols} from {prod})), "
+                f"(select count(*) from (select {cols} from {prod} except all select {cols} from {silver}))"
+            )
+            .fetchone()
+        )
+        full["provenance_by_table"] = [
+            list(map(str, r))
+            for r in db["con"]
+            .execute(
+                f"with t as (select table_id, count(*) n, max(ingested_at) at from {silver} group by 1), "
+                "p as (select table_id, count(*) n, max(ingested_at) at from r2.silver.unece_observations group by 1) "
+                "select t.table_id, t.n, p.n, t.at, p.at from t full join p using (table_id) "
+                "where t.at is distinct from p.at or t.n is distinct from p.n order by 1"
+            )
+            .fetchall()
+        ]
+        if any(full["vs_production_values"]):
+            problems.append(f"full: value columns differ from production {full['vs_production_values']}")
         full["poland_production"] = poland(db["con"], "r2.silver.unece_observations", [revised_table, other])
         full["poland"] = poland(db["con"], silver, [revised_table, other])
         db["con"].execute(f"create table r2.{NAMESPACE}.after_full as select * from {silver}")
