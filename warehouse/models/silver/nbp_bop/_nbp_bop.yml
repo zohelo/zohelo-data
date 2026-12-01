@@ -25,3 +25,118 @@ models:
       - name: raw_sha256
         description: Landing SHA-256 of the workbook (lineage to Landing/Archive).
         tests: [not_null]
+  - name: nbp_bop_services
+    description: >-
+      NBP international trade in services of Poland by partner and service item (register PLG-048, mhu-dane-en.xlsx
+      on static.nbp.pl, the Data sheet, newest version): one row per flow (Credit = exports, Debit = imports, Net) x
+      year x partner x EBOPS item with a value, 2010 onwards, million PLN as published. Grain: flow x year x partner_name
+      x item_code. A record without a value is no row; codes as published. Layout: see the model header.
+    tests:
+      - unique:
+          column_name: "concat_ws('|', flow, year, partner_name, item_code)"
+    columns:
+      - name: entity
+        tests: [not_null, {accepted_values: {arguments: {values: ['services']}}}]
+      - name: flow
+        tests: [not_null, {accepted_values: {arguments: {values: ['Credit', 'Debit', 'Net']}}}]
+      - name: date_key
+        tests: [not_null]
+      - name: partner_name
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - 'Africa'
+                  - 'Asia'
+                  - 'Australia, Oceania and other territories'
+                  - 'Austria'
+                  - 'Belgium'
+                  - 'Bulgaria'
+                  - 'Central America'
+                  - 'China'
+                  - 'Croatia'
+                  - 'Cyprus'
+                  - 'Czech Republic'
+                  - 'Denmark'
+                  - 'Estonia'
+                  - 'Euro Area (21)'
+                  - 'European Union (27) - without GB'
+                  - 'Extra - European Union (27) - without GB'
+                  - 'Extra Euro Area (21)'
+                  - 'Finland'
+                  - 'France'
+                  - 'Germany'
+                  - 'Greece'
+                  - 'Hungary'
+                  - 'Ireland'
+                  - 'Italy'
+                  - 'Latvia'
+                  - 'Lithuania'
+                  - 'Luxembourg'
+                  - 'Malta'
+                  - 'Netherlands'
+                  - 'North America'
+                  - 'Portugal'
+                  - 'Romania'
+                  - 'Russia'
+                  - 'Slovakia'
+                  - 'Slovenia'
+                  - 'South America'
+                  - 'Spain'
+                  - 'Sweden'
+                  - 'Switzerland'
+                  - 'Ukraine'
+                  - 'United Kingdom'
+                  - 'United States'
+                  - 'World'
+      - name: item_code
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - 'S'
+                  - 'SA'
+                  - 'SB'
+                  - 'SC'
+                  - 'SC1'
+                  - 'SC2'
+                  - 'SC3'
+                  - 'SC3C'
+                  - 'SC4'
+                  - 'SD'
+                  - 'SE'
+                  - 'SEL'
+                  - 'SF'
+                  - 'SG'
+                  - 'SH'
+                  - 'SH1'
+                  - 'SI'
+                  - 'SI1'
+                  - 'SI2'
+                  - 'SI3'
+                  - 'SJ'
+                  - 'SJ1'
+                  - 'SJ2'
+                  - 'SJ21'
+                  - 'SJ211'
+                  - 'SJ212'
+                  - 'SJ213'
+                  - 'SJ22'
+                  - 'SJ3'
+                  - 'SK'
+                  - 'SL'
+                  - 'SN'
+      - name: item_name
+        tests: [not_null]
+      - name: unit_code
+        tests: [not_null, {accepted_values: {arguments: {values: ['mln_pln']}}}]
+      - name: frequency
+        tests: [not_null, {accepted_values: {arguments: {values: ['A']}}}]
+      - name: value
+        tests: [not_null]
+      - name: cell_status
+        tests: [not_null, {accepted_values: {arguments: {values: ['ok']}}}]
+      - name: raw_sha256
+        tests: [not_null]

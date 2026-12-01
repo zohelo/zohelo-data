@@ -1,0 +1,38 @@
+version: 2
+models:
+  - name: nbp_markets_auction_yields
+    description: >-
+      NBP yields on Treasury securities at primary auctions (PLG-043, rynki.xlsx on static.nbp.pl): the yield at the
+      stop price of the last primary auction of each Treasury bill and bond line, per cent, with the auction date,
+      from every landed copy of the table (each copy is a snapshot; the history is the copies kept from 1 Dec 2026).
+      Grain: line_code x auction_date (the newest copy holding it; snapshots and values_seen count the copies and their
+      distinct values). Poland. Layout and trial run: see the model header and ingestion/sources/nbp_markets.yaml.
+    tests:
+      - unique:
+          column_name: "concat_ws('|', line_code, auction_date)"
+    columns:
+      - name: entity
+        tests: [not_null, {accepted_values: {arguments: {values: [auction_yields]}}}]
+      - name: line_code
+        tests: [not_null]
+      - name: security_type
+        tests: [not_null, {accepted_values: {arguments: {values: [bill, bond]}}}]
+      - name: term
+        tests: [not_null, {accepted_values: {arguments: {values: [short_term, long_term]}}}]
+      - name: auction_date
+        tests: [not_null]
+      - name: unit_code
+        tests: [not_null, {accepted_values: {arguments: {values: [pct]}}}]
+      - name: frequency
+        tests: [not_null, {accepted_values: {arguments: {values: [D]}}}]
+      - name: value
+        tests: [not_null]
+      - name: cell_status
+        tests: [not_null, {accepted_values: {arguments: {values: [ok]}}}]
+      - name: values_seen
+        description: >-
+          Distinct values of this line and auction date across the copies; above 1 means NBP changed a published yield
+          (the newest copy's value is kept), a warning to look at.
+        tests: [{accepted_values: {arguments: {values: [1], quote: false}, config: {severity: warn}}}]
+      - name: raw_sha256
+        tests: [not_null]

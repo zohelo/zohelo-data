@@ -1,0 +1,18 @@
+version: 2
+models:
+  - name: poc_build_nbp_markets
+    description: >-
+      Build stage — NBP yields on Treasury securities at primary auctions (PLG-043): the yield at the stop price of
+      each Treasury bill tenor and bond line, dated by the auction, from every copy of NBP's current table kept since
+      1 Dec 2026; one measure per line. Poland; per cent as published.
+    columns:
+      - name: measure_key
+        tests: [not_null]
+      - name: date_key
+        tests: [not_null]
+      - name: geography_key
+        tests: [not_null]
+      - name: frequency
+        tests: [not_null, {accepted_values: {arguments: {values: [D]}}}]
+      - name: value
+        tests: [not_null]

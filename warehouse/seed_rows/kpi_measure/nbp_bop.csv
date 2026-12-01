@@ -1,0 +1,3 @@
+kpi_key,source_system,measure_key_pattern,definition,priority,unit_key
+exports_services,nbp_bop,nbp_bop:services:PLN:credit:S,"NBP international trade in services, services total (S), exports (credit) of Poland to the World, million PLN, annual",1,mln_pln
+imports_services,nbp_bop,nbp_bop:services:PLN:debit:S,"NBP international trade in services, services total (S), imports (debit) of Poland from the World, million PLN, annual",1,mln_pln
