@@ -1589,16 +1589,40 @@ def _schema_problems(value: object, schema: dict, where: str) -> list[str]:
 
 
 def semantic_models() -> list[str]:
-    """Every published KPI of the kpi rows (warehouse/seed_rows/kpi/) has a metrics model and a semantic model on it."""
+    """Every published KPI of the kpi rows (warehouse/seed_rows/kpi/) has a metrics model and a semantic model on it.
+
+    A metrics table holds every source of its concept, each in its own unit and at every geography level, and
+    MetricFlow has no required filter (#2509): every semantic model on a metrics table declares the categorical
+    dimensions source_system, unit and frequency (and geography_level when it has the poc_geography entity), and
+    every metric on it says in its description that it is of ONE source, ONE unit (and ONE geography level)."""
     semantic = yaml.safe_load((ROOT / "warehouse" / "semantic_models" / "gold.yml").read_text(encoding="utf-8"))
+    problems = []
     models = set()
+    measure_geo: dict[str, bool] = {}
     for entry in semantic.get("semantic_models") or []:
         match = re.fullmatch(r"ref\('(?:poc_)?metrics_(\w+)'\)", str(entry.get("model", "")).strip())
-        if match:
-            models.add(match.group(1))
+        if not match:
+            continue
+        models.add(match.group(1))
+        has_geo = any(e.get("name") == "poc_geography" for e in entry.get("entities") or [])
+        required = {"source_system", "unit", "frequency"} | ({"geography_level"} if has_geo else set())
+        declared = {d.get("name") for d in entry.get("dimensions") or [] if d.get("type") == "categorical"}
+        for name in sorted(required - declared):
+            problems.append(f"semantic models: {entry.get('name')} has no categorical dimension {name} (#2509)")
+        for measure in entry.get("measures") or []:
+            measure_geo[measure.get("name")] = has_geo
+    for metric in semantic.get("metrics") or []:
+        measure = (metric.get("type_params") or {}).get("measure")
+        measure = measure.get("name") if isinstance(measure, dict) else measure
+        if measure not in measure_geo:
+            continue
+        text = " ".join(str(metric.get("description") or "").lower().split())
+        needed = ["one source", "one unit"] + (["one geography level"] if measure_geo[measure] else [])
+        for phrase in needed:
+            if phrase not in text:
+                problems.append(f'semantic models: metric {metric.get("name")} description does not say "{phrase}" (#2509)')
     from warehouse import seed_rows
 
-    problems = []
     for row in seed_rows.rows("kpi"):
         if row["status"] != "published":
             continue
