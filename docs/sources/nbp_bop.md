@@ -16,6 +16,21 @@ totals are separate measures, never to be summed together). The workbooks hold a
 account and of the net position are not published there. Licence: NBP website Terms of Use, unresolved
 (internal, owner decision of 14 Oct 2026).
 
+**International trade in services by partner and item (1 Dec 2026, register PLG-048, Task #3510).** A fourth workbook,
+`https://static.nbp.pl/dane/bilans-platniczy/mhu-dane-en.xlsx` (entity `services`, about 2.3 MB, released each autumn;
+Last-Modified 7 Oct 2026), landed the same way; the link comes from the owner's NBP file inventory of 30 Nov 2026
+(#2873). Sheets Explanatory notes, Pivot table and Data, exactly (else rejected). The Data sheet is a long table (layout
+probe 46611572012): header Data type, Year, Country name, International accounting item, Services Name, Value; one
+record per flow (Credit = exports, Debit = imports, Net) × year (2010-2025) × partner (43: World, EU, euro area,
+continents and single countries) × EBOPS 2010 item (32 codes, S and its components), million PLN ("The data are
+presented in mm PLN"). Silver `silver.nbp_bop_services` (flow × year × partner × item) checks the six header cells,
+keeps the codes and partner names as published, and has no row for a record without a value (4,380 of 66,048 in the
+probe; never 0); published zeros are kept. `silver.nbp_bop_observations` reads only the three BoP and IIP workbooks.
+Gold: block `services` of `build_nbp_bop` (one measure per flow × item, the partner as breakdown `{"partner": …}`,
+`World` the total), and the per-block table `nbp_bop_services` (below). KPIs: `exports_services` (credit, S, World) and
+`imports_services` (debit, S, World), NBP series in million PLN next to UNCTAD's and WTO's in US$ (O31; currencies
+are never converted, D33).
+
 ## Gold by rule
 
 The source's rules for the per-block Gold load (`gold.observations`, D35; the shared design is
@@ -28,3 +43,9 @@ Poland only (`PL`).
 **Cells that are not plain observed values.** A cell without a number or outside the period grid is not loaded (it
 fails Silver's tests); the newest period of each workbook is `provisional` (NBP revises it with the next release),
 every earlier one `ok`, as in the curated stage.
+
+**Trade in services (`nbp_bop_services`, PLG-048).** Measure key `nbp_bop:nbp_bop_services:mln_pln:<flow>:<item
+code>@A`: flow (credit, debit, net) and the EBOPS item code as published define the measure; the breakdown is
+`{"partner": <name as published>}`, `World` is the total (`is_total`). Aggregate partners and their members, and items
+and their parent items, are separate series: sums double-count. Status `ok` (the workbook has no flags). A record
+without a value is not loaded; nothing is 0-filled.

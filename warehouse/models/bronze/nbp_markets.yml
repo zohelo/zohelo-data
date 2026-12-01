@@ -1,0 +1,19 @@
+version: 2
+sources:
+- name: nbp_markets
+  description: >-
+    NBP yields on Treasury securities at primary auctions (register PLG-043), the current table rynki.xlsx on
+    static.nbp.pl; every changed copy is kept
+  database: r2
+  schema: bronze
+  meta:
+    landing: 01_landing/nbp_markets/
+    loaded_by: ingestion/to_bronze/nbp_markets/
+    config: ingestion/sources/nbp_markets.yaml
+  tables:
+  - name: nbp_markets_cells
+    description: >-
+      One row per non-empty cell (value as stored, sheet, row, column, number format) of every landed copy of the
+      workbook (all versions: each copy is one snapshot); partitioned by entity.
+  - name: nbp_markets_rejected_files
+    description: Files of nbp_markets the Bronze decoder rejected, with the reason.
