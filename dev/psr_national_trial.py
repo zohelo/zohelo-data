@@ -248,8 +248,11 @@ def main(argv) -> int:  # noqa: C901
                                  "breakdown_json, date_key having count(*) > 1)"),
             "unmatched_geo": n("select count(*) from g where geography_key = '_X'"),
             "null_names": n("select count(*) from g where measure_name is null or unit_name is null or block_id is null"),
-            "measures_without_name_row": sorted({r[0] for r in con.sql("select distinct measure_key from g").fetchall()}
-                                                - names),
+            "new_measures_without_name_row": sorted(
+                {r[0] for r in con.sql("select distinct measure_key from g except select measure_key from g_main").fetchall()}
+                - names),
+            "old_measures_without_name_row_on_main": len({r[0] for r in con.sql("select distinct measure_key from g_main")
+                                                          .fetchall()} - names),
             "unmapped_units": sorted({r[0] for r in con.sql("select distinct unit_code from g").fetchall()} - unit_codes),
             "machines_PL": n("select string_agg(regexp_replace(breakdown_json, '[{}\"]', '', 'g') || ' ' || period_label "
                              "|| '=' || value, ', ' order by breakdown_json, period_label) from g where measure_codes = "
@@ -257,7 +260,7 @@ def main(argv) -> int:  # noqa: C901
         }
         curated_ok = not curated["main_vs_branch_old"] and not curated["dup_series_date"] \
             and not curated["unmatched_geo"] and not curated["null_names"] \
-            and not curated["measures_without_name_row"] and not curated["unmapped_units"] \
+            and not curated["new_measures_without_name_row"] and not curated["unmapped_units"] \
             and curated["rows"] == curated["main_rows"] + 238
         note("notice" if curated_ok else "error", "psr national trial curated build", curated)
 
@@ -301,7 +304,7 @@ def main(argv) -> int:  # noqa: C901
             "silver_rows_written": silver_rows,
             "rows": gold_tables["observations"].num_rows,
             "expected_rows": n("select count(*) from s where value is not null and not ambiguous"),
-            "new_rows": n(f"select count(*) from g_observations o join g_measures m using (measure_key) where "
+            "new_rows": n(f"select count(*) from g_observations o join g_measures m on m.measure_key = o.measure_key where "
                           f"m.measure_codes in {new}"),
             "series": gold_tables["series"].num_rows,
             "measures": gold_tables["measures"].num_rows,
@@ -330,7 +333,7 @@ def main(argv) -> int:  # noqa: C901
             select m.measure_codes || ' ' || regexp_replace(o.measure_key, '^gus_psr2020:gus_psr2020_matrix:[^:]+:[^:]+:',
                 '') || ' ' || regexp_replace(s.breakdown_json, '[{{}}"]', '', 'g') || ' ' || year(o.date_key) || ' = '
                 || o.value
-            from g_observations as o join g_series as s using (series_key) join g_measures as m using (measure_key)
+            from g_observations as o join g_series as s using (series_key) join g_measures as m on m.measure_key = o.measure_key
             where m.measure_codes in {new} and (s.is_total or s.breakdown_json in ('{{"holding_group":"private_farms"}}',
                 '{{"area_group":"le_1"}}', '{{"animal":"cattle"}}', '{{"machine":"tractors"}}',
                 '{{"income_source":"pensions"}}', '{{"labour":"family","holding_group":"private_farms"}}',
@@ -342,15 +345,15 @@ def main(argv) -> int:  # noqa: C901
             "aneks_01_groups_vs_total": n("""select string_agg(x, ' ') from (select year(o.date_key) || ':' ||
                 sum(o.value) filter (where s.breakdown_json like '%area_group%' and s.breakdown_json not like '%_1"%'
                 and s.breakdown_json not like '%holding%') || '/' || sum(o.value) filter (where s.is_total) x
-                from g_observations o join g_series s using (series_key) join g_measures m using (measure_key)
+                from g_observations o join g_series s using (series_key) join g_measures m on m.measure_key = o.measure_key
                 where m.measure_codes = 'aneks_01' group by year(o.date_key))"""),
             "tabl_10_types_vs_private_total": n("""select sum(o.value) filter (where s.breakdown_json like '%labour%')
                 || '/' || sum(o.value) filter (where s.breakdown_json = '{"holding_group":"private_farms"}')
-                from g_observations o join g_series s using (series_key) join g_measures m using (measure_key)
+                from g_observations o join g_series s using (series_key) join g_measures m on m.measure_key = o.measure_key
                 where m.measure_codes = 'tabl_10' and s.breakdown_json not like '%area_group%'
                 and s.breakdown_json not like '%legal%'"""),
             "tabl_02_vs_tabl_03_holdings_2020": n("""select string_agg(m.measure_codes || '=' || o.value, ' ')
-                from g_observations o join g_series s using (series_key) join g_measures m using (measure_key)
+                from g_observations o join g_series s using (series_key) join g_measures m on m.measure_key = o.measure_key
                 where s.is_total and year(o.date_key) = 2020 and (o.measure_key like '%:tabl_02:Liczba gospodarstw > Ogółem@A'
                 or o.measure_key like '%:tabl_03:Gospodarstwa ogółem@A')"""),
         }
