@@ -39,7 +39,12 @@ and is never used. Entity = one ZIP; version = its Last-Modified (the files on t
   office x applicant origin x technology field or Locarno class x year, goes to the per-block Gold tables
   (`gold.wipo_ip_stats_observations`, `_series`, `_measures`, `_geography`; activity `gold.observations`, D35; rule
   under "Gold by rule" below). The curated `build_wipo_ip_stats`, its KPIs and metrics models stay the KPI layer and
-  are unchanged; each of its rows is a sum of rows of the new tables. Dev trial: see the pull request of #3493.
+  are unchanged; each of its rows is a sum of rows of the new tables. Dev trial 46588801932 (production Silver,
+  1 Dec 2026, files of 11 April and 21 June 2024): 1,497,467 rows, every Silver row (publications 663,584, grants
+  428,490, designs in applications 202,802 and in registrations 202,591), 253,098 series, 4 measures, 2000-2022;
+  0 duplicates by series_key x date_key, 0 rejected; 140 office codes matched, 11 kept as `_X` (EP, `**`, EM, EA,
+  AP, OA, BX, YU, GC, CS, DD: 216,486 rows); all 375,863 curated rows equal the sums of the new rows by office or
+  origin, class and year. Poland as office, 2022: 3,316 publications, 2,222 grants, 876 and 796 designs.
 
 ## Gold by rule
 

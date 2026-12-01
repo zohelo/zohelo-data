@@ -49,7 +49,9 @@ gold: [gold.build_wipo_ip_stats, gold.metrics_patent_grants_filing_office, gold.
        gold.wipo_ip_stats_geography, gold.observations_rejected]
 # Per-block Gold (D35; rule in docs/sources/wipo_ip_stats.md "Gold by rule"): every filing office x applicant origin x
 # technology field or Locarno class x year, counts and units as published; offices through the source's static ISO2
-# rows of gold.map_geography, the origin in the breakdown. Dev trial: see the PR of #3493.
+# rows of gold.map_geography, the origin in the breakdown. Dev trial 46588801932 (#3493, production Silver): 1,497,467
+# rows (every Silver row), 253,098 series, 4 measures, 0 duplicates by series_key x date_key, 0 rejected; every row of
+# build_wipo_ip_stats equals the sum of its rows here.
 gold_observations:
   tables:
     wipo_ip_stats_patent_publications: gold_wipo_ip_stats_build
