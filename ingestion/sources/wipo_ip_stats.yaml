@@ -52,9 +52,9 @@ gold: [gold.build_wipo_ip_stats, gold.metrics_patent_grants_filing_office, gold.
 # rows of gold.map_geography, the origin in the breakdown. Dev trial: see the PR of #3493.
 gold_observations:
   tables:
-    wipo_ip_stats_patent_publications: gold_wipo_ip_stats_patents_build
-    wipo_ip_stats_patent_grants: gold_wipo_ip_stats_patents_build
-    wipo_ip_stats_designs: gold_wipo_ip_stats_designs_build
+    wipo_ip_stats_patent_publications: gold_wipo_ip_stats_build
+    wipo_ip_stats_patent_grants: gold_wipo_ip_stats_build
+    wipo_ip_stats_designs: gold_wipo_ip_stats_build
   geo_map: true
 full_rebuild:   # model: {rows: ceiling} (owner policy #822), measured in the Dev trial of the final code (PR body), 1.5 x
   wipo_ip_stats_patent_publications: {rows: 995000}  # 663,584 (office x origin x technology field x year, 2000-2022)
