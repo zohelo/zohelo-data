@@ -5,8 +5,8 @@
 --   empty value                 wartosc is empty
 --   zero with a no-value sign   0 with id_brak_wartosci other than 253 "Nie dotyczy"
 --   confidential zero           0 with id_tajnosci other than 43 "Dane jawne"
---   period not on the calendar  a cumulative, three-year or non-calendar-year period, or a year outside
---                               1000 to 9999 (decision 5)
+--   period not on the calendar  a period gold_gus_dbw_periods.sql gives no frequency (a cumulative period that
+--                               starts in July, a part-year worded as annual; D45), or a year outside 1000 to 9999
 --   twin of a voivodeship       a NUTS twin row equal to its voivodeship's row (gold_gus_dbw_twins.sql)
 select
     case

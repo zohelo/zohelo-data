@@ -205,6 +205,13 @@ W need a new fact model before they enter `fact_*` is unchanged for the curated 
 calendar cannot place (Eurostat frequency `NAP`) are not loaded and are counted as explained
 exclusions (decision 10).
 
+A period that is not one plain month, quarter, half-year or calendar year is its own measure, never a
+breakdown and never folded into the plain frequency (D45): its kind goes into the measure codes before
+`@<frequency>`. `YTD` (from January, the first quarter or the first half-year to the named month, quarter or
+half-year; M, Q or S, on the first day of the closing period), `3Y` (three-year data; A) and `Y<MM>` (a
+full year that starts in month MM; A), the last two on 1 January of the year the source gives. Values stay
+as published: a year to date is never differenced into months. First used by GUS DBW.
+
 ### 7. Labels from the Silver dictionaries
 
 Names come from the source's own dictionaries (Eurostat: `eurostat_dataflows`, `eurostat_dimensions`,
@@ -324,5 +331,5 @@ and nothing else. Everything after the build stage is shared.
 | 2 | Names of breakdown codes | One small table per block (`gold.<source>_codes`: dimension, code, name, total code) before the portal shows these tables | architect |
 | 3 | Eurostat codes of Polish NUTS 3 regions: mapped by name (#2974) | `poc_geography__eurostat()` maps a `PLxxx` code to the podregion (`BDL:<id>`) of the same name in the voivodeship of its NUTS 2 parent, because no loaded table holds the NUTS–KTS correspondence. Decide whether to load GUS's correspondence table and map by code | architect |
 | 4 | The series table is more than half of the bytes | Keep it for the first load; then decide whether series attributes move onto the fact for annual blocks | architect |
-| 5 | GUS DBW cumulative periods ("dane narastające": January to the month, first quarter to the quarter), three-year data and years that are not calendar years are not loaded; blocks that hold nothing else are rejected as empty | A fact kind with a period start and end (year to date) before they are loaded; never folded into A, Q or M | architect |
+| 5 | GUS DBW cumulative periods ("dane narastające"), three-year data and years that are not calendar years | Decided, D45: each period kind is its own measure (`YTD`, `3Y`, `Y<MM>` before `@<frequency>`; decision 6). Still not loaded: cumulative periods that start in July and part-years worded as annual (2 and 2 blocks, about 2,400 rows) | – |
 | 6 | GUS DBW names powiaty, gminas and countries without a code | Powiaty decided, D46: names generated from `dim_geography`, one name = one unit, ten shared names by position id (seed `dbw_area`). Still `_X` with the code kept: gminas, towns and districts (bare names, 435 of them with two or more position ids; a GUS correspondence of position ids to TERYT, or a rule from the positions' order, is the proposal) and countries (seed `country_name_pl.csv` once the source of Polish country names is chosen: KSNG or CLDR, owner question) | architect |
