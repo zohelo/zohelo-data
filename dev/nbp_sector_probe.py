@@ -23,13 +23,13 @@ from ingestion.common.report import annotate
 FILES = {
     "banking_sector": "https://static.nbp.pl/dane/sektor-bankowy/dane_sektora_bankowego_EN.xlsx",
     "otc_derivatives": "https://static.nbp.pl/dane/sektor-bankowy/pozycje_pozabilansowe_OTC_EN.xlsx",
-    "loans_1995": "https://static.nbp.pl/dane/sektor-bankowy/Loans_and_advances.xlsx",
-    "liabilities_1995": "https://static.nbp.pl/dane/sektor-bankowy/Liabilities.xlsx",
-    "income_1995": "https://static.nbp.pl/dane/sektor-bankowy/Income_statement.xlsx",
-    "derivatives_1995": "https://static.nbp.pl/dane/sektor-bankowy/Derivatives-otc.xlsx",
+    # "loans_1995": "https://static.nbp.pl/dane/sektor-bankowy/Loans_and_advances.xlsx",
+    # "liabilities_1995": "https://static.nbp.pl/dane/sektor-bankowy/Liabilities.xlsx",
+    # "income_1995": "https://static.nbp.pl/dane/sektor-bankowy/Income_statement.xlsx",
+    # "derivatives_1995": "https://static.nbp.pl/dane/sektor-bankowy/Derivatives-otc.xlsx",
     "instruments_26": "https://static.nbp.pl/dane/statystyka/inne/Instrumenty26a.xlsx",
-    "instruments_25": "https://static.nbp.pl/dane/statystyka/inne/Instrumenty25a.xlsx",
-    "instruments_24": "https://static.nbp.pl/dane/statystyka/inne/Instrumenty24a.xlsx",
+    # "instruments_25": "https://static.nbp.pl/dane/statystyka/inne/Instrumenty25a.xlsx",
+    # "instruments_24": "https://static.nbp.pl/dane/statystyka/inne/Instrumenty24a.xlsx",
     "instruments_23": "https://static.nbp.pl/dane/statystyka/inne/Instrumenty23a.xlsx",
     "instruments_22": "https://static.nbp.pl/dane/statystyka/inne/Instrumenty22a.xlsx",
 }
@@ -103,6 +103,7 @@ def main(argv) -> int:
             continue
         cells = list(xlsx_cells.cells(r.content))
         lay = layout(cells)
+        print(f"LAYOUT {name} " + json.dumps({"meta": meta, "layout": lay}, ensure_ascii=False, default=str), flush=True)
         (out_dir / f"{name}.json").write_text(json.dumps({"meta": meta, "layout": lay}, ensure_ascii=False,
                                                          default=str, indent=1))
         meta["sheets"] = {s: [v["cells"], v["numeric"], v["rows"][1], v["cols"][1]] for s, v in lay.items()}
