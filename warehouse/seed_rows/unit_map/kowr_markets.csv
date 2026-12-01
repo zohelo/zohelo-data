@@ -1,2 +1,3 @@
 source_system,unit_code,measure_key_pattern,unit_key
 kowr_markets,EUR_T,,eur_per_tonne
+kowr_markets,PLN_T,,pln_per_tonne
