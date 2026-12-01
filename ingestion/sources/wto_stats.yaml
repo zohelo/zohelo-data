@@ -40,7 +40,9 @@ gold: [gold.build_wto_stats, gold.wto_stats_observations, gold.wto_stats_series,
 # Per-block Gold (D35; rule in docs/sources/wto_stats.md "Gold by rule"): every reporter x partner x flow x EBOPS item
 # x year x value kind (reported, final, balanced), values and unit as published; reporters through the source's static
 # ISO2 rows of gold.map_geography (World WL as WB:WLD), the partner in the breakdown, BaTIS' other groups kept as _X
-# with their code.
+# with their code. Dev trial 46615545137 (#3512, production Silver): 1,127,312 rows (every non-null value: 80,380
+# reported, 523,466 final, 523,466 balanced), 55,876 series, 178 measures, 0 duplicates by series_key x date_key,
+# 0 rejected; all 218,972 rows of build_wto_stats found with the same value and status.
 gold_observations:
   tables:
     wto_stats_services_trade: gold_wto_stats_build

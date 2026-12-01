@@ -35,8 +35,12 @@ Licence `unresolved`: internal only.
 reporter × partner × flow × EBOPS 2010 item × year Bronze keeps, each of the reported, final and balanced values, goes
 to the per-block Gold tables (`gold.wto_stats_observations`, `_series`, `_measures`, `_geography`; activity
 `gold.observations`, D35; rule under "Gold by rule" below). The curated `build_wto_stats`, its KPIs and the published
-layer are unchanged; each of its rows is a row of the new tables with the same value. Trial numbers are in the pull
-request of #3512.
+layer are unchanged; each of its rows is a row of the new tables with the same value. Dev trial 46615545137
+(production Silver, release November2026, 1 Dec 2026): 1,127,312 rows, every non-null value of the 523,466 Silver
+rows (80,380 reported, 523,466 final, 523,466 balanced), 55,876 series, 178 measures, 2005-2025; 0 duplicates by
+series_key x date_key, 0 rejected; 200 reporter codes matched (World included), 4 kept as `_X` (`EU`, `PAL`, `888`,
+`YU`: 10,464 rows); 199,096 published zeros kept as 0; all 218,972 curated rows found with the same value and status.
+Poland's services exports to the World, 2024: 118,289.1 reported, 117,914.9 final, 108,855.4 balanced (USD million).
 
 ## Gold by rule
 
@@ -57,8 +61,9 @@ World `WL` is `WB:WLD`. The partner is the breakdown, `{"partner": "<BaTIS code>
 the partner World `WL` is the total (`is_total`). A sum over partners or items is never computed here: BaTIS publishes
 the World and the parent items itself.
 
-**Areas.** BaTIS' other groups as reporters (`EU`, `GEU` EU extra-trade, `ROW` rest of the world) and any code without
-a Gold country stay `_X` with their code. The EU is not mapped to a Eurostat aggregate because the file does not state
+**Areas.** BaTIS' other groups as reporters (`EU`; `GEU` EU extra-trade and `ROW` rest of the world if Bronze ever
+keeps them) and any code without a Gold country (`PAL`, `888`, `YU` in the November 2026 release) stay `_X` with their
+code. The EU is not mapped to a Eurostat aggregate because the file does not state
 its composition per year. Partners are not mapped: they are breakdown codes.
 
 **Cells that are not plain observed values.** A value the file does not hold is no row (Silver keeps it null;
