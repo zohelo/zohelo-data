@@ -50,7 +50,18 @@ all-ages total is derived. Geography: the 4-digit code → powiat through `geo` 
 
 Left out: the XLSX and HTML copies (the same report), the 2023 CSV (contained in the newest file).
 
-Dev trial TRIAL_RUN: TRIAL_NUMBERS
+Dev trial 46569942917 (1 Dec 2026): 1 file, 25.2 MB (Windows-1250), in 117 s, and a second run downloaded nothing;
+731,874 Bronze rows (= the file's data lines), 0 rejected, a second load appended nothing; no empty field and no
+non-numeric count. Silver `cez_ari_weekly` 731,874 rows: 107 weeks (2022-35 to 2024-37, Mondays 2022-08-29 to
+2024-09-09), 380 powiats (91 codes padded from 3 digits, 175,265 rows), 18 age groups (`05.wrz` → `5-9` 40,660 rows,
+`paź.14` → `10-14` 40,659 rows), every count `ok`, 7,463 published zeros of ARI events and none of all events, ARI
+events never above all events, 6 absent cells (2023-08, 2023-18 twice, 2024-01, 2024-11, 2024-20); 20 tests, 0
+failures. Gold 731,874 rows, 6,840 series, 0 duplicates by series_key x date_key, every date_key a Monday, every powiat
+code matched (380 of 380). Values (sums of the published cells): Poland's peak week 2022-51 with 1,122,622 ARI
+events, the lowest 2023-35 with 82,800; week 2024-02 536,872 ARI events of 4,351,487 medical events (12.3%), Warszawa
+(1465) 27,231; `sezon` 2022 (53 weeks, 2022-35 to 2023-35) 23,973,136, `sezon` 2023 (52 weeks) 21,619,834, `sezon` 2024 (2 weeks)
+684,833. The largest
+cell: 9,747 (Warszawa, 2022-49, age 0-4).
 
 Licence: `cc0_cez_ari`, open. The dataset record 3413 on dane.gov.pl states license_name "CC0 1.0" (read through the
 API in Dev probe 46403991867, 30 Nov 2026). Attribution given anyway: "Źródło: Centrum e-Zdrowia, dane.gov.pl".

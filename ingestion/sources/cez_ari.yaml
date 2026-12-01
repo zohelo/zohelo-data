@@ -7,7 +7,8 @@ description: "Centrum e-Zdrowia report on outpatient consultations for acute res
 # newest file (16 Sep 2024, weeks 2022-35 to 2024-37) holds every week of the 2023 file (2022-35 to 2023-52), so the
 # older CSV, the XLSX and the HTML copies are not landed. Entity = ari_powiat_weekly; version = Last-Modified. Restart
 # unit: the one file. Probe: Dev run 46566716265 (1 Dec 2026).
-# Dev trial TRIAL_RUN: see docs/sources/cez_ari.md.
+# Dev trial 46569942917: 1 file (25.2 MB, cp1250) in 117 s, the second run downloaded nothing (2 s); 731,874 Bronze
+# rows, 0 rejected, the second load appended nothing; Silver 731,874 rows, 20 tests, 0 failures; Gold 731,874 rows.
 extraction:
   initial: bulk
   production: snapshot                  # the newest file is the complete history of the report
@@ -24,7 +25,7 @@ archive_policy:
 bronze: [bronze.cez_ari_rows, bronze.cez_ari_rejected_files]
 silver: [silver.cez_ari_weekly]
 gold: [gold.build_cez_ari]
-full_rebuild:   # model: {rows: ceiling} (owner policy #822 caps full rebuilds at 1 M); measured in Dev trial TRIAL_RUN.
+full_rebuild:   # model: {rows: ceiling} (owner policy #822 caps full rebuilds at 1 M); measured in Dev trial 46569942917.
   # Under 1.5x because the file is frozen (no new resource since 16 Sep 2024, so no growth); a restarted series adds
   # 6,840 rows a week, about 39 weeks before a ceiling is reached.
   cez_ari_weekly: {rows: 1000000}  # 731,874 (107 weeks x 380 powiats x 18 age groups = 731,880, 6 cells absent)
