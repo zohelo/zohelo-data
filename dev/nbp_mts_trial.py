@@ -183,8 +183,10 @@ def gold(con, n, source, gm, tables, label, spot_keys, spot_where="true"):
         lo, hi = BOUNDS[r["kpi_key"]]
         key = r["measure_key_pattern"]
         kpi_rows[r["kpi_key"]] = [
-            n(f"select count(*) from {gm} where measure_key = '{key}'"),
-            n(f"select count(*) from {gm} where measure_key = '{key}' and (value < {lo} or value > {hi})"),
+            n(f"select count(*) from {gm} where measure_key = '{key}' and is_total"),
+            n(f"select count(*) from {gm} where measure_key = '{key}' and is_total and (value < {lo} or value > {hi})"),
+            n(f"select max(c) from (select date_key, count(*) c from {gm} where measure_key = '{key}' and is_total"
+              " and geography_key = 'PL' group by 1)"),
         ]
     stats = {
         "rows": n(f"select count(*) from {gm}"),
@@ -207,11 +209,13 @@ def gold(con, n, source, gm, tables, label, spot_keys, spot_where="true"):
         "kpi_rows_and_out_of_range": kpi_rows,
         "test_failures": {k: v for k, v in gold_failures.items() if v} or "none",
     }
-    bad = any(gold_failures.values()) or stats["dup_series_date"] or any(v[1] or not v[0] for v in kpi_rows.values())
-    src = list(csv.DictReader((ROOT / f"warehouse/seed_rows/source/{source}.csv").open()))
+    bad = any(gold_failures.values()) or stats["dup_series_date"] or any(v[1] or not v[0] or v[2] > 1 for v in kpi_rows.values())
+    src = [r for f in sorted((ROOT / "warehouse/seed_rows/source").glob("*.csv")) for r in csv.DictReader(f.open())
+           if r["source_key"] == source]
     lic = {r["licence_key"]: r for f in (ROOT / "warehouse/seed_rows/licence").glob("*.csv") for r in csv.DictReader(f.open())}
     units = {r["unit_key"] for f in (ROOT / "warehouse/seed_rows/unit").glob("*.csv") for r in csv.DictReader(f.open())}
-    umap = list(csv.DictReader((ROOT / f"warehouse/seed_rows/unit_map/{source}.csv").open()))
+    umap = [r for f in sorted((ROOT / "warehouse/seed_rows/unit_map").glob("*.csv")) for r in csv.DictReader(f.open())
+            if r["source_system"] == source]
     stats["catalogue"] = {
         "source_rows": [(r["source_key"], r["register_id"], r["licence_key"]) for r in src],
         "licence_row_found": src[0]["licence_key"] in lic,
