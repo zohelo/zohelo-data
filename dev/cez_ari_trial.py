@@ -205,6 +205,14 @@ def main(argv) -> int:
                               f"{SW} order by ari_events desc limit 1"),
             "max_all_cell": n(f"select max(all_events) from {SW}"),
             "season_week_max": n(f"select max(season_week) from {SW}"),
+            "absent_cells": n(f"with a as (select w.period_label, g.age_group, p.area_code from (select distinct "
+                              f"period_label from {SW}) w cross join (select distinct age_group from {SW}) g cross "
+                              f"join (select distinct area_code from {SW}) p), m as (select a.* from a anti join {SW} s"
+                              f" on s.period_label = a.period_label and s.age_group = a.age_group and s.area_code = "
+                              f"a.area_code) select count(*) || ': ' || coalesce(string_agg(period_label || ' ' || "
+                              f"age_group || ' x' || c, ', ' order by period_label, age_group), '') from (select "
+                              f"period_label, age_group, count(*) c from m group by all)"),
+            "absent_cells_total": n(f"select count(distinct period_label) * 6840 - count(*) from {SW}"),
             "complete_fail": [list(map(str, r)) for r in complete[:6]],
             "missing_entities": [list(map(str, r)) for r in missing[:3]],
             "tests_run": len(failures),
