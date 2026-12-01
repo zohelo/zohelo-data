@@ -57,8 +57,8 @@ gold: [gold.build_nbp_bop, gold.nbp_bop_observations, gold.nbp_bop_series,
 gold_observations:
   tables: {nbp_bop_observations: gold_nbp_bop_build, nbp_bop_services: gold_nbp_bop_services_build}
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
-  poc_build_nbp_bop: {rows: 150000}  # 36,888 PLN and EUR rows of Silver (Dev trial 43093233419) + services; measured below
-  nbp_bop_services: {rows: 93000}  # 61,668 records with a value (Dev trial 46616422700)
+  poc_build_nbp_bop: {rows: 150000}  # 98,640: 36,972 PLN and EUR BoP/IIP rows + 61,668 services rows (Dev trial 46617057539)
+  nbp_bop_services: {rows: 93000}  # 61,668 records with a value (Dev trial 46617057539)
   nbp_bop_observations: {rows: 85000}  # 55,332 (Dev trial 43093233419)
 
 bronze_latest_only: true   # policy #822/#845: a Bronze load removes superseded versions

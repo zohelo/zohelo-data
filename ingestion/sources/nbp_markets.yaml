@@ -38,7 +38,7 @@ bronze: [bronze.nbp_markets_cells, bronze.nbp_markets_rejected_files]
 silver: [silver.nbp_markets_auction_yields]
 gold: [gold.build_nbp_markets]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822); both grow by the auctions of each new copy
-  nbp_markets_auction_yields: {rows: 300}  # 23 measured (Dev trial 46616422700, one copy); grows by each new auction date of a line (roughly 100 a year)
+  nbp_markets_auction_yields: {rows: 300}  # 23 measured (Dev trial 46617057539, one copy); grows by each new auction date of a line (roughly 100 a year)
   poc_build_nbp_markets: {rows: 300}  # 23 measured (the same trial); raise with the measured count as copies accumulate
 
 # Every copy stays in Bronze (all_versions: each copy is one snapshot of the table); no bronze_latest_only.
