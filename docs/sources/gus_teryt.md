@@ -21,3 +21,13 @@ and SIMC state 1 January unless legal changes intervene; ULIC is restated daily.
 Bronze `bronze.teryt_records`: the CSV member, every column as text, mapped onto the
 union of catalogue columns. Change files (zmiany) are not loaded; successive full
 states give the history.
+
+**Gold (#1192):** the TERC units are the Polish areas of `gold.dim_geography` (keys `TERC:<code>`, with the
+TERYT unit type, gmina type and state date). The build stage `gold.build_gus_teryt` (`poc_build_gus_teryt`, tag
+`gold_block`) counts register records at the catalogue state date (frequency D): block `terc`, TERC records below
+Poland, each voivodeship and each powiat by unit type (`NAZWA_DOD` as published); block `simc`, SIMC (official
+variant) localities and their parts in Poland and each voivodeship, powiat and gmina by `RM` code as published.
+Draft KPIs `teryt_territorial_units` and `teryt_localities`. Left out: ULIC (streets) and WMRODZ (names of the `RM`
+codes) are in Bronze but not in Silver; the address and statistical variants of TERC and SIMC (the official
+variant is the register); the history of earlier catalogue states (Silver keeps the newest state only, so Gold
+holds the newest date per catalogue).

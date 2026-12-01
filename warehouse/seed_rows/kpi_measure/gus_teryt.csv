@@ -1,0 +1,3 @@
+kpi_key,source_system,measure_key_pattern,definition,priority,unit_key
+teryt_localities,gus_teryt,gus_teryt:simc:localities:count,"SIMC official variant, every locality type; catalogue state date (entity snapshot)",1,localities
+teryt_territorial_units,gus_teryt,gus_teryt:terc:territorial_units:count,"TERC official variant, every unit type below the area; catalogue state date (entity snapshot)",1,territorial_units

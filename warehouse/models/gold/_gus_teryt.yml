@@ -1,0 +1,19 @@
+version: 2
+models:
+  - name: poc_build_gus_teryt
+    description: >-
+      Build stage — GUS TERYT, national official register of the territorial division (register PLS-007): counts of
+      register records at the catalogue state date (entity snapshot, frequency D). Block terc: TERC records below an
+      area (Poland, each voivodeship, each powiat) by unit type as published; block simc: SIMC (official variant)
+      localities and their parts in Poland and in each voivodeship, powiat and gmina, by RM locality type code as
+      published; '_T' all types. Units territorial_units and localities as counted. The TERC units themselves are the
+      Polish areas of dim_geography.
+    columns:
+      - name: measure_key
+        tests: [not_null]
+      - name: date_key
+        tests: [not_null]
+      - name: geography_key
+        tests: [not_null]
+      - name: value
+        tests: [not_null]
