@@ -5,7 +5,13 @@
    breakdowns. IIP components and their parent totals (assets.direct_investment and its equity / debt
    instruments) are separate measures: a sum over measures double-counts.
    Status: the workbooks carry no flags; NBP revises the newest period with the next release, so the newest
-   period of each workbook is provisional, every earlier one ok. #}
+   period of each workbook is provisional, every earlier one ok.
+   Block services (PLG-048, silver.nbp_bop_services): international trade in services by partner and EBOPS item,
+   annual, million PLN as published (D33). One measure per flow (credit = exports, debit = imports, net) x item, one
+   frequency (A); the partner is the breakdown (name as published, {"partner": ...}); 'World' is the total
+   (is_total). Partners that are aggregates (World, EU, euro area, continents) and their member countries are separate
+   series: a sum over partners double-counts, as does a sum over items (S is the total of the items). Status ok: the
+   workbook carries no flags. #}
 with obs as (
     select
         *,
@@ -49,3 +55,32 @@ select
     source_version,
     raw_sha256
 from obs
+
+union all
+
+select
+    'nbp_bop' as source_system,
+    'services' as block_id,
+    'NBP international trade in services by partner and item, annual' as block_name,
+    'nbp_bop:services:PLN:' || lower(flow) || ':' || item_code as measure_key,
+    'International trade in services (NBP) — '
+    || case flow when 'Credit' then 'exports (credit)' when 'Debit' then 'imports (debit)' else 'net' end
+    || ' — ' || item_code || ' ' || item_name || ' — million PLN' as measure_name,
+    lower(flow) || ':' || item_code as measure_codes,
+    unit_code,
+    'million PLN' as unit_name,
+    'PL' as geography_source_code,
+    'PL' as geography_key,
+    frequency,
+    date_key,
+    cast(year as varchar) as period_label,
+    cast(to_json(map(['partner'], [partner_name])) as varchar) as breakdown_json,
+    cast(to_json(map(['partner'], [partner_name])) as varchar) as breakdown_label_json,
+    cast(null as varchar) as sex_code,
+    partner_name = 'World' as is_total,
+    value,
+    'ok' as observation_status_key,
+    source_version,
+    raw_sha256
+from {{ ref('nbp_bop_services') }}
+where cell_status = 'ok' and value is not null

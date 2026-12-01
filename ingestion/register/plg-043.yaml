@@ -2,7 +2,8 @@ id: PLG-043
 name: Yields on Treasury securities at primary auctions
 short_name: NBP Treasury auction yields
 provider: Narodowy Bank Polski (NBP)
-status: approved
+source_system: nbp_markets
+status: built
 family: C
 kpi: true
 geography: Poland
