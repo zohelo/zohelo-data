@@ -1,0 +1,3 @@
+unit_key,symbol,name_en,name_pl,is_rate,base_unit_key,factor,symbol_en
+territorial_units,jedn.,territorial units,jednostki terytorialne,false,territorial_units,1,units
+localities,miejsc.,localities,miejscowości,false,localities,1,localities

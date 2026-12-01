@@ -1,0 +1,3 @@
+measure_key,name_pl,name_en,unclear
+gus_teryt:terc:territorial_units:count,Jednostki podziału terytorialnego w rejestrze TERYT (TERC),Territorial units in the TERYT register (TERC),false
+gus_teryt:simc:localities:count,Miejscowości w rejestrze TERYT (SIMC),Localities in the TERYT register (SIMC),false
