@@ -1,0 +1,21 @@
+version: 2
+sources:
+- name: cez_care_reports
+  description: >-
+    Centrum e-Zdrowia MZ-06 and MZ-11 statements on dane.gov.pl (register PLS-040): every non-empty cell of the newest
+    file of each table and report year, values as published text.
+  database: r2
+  schema: bronze
+  meta:
+    landing: 01_landing/cez_care_reports/
+    loaded_by: ingestion/to_bronze/cez_care_reports/
+    config: ingestion/sources/cez_care_reports.yaml
+  tables:
+  - name: cez_care_reports_cells
+    description: >-
+      One row per non-empty cell of the newest copy of each entity's file (<table>_d<dataset id>, CSV or one-sheet
+      XLSX): sheet (empty for CSV), row and column number, cell reference, cell type ('csv' for CSV cells), value as
+      published text, number format (XLSX), source_row_number; partitioned by entity. Columns of
+      ingestion/common/xlsx_cells.py COLUMNS.
+  - name: cez_care_reports_rejected_files
+    description: Files of cez_care_reports the Bronze decoder rejected, with the reason.

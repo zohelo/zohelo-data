@@ -1,0 +1,31 @@
+version: 2
+
+models:
+  - name: poc_build_cez_care_reports
+    description: >-
+      Build stage — Centrum e-Zdrowia / Ministry of Health statements (register PLS-040; licence CC0 1.0), one
+      measure per table column (measure_code <table>_c<column>, unit number as published), frequency A. Block mz06:
+      school nurses' and hygienists' activity in primary and special schools and in all schools (schools, prevention
+      rooms, pupils, pupils covered by fluoride brushing, oral-health and health education, pupils under active care,
+      advice, procedures, sudden illnesses, screening tests, violence diagnosed), by voivodeship and Poland, per school
+      year (date_key = 1 January of the year it starts). Block mz11: non-hospital care forms (places, persons and
+      person-days in day wards, hostels, home care teams and day rehabilitation, by ward code) by voivodeship and
+      Poland; and by powiat and Poland: children 0-18 and adults 19+ under active care (total, age bands, first
+      time), infant patronage advice and check-ups (feeding, screening), preventive advice for children under 3,
+      preventive examinations of children and youth (to be examined, examined, at school, by age and class), nurses'
+      and midwives' infant visits, persons declared to primary-care doctors (31 Dec, of whom aged 0-18); per report
+      year. Empty fields are not loaded; nothing is summed. The ICD-10 condition tables stay in Silver.
+    tests:
+      - unique:
+          column_name: "measure_key || '|' || geography_key || '|' || breakdown_json || '|' || date_key"
+    columns:
+      - name: measure_key
+        tests: [not_null]
+      - name: date_key
+        tests: [not_null]
+      - name: geography_key
+        tests: [not_null]
+      - name: value
+        tests: [not_null]
+      - name: raw_sha256
+        tests: [not_null]

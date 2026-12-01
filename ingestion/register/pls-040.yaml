@@ -1,8 +1,9 @@
 id: PLS-040
 name: Health care of school pupils and outpatient care statements (MZ-06, MZ-11)
 short_name: CeZ school and outpatient care
+source_system: cez_care_reports
 provider: Centrum e-Zdrowia (CeZ) / Ministerstwo Zdrowia
-status: approved
+status: built
 family: B
 kpi: true
 geography: Poland
@@ -45,7 +46,7 @@ ingestion:
     as new datasets, so the run searches institution 51 for the title prefix ''Zestawienia z realizacji opieki zdrowotnej
     nad uczniami''.'
   incremental: Entity = dataset (report year) x table, version = resource id; accumulating by year, a re-issued year replaces
-    its entity (suggested source_system cez_open_data).
+    its entity (source_system cez_care_reports).
   identifiers: table + item + voivodeship + report year
 modelling:
   notes: 'Frequency A. Grain: table item x voivodeship x year, counts and rates as published. Table layouts differ between
