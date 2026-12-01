@@ -1,0 +1,61 @@
+source_system: nbp_financial
+description: "Narodowy Bank Polski — financial accounts (quarterly and annual series, from-whom-to-whom) and investment funds statistics (quarterly), XLSX workbooks"
+
+# Extraction strategy (docs/landing.md). Registers PLG-039 (financial accounts) and PLG-040 (investment funds
+# statistics), Tasks #3468 and #3469. Bulk feature: NBP publishes each table as one complete workbook at a fixed URL
+# on static.nbp.pl, with the whole history in every release. The nbp.pl pages that link them answer runners with a
+# bot-protection page, which we never work around; the owner copied the file links in a browser (30 Nov 2026, #2873),
+# and static.nbp.pl answers runners (robots.txt 404, no rules; Dev probe 46403991867, layout probe 46557689077).
+# Landed through the shared bulk_file pattern, one request at a time; version = Last-Modified, a copy is written only
+# when the SHA-256 changed. Restart unit: one file. Not declared: the wide financial-accounts tables krf.xlsx,
+# KRF_w-t-w.xlsx and rrf.xlsx (the same figures as the three series files, fewer periods) and the monthly lists of
+# funds (file names change with each date, linked only from nbp.pl pages, which refuse runners).
+extraction:
+  kind: bulk_file
+  bulk_file:
+    files:
+      # PLG-039
+      - entity: krf_series        # quarterly financial accounts, long table, stocks from Q4 2003, transactions from 2004 (~2.3 MB)
+        url: https://static.nbp.pl/dane/statystyka/rachunki-finansowe/krf_szeregi.xlsx
+        format: raw
+        version: last_modified
+      - entity: krf_wtw_series    # quarterly from-whom-to-whom stocks from Q4 2012, long table (~0.9 MB)
+        url: https://static.nbp.pl/dane/statystyka/rachunki-finansowe/KRF_w-t-w_Szeregi.xlsx
+        format: raw
+        version: last_modified
+      - entity: rrf_series        # annual financial accounts, consolidated and non-consolidated, from 2003 (~1.4 MB)
+        url: https://static.nbp.pl/dane/statystyka/rachunki-finansowe/rrf_szeregi.xlsx
+        format: raw
+        version: last_modified
+      # PLG-040
+      - entity: investment_funds  # investment funds statistics, Tab.1 to Tab.6, quarterly from Q2 2010 (~150 kB)
+        url: https://static.nbp.pl/dane/statystyka/inne/investment-funds-statistics-quaterly-data.xlsx
+        format: raw
+        version: last_modified
+  initial: bulk
+  production: snapshot                  # each workbook holds the whole history, earlier periods revised in place
+  incremental_policy: changed_since_last  # Last-Modified / SHA-256
+  schedule: # UTC; release: the financial accounts about 110 days after the quarter (files of 21 Oct 2026 for Q2
+    # 2026; the annual file with the same release), the investment funds about 45 days after the quarter (16 Nov 2026
+    # for Q3 2026); quarterly, a run after each release window
+    - {cron: "41 15 25 1,2,4,5,7,8,10,11 *", run: "full dataflow: landing → bronze → silver → gold → portal"}
+
+landing: 01_landing/nbp_financial/
+archive_policy:
+  move: true
+  retention: {keep_latest: 1, keep_days: 90}
+  prune: report   # each version is the whole history; a revision of past periods replaces them
+bronze: [bronze.nbp_financial_cells, bronze.nbp_financial_rejected_files]
+silver: [silver.nbp_financial_accounts, silver.nbp_financial_investment_funds]
+gold: [gold.build_nbp_financial]
+full_rebuild:   # model: {rows: ceiling} (owner policy #822)
+  nbp_financial_accounts: {rows: 172000}  # measured in the Dev trial (PR body)
+  nbp_financial_investment_funds: {rows: 28000}  # measured in the Dev trial (PR body)
+  poc_build_nbp_financial: {rows: 198000}  # measured in the Dev trial (PR body)
+
+bronze_latest_only: true   # policy #822/#845: a Bronze load removes superseded versions
+# Refresh policy for all layers (D32): four workbooks of together about 4.8 MB (about 470,000 cells kept), each
+# replaced whole after its release; small, rebuilt in full.
+refresh: {mode: full, decided: "D32 + #3468"}
+
+activities: [landing.inspect, landing.extract, landing.verify, bronze.load, bronze.verify, landing.archive, archive.prune]

@@ -1,0 +1,3 @@
+kpi_key,source_system,measure_key_pattern,definition,priority,unit_key
+household_net_financial_worth,nbp_financial,nbp_financial:financial_accounts:mln_pln:q.s.b.bf90_b9f.s14,"NBP quarterly financial accounts (krf_szeregi.xlsx), stocks, BF.90 financial net worth, households (S.14), million PLN, end of quarter, Poland",1,mln_pln
+investment_funds_net_assets,nbp_financial,nbp_financial:investment_funds:mln_pln:tab2.net_assets_value_total,"NBP investment funds statistics, Tab.2 net assets value total, million PLN, end of quarter, Poland",1,mln_pln

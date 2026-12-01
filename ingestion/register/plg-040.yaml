@@ -2,7 +2,8 @@ id: PLG-040
 name: Investment funds statistics
 short_name: NBP investment funds
 provider: Narodowy Bank Polski (NBP)
-status: approved
+source_system: nbp_financial
+status: built
 family: C
 kpi: true
 geography: Poland
