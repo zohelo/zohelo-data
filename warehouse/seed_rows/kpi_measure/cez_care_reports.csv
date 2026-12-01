@@ -1,0 +1,3 @@
+kpi_key,source_system,measure_key_pattern,definition,priority,unit_key
+phc_declared_persons,cez_care_reports,cez_care_reports:mz11:number:phc_declarations_c02,"persons declared to primary health care doctors on 31 Dec, by powiat and Poland, MZ-11, as published",1,number
+pupils_school_nurse_active_care,cez_care_reports,cez_care_reports:mz06:number:school_nurses_all_c09,"pupils of all schools under active care of school nurses and hygienists, by voivodeship and Poland, MZ-06, as published",1,number

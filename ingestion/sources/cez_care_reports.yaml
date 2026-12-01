@@ -1,0 +1,37 @@
+source_system: cez_care_reports
+description: "Centrum e-Zdrowia / Ministry of Health statements MZ-06 (health care of school pupils: school nurses' and hygienists' activity, by voivodeship) and MZ-11 (outpatient care: active care of children and adults, conditions found by ICD-10 group, infant check-ups and visits, preventive examinations, primary-care declarations, by powiat; non-hospital care forms by voivodeship), one dane.gov.pl dataset per report year from 2019"
+
+# Extraction strategy (docs/landing.md). Register PLS-040 (Task #3516). Bulk feature: Centrum e-Zdrowia's own CSV and
+# XLSX resources on dane.gov.pl, one dataset per report year ("Zestawienia z realizacji opieki zdrowotnej nad uczniami
+# w szkołach oraz z działalności ambulatoryjnej opieki zdrowotnej w <year> roku"; datasets 2108, 3399, 3400, 4610,
+# 20654 on 1 Dec 2026, each licence "CC0 1.0"), thirteen tables each. ingestion/to_landing/cez_care_reports/ lists
+# institution 51's datasets and each matching dataset's resources from the portal's public API once per run (about
+# six requests) and lands every table file whose URL is not landed yet, 3 s apart. Entity = <table>_d<dataset>;
+# version = Last-Modified. Restart unit: one file. Probe: Dev run 46620761972 (65 files, layouts, 1 Dec 2026).
+extraction:
+  initial: bulk
+  production: snapshot                  # each file is one table of one report year; a re-upload replaces it
+  incremental_policy: changed_since_last  # a resource URL not landed yet
+  schedule: # UTC; one new dataset a year (29 Nov 2024 with 2022, 15 Dec 2025 with 2023); monthly on the 18th, 05:29;
+    # about six API requests and no download when nothing is new
+    - {cron: "29 5 18 * *", run: "full dataflow: landing → bronze → silver → gold → portal"}
+
+landing: 01_landing/cez_care_reports/
+archive_policy:
+  move: true
+  retention: {keep_latest: 1, keep_days: 90}
+  prune: report
+bronze: [bronze.cez_care_reports_cells, bronze.cez_care_reports_rejected_files]
+silver: [silver.cez_care_values]
+gold: [gold.build_cez_care_reports]
+full_rebuild:   # model: {rows: ceiling} (owner policy #822); measured in Dev trial TRIAL, about 1.5x; one report year
+  # adds about a fifth
+  cez_care_values: {rows: 1000000}  # TBD
+  poc_build_cez_care_reports: {rows: 300000}  # TBD
+
+bronze_latest_only: true   # policy #822/#845: a Bronze load removes superseded copies of a table file
+# Refresh policy for all layers (D32): about 65 files (4 MB, a few hundred thousand cells), one new dataset of 13
+# files a year; no changed-since filter; small, rebuilt in full.
+refresh: {mode: full, decided: "D32 + #3516"}
+
+activities: [landing.inspect, landing.extract, landing.verify, bronze.load, bronze.verify, landing.archive, archive.prune]

@@ -1,0 +1,2 @@
+source_key,register_id,name_pl,name_en,publisher,family,block_kind,provider_type,licence_key,url
+cez_care_reports,PLS-040,"Centrum e-Zdrowia: opieka zdrowotna nad uczniami i ambulatoryjna opieka zdrowotna (MZ-06, MZ-11; dane.gov.pl)","Centrum e-Zdrowia: health care of school pupils and outpatient care statements (MZ-06, MZ-11; dane.gov.pl)",Centrum e-Zdrowia (CeZ) / Ministerstwo Zdrowia,cube,file,national-public,cc0_cez_care_reports,https://dane.gov.pl/pl/dataset/20654

@@ -1,0 +1,66 @@
+version: 2
+models:
+  - name: cez_care_values
+    description: >-
+      Centrum e-Zdrowia, MZ-06 and MZ-11 statements (register PLS-040, dane.gov.pl datasets 2108, 3399, 3400, 4610,
+      20654): every published value of the thirteen tables, from the newest file of each entity (table x dataset).
+      MZ-06 (health care of school pupils, by voivodeship and Poland, school years 2019/2020 to 2023/2024):
+      school_nurses_primary, school_nurses_all. MZ-11 (outpatient care, report years 2019 to 2023): outpatient_forms (day and
+      home care forms, by voivodeship), and by powiat: active_care_children, active_care_adults, conditions_children,
+      conditions_adults (ICD-10 groups by age band), infant_checkups, infant_advice, preventive_exams,
+      nurse_infant_visits, midwife_infant_visits, phc_declarations. Grain: entity x area_code x column_number
+      (column_heading as published, heading_key guarded per table and position across years). Values as published;
+      empty fields are not loaded. Trial run: see ingestion/sources/cez_care_reports.yaml.
+    tests:
+      - unique:
+          column_name: "concat_ws('|', entity, area_code, column_number)"
+    columns:
+      - name: entity
+        tests: [not_null]
+      - name: table_code
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['school_nurses_primary', 'school_nurses_all', 'outpatient_forms', 'active_care_children', 'conditions_children', 'conditions_adults', 'active_care_adults', 'infant_checkups', 'infant_advice', 'preventive_exams', 'nurse_infant_visits', 'midwife_infant_visits', 'phc_declarations']
+      - name: report_form
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['MZ-06', 'MZ-11']
+      - name: dataset_id
+        tests: [not_null]
+      - name: report_year
+        description: Year of the MZ-11 source line of the dataset's files, else the first year of their MZ-06 school year.
+        tests: [not_null]
+      - name: period_label
+        tests: [not_null]
+      - name: area_code
+        description: PL, a 4-digit TERYT powiat code, or a voivodeship name in capitals as published.
+        tests: [not_null]
+      - name: area_level
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['country', 'powiat', 'wojewodztwo']
+      - name: column_number
+        tests: [not_null]
+      - name: column_heading
+        tests: [not_null]
+      - name: heading_key
+        tests: [not_null]
+      - name: value
+        tests: [not_null]
+      - name: value_status
+        description: ok; unparsed (text that is no number) and unexpected_row (a row below the headings that is no area) fail this test.
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['ok']
+      - name: raw_sha256
+        tests: [not_null]
+      - name: source_version
+        tests: [not_null]
