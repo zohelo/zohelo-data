@@ -41,7 +41,9 @@ gold: [gold.build_world_bank_es, gold.metrics_firms_bribery_incidence, gold.metr
        gold.world_bank_es_measures, gold.world_bank_es_geography, gold.observations_rejected]
 # Per-block Gold (D35; rule in docs/sources/world_bank_es.md "Gold by rule"): every indicator (WB_ES_T_*, _M_*, _S_*),
 # economy, survey year and breakdown (sector, firm size, other firm characteristic), values and units as published;
-# economies through the source's static ISO3 rows of gold.map_geography.
+# economies through the source's static ISO3 rows of gold.map_geography. Dev trial 46585685500 (#3488, production
+# Silver): 1,195,422 rows (every Silver row), 615,136 series, 561 measures, 0 duplicates by series_key x date_key,
+# 0 rejected; every row of build_world_bank_es found in it.
 gold_observations:
   tables: {world_bank_es_observations: gold_world_bank_es_build}
   geo_map: true
