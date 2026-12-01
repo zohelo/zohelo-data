@@ -1,3 +1,4 @@
 source_system,unit_code,measure_key_pattern,unit_key
 nfz_waiting_times,waiting_lists,,waiting_lists
 nfz_waiting_times,persons,,persons
+nfz_waiting_times,days,,days
