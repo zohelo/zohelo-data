@@ -1,12 +1,16 @@
 """Dev trial (scratch only): per-block Gold of GDDKiA's traffic census GPR (#3515).
 
-Runs warehouse/observations.py for gddkia_gpr into the scratch namespace and prefix zz_dev_gpr: the first-load
+Production has Bronze (Pipeline run 46623640415, 1 Dec) but no silver.gddkia_gpr_sdrr yet (the weekly platform build
+of Sunday makes it), so the trial first builds main's Silver model from production Bronze into zz_dev_gprsilver (with
+the model's yml tests) and points the builder at it. Then it runs warehouse/observations.py for gddkia_gpr into the
+scratch namespace and prefix zz_dev_gpr: the first-load
 guard, the load, a second run with nothing to do, then checks of the scratch tables against production Silver
 (expected rows = measured SDRR cells plus one length per section; counts and sums per road class x measure x
 edition), the grain (series_key x date_key), null keys, unmatched geography codes, units against the unit_map seed
-rows, how sections link across the two editions, spot values, and the curated gold.build_gddkia_gpr network means
-recomputed from the new rows. Reads production Silver, gold.map_geography and the curated build table; writes
-nothing outside the scratch, which it removes. At most 10 annotations. Deleted before merge.
+rows, how sections link across the two editions, spot values, and the curated network means (main's
+poc_build_gddkia_gpr on the same Silver) recomputed from the new rows. Reads production Bronze and
+gold.map_geography; writes nothing outside the two scratch namespaces, which it removes. At most 10 annotations.
+Deleted before merge.
 
 python -m dev.gddkia_gold_trial
 """
@@ -18,13 +22,16 @@ import csv
 import glob
 import os
 from pathlib import Path
+import re
 import subprocess
 import tempfile
 import time
 import traceback
 
 import duckdb
+import jinja2
 import pyarrow as pa
+import yaml
 
 from ingestion.common import entity_tables as et
 from ingestion.common.r2 import catalog, req, s3
@@ -35,6 +42,9 @@ NS = "zz_dev_gpr"
 SOURCE = "gddkia_gpr"
 TABLE = "gddkia_gpr_sdrr"
 PREFIX = "gddkia_gpr:gddkia_gpr_sdrr:"
+SILVER_NS = "zz_dev_gprsilver"
+ROOT = Path(__file__).resolve().parents[1]
+CURATED: list = []
 
 
 def connect():
@@ -53,6 +63,106 @@ def files(paths: list[str]) -> str:
     return "read_parquet([" + ", ".join("'" + p.replace("'", "''") + "'" for p in paths) + "])"
 
 
+def render(path: Path, tables: dict[str, str]) -> str:
+    macros = (ROOT / "warehouse/macros/xlsx_cells.sql").read_text()
+    text = macros + re.sub(r"\{\{ config\(.*?\) \}\}", "", path.read_text(), flags=re.S)
+    return jinja2.Environment().from_string(text).render(source=lambda s, t: tables[t], ref=lambda m: tables[m])
+
+
+def yml_tests(con) -> dict[str, int]:
+    failures = {}
+    path = ROOT / f"warehouse/models/silver/{SOURCE}/_{SOURCE}.yml"
+    for model in yaml.safe_load(path.read_text())["models"]:
+        for test in model.get("tests", []):
+            if "unique" in test:
+                expr = test["unique"]["column_name"]
+                failures["unique"] = one(
+                    con, f"select count(*) from (select 1 from b_silver group by {expr} having count(*) > 1)"
+                )[0]
+        for column in model.get("columns", []):
+            c = column["name"]
+            for test in column.get("tests", []):
+                if test == "not_null":
+                    failures[f"not_null {c}"] = one(con, f"select count(*) from b_silver where {c} is null")[0]
+                elif isinstance(test, dict) and "accepted_values" in test:
+                    values = [str(v) for v in test["accepted_values"]["arguments"]["values"]]
+                    con.execute("create or replace temp table allowed as select unnest(?) as v", [values])
+                    failures[f"accepted {c}"] = one(
+                        con,
+                        f"select count(*) from b_silver where {c} is not null and cast({c} as varchar) not in "
+                        "(select v from allowed)",
+                    )[0]
+    return {k: v for k, v in failures.items() if v} or {"all": 0}
+
+
+def drop_silver(cat, client) -> list:
+    dropped = 0
+    if (SILVER_NS,) in cat.list_namespaces():
+        for t in cat.list_tables(SILVER_NS):
+            with contextlib.suppress(Exception):
+                cat.drop_table(t)
+                dropped += 1
+        with contextlib.suppress(Exception):
+            cat.drop_namespace(SILVER_NS)
+    bucket, objects = req("STORAGE_LAKEHOUSE_BUCKET_NAME"), 0
+    for page in client.get_paginator("list_objects_v2").paginate(Bucket=bucket, Prefix=SILVER_NS + "/"):
+        keys = [{"Key": o["Key"]} for o in page.get("Contents", [])]
+        if keys:
+            client.delete_objects(Bucket=bucket, Delete={"Objects": keys, "Quiet": True})
+            objects += len(keys)
+    return [dropped, objects, (SILVER_NS,) in cat.list_namespaces()]
+
+
+def build_silver(cat) -> dict:
+    """silver.gddkia_gpr_sdrr of main, built from production Bronze into SILVER_NS; the builder reads it."""
+    started = time.monotonic()
+    con = duckdb.connect()
+    with contextlib.suppress(Exception):
+        con.execute("SET produce_arrow_string_view = false")
+    bronze = cat.load_table(("bronze", "gddkia_gpr_cells")).scan().to_arrow()
+    con.register("b", bronze)
+    sql = render(ROOT / f"warehouse/models/silver/{SOURCE}/{TABLE}.sql", {"gddkia_gpr_cells": "b"})
+    con.execute("create table b_silver as " + sql)
+    tests = yml_tests(con)
+    with tempfile.TemporaryDirectory() as d:
+        _, geo_map = obs.export_lookups(cat, SOURCE, Path(d))
+    con.register(
+        "gm",
+        pa.table(
+            {
+                "source_system": [SOURCE] * len(geo_map),
+                "source_code": list(geo_map),
+                "geography_key": list(geo_map.values()),
+            }
+        ),
+    )
+    cur_sql = render(
+        ROOT / "warehouse/models/gold/poc_build_gddkia_gpr.sql", {TABLE: "b_silver", "poc_map_geography": "gm"}
+    )
+    cur = con.sql(f"select measure_key, geography_key, date_key, value from ({cur_sql})").arrow()
+    CURATED.append(cur.read_all() if hasattr(cur, "read_all") else cur)
+    arrow = con.sql("select * from b_silver").arrow()
+    arrow = arrow.read_all() if hasattr(arrow, "read_all") else arrow  # duckdb 2.0 returns a reader
+    if (SILVER_NS,) not in cat.list_namespaces():
+        cat.create_namespace(SILVER_NS)
+    table = cat.create_table((SILVER_NS, TABLE), schema=arrow.schema)
+    table.append(arrow)
+    obs.SOURCES[SOURCE]["tables"] = {TABLE: ((SILVER_NS, TABLE), obs.SOURCES[SOURCE]["tables"][TABLE][1])}
+    out = {
+        "bronze_rows": bronze.num_rows,
+        "bronze_versions": con.sql(
+            "select string_agg(distinct entity || '=' || source_version, ' ' order by entity || '=' || source_version) "
+            "from b"
+        ).fetchall()[0][0],
+        "silver_rows": arrow.num_rows,
+        "silver_yml_test_failures": tests,
+        "curated_rows": CURATED[0].num_rows,
+        "seconds": round(time.monotonic() - started),
+    }
+    con.close()
+    return out
+
+
 def run(*extra: str) -> list:
     started = time.monotonic()
     out = obs.run(["--source", SOURCE, "--trial", NS, "--minutes", "60", *extra])
@@ -67,7 +177,7 @@ def run(*extra: str) -> list:
 
 
 def cleanup(cat, client) -> dict:
-    gone = {"tables": 0, "objects": 0}
+    gone = {"tables": 0, "objects": 0, "silver": drop_silver(cat, client)}
     names = [f"{SOURCE}_{t}" for t in obs.TABLES] + [obs.REJECTED[1]]
     errors = []
     for _ in range(3):
@@ -297,12 +407,7 @@ def spot(con) -> dict:
 
 def curated(con, cat) -> list:
     """The curated length-weighted means of motor vehicles, recomputed from the new rows."""
-    arrow = (
-        cat.load_table(("gold", "build_gddkia_gpr"))
-        .scan(selected_fields=("measure_key", "geography_key", "date_key", "value"))
-        .to_arrow()
-    )
-    con.register("cur", arrow)
+    con.register("cur", CURATED[0])
     con.execute(
         """create or replace temp table cur_cmp as
            with sec as (
@@ -351,7 +456,8 @@ def main() -> None:
     obs.annotate = lambda *a, **k: None
     try:
         con = connect()
-        pre = {"cleanup_before": before, **silver_view(con, cat), **stage_profile(con)}
+        pre = {"cleanup_before": before, "built_silver": build_silver(cat)}
+        pre.update({**silver_view(con, cat), **stage_profile(con)})
         annotate("notice", "gpr gold trial: stage on silver", pre)
         runs = {
             "guard": run("--continue-only"),
