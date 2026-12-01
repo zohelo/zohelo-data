@@ -15,3 +15,12 @@ gmina of a published point (main point, or the start and end points of a linear 
 KPI `localities` (draft). Monthly check (the 5th). Licence: "Dane są dostępne bezpłatnie i do dowolnego
 wykorzystania" (PRNG page), attribution "Źródło: GUGiK, PRNG". Left out: the world-names part (`PRNG_SWIAT_*.zip`)
 and the GML/SHP twins of the same records.
+
+Gold entity table `gold.prng_object` (#3531): one row per named object, keyed by `prng_id`, at the newest copy of
+each package; every Silver attribute as published (geographic names are the register's content; it holds no data on
+persons). `gmina_key`, `powiat_key` and `voivodeship_key` are `TERC:<code>` keys from the gmina codes the register
+publishes for the object's points (the main point, or the start and end points of a linear object): a level gets a
+key only when all points agree on one code; otherwise, and for an object without a gmina code, it is `_Z`
+(`gmina_count` tells the two apart). Mapped through the `gugik_prng` rows of `gold.map_geography`. This is the
+register's Gold coverage (docs/gold-coverage.md): every loaded named object is in Gold; no observation is invented.
+The object × gmina list stays in `silver.prng_object_gminas`.
