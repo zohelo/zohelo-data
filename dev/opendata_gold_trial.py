@@ -171,7 +171,7 @@ def main() -> int:
         list(r)
         for r in q(
             con,
-            "select block_id, breakdown_json, sum(value) from build where not is_total group by all "
+            "select block_id, breakdown_json, sum(value) from build where not is_total group by 1, 2 "
             "qualify row_number() over (partition by block_id order by sum(value) desc) <= 6 order by 1, 3 desc",
         )
     ]
