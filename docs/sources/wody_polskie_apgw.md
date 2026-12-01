@@ -57,6 +57,17 @@ to Poland). Left out: per-voivodeship areas and groundwater counts (no published
 intersection with PRG is not done), status and risk counts, programmes of measures, protected areas and catchments.
 No KPI (register `kpi: false`).
 
+Gold entity tables (#3535), the register's Gold coverage (docs/gold-coverage.md rule 8): every loaded entity is in
+Gold, one row per Silver row, every Silver attribute as published; no observation is invented.
+`gold.wody_polskie_apgw_surface_water_body` (plan_cycle × JCWP code), `gold.wody_polskie_apgw_groundwater_body`
+(plan_cycle × JCWPd code) and `gold.wody_polskie_apgw_planning_unit` (plan_cycle × unit kind × code: river basin
+districts, water regions, RZGW areas). Territory: a surface water body gets `voivodeship_key` (TERC, mapped through
+the `wody_polskie_apgw` rows of `gold.map_geography`) only when its published voivodeship list names exactly one
+voivodeship; a body in two or more voivodeships is `_Z`, with `voivodeship_count` and the published codes kept.
+Powiats and gminas stay as the published lists (no single-unit key yet); groundwater bodies publish no territory and
+planning units are hydrographic, so neither has a TERYT key. The 48 layers listed but not loaded in Bronze (programmes
+of measures, exemptions, objectives, pressures, protected areas, catchments) are not in Gold either.
+
 Dev trial 45931064709 (27 Nov 2026): 1 file, 307,606,332 bytes (download 24 minutes); 174,704 Bronze rows from 11
 layers, 0 rejected, 48 layers listed; second Landing run downloaded nothing (HEAD current) and second Bronze run wrote
 nothing. Silver 4,240 JCWP (river 3,161 incl. 45 reservoirs, lake 1,068, transitional 7, coastal 4), 174 JCWPd, 43

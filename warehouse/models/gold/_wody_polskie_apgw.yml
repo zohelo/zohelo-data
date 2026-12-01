@@ -17,3 +17,78 @@ models:
         tests: [not_null]
       - name: value
         tests: [not_null]
+  - name: wody_polskie_apgw_surface_water_body
+    description: >-
+      Gold entity table (register source, #3535): one row per surface water body (JCWP) of the Wody Polskie spatial
+      database of the update of the river basin management plans (aPGW, register PL-ENV-013), keyed by plan_cycle x
+      jcwp_code, every Silver attribute as published (status markers '-909' / '-907' kept as text). voivodeship_key is
+      the TERC key of the one voivodeship the published list names; '_Z' when it names two or more, or none
+      (voivodeship_count); '_X' when the map does not hold the code. Powiats and gminas as the published lists. Licence
+      cc_by_4_0_wody_polskie_apgw (open-conditional); attribution "Źródło: Państwowe Gospodarstwo Wodne Wody Polskie,
+      Baza danych przestrzennych aPGW (2023), dane.gov.pl" with the date produced and the date obtained.
+    tests:
+      - unique:
+          column_name: "plan_cycle || '|' || jcwp_code"
+    columns:
+      - name: plan_cycle
+        description: The plan cycle's geodatabase (geobaza_2apgw = the 2nd update, edition of 15 Sep 2023).
+        tests: [not_null]
+      - name: jcwp_code
+        description: Official JCWP code of the plan (e.g. RW2000171811; RW river, LW lake, TW transitional, CW coastal).
+        tests: [not_null]
+      - name: category
+        tests: [not_null, {accepted_values: {arguments: {values: ['river', 'lake', 'transitional', 'coastal']}}}]
+      - name: voivodeship_count
+        description: Number of voivodeship codes in the published voivodeship list.
+        tests: [not_null]
+      - name: voivodeship_key
+        description: >-
+          TERC:<WW> through poc_map_geography (source wody_polskie_apgw) when the list names exactly one voivodeship;
+          '_Z' otherwise; '_X' when the map does not hold the code. No relationships test: it would be selected by
+          builds of poc_dim_geography before this table exists.
+        tests: [not_null]
+      - name: edition_date
+        tests: [not_null]
+      - name: raw_sha256
+        tests: [not_null]
+  - name: wody_polskie_apgw_groundwater_body
+    description: >-
+      Gold entity table (register source, #3535): one row per groundwater body (JCWPd) of Wody Polskie aPGW (register
+      PL-ENV-013), keyed by plan_cycle x jcwpd_code, every Silver attribute as published (number, EU code, published
+      area km², river basin district code and the published names of districts, water regions, RZGW and balance
+      areas). No territory key: the database publishes none for a JCWPd. Licence as
+      gold.wody_polskie_apgw_surface_water_body.
+    tests:
+      - unique:
+          column_name: "plan_cycle || '|' || jcwpd_code"
+    columns:
+      - name: plan_cycle
+        tests: [not_null]
+      - name: jcwpd_code
+        description: Official JCWPd code of the plan (GW + district code + number, e.g. GW6000126).
+        tests: [not_null]
+      - name: edition_date
+        tests: [not_null]
+      - name: raw_sha256
+        tests: [not_null]
+  - name: wody_polskie_apgw_planning_unit
+    description: >-
+      Gold entity table (register source, #3535): one row per planning unit of Wody Polskie aPGW (register PL-ENV-013):
+      river basin districts, water regions and RZGW areas, keyed by plan_cycle x unit_kind x unit_code, every Silver
+      attribute as published (EU code, names, parents, covered units as published lists, competent authorities, area
+      km²). Hydrographic units, no TERYT key. Licence as gold.wody_polskie_apgw_surface_water_body.
+    tests:
+      - unique:
+          column_name: "plan_cycle || '|' || unit_kind || '|' || unit_code"
+    columns:
+      - name: plan_cycle
+        tests: [not_null]
+      - name: unit_kind
+        tests: [not_null, {accepted_values: {arguments: {values: ['river_basin_district', 'water_region', 'rzgw']}}}]
+      - name: unit_code
+        description: Official code of the unit (RBD_MS_CD, RB_MS_CD or RZGW_MS_CD).
+        tests: [not_null]
+      - name: edition_date
+        tests: [not_null]
+      - name: raw_sha256
+        tests: [not_null]
