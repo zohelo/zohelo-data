@@ -26,7 +26,19 @@ archive_policy:
   prune: report
 bronze: [bronze.cez_care_reports_cells, bronze.cez_care_reports_rejected_files]
 silver: [silver.cez_care_values]
-gold: [gold.build_cez_care_reports]
+# The curated build_cez_care_reports (11 tables, blocks mz06 and mz11) is the KPI layer; every published value of
+# silver.cez_care_values, the two ICD-10 condition tables included, goes to Gold by rule, written by gold.observations
+# (warehouse/observations.py, D35), not by dbt; the Silver table is one block (#3523).
+gold: [gold.build_cez_care_reports, gold.cez_care_reports_observations, gold.cez_care_reports_series,
+       gold.cez_care_reports_measures, gold.cez_care_reports_geography, gold.observations_rejected]
+# Per-block Gold (D35; rule in docs/sources/cez_care_reports.md "Gold by rule"): one measure per column of the eleven
+# plain tables; in the condition tables one measure per condition group (keyed by its place) and kind (persons by age,
+# age total _T; persons found for the first time), values and unit as published, areas through the source's static
+# rows of gold.map_geography. Dev trial: TRIAL.
+gold_observations:
+  tables:
+    cez_care_values: gold_cez_care_reports_build
+  geo_map: true
 full_rebuild:   # model: {rows: ceiling} (owner policy #822); measured in Dev trial 46625028081; one report year adds
   # 140,071 Silver and about 27,300 Gold rows
   cez_care_values: {rows: 1000000}  # 700,355 (5 report years x 140,071; the ICD-10 tables 563,880): 1.43x, the D28 cap
@@ -38,4 +50,8 @@ bronze_latest_only: true   # policy #822/#845: a Bronze load removes superseded 
 # changed-since filter; small, rebuilt in full.
 refresh: {mode: full, decided: "D32 + #3516"}
 
-activities: [landing.inspect, landing.extract, landing.verify, bronze.load, bronze.verify, landing.archive, archive.prune]
+# gold.observations (owner decisions O36, O43; D35): the last step of the full dataflow keeps the per-block Gold tables
+# current with the Silver table dbt rebuilt; the first load is started by hand (Pipeline run "gold: observations",
+# filter *), and every later run continues it.
+activities: [landing.inspect, landing.extract, landing.verify, bronze.load, bronze.verify, landing.archive, archive.prune,
+             gold.observations]
