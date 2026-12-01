@@ -21,8 +21,8 @@ extraction:
   initial: bulk
   production: snapshot                  # each file is the complete edition (with earlier waves)
   incremental_policy: changed_since_last  # Last-Modified / SHA-256
-  schedule: # UTC; release: a new edition every three to four years (2025 edition, file of 22 Jun 2026); weekly check (Thursday 02:20), unchanged bytes are skipped
-    - {cron: "20 2 * * 4", run: "full dataflow: landing → bronze → silver → gold → portal"}
+  schedule: # UTC; release: a new edition every three to four years (2025 edition, file of 22 Jun 2026); monthly check (the 4th, 02:20; #1096), unchanged bytes are skipped
+    - {cron: "20 2 4 * *", run: "full dataflow: landing → bronze → silver → gold → portal"}
 
 landing: 01_landing/world_bank_findex/
 archive_policy:

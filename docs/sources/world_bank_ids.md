@@ -19,7 +19,7 @@ and no EU member state (debtors are low- and middle-income economies), so it pub
 zohelo slice. `silver.ids_observations` is rebuilt in full above the #822 1M-row ceiling under its own exception record
 (#2772: 4M ceiling; every archive revises the whole history; rebuilt on a new archive and on any change to the
 shared build fingerprint; review 15 Jan 2027).
-Weekly check Thursday 01:40 UTC.
+Monthly check, the 15th at 01:40 UTC (#1096).
 
 ## Gold by rule
 

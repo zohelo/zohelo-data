@@ -16,8 +16,8 @@ extraction:
   initial: bulk
   production: snapshot                  # each archive is the complete database
   incremental_policy: changed_since_last  # Last-Modified / SHA-256
-  schedule: # UTC; release: IDS once a year in December, occasional revisions (last: 7 Nov 2026); weekly check (Thursday 01:40), unchanged bytes are skipped
-    - {cron: "40 1 * * 4", run: "full dataflow: landing → bronze → silver → gold → portal"}
+  schedule: # UTC; release: IDS once a year in December, occasional revisions (last: 7 Nov 2026); monthly check (the 15th, 01:40; #1096), unchanged bytes are skipped
+    - {cron: "40 1 15 * *", run: "full dataflow: landing → bronze → silver → gold → portal"}
 
 landing: 01_landing/world_bank_ids/
 archive_policy:

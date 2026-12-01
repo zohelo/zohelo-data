@@ -16,7 +16,7 @@ population group (`group`/`group2`) × indicator column with a value (`NA` not s
 columns found by name prefix, since `regionwb24_hi`/`incomegroupwb24` carry the edition. Silver
 `silver.findex_observations` (typed, shares 0–1). 2025 edition: 385,599 observations, 174 economies and
 aggregates (World Bank regions and income groups, no EU aggregate), 430 indicators, waves 2011–2024
-(Dev trial 43085820597). Weekly check Thursday 02:20 UTC.
+(Dev trial 43085820597). Monthly check, the 4th at 02:20 UTC (#1096).
 
 ## Gold by rule
 

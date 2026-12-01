@@ -12,7 +12,7 @@ this database (view-only WMS, vectors by written request) and are not loaded.
 
 `ingestion/to_landing/wody_polskie_apgw/` reads the dataset's resource list once per run from the portal's public API
 (`/1.4/datasets/599/resources`), HEADs every geodatabase it lists and downloads it through the shared bulk_file pattern
-only when nothing is landed for it or the newest receipt's URL, ETag or Last-Modified differ (a weekly run is one API
+only when nothing is landed for it or the newest receipt's URL, ETag or Last-Modified differ (a run is one API
 request and one HEAD). Entity = the plan cycle's geodatabase, `geobaza_<n>apgw` from the file name (`geobaza_2apgw`);
 version = Last-Modified; restart unit: one file. A new plan update is a new resource and a new entity; two resources for
 one entity fail the run.
@@ -65,7 +65,7 @@ Gold 112 rows, 0 duplicates by series_key x date_key, every area matched. Poland
 km²; lakes 2,397.92 km² (largest Śniardwy, 110.45 km²), transitional 2,409.88 km², coastal 629.13 km²; surface water
 bodies by district: Wisła 2,251, Odra 1,722, Pregoła 187, Niemen 60, Łaba 8, Dunaj 5, Świeża 4, Dniestr 2, Banówka 1.
 
-Schedule: weekly, Tuesday 07:15 UTC (O46; one API request and one HEAD, no download when nothing changed; plans change in
+Schedule: monthly, the 18th at 07:15 UTC (#1096; one API request and one HEAD, no download when nothing changed; plans change in
 six-year cycles). Refresh full (D32). Archive: newest version plus 3 days (0.31 GB a version). Terms: dane.gov.pl
 dataset 599 states CC BY 4.0 (`license_name`); Wody Polskie's data-sharing page allows free commercial and
 non-commercial use "pod warunkiem wskazania źródła oraz czasu wytworzenia i pozyskania informacji"; licence key

@@ -18,9 +18,9 @@ extraction:
   production: snapshot                  # each list is the register's state on its 30 September
   incremental_policy: changed_since_last  # a file URL not landed yet (new year or corrected upload)
   schedule: # UTC; one list a year (30 September state, published November to March: 2025 on 16 Feb 2026, 2024 on
-    # 17 Mar 2025); weekly check on Wednesdays 08:55 (O46: at most one run a week past Landing), one API request
-    # and no download when nothing is new
-    - {cron: "55 8 * * 3", run: "full dataflow: landing → bronze → silver → gold → portal"}
+    # 17 Mar 2025); monthly check on the 8th, 08:55 (#1096: a yearly release needs no weekly run), one API
+    # request and no download when nothing is new
+    - {cron: "55 8 8 * *", run: "full dataflow: landing → bronze → silver → gold → portal"}
 
 landing: 01_landing/rspo/
 archive_policy:

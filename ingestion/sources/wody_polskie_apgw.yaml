@@ -15,9 +15,9 @@ extraction:
   production: snapshot                    # each geodatabase is the complete plan-cycle database
   incremental_policy: changed_since_last  # URL, ETag or Last-Modified of the resource differ from the newest receipt
   schedule: # UTC; the plans are updated in six-year cycles (2nd update adopted 2022/2023, file of 20 Dec 2023, the
-    # 3rd update is due for 2027), no release calendar; weekly check on Tuesdays 07:15 (O46: at most one run a week
-    # past Landing): one API request and one HEAD, no download when nothing changed
-    - {cron: "15 7 * * 2", run: "full dataflow: landing → bronze → silver → gold → portal"}
+    # 3rd update is due for 2027), no release calendar; monthly check on the 18th, 07:15 (#1096: a six-yearly release
+    # needs no weekly run): one API request and one HEAD, no download when nothing changed
+    - {cron: "15 7 18 * *", run: "full dataflow: landing → bronze → silver → gold → portal"}
 
 landing: 01_landing/wody_polskie_apgw/
 # ZIP kept as exact bytes. Newest version plus 3 days of superseded ones (0.31 GB a version, as PRG and GLEIF).

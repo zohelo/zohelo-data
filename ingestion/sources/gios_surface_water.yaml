@@ -13,9 +13,9 @@ extraction:
   initial: bulk
   production: snapshot                  # each page is the current state of its features
   incremental_policy: changed_since_last  # SHA-256 of the answer (the services send no Last-Modified)
-  schedule: # UTC; the assessment changes once per six-year cycle (2019-2024 published 2025); a weekly check (O46), about
-    # 50 small requests: Thursdays 05:35
-    - {cron: "35 5 * * 4", run: "full dataflow: landing → bronze → silver → gold → portal"}
+  schedule: # UTC; the assessment changes once per six-year cycle (2019-2024 published 2025); a monthly check (#1096: a
+    # six-yearly release needs no weekly run), about 50 small requests: the 22nd, 05:35
+    - {cron: "35 5 22 * *", run: "full dataflow: landing → bronze → silver → gold → portal"}
 
 landing: 01_landing/gios_surface_water/
 archive_policy:
