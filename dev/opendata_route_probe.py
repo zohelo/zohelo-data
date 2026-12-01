@@ -1,68 +1,39 @@
-"""Read-only probe for alert #3482: does the public GCS bucket bq-public-datastore still serve OpenData.org?
-
-No writes anywhere. Reads the newest opendata_org Landing receipt (R2, read-only) for the object name, then asks GCS
-for the bucket, the listing (with and without prefix) and the object itself (HEAD), and opendata.org's pages for links.
-"""
+"""Read-only probe for alert #3482 (second pass): the bucket bq-public-datastore no longer exists (Dev 46597169770);
+what does https://opendata.org/data-download offer now? No writes anywhere."""
 
 from __future__ import annotations
 
-import json
 import re
+from urllib.parse import urljoin
 
 import requests
 
-from ingestion.common.r2 import req, s3
 from ingestion.common.report import annotate
 
 UA = {"User-Agent": "zohelo-data/1.0 (+https://github.com/zohelo/zohelo-data; public statistics platform)"}
 
 
-def short(r: requests.Response) -> dict:
-    return {"status": r.status_code, "type": r.headers.get("content-type", ""), "body": r.text[:300]}
-
-
 def main() -> int:
-    client = s3()
-    bucket = req("STORAGE_LANDING_BUCKET_NAME")
-    names = []
-    for prefix in ("01_landing/opendata_org/", "05_archive/opendata_org/"):
-        for page in client.get_paginator("list_objects_v2").paginate(Bucket=bucket, Prefix=prefix):
-            names += [o["Key"] for o in page.get("Contents", []) if o["Key"].endswith(".receipt.json")]
-    receipts = [json.loads(client.get_object(Bucket=bucket, Key=k)["Body"].read()) for k in names]
-    receipts.sort(key=lambda r: r.get("ingested_at", ""))
-    last = receipts[-1] if receipts else {}
-    annotate(
-        "notice",
-        "opendata receipts",
-        {"count": len(receipts), "last": {k: last.get(k) for k in ("source_object", "source_updated", "source_url")}},
-    )
-    out = {}
-    out["bucket_meta"] = short(requests.get("https://storage.googleapis.com/storage/v1/b/bq-public-datastore", headers=UA, timeout=60))
-    out["list_prefix"] = short(
-        requests.get(
-            "https://storage.googleapis.com/storage/v1/b/bq-public-datastore/o",
-            params={"prefix": "opendata/", "maxResults": 5},
-            headers=UA,
-            timeout=60,
-        )
-    )
-    out["list_root"] = short(
-        requests.get("https://storage.googleapis.com/storage/v1/b/bq-public-datastore/o", params={"maxResults": 5}, headers=UA, timeout=60)
-    )
-    out["xml_list"] = short(requests.get("https://storage.googleapis.com/bq-public-datastore?prefix=opendata/&max-keys=5", headers=UA, timeout=60))
-    if last.get("source_object"):
-        r = requests.head("https://storage.googleapis.com/bq-public-datastore/" + last["source_object"], headers=UA, timeout=60)
-        out["head_last_object"] = {"status": r.status_code, "len": r.headers.get("content-length")}
-    annotate("notice", "opendata gcs", out)
-    pages = {}
-    for url in ("https://opendata.org/", "https://opendata.org/download", "https://brightquery.com/opendata"):
+    r = requests.get("https://opendata.org/data-download", headers=UA, timeout=60)
+    text = r.text
+    hrefs = sorted({urljoin(r.url, h) for h in re.findall(r'(?:href|src|action)=["\']([^"\']+)', text)})
+    urls = sorted(set(re.findall(r'https?://[^"\'<>\s\\]+', text)))
+    interesting = [u for u in sorted(set(hrefs) | set(urls)) if not re.search(r"\.(css|png|svg|jpg|woff2?|ico)(\?|$)", u)]
+    annotate("notice", "data-download page", {"status": r.status_code, "bytes": len(text), "n": len(interesting)})
+    for i in range(0, min(len(interesting), 90), 30):
+        annotate("notice", f"data-download urls {i}", interesting[i : i + 30])
+    words = re.sub(r"<[^>]+>", " ", re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", text, flags=re.S))
+    words = re.sub(r"\s+", " ", words).strip()
+    annotate("notice", "data-download text", words[:3500])
+    for probe in (
+        "https://storage.googleapis.com/opendata-public-datastore/",
+        "https://opendata.org/robots.txt",
+    ):
         try:
-            r = requests.get(url, headers=UA, timeout=60)
-            links = sorted(set(re.findall(r'https?://[^"\'<> ]*(?:storage|bucket|download|senzing|s3|gcs|zip)[^"\'<> ]*', r.text, re.I)))[:15]
-            pages[url] = {"status": r.status_code, "final": r.url, "links": links}
+            p = requests.get(probe, headers=UA, timeout=60)
+            annotate("notice", f"probe {probe}", {"status": p.status_code, "body": p.text[:600]})
         except requests.RequestException as exc:
-            pages[url] = {"error": type(exc).__name__}
-    annotate("notice", "opendata pages", pages)
+            annotate("notice", f"probe {probe}", {"error": type(exc).__name__})
     return 0
 
 
