@@ -11,7 +11,8 @@ SHA-256 decides whether a copy is written). One request at a time with a 4 s pau
 bursts with 429. Bronze: `bronze.unece_observations` (the generic SDMX format of the OECD onboarding:
 variable codes as series_key (`|`-separated), period label, value and status) and `bronze.unece_codes` (variable and
 value labels per file). Silver: `silver.unece_observations` (codes and labels as JSON, area = the
-Country variable: M49 codes and aggregates such as E27 = EU-27). Terms: UNECE copyright notice (free
+Country variable: M49 codes and aggregates such as E27 = EU-27); Silver is incremental per table (D44, #2833): a
+build replaces only the tables (whole or all their parts) with a new copy. Terms: UNECE copyright notice (free
 reuse incl. commercial, acknowledge UNECE), licence row `unece_terms`. Weekly Monday check. Restart
 unit: one table.
 Gold (#2861, #2885): `gold.build_unece` — nine of the 29 tables, the measures of macro `poc_unece_measures`
