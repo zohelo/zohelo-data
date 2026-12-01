@@ -38,6 +38,7 @@ tables (table_code, block_id, dimension) as (
     ('report_livestock_density', 'agricultural_census_report', 'animal'),
     ('report_fertilisers', 'agricultural_census_report', 'fertiliser'),
     ('report_fertilisers_per_ha', 'agricultural_census_report', 'fertiliser'),
+    ('report_machines_count', 'agricultural_census_report', 'machine'),
     ('report_machines', 'agricultural_census_report', 'machine'),
     ('report_household_income', 'agricultural_census_report', 'income_source')
 ),
@@ -91,6 +92,10 @@ names (block_id, measure_code, measure_name) as (
         'Mineral and lime fertilisers used per 1 ha of agricultural land, census (2020; 2010) (kg)'
     ),
     (
+        'agricultural_census_report', 'machines',
+        'Tractors and agricultural machines, census (2020; 2010) (thousand pieces)'
+    ),
+    (
         'agricultural_census_report', 'machines_per_100_holdings',
         'Tractors and agricultural machines per 100 holdings, census (2020; 2010)'
     ),
@@ -120,6 +125,7 @@ select
         when 'thousand_tonnes' then 'thousand tonnes'
         when 'kg_per_ha' then 'kg per ha of agricultural land'
         when 'units_per_100_farms' then 'units per 100 holdings'
+        when 'thousand_pieces' then 'thousand pieces'
         when 'thousand_households' then 'thousand households'
     end as unit_name,
     s.area_name as geography_source_code,

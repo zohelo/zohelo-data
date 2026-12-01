@@ -34,6 +34,7 @@ and `kg_per_ha`, densities per 100 ha or per 100 holdings. The breakdown printed
 | Tabl. 24, livestock per 100 ha of agricultural land | `livestock_per_100_ha` | `animal` | heads |
 | Tabl. 26, fertilisers (pure component) | `fertiliser_use` | `fertiliser`: mineral, nitrogen, phosphorus, potassium, lime | thousand tonnes |
 | Tabl. 27, fertilisers per 1 ha of agricultural land | `fertiliser_use_per_ha` | `fertiliser` | kg |
+| Tabl. 31, tractors and machines | `machines` | `machine` as Tabl. 32 | thousand pieces |
 | Tabl. 32, machines per 100 holdings | `machines_per_100_holdings` | `machine`: tractors, combine, beet and potato harvesters, forage harvesters, field and orchard sprayers | units |
 | Tabl. 34, households with a holding user by source of income | `households_with_holder` | `income_source`: agricultural activity, non-agricultural activity, hired work, pensions, other unearned | thousand households |
 
@@ -56,44 +57,66 @@ the item ('w liczbach bezwzględnych', 'w hektarach', 'w sztukach', ...), correc
 (below). The columns are matched by their header text (`group_code`). The part 1 Gold rows are written by
 `gold.observations` (D35), not by the curated stage, because no KPI reads them.
 
-**Left out, with reasons.** In Bronze, not in Silver: the annex's voivodeship structure tables (Tabl. 5, 8, 13, 18,
-23: shares of the counts above, derived) and its 18 national tables (Tabl. 1 to 3, 9 to 11, 14 to 16, 19 to 21, 25, 28
-to 31, 33: Poland by area group or type of activity with the "of which individual farms" split, in thousands and in
-shares, livestock also in livestock units); part 1 TABL. 2 (basic data 2010 and 2020: a short list whose units are
-inside the labels and whose English labels stand on separate rows, so the matrix reader does not read it; its 2020
-figures repeat TABL. 3, 11 and 12, its 2010 figures are new) and TABL. 10 (labour input in AWU by area group: rows are
-area groups, with a second block in percentages); the percentage columns of part 1 TABL. 1; part 2 tables 14 to 17, 19,
-21 to 23 and 25 to 36. In Silver, not in Gold: 358 cells of part 1 marked `ambiguous` (an item path printed on two rows of
-one table, scope and unit, told apart in print only by a value row above it; decided per printed row, so every cell of
-both rows is left out, even in a column where one copy is empty): in the private-farms TABL. 4, the holder's
-family members working on the holding by sex and age for each member group (32 items x 11 columns), and in the
-private-farms TABL. 3 the heading 'Gospodarstwa, w których wartość bezpośredniej sprzedaży konsumentom wynosi więcej
-niż 50% ...' printed twice with different values (2 x 3). Macro note: a voivodeship row whose first value is a number
-between 1900 and 2099 reads as a year in tables without `year_rows` (the existing label-year rule); none of the curated
-part 2 tables has one (the completeness test counts 17 areas).
+**National tables by explicit row lists (#2922), Gold by rule with the matrices.** Part 1 TABL. 2 (basic data, 2010
+and 2020: holdings, of which producing mainly for sale, agricultural land, average size in ha and in thousand euro of
+standard output, livestock units, tractors, NPK per ha, AWU, holdings by economic size class and by farm type; units are
+inside the labels) and TABL. 10 (labour input in thousand AWU by area group, 2020: private farms by type of labour and
+the holdings of legal persons by type of employee), and twelve national tables of the annex, 2010 and 2020, Poland
+with the "w tym gospodarstwa indywidualne" columns: Tabl. 1 (holdings by area group), 2 (by type of activity and area
+group), 9 (land use), 10 (land use by area group), 14 (sown area), 15 (sown area by area group), 19 (livestock in heads
+and in livestock units), 20 (livestock by area group, and per 100 ha), 25 (fertilisers in thousand tonnes and per ha
+of agricultural land, all and in good condition), 28 (tractors by engine power and machines), 29 (tractors and machines
+by area group), 33 (households by income source and area group). These tables have no English column and headings the
+matrix reader needs, so `warehouse/macros/gus_grid.sql` reads them by an explicit list of the rows, each found by its
+label as printed within its block ('W tysiącach hektarów', 'W tysiącach sztuk dużych', a TABL. 2 section heading),
+never by row position; a label that matched two rows would give one key twice and fail the Silver unique test. They
+are rows of `silver.gus_psr2020_matrix` (1,712 rows; tables `tabl_02`, `tabl_10`, `aneks_01` ... `aneks_33`). In
+TABL. 2 the two 2010 cells of "Produkujących głównie na sprzedaż" print '-' beside 856,137 holdings in 2020: a zero is
+not plausible, so in TABL. 2 '-' is read as a value not given (no value, status `missing`), not a magnitude zero.
+
+**Left out, with reasons.** In Bronze, not in Silver: the share blocks and tables (percentages of the counts read,
+derived): the annex's structure tables (Tabl. 3, 5, 8, 11, 13, 16, 18, 21, 23, 30) and the 'W odsetkach' blocks of
+annex Tabl. 1, 9, 14, 28, the 'W % ogółem' rows of part 1 TABL. 2, the 'w odsetkach' block of TABL. 10 and the
+percentage columns of part 1 TABL. 1; part 2 tables 14 to 17, 19, 21 to 23 and 25 to 36. In Silver, not in Gold: 358
+cells of part 1 marked `ambiguous` (an item path printed on two rows of one table, scope and unit, told apart in print
+only by a value row above it; decided per printed row, so every cell of both rows is left out, even in a column where
+one copy is empty): in the private-farms TABL. 4, the holder's family members working on the holding by sex and age
+for each member group (32 items x 11 columns), and in the private-farms TABL. 3 the heading 'Gospodarstwa, w których
+wartość bezpośredniej sprzedaży konsumentom wynosi więcej niż 50% ...' printed twice with different values (2 x 3).
+Macro note: a voivodeship row whose first value is a number between 1900 and 2099 reads as a year in tables without
+`year_rows` (the existing label-year rule); none of the curated part 2 tables has one (the completeness test counts 17
+areas).
 
 ## Gold by rule
 
 The source's rules for the per-block Gold load (`gold.observations`, D35; the shared design is
-[gold-coverage.md](../gold-coverage.md)). The block is `gus_psr2020_matrix` (the Silver table); the curated
-`build_gus_psr2020` stays the KPI layer.
+[gold-coverage.md](../gold-coverage.md)). The block is `gus_psr2020_matrix` (the Silver table: the part 1 matrices,
+part 1 TABL. 2 and 10 and the annex's national tables); the curated `build_gus_psr2020` stays the KPI layer.
 
-**Measure key.** `gus_psr2020:gus_psr2020_matrix:<unit>:<table>:<item path>@A`: the table (`tabl_03` ... `tabl_12`) and
-Silver's item path (headings and label joined with ' > ', without a heading's closing ':', identified by text, never
-by row position) are the measure; the census year is the period, so A is the only frequency. The name is the English
+**Measure key.** `gus_psr2020:gus_psr2020_matrix:<unit>:<table>:<item path>@A`: the table (`tabl_02` ... `tabl_12`,
+`aneks_01` ... `aneks_33`) and Silver's item path (headings and label joined with ' > ', without a heading's closing
+':', identified by text, never by row position; for the explicit row lists the block's path and the row's item as
+listed) are the measure; the census year (2020; 2010 also in TABL. 2 and the annex) is the period, so A is the only
+frequency. The name is the English
 path of the item's first printing. Unit as the table prints it: `number`, `ha`, `heads`, `pieces` ('w sztukach' where
 the English says 'units': tractors, machines, treatments, bee hives), `thousand_awu`, `thousand_persons`,
 `thousand_eur`, with three corrections by the heading: 'Powierzchnia ...' under 'w liczbach bezwzględnych' is `ha`
 (the private-farms TABL. 4 drops the 'w hektarach' line above 'Powierzchnia upraw trwałych'), '... w sztukach dużych'
-is `lsu`, 'Zużycie NPK na 1 ha ...' in kilograms is `kg_per_ha`. Values as published (D33). The breakdown is the
-column's (`area_group`, `activity`, `income_source`, `production`, `sex` and `age_group`, `economic_size`,
-`farm_type`), plus `{"holding_group": "private_farms"}` on the private-farms printing; the total column of all
-holdings is `{}` (`is_total`), and the total column of TABL. 7 (private farms only) is its total series. TABL. 8 has no
-total column. The labels are the column's header path as printed. `sex_code` is `M` or `F` for the sex columns of
+is `lsu`, 'Zużycie NPK na 1 ha ...' in kilograms is `kg_per_ha`. Values as published (D33). The explicit row lists add the
+units `thousand_farms`, `thousand_ha`, `thousand_heads`, `thousand_lsu`, `heads_per_100_ha`, `thousand_tonnes`,
+`thousand_pieces`, `thousand_households` (the annex rounds to thousands), `ha_per_holding`, `lsu_per_100_ha` and
+`pieces_per_100_ha` (TABL. 2). The breakdown is the row's and the column's (`area_group`, `activity`, `income_source`,
+`production`, `sex` and `age_group`, `economic_size`, `farm_type`, `labour`, `land_use`, `crop`, `animal`, `machine`,
+`holding_group` `legal_persons` in TABL. 10), plus `{"holding_group": "private_farms"}` on the private-farms printing
+and in the "w tym gospodarstwa indywidualne" columns; the total of all holdings is `{}` (`is_total`), and the total
+column of TABL. 7 (private farms only) is its total series. TABL. 8 and the annex tables by livestock, machine or
+income source have no total column. The labels are the column's header path as printed, a row's breakdown is
+labelled with the row's label. `sex_code` is `M` or `F` for the sex columns of
 TABL. 9 and `T` for its total and age-only columns (series `sex_key` `_T`); the other tables have no sex breakdown
 (`_Z`). Geography Poland (`PL`).
 
 **Cells that are not plain observed values.** A cell with a GUS symbol and no number ('.' no data, '#' confidential,
 'x' not applicable: 2 confidential cells today) is not loaded, nor an empty cell (no Silver row), nor a row Silver marks
-`ambiguous`; nothing is 0-filled. '-' (magnitude zero) loads as 0 with status `ok`; a stored 0 (more than zero, less
-than half a unit) loads as 0 with status `flagged` (11 cells).
+`ambiguous`; nothing is 0-filled. '-' (magnitude zero) loads as 0 with status `ok`, except in TABL. 2, where it marks a
+value not collected in 2010 (2 cells, not loaded); a stored 0 (more than zero, less than half a unit) loads as 0 with
+status `flagged`.

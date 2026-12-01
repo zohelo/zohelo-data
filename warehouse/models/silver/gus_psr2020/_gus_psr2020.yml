@@ -33,14 +33,18 @@ models:
         tests: [not_null]
   - name: gus_psr2020_matrix
     description: >-
-      GUS PSR 2020 agricultural census (register PLS-006), part 1 of "Charakterystyka gospodarstw rolnych w 2020 r.":
-      the characteristics matrices TABL. 3 to 9, 11 and 12 (Poland, census 2020; #2922). One row per table x scope
-      (all holdings or private farms) x unit x item x column: item_path is the item's headings and label as printed
-      (identified by text, never by row position; item_path_en from the English column), group_code the column's
-      breakdown ('_T' the table's total, else 'dimension=code[,dimension=code]'), unit_code from the unit line above
-      the item (warehouse/macros/gus_matrix.sql). Value as published, cell_status from the GUS symbols; an empty cell
-      is no row. ambiguous marks an item path printed on two rows of one table, scope and unit (kept, not loaded to
-      Gold). Trial run: see ingestion/sources/gus_psr2020.yaml.
+      GUS PSR 2020 agricultural census (register PLS-006), the national tables (Poland; #2922): part 1 of
+      "Charakterystyka gospodarstw rolnych w 2020 r.", the characteristics matrices TABL. 3 to 9, 11 and 12 (census
+      2020, warehouse/macros/gus_matrix.sql) and TABL. 2 (2010 and 2020) and 10 (2020), and the national tables of
+      the "Raport z wyników" annex (aneks_01, 02, 09, 10, 14, 15, 19, 20, 25, 28, 29, 33; 2010 and 2020), read by
+      explicit row lists (warehouse/macros/gus_grid.sql). One row per table x scope (all holdings or private farms)
+      x unit x item x row and column breakdown x year: item_path is the item's headings and label as printed
+      (identified by text, never by row position; item_path_en from the English column or the row list), group_code
+      the breakdown ('_T' the table's total, else 'dimension=code[,dimension=code]'; row_group and row_label the
+      row's part, explicit row lists only), unit_code from the unit line or block above the item. Value as
+      published, cell_status from the GUS symbols; an empty cell is no row. ambiguous marks an item path printed on
+      two rows of one table, scope and unit (kept, not loaded to Gold). Trial run: see
+      ingestion/sources/gus_psr2020.yaml.
     tests:
       - unique:
           column_name: "concat_ws('|', entity, sheet_name, row_number, column_number)"
@@ -54,7 +58,7 @@ models:
       - name: scope_code
         tests: [not_null, {accepted_values: {arguments: {values: [all, private_farms]}}}]
       - name: unit_code
-        tests: [not_null, {accepted_values: {arguments: {values: [number, ha, heads, pieces, lsu, kg_per_ha, thousand_awu, thousand_persons, thousand_eur]}}}]
+        tests: [not_null, {accepted_values: {arguments: {values: [number, ha, heads, pieces, lsu, kg_per_ha, thousand_awu, thousand_persons, thousand_eur, ha_per_holding, lsu_per_100_ha, pieces_per_100_ha, thousand_farms, thousand_ha, thousand_heads, thousand_lsu, heads_per_100_ha, thousand_tonnes, thousand_pieces, thousand_households]}}}]
       - name: item_path
         tests: [not_null]
       - name: group_code

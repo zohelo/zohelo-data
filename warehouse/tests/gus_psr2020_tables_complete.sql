@@ -18,7 +18,7 @@ with expected (table_code, measure_code, period_year, n_groups, n_areas) as (
         ['report_sown_area', 'sown_area', 7, 17], ['report_livestock', 'livestock', 6, 17],
         ['report_livestock_density', 'livestock_per_100_ha', 6, 17], ['report_fertilisers', 'fertiliser_use', 5, 17],
         ['report_fertilisers_per_ha', 'fertiliser_use_per_ha', 5, 17],
-        ['report_machines', 'machines_per_100_holdings', 7, 17],
+        ['report_machines_count', 'machines', 7, 17], ['report_machines', 'machines_per_100_holdings', 7, 17],
         ['report_household_income', 'households_with_holder', 5, 17],
     ] %}{% for year in [2010, 2020] %},
     ('{{ t[0] }}', '{{ t[1] }}', {{ year }}, {{ t[2] }}, {{ t[3] }})

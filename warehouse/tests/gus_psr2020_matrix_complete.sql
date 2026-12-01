@@ -1,7 +1,9 @@
--- GUS PSR 2020 part 1 characteristics matrices (warehouse/macros/gus_matrix.sql): the one-off workbook must give
--- exactly the tables x scopes read on 30 Nov 2026 (#2922), each with all its columns (groups), its items (distinct
--- item paths that are not ambiguous), its rows and no more ambiguous rows than then. A title, header, unit line or
--- heading that stops matching, or a layout that loses or doubles rows, fails here.
+-- GUS PSR 2020 national tables: the part 1 characteristics matrices (warehouse/macros/gus_matrix.sql), part 1 TABL. 2
+-- and 10 and the national tables of the "Raport z wyników" annex (explicit row lists, warehouse/macros/gus_grid.sql).
+-- The one-off workbooks must give exactly the tables x scopes read on 30 Nov and 1 Dec 2026 (#2922), each with all its
+-- groups (row and column breakdowns), its items (distinct item paths that are not ambiguous), its rows (every named
+-- row x read column x year) and no more ambiguous rows than then. A title, header, block line or label that stops
+-- matching, or a layout that loses or doubles rows, fails here.
 -- One test per Silver model (a test reading another source's table would fail that source's first runs).
 with expected (table_code, scope_code, n_groups, n_items, n_rows, max_ambiguous) as (
     values
@@ -18,7 +20,29 @@ with expected (table_code, scope_code, n_groups, n_items, n_rows, max_ambiguous)
     ('tabl_11', 'all', 11, 121, 1323, 0),
     ('tabl_11', 'private_farms', 11, 134, 1464, 0),
     ('tabl_12', 'all', 10, 123, 1230, 0),
-    ('tabl_12', 'private_farms', 10, 136, 1359, 0)
+    ('tabl_12', 'private_farms', 10, 136, 1359, 0),
+    ('tabl_02', 'all', 20, 14, 66, 0),
+    ('tabl_02', 'private_farms', 20, 14, 66, 0),
+    ('tabl_10', 'all', 78, 1, 78, 0),
+    ('tabl_10', 'private_farms', 78, 1, 78, 0),
+    ('aneks_01', 'all', 14, 1, 28, 0),
+    ('aneks_01', 'private_farms', 14, 1, 28, 0),
+    ('aneks_02', 'all', 56, 1, 112, 0),
+    ('aneks_09', 'all', 1, 13, 26, 0),
+    ('aneks_09', 'private_farms', 1, 13, 26, 0),
+    ('aneks_10', 'all', 154, 1, 308, 0),
+    ('aneks_14', 'all', 1, 9, 18, 0),
+    ('aneks_14', 'private_farms', 1, 9, 18, 0),
+    ('aneks_15', 'all', 98, 1, 196, 0),
+    ('aneks_19', 'all', 1, 6, 18, 0),
+    ('aneks_19', 'private_farms', 1, 6, 18, 0),
+    ('aneks_20', 'all', 84, 1, 180, 0),
+    ('aneks_25', 'all', 1, 15, 30, 0),
+    ('aneks_25', 'private_farms', 1, 15, 30, 0),
+    ('aneks_28', 'all', 1, 13, 26, 0),
+    ('aneks_28', 'private_farms', 1, 13, 26, 0),
+    ('aneks_29', 'all', 98, 1, 196, 0),
+    ('aneks_33', 'all', 70, 1, 140, 0)
 ),
 
 found as (

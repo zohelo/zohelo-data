@@ -30,10 +30,11 @@
    - report_livestock_density: Tabl. 24, livestock per 100 ha of agricultural land (heads)
    - report_fertilisers: Tabl. 26, mineral and lime fertilisers in pure component (thousand tonnes)
    - report_fertilisers_per_ha: Tabl. 27, the same per 1 ha of agricultural land (kg)
+   - report_machines_count: Tabl. 31, tractors and machines (thousand pieces)
    - report_machines: Tabl. 32, tractors and machines per 100 holdings
    - report_household_income: Tabl. 34, households with a holding user by source of income (thousands)
-   The annex's structure tables (Tabl. 5, 8, 13, 18, 23: shares of the counts above) and its national tables are
-   left out (docs/sources/gus_psr2020.md). Values as published. #}
+   The annex's structure tables (Tabl. 5, 8, 13, 18, 23: shares of the counts above) are left out; its national
+   tables are in gus_psr2020_matrix (docs/sources/gus_psr2020.md). Values as published. #}
 {% set specs = [
     {'table': 'farms', 'title': 'TABL\\. 13\\. GOSPODARSTWA ROLNE W LATACH 2010 i 2020', 'measure': 'farms',
      'header': '(^|\\| )2020 \\| ogółem', 'unit': 'farms', 'period': 2020, 'block': 'w liczbach bezwzględnych'},
@@ -67,6 +68,12 @@
     ['wyłącznie produkcję zwierzęcą', 'livestock_only'],
     ['\\| produkcję roślinną i zwierzęcą', 'crop_and_livestock'],
 ] %}
+{%- set machines = [
+    ['^Ciągniki', 'tractors'], ['^Kombajny \\| zbożowe$', 'combine_harvesters'],
+    ['^Kombajny \\| buraczane$', 'beet_harvesters'], ['^Kombajny \\| ziemnia-?czane$', 'potato_harvesters'],
+    ['^Siloso-?kombajny$', 'forage_harvesters'], ['^Opryski-?wacze polowe$', 'field_sprayers'],
+    ['^Opryski-?wacze sado-?wnicze$', 'orchard_sprayers'],
+] %}
 {%- set annex = [
     ['report_holdings_activity', 4, 'LG', 'holdings', 'thousand_farms', activities],
     ['report_area_activity', 6, 'Srednia', 'average_agricultural_land', 'ha_per_holding', activities],
@@ -93,12 +100,8 @@
     ['report_livestock_density', 24, 'ZW', 'livestock_per_100_ha', 'heads_per_100_ha', animals],
     ['report_fertilisers', 26, 'NA', 'fertiliser_use', 'thousand_tonnes', fertilisers],
     ['report_fertilisers_per_ha', 27, 'NA', 'fertiliser_use_per_ha', 'kg_per_ha', fertilisers],
-    ['report_machines', 32, 'MA', 'machines_per_100_holdings', 'units_per_100_farms', [
-        ['^Ciągniki', 'tractors'], ['^Kombajny \\| zbożowe$', 'combine_harvesters'],
-        ['^Kombajny \\| buraczane$', 'beet_harvesters'], ['^Kombajny \\| ziemnia-?czane$', 'potato_harvesters'],
-        ['^Siloso-?kombajny$', 'forage_harvesters'], ['^Opryski-?wacze polowe$', 'field_sprayers'],
-        ['^Opryski-?wacze sado-?wnicze$', 'orchard_sprayers'],
-    ]],
+    ['report_machines_count', 31, 'MA', 'machines', 'thousand_pieces', machines],
+    ['report_machines', 32, 'MA', 'machines_per_100_holdings', 'units_per_100_farms', machines],
     ['report_household_income', 34, 'SD', 'households_with_holder', 'thousand_households', [
         ['\\| działalności rolniczej( \\| w tysiącach)?$', 'agricultural_activity'],
         ['\\| działalności pozarolniczej$', 'non_agricultural_activity'], ['\\| pracy najemnej$', 'hired_work'],
