@@ -34,11 +34,13 @@ gold_observations:
   geo_map: true
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   poc_build_unece: {rows: 172000}  # 114,217: nine tables, 35 measures, 58 areas (Dev trial 43306220004); 1.5 x
-  unece_observations: {rows: 3700000, exception: "#2833"}  # 2,436,893 (Dev trial 43157348624); D32: narrow table, whole-table snapshots, full rebuild weekly
+# silver.unece_observations is incremental per table (D44, #2833): no full_rebuild ceiling.
 
 bronze_latest_only: true   # policy #822/#845: a Bronze load removes superseded versions
-# Refresh policy for all layers (D32): about forty small whole-table snapshots, rebuilt in full.
-refresh: {mode: full, decided: "D32 + #2786"}
+# Refresh policy for all layers (D32): about forty small whole-table snapshots; each new copy replaces its entity in
+# Bronze. Silver (newest copies per table) is a dbt incremental model that replaces only the tables with a new copy
+# (strategy silver_units, unit table_id, D44, #2833); `mode: full` stays because no entity loader writes Silver (run.py).
+refresh: {mode: full, decided: "D32 + #2786, D44 + #2833"}
 
 # gold.observations (owner decisions O36, O43; D35; #2943): the last step of the full dataflow keeps the
 # per-block Gold tables current with the Silver table dbt rebuilt; the first load is started by hand
