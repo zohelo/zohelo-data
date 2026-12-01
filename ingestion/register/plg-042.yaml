@@ -1,8 +1,9 @@
 id: PLG-042
-name: Monetary policy instruments (yearly files)
-short_name: NBP monetary policy instruments
+name: Central bank interest rates by month (yearly files)
+short_name: NBP central bank rates
 provider: Narodowy Bank Polski (NBP)
-status: approved
+source_system: nbp_monetary_policy
+status: built
 family: C
 kpi: true
 geography: Poland
@@ -10,10 +11,12 @@ provider_type: national-public
 domains: [finance]
 entities:
 - country
-granularity: 'Monetary policy operations by month: open-market operations (NBP bills), standing facilities (deposit, lombard),
-  reserve requirement items, as monthly items of one file per year.'
-coverage: One file per year 2022-2026 on static.nbp.pl (the 2022 file holds back to 2018 by the years read); older years only
-  under nbp.pl/wp-content, which refuses runners.
+granularity: 'Central bank interest rates by month (header dump 46585355090; the first reading as open-market operations was
+  wrong): refinancing, rediscount, lombard, deposit, discount and reference rates, reserve requirement ratios on deposits and
+  on repo funds, interest rate on required reserves; per cent per annum, the rate in force at the end of the month, one file
+  per year.'
+coverage: One file per year 2022-2026 on static.nbp.pl, each holding its own year only (2022-01 on); older years only under
+  nbp.pl/wp-content, which refuses runners.
 access:
   endpoint: https://static.nbp.pl/dane/statystyka/inne/Instrumenty26a.xlsx
   kind: bulk_file
@@ -50,11 +53,11 @@ ingestion:
     (snapshot per year; small source: refresh full) (suggested source_system nbp_monetary_policy).'
   identifiers: item + month
 modelling:
-  notes: 'Frequency M (monthly averages or end-month as the item states). Grain: item x month, Poland, PLN million. Month
-    columns are Roman numerals (VII, IX, X ...): map them to dates with the file''s year. Suppression and markers: read the
-    sheet''s own notes (empty cell = not compiled or not applicable where the file says so); never turn an empty cell into
-    zero. Smallest Gold selection: NBP bills outstanding and the deposit facility, monthly averages, as new draft KPIs in
-    finance.money_banking.'
+  notes: 'Built (Task #3490): frequency M, the rate in force at the end of the month (the footnotes give the dates of
+    change); grain item x month, Poland, per cent per annum, as published; Roman numeral month columns mapped with the
+    file''s year; an empty cell is no row, never zero. KPI reserve_requirement_ratio (draft); the policy rates stay
+    with PLG-006 for the KPIs. The first reading (NBP bills and the deposit facility in PLN million) did not match the
+    files.'
   overlap: Policy rates are in PLG-006 (nbp_interest_rates, built); the NBP balance sheet in PLG-004. No published KPI.
 research:
   priority: review-next

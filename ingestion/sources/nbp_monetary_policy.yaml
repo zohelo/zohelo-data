@@ -1,0 +1,63 @@
+source_system: nbp_monetary_policy
+description: "Narodowy Bank Polski — central bank interest rates by month (refinancing, rediscount, lombard, deposit, discount and reference rates, reserve requirement ratios, interest on required reserves), one XLSX file per year"
+
+# Extraction strategy (docs/landing.md). Register PLG-042, Task #3490. Bulk feature: NBP publishes the monthly table
+# "Central bank interest rates" as one small workbook per year at a fixed URL on static.nbp.pl
+# (dane/statystyka/inne/Instrumenty<yy>a.xlsx); the current year's file is updated as the year goes on, past years
+# get their last update in December. The nbp.pl pages that link them answer runners with a bot-protection page, which
+# we never work around; the owner copied the file links in a browser (30 Nov 2026, #2873 comment 7275670218), and
+# static.nbp.pl answers runners (robots.txt 404, no rules; Dev probe 46403991867, layout probe 46580959728, header
+# dump 46585355090). Landed through the shared bulk_file pattern, one request at a time; version = Last-Modified, a
+# copy is written only when the SHA-256 changed. Restart unit: one file. Years before 2022 are only under
+# nbp.pl/wp-content, which refuses runners: not declared. A new year's file (Instrumenty27a.xlsx) is added here by a
+# pull request once NBP publishes it, never guessed at run time.
+extraction:
+  kind: bulk_file
+  bulk_file:
+    files:
+      - entity: rates_2022   # 12 kB, Last-Modified 18 Feb 2023
+        url: https://static.nbp.pl/dane/statystyka/inne/Instrumenty22a.xlsx
+        format: raw
+        version: last_modified
+      - entity: rates_2023   # 13 kB, 7 Dec 2023
+        url: https://static.nbp.pl/dane/statystyka/inne/Instrumenty23a.xlsx
+        format: raw
+        version: last_modified
+      - entity: rates_2024   # 13 kB, 5 Dec 2024
+        url: https://static.nbp.pl/dane/statystyka/inne/Instrumenty24a.xlsx
+        format: raw
+        version: last_modified
+      - entity: rates_2025   # 13 kB, 4 Dec 2025
+        url: https://static.nbp.pl/dane/statystyka/inne/Instrumenty25a.xlsx
+        format: raw
+        version: last_modified
+      - entity: rates_2026   # 12 kB, 18 Nov 2026 (the current year, updated monthly)
+        url: https://static.nbp.pl/dane/statystyka/inne/Instrumenty26a.xlsx
+        format: raw
+        version: last_modified
+  initial: bulk
+  production: snapshot                  # each file is one whole year, its months revised in place
+  incremental_policy: changed_since_last  # Last-Modified / SHA-256
+  schedule: # UTC; release: the current year's file monthly, about the third week (18 Nov 2026 for November's rates; a
+    # month's column is filled once the month's rates are set). One run a month on the 21st; unchanged files are not
+    # landed again.
+    - {cron: "23 14 21 * *", run: "full dataflow: landing → bronze → silver → gold → portal"}
+
+landing: 01_landing/nbp_monetary_policy/
+archive_policy:
+  move: true
+  retention: {keep_latest: 1, keep_days: 90}
+  prune: report   # each version is the whole year; a revision replaces it
+bronze: [bronze.nbp_monetary_policy_cells, bronze.nbp_monetary_policy_rejected_files]
+silver: [silver.nbp_monetary_policy_rates]
+gold: [gold.build_nbp_monetary_policy]
+full_rebuild:   # model: {rows: ceiling} (owner policy #822)
+  nbp_monetary_policy_rates: {rows: 900}  # measured in the Dev trial (see the PR)
+  poc_build_nbp_monetary_policy: {rows: 900}  # measured in the Dev trial (see the PR)
+
+bronze_latest_only: true   # policy #822/#845: a Bronze load removes superseded versions
+# Refresh policy for all layers (D32): five workbooks of together about 64 kB (about 650 cells), each replaced whole;
+# small, rebuilt in full.
+refresh: {mode: full, decided: "D32 + #3490"}
+
+activities: [landing.inspect, landing.extract, landing.verify, bronze.load, bronze.verify, landing.archive, archive.prune]
