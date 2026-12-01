@@ -25,7 +25,19 @@ archive_policy:
   prune: report
 bronze: [bronze.gddkia_gpr_cells, bronze.gddkia_gpr_rejected_files]
 silver: [silver.gddkia_gpr_sdrr]
-gold: [gold.build_gddkia_gpr, gold.metrics_average_daily_traffic_national_roads]
+# The curated build_gddkia_gpr (length-weighted network means per voivodeship and Poland) is the KPI layer; every
+# published value of silver.gddkia_gpr_sdrr goes to Gold by rule, written by gold.observations
+# (warehouse/observations.py, D35), not by dbt; the Silver table is one block (#3515).
+gold: [gold.build_gddkia_gpr, gold.metrics_average_daily_traffic_national_roads, gold.gddkia_gpr_observations,
+       gold.gddkia_gpr_series, gold.gddkia_gpr_measures, gold.gddkia_gpr_geography, gold.observations_rejected]
+# Per-block Gold (D35; rule in docs/sources/gddkia_gpr.md "Gold by rule"): every measured section x vehicle class x
+# edition SDRR and each section's length, values and units as published; the area is the voivodeship the file states
+# for the section, through the source's static TERYT rows of gold.map_geography; road and section in the breakdown.
+# TRIAL_EVIDENCE
+gold_observations:
+  tables:
+    gddkia_gpr_sdrr: gold_gddkia_gpr_build
+  geo_map: true
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   gddkia_gpr_sdrr: {rows: 150000}  # 94,793 measured (Dev trial of the PR, 26 Nov 2026)
   poc_build_gddkia_gpr: {rows: 300}  # 204 measured: 3 measures x 2 road classes x 17 areas x 2 editions
@@ -36,4 +48,8 @@ bronze_latest_only: true   # policy #822/#845
 # years; small, rebuilt in full.
 refresh: {mode: full, decided: "D32 + #2999"}
 
-activities: [landing.inspect, landing.extract, landing.verify, bronze.load, bronze.verify, landing.archive, archive.prune]
+# gold.observations (owner decisions O36, O43; D35): the last step of the full dataflow keeps the per-block Gold tables
+# current with the Silver table dbt rebuilt; the first load is started by hand (Pipeline run "gold: observations",
+# filter *), and every later run continues it.
+activities: [landing.inspect, landing.extract, landing.verify, bronze.load, bronze.verify, landing.archive, archive.prune,
+             gold.observations]
