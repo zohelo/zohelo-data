@@ -54,6 +54,11 @@ TYPES = {
     "DATE": DateType(),
 }
 NETWORK_MARKERS = ("NETWORK_CONNECTION", "SLOW_DOWN", "curlCode: 28", "Timeout was reached", "Connection reset")
+# pyarrow's S3 writer (Iceberg manifests): R2 answered CompleteMultipartUpload with ServiceUnavailable inside a 200
+# ("Reduce your concurrent request rate for the same object"), Arrow sent it again and got NO_SUCH_UPLOAD, as the
+# first answer had already closed the upload (gus_bdl gold.observations, run 46723944067). Nothing reached the
+# catalog; callers that retry a commit re-check the table first, so another attempt is safe.
+STORAGE_WRITE_MARKERS = ("NO_SUCH_UPLOAD", "Reduce your concurrent request rate", "SERVICE_UNAVAILABLE")
 THROTTLED = {"ServiceUnavailable", "SlowDown", "InternalError", "RequestTimeout", "TooManyRequests", "503", "500"}
 
 
@@ -92,7 +97,7 @@ def transient(exc: Exception | None) -> bool:
             return str(exc.response.get("Error", {}).get("Code", "")) in THROTTLED
         if isinstance(exc, requests.HTTPError):
             return exc.response is not None and exc.response.status_code in {429, 500, 502, 503, 504}
-        if isinstance(exc, OSError) and any(t in str(exc) for t in NETWORK_MARKERS):
+        if isinstance(exc, OSError) and any(t in str(exc) for t in (*NETWORK_MARKERS, *STORAGE_WRITE_MARKERS)):
             return True  # pyarrow's S3 client: "AWS Error NETWORK_CONNECTION … curlCode: 28"
         exc = exc.__cause__
     return False
