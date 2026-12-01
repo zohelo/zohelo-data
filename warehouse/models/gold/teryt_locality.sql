@@ -3,8 +3,8 @@
    official variant (register PLS-007), one row per SIMC record = simc_code, the register's own identifier (SYM), at
    the newest catalogue state (silver.teryt_simc is latest-only). Attributes as the register publishes them: the name,
    the RM locality type code (01 wieś, 96 miasto, 00 część miejscowości, ...; the WMRODZ names are not in Silver), the
-   MZ flag (the name is independent), the basic locality of a part (SYMPOD, null when the record is itself the basic
-   locality) and the record's state date. Areas by code, never by name: the record's gmina TERC code (WWPPGGR) and its
+   MZ flag (silver is_independent_name, MZ = '1'; true on every record of the 2026-01-01 state), the basic locality of
+   a part (SYMPOD, null when the record is itself the basic locality) and the record's state date. Areas by code, never by name: the record's gmina TERC code (WWPPGGR) and its
    powiat (WWPP) and voivodeship (WW) prefixes, each mapped through poc_map_geography (source gus_teryt) to the
    TERC:<code> key of dim_geography; a code TERYT TERC does not hold today stays '_X' with the code kept in
    gmina_terc_code. The TERC units themselves are the Polish areas of dim_geography; the record counts per area are
