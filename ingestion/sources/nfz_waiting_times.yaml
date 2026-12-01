@@ -47,7 +47,8 @@ gold:
 # entry, monthly (M), by the NFZ branch's voivodeship (static map rows), breakdown benefit x provider x place x queue;
 # values and units as published (persons, days). nfz_waiting_times_monthly is wholly in the curated block (zohelo
 # counts) and nfz_waiting_times_providers is an entity table of counts derived from the queue entries: neither is a
-# block. Dev trial: see the PR and docs/sources/nfz_waiting_times.md.
+# block. Dev trial 46656799508 (production Silver, snapshot Nov 2026): 343,816 rows = series, 6 measures, 0 duplicates by
+# series_key x date_key, 0 rejected, Gold = Silver per statistic, all 16 branches matched.
 gold_observations:
   tables:
     nfz_waiting_times_queues: gold_nfz_waiting_times_build
