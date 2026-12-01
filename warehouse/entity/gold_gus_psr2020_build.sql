@@ -11,13 +11,16 @@
 --   breakdown   = the column's breakdown (Silver group_code 'dimension=code[,dimension=code]': area_group, activity,
 --                 income_source, production, sex and age_group, economic_size, farm_type) plus
 --                 {"holding_group": "private_farms"} for the private-farms printing; the table's total column of all
---                 holdings is {} (is_total); TABL. 7 and 8 cover private farms only, so their total column is their
---                 total series. Labels: the column's header path as printed, 'W tym gospodarstwa indywidualne'.
+--                 holdings is {} (is_total); TABL. 7 covers private farms only, so its total column is its total
+--                 series; TABL. 8 (private farms only) has no total column. Labels: the column's header path as
+--                 printed, 'W tym gospodarstwa indywidualne'.
+--   sex_code    = TABL. 9 (by sex and age of the manager): M or F from the column's sex, T for its total and its
+--                 age-only columns (both sexes); null in the other tables (no sex breakdown)
 --   date_key    = 2020-01-01 (census year), period_label 2020
 --   geography   = Poland (PL): national tables
 --   status      = ok; a stored 0 (more than zero, less than half a unit) is `flagged`
 -- Not loaded: cells without a value (GUS symbols '.', '#', 'x'; an empty cell is no Silver row; nothing is 0-filled)
--- and the rows Silver marks ambiguous (an item path printed twice in one table, scope and column).
+-- and the rows Silver marks ambiguous (an item path printed on two rows of one table, scope and unit).
 -- The curated stage poc_build_gus_psr2020 (gus_psr2020_tables) stays the KPI layer.
 with obs as (
     select
@@ -97,8 +100,11 @@ select
         list_transform(n.pairs, lambda x: n.header_path)
         || case when n.scope_code = 'private_farms' then ['W tym gospodarstwa indywidualne'] else [] end
     )) as varchar) as breakdown_label_json,
-    case n.breakdown['sex'] when 'M' then 'M' when 'F' then 'F' end as sex_code,
-    n.group_code = '_T' and (n.scope_code = 'all' or n.table_code in ('tabl_07', 'tabl_08')) as is_total,
+    case
+        when n.breakdown['sex'] in ('M', 'F') then n.breakdown['sex']
+        when n.table_code = 'tabl_09' then 'T'
+    end as sex_code,
+    n.group_code = '_T' and (n.scope_code = 'all' or n.table_code = 'tabl_07') as is_total,
     cast(n.value as double) as value,
     case n.cell_status when 'below_half_unit' then 'flagged' else 'ok' end as observation_status_key,
     n.source_version,
