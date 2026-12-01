@@ -194,8 +194,8 @@ def main(argv) -> int:
             "covid_null_cases_deaths": n(f"select string_agg(entity || '=' || a || '/' || b, ' ') from (select entity, "
                                          f"count(*) filter (where cases is null) a, count(*) filter (where deaths is null) "
                                          f"b from {SC} group by 1)"),
-            "record_date_not_day_before": n(f"select count(*) || ' of ' || count(record_date) from {SC} where "
-                                            f"record_date is not null and record_date <> report_date - 1"),
+            "record_date_not_day_before": n(f"select count(*) filter (where record_date <> report_date - 1) || ' of ' "
+                                            f"|| count(record_date) from {SC}"),
             "zero_cases_deaths": n(f"select (select count(*) from {SC} where cases = 0) || '/' || "
                                    f"(select count(*) from {SC} where deaths = 0)"),
             "pl_rows_differ_pow_vs_woj": n(f"select count(*) from {SC} p join {SC} v on p.report_date = v.report_date and "
@@ -236,6 +236,10 @@ def main(argv) -> int:
                                              f"from {GM} group by 1)"),
             "map_dup_codes": n("select count(*) from (select source_code from poc_map_geography group by 1 "
                                "having count(*) > 1)"),
+            "gminas_matched_by_6_digits_other_type": n(
+                f"select count(distinct o.geography_source_code) from {GM} o join poc_map_geography m on m.source_code "
+                f"= 'g' || left(o.geography_source_code, 6) join geo on geo.geography_key = m.geography_key where "
+                f"length(o.geography_source_code) = 7 and geo.terc_code <> o.geography_source_code"),
             "unmatched_geography": n(f"select count(*) from {GM} where geography_key = '_X'"),
             "unmatched_codes": n(f"select string_agg(geography_source_code || '=' || c, ' ') from (select "
                                  f"geography_source_code, count(*) c from {GM} where geography_key = '_X' group by 1 "
@@ -262,7 +266,7 @@ def main(argv) -> int:
             "pl_cases_sum_2021_04": n(f"select sum(value)::bigint from {GM} where measure_codes = 'covid_cases' and "
                                       f"geography_source_code = 'PL' and period_label like '2021-04%'"),
             "woj_sum_vs_pl_2021_04": n(f"select sum(value)::bigint from {GM} where measure_codes = 'covid_cases' and "
-                                       f"length(geography_source_code) = 2 and period_label like '2021-04%'"),
+                                       f"regexp_full_match(geography_source_code, '[0-9]{{2}}') and period_label like '2021-04%'"),
             "pow_sum_2021_04": n(f"select sum(value)::bigint from {GM} where measure_codes = 'covid_cases' and "
                                  f"length(geography_source_code) = 4 and period_label like '2021-04%'"),
             "warszawa_1465_2021_03_26": n(f"select string_agg(measure_codes || '=' || value::bigint, ' ') from {GM} "
