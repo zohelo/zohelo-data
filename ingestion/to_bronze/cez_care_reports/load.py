@@ -94,7 +94,7 @@ def decode(body: bytes, receipt: dict[str, Any]):
 
 
 def load(budget_minutes: float, landing_root: str = "01_landing", namespace: str = "bronze") -> int:
-    """budget_minutes is unused: about 65 files of together about 4 MB (about 900,000 cells)."""
+    """budget_minutes is unused: 65 files of together 3.25 MB (722,315 cells, Dev trial 46625028081)."""
     del budget_minutes
     from ingestion.to_landing import cez_care_reports as landing
 

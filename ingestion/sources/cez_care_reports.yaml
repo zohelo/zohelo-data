@@ -8,6 +8,9 @@ description: "Centrum e-Zdrowia / Ministry of Health statements MZ-06 (health ca
 # institution 51's datasets and each matching dataset's resources from the portal's public API once per run (about
 # six requests) and lands every table file whose URL is not landed yet, 3 s apart. Entity = <table>_d<dataset>;
 # version = Last-Modified. Restart unit: one file. Probe: Dev run 46620761972 (65 files, layouts, 1 Dec 2026).
+# Dev trial 46625028081: 65 files (3.25 MB) in 444 s, the second run downloaded nothing (56 s); 722,315 Bronze cells,
+# 0 rejected, the second load appended nothing; Silver 700,355 rows, 22 tests and 2 data tests, 0 failures; Gold
+# 136,475 rows, 0 duplicates by series_key x date_key, every area matched.
 extraction:
   initial: bulk
   production: snapshot                  # each file is one table of one report year; a re-upload replaces it
@@ -24,14 +27,15 @@ archive_policy:
 bronze: [bronze.cez_care_reports_cells, bronze.cez_care_reports_rejected_files]
 silver: [silver.cez_care_values]
 gold: [gold.build_cez_care_reports]
-full_rebuild:   # model: {rows: ceiling} (owner policy #822); measured in Dev trial TRIAL, about 1.5x; one report year
-  # adds about a fifth
-  cez_care_values: {rows: 1000000}  # TBD
-  poc_build_cez_care_reports: {rows: 300000}  # TBD
+full_rebuild:   # model: {rows: ceiling} (owner policy #822); measured in Dev trial 46625028081; one report year adds
+  # 140,071 Silver and about 27,300 Gold rows
+  cez_care_values: {rows: 1000000}  # 700,355 (5 report years x 140,071; the ICD-10 tables 563,880): 1.43x, the D28 cap
+  # of 1 M; the 2024 and 2025 report years still fit (980,497), after them refresh becomes incremental per entity
+  poc_build_cez_care_reports: {rows: 205000}  # 136,475 (mz06 3,230, mz11 133,245); 0 duplicates
 
 bronze_latest_only: true   # policy #822/#845: a Bronze load removes superseded copies of a table file
-# Refresh policy for all layers (D32): about 65 files (4 MB, a few hundred thousand cells), one new dataset of 13
-# files a year; no changed-since filter; small, rebuilt in full.
+# Refresh policy for all layers (D32): 65 files (3.25 MB, 722,315 cells), one new dataset of 13 files a year; no
+# changed-since filter; small, rebuilt in full.
 refresh: {mode: full, decided: "D32 + #3516"}
 
 activities: [landing.inspect, landing.extract, landing.verify, bronze.load, bronze.verify, landing.archive, archive.prune]

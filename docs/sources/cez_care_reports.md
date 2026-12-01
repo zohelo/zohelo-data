@@ -53,5 +53,10 @@ their 4-digit TERYT code, voivodeships by name. Not in the build stage: the two 
 values a year), left for the per-block Gold load (D35). Draft KPIs `phc_declared_persons` (phc_declarations_c02) and
 `pupils_school_nurse_active_care` (school_nurses_all_c09); no metrics models yet.
 
+Dev trial 46625028081 (probe 46620761972): 65 files, 3.25 MB, in 444 s, the second Landing run downloaded nothing;
+Bronze 722,315 cells, 0 rejected, the second load appended nothing; Silver 700,355 rows (140,071 per report year,
+2019 to 2023; 380 powiats in every powiat table; 70,831 published zeros, kept), 22 tests and the two data tests, 0
+failures; Gold 136,475 rows, 171 measures, 0 duplicates by series_key × date_key, every area matched.
+
 Limits stated by the publisher: providers with an NFZ contract only, not those of the Ministries of the Interior and
 of Justice. Attribution: "Źródło: Centrum e-Zdrowia, dane.gov.pl".
