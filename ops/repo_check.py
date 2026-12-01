@@ -1620,7 +1620,9 @@ def semantic_models() -> list[str]:
         needed = ["one source", "one unit"] + (["one geography level"] if measure_geo[measure] else [])
         for phrase in needed:
             if phrase not in text:
-                problems.append(f'semantic models: metric {metric.get("name")} description does not say "{phrase}" (#2509)')
+                problems.append(
+                    f'semantic models: metric {metric.get("name")} description does not say "{phrase}" (#2509)'
+                )
     from warehouse import seed_rows
 
     for row in seed_rows.rows("kpi"):
