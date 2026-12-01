@@ -36,8 +36,8 @@ grid as (  -- one row per sheet row under the header: columns A, B and C side by
         c.entity,
         c.raw_sha256,
         c.source_version,
-        c.ingested_at,
         c.row_number,
+        max(c.ingested_at) as ingested_at,
         max(case when c.column_number = 1 then regexp_replace(c.txt, '\s+', ' ', 'g') end) as label,
         max(case when c.column_number = 2 then c.txt end) as yield_text,
         max(case when c.column_number = 3 then c.txt end) as date_text,
@@ -45,7 +45,7 @@ grid as (  -- one row per sheet row under the header: columns A, B and C side by
     from cells as c
     inner join header as h on c.raw_sha256 = h.raw_sha256 and c.row_number > h.header_row
     where c.txt <> ''
-    group by all
+    group by c.entity, c.raw_sha256, c.source_version, c.row_number
 ),
 
 sections as (
