@@ -13,7 +13,7 @@ headers; observations long, empty cells not stored; metadata as field/value rows
 `silver.wgi_observations` and `silver.wgi_indicators`. The September 2026 archive: 202,092 observations,
 216 countries and territories (no aggregates, so no EU value), 36 indicators = six dimensions × estimate
 (EST), score 0–100 (SC) with 90 % bounds, standard error and number of sources; 1996, 1998, 2000, then
-yearly to 2025 (Dev trial 43085820597). Weekly check Thursday 01:20 UTC.
+yearly to 2025 (Dev trial 43085820597). Monthly check, the 24th at 01:20 UTC (#1096).
 
 ## Gold by rule
 

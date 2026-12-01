@@ -23,8 +23,8 @@ extraction:
   initial: bulk
   production: snapshot                  # each file is the complete history of its indicator
   incremental_policy: changed_since_last  # Last-Modified, then SHA-256
-  schedule: # UTC; release: Global Health Estimates and World Health Statistics, about once a year (no calendar); weekly check (Friday 05:35), unchanged files skipped
-    - {cron: "35 5 * * 5", run: "full dataflow: landing → bronze → silver → gold → portal"}
+  schedule: # UTC; release: Global Health Estimates and World Health Statistics, about once a year (no calendar); monthly check (the 8th, 05:35; #1096), unchanged files skipped
+    - {cron: "35 5 8 * *", run: "full dataflow: landing → bronze → silver → gold → portal"}
 
 landing: 01_landing/who/
 archive_policy:

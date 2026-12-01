@@ -56,7 +56,7 @@ conflicts; 81 samples keyed by ID Monitoring); Gold 285 rows, 0 duplicates by se
 name matched. Poland: 61 of 1,289 points above 50 mg/l in 2019 (4.73 %), 67 of 1,404 in 2022 (4.77 %, diagnostic);
 20 of 362 in 2024 (5.52 %, operational).
 
-Schedule: weekly, Friday 06:20 UTC (O46; one API request and no download when nothing is new; the yearly files were
+Schedule: monthly, the 15th at 06:20 UTC (#1096: one release a year; one API request and no download when nothing is new; the yearly files were
 uploaded in December or January). Refresh full (D32). Terms: dane.gov.pl dataset 1405 states CC BY 4.0
 (`license_name`); attribution as the producer asks on mjwp: "opracowano na podstawie danych Inspekcji Ochrony
 Środowiska uzyskanych w ramach Państwowego Monitoringu Środowiska"; licence key `cc_by_4_0_gios_groundwater`, status

@@ -15,8 +15,8 @@ extraction:
   initial: bulk
   production: snapshot                  # each archive is the complete database
   incremental_policy: changed_since_last  # Last-Modified / SHA-256
-  schedule: # UTC; release: WGI is revised once a year (last: 25 Sep 2026); weekly check (Thursday 01:20), unchanged bytes are skipped
-    - {cron: "20 1 * * 4", run: "full dataflow: landing → bronze → silver → gold → portal"}
+  schedule: # UTC; release: WGI is revised once a year (last: 25 Sep 2026); monthly check (the 24th, 01:20; #1096), unchanged bytes are skipped
+    - {cron: "20 1 24 * *", run: "full dataflow: landing → bronze → silver → gold → portal"}
 
 landing: 01_landing/world_bank_wgi/
 archive_policy:

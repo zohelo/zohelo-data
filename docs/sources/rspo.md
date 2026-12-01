@@ -35,7 +35,7 @@ schools do). Dev trial 45754116316: 6 lists, 105.5 MB; 333,695 Bronze and Silver
 216,021 build rows, 0 duplicates by series_key x date_key; 72 gmina codes (all type 2, rural; 206 code-years, 6 in
 the 2025 list) are not in today's TERYT and map to `_X` (1,712 rows).
 
-Schedule: weekly, Wednesday 08:55 UTC (O46; one API request and no download when nothing is new). Refresh full (D32).
+Schedule: monthly, the 8th at 08:55 UTC (#1096: one list a year; one API request and no download when nothing is new). Refresh full (D32).
 Terms: dane.gov.pl dataset 839 states CC BY 4.0 (`license_name`, default condition `license_condition_default_cc40`),
 attribution "Źródło: Ministerstwo Edukacji Narodowej, Wykaz szkół i placówek oświatowych (dane.gov.pl)"; licence key
 `cc_by_4_0_men_schools`, status open-conditional.
