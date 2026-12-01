@@ -45,9 +45,9 @@ bronze: [bronze.nbp_banking_cells, bronze.nbp_banking_rejected_files]
 silver: [silver.nbp_banking_capital_adequacy, silver.nbp_banking_credit_survey]
 gold: [gold.build_nbp_banking]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
-  nbp_banking_capital_adequacy: {rows: 1500}  # measured in the Dev trial: see the PR
-  nbp_banking_credit_survey: {rows: 25000}  # measured in the Dev trial: see the PR
-  poc_build_nbp_banking: {rows: 26000}  # measured in the Dev trial: see the PR
+  nbp_banking_capital_adequacy: {rows: 1800}  # 1,194 measured (Dev trial 46555481004): 24 items x 50 quarters, 2014Q1..2026Q2, less confidential cells
+  nbp_banking_credit_survey: {rows: 25400}  # 16,928 measured (the same trial): 2 statistics x 92 series x 92 surveys
+  poc_build_nbp_banking: {rows: 27200}  # 18,122 measured (the same trial): 208 measures, Poland, Q
 
 bronze_latest_only: true   # policy #822/#845: a Bronze load removes superseded versions
 # Refresh policy for all layers (D32): three workbooks of together about 320 kB (about 19,000 cells), each replaced

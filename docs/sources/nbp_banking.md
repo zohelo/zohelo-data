@@ -32,7 +32,8 @@ cells empty for statistical confidentiality (its note), e.g. eligible profit for
 `credit_survey` (one measure per statistic × question × item), all quarterly, Poland. Values as published: PLN
 million, per cent, and the survey's fractions (unit `share`).
 
-**Published zeros.** The basic indicator approach for operational risk is 0 from 2025Q1 (CRR3 removed it); the
+**Published zeros.** The basic indicator approach for operational risk is 0 from 2025Q1 (CRR3 removed it), Additional
+Tier 1 capital is 0 in seven quarters of 2022-2023 and eligible profit in 2018Q2 (14 printed zeros in all); the
 survey prints 0 where as many banks eased as tightened (1,211 of the 8,464 values of each file of 26 Oct 2026,
 scattered between non-zero quarters). Both are kept as published.
 
