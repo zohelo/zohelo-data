@@ -18,10 +18,11 @@ Landing:** every answer also carries one entry (a sole trader's name, NIP, REGON
 natural persons and the build keeps counts only, so the body is never written anywhere. The Landing file is one JSON
 document of the 102 answers (area, status, HTTP status, count, query), not the exact bodies.
 
-Guards (a read that fails any of them lands nothing; the next run reads again): an answer that is not JSON or has no
-integer ``count``; HTTP 204 for an area's all-status query (the voivodeship name was not recognised: a count of 0
-is never assumed); any other HTTP status after the retries. HTTP 204 for one status of a recognised area is kept as
-``"http": 204, "count": null`` (no entry matches; Silver reads it as no_match).
+Guards (a read that fails any of them lands nothing; the next run reads again): an answer that is still not JSON after
+the retries (#3504), or a JSON answer with no integer ``count``; HTTP 204 for an area's all-status query (the
+voivodeship name was not recognised: a count of 0 is never assumed); any other HTTP status after the retries. HTTP 204
+for one status of a recognised area is kept as ``"http": 204, "count": null`` (no entry matches; Silver reads it as
+no_match).
 
 Entity ``counts``; version = the time the read started (the API gives no data date); one copy per UTC day: a run on a
 day that already has a copy sends no request. Polite access (published limits 50 requests per 180 s, 1,000 per hour;
@@ -116,8 +117,11 @@ def fetch(session: requests.Session, query: dict[str, Any], deadline: float) -> 
         if status == 200:
             try:
                 count = response.json().get("count")
-            except (ValueError, AttributeError) as exc:
-                raise RuntimeError(f"CEIDG answered no JSON object for {query['query']}") from exc
+            except (ValueError, AttributeError):
+                # a known filter answered 200 with a body that is not a JSON object: transient (run 46585639679,
+                # kujawsko-pomorskie; the retry of the slot read all 102 answers), so retried with the same backoff
+                last = "HTTP 200 without a JSON object"
+                continue
             if not isinstance(count, int) or isinstance(count, bool) or count < 0:
                 raise RuntimeError(f"CEIDG answer without an integer count for {query['query']}")
             return {**query, "http": 200, "count": count}
