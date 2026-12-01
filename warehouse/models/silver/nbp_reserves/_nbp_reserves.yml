@@ -1,0 +1,77 @@
+version: 2
+models:
+  - name: nbp_reserves_reserve_assets
+    description: >-
+      NBP official reserve assets (PLG-046): every value of the sheets PLN, EUR and USD of rez_m.xlsx (entity
+      reserve_assets_monthly: official reserve assets and their components monetary gold, SDRs, reserve position in
+      the IMF and other reserve assets, month ends from January 1998) and rez_y.xlsx (reserve_assets_annual: official
+      reserve assets at year ends from December 1993). Grain: entity x sheet_name x component_code x period_date, one
+      frequency per entity (M, A). Million units of the sheet's currency, as stored (never converted); is_preliminary
+      where NBP marks the period with '*'; an empty cell is no row. Layout and probe run: see the model header and
+      ingestion/sources/nbp_reserves.yaml.
+    tests:
+      - unique:
+          column_name: "concat_ws('|', entity, sheet_name, component_code, period_date)"
+    columns:
+      - name: entity
+        tests: [not_null, {accepted_values: {arguments: {values: [reserve_assets_monthly, reserve_assets_annual]}}}]
+      - name: sheet_name
+        tests: [not_null, {accepted_values: {arguments: {values: [PLN, EUR, USD]}}}]
+      - name: currency_code
+        tests: [not_null, {accepted_values: {arguments: {values: [PLN, EUR, USD]}}}]
+      - name: component_code
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [total, gold, sdr, imf_reserve_position, other]
+      - name: frequency
+        tests: [not_null, {accepted_values: {arguments: {values: [M, A]}}}]
+      - name: period_date
+        tests: [not_null]
+      - name: unit_code
+        tests: [not_null, {accepted_values: {arguments: {values: [mln_pln, mln_eur, mln_usd]}}}]
+      - name: value
+        tests: [not_null]
+      - name: is_preliminary
+        tests: [not_null]
+      - name: cell_status
+        tests: [not_null, {accepted_values: {arguments: {values: [ok]}}}]
+      - name: raw_sha256
+        tests: [not_null]
+  - name: nbp_reserves_liquidity
+    description: >-
+      NBP template on international reserves and foreign currency liquidity (PLG-047, IMF SDDS template, pap.xlsx):
+      every value of the sheets PLN, EUR and USD, 264 template lines by month from January 2017: I official reserve
+      assets and other foreign currency assets, II predetermined and III contingent short-term net drains on foreign
+      currency assets (by residual maturity: total, up to 1 month, 1 to 3 months, 3 months to 1 year), IV memo items.
+      Grain: sheet_name x item_code x maturity_code x period_date. item_code names a line of the template by its
+      place, checked against words of its label (model header); nested lines are separate items, never to be summed
+      with their parents. Million units of the sheet's currency as stored (outflows negative as printed), the gold
+      volume in million fine troy ounces; NBP's zeros kept; an empty cell is no row.
+    tests:
+      - unique:
+          column_name: "concat_ws('|', sheet_name, item_code, maturity_code, period_date)"
+    columns:
+      - name: sheet_name
+        tests: [not_null, {accepted_values: {arguments: {values: [PLN, EUR, USD]}}}]
+      - name: currency_code
+        tests: [not_null, {accepted_values: {arguments: {values: [PLN, EUR, USD]}}}]
+      - name: item_code
+        tests: [not_null]
+      - name: maturity_code
+        tests: [not_null, {accepted_values: {arguments: {values: [none, total, m00_01, m01_03, m03_12]}}}]
+      - name: item_name
+        tests: [not_null]
+      - name: frequency
+        tests: [not_null, {accepted_values: {arguments: {values: [M]}}}]
+      - name: period_date
+        tests: [not_null]
+      - name: unit_code
+        tests: [not_null, {accepted_values: {arguments: {values: [mln_pln, mln_eur, mln_usd, mln_troy_oz]}}}]
+      - name: value
+        tests: [not_null]
+      - name: cell_status
+        tests: [not_null, {accepted_values: {arguments: {values: [ok]}}}]
+      - name: raw_sha256
+        tests: [not_null]

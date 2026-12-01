@@ -2,7 +2,8 @@ id: PLG-046
 name: Official reserve assets
 short_name: NBP official reserve assets
 provider: Narodowy Bank Polski (NBP)
-status: approved
+source_system: nbp_reserves
+status: built
 family: C
 kpi: true
 geography: Poland

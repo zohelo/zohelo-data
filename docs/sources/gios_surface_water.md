@@ -53,7 +53,7 @@ Counts (Dev probe 45924431424, 27 Nov 2026): 29 pages, 14,906 Silver rows, no wa
 rows. Poland: 43 of 3,837 assessed bodies in good overall status (1.12 %; rivers 22 of 2,941, lakes 21 of 840),
 411 of 3,032 in good chemical status (13.56 %).
 
-Schedule: weekly, Thursday 05:35 UTC (O46; about 50 small requests; the assessment changes once per six-year cycle).
+Schedule: monthly, the 22nd at 05:35 UTC (#1096; about 50 small requests; the assessment changes once per six-year cycle).
 Refresh full (D32). Terms: the portal's regulations (https://wody.gios.gov.pl/pjwp/api/terms_and_conditions: reuse in
 whole or in part, source given as „Źródło danych: GIOŚ – Państwowy Monitoring Środowiska”, processing stated) and the
 dane.gov.pl record of the portal (dataset 608, CC BY 4.0); licence key `cc_by_4_0_gios_surface_water`, status

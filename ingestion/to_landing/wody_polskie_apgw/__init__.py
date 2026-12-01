@@ -10,7 +10,7 @@ Entity = the plan cycle's geodatabase, ``geobaza_<n>apgw`` from the file name (`
 ``geobaza_2apgw``); version = the file's Last-Modified (the receipt keeps the ETag and the URL). A new plan update
 arrives as a new resource and is a new entity; a re-issued file of the same cycle is a new version of its entity.
 The 307 MB file is downloaded only when it is not landed yet or its URL, ETag or Last-Modified differ from the newest
-receipt: a weekly run reads the API and HEADs the file, nothing more. Restart unit: one file. Two resources for one
+receipt: a run reads the API and HEADs the file, nothing more. Restart unit: one file. Two resources for one
 entity are an error (a choice between files is never made by position); a resource that is no ``.gdb.zip`` is listed,
 not landed.
 

@@ -1,0 +1,56 @@
+source_system: nbp_reserves
+description: "Narodowy Bank Polski — official reserve assets (monthly and year ends) and the template on international reserves and foreign currency liquidity (IMF SDDS, monthly), XLSX workbooks"
+
+# Extraction strategy (docs/landing.md). Registers PLG-046 (official reserve assets) and PLG-047 (reserves and
+# foreign currency liquidity template), Tasks #3457 and #3458. Bulk feature: NBP publishes each table as one complete
+# workbook at a fixed URL on static.nbp.pl, with the whole history in every release (sheets PLN, EUR and USD). The
+# nbp.pl pages that link them answer runners with a bot-protection page, which we never work around; the owner
+# copied the file links in a browser (30 Nov 2026, #2873 comment 7275670218), and static.nbp.pl answers runners
+# (robots.txt 404, no rules; Dev probe 46403991867, layout probe 46549148928). Landed through the shared bulk_file
+# pattern, one request at a time; version = Last-Modified, a copy is written only when the SHA-256 changed. Restart
+# unit: one file. Not declared: pap.zip (the same workbook zipped), the 2000-2021 template archive under
+# nbp.pl/wp-content (refuses runners).
+extraction:
+  kind: bulk_file
+  bulk_file:
+    files:
+      # PLG-046
+      - entity: reserve_assets_monthly  # official reserve assets by component, month ends from January 1998 (~100 kB)
+        url: https://static.nbp.pl/dane/aktywa-rezerwowe/rez_m.xlsx
+        format: raw
+        version: last_modified
+      - entity: reserve_assets_annual   # official reserve assets at year ends from December 1993 (~16 kB)
+        url: https://static.nbp.pl/dane/aktywa-rezerwowe/rez_y.xlsx
+        format: raw
+        version: last_modified
+      # PLG-047
+      - entity: reserves_liquidity      # IMF template, 264 lines by month from January 2017 (~540 kB)
+        url: https://static.nbp.pl/dane/bilans-platniczy/pap.xlsx
+        format: raw
+        version: last_modified
+  initial: bulk
+  production: snapshot                  # each workbook holds the whole history, earlier months revised in place
+  incremental_policy: changed_since_last  # Last-Modified / SHA-256
+  schedule: # UTC; release: both monthly tables about the 19th-20th for the previous month (files of 19 and 20 Nov
+    # 2026 for October); the year-end file in January; monthly
+    - {cron: "23 14 22 * *", run: "full dataflow: landing → bronze → silver → gold → portal"}
+
+landing: 01_landing/nbp_reserves/
+archive_policy:
+  move: true
+  retention: {keep_latest: 1, keep_days: 90}
+  prune: report   # each version is the whole history; a revision of past months replaces them
+bronze: [bronze.nbp_reserves_cells, bronze.nbp_reserves_rejected_files]
+silver: [silver.nbp_reserves_reserve_assets, silver.nbp_reserves_liquidity]
+gold: [gold.build_nbp_reserves]
+full_rebuild:   # model: {rows: ceiling} (owner policy #822)
+  nbp_reserves_reserve_assets: {rows: 8000}  # 5,289 measured (Dev trial 46551478337): 5 components x 3 currencies x 346 months, 3 x 33 year ends
+  nbp_reserves_liquidity: {rows: 140000}  # 93,456 measured (the same trial): 264 lines x 3 currencies x 118 months
+  poc_build_nbp_reserves: {rows: 148000}  # 98,509 measured (the same trial): Silver less two of the three gold-volume copies
+
+bronze_latest_only: true   # policy #822/#845: a Bronze load removes superseded versions
+# Refresh policy for all layers (D32): three workbooks of together about 660 kB (about 100,000 cells), each replaced
+# whole after its release; small, rebuilt in full.
+refresh: {mode: full, decided: "D32 + #3457"}
+
+activities: [landing.inspect, landing.extract, landing.verify, bronze.load, bronze.verify, landing.archive, archive.prune]

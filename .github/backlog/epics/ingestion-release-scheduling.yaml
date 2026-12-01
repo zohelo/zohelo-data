@@ -90,8 +90,51 @@ deliverables:
           - run: python -m ops.repo_check
             expect: all checks ok
         out_of_scope: [moving any source to release dates, silver.releases as a slot source, the Cloudflare scheduler Worker]
+      - key: data/ingestion/release-scheduling/schedules/yearly-monthly
+        type: Task
+        title: Monthly instead of weekly checks for sources released yearly or less
+        effort: S
+        state: open
+        context: >-
+          The todo "tighten crons to the release patterns where they allow fewer runs" of this Deliverable. Nine
+          sources run past Landing every week although their own schedule comment says the producer publishes once a
+          year or less: gios_groundwater, rspo, world_bank_wgi, world_bank_ids and who (yearly), gios_surface_water
+          and wody_polskie_apgw (six-year cycles), world_bank_findex (three to four years), world_bank_icp (every few
+          years). Each weekly run costs catalog operations and runner minutes (O46). This Task moves them to one
+          monthly check at the same hour and minute; nfz_services stays weekly, because its weekly runs carry the
+          rotation through the benefits' indexes.
+        files:
+          - edit: ingestion/sources/gios_groundwater.yaml
+          - edit: ingestion/sources/gios_surface_water.yaml
+          - edit: ingestion/sources/rspo.yaml
+          - edit: ingestion/sources/wody_polskie_apgw.yaml
+          - edit: ingestion/sources/world_bank_findex.yaml
+          - edit: ingestion/sources/world_bank_icp.yaml
+          - edit: ingestion/sources/world_bank_wgi.yaml
+          - edit: ingestion/sources/world_bank_ids.yaml
+          - edit: ingestion/sources/who.yaml
+          - edit: docs/sources/gios_groundwater.md
+          - edit: docs/sources/gios_surface_water.md
+          - edit: docs/sources/rspo.md
+          - edit: docs/sources/wody_polskie_apgw.md
+          - edit: docs/sources/world_bank_findex.md
+          - edit: docs/sources/world_bank_icp.md
+          - edit: docs/sources/world_bank_wgi.md
+          - edit: docs/sources/world_bank_ids.md
+          - edit: ingestion/to_landing/wody_polskie_apgw/__init__.py
+        steps:
+          - "Each source's single cron keeps minute and hour and becomes day-of-month, every month: gios_groundwater 15, gios_surface_water 22, rspo 8, wody_polskie_apgw 18, world_bank_findex 4, world_bank_icp 7, world_bank_wgi 24, world_bank_ids 15, who 8; the schedule comment says monthly with #1096."
+          - "The same sources' docs/sources/<source>.md schedule sentence says the new day."
+        acceptance:
+          - "schedule --check passes; the nine sources have one run a month and every other schedule is unchanged"
+        verify:
+          - run: PYTHONPATH=. python run.py schedule --check
+            expect: exit 0, problems []
+          - run: python -m ops.repo_check
+            expect: all checks ok
+        out_of_scope: [quarterly sources, GUS sources, KPI sources, Landing-only entries]
     todo:
-      - "Per source: tighten crons to the release patterns of release-comments where they allow fewer runs (GUS sources after the release calendar)"
+      - "Per source: tighten crons to the release patterns of release-comments where they allow fewer runs: GUS sources after the release calendar (needs GUS rows in release_calendar.csv); quarterly sources (krus, knf_pensions, mf_public_debt, mf_jst_budgets)"
   - key: data/ingestion/release-scheduling/calendar
     title: Release calendar seed
     done_when:

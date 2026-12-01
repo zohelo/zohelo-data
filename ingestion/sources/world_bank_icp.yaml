@@ -12,8 +12,8 @@ extraction:
   initial: api
   production: snapshot                  # each series file is the complete series of the cycle
   incremental_policy: changed_since_last  # source lastupdated / SHA-256 per page
-  schedule: # UTC; release: ICP revises its database every few years (lastupdated 2024-08-04); weekly check (Thursday 02:50): two catalogue requests, series fetched only when lastupdated changes
-    - {cron: "50 2 * * 4", run: "full dataflow: landing → bronze → silver → gold → portal"}
+  schedule: # UTC; release: ICP revises its database every few years (lastupdated 2024-08-04); monthly check (the 7th, 02:50; #1096): two catalogue requests, series fetched only when lastupdated changes
+    - {cron: "50 2 7 * *", run: "full dataflow: landing → bronze → silver → gold → portal"}
 
 landing: 01_landing/world_bank_icp/
 archive_policy:

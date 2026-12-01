@@ -63,8 +63,9 @@ shares, livestock also in livestock units); part 1 TABL. 2 (basic data 2010 and 
 inside the labels and whose English labels stand on separate rows, so the matrix reader does not read it; its 2020
 figures repeat TABL. 3, 11 and 12, its 2010 figures are new) and TABL. 10 (labour input in AWU by area group: rows are
 area groups, with a second block in percentages); the percentage columns of part 1 TABL. 1; part 2 tables 14 to 17, 19,
-21 to 23 and 25 to 36. In Silver, not in Gold: 358 cells of part 1 marked `ambiguous` (an item path printed twice in one
-table, scope and column, told apart in print only by a value row above it): in the private-farms TABL. 4, the holder's
+21 to 23 and 25 to 36. In Silver, not in Gold: 358 cells of part 1 marked `ambiguous` (an item path printed on two rows of
+one table, scope and unit, told apart in print only by a value row above it; decided per printed row, so every cell of
+both rows is left out, even in a column where one copy is empty): in the private-farms TABL. 4, the holder's
 family members working on the holding by sex and age for each member group (32 items x 11 columns), and in the
 private-farms TABL. 3 the heading 'Gospodarstwa, w których wartość bezpośredniej sprzedaży konsumentom wynosi więcej
 niż 50% ...' printed twice with different values (2 x 3). Macro note: a voivodeship row whose first value is a number
@@ -88,7 +89,9 @@ is `lsu`, 'Zużycie NPK na 1 ha ...' in kilograms is `kg_per_ha`. Values as publ
 column's (`area_group`, `activity`, `income_source`, `production`, `sex` and `age_group`, `economic_size`,
 `farm_type`), plus `{"holding_group": "private_farms"}` on the private-farms printing; the total column of all
 holdings is `{}` (`is_total`), and the total column of TABL. 7 (private farms only) is its total series. TABL. 8 has no
-total column. The labels are the column's header path as printed. Geography Poland (`PL`).
+total column. The labels are the column's header path as printed. `sex_code` is `M` or `F` for the sex columns of
+TABL. 9 and `T` for its total and age-only columns (series `sex_key` `_T`); the other tables have no sex breakdown
+(`_Z`). Geography Poland (`PL`).
 
 **Cells that are not plain observed values.** A cell with a GUS symbol and no number ('.' no data, '#' confidential,
 'x' not applicable: 2 confidential cells today) is not loaded, nor an empty cell (no Silver row), nor a row Silver marks

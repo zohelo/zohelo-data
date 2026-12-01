@@ -16,9 +16,9 @@ extraction:
   production: snapshot                  # each file is the complete result table of its year and group
   incremental_policy: changed_since_last  # a file URL not landed yet (new year or re-issued file)
   schedule: # UTC; one release a year (2024 files uploaded 23 Dec 2024, 2022 on 15 Dec 2023, 2021 on 9-14 Dec 2022);
-    # weekly check on Fridays 06:20 (O46: at most one run a week past Landing), one API request and no download
-    # when nothing is new
-    - {cron: "20 6 * * 5", run: "full dataflow: landing → bronze → silver → gold → portal"}
+    # monthly check on the 15th, 06:20 (#1096: a yearly release needs no weekly run), one API request and no
+    # download when nothing is new
+    - {cron: "20 6 15 * *", run: "full dataflow: landing → bronze → silver → gold → portal"}
 
 landing: 01_landing/gios_groundwater/
 archive_policy:

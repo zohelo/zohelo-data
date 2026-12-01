@@ -1,0 +1,24 @@
+version: 2
+models:
+  - name: poc_build_nbp_reserves
+    description: >-
+      Build stage — NBP official reserve assets (PLG-046) and the template on international reserves and foreign
+      currency liquidity (PLG-047). Block reserve_assets: official reserve assets and their components (monetary gold,
+      SDRs, reserve position in the IMF, other reserve assets) at month ends from January 1998, and official reserve
+      assets at year ends from December 1993, one measure per component x frequency x currency (PLN, EUR, USD).
+      Block reserves_liquidity: every line of the IMF SDDS template by residual maturity, monthly from January 2017,
+      one measure per line x maturity x currency; the gold volume (million fine troy ounces) once. Poland; values as
+      published (never converted; nested lines never summed; NBP's zeros kept).
+    columns:
+      - name: measure_key
+        tests: [not_null]
+      - name: date_key
+        tests: [not_null]
+      - name: geography_key
+        tests: [not_null]
+      - name: frequency
+        tests: [not_null, {accepted_values: {arguments: {values: [M, A]}}}]
+      - name: value
+        tests: [not_null]
+      - name: observation_status_key
+        tests: [not_null, {accepted_values: {arguments: {values: [ok, provisional]}}}]
