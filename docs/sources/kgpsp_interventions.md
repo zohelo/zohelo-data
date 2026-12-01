@@ -29,7 +29,7 @@ danych z informacji ze zdarzeń", one CSV of about 0.5 M records a year).
   TERYT codes twice, for two gminas each; Silver keeps the gmina name in the grain. Draft KPIs: fire_service_fires,
   fire_service_local_hazards, fire_service_false_alarms.
 - **Left out:** the other 31 numbered tables and tables A-C (causes, objects, times, units, equipment, losses), the
-  powiat and gmina copies of 2016-2022, gmina rows in Gold, the incident-report archives (size; record-level location
+  powiat and gmina copies of 2016-2022, the incident-report archives (size; record-level location
   fields, TERYT down to locality and road chainage, to be checked first) and the casualty summary page.
 - **Licence:** CC BY 4.0, stated on the page ("Dane statystyczne KG PSP, zostały zamieszczone na portalu dane.gov.pl
   Rodzaj licencji: CC BY 4.0").
@@ -37,3 +37,40 @@ danych z informacji ze zdarzeń", one CSV of about 0.5 M records a year).
 Access: on 16 Nov 2026 www.gov.pl and dane.gov.pl did not answer TCP connections from GitHub runners (Dev runs
 43798868238 to 43815599563); from 26 Nov they answer again (Dev probes 45745935044, 45746735646). The extractor keeps
 its bounded retries; a refused run is a failed run, never a workaround.
+
+## Gold by rule
+
+The source's rules for the per-block Gold load (`gold.observations`, D35; the shared design is
+[gold-coverage.md](../gold-coverage.md)). The Silver table `kgpsp_interventions_counts` is one block; its stage is
+`warehouse/entity/gold_kgpsp_interventions_build.sql` (#3508). Every published value is there, the gmina rows of 2023
+on included; the curated `build_kgpsp_interventions` (Poland and voivodeships, from 2023 summed) stays the KPI layer.
+
+**Measure key.** `kgpsp_interventions:kgpsp_interventions_counts:<unit>:<measure_code>@A`: unit `incidents` for table
+1 (the source's codes `P` … `OGÓŁEM`), `persons` for table 10 (`<event>:<group>:<outcome>`), names as in the curated
+stage; each code is its own measure, breakdown `{}` and the total series. The period is the report year (1 January,
+frequency A).
+
+**Geography.** The area as published, through the source's static TERYT rows of the map
+(`macros/sources/kgpsp_interventions.sql`): `PL` and the voivodeship code of the 2016-2022 workbooks, the gmina code
+WWPPGG of the 2023-on workbooks (TERC without the type digit: gmina types 1, 2, 3, the Warsaw districts, 8, and the
+delegations of Kraków, Łódź, Poznań and Wrocław, 9). Nothing is summed here: from 2023 Poland and the voivodeships are
+not published, so they are not in these tables. Two cases stay `_X` with their code, so they are in Gold and never
+placed on a wrong area:
+
+- `gmina:<code>:<name>`: a code printed for two gminas in one year and table (2024: 060303 Chełm and Sawin, 100102
+  Bełchatów and Kleszczów, 200209 Supraśl and Grabówka); nothing is chosen between them.
+- `city_row:<code>`: the row WWPP01 of a city with districts (Wrocław 026401, Łódź 106101, Kraków 126101, Warszawa
+  146501, Poznań 306101). Printed next to the district rows it is a part of the city, not the whole city that TERYT's
+  WWPP01 means (Warszawa, all incidents, 2024: 3,635 in the row against 22,847 in its 19 rows); the 2025 tables print
+  the row alone (1,852), so it is not comparable either.
+
+**Cells that are not plain observed values.** The tables carry no flags: status `ok`. A cell that is not a number
+(value_status `not_numeric`; none so far) is not loaded, never 0. A published 0 is a 0 (Bronze keeps non-empty cells
+only; 138,780 of the 259,454 values are 0).
+
+**Trial** (Dev run 46612201286, production Silver): 259,454 rows, every Silver row; 86,326 series, 34 measures; 0
+duplicates by series_key × date_key, 0 rejected; 2,539 area codes of which 2,528 matched (17 for Poland and the
+voivodeships, 2,511 gminas) and the 11 `_X` codes above (1,530 rows); value sums equal Silver per year and measure;
+all 4,046 published curated rows (2016-2022) found with the same value (the 1,530 curated sums of 2023 on have no
+published row).
+

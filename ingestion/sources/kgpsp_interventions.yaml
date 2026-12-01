@@ -43,7 +43,9 @@ gold:
 # Per-block Gold (D35; rule in docs/sources/kgpsp_interventions.md "Gold by rule"): every year x table x area x measure
 # with a number, values and units as published, no sums; areas through the source's static TERYT rows of
 # gold.map_geography (PL, voivodeships, gminas WWPPGG); a code printed for two gminas and the WWPP01 rows of the five
-# cities with districts stay _X with their code. Dev trial: see the PR of #3508.
+# cities with districts stay _X with their code. Dev trial 46612201286 (#3508, production Silver): 259,454 rows (every
+# Silver row), 86,326 series, 34 measures, 0 duplicates by series_key x date_key, 0 rejected, 11 codes on _X (1,530
+# rows); all 4,046 published rows of build_kgpsp_interventions (2016-2022) found with the same value.
 gold_observations:
   tables:
     kgpsp_interventions_counts: gold_kgpsp_interventions_build
