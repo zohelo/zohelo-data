@@ -6,3 +6,8 @@ kg_per_ha,kg/ha UR,kilograms per hectare of agricultural land,kilogramy na 1 ha 
 units_per_100_farms,szt./100 gosp.,units per 100 agricultural holdings,sztuki na 100 gospodarstw rolnych,true,units_per_100_farms,1,per 100 holdings
 households,gosp. dom.,households,gospodarstwa domowe,false,households,1,households
 thousand_households,tys. gosp. dom.,thousand households,tysiące gospodarstw domowych,false,households,1000,thousand households
+pieces,szt.,pieces,sztuki,false,pieces,1,pcs
+lsu,SD,livestock units,sztuki duże (przeliczeniowe),false,lsu,1,LSU
+awu,AWU,annual work units (full-time equivalents),roczne jednostki pracy (pełnozatrudnieni),false,awu,1,AWU
+thousand_awu,tys. AWU,thousand annual work units,tysiące rocznych jednostek pracy,false,awu,1000,thousand AWU
+thousand_eur,tys. EUR,thousand euro,tysiące euro,false,eur,1000,thousand EUR

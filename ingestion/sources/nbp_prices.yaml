@@ -1,0 +1,52 @@
+source_system: nbp_prices
+description: "Narodowy Bank Polski — core inflation indices (monthly, quarterly, annual) and the inflation expectations of enterprises (NBP Quick Monitoring survey, quarterly), XLSX workbooks"
+
+# Extraction strategy (docs/landing.md). Registers PLG-035 (core inflation) and PLG-036 (inflation expectations of
+# enterprises), Tasks #3451 and #3452. Bulk feature: NBP publishes each table as one complete workbook at a fixed
+# URL on static.nbp.pl, with the whole history in every release. The nbp.pl pages that link them answer runners with
+# a bot-protection page, which we never work around; the owner copied the file links in a browser (30 Nov 2026, #2873
+# comment 7275670218), and static.nbp.pl answers runners (robots.txt 404, no rules; Dev probe 46403991867, layout
+# probes 46538497566 and 46538939416; Dev trial 46540630154). Landed through the shared bulk_file pattern, one
+# request at a time; version = Last-Modified, a copy is written only when the SHA-256 changed. Restart unit: one
+# file. Not declared: the Polish copy of the expectations workbook (the same table), the NBP inflation reports (PDF).
+extraction:
+  kind: bulk_file
+  bulk_file:
+    files:
+      # PLG-035
+      - entity: core_inflation          # core inflation indices: monthly, quarterly and annual sheets (~50 kB)
+        url: https://static.nbp.pl/dane/inflacja/core.xlsx
+        format: raw
+        version: last_modified
+      # PLG-036
+      - entity: inflation_expectations  # inflation expectations of enterprises, quarterly survey (~33 kB)
+        url: https://static.nbp.pl/dane/statystyka/oczekiwania-inflacyjne/oczekiwania-inflacyjne-przedsiebiorstw-en.xlsx
+        format: raw
+        version: last_modified
+  initial: bulk
+  production: snapshot                  # each workbook holds the whole history, earlier periods revised in place
+  incremental_policy: changed_since_last  # Last-Modified / SHA-256
+  schedule: # UTC; release: core inflation monthly, the day after the GUS CPI release (about the 15th-16th: file of
+    # 14 Oct 2026 for September); expectations quarterly with the Quick Monitoring survey (late January, April, July,
+    # October; file of 27 Oct 2026); monthly
+    - {cron: "47 15 18 * *", run: "full dataflow: landing → bronze → silver → gold → portal"}
+
+landing: 01_landing/nbp_prices/
+archive_policy:
+  move: true
+  retention: {keep_latest: 1, keep_days: 90}
+  prune: report   # each version is the whole history; a revision of past periods replaces them
+bronze: [bronze.nbp_prices_cells, bronze.nbp_prices_rejected_files]
+silver: [silver.nbp_prices_core_inflation, silver.nbp_prices_inflation_expectations]
+gold: [gold.build_nbp_prices]
+full_rebuild:   # model: {rows: ceiling} (owner policy #822)
+  nbp_prices_core_inflation: {rows: 6400}  # 4,255 measured (Dev trial 46540630154): monthly 2001-01..2026-10, quarterly, annual
+  nbp_prices_inflation_expectations: {rows: 800}  # 511 measured (the same trial): 7 measures x 73 surveys, 2008Q3..2026Q3
+  poc_build_nbp_prices: {rows: 7200}  # 4,766 measured (the same trial): 32 measures, Poland, M, Q and A
+
+bronze_latest_only: true   # policy #822/#845: a Bronze load removes superseded versions
+# Refresh policy for all layers (D32): two workbooks of together about 80 kB (about 5,000 cells), each replaced whole
+# after its release; small, rebuilt in full.
+refresh: {mode: full, decided: "D32 + #3451"}
+
+activities: [landing.inspect, landing.extract, landing.verify, bronze.load, bronze.verify, landing.archive, archive.prune]

@@ -2,7 +2,8 @@ id: PLG-025
 name: Senate legislative process, sittings, votes and members
 short_name: Senate data
 provider: Chancellery of the Senate
-status: approved
+source_system: senat
+status: reviewing
 family: F
 kpi: false
 geography: Poland
@@ -15,28 +16,30 @@ access:
   endpoint: https://www.senat.gov.pl/prace/proces-legislacyjny-w-senacie/
   kind: web
   interfaces: [HTML]
-  auth: public browsing; no API, export or feed found
+  auth: public browsing; no API or feed (the dane.gov.pl XML of dataset 4648 only indexes per-vote CSVs under /gfx/,
+    which robots.txt disallows; not read, O50)
   cost: free
   limits: 'None published. robots.txt, read in full by the probe: "User-agent: * Disallow: /gfx/ Disallow: /pdf/ Allow:
     /*.pdf$ Allow: /*.doc$ Allow: /*.xls$ Allow: /*.rtf$" and "User-agent: Fasterfox Disallow: /". The pages of this route
     are allowed for every agent.'
 licence:
-  status: unresolved
-  notes: 'Terms: https://www.senat.gov.pl/ponowne-wykorzystywanie-informacji-sektora-publicznego/ (read by the probe 12
-    Nov 2026; 9,600 characters). The part captured describes the request procedure (after a request the Head of the Chancellery
-    may make an offer with conditions or fees: "może złożyć wnioskodawcy ofertę zawierającą warunki ponownego wykorzystywania
-    lub informację o wysokości opłat za ponowne wykorzystywanie") and personal-data information. The sentence that sets
-    the conditions for information published on the website was not in the captured part, so reuse is not quoted as allowed:
-    unresolved, internal use only.'
+  status: open-conditional
+  notes: 'Terms: https://www.senat.gov.pl/ponowne-wykorzystywanie-informacji-sektora-publicznego/ (read in full by Dev probe
+    43326678967, 12 Nov 2026), section I: "Ponowne wykorzystywanie informacji sektora publicznego udostępnionej na stronach
+    internetowych www.senat.gov.pl oraz www.senat.edu.pl jest bezpłatne, ale wymaga: - poinformowania o źródle jej pozyskania
+    oraz o przetworzeniu informacji ponownie wykorzystywanej; - w przypadku informacji mającej cechy utworu [...] poinformowania
+    o nazwisku, imieniu lub pseudonimie twórcy". Attribution: "Źródło: Kancelaria Senatu, www.senat.gov.pl; dane przetworzone
+    przez zohelo". Modification allowed with the notice of processing; commercial reuse not addressed (recorded as not
+    allowed, licence.csv senat_psi_reuse). Photos marked PAP are excluded (none are read).'
 updates: Event-driven around sittings and legislative work.
 ingestion:
-  history: 'Web route, server-rendered HTML read with plain requests (no browser session): votes per sitting day at /prace/posiedzenia/przebieg,<sitting>,<day>,glosowania.html
-    with a print page per vote (/prace/posiedzenia/glosowanie-drukuj,<vote id>.html); senators at /sklad/senatorowie/senator,<id>,<term>,<slug>.html
-    (102 links for term 11). The home page, the sittings page and the legislative-process page link no API, open-data page,
-    XML, JSON, CSV or RSS. Request pattern: one connection, one request per second, term 11 only, never /gfx/ or /pdf/.
-    The number of sittings and votes of term 11 was not counted: size is measured at the build. Entity = vote (vote id);
-    version = download time.'
-  incremental: New sitting days only (the sittings page lists them); one request per second; senator pages once per month.
+  history: 'Web route O50 (owner, 30 Nov 2026, #3241): server-rendered HTML read with plain requests (no browser session):
+    sittings list (/prace/posiedzenia/, 7 pages), votes per sitting day (/prace/posiedzenia/przebieg,<sitting>,<day>,glosowania.html),
+    one print page per vote with its totals and each senator''s mark (/prace/posiedzenia/glosowanie-drukuj,<vote id>.html),
+    senators list (/sklad/senatorowie/) and clubs list (/sklad/kluby-i-kola/). One connection, one request at a time, at
+    least 1.1 s apart, term 11 only, never /gfx/ or /pdf/; entity = one page, version = download time. Size: docs/sources/senat.md.'
+  incremental: 'By sitting: a landed sitting day is read again only while its sitting runs and for the newest finished
+    sitting; a vote page is read once; the list pages, senators and clubs every run. Weekly, Wednesday 19:20 UTC.'
   identifiers: Term, sitting number, day, vote id; senator id.
 modelling:
   notes: 'kpi false. Smallest Gold selection: votes per sitting and senator attendance for term 11, Poland only, no regional
@@ -47,16 +50,18 @@ research:
   evidence: documented
   connection: tested
   blockers:
-  - 'Route decided: polite crawl of public pages that robots.txt allows, following the orchestrator verdict on PR #2878
-    under the owner rule of 12 Nov 2026 (issue #2873). A verdict is not an owner decision: the builder writes the D row
-    in docs/decisions.md, or obtains an owner decision, in the build pull request before any activities entry for this source
-    merges (AGENTS.md "Authorizations").'
-  - 'Dev probe run 43282997907 (job 131408942570, branch test/src-dfh-probe, 12 Nov 2026): www.senat.gov.pl answered 200
-    on the home, sittings, votes and senators pages; bip.senat.gov.pl was not readable. Dev probe run 43288930412 (job 131429683337,
-    branch test/src-dfh-probe, script dev/src_dfh_fix_probe.py, 12 Nov 2026): robots.txt read in full; the re-use page answered
-    200.'
-  - 'Licence unresolved: the re-use conditions for website content are not quoted yet. Internal build only.'
+  - 'Route decided by the owner on 30 Nov 2026 (O50, https://github.com/zohelo/zohelo-data/pull/3241#issuecomment-7293743306):
+    polite weekly crawl of the robots-allowed HTML pages; the dane.gov.pl XML is dropped. A Cloudflare challenge, 403 or
+    429 stops the run, is recorded on #3241 and returns the route to the owner (bulk export from the Kancelaria Senatu).'
+  - 'Runs from GitHub runners, same user agent, one request at a time: Dev probe 43326678967 (12 Nov) 200; Dev trial 43813034164
+    (16 Nov) HTTP 403 on /robots.txt; Dev probe 45746035725 (26 Nov 02:59 UTC) 200; Dev trial 45757645915 (26 Nov 04:50
+    UTC) HTTP 403 on /robots.txt (Cloudflare "Just a moment..."); Dev probe 46456514082 (30 Nov 16:05 UTC) HTTP 403 on
+    /gfx/senat/glosowania_wyniki/senat_kadencja_11.xml; Dev probe 46526609699 (30 Nov 22:23 UTC) 200 on robots.txt,
+    the sittings list, a day page, a vote print page, the senators list and the clubs list; Dev trial 46530051154 (30 Nov
+    22:44 UTC) landed all 7 list pages, 107 sitting days, 400 vote pages, senators and clubs (518 requests); Dev trial
+    46536533075 (30 Nov 23:25 UTC) HTTP 403 Cloudflare challenge on /robots.txt: stopped, not retried, recorded on #3241.'
   references:
   - https://www.senat.gov.pl/prace/posiedzenia/
   - https://www.senat.gov.pl/sklad/senatorowie/
+  - https://www.senat.gov.pl/sklad/kluby-i-kola/
   - https://www.senat.gov.pl/ponowne-wykorzystywanie-informacji-sektora-publicznego/

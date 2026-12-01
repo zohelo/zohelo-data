@@ -40,11 +40,57 @@ and `kg_per_ha`, densities per 100 ha or per 100 holdings. The breakdown printed
 The annex rounds to thousands, so its holdings and areas are separate measures beside the exact part 2 values and are
 not added to the KPIs (one row per source, area and period).
 
+**Part 1 characteristics matrices (#2922), Gold by rule.** TABL. 3 to 9, 11 and 12 of part 1 print about a hundred
+characteristics of the holdings (general information, land use and sown area, crops by cultivation scale, livestock by
+herd size, tractors and machines, plant protection, fertilisation, household income, labour) for Poland, census 2020,
+by a breakdown in the columns: area group of agricultural land (TABL. 3; TABL. 4 holdings over 1 ha; TABL. 6 organic
+holdings), type of activity (TABL. 5), main income source of the holder's household (TABL. 7, private farms), destination
+of the final production (TABL. 8, private farms), sex and age of the manager (TABL. 9), economic size class (TABL. 11),
+farm type (TABL. 12). TABL. 3, 4, 5, 11 and 12 are printed twice, the second time ('(dok.)' sheet) for private farms
+only. Silver `silver.gus_psr2020_matrix` (`warehouse/macros/gus_matrix.sql`) reads every value cell of these sheets:
+20,352 rows, 591 item paths. An item is identified by its headings and label as printed, never by row position: a
+heading with an English translation and an upper-case start sets the context, a lower-case heading directly above a
+value row is the first line of that row's label ('podstawowe nieukończone i bez' + 'wykształcenia szkolnego'), any
+other heading ('osoby w wieku:') applies to the value rows printed right below it; the unit is the unit line above
+the item ('w liczbach bezwzględnych', 'w hektarach', 'w sztukach', ...), corrected by the heading in three cases
+(below). The columns are matched by their header text (`group_code`). The part 1 Gold rows are written by
+`gold.observations` (D35), not by the curated stage, because no KPI reads them.
+
 **Left out, with reasons.** In Bronze, not in Silver: the annex's voivodeship structure tables (Tabl. 5, 8, 13, 18,
 23: shares of the counts above, derived) and its 18 national tables (Tabl. 1 to 3, 9 to 11, 14 to 16, 19 to 21, 25, 28
 to 31, 33: Poland by area group or type of activity with the "of which individual farms" split, in thousands and in
-shares, livestock also in livestock units), part 1 TABL. 2 to 12 (characteristics matrices: hundreds of rows of
-measures by area group, activity, economic size or farm type, which the shared macro does not read as one table), the
-percentage columns of part 1 TABL. 1, and part 2 tables 14 to 17, 19, 21 to 23 and 25 to 36. Macro note: a voivodeship
-row whose first value is a number between 1900 and 2099 reads as a year in tables without `year_rows` (the existing
-label-year rule); none of the curated part 2 tables has one (the completeness test counts 17 areas).
+shares, livestock also in livestock units); part 1 TABL. 2 (basic data 2010 and 2020: a short list whose units are
+inside the labels and whose English labels stand on separate rows, so the matrix reader does not read it; its 2020
+figures repeat TABL. 3, 11 and 12, its 2010 figures are new) and TABL. 10 (labour input in AWU by area group: rows are
+area groups, with a second block in percentages); the percentage columns of part 1 TABL. 1; part 2 tables 14 to 17, 19,
+21 to 23 and 25 to 36. In Silver, not in Gold: 358 cells of part 1 marked `ambiguous` (an item path printed twice in one
+table, scope and column, told apart in print only by a value row above it): in the private-farms TABL. 4, the holder's
+family members working on the holding by sex and age for each member group (32 items x 11 columns), and in the
+private-farms TABL. 3 the heading 'Gospodarstwa, w których wartość bezpośredniej sprzedaży konsumentom wynosi więcej
+niż 50% ...' printed twice with different values (2 x 3). Macro note: a voivodeship row whose first value is a number
+between 1900 and 2099 reads as a year in tables without `year_rows` (the existing label-year rule); none of the curated
+part 2 tables has one (the completeness test counts 17 areas).
+
+## Gold by rule
+
+The source's rules for the per-block Gold load (`gold.observations`, D35; the shared design is
+[gold-coverage.md](../gold-coverage.md)). The block is `gus_psr2020_matrix` (the Silver table); the curated
+`build_gus_psr2020` stays the KPI layer.
+
+**Measure key.** `gus_psr2020:gus_psr2020_matrix:<unit>:<table>:<item path>@A`: the table (`tabl_03` ... `tabl_12`) and
+Silver's item path (headings and label joined with ' > ', without a heading's closing ':', identified by text, never
+by row position) are the measure; the census year is the period, so A is the only frequency. The name is the English
+path of the item's first printing. Unit as the table prints it: `number`, `ha`, `heads`, `pieces` ('w sztukach' where
+the English says 'units': tractors, machines, treatments, bee hives), `thousand_awu`, `thousand_persons`,
+`thousand_eur`, with three corrections by the heading: 'Powierzchnia ...' under 'w liczbach bezwzględnych' is `ha`
+(the private-farms TABL. 4 drops the 'w hektarach' line above 'Powierzchnia upraw trwałych'), '... w sztukach dużych'
+is `lsu`, 'Zużycie NPK na 1 ha ...' in kilograms is `kg_per_ha`. Values as published (D33). The breakdown is the
+column's (`area_group`, `activity`, `income_source`, `production`, `sex` and `age_group`, `economic_size`,
+`farm_type`), plus `{"holding_group": "private_farms"}` on the private-farms printing; the total column of all
+holdings is `{}` (`is_total`), and the total column of TABL. 7 (private farms only) is its total series. TABL. 8 has no
+total column. The labels are the column's header path as printed. Geography Poland (`PL`).
+
+**Cells that are not plain observed values.** A cell with a GUS symbol and no number ('.' no data, '#' confidential,
+'x' not applicable: 2 confidential cells today) is not loaded, nor an empty cell (no Silver row), nor a row Silver marks
+`ambiguous`; nothing is 0-filled. '-' (magnitude zero) loads as 0 with status `ok`; a stored 0 (more than zero, less
+than half a unit) loads as 0 with status `flagged` (11 cells).

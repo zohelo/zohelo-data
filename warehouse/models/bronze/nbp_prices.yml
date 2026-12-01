@@ -1,0 +1,19 @@
+version: 2
+sources:
+- name: nbp_prices
+  description: >-
+    NBP core inflation indices (register PLG-035) and inflation expectations of enterprises (PLG-036), two workbooks
+    (.xlsx) on static.nbp.pl
+  database: r2
+  schema: bronze
+  meta:
+    landing: 01_landing/nbp_prices/
+    loaded_by: ingestion/to_bronze/nbp_prices/
+    config: ingestion/sources/nbp_prices.yaml
+  tables:
+  - name: nbp_prices_cells
+    description: >-
+      One row per non-empty cell (value as stored, sheet, row, column, number format) of the newest copy of each
+      workbook; partitioned by entity.
+  - name: nbp_prices_rejected_files
+    description: Files of nbp_prices the Bronze decoder rejected, with the reason.

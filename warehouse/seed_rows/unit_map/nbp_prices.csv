@@ -1,0 +1,5 @@
+source_system,unit_code,measure_key_pattern,unit_key
+nbp_prices,index_py_100,,index_py_100
+nbp_prices,index_pp_100,,index_pp_100
+nbp_prices,pct_firms,,pct_firms
+nbp_prices,balance,,balance
