@@ -33,8 +33,15 @@ def sources() -> list[str]:
     return sorted(name for name, config in declared().items() if "bronze.load" in (config.get("activities") or []))
 
 
-# Accumulating sources (every landed copy stays in Bronze, docs/topics.md): no latest-only gate.
-ACCUMULATING = ("news_feeds", "gdelt", "wikimedia_pageviews")
+def accumulating(source: str) -> bool:
+    """A source whose Bronze keeps every landed copy: no latest-only gate. The gate applies exactly to the sources
+    whose loads prune superseded versions, those declaring ``bronze_latest_only: true`` (run.py, latest.py); the
+    others load every copy (``bulk_bronze.load(all_versions=True)``: news_feeds, gdelt, wikimedia_pageviews, ceidg,
+    knf_warnings, osm_poland). A hard-coded list missed ceidg's second read (#3498); `run.py schedule --check`
+    (`_version_policy_problems`) keeps the declaration and the loader consistent."""
+    from ingestion.common.r2 import sources as declared
+
+    return not (declared().get(source) or {}).get("bronze_latest_only")
 
 
 def summarize(name: str, landing_set: set[str], proven: set[str], meta: dict[str, dict[str, Any]]) -> dict[str, Any]:
@@ -123,7 +130,7 @@ def main(argv=None) -> int:
     bucket = req("STORAGE_LANDING_BUCKET_NAME")
     meta = landing_objects(client, bucket, args.source)
     held, rejected = bronze_hashes(args.source)
-    if args.source in ACCUMULATING:
+    if accumulating(args.source):
         passed_latest, report_latest = True, {"policy": "accumulating: every landed copy is kept in Bronze"}
     else:
         passed_latest, report_latest = check_latest_only(meta, held)
