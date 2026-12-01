@@ -1,0 +1,2 @@
+kpi_key,source_system,measure_key_pattern,definition,priority,unit_key
+reserve_requirement_ratio,nbp_monetary_policy,nbp_monetary_policy:monetary_policy_rates:pct:reserve_ratio_deposits,"NBP central bank interest rates, reserve requirement on zloty and foreign currency funds held in bank accounts and on funds received from issuance of securities, per cent, end of month, Poland",1,

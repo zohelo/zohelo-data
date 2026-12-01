@@ -1,0 +1,2 @@
+source_key,register_id,name_pl,name_en,publisher,family,block_kind,provider_type,licence_key,url
+nbp_monetary_policy,PLG-042,NBP stopy procentowe banku centralnego (miesięcznie; pliki roczne),NBP central bank interest rates (monthly; yearly files),Narodowy Bank Polski,cube,file,national-public,unresolved,https://static.nbp.pl/dane/statystyka/inne/
