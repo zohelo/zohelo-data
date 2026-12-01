@@ -78,7 +78,7 @@ semantic_models:
       - {name: inflation_avg, agg: average, expr: value}
 
   - name: poc_fx
-    description: NBP table A mid rate, PLN per 1 unit of the currency (gold.metrics_fx_rate).
+    description: Exchange rates, PLN per 1 unit of the currency, per source (NBP table A mid rate; ECB) (gold.metrics_fx_rate).
     model: ref('poc_metrics_fx_rate')
     defaults: {agg_time_dimension: period_start}
     entities:
@@ -149,7 +149,7 @@ metrics:
     type_params: {measure: inflation_avg}
   - name: poc_fx_mid_rate
     label: Exchange rate, NBP mid (PoC)
-    description: Average NBP table A mid rate over the chosen period, PLN per 1 unit of the currency; of ONE source, ONE unit, ONE frequency and ONE currency (fx_currency).
+    description: Average exchange rate over the chosen period, PLN per 1 unit of the currency (NBP table A mid rate); of ONE source, ONE unit, ONE frequency and ONE currency (fx_currency).
     type: simple
     type_params: {measure: fx_rate_avg}
   - name: poc_gdp_per_capita
