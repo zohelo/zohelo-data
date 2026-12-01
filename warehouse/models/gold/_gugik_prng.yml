@@ -19,3 +19,39 @@ models:
     description: >-
       Gold PoC metrics view of concept localities (draft): localities in the state register of geographical names
       (GUGiK PRNG, all kinds), Poland, voivodeships, powiats and gminas, at the export date (macros/poc_metrics.sql).
+  - name: prng_object
+    description: >-
+      Gold entity table (register source, #3531): one row per named object of the GUGiK state register of geographical
+      names (PRNG, register PL-ENV-002), national part, keyed by the register's own identifier prng_id, at the newest
+      copy of each package (export_date): localities (entity miejscowosci) and physiographic objects (entity
+      obiekty_fizjograficzne). Names and their forms, status, category and kind, parent locality, SIMC id, source
+      document, territory names and gmina codes, coordinates and version dates as published. The gmina, powiat and
+      voivodeship as TERC:<code> keys from the gmina codes of the object's published points, where they agree on one
+      ('_Z' where they do not or where the object has no gmina code). Licence: "Dane są dostępne bezpłatnie i do
+      dowolnego wykorzystania" (PRNG page; licence.csv), attribution "Źródło: GUGiK, PRNG".
+    columns:
+      - name: prng_id
+        description: Identyfikator PRNG, one sequence over both parts of the national register.
+        tests: [not_null, unique]
+      - name: entity
+        tests: [not_null]
+      - name: name
+        tests: [not_null]
+      - name: gmina_count
+        description: Distinct gminas of the published points (0 = no gmina code, e.g. an area of the sea).
+        tests: [not_null]
+      - name: gmina_code
+        description: TERYT gmina code when every published point lies in that one gmina; null otherwise.
+      - name: gmina_key
+        description: >-
+          TERC:<WWPPGGR> of that gmina through poc_map_geography (source gugik_prng); '_Z' when there is none; '_X'
+          when the map does not hold the code. No relationships test: it would be selected by builds of
+          poc_dim_geography before this table exists.
+        tests: [not_null]
+      - name: powiat_key
+        tests: [not_null]
+      - name: voivodeship_key
+        tests: [not_null]
+      - name: export_date
+        description: Date in the package's "Export danych PRNG z dnia <date>" member = the register state on that date.
+        tests: [not_null]
