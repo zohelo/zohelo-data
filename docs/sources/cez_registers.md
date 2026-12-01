@@ -57,7 +57,13 @@ its export day (an entity snapshot, as GLEIF and NID):
 Draft KPIs `active_pharmacies`, `medicinal_products_registered`, `active_pharmaceutical_wholesalers` (no metrics models
 yet; per 10,000 residents needs the population join).
 
-Dev trial TRIAL.
+Dev trial 46597033124 (final code): 3 files, 109.8 MB, in 236 s, the second Landing run downloaded nothing; Bronze
+24,039 + 23,040 + 1,099 rows, 0 rejected, the second load appended nothing; Silver 35 yml tests and the four data
+tests pass; Gold 1,911 rows (pharmacies 1,837 over Poland, 16 voivodeships and 380 powiats; products 40; wholesalers
+34), 0 duplicates by series_key x date_key, every area matched. Poland: 13,697 active pharmacies on 30 Nov 2026
+(10,938 general pharmacies, 1,103 pharmacy points, 1,091 hospital pharmacy departments; mazowieckie 1,877, Warsaw
+671; voivodeships and powiats each add up to 13,697), 23,040 medicinal products on 29 Nov 2026 (20,390 human, 2,650
+veterinary; 1,165 without an ATC code of the shape), 364 active wholesalers (all of type Hurtownia).
 
 Schedule: weekly (O46), Thursday 04:23 UTC: three API requests and three downloads (about 110 MB). Refresh full (D32).
 Terms: each dane.gov.pl dataset record states CC BY 4.0 (`license_name`, `license_condition_default_cc40`),
