@@ -1,7 +1,8 @@
-"""Centrum e-Zdrowia open data on dane.gov.pl: Landing activities (register PLS-036 and PLS-037).
+"""Centrum e-Zdrowia open data on dane.gov.pl: Landing activities (registers PLS-036, PLS-037, PLS-038).
 
 Centrum e-Zdrowia (CeZ, dane.gov.pl institution 51) publishes its statistics as CSV resources of dane.gov.pl datasets
-(licence "CC0 1.0" on every dataset record). Five entities, each the newest resource of one series:
+(licence "CC0 1.0" on every dataset record). Nine entities, each the newest resource of one series (CSV, or ZIP for the
+two archives):
 
 - ``covid_powiat_daily`` (dataset 2592): persons vaccinated against COVID-19 in pharmacies by powiat and day; a new
   resource about monthly, each a cumulative snapshot from 1 July 2021 ("Stan na dzień ...");
@@ -12,7 +13,15 @@ Centrum e-Zdrowia (CeZ, dane.gov.pl institution 51) publishes its statistics as 
 - ``rx_voivodeship_monthly`` (dataset 3248): pharmaceutical prescriptions by voivodeship, month and fulfilment status,
   cumulative from April 2020 (a new resource about monthly, "Stan danych na ...");
 - ``rx_atc_monthly`` (dataset 3248): pharmaceutical prescriptions by ATC code and month, January 2022 to May 2023
-  (one resource).
+  (one resource);
+- ``covid_powiat_archive`` and ``covid_voivodeship_archive`` (dataset 2477, register PLS-038): ZIP archives of the
+  daily COVID-19 reports by powiat and by voivodeship (cases, deaths, tests, quarantine), one CSV per report day from
+  24 November 2020 to 16 September 2021 (frozen, both resources of 16 Sep 2021);
+- ``covid_national_history`` (dataset 2477): the daily national COVID-19 figures from 3 March to 23 November 2020
+  (one CSV, frozen);
+- ``vaccination_gmina_coverage`` (dataset 2476, PLS-038): residents vaccinated with a first dose and fully, per gmina
+  and age band, on one day; one resource a day from August 2021 to 29 March 2022 (frozen), each a snapshot, so the
+  newest is the latest state.
 
 The resource lists are read from the portal's public API (``/1.4/datasets/<id>/resources``, no key), one request at a
 time, PAUSE apart. A resource is assigned to an entity by its title (TITLES); a resource without a file (the API lists
@@ -38,7 +47,7 @@ from typing import Any
 SOURCE = "cez_open_data"
 API = "https://api.dane.gov.pl/1.4/datasets/{dataset}/resources"
 PAUSE = 3.0
-PAGES = 5  # 100 resources a page; dataset 2592 held 78 on 30 Nov 2026
+PAGES = 5  # 100 resources a page; dataset 2592 held 78 on 30 Nov 2026, dataset 2476 235 on 1 Dec 2026
 # entity → (dataset, title pattern); a title is matched after collapsing white space.
 TITLES: dict[str, tuple[int, re.Pattern[str]]] = {
     "covid_powiat_daily": (
@@ -65,12 +74,22 @@ TITLES: dict[str, tuple[int, re.Pattern[str]]] = {
         3248,
         re.compile(r"^Liczba wystawionych recept farmaceutycznych w aptekach w podziale na kod ATC"),
     ),
+    "covid_powiat_archive": (2477, re.compile(r"^Archiwalne dane dla powiatów$")),
+    "covid_voivodeship_archive": (2477, re.compile(r"^Archiwalne dane dla województw$")),
+    "covid_national_history": (2477, re.compile(r"^Dane historyczne od początku trwania pandemii$")),
+    "vaccination_gmina_coverage": (
+        2476,
+        re.compile(r"^Raport o liczbie mieszkańców zaszczepionych pierwszą dawką oraz w pełni zaszczepionych"),
+    ),
 }
+# entity → file extension; the API's file_url can end with an encoded "; size=<n>" (dataset 2477, Dev probe 46566716265)
+EXTENSION = {e: "zip" if e.endswith("_archive") else "csv" for e in TITLES}
 DATASETS = sorted({d for d, _ in TITLES.values()})
 
 
 def resources(dataset: int, get=None) -> list[dict[str, Any]]:
-    """Every resource of one dataset (id, title, data_date, file URL), page by page; bounded retries with backoff."""
+    """Every resource of one dataset (id, title, data_date, file URL), page by page in id order; bounded retries with
+    backoff; fewer distinct resources than the listing's count is an error (a page skipped some)."""
     import requests
 
     from ingestion.to_landing.patterns import bulk_file
@@ -94,11 +113,17 @@ def resources(dataset: int, get=None) -> list[dict[str, Any]]:
         raise RuntimeError(f"{url}: no answer after 4 attempts ({error})")
 
     out: list[dict[str, Any]] = []
-    url: str | None = f"{API.format(dataset=dataset)}?per_page=100&page=1"
+    # sort=id: without a sort the API pages in no stable order, and the pages of a dataset of more than 100 resources
+    # repeat some and skip others (dataset 2476: 174 or 222 distinct ids of 235 in two plain listings, 235 with
+    # sort=id; Dev probe 46574431613, 1 Dec 2026)
+    url: str | None = f"{API.format(dataset=dataset)}?per_page=100&page=1&sort=id"
+    count = None
     for _ in range(PAGES):
         if not url:
             break
         body = (get or fetch)(url)
+        if count is None:
+            count = (body.get("meta") or {}).get("count")
         for item in body.get("data", []):
             a = item.get("attributes") or {}
             out.append(
@@ -113,7 +138,28 @@ def resources(dataset: int, get=None) -> list[dict[str, Any]]:
         url = (body.get("links") or {}).get("next")
         if url:
             time.sleep(PAUSE)
+    ids = {r["id"] for r in out}
+    if count is not None and len(ids) != int(count):
+        raise RuntimeError(f"{SOURCE}: dataset {dataset} listed {len(ids)} distinct resources of {count}")
     return out
+
+
+def extension_of(url: str) -> str:
+    """The file extension of a resource URL, allowing the API's encoded "; size=<n>" suffix; '' when none."""
+    m = re.search(r"\.([A-Za-z0-9]+)(?:%3B[^/]*|;[^/]*)?$", url)
+    return m.group(1).lower() if m else ""
+
+
+def distinct(listed: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """One record per (dataset, resource id): the API repeats a resource across pages (dataset 2476, 1 Dec 2026);
+    the same id with other attributes is an error, never a choice."""
+    seen: dict[tuple[int, str], dict[str, Any]] = {}
+    for r in listed:
+        key = (r["dataset"], r["id"])
+        if key in seen and seen[key] != r:
+            raise ValueError(f"{SOURCE}: resource {r['id']} listed twice with different attributes")
+        seen.setdefault(key, r)
+    return list(seen.values())
 
 
 def entity_of(resource: dict[str, Any]) -> str | None:
@@ -134,14 +180,16 @@ def discover(listed: list[dict[str, Any]] | None = None) -> tuple[dict[str, dict
             listed += resources(dataset)
     by_entity: dict[str, list[dict[str, Any]]] = {}
     other, no_file = [], []
-    for r in listed:
+    for r in distinct(listed):
         entity = entity_of(r)
         if entity is None:
             other.append(f"{r['dataset']}/{r['id']}: {r['title'][:70]}")
         elif not r.get("file_url"):
             no_file.append(f"{entity}/{r['id']}")
-        elif not str(r["file_url"]).lower().endswith(".csv"):
-            raise ValueError(f"{SOURCE}: resource {r['id']} ({r['title'][:70]}) is not CSV: {r['file_url']!r}")
+        elif extension_of(str(r["file_url"])) != EXTENSION[entity]:
+            raise ValueError(
+                f"{SOURCE}: resource {r['id']} ({r['title'][:70]}) is not {EXTENSION[entity]}: {r['file_url']!r}"
+            )
         elif not re.fullmatch(r"\d{4}-\d{2}-\d{2}", r["data_date"]):
             raise ValueError(f"{SOURCE}: resource {r['id']} has no data_date: {r['data_date']!r}")
         else:
@@ -158,7 +206,7 @@ def discover(listed: list[dict[str, Any]] | None = None) -> tuple[dict[str, dict
         found[entity] = {
             "entity": entity,
             "url": r["file_url"],
-            "format": "raw",
+            "format": "zip" if EXTENSION[entity] == "zip" else "raw",  # zip: every member's CRC tested
             "version": "last_modified",
             "read_timeout": 300,
             "resource": r["id"],

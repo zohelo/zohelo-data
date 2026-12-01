@@ -109,3 +109,92 @@ models:
         tests: [not_null]
       - name: source_version
         tests: [not_null]
+  - name: cez_covid_daily
+    description: >-
+      Centrum e-Zdrowia / Ministry of Health, COVID-19 daily reports (register PLS-038, dane.gov.pl dataset 2477,
+      frozen): the archives of the daily reports by powiat and by voivodeship (one CSV per report day, 24 Nov 2020
+      to 16 Sep 2021: cases, cases per 10,000 residents, deaths with and without comorbidities, primary-care test
+      orders, recoveries, persons in quarantine, tests by result) and the national history (3 Mar to 23 Nov 2020:
+      new and cumulative cases, deaths, recoveries, active cases, quarantine, persons under surveillance). Grain:
+      entity x area_code x report_date (the day of the report). A field missing from a member's layout or published
+      empty is NULL, never 0; unparsed_cells counts non-empty fields that are not numbers. Trial run: see
+      ingestion/sources/cez_open_data.yaml.
+    tests:
+      - unique:
+          column_name: "concat_ws('|', entity, area_code, report_date)"
+    columns:
+      - name: entity
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['covid_powiat_archive', 'covid_voivodeship_archive', 'covid_national_history']
+      - name: member
+        description: ZIP member name (archives; it carries the report date), else the resource file name.
+        tests: [not_null]
+      - name: report_date
+        tests: [not_null]
+      - name: area_level
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['country', 'wojewodztwo', 'powiat']
+      - name: area_code
+        description: 4-digit TERYT powiat code, 2-digit TERYT voivodeship code, or PL.
+        tests: [not_null]
+      - name: unparsed_cells
+        tests: [not_null]
+      - name: raw_sha256
+        tests: [not_null]
+      - name: source_version
+        tests: [not_null]
+  - name: cez_vaccination_coverage
+    description: >-
+      Centrum e-Zdrowia, residents vaccinated against COVID-19 per gmina (register PLS-038, dane.gov.pl dataset 2476,
+      frozen; the newest daily report, 29 Mar 2022): population, persons with a first dose and fully vaccinated (all
+      ages and six age bands) and the two shares in % of the population, as published. Grain: gmina_code x
+      measure_code x age_group x snapshot_date. Trial run: see ingestion/sources/cez_open_data.yaml.
+    tests:
+      - unique:
+          column_name: "concat_ws('|', gmina_code, measure_code, age_group, snapshot_date)"
+    columns:
+      - name: entity
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['vaccination_gmina_coverage']
+      - name: snapshot_date
+        tests: [not_null]
+      - name: gmina_code
+        description: 7-digit TERYT gmina code (padded where the file dropped the leading zero).
+        tests: [not_null]
+      - name: measure_code
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['coverage_population', 'first_dose_persons', 'full_persons', 'first_dose_share', 'full_share']
+      - name: unit_code
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['persons', 'pct_population']
+      - name: age_group
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['total', '0_11', '12_19', '20_39', '40_59', '60_69', '70plus']
+      - name: value_status
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['ok', 'empty']
+      - name: raw_sha256
+        tests: [not_null]
+      - name: source_version
+        tests: [not_null]

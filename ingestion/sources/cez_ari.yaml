@@ -1,0 +1,47 @@
+source_system: cez_ari
+description: "Centrum e-Zdrowia report on outpatient consultations for acute respiratory infections (dane.gov.pl dataset 3413): medical events for ARI and all medical events by ISO week, age group and powiat, 2022-35 to 2024-37"
+
+# Extraction strategy (docs/landing.md). Register PLS-039. Bulk feature: CeZ's own CSV resource on dane.gov.pl (licence
+# "CC0 1.0" on the dataset record). ingestion/to_landing/cez_ari/ reads the dataset's resource list from the portal's
+# public API once per run and lands the CSV resource with the newest data_date when its URL is not landed yet. The
+# newest file (16 Sep 2024, weeks 2022-35 to 2024-37) holds every week of the 2023 file (2022-35 to 2023-52), so the
+# older CSV, the XLSX and the HTML copies are not landed. Entity = ari_powiat_weekly; version = Last-Modified. Restart
+# unit: the one file. Probe: Dev run 46566716265 (1 Dec 2026).
+# Dev trial 46581197437 (final code, per-block Gold): 1 file (25.2 MB, cp1250) in 106 s, the second run downloaded
+# nothing (2 s); 731,874 Bronze rows, 0 rejected, the second load appended nothing; Silver 731,874 rows, 20 tests, 0
+# failures; gold.observations 1 block, 731,874 rows, 6,840 series, 0 duplicates by series_key x date_key, 0 rejected.
+extraction:
+  initial: bulk
+  production: snapshot                  # the newest file is the complete history of the report
+  incremental_policy: changed_since_last  # a newest-resource URL not landed yet
+  schedule: # UTC; declared weekly ("Co tydzień") but no resource after 16 Sep 2024: a monthly check on the 28th, 10:53;
+    # one API request and no download when nothing is new
+    - {cron: "53 10 28 * *", run: "full dataflow: landing → bronze → silver → gold → portal"}
+
+landing: 01_landing/cez_ari/
+archive_policy:
+  move: true
+  retention: {keep_latest: 1, keep_days: 90}
+  prune: report
+bronze: [bronze.cez_ari_rows, bronze.cez_ari_rejected_files]
+silver: [silver.cez_ari_weekly]
+# Gold by rule (O43, D35 (4); docs/sources/cez_ari.md "Gold by rule"): weekly rows have no curated fact model, so the
+# ARI count of every Silver row goes to the per-block tables with frequency W, written by gold.observations
+# (warehouse/observations.py), not by dbt; the block is the Silver table. No poc_build stage and no KPI yet.
+gold: [gold.cez_ari_observations, gold.cez_ari_series, gold.cez_ari_measures, gold.cez_ari_geography,
+       gold.observations_rejected]
+gold_observations:
+  tables: {cez_ari_weekly: gold_cez_ari_build}
+  geo_map: true
+full_rebuild:   # model: {rows: ceiling} (owner policy #822 caps full rebuilds at 1 M); measured in Dev trial 46569942917.
+  # Under 1.5x because the file is frozen (no new resource since 16 Sep 2024, so no growth); a restarted series adds
+  # 6,840 rows a week, about 39 weeks before a ceiling is reached.
+  cez_ari_weekly: {rows: 1000000}  # 731,874 (107 weeks x 380 powiats x 18 age groups = 731,880, 6 cells absent)
+
+bronze_latest_only: true   # policy #822/#845: a Bronze load removes superseded versions of the file
+# Refresh policy for all layers (D32): one file, 25 MB and 732,000 rows, frozen since Sep 2024; a new resource would
+# replace the whole history; no changed-since filter; small, rebuilt in full.
+refresh: {mode: full, decided: "D32 + #3479"}
+
+activities: [landing.inspect, landing.extract, landing.verify, bronze.load, bronze.verify, landing.archive, archive.prune,
+             gold.observations]

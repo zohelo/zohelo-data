@@ -1,0 +1,2 @@
+unit_key,symbol,name_en,name_pl,is_rate,base_unit_key,factor,symbol_en
+medical_events,zdarz. med.,medical events,zdarzenia medyczne,false,medical_events,1,medical events
