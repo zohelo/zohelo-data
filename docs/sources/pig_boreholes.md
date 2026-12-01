@@ -32,6 +32,13 @@ version, with a receipt after each part; nothing is written when every page is u
   and points outside every gmina (502, at sea or across the border) count for Poland only, the register's total.
   The WFS's name fields are a cross-check only (the voivodeship name agreed for 335,443 placed boreholes, differed
   for 7, was empty for 806; Dev trial 45899934080). Borehole names stay out of Gold. No KPI (register `kpi: false`).
+- Gold entity table `gold.pig_borehole` (#3529): one row per borehole, keyed by `id_cbdg`, at the newest download;
+  every Silver attribute as published except the borehole name (left out, as in the build stage) and the WFS's
+  gmina, powiat and voivodeship names (areas come from the point). `gmina_key`, `powiat_key` and `voivodeship_key`
+  are `TERC:<code>` keys by the build stage's rule (the point in a PRG gmina; a level without one agreeing code, and
+  every level of a point outside every gmina, is `_Z`), mapped through the `gugik_prg` rows of `gold.map_geography`.
+  This is the register's Gold coverage (docs/gold-coverage.md): every loaded borehole is in Gold; no observation is
+  invented.
 - Schedule: monthly, the 24th at 04:15 UTC (O46; about 15 requests). Refresh full (D32): one layer, no changed-since.
 - Licence: open-conditional, CC BY 4.0 (dane.gov.pl dataset 677), with PIG-PIB's rules for re-use
   (`https://www.pgi.gov.pl/rejestry-i-bazy-danych-geologicznych/zasady-korzystania-z-isp.html`): give the source, the
