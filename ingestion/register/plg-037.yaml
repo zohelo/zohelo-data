@@ -2,7 +2,8 @@ id: PLG-037
 name: Banking sector financial data
 short_name: NBP banking sector data
 provider: Narodowy Bank Polski (NBP)
-status: approved
+source_system: nbp_banking
+status: built
 family: C
 kpi: true
 geography: Poland
@@ -13,7 +14,9 @@ entities:
 - financial institution sector
 granularity: Banking-sector balance-sheet and income items (assets, loans by borrower and purpose, impairment by stage, mortgages,
   car loans, debt instruments, liabilities, deposits, income statement) and OTC derivatives positions, by month.
-coverage: Current workbook from 1995 (years seen 1995-2026); OTC derivatives from 2018; four older workbooks 1995-2017 (frozen).
+coverage: Current workbooks monthly from 2018-01 (balance sheet, impairment, income statement; OTC derivatives); four frozen
+  workbooks of 13 Aug 2018 with 2009-03, 2010-03 or 2011-01 to 2017-12 (header dump 46585355090; the earlier '1995' read
+  was the file names).
 access:
   endpoint: https://static.nbp.pl/dane/sektor-bankowy/dane_sektora_bankowego_EN.xlsx
   kind: bulk_file

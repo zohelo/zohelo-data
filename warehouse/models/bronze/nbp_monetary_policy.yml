@@ -1,0 +1,18 @@
+version: 2
+sources:
+- name: nbp_monetary_policy
+  description: >-
+    NBP central bank interest rates by month (register PLG-042), one workbook (.xlsx) per year on static.nbp.pl
+  database: r2
+  schema: bronze
+  meta:
+    landing: 01_landing/nbp_monetary_policy/
+    loaded_by: ingestion/to_bronze/nbp_monetary_policy/
+    config: ingestion/sources/nbp_monetary_policy.yaml
+  tables:
+  - name: nbp_monetary_policy_cells
+    description: >-
+      One row per non-empty cell (value as stored, sheet, row, column, number format) of the newest copy of each
+      year's workbook; partitioned by entity.
+  - name: nbp_monetary_policy_rejected_files
+    description: Files of nbp_monetary_policy the Bronze decoder rejected, with the reason.
