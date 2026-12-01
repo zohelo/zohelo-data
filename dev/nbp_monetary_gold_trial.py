@@ -127,6 +127,10 @@ def build_silver(cat) -> dict:
     sql = render(ROOT / f"warehouse/models/silver/{SOURCE}/{SM}.sql", {"nbp_monetary_cells": "b"})
     con.execute("create table b_silver as " + sql)
     tests = yml_tests(con)
+    # the curated stage of main on the same Silver (production has no gold.build_nbp_monetary yet either)
+    cur_sql = render(ROOT / "warehouse/models/gold/poc_build_nbp_monetary.sql", {SM: "b_silver"})
+    cur = con.sql(f"select measure_key, geography_key, date_key, value from ({cur_sql})").arrow()
+    CURATED_ROWS.append(cur.read_all() if hasattr(cur, "read_all") else cur)
     arrow = con.sql("select * from b_silver").arrow()
     arrow = arrow.read_all() if hasattr(arrow, "read_all") else arrow  # duckdb 2.0 returns a reader
     if (SILVER_NS,) not in cat.list_namespaces():
@@ -272,6 +276,7 @@ CURATED = {
         "MFIs deposits and other liabilities to non-financial corporations > total",
     ),
 }
+CURATED_ROWS: list = []
 VDAY = "coalesce(cast(try_strptime(left(source_version, 8), '%Y%m%d') as date), period_end)"
 
 
@@ -325,13 +330,9 @@ def checks(con) -> dict:
 
 
 def curated(con, cat) -> dict:
-    """Every row of the curated build_nbp_monetary looked up in the new table; Poland's newest curated values."""
-    arrow = (
-        cat.load_table(("gold", "build_nbp_monetary"))
-        .scan(selected_fields=("measure_key", "geography_key", "date_key", "value"))
-        .to_arrow()
-    )
-    con.register("cur", arrow)
+    """Every row of the curated build_nbp_monetary (main's SQL on the trial's Silver) looked up in the new table;
+    Poland's newest curated values."""
+    con.register("cur", CURATED_ROWS[0])
     con.execute("create or replace temp table cmap (measure_code varchar, codes varchar, label varchar)")
     for code, (entity, sheet, table_no, item, label) in CURATED.items():
         con.execute("insert into cmap values (?, ?, ?)", [code, f"{entity}:{sheet}:{table_no}:{item}", label])
@@ -392,9 +393,8 @@ def main() -> None:
             **common(con),
         }
         annotate("notice", "nbp monetary gold trial: gold", head)
-        found = checks(con)
-        found.update(curated(con, cat))
-        annotate("notice", "nbp monetary gold trial: checks", found)
+        annotate("notice", "nbp monetary gold trial: checks", checks(con))
+        annotate("notice", "nbp monetary gold trial: curated", curated(con, cat))
         con.close()
     except Exception:
         annotate("error", "nbp monetary gold trial: failed", {"traceback": traceback.format_exc()[-3000:]})
