@@ -38,10 +38,12 @@ archive_policy:
   prune: report
 bronze: [bronze.nfz_contracts_agreements, bronze.nfz_contracts_rejected_files]
 silver: [silver.nfz_contracts_agreements, silver.nfz_contracts_providers]
-gold: [gold.build_nfz_contracts]
+gold: [gold.build_nfz_contracts, gold.nfz_contracts_agreement, gold.nfz_contracts_provider]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   nfz_contracts_agreements: {rows: 490000}  # 327,206 (Dev trial 43814206385)
   nfz_contracts_providers: {rows: 50000}  # 33,541 (Dev trial 43814206385)
+  nfz_contracts_agreement: {rows: 490000}  # = silver.nfz_contracts_agreements: 327,206 (Dev trial 43814206385)
+  nfz_contracts_provider: {rows: 50000}  # = silver.nfz_contracts_providers: 33,541 (Dev trial 43814206385)
   poc_build_nfz_contracts: {rows: 600}  # 417 (Dev trial 43814206385: 17 areas x 8 years + 3 areas in 2027, x 3)
 
 bronze_latest_only: true   # policy #822/#845: a Bronze load removes superseded versions
