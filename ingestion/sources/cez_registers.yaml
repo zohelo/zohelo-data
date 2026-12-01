@@ -28,12 +28,15 @@ archive_policy:
   prune: report
 bronze: [bronze.cez_registers_pharmacies, bronze.cez_registers_products, bronze.cez_registers_wholesalers, bronze.cez_registers_rejected_files]
 silver: [silver.cez_pharmacies, silver.cez_medicinal_products, silver.cez_wholesalers]
-gold: [gold.build_cez_registers]
+gold: [gold.build_cez_registers, gold.cez_pharmacy, gold.cez_medicinal_product, gold.cez_wholesaler]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822); measured in Dev trial 46598429049, about 1.5x
   cez_pharmacies: {rows: 36000}  # 24,039 (Dev trial 46598429049; 13,697 active)
   cez_medicinal_products: {rows: 35000}  # 23,040 (Dev trial 46598429049)
   cez_wholesalers: {rows: 1700}  # 1,099 (Dev trial 46598429049; 364 active)
   poc_build_cez_registers: {rows: 3000}  # 1,911 (Dev trial 46598429049: pharmacies 1,837, products 40, wholesalers 34)
+  cez_pharmacy: {rows: 36000}  # = silver.cez_pharmacies: 24,039 (Dev trial 46598429049)
+  cez_medicinal_product: {rows: 35000}  # = silver.cez_medicinal_products: 23,040
+  cez_wholesaler: {rows: 1700}  # = silver.cez_wholesalers: 1,099
 
 bronze_latest_only: true   # policy #822/#845: a Bronze load removes superseded exports
 # Refresh policy for all layers (D32): three files, about 110 MB and 48,000 records in all, each export replacing its

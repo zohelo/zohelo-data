@@ -54,6 +54,19 @@ its export day (an entity snapshot, as GLEIF and NID):
 - `wholesalers`: `cez_registers:wholesalers:facilities:active_wholesalers`, status Aktywna, total and by type; Poland
   and voivodeship.
 
+Gold entity tables, the registers' Gold coverage (docs/gold-coverage.md rule 8): every loaded record is in Gold, one
+row per Silver row, keyed by the register's own id, every Silver attribute as published, every status (the build
+stage counts only active records); no observation is invented. `gold.cez_pharmacy` (pharmacy_id; `voivodeship_key`
+and `powiat_key` by the build stage's rule, `_X` with the source code kept when the map does not hold it),
+`gold.cez_medicinal_product` (product_id; national, no territory key) and `gold.cez_wholesaler` (wholesaler_id;
+`voivodeship_key`, and `powiat_key` from the printed powiat name normalised as for pharmacies, `_Z` when empty). Left
+out: a gmina key (TERC is filled for about half of the records; kept as published text), and what Bronze never loads
+(names, streets, contacts, owners and managers of pharmacies and wholesalers; routes, substances, packages and
+manufacturers of products). Dev trial 46697794376 (1 Dec 2026, Silver built from production Bronze): rows equal Silver
+(24,039 / 23,040 / 1,099), 0 duplicate ids, 0 nulls in key columns; every voivodeship mapped; powiats 24,030
+pharmacies and all 1,099 wholesalers matched, 9 inactive pharmacies keep the former powiat name "jeleniogórski" (now
+karkonoski) and stay `_X`; active counts per voivodeship, powiat and Poland equal the build stage.
+
 Draft KPIs `active_pharmacies`, `medicinal_products_registered`, `active_pharmaceutical_wholesalers` (no metrics models
 yet; per 10,000 residents needs the population join).
 
