@@ -10,7 +10,9 @@ description: "Centrum e-Zdrowia registers on dane.gov.pl, daily exports of the P
 # 9 Feb 2026), products XML, wholesalers CSV. Each file is the whole register on its day (a snapshot), so older
 # resources are not landed. Entity = register; version = Last-Modified. Restart unit: one file. Probes: Dev runs
 # 46592612964 (deleted on 1 Dec 2026: its XML attribute dump printed register fields of natural persons) and
-# 46594684256 (layouts and counts only).
+# 46594684256 (layouts and counts only). Dev trial 46597033124 (final code): 3 files (109.8 MB) in 236 s, the second run
+# downloaded nothing (9 s); Bronze 24,039 + 23,040 + 1,099 rows, 0 rejected, the second load appended nothing; Silver
+# three models, 35 tests and 3 completeness tests, 0 failures; Gold 1,911 rows, 0 duplicates, every area matched.
 extraction:
   initial: bulk
   production: snapshot                  # each export is the whole register on its day
@@ -27,11 +29,11 @@ archive_policy:
 bronze: [bronze.cez_registers_pharmacies, bronze.cez_registers_products, bronze.cez_registers_wholesalers, bronze.cez_registers_rejected_files]
 silver: [silver.cez_pharmacies, silver.cez_medicinal_products, silver.cez_wholesalers]
 gold: [gold.build_cez_registers]
-full_rebuild:   # model: {rows: ceiling} (owner policy #822); measured in Dev trial TRIAL, about 1.5x
-  cez_pharmacies: {rows: 36000}  # 24,039 (Dev probe 46594684256)
-  cez_medicinal_products: {rows: 35000}  # 23,040 (Dev probe 46594684256)
-  cez_wholesalers: {rows: 1700}  # 1,099 (Dev probe 46594684256)
-  poc_build_cez_registers: {rows: 12000}  # TRIAL
+full_rebuild:   # model: {rows: ceiling} (owner policy #822); measured in Dev trial 46597033124, about 1.5x
+  cez_pharmacies: {rows: 36000}  # 24,039 (Dev trial 46597033124; 13,697 active)
+  cez_medicinal_products: {rows: 35000}  # 23,040 (Dev trial 46597033124)
+  cez_wholesalers: {rows: 1700}  # 1,099 (Dev trial 46597033124; 364 active)
+  poc_build_cez_registers: {rows: 3000}  # 1,911 (Dev trial 46597033124: pharmacies 1,837, products 40, wholesalers 34)
 
 bronze_latest_only: true   # policy #822/#845: a Bronze load removes superseded exports
 # Refresh policy for all layers (D32): three files, about 110 MB and 48,000 records in all, each export replacing its
