@@ -23,9 +23,26 @@ rebuilds only changed blocks. Every DBW block is Polish, so the load order is on
   `<indicator>_<cross-section>_<presentation>_<year>_282_pl` (282 is the period "rok"), and their block is
   `<indicator>_<cross-section>_<presentation>_282`. A block is read with the dictionary files of its Silver
   files; a file without its dictionary rejects the block.
-- **Periods:** DBW names a period `<cycle> - <kind of data> - <name>`. Annual, half-yearly, quarterly and
-  monthly data are placed on the first day of the period in the year `id_daty` (A, S, Q, M). Cumulative
-  periods, three-year data and non-calendar years are not loaded (open decision 5 of gold-coverage.md).
+- **Periods:** DBW names a period `<cycle> - <kind of data> - <name>`; all of Silver uses 68 period ids, one
+  label each (Dev probe 46735209549). Annual, half-yearly, quarterly and monthly data are placed on the first
+  day of the period in the year `id_daty` (A, S, Q, M). The other kinds are their own measures (D45), with a
+  period-kind code before `@<frequency>`:
+  - `YTD`, "dane narastające" from January, the first quarter or the first half-year ("styczeń - marzec",
+    "1 kwartał - 3 kwartał", "1 kwartał", "1 półrocze - 2 półrocze"): M, Q or S, on the first day of the closing
+    month, quarter or half-year; 3.18 M Silver rows with a value in 374 blocks. DBW publishes no "styczeń"
+    alone, so a monthly year-to-date series starts in February.
+  - `3Y`, "dane trzyletnie" ("rok - dane trzyletnie - rok", "co dwa lata - dane trzyletnie - rok"): A, on
+    1 January of the year `id_daty`; 55 k rows in 13 blocks. DBW gives one year per figure and does not say
+    whether it opens or closes the three years; the period label keeps DBW's wording.
+  - `Y<MM>`, a full year from another month ("rok - dane roczne - lipiec - czerwiec" → `Y07`, "co trzy lata -
+    dane roczne - 2 czerwca - 1 czerwca" → `Y06`): A, on 1 January of the year `id_daty`, as DBW gives it;
+    11.7 k rows in 12 blocks.
+  - Not loaded, counted as "period not on the calendar": cumulative periods that start in July ("miesiąc -
+    dane narastające - lipiec - marzec", 11 labels, 2 blocks, about 2,200 rows: a year to date of a July year,
+    which D45 does not define) and "rok - dane roczne - lipiec - grudzień" (a half-year worded as annual,
+    2 blocks, 156 rows). These four blocks (`872_1221_5_2`, `872_1221_117_2`, `872_1221_5_4`, `872_1221_117_4`)
+    hold nothing else and stay rejected as empty (Dev trial 46741420444).
+  Values are as published; a year to date is never differenced into months.
 - **Geography:** DBW has names, not codes. The source code is `<NAME> #<position id>`; the name is looked up
   in `gold.map_geography` (Poland, voivodeships, NUTS macroregions, regions and subregions); powiaty,
   gminas and countries stay `_X` with the code kept; a block without a territorial dimension is `_Z`.
@@ -40,11 +57,13 @@ rebuilds only changed blocks. Every DBW block is Polish, so the load order is on
 The source's rules for the per-block Gold load (`gold.observations`, D35; the shared design is
 [gold-coverage.md](../gold-coverage.md)).
 
-**Measure key.** `gus_dbw:<block>:<presentation id>[:<cycle>]@<frequency>`: measure = indicator × presentation, as
-`poc_build_dbw.sql`. The frequency comes from the period's own name (`id_okres`: "kind of data" annual, half-yearly,
-quarterly, monthly), not from the block id; `<cycle>` appears only where a monthly figure is taken once a quarter or
-once a year. The territorial dimension is the dimension slot with the most positions named like Polish areas in the
-block's own dictionary; the other dimensions are breakdowns, DBW's dimension and position ids as published. Detail:
+**Measure key.** `gus_dbw:<block>:<presentation id>[:<cycle>][:<period kind>]@<frequency>`: measure = indicator ×
+presentation, as `poc_build_dbw.sql`. The frequency comes from the period's own name (`id_okres`: "kind of data"
+annual, half-yearly, quarterly, monthly, or the spacing of a year to date), not from the block id; `<cycle>` appears
+only where a monthly figure is taken once a quarter or once a year; `<period kind>` (`YTD`, `3Y`, `Y<MM>`, D45) only
+for a period that is not one plain month, quarter, half-year or calendar year (see Periods above). The territorial
+dimension is the dimension slot with the most positions named like Polish areas in the block's own dictionary; the
+other dimensions are breakdowns, DBW's dimension and position ids as published. Detail:
 [sources/gus_dbw.md](sources/gus_dbw.md).
 
 **Cells that are not plain observed values.** An empty value is not loaded; a 0 with a no-value sign

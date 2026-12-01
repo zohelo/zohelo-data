@@ -8,13 +8,17 @@
 --   twins (gold_gus_dbw_twins.sql)      rows of a NUTS twin that repeat a voivodeship row
 -- Every row is shaped on its own with these small tables: nothing is grouped by series.
 --   block_id    = the file id without language and year (the same rule as observations.py dbw_block)
---   measure_key = gus_dbw:<block>:<presentation id>[:<cycle>]@<frequency>: indicator × presentation, as the
---                 curated poc_build_dbw, plus the frequency (series_key has none); <cycle> only where a
---                 monthly figure is taken once a quarter (Q) or once a year (A)
+--   measure_key = gus_dbw:<block>:<presentation id>[:<cycle>][:<period kind>]@<frequency>: indicator ×
+--                 presentation, as the curated poc_build_dbw, plus the frequency (series_key has none); <cycle>
+--                 only where a monthly figure is taken once a quarter (Q) or once a year (A); <period kind>
+--                 (YTD, 3Y, Y<MM>; gold_gus_dbw_periods.sql, decision D45) only for a period that is not one
+--                 plain month, quarter, half-year or calendar year
 --   breakdown   = the other dimensions, DBW's own ids as published: {"<dimension id>":"<position id>"};
 --                 their names are in the block's dictionary, not repeated per row (decision 7)
 --   unit        = the presentation's name as published (D33), the key of unit_map.csv
---   date_key    = first day of the period (A, S, Q, M) in the year id_daty; other periods are not loaded
+--   date_key    = first day of the period (A, S, Q, M) in the year id_daty; a year to date on the first day of its
+--                 closing month, quarter or half-year, three-year data and a year from another month on 1 January
+--                 of the year id_daty; other periods are not loaded
 --   geography   = the position of the territorial slot, by name through gold.map_geography; a block without
 --                 one → _Z; unmatched → _X with `<NAME> #<position id>` kept in the key
 -- Cells that are not plain values (DBW's id_brak_wartosci, id_tajnosci, id_flaga; the ids below are every id
@@ -52,6 +56,7 @@ placed as (
         ) as block_id,
         pe.frequency,
         pe.cycle_frequency,
+        pe.period_kind,
         pe.period_name,
         make_date(s.year, pe.first_month, 1) as date_key,
         [
@@ -128,7 +133,8 @@ shaped as (
         coalesce(nullif(trim(x.label), ''), 'cross-section ' || cast(p.section_id as varchar)) as section_name,
         coalesce(nullif(trim(m.label), ''), cast(p.presentation_id as varchar)) as presentation_name,
         cast(p.presentation_id as varchar)
-        || case when p.cycle_frequency = p.frequency then '' else ':' || p.cycle_frequency end as measure_codes,
+        || case when p.cycle_frequency = p.frequency then '' else ':' || p.cycle_frequency end
+        || coalesce(':' || p.period_kind, '') as measure_codes,
         list_transform(p.breakdown, lambda x: cast(x.slot as varchar) || ':' || cast(x.position_id as varchar))
             as slot_positions
     from kept as p
@@ -153,6 +159,12 @@ select
         when p.cycle_frequency = 'Q' then ' — once a quarter'
         when p.cycle_frequency = 'A' then ' — once a year'
         else ' — cycle ' || p.cycle_frequency
+    end
+    || case
+        when p.period_kind is null then ''
+        when p.period_kind = 'YTD' then ' — year to date'
+        when p.period_kind = '3Y' then ' — three-year data'
+        else ' — year from month ' || substr(p.period_kind, 2)
     end
     || ' ['
     || p.frequency
