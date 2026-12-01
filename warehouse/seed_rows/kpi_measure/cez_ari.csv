@@ -1,2 +1,0 @@
-kpi_key,source_system,measure_key_pattern,definition,priority,unit_key
-ari_outpatient_events,cez_ari,cez_ari:ari:medical_events:ari_events,"medical events reported for acute respiratory infections, by powiat, ISO week and age group, as published",1,medical_events

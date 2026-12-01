@@ -41,12 +41,26 @@ absent, no missing week, ARI events never above all events, one file. Absent cel
 cells (107 weeks x 380 x 18) in 5 weeks and holds no cell with 0 medical events, so a powiat x age group without any
 event in a week presumably has no row; an absent cell stays absent in Silver and Gold, never 0.
 
-Gold (`poc_build_cez_ari`, registered in `warehouse/macros/sources/cez_ari.sql`): block `ari`, one measure
-`cez_ari:ari:medical_events:ari_events` (the ARI count) by powiat and week (frequency W, `date_key` = Monday),
-breakdown `{"age_group"}`. All medical events stay in Silver only (both counts would be about 1.46 M Gold rows). No
-all-ages total is derived. Geography: the 4-digit code → powiat through `geo` (`left(terc_code, 4)`). Unit
-`medical_events` (new, count, decimals 0). Draft KPI `ari_outpatient_events` (`health.public_health`, frequency W); no
-`kpi_v2_map` row and no metrics model: weekly series have no curated fact model yet (playbook "Time").
+Gold: no curated stage. Weekly series have no curated fact model (playbook "Time"; D35 (4)), so the source goes to Gold
+only by rule, through `gold.observations` (section "Gold by rule"). Unit `medical_events` (new, count, decimals 0). No
+KPI, no `kpi_v2_map` row and no metrics model until a weekly fact model exists (an architect question).
+
+## Gold by rule
+
+The source's rules for the per-block Gold load (`gold.observations`, D35; the shared design is
+[gold-coverage.md](../gold-coverage.md)); stage `warehouse/entity/gold_cez_ari_build.sql`, one block, the Silver
+table `cez_ari_weekly`.
+
+**Measure key.** `cez_ari:cez_ari_weekly:medical_events:ari_events@W`, one measure: `lb_zdarzen_med_ari`, medical
+events reported for acute respiratory infections (the report's outpatient consultations), frequency W, `date_key` =
+the ISO week's Monday, `period_label` as published (`2024-02`). All medical events (`lb_zdarzen_med`) stay in Silver
+only (both counts would double the rows). Breakdown `{"age_group"}`, 18 groups as published; no all-ages total is
+derived (`is_total` false everywhere). Geography: the 4-digit code → powiat through the source's rows of
+`gold.map_geography` (`poc_geography__cez_ari`: `left(terc_code, 4)` of `geo`), lookup `geo_map`; a code the map does
+not know stays `_X`.
+
+**Cells.** Counts as published, published zeros kept; a cell with Silver status `unparsed` (none in the file) has no
+value and no Gold row; a cell the file lacks has no row; nothing is 0-filled.
 
 Left out: the XLSX and HTML copies (the same report), the 2023 CSV (contained in the newest file).
 
