@@ -65,7 +65,20 @@ archive_policy:
   prune: report
 bronze: [bronze.pkw_cells, bronze.pkw_rejected_files]
 silver: [silver.pkw_results]
-gold: [gold.build_pkw, gold.pkw_elections, gold.metrics_voter_turnout]
+# The curated build_pkw (Poland and voivodeships in full, turnout below them), pkw_elections and the KPI model are the
+# KPI layer; every published value of silver.pkw_results goes to Gold by rule, written by gold.observations
+# (warehouse/observations.py, D35), not by dbt; the Silver table is one block (#3502).
+gold: [gold.build_pkw, gold.pkw_elections, gold.metrics_voter_turnout,
+       gold.pkw_observations, gold.pkw_series, gold.pkw_measures, gold.pkw_geography, gold.observations_rejected]
+# Per-block Gold (D35; rule in docs/sources/pkw.md "Gold by rule"): every election x level x area x protocol column,
+# list or candidate, values and units as published; areas through the source's static TERYT rows of
+# gold.map_geography, abroad and ships kept as _X with their code. Dev trial 46596690360 (#3502, production Silver):
+# 633,203 rows (every Silver cell with a number, less the 12 is_ambiguous cells), 552,604 series, 133 measures, 0
+# duplicates by series_key x date_key, 0 rejected; all 21,616 rows of build_pkw found with the same value.
+gold_observations:
+  tables:
+    pkw_results: gold_pkw_build
+  geo_map: true
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   pkw_results: {rows: 950000}  # 633,215 measured (Dev trial of the PR); a national election adds about 130,000
   poc_build_pkw: {rows: 32500}  # 21,616 measured
@@ -77,4 +90,8 @@ bronze_latest_only: true   # policy #822/#845: a Bronze load removes superseded 
 # feature beyond Last-Modified; Silver and Gold are rebuilt in full (small).
 refresh: {mode: full, decided: "D32 + #486"}
 
-activities: [landing.inspect, landing.extract, landing.verify, bronze.load, bronze.verify, landing.archive, archive.prune]
+# gold.observations (owner decisions O36, O43; D35): the last step of the full dataflow keeps the per-block Gold tables
+# current with the Silver table dbt rebuilt; the first load is started by hand (Pipeline run "gold: observations",
+# filter *), and every later run continues it.
+activities: [landing.inspect, landing.extract, landing.verify, bronze.load, bronze.verify, landing.archive, archive.prune,
+             gold.observations]

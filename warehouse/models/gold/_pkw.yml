@@ -5,8 +5,9 @@ models:
       Build stage - PKW election results (register PLG-029): blocks sejm, pe, sejmik, prezydent; frequency D at the
       election day. Poland and voivodeships: turnout, eligible voters, ballots issued, valid votes, votes per list or
       candidate and list shares as published; powiats and gminas: turnout as published (Sejm, EP, sejmiki) and
-      eligible voters and ballots issued (President). Abroad and ships rows are left out; votes per list or
-      candidate by powiat and gmina stay in silver.pkw_results.
+      eligible voters and ballots issued (President). Abroad and ships rows are left out here; every
+      published value, votes per list or candidate by powiat and gmina included, is in the per-block tables
+      gold.pkw_observations (gold.observations, #3502).
     columns:
       - name: measure_key
         tests: [not_null]

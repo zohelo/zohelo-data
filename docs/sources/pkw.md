@@ -28,10 +28,49 @@ powiat and gmina, and the sejmiki town/country file (Poland).
   per election and round. Draft KPI `voter_turnout`. Two committees of one name in the sejmiki town/country file
   (`is_ambiguous`: 12 cells, 6 keys) stay in Silver and out of Gold: the file has no column that tells them apart.
 - **Left out.** Poland totals of the Sejm, EP and President (no national file is declared; abroad and ships are
-  no area, so the voivodeships do not add up to the national result), votes per list or candidate by powiat and
-  gmina (in Silver; about 100,000 series, beyond the shared `dim_series` ceiling: per-block coverage, D35),
-  polling-district files (protocols, about 31,000 rows per
+  no area, so the voivodeships do not add up to the national result), polling-district files (protocols, about 31,000 rows per
   election), candidate-by-area files of Sejm and EP, districts (okręgi), the Senate, local councils and mayors,
   older elections (`danewyborcze.kbw.gov.pl`, not inventoried) and committee-member files (personal data).
+- **Full coverage (#3502, owner decision O36):** every published value of `silver.pkw_results`, every election,
+  level, area, protocol column, list and candidate, including the votes per list or candidate by powiat and gmina and
+  the abroad and ships rows, goes to the per-block Gold tables (`gold.pkw_observations`, `_series`, `_measures`,
+  `_geography`; activity `gold.observations`, D35; rule under "Gold by rule" below). The curated `build_pkw`, its KPI
+  and `pkw_elections` stay the KPI layer and are unchanged; each of its rows is a row of the new tables. Dev trial
+  46596690360 (production Silver, 1 Dec 2026): 633,203 rows, every Silver cell with a number less the 12
+  `is_ambiguous` cells; 552,604 series and 133 measures (protocol columns 101 of them), frequency D, 2023-10-15 to
+  2025-06-01; 0 duplicates by series_key x date_key, 0 rejected; 2,974 area codes matched, abroad (95 codes) and ships
+  (2) kept as `_X` (14,878 rows); all 21,616 curated rows found with the same value. President 2025, round 2, summed
+  over the gmina files: Nawrocki 10,386,173 in Polish areas and 220,420 abroad and on ships, Trzaskowski 9,853,459 and
+  383,649.
 - **Licence.** Unresolved: PKW and KBW state no reuse terms; internal only (licence gate). Attribution if used:
   "Źródło: Państwowa Komisja Wyborcza".
+
+## Gold by rule
+
+The source's rules for the per-block Gold load (`gold.observations`, D35; the shared design is
+[gold-coverage.md](../gold-coverage.md)). The Silver table `pkw_results` is one block; its stage is
+`warehouse/entity/gold_pkw_build.sql`.
+
+**Measure key.** `pkw:pkw_results:<unit>:<election type>:<measure>@D`, election type `sejm`, `pe`, `sejmik` or
+`prezydent`. `<measure>` is Silver's measure class: `turnout`, `eligible_voters`, `ballots_issued`, `valid_votes`,
+`valid_votes_pct`, `invalid_votes`, `invalid_votes_pct`, `list_votes`, `list_share`, `candidate_votes`; every other
+protocol column (commissions, ballots, envelopes) is its own measure `protocol:<header slug>` (the header as
+published, lower case, Polish letters without diacritics, other characters `_`), named by the header. Units are
+Silver's: `pct`, `persons`, `votes`, `number` (a protocol column of a per-cent file is `pct`), each with a `unit_map`
+row of the source. The period is the election day (frequency D); the President's two rounds are two dates of the same
+measures, and each election type has its own measures, so a measure_key has one frequency.
+
+**Geography and breakdown.** The area is the row's area: Poland (sejmiki town/country file), voivodeship, powiat or
+gmina by TERYT code; voivodeships of the files without a code and the EP 2024 rows of cities with powiat rights by name,
+through the source's static rows of the map (the curated stage's source codes, `macros/sources/pkw.sql`). Lists and
+candidates are the breakdown, as published: `{"committee": …}` (the Poland file adds `"settlement": "miasto"` or
+`"wies"`; the total column has none) and `{"candidate": …}`; every other measure is `{}` and the total series.
+
+**Areas.** Abroad (one row per country) and ships are no Gold area: they stay `_X` with the code
+`<level>:<Silver area_key>` (for example `gmina:abroad::Niemcy`), so they are in Gold and never counted into a Polish
+area.
+
+**Cells that are not plain observed values.** The files carry no flags: status `ok`. An empty cell has no Bronze row
+and so no row here; a published 0 is a 0. Not loaded: a cell without a number (value null in Silver: none so far; the
+Silver completeness test fails on one) and the 12 cells of two committees of one name in the sejmiki town/country
+file (`is_ambiguous`: never picked).
