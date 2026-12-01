@@ -35,7 +35,45 @@ annual growth rate (transaction-based), MFI loans to households and to non-finan
 of households and of non-financial corporations, monthly, Poland. Each item is picked by sheet, table and published
 number and guarded by its label (`tests/nbp_monetary_selected_items.sql`).
 
+**Full coverage (#3496, owner decision O36):** every published value of `silver.nbp_monetary_series`, every item of
+every table of the eight workbooks, goes to the per-block Gold tables (`gold.nbp_monetary_observations`, `_series`,
+`_measures`, `_geography`; activity `gold.observations`, D35; rule under "Gold by rule" below). The curated
+`build_nbp_monetary`, its KPIs and seeds stay the KPI layer and are unchanged; each of its rows is also a row of the
+new table (same workbook, sheet, table, item code, month and value). TRIAL_NUMBERS
+
 **Terms.** NBP website terms (https://static.nbp.pl/dokumenty/regulaminy/regulamin_nbppl_en.pdf): saving and copying
 "for personal use", the source and a link to www.nbp.pl must be given; reuse is not stated, so the licence is
 `unresolved` and the source stays internal until NBP answers. Schedule: Tuesdays 13:35 UTC (O46), after the monthly
 releases of about the 18th-23rd.
+
+## Gold by rule
+
+The source's rules for the per-block Gold load (`gold.observations`, D35; the shared design is
+[gold-coverage.md](../gold-coverage.md)). The block is `nbp_monetary_series` (the Silver table; stage
+`warehouse/entity/gold_nbp_monetary_build.sql`).
+
+**Measure key.** `nbp_monetary:nbp_monetary_series:<unit>:<workbook>:<sheet>:<table_no>:<item code>@M`: the workbook
+(Silver `entity`), the sheet, the table on the sheet (1, or 2 for a second table such as accrued interest) and the
+column number NBP prints above the data are one measure, never the column position. Where NBP prints one number on
+several columns of a table (Silver `code_repeated`: the totals numbered 3-5 again in five bank sheets), the item label
+follows the code (`…:<item code>:<item label>@M`), so each published column is its own measure; such a key changes
+when NBP relabels the column, and a code that becomes repeated gains the label. `<unit>` is `mln_pln` (PLN million)
+or `pct` (per cent, the growth-rate sheets), from the table title as Silver reads it, each with a `unit_map` row of
+the source. Stocks, monthly changes (`_1M`) and annual growth rates (`_12MP`) are on their own sheets and so their
+own measures; components and their totals are separate measures, so a sum over measures double-counts. The name is
+the item label, the table title, the workbook and the sheet.
+
+**Breakdown.** None (`{}`, every series a total): counterparty sector, instrument, currency and original maturity are
+the columns of NBP's tables, so they are part of the item as published.
+
+**Areas.** Poland (`PL`): national figures.
+
+**Period.** The month of column 1 (published as its last day); `date_key` is the first day of the month, frequency M,
+period label `2026-10`.
+
+**Cells that are not plain observed values.** The published `n/a` ("category not available", Silver `cell_status`
+`not_available`, value null) is no row; nothing is 0-filled, and published zeros are loaded. A value that is not a
+finite number is not loaded. A month that ends after the day of the workbook's version (its Last-Modified) is not
+loaded: a month not yet over is not an observation (none so far). The workbooks carry no flags, so every row is `ok`,
+as in the curated stage; NBP revises earlier months in place with each release, and the newest copy replaces them.
+
