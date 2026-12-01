@@ -5,8 +5,11 @@ first-load guard, the load, a second run with nothing to do, then checks of the 
 Silver (expected rows = Silver rows with status ok, a finite value and a month ending by the version day, per
 workbook), the grain (series_key x date_key), null keys, units against the unit_map seed rows, the repeated item
 codes, Poland's newest values, and every row of the curated gold.build_nbp_monetary looked up in the new table by
-workbook, sheet, table, item code, month and value. Reads production Silver and the curated build table; writes
-nothing outside the scratch, which it removes. At most 10 annotations. Deleted before merge.
+workbook, sheet, table, item code, month and value. Production has no silver.nbp_monetary_series yet (the source's
+first run of 30 Nov ended at Bronze; Silver is built by the Sunday platform run), so the trial builds it from
+production bronze.nbp_monetary_cells with the Silver SQL of main (and its yml tests) into the scratch namespace
+zz_dev_nbpmonsilver, and points the builder's entry at that table. Reads production Bronze and the curated build
+table; writes nothing outside the scratch, which it removes. At most 10 annotations. Deleted before merge.
 
 python -m dev.nbp_monetary_gold_trial
 """
@@ -17,12 +20,16 @@ import contextlib
 import csv
 import glob
 import os
+from pathlib import Path
+import re
 import subprocess
 import tempfile
 import time
 import traceback
 
 import duckdb
+import jinja2
+import yaml
 
 from ingestion.common import entity_tables as et
 from ingestion.common.r2 import catalog, req, s3
@@ -31,6 +38,9 @@ from warehouse import observations as obs
 
 NS = "zz_dev_nbpmongold"
 SOURCE = "nbp_monetary"
+SILVER_NS = "zz_dev_nbpmonsilver"
+SM = "nbp_monetary_series"
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def connect():
@@ -62,8 +72,83 @@ def run(*extra: str) -> list:
     return brief
 
 
+def drop_silver(cat) -> int:
+    dropped = 0
+    if (SILVER_NS,) in cat.list_namespaces():
+        for t in cat.list_tables(SILVER_NS):
+            with contextlib.suppress(Exception):
+                cat.drop_table(t)
+                dropped += 1
+        with contextlib.suppress(Exception):
+            cat.drop_namespace(SILVER_NS)
+    return dropped
+
+
+def render(path: Path, tables: dict[str, str]) -> str:
+    macros = (ROOT / "warehouse/macros/xlsx_cells.sql").read_text()
+    text = macros + re.sub(r"\{\{ config\(.*?\) \}\}", "", path.read_text(), flags=re.S)
+    return jinja2.Environment().from_string(text).render(source=lambda s, t: tables[t], ref=lambda m: tables[m])
+
+
+def yml_tests(con) -> dict[str, int]:
+    failures = {}
+    path = ROOT / f"warehouse/models/silver/{SOURCE}/_{SOURCE}.yml"
+    for model in yaml.safe_load(path.read_text())["models"]:
+        for test in model.get("tests", []):
+            if "unique" in test:
+                expr = test["unique"]["column_name"]
+                failures["unique"] = one(
+                    con, f"select count(*) from (select 1 from b_silver group by {expr} having count(*) > 1)"
+                )[0]
+        for column in model.get("columns", []):
+            c = column["name"]
+            for test in column.get("tests", []):
+                if test == "not_null":
+                    failures[f"not_null {c}"] = one(con, f"select count(*) from b_silver where {c} is null")[0]
+                elif isinstance(test, dict) and "accepted_values" in test:
+                    values = [str(v) for v in test["accepted_values"]["arguments"]["values"]]
+                    con.execute("create or replace temp table allowed as select unnest(?) as v", [values])
+                    failures[f"accepted {c}"] = one(
+                        con,
+                        f"select count(*) from b_silver where {c} is not null and cast({c} as varchar) not in "
+                        "(select v from allowed)",
+                    )[0]
+    return {k: v for k, v in failures.items() if v} or {"all": 0}
+
+
+def build_silver(cat) -> dict:
+    """silver.nbp_monetary_series of main, built from production Bronze into SILVER_NS; the builder reads it."""
+    started = time.monotonic()
+    con = duckdb.connect()
+    with contextlib.suppress(Exception):
+        con.execute("SET produce_arrow_string_view = false")
+    bronze = cat.load_table(("bronze", "nbp_monetary_cells")).scan().to_arrow()
+    con.register("b", bronze)
+    sql = render(ROOT / f"warehouse/models/silver/{SOURCE}/{SM}.sql", {"nbp_monetary_cells": "b"})
+    con.execute("create table b_silver as " + sql)
+    tests = yml_tests(con)
+    arrow = con.sql("select * from b_silver").arrow()
+    if (SILVER_NS,) not in cat.list_namespaces():
+        cat.create_namespace(SILVER_NS)
+    table = cat.create_table((SILVER_NS, SM), schema=arrow.schema)
+    table.append(arrow)
+    obs.SOURCES[SOURCE]["tables"] = {SM: ((SILVER_NS, SM), obs.SOURCES[SOURCE]["tables"][SM][1])}
+    out = {
+        "bronze_rows": bronze.num_rows,
+        "bronze_versions": con.sql(
+            "select string_agg(distinct entity || '=' || source_version, ' ' order by entity || '=' || source_version) "
+            "from b"
+        ).fetchall()[0][0],
+        "silver_rows": arrow.num_rows,
+        "silver_yml_test_failures": tests,
+        "seconds": round(time.monotonic() - started),
+    }
+    con.close()
+    return out
+
+
 def cleanup(cat, client) -> dict:
-    gone = {"tables": 0, "objects": 0}
+    gone = {"tables": 0, "objects": 0, "silver_tables": drop_silver(cat)}
     names = [f"{SOURCE}_{t}" for t in obs.TABLES] + [obs.REJECTED[1]]
     errors = []
     for _ in range(3):
@@ -283,6 +368,8 @@ def main() -> None:
     before = cleanup(cat, client)
     obs.annotate = lambda *a, **k: None  # the trial writes its own compact annotations
     try:
+        silver_build = build_silver(cat)
+        annotate("notice", "nbp monetary gold trial: silver", silver_build)
         runs = {
             "guard": run("--continue-only"),
             "tables_after_guard": (
