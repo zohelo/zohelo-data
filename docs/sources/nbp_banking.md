@@ -39,7 +39,7 @@ F3:J3), and 'of which:' is read with the heading on its left ('Assets, total, of
 item code is a slug of the sheet and 8 hex digits of the md5 of workbook, sheet and path, so a renamed heading starts
 a new series and two columns with one path fail the unique tests. An empty cell is no row (never 0): the `Own_Funds` sheet leaves
 cells empty for statistical confidentiality (its note), e.g. eligible profit for 2026Q2; so do the PLG-037 sheets
-(the trial counts them). Gold
+(Silver keeps exactly the workbooks' 54,686 numeric cells, Dev trial 46589584278). Gold
 (`poc_build_nbp_banking.sql`): every Silver value, block `capital_adequacy` (one measure per sheet × item) and block
 `credit_survey` (one measure per statistic × question × item), both quarterly, and block `banking_sector` (one measure
 per workbook × sheet × heading path, monthly; the frozen sheets Loans-19 to Loans-22 quarterly), Poland. A period

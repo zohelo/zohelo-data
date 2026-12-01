@@ -75,8 +75,8 @@ gold: [gold.build_nbp_banking]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   nbp_banking_capital_adequacy: {rows: 1800}  # 1,194 measured (Dev trial 46555481004): 24 items x 50 quarters, 2014Q1..2026Q2, less confidential cells
   nbp_banking_credit_survey: {rows: 25400}  # 16,928 measured (the same trial): 2 statistics x 92 series x 92 surveys
-  nbp_banking_sector: {rows: 82000}  # TRIAL
-  poc_build_nbp_banking: {rows: 110000}  # TRIAL
+  nbp_banking_sector: {rows: 82000}  # 54,686 measured (Dev trial 46589584278): 557 monthly and 17 quarterly items, 2009-03..2026-09
+  poc_build_nbp_banking: {rows: 109200}  # 72,808 measured (Dev trial 46589584278): 782 measures, Poland, Q and M
 
 bronze_latest_only: true   # policy #822/#845: a Bronze load removes superseded versions
 # Refresh policy for all layers (D32): nine workbooks of together about 5.9 MB (about 80,000 cells), each replaced
