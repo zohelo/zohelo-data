@@ -3,7 +3,7 @@ name: OpenData organizations, people and locations (bulk ZIP)
 short_name: OpenData organisations
 provider: OpenData
 source_system: opendata_org
-status: silver
+status: parked
 family: E
 kpi: false
 geography: Poland
@@ -38,6 +38,9 @@ research:
   evidence: none
   connection: tested
   blockers:
+  - 'Parked (owner decision O51, 1 Dec 2026, #3482): the public bucket bq-public-datastore no longer exists
+    and the full download on opendata.org now needs an email registration; low value for Poland. Not scheduled;
+    the 5 Mar 2026 snapshot stays loaded as it is. Resume by manual drop (D43) if the owner decides so.'
   - 'Public display: owner decision pending (licence found 28 Oct 2026; archive provenance unconfirmed)'
   - 'Person data: privacy review before any publication'
   references:
