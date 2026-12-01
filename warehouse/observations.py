@@ -272,7 +272,8 @@ SOURCES: dict[str, dict[str, Any]] = {
         "keyed_by": ("geo_map",),
         # the files of the block's entities in another table, read with the block (relation -> table)
         "with": {"dictionary": ("bronze", "dbw_dictionary_items")},
-        # an area's source code is `<NAME> #<position id>`; the map is keyed by the name
+        # an area's source code is `<NAME> #<position id>`; the map is keyed by the name, and by the whole code for
+        # a unit whose name is not one unit (seed dbw_area, D46), which is looked up first
         "map_code": lambda code: code.rsplit(" #", 1)[0],
         # several steps read the Silver and dictionary files: each is downloaded once, then read locally
         "local_input": True,
@@ -616,7 +617,8 @@ def blocks_of(
 def remapped_blocks(table, geo_map: dict[str, str], map_code=None) -> tuple[set[str], str]:
     """Blocks holding a geography code whose mapping differs from the map now, and the map's digest.
     The table's rows are read only when the map changed since they were last checked (table property).
-    ``map_code`` (SOURCES ``map_code``) gives the map's key of a source code that carries more than it."""
+    ``map_code`` (SOURCES ``map_code``) gives the map's key of a source code that carries more than it; a code the map
+    lists whole is looked up whole."""
     digest = sha256(json.dumps(sorted(geo_map.items())).encode()).hexdigest()[:16]
     if table.properties.get(MAP_DIGEST) == digest or table.current_snapshot() is None:
         return set(), digest
@@ -627,9 +629,13 @@ def remapped_blocks(table, geo_map: dict[str, str], map_code=None) -> tuple[set[
         held.column("geography_key").to_pylist(),
     )
     in_map = map_code or (lambda code: code)
-    changed = {
-        block for block, code, key in rows if expected_area(geo_map, code if code is None else in_map(code)) != key
-    }
+
+    def expected(code: str | None) -> str | None:
+        if map_code and code is not None and code in geo_map:  # listed whole (gus_dbw: seed dbw_area, D46)
+            return geo_map[code]
+        return expected_area(geo_map, code if code is None else in_map(code))
+
+    changed = {block for block, code, key in rows if expected(code) != key}
     return changed, digest
 
 
