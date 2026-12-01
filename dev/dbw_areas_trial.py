@@ -331,7 +331,7 @@ def main() -> None:
         con = connect()
         m = new_map(con, cat)
         note("dbw areas trial 1 new map", m)
-        new_rows = con.execute("select source_code, geography_key from nm").arrow()
+        new_rows = con.sql("select source_code, geography_key from nm").to_arrow_table()
 
         def export_new(cat_, source, directory):
             paths, _ = original_export(cat_, source, directory)
