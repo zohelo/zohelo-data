@@ -62,9 +62,36 @@ deliverables:
           - run: python -m ops.repo_check
             expect: all checks ok
         out_of_scope: [cron changes, other sources, the release calendar seed]
+      - key: data/ingestion/release-scheduling/schedules/release-entries
+        type: Task
+        title: Let a schedule entry run on release calendar dates
+        effort: M
+        state: open
+        context: >-
+          Today every schedule entry is a cron (ingestion/common/scheduler.py), so a source that publishes on
+          announced dates is polled on a fixed weekday. warehouse/seeds/release_calendar.csv holds announced
+          release times (reviewed rows; the scraped calendars in silver.releases are out of the scheduler job's
+          reach, which installs only pyyaml and requests and reads the repository). This Task adds a second entry
+          form that takes its slots from the seed, with the same dispatch, catch-up, next-run and O46 rules.
+        files:
+          - edit: ingestion/common/scheduler.py
+          - edit: docs/operating.md
+        steps:
+          - "scheduler.py: an entry has exactly one of `cron` and `release`; `release` is a mapping of source_key (default the entry's source), kpi_key, dataset_key and after_minutes (int 0-1440, default 0); its slots are the distinct release_at + after_minutes of the matching seed rows (csv module, read once); no matching row is a validate problem."
+          - "entry_due, entry_last_slot, entry_next_slot, entry_periodic dispatch on the form; main, catch_up (release entries are always caught up), next_runs and due_loads use them."
+          - "weekly_problems: release entries past Landing count on their real dates (two slots on dates fewer than 7 days apart is a problem); a source with both a release and a cron entry past Landing is a problem."
+          - "docs/operating.md: the release form under the scheduler paragraph and in the source declaration table."
+        acceptance:
+          - "on today's config, schedule --check, next_runs, due_loads and the due entries of every hour of a week are byte for byte as on main"
+          - "a landing-only release entry on the NBP rows is due at 12:15Z on 1 Dec 2026 with after_minutes 60; the full dataflow on the same rows is refused by O46"
+        verify:
+          - run: PYTHONPATH=. python run.py schedule --check
+            expect: exit 0, problems []
+          - run: python -m ops.repo_check
+            expect: all checks ok
+        out_of_scope: [moving any source to release dates, silver.releases as a slot source, the Cloudflare scheduler Worker]
     todo:
       - "Per source: tighten crons to the release patterns of release-comments where they allow fewer runs (GUS sources after the release calendar)"
-      - "Scheduler: support date-specific runs from the release calendar (design first)"
   - key: data/ingestion/release-scheduling/calendar
     title: Release calendar seed
     done_when:
