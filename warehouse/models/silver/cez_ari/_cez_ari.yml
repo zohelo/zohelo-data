@@ -1,0 +1,67 @@
+version: 2
+models:
+  - name: cez_ari_weekly
+    description: >-
+      Centrum e-Zdrowia, "Raport o poradach ambulatoryjnych udzielonych z powodu ostrych infekcji układu
+      oddechowego" (register PLS-039, dane.gov.pl dataset 3413, CC0 1.0), newest CSV file: medical events reported for
+      acute respiratory infections (ari_events, the report's outpatient consultations) and all medical events
+      (all_events), by ISO week (week_start = Monday), age group (18 groups, 0-4 to 85+) and powiat (4-digit TERYT
+      code), weeks 2022-35 to 2024-37, frozen since the file of 16 Sep 2024. Counts as published (the register's
+      "rates" are what the report derives; the file holds counts). Grain: period_label x age_group x area_code.
+      Non-integer text is status unparsed with no value, never 0. Trial run: see ingestion/sources/cez_ari.yaml.
+    tests:
+      - unique:
+          column_name: "concat_ws('|', period_label, age_group, area_code)"
+    columns:
+      - name: entity
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['ari_powiat_weekly']
+      - name: frequency
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['W']
+      - name: period_label
+        description: rok_tydzien as published, ISO year and week 'YYYY-WW'.
+        tests: [not_null]
+      - name: week_start
+        description: Monday of the ISO week.
+        tests: [not_null]
+      - name: season
+        tests: [not_null]
+      - name: season_week
+        tests: [not_null]
+      - name: age_group
+        description: >-
+          grupa_wiekowa; the 2024 file's '05.wrz' and 'paź.14' (labels a spreadsheet turned into dates) are '5-9' and
+          '10-14'.
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['0-4', '5-9', '10-14', '15-19', '20-24', '25-29', '30-34', '35-39', '40-44', '45-49', '50-54', '55-59', '60-64', '65-69', '70-74', '75-79', '80-84', '85+']
+      - name: area_code
+        description: 4-digit TERYT powiat code (teryt_pow left-padded to 4 digits; area_code_published keeps the text).
+        tests: [not_null]
+      - name: ari_events_status
+        description: ok (an integer); unparsed (any other text, no value).
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['ok']
+      - name: all_events_status
+        description: ok (an integer); unparsed (any other text, no value).
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['ok']
+      - name: raw_sha256
+        tests: [not_null]
+      - name: source_version
+        tests: [not_null]
