@@ -1,6 +1,10 @@
 # MetricFlow semantic layer of Gold v1 (docs/model.md): one semantic model per concept
-# metrics table, one metric per concept. A metric is only meaningful at one geography level and
-# one frequency: filter geography_level and frequency in the query (or the view already did).
+# metrics table, one metric per concept. A metrics table holds every source of its concept side by
+# side, each in its own unit (D33: currencies and index bases are never converted) and at every
+# geography level, so a metric is only meaningful for ONE source, ONE unit, ONE geography level and
+# ONE frequency: group by or filter source_system, unit, geography_level and frequency in the query.
+# MetricFlow has no required filter; ops/repo_check.py `semantic models` makes every semantic model on
+# a metrics table declare those dimensions and every metric description name the restriction (#2509).
 semantic_models:
   - name: poc_population
     description: Population, total series only, every source side by side (gold.metrics_population).
@@ -16,6 +20,7 @@ semantic_models:
       - {name: geography_name, type: categorical}
       - {name: geography_level, type: categorical}
       - {name: definition, type: categorical}
+      - {name: unit, type: categorical}
       - {name: frequency, type: categorical}
     measures:
       - {name: population_value, agg: sum, expr: value}
@@ -50,6 +55,7 @@ semantic_models:
       - {name: source_system, type: categorical}
       - {name: geography_name, type: categorical}
       - {name: geography_level, type: categorical}
+      - {name: unit, type: categorical}
       - {name: frequency, type: categorical}
     measures:
       - {name: unemployment_rate_avg, agg: average, expr: value}
@@ -66,19 +72,23 @@ semantic_models:
       - {name: source_system, type: categorical}
       - {name: geography_name, type: categorical}
       - {name: geography_level, type: categorical}
+      - {name: unit, type: categorical}
       - {name: frequency, type: categorical}
     measures:
       - {name: inflation_avg, agg: average, expr: value}
 
   - name: poc_fx
-    description: NBP table A mid rate, PLN per 1 unit of the currency (gold.metrics_fx_rate).
+    description: Exchange rates, PLN per 1 unit of the currency, per source (NBP table A mid rate; ECB) (gold.metrics_fx_rate).
     model: ref('poc_metrics_fx_rate')
     defaults: {agg_time_dimension: period_start}
     entities:
       - {name: fx_row, type: primary, expr: "series_key || '|' || date_key"}
     dimensions:
       - {name: period_start, type: time, expr: date_key, type_params: {time_granularity: day}}
+      - {name: source_system, type: categorical}
       - {name: fx_currency, type: categorical, expr: "json_extract_string(breakdown_json, '$.currency')"}
+      - {name: unit, type: categorical}
+      - {name: frequency, type: categorical}
     measures:
       - {name: fx_rate_avg, agg: average, expr: value}
 
@@ -94,6 +104,7 @@ semantic_models:
       - {name: source_system, type: categorical}
       - {name: geography_name, type: categorical}
       - {name: geography_level, type: categorical}
+      - {name: unit, type: categorical}
       - {name: frequency, type: categorical}
     measures:
       - {name: gdp_per_capita_avg, agg: average, expr: value}
@@ -110,6 +121,7 @@ semantic_models:
       - {name: source_system, type: categorical}
       - {name: geography_name, type: categorical}
       - {name: geography_level, type: categorical}
+      - {name: unit, type: categorical}
       - {name: frequency, type: categorical}
     measures:
       - {name: gdp_volume_growth_avg, agg: average, expr: value}
@@ -117,36 +129,36 @@ semantic_models:
 metrics:
   - name: poc_population
     label: Population (PoC)
-    description: Population of the selected areas; sum over areas of ONE geography level, one source, one definition.
+    description: Population of the selected areas; sum over areas of ONE source, ONE unit, ONE geography level, ONE frequency and one definition.
     type: simple
     type_params: {measure: population_value}
   - name: poc_gdp_current_prices
     label: GDP, current prices (PoC)
-    description: GDP in the source's currency unit; one source at a time.
+    description: GDP in the source's currency; sum over areas of ONE source, ONE unit (currency), ONE geography level and ONE frequency.
     type: simple
     type_params: {measure: gdp_value}
   - name: poc_unemployment_rate
     label: Unemployment rate, LFS (PoC)
-    description: Average of the rate over the chosen period; one frequency and one level at a time.
+    description: Average of the rate over the chosen period and areas, of ONE source, ONE unit, ONE geography level and ONE frequency.
     type: simple
     type_params: {measure: unemployment_rate_avg}
   - name: poc_inflation
     label: Inflation, consumer prices (PoC)
-    description: Average annual rate of change over the chosen period.
+    description: Average annual rate of change over the chosen period and areas, of ONE source, ONE unit, ONE geography level and ONE frequency.
     type: simple
     type_params: {measure: inflation_avg}
   - name: poc_fx_mid_rate
     label: Exchange rate, NBP mid (PoC)
-    description: Average NBP table A mid rate over the chosen period, PLN per 1 unit of the currency.
+    description: Average exchange rate over the chosen period, PLN per 1 unit of the currency (NBP table A mid rate); of ONE source, ONE unit, ONE frequency and ONE currency (fx_currency).
     type: simple
     type_params: {measure: fx_rate_avg}
   - name: poc_gdp_per_capita
     label: GDP per capita
-    description: Average GDP per capita over the chosen period and areas, of ONE source and ONE geography level.
+    description: Average GDP per capita over the chosen period and areas, of ONE source, ONE unit (currency), ONE geography level and ONE frequency.
     type: simple
     type_params: {measure: gdp_per_capita_avg}
   - name: poc_gdp_volume_growth
     label: GDP volume growth
-    description: Average real GDP growth rate over the chosen period and areas, of ONE source and ONE geography level.
+    description: Average real GDP growth rate over the chosen period and areas, of ONE source, ONE unit, ONE geography level and ONE frequency.
     type: simple
     type_params: {measure: gdp_volume_growth_avg}

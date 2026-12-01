@@ -29,8 +29,12 @@ tables and the `poc` namespace stay until the retire Task drops them.
 | `build_check`, `grain_check` | per activated block rows, series, unmatched geography; fact grain check |
 | `coverage` | one row per block a source publishes (Eurostat dataset, BDL subgroup, DBW file, GLEIF/MF file, OpenData member, Landing entity of NBP/WDI/TERYT/PRG): published and landed version, in Bronze, in Silver, Silver rows, status `loaded` / `loading` / `outdated` / `waiting` / `rejected` / `published without data` / `excluded` / `no longer published` (Eurostat: held, but gone from the inventory). Not dbt: each source's `bronze.verify` replaces its own rows from catalogue and table metadata (`ingestion/common/coverage.py`). `excluded` marks a published block outside the scope (Eurostat Comext datasets, from `_control/eurostat/catalogue.json`, rewritten from the whole inventory by every `landing.inspect` and `landing.extract`). A verify that stops before its checks (no snapshot, no Landing file) leaves the previous rows; `checked_at` shows their age. Tells a block that is not offered apart from a block not loaded yet |
 
-Metrics (MetricFlow, `warehouse/semantic_models/gold.yml`): population, GDP at current prices,
-unemployment rate, inflation and NBP exchange rates over the Gold v1 metrics tables.
+Metrics (MetricFlow, `warehouse/semantic_models/gold.yml`): population, GDP at current prices, GDP per capita,
+GDP volume growth, unemployment rate, inflation and NBP exchange rates over the Gold v1 metrics tables. A metrics
+table holds every source of its concept side by side, each in its own unit (D33) and at every geography level, so
+a metric is meaningful only for one source, one unit, one geography level and one frequency: each semantic model
+has those dimensions (`source_system`, `unit`, `geography_level`, `frequency`) and each metric's description says
+so (MetricFlow has no required filter; `repo_check` `semantic models` checks both, #2509).
 A machine-readable catalog of every table, column, test, lineage edge, metric and registry dimension is published after each build (`warehouse/catalog.py`) and shown in the
 portal.
 
