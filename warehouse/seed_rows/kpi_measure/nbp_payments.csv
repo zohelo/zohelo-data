@@ -1,0 +1,6 @@
+kpi_key,source_system,measure_key_pattern,definition,priority,unit_key
+banknotes_coins_in_circulation,nbp_payments,nbp_payments:cash:mln_pln:circulation_total_value,"NBP cash circulation statistics, value of banknotes and coins in circulation at the end of the month, PLN million, Poland",1,mln_pln
+payment_cards_in_issue,nbp_payments,nbp_payments:cards:number:cards_q__total_number,"NBP payment card statistics, total number of payment cards at the end of the quarter, Poland",1,number
+card_transactions_number,nbp_payments,nbp_payments:cards:number:transactions_number_q__total,"NBP payment card statistics, number of payment card transactions in the quarter, total, Poland",1,number
+card_transactions_value,nbp_payments,nbp_payments:cards:pln:transactions_value_q__total,"NBP payment card statistics, value of payment card transactions in the quarter, total, zloty, Poland",1,pln
+atms_number,nbp_payments,nbp_payments:cards:number:atms_q__number_of_atms,"NBP statistics, number of ATMs at the end of the quarter, Poland",1,number

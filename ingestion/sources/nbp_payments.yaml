@@ -1,0 +1,77 @@
+source_system: nbp_payments
+description: "Narodowy Bank Polski — banknotes and coins in circulation (by denomination, monthly; lodgements, withdrawals and frequency rate of return, quarterly) and payment cards, card transactions, ATMs and card acquiring (quarterly and annual), XLSX workbooks"
+
+# Extraction strategy (docs/landing.md). Registers PLG-041 (banknotes and coins in circulation) and PLG-045 (payment
+# cards, card transactions and ATMs), Tasks #3472 and #3473. Bulk feature: NBP publishes each table as one complete
+# workbook at a fixed URL on static.nbp.pl, with the whole history in every release. The nbp.pl pages that link them
+# answer runners with a bot-protection page, which we never work around; the owner copied the file links in a browser
+# (30 Nov 2026, #2873 comment 7275670218), and static.nbp.pl answers runners (robots.txt 404, no rules; Dev probe
+# 46403991867, layout probe 46562110939). Landed through the shared bulk_file pattern, one request at a time; version =
+# Last-Modified, a copy is written only when the SHA-256 changed. Restart unit: one file. Not declared: the Polish
+# copies, the charts on the structure sheet's later pages and the cash reports (PDF). The file name 'aquiring.xlsx'
+# is NBP's own spelling.
+extraction:
+  kind: bulk_file
+  bulk_file:
+    files:
+      # PLG-041
+      - entity: cash_structure          # banknotes and coins in circulation by denomination, end of month (~238 kB)
+        url: https://static.nbp.pl/dane/statystyka/obrot-gotowkowy/structure.xlsx
+        format: raw
+        version: last_modified
+      - entity: cash_flows              # lodgements at and withdrawals from NBP, volume and value, quarterly (~49 kB)
+        url: https://static.nbp.pl/dane/statystyka/obrot-gotowkowy/lodgements-withdrawals.xlsx
+        format: raw
+        version: last_modified
+      - entity: cash_return_rate        # frequency rate of return of banknotes and coins, quarterly (~43 kB)
+        url: https://static.nbp.pl/dane/statystyka/obrot-gotowkowy/frequency-rate.xlsx
+        format: raw
+        version: last_modified
+      # PLG-045
+      - entity: cards                   # payment cards in issue by type, quarterly (~32 kB)
+        url: https://static.nbp.pl/systemy/platniczy/cards_number.xlsx
+        format: raw
+        version: last_modified
+      - entity: card_transactions_number  # number of card transactions, quarterly and annual (~83 kB)
+        url: https://static.nbp.pl/systemy/platniczy/transactions_number.xlsx
+        format: raw
+        version: last_modified
+      - entity: card_transactions_value   # value of card transactions, quarterly and annual (~103 kB)
+        url: https://static.nbp.pl/systemy/platniczy/transactions_value.xlsx
+        format: raw
+        version: last_modified
+      - entity: atms                    # ATMs, CDMs and their transactions, quarterly and annual (~30 kB)
+        url: https://static.nbp.pl/systemy/platniczy/ATMs.xlsx
+        format: raw
+        version: last_modified
+      - entity: acquiring               # merchants, outlets, POS terminals and acquired transactions (~36 kB)
+        url: https://static.nbp.pl/systemy/platniczy/aquiring.xlsx
+        format: raw
+        version: last_modified
+  initial: bulk
+  production: snapshot                  # each workbook holds the whole history, earlier periods revised in place
+  incremental_policy: changed_since_last  # Last-Modified / SHA-256
+  schedule: # UTC; release: the circulation structure monthly (file of 4 Nov 2026 with October), the flow and
+    # return-rate tables and the card tables quarterly (6-7 Oct and 4 Nov 2026), ATMs quarterly (17 Sep 2026). One run a
+    # month after the monthly release: unchanged files are not landed again.
+    - {cron: "37 14 9 * *", run: "full dataflow: landing → bronze → silver → gold → portal"}
+
+landing: 01_landing/nbp_payments/
+archive_policy:
+  move: true
+  retention: {keep_latest: 1, keep_days: 90}
+  prune: report   # each version is the whole history; a revision of past periods replaces them
+bronze: [bronze.nbp_payments_cells, bronze.nbp_payments_rejected_files]
+silver: [silver.nbp_payments_cash, silver.nbp_payments_cards]
+gold: [gold.build_nbp_payments]
+full_rebuild:   # model: {rows: ceiling} (owner policy #822)
+  nbp_payments_cash: {rows: 8700}  # 5,813 measured (layout probe 46562110939): 21 columns x 238 months, 8 x 79 and 4 x 76 quarters
+  nbp_payments_cards: {rows: 25800}  # 17,201 measured (the same probe): 145 items over 11 sheets, quarterly and annual
+  poc_build_nbp_payments: {rows: 34500}  # 23,014 measured (the same probe): every Silver value, Poland
+
+bronze_latest_only: true   # policy #822/#845: a Bronze load removes superseded versions
+# Refresh policy for all layers (D32): eight workbooks of together about 610 kB (about 33,000 cells), each replaced
+# whole after its release; small, rebuilt in full.
+refresh: {mode: full, decided: "D32 + #3472"}
+
+activities: [landing.inspect, landing.extract, landing.verify, bronze.load, bronze.verify, landing.archive, archive.prune]
