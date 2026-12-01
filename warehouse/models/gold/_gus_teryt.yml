@@ -17,3 +17,30 @@ models:
         tests: [not_null]
       - name: value
         tests: [not_null]
+  - name: teryt_locality
+    description: >-
+      Gold entity table (register source, #1192): one row per locality record of the TERYT SIMC catalogue, official
+      variant (register PLS-007), keyed by the register's own identifier simc_code (SYM), at the newest catalogue
+      state. Name, RM locality type code, MZ flag and the basic locality of a part (SYMPOD) as published; the gmina,
+      powiat and voivodeship as TERC:<code> keys of dim_geography, mapped by code ('_X' when TERC does not hold the
+      code). Licence open_data_act_teryt (licence.csv).
+    columns:
+      - name: simc_code
+        description: SIMC identifier (SYM) as published, 7 digits.
+        tests: [not_null, unique]
+      - name: is_independent_name
+        description: The register's MZ column = '1', as silver.teryt_simc reads it.
+      - name: parent_simc_code
+        description: SYMPOD, the basic locality the record is part of; null when the record is the basic locality.
+      - name: gmina_key
+        description: >-
+          TERC:<WWPPGGR> of the record's gmina; '_X' when TERYT TERC does not hold the code (counted in the Dev
+          trial). No relationships test: it would be selected by builds of poc_dim_geography before this table
+          exists.
+        tests: [not_null]
+      - name: powiat_key
+        tests: [not_null]
+      - name: voivodeship_key
+        tests: [not_null]
+      - name: name_pl
+        tests: [not_null]
