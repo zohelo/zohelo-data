@@ -51,7 +51,7 @@ def decode(body: bytes, receipt: dict[str, Any]):
 
 
 def load(budget_minutes: float, landing_root: str = "01_landing", namespace: str = "bronze") -> int:
-    """budget_minutes is unused: four workbooks of together about 4.8 MB (about 470,000 cells kept)."""
+    """budget_minutes is unused: four workbooks of together 4.8 MB (738,980 cells kept, Dev trial 46559835685)."""
     return bulk_bronze.load(
         SOURCE,
         (namespace, TABLE),

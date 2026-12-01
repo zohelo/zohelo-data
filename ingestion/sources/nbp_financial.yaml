@@ -49,12 +49,12 @@ bronze: [bronze.nbp_financial_cells, bronze.nbp_financial_rejected_files]
 silver: [silver.nbp_financial_accounts, silver.nbp_financial_investment_funds]
 gold: [gold.build_nbp_financial]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
-  nbp_financial_accounts: {rows: 172000}  # measured in the Dev trial (PR body)
-  nbp_financial_investment_funds: {rows: 28000}  # measured in the Dev trial (PR body)
-  poc_build_nbp_financial: {rows: 198000}  # measured in the Dev trial (PR body)
+  nbp_financial_accounts: {rows: 172000}  # 114,222 measured (Dev trial 46559835685): krf 55,567 + w-t-w 24,365 + rrf 34,290
+  nbp_financial_investment_funds: {rows: 28000}  # 18,282 measured (the same trial): 277 items x 66 quarters
+  poc_build_nbp_financial: {rows: 198000}  # 130,546 measured (the same trial): Silver less 1,958 marker cells
 
 bronze_latest_only: true   # policy #822/#845: a Bronze load removes superseded versions
-# Refresh policy for all layers (D32): four workbooks of together about 4.8 MB (about 470,000 cells kept), each
+# Refresh policy for all layers (D32): four workbooks of together 4.8 MB (738,980 cells kept), each
 # replaced whole after its release; small, rebuilt in full.
 refresh: {mode: full, decided: "D32 + #3468"}
 

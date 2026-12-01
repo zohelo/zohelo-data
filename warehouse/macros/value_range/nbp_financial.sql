@@ -1,7 +1,8 @@
-{# NBP financial accounts and investment funds (#3468, #3469): Poland, layout probe 46557689077; values in the Dev
-   trial (PR body). Households' financial net worth (S.14, BF.90), million PLN, quarter ends from Q4 2003: bounds
-   1e5-1e7 catch a value in thousands or in billions. Net asset value of all investment funds (Tab.2), million PLN,
-   quarter ends from Q2 2010: bounds 1e4-5e6. The KPIs are draft without a metrics model ('models': []). #}
+{# NBP financial accounts and investment funds (#3468, #3469): Poland, layout probe 46557689077, Dev trial
+   46559835685. Households' financial net worth (S.14, BF.90), million PLN, quarter ends: 511,562 in Q4 2003 (the
+   first), 3,301,412 in Q2 2026 (the last); the bounds 1e5-1e7 catch a value in thousands or in billions. Net asset
+   value of all investment funds (Tab.2), million PLN, quarter ends: 105,877 in Q2 2010 (the first), 458,808 in Q3
+   2026 (the last); bounds 1e4-5e6. The KPIs are draft without a metrics model ('models': []). #}
 {% macro poc_value_range__nbp_financial() %}
     {{ return({
         'bounds': [

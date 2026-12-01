@@ -34,11 +34,13 @@ per item), Poland. Values as published: million PLN (Tab.1: a number of entities
 never summed with their parents.
 
 **Markers and zeros.** The financial accounts files print a number in every cell of the long tables; their zeros
-(about a quarter of the values) are NBP's own and are kept ('Pusta komórka – zjawisko nie występuje': an empty cell
-would be no row). The funds sheets mark '*' (values that do not meet the criterion of statistical confidentiality)
-and '(.)' (no information or no reliable information): Silver keeps them as rows with `cell_status` `confidential` /
-`not_available` and no value; Gold loads no row for them. The note '**Agregated data for Q2 2022 includes estimated
-values' on Tab.2 and Tab.5 sets observation status `estimated` for that quarter on those sheets.
+(39,909 of the 114,222 values, Dev trial 46559835685; 861 of the 2,858 Gold series are 0 over their whole history,
+instruments a sector does not hold) are NBP's own numeric cells and are kept ('Pusta komórka – zjawisko nie
+występuje': an empty cell would be no row). The funds sheets mark '*' (values that do not meet the criterion of
+statistical confidentiality) and '(.)' (no information or no reliable information; 1,153 and 805 cells in the file of
+16 Nov 2026): Silver keeps them as rows with `cell_status` `confidential` / `not_available` and no value; Gold loads
+no row for them. The note '**Agregated data for Q2 2022 includes estimated values' on Tab.2 and Tab.5 sets
+observation status `estimated` for that quarter on those sheets.
 
 **Overlaps.** Eurostat (nasq_10_f_bs, nasa_10_f_bs) and the ECB QSA carry the same accounts for Poland; NBP is the
 national compiler and its own series (O31). The ECB investment fund statistics and KNF data overlap the funds tables.
