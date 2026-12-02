@@ -52,7 +52,7 @@ Every run ends with a coverage annotation: series in Gold over loaded series.
 from __future__ import annotations
 
 import argparse
-from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
+from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, ThreadPoolExecutor, wait
 from concurrent.futures.process import BrokenProcessPool
 from datetime import UTC, datetime
 from fnmatch import fnmatchcase
@@ -69,7 +69,7 @@ from typing import Any
 
 from ingestion.common import bronze_files as bf
 from ingestion.common import entity_tables as et
-from ingestion.common.r2 import catalog, req, s3
+from ingestion.common.r2 import THROTTLE, catalog, req, s3
 from ingestion.common.report import annotate
 
 MODELS = Path(__file__).parent / "entity"
@@ -87,6 +87,9 @@ MIN_REMOVABLE = 10
 # count empty cells, which cost little (AVIA_TF_ACA: 3,633 M Silver rows, 241 MB, built in 26 min;
 # AVIA_TF_ACC: 92 MB in 13 min; Dev runs 43268232691, 43202733905). 6 MB a minute is below both.
 SERIAL_BYTES_PER_MINUTE = 6_000_000
+# Storage requests of one block sent at once (downloads of its files, uploads of its four Gold files). With
+# 3 workers at most 12 requests are open at once.
+IO_THREADS = 4
 MAP_DIGEST = "zohelo.geography_map_digest"  # on gold.<source>_geography: the map its rows were last checked against
 # A DBW file id is <indicator>_<cross-section>_<presentation>_<periodicity>[_<year>]_pl; 570 yearly files
 # are named <indicator>_<cross-section>_<presentation>_<year>_282_pl instead (282 is the period "rok").
@@ -835,16 +838,41 @@ def plan(
     }
 
 
-def fetch(client, uris: list[str], directory: Path, name: str = "silver") -> list[str]:
-    """The block's Silver files (or its files of a ``with`` table, ``name``) as local copies, each read
-    from storage once."""
-    paths = []
-    for number, uri in enumerate(uris):
-        bucket, key = uri.removeprefix("s3://").split("/", 1)
-        path = directory / f"{name}-{number:04d}.parquet"
-        bf.retry(lambda b=bucket, k=key, p=path: client.download_file(b, k, str(p)), "silver_file")
-        paths.append(str(path))
-    return paths
+_CLIENT: list = []  # the worker process's storage client, made on its first block and kept (open connections)
+
+
+def worker_client():
+    """One storage client per process: a client per block opened new connections to R2 for every block."""
+    if not _CLIENT:
+        _CLIENT.append(s3())
+    return _CLIENT[0]
+
+
+def fetch(client, files: dict[str, list[str]], directory: Path) -> dict[str, list[str]]:
+    """The block's files as local copies, each read from storage once (name -> URIs: ``silver`` and each
+    ``with`` relation -> local paths in the same order). Up to IO_THREADS files are read at a time: a DBW
+    block is several yearly files, each with its dictionary file, and read one after the other their round
+    trips were most of a small block's time (run 46767632398)."""
+    jobs = []
+    for name, uris in files.items():
+        for number, uri in enumerate(uris):
+            bucket, key = uri.removeprefix("s3://").split("/", 1)
+            jobs.append((name, bucket, key, directory / f"{name}-{number:04d}.parquet"))
+
+    def one(job: tuple[str, str, str, Path]) -> str:
+        _, bucket, key, path = job
+        bf.retry(lambda: client.download_file(bucket, key, str(path)), "silver_file")
+        return str(path)
+
+    if len(jobs) < 2:
+        local = [one(job) for job in jobs]
+    else:
+        with ThreadPoolExecutor(max_workers=IO_THREADS) as pool:
+            local = list(pool.map(one, jobs))  # in the order of ``jobs``
+    out: dict[str, list[str]] = {name: [] for name in files}
+    for job, path in zip(jobs, local, strict=True):
+        out[job[0]].append(path)
+    return out
 
 
 def work(source: str, item: dict[str, Any], lookups: dict[str, str], memory: str, tmp_root: str, prefix: str) -> dict:
@@ -858,15 +886,20 @@ def work(source: str, item: dict[str, Any], lookups: dict[str, str], memory: str
     spec = SOURCES[source]
     work_dir = Path(tempfile.mkdtemp(prefix=f"gold-{source}-", dir=tmp_root))
     started = time.monotonic()
+    waited = THROTTLE.waited  # this process's throttle waits so far: the block's share is reported
+    phases: dict[str, float] = {}
+    out["phases"] = phases
     try:
-        client, bucket = s3(), req("STORAGE_LAKEHOUSE_BUCKET_NAME")
+        client, bucket = worker_client(), req("STORAGE_LAKEHOUSE_BUCKET_NAME")
+        extra = item.get("with", {})
+        if spec.get("local_input"):  # the Silver files (unless scanned) and the `with` files, read together
+            local = fetch(client, {**({} if item.get("scan") else {"silver": item["paths"]}), **extra}, work_dir)
+            extra = {relation: local[relation] for relation in extra}
         if item.get("scan"):
             inputs = scan_local(item["scan"], work_dir)
         else:
-            inputs = fetch(client, item["paths"], work_dir) if spec.get("local_input") else item["paths"]
-        extra = item.get("with", {})
-        if spec.get("local_input"):
-            extra = {relation: fetch(client, paths, work_dir, relation) for relation, paths in extra.items()}
+            inputs = local["silver"] if spec.get("local_input") else item["paths"]
+        phases["read"] = time.monotonic() - started
         build = work_dir / "build.parquet"
         try:
             if item.get("missing"):
@@ -920,16 +953,25 @@ def work(source: str, item: dict[str, Any], lookups: dict[str, str], memory: str
                     row_group_size=ROW_GROUP,
                 )
         except entity.EntityModelError as exc:  # verdict on the block under this recipe
+            phases["sql"] = time.monotonic() - started - phases["read"]
             out.update(status="rejected", error=str(exc)[:1000])
             return out
+        phases["sql"] = time.monotonic() - started - phases["read"]
         geography = str(work_dir / "geography.parquet").replace("'", "''")
         pairs = duckdb.sql(f"select geography_source_code, geography_key from read_parquet('{geography}')").fetchall()
         recipe = f"{item['recipe']}.{geography_digest(pairs)}"
-        for name in TABLES:
+
+        def put(name: str) -> str:
             path = work_dir / f"{name}.parquet"
             content = sha256(path.read_bytes()).hexdigest()[:16]
             key = f"{prefix}{source}/{name}/{block}/{recipe}.{content}.parquet"
-            out["uris"][name] = upload_new(client, bucket, key, path, recipe)
+            return upload_new(client, bucket, key, path, recipe)
+
+        # the four files at once: each is a check, an upload and a verification, and no table points to any of
+        # them until the run commits, so the order of the uploads does not matter
+        with ThreadPoolExecutor(max_workers=IO_THREADS) as pool:
+            out["uris"] = dict(zip(TABLES, pool.map(put, TABLES), strict=True))
+        phases["write"] = time.monotonic() - started - phases["read"] - phases["sql"]
         out.update(
             status="ok",
             rows=reports["observations"]["rows"],
@@ -941,6 +983,7 @@ def work(source: str, item: dict[str, Any], lookups: dict[str, str], memory: str
     finally:
         shutil.rmtree(work_dir, ignore_errors=True)
         out["seconds"] = round(time.monotonic() - started, 1)
+        phases["throttle_wait"] = THROTTLE.waited - waited
 
 
 def run(argv=None) -> dict[str, Any]:
@@ -1007,10 +1050,15 @@ def run(argv=None) -> dict[str, Any]:
         waiting: list[str] = []
         pending: list[dict[str, Any]] = []
         slowest: list[tuple[float, str, int]] = []
+        # worker seconds of the blocks built or rejected, by phase (read the inputs, run the SQL, write the four
+        # files, of which waiting for throttled requests); with `commit_seconds` they show where a run's time goes
+        phase_seconds: dict[str, float] = {}
+        commit_seconds = 0.0
         last_commit = time.monotonic()
 
         def commit(removed: list[str] | None = None) -> None:
-            nonlocal pending, last_commit
+            nonlocal pending, last_commit, commit_seconds
+            commit_started = time.monotonic()
             bad = [r for r in pending if r["status"] == "rejected"]
             # observations last: a block counts as built only when every table holds its recipe
             for name in (*(n for n in TABLES if n != "observations"), "observations"):
@@ -1035,12 +1083,15 @@ def run(argv=None) -> dict[str, Any]:
             )
             built.extend(r for r in pending if r["status"] == "ok")  # in Gold only once committed
             pending, last_commit = [], time.monotonic()
+            commit_seconds += last_commit - commit_started
 
         def account(result: dict[str, Any]) -> None:
             if result["status"] == "failed":
                 failed.append({"block": result["block"], "error": result["error"][:200]})
                 return
             pending.append(result)
+            for phase, seconds in result.get("phases", {}).items():
+                phase_seconds[phase] = phase_seconds.get(phase, 0.0) + seconds
             if result["status"] == "ok":
                 totals["built"] += 1
                 built_by_group[groups[result["block"]]] += 1
@@ -1140,6 +1191,8 @@ def run(argv=None) -> dict[str, Any]:
         "failed_blocks": failed[:5],
         "waiting_for_a_longer_run": waiting[:8],
         "slowest": [list(s) for s in sorted(slowest, reverse=True)[:5]],
+        "worker_seconds": {phase: round(seconds) for phase, seconds in sorted(phase_seconds.items())},
+        "commit_seconds": round(commit_seconds),
         "minutes": round(minutes, 1),
         "rows_per_minute": round(totals["rows"] / minutes) if minutes else 0,
     }
