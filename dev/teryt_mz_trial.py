@@ -62,11 +62,18 @@ def compiled() -> dict:
     if proc.returncode != 0:
         raise RuntimeError("dbt compile failed: " + proc.stdout[-2500:])
     manifest = json.loads((ROOT / "warehouse/target/manifest.json").read_text())
-    return {
-        n["name"]: {"sql": n["compiled_code"], "relation": n["relation_name"]}
+    out = {
+        n["name"]: {"sql": n["compiled_code"], "relation": n["relation_name"], "deps": n["depends_on"]["nodes"]}
         for n in manifest["nodes"].values()
         if n.get("resource_type") == "model" and n["name"] in MODELS
     }
+    seeds = {}
+    for dep in out["poc_map_geography"]["deps"]:
+        node = manifest["nodes"].get(dep, {})
+        if node.get("resource_type") == "seed":
+            seeds[node["name"]] = {"relation": node["relation_name"], "path": str(ROOT / "warehouse" / node["original_file_path"])}
+    out["_seeds"] = seeds
+    return out
 
 
 def q(con, sql: str):
@@ -90,7 +97,17 @@ def main() -> int:
         )
     ]
     con.execute("create table simc as " + m["teryt_simc"]["sql"])
-    con.execute("create table map_geo as " + m["poc_map_geography"]["sql"])
+    map_sql = m["poc_map_geography"]["sql"]
+    rep["seeds_local"] = []
+    for name, seed in m["_seeds"].items():
+        try:
+            con.execute(f"select 1 from {seed['relation']} limit 0")
+        except duckdb.Error:
+            # a seed merged to main but not yet built in production: read it from the branch's CSV
+            con.execute(f"create table seed_{name} as select * from read_csv(?, header = true)", [seed["path"]])
+            map_sql = map_sql.replace(seed["relation"], f"seed_{name}")
+            rep["seeds_local"].append(name)
+    con.execute("create table map_geo as " + map_sql)
     sql = m["teryt_locality"]["sql"]
     for name, local in (("teryt_simc", "simc"), ("poc_map_geography", "map_geo")):
         if m[name]["relation"] not in sql:
@@ -158,7 +175,7 @@ def main() -> int:
     print(json.dumps(rep, indent=2, default=str))
     annotate("error" if problems else "notice", "teryt mz trial: summary", {k: rep[k] for k in (
         "gold_rows", "prod_silver_rows", "has_common_name", "source_version", "source_version_vs_bronze",
-        "silver_diff_vs_prod", "seconds", "problems")})  # fmt: skip
+        "silver_diff_vs_prod", "seeds_local", "seconds", "problems")})  # fmt: skip
     annotate("notice", "teryt mz trial: bronze MZ", rep["bronze_mz"])
     annotate("notice", "teryt mz trial: production gold", {k: rep.get(k) for k in (
         "gold_prod_rows", "gold_diff_vs_prod", "prod_independent_name", "gold_prod")})  # fmt: skip
