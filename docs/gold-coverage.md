@@ -210,7 +210,8 @@ breakdown and never folded into the plain frequency (D45): its kind goes into th
 `@<frequency>`. `YTD` (from January, the first quarter or the first half-year to the named month, quarter or
 half-year; M, Q or S, on the first day of the closing period), `3Y` (three-year data; A) and `Y<MM>` (a
 full year that starts in month MM; A), the last two on 1 January of the year the source gives. Values stay
-as published: a year to date is never differenced into months. First used by GUS DBW.
+as published: a year to date is never differenced into months. First used by GUS DBW; GUS BDL since D48
+(`styczeń-<month>` and `1-3 kwartały` as `YTD`, `pierwsze` and `drugie półrocze` as plain half-years).
 
 ### 7. Labels from the Silver dictionaries
 
