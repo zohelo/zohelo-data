@@ -69,21 +69,31 @@ def check_time() -> None:
 
 TREE_KEY = "_control/gus_bdl/subjects.json"  # lakehouse bucket; a control file, not source data
 TREE_DAYS = 7
+TREE_WAIT_SECONDS = 15 * 60  # a job that does not walk waits this long for job 0's first tree
 
 
-def subject_tree(api: Bdl) -> list[dict[str, Any]]:
+def subject_tree(api: Bdl, walk: bool = True) -> list[dict[str, Any]]:
     """Every BDL subject (id, name, parentId, hasVariables), walked from the API at most once a
     week and kept as a control file, so parallel jobs and repeated runs do not spend the key's
-    12 h limit on the same ~400-request walk (#899 review)."""
+    12 h limit on the same ~400-request walk (#899 review).
+
+    walk=False (jobs 1…n-1 of a parallel run): never walk while a tree is held, however old;
+    job 0 renews it. Three jobs walking at once exceeded the key's 500 requests per 15 min
+    (#3557). With no tree held at all, wait for job 0's, then walk as a last resort."""
     import botocore.exceptions
 
     client, bucket = s3(), req("STORAGE_LAKEHOUSE_BUCKET_NAME")
-    try:
-        held = json.loads(client.get_object(Bucket=bucket, Key=TREE_KEY)["Body"].read())
-        if (datetime.now(UTC) - datetime.fromisoformat(held["walked_at"])).days < TREE_DAYS:
-            return held["subjects"]
-    except (botocore.exceptions.ClientError, KeyError, ValueError):
-        pass
+    waited_until = time.monotonic() + (0 if walk else TREE_WAIT_SECONDS)
+    while True:
+        try:
+            held = json.loads(client.get_object(Bucket=bucket, Key=TREE_KEY)["Body"].read())
+            if not walk or (datetime.now(UTC) - datetime.fromisoformat(held["walked_at"])).days < TREE_DAYS:
+                return held["subjects"]
+        except (botocore.exceptions.ClientError, KeyError, ValueError):
+            pass
+        if time.monotonic() >= waited_until:
+            break
+        time.sleep(30)
     keep = ("id", "name", "parentId", "hasVariables", "levels", "years")
     subjects = [{k: s.get(k) for k in keep} for s in api.all_subjects()]
     body = {"walked_at": datetime.now(UTC).isoformat(), "subjects": subjects}
@@ -105,13 +115,16 @@ def entry(api: Bdl, subject: dict[str, Any], parents: dict[str, str]) -> dict[st
     }
 
 
-def missing_subgroups(api: Bdl, held: dict[str, str], only: list[str] | None = None) -> list[dict[str, Any]]:
-    """Subgroups with no complete Landing version (only: just these, without listing every subgroup)."""
+def missing_subgroups(
+    api: Bdl, held: dict[str, str], only: list[str] | None = None, walk: bool = True
+) -> list[dict[str, Any]]:
+    """Subgroups with no complete Landing version (only: just these, without listing every subgroup;
+    walk: subject_tree may renew the tree)."""
     if only:
         parents: dict[str, str] = {}
         subjects = [api.get(f"/subjects/{sid}", lang="pl") for sid in only]
     else:
-        tree = subject_tree(api)
+        tree = subject_tree(api, walk)
         parents = {s["id"]: s["parentId"] for s in tree if not s.get("hasVariables")}
         subjects = [s for s in tree if s.get("hasVariables")]
     return [entry(api, subject, parents) for subject in subjects if subject["id"] not in held]
@@ -666,7 +679,8 @@ def main(
     api = Bdl.shared()
     api.deadline = HARD_DEADLINE
     held = landing_versions(client, bucket)
-    todo = [s for s in missing_subgroups(api, held, only) if s["id"] not in (exclude or set())]
+    walk = shard is None or shard[0] == 0  # one walker per run: job 0 (#3557)
+    todo = [s for s in missing_subgroups(api, held, only, walk) if s["id"] not in (exclude or set())]
     if shard:
         todo = [s for s in todo if int(sha256(s["id"].encode()).hexdigest(), 16) % shard[1] == shard[0]]
     todo = todo[:limit]

@@ -69,15 +69,18 @@ class Bdl:
     def get_raw(self, path: str, **params: Any) -> tuple[str, bytes, dict]:
         """(final URL, exact response bytes, parsed JSON) of one request."""
         params.setdefault("format", "json")
+        last = "no attempt"
         for attempt in range(8):
             self._wait()
             self.calls.append(time.monotonic())
             self.requests += 1
             try:
                 response = self.session.get(f"{BASE}{path}", params=params, timeout=60)
-            except (requests.ConnectionError, requests.Timeout):
+            except (requests.ConnectionError, requests.Timeout) as exc:
+                last = type(exc).__name__
                 time.sleep(2**attempt)
                 continue
+            last = f"HTTP {response.status_code}"
             if response.status_code == 429:  # the server's count (other processes within 12 h included)
                 reset = response.headers.get("X-Rate-Limit-Reset") or response.headers.get("Retry-After") or "60"
                 pause = min(max(float(reset) if reset.replace(".", "").isdigit() else 60, 5), 900)
@@ -90,7 +93,7 @@ class Bdl:
                 continue
             response.raise_for_status()
             return response.url, response.content, response.json()
-        raise RuntimeError(f"BDL API kept failing: {path} {params}")
+        raise RuntimeError(f"BDL API kept failing ({last}): {path} {params}")
 
     def pages(self, path: str, **params: Any) -> Iterator[dict]:
         page = 0
