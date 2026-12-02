@@ -172,13 +172,42 @@ def checks_b(con) -> dict:
 def poland(con) -> list:
     return con.execute(
         f"""with k as (
-               select {KIND} as kind, o.frequency, o.measure_key, m.measure_name, o.date_key, o.value, o.period_label
+               select {KIND.replace("measure_key", "o.measure_key")} as kind, o.frequency, o.measure_key, m.measure_name, o.date_key, o.value, o.period_label
                from o_b as o join s_b as s using (series_key) join m_b as m on m.measure_key = o.measure_key
                where o.geography_key = 'PL' and s.is_total and (o.measure_key like '%:YTD@%' or o.frequency = 'S')
                qualify row_number() over (partition by o.series_key order by o.date_key desc) = 1)
            select kind, frequency, measure_key, left(measure_name, 100), date_key::varchar, value, period_label from k
            qualify row_number() over (partition by kind, frequency order by measure_key) <= 3 order by 1, 2, 3"""
     ).fetchall()
+
+
+def zeros(con, cat, silver: dict, cands: list[str]) -> dict:
+    """Exact zeros: share in A and B, and in Silver of the newly placed labels by channel, sign and text."""
+    paths = sorted({p for b in cands for p in silver[b]["paths"]})
+    con.execute(
+        f"create or replace table sx as select subgroup_id, channel, attribute, value_text, value, "
+        f"lower(trim(json_extract_string(dimension_values, '$[0]'))) as first_label from {files(paths)}"
+    )
+    con.execute(f"delete from sx where not regexp_matches(first_label, '{X_FIRST}')")
+    q = lambda sql: con.execute(sql).fetchall()  # noqa: E731
+    return {
+        "A zeros, rows": q("select count(*) filter (where value = 0), count(*) from o_a")[0],
+        "A zeros by freq": q("select frequency, count(*) filter (where value = 0), count(*) from o_a group by 1"),
+        "new labels silver (channel, attribute, rows, with value, zeros)": q(
+            "select channel, attribute, count(*), count(value), count(*) filter (where value = 0) from sx "
+            "group by all order by 3 desc limit 12"
+        ),
+        "zero value_text": q("select value_text, count(*) from sx where value = 0 group by 1 order by 2 desc limit 5"),
+        "zeros by subgroup (sub, zeros, with value)": q(
+            "select subgroup_id, count(*) filter (where value = 0), count(value) from sx group by 1 "
+            "order by 2 desc limit 12"
+        ),
+        "plain labels of the same subgroups, zeros (channel, attribute, zeros, with value)": q(
+            f"select channel, attribute, count(*) filter (where value = 0), count(value) from "
+            f"{files(paths)} where not regexp_matches(lower(trim(json_extract_string(dimension_values, '$[0]'))), "
+            f"'{X_FIRST}') group by all order by 4 desc limit 8"
+        ),
+    }
 
 
 def cleanup(cat, client) -> dict:
@@ -281,6 +310,7 @@ def main() -> None:
                 f"qualify row_number() over (partition by {KIND}, frequency order by points desc) <= 3 order by 1"
             ).fetchall(),
         )
+        note("bdl periods trial 8 exact zeros", zeros(con, cat, silver, cands))
         con.close()
     except Exception:
         note("bdl periods trial failed", {"traceback": traceback.format_exc()[-3000:]}, "error")
