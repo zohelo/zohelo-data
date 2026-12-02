@@ -70,8 +70,18 @@ The source's rules for the per-block Gold load (`gold.observations`, D35; the sh
 
 **Measure key.** The rule of `poc_build_bdl.sql`, read from the subgroup's own Silver file
 (`gold_gus_bdl_labels.sql`): label positions where no variable of the subgroup says `ogółem` name the measure; a
-first label that names a month, a quarter or `rok` becomes the frequency and the date. A cumulative period (`1-3
-kwartały`, `styczeń-maj`, `półrocze`) cannot be placed and is counted as not loaded. The curated stage's hand-made
+first label that names a month, a quarter, a half-year (`pierwsze półrocze`, `drugie półrocze`: `S`, 1 January and 1
+July) or `rok` becomes the frequency and the date. A cumulative period from January is its own measure (D45, D48):
+`styczeń-<month>` is `YTD` monthly and `1-3 kwartały` `YTD` quarterly, on the first day of the closing month or
+quarter, with `:YTD` before `@<frequency>` in the measure key; the value stays as published, never differenced. The
+plain `styczeń` and `1 kwartał` inside such a run keep their plain monthly and quarterly keys, as GUS labels them. A
+cumulative label that does not start in January or the first quarter would be counted as not loaded (`cumulative
+period not from January`); BDL has none (Dev probe 46813357368: 14 period labels in 48 subgroups, 27.3 M Silver
+rows with a value, all now placed). Subgroups P2552 and P2798 hold no value at all (every cell empty or a 0 under a
+no-value sign; Dev probe 46813974707) and stay rejected as empty: no period rule loads them. Some subgroups label a
+stock at the end of a period this way (the REGON counts P3007, P3008, P2613, P2615: `1 kwartał`, `pierwsze półrocze`,
+`1-3 kwartały`, `rok`); their values stay as published and under the label's kind, so one quarterly stock is split
+over four measures (Q, S, YTD@Q, A). The curated stage's hand-made
 exceptions (measure positions of two subgroups, chained price bases, year and level filters) are not part of the
 rule.
 

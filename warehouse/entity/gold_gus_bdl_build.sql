@@ -7,8 +7,10 @@
 --   silver    the subgroup's file of silver.bdl_observations
 --   names     gold.coverage rows of GUS BDL (block_id, block_name)
 -- Every row is shaped on its own with these lookups: nothing is grouped or ranked by series here.
---   measure_key = gus_bdl:<subgroup>:<measure unit>[:<measure labels>]@<frequency>
---   date_key    = 1 January of the year, or the first day of the month or quarter the first label names
+--   measure_key = gus_bdl:<subgroup>:<measure unit>[:<measure labels>][:YTD]@<frequency>; YTD is a
+--                 cumulative period from January (D45; `labels`), its own measure beside the plain one
+--   date_key    = 1 January of the year, or the first day of the month, quarter or half-year the first label
+--                 names (for a year to date: the closing month or quarter)
 --   unit        = the measure unit as published (D33); nothing is converted
 --   no value    = a 0 under a no-value sign (`signs`) is not a value and is not loaded (#2852); a number
 --                 other than 0 under such a sign is kept
@@ -34,16 +36,21 @@ select
     || ':'
     || coalesce(s.measure_unit, '-')
     || coalesce(':' || nullif(l.measure_label, ''), '')
+    || coalesce(':' || l.period_kind, '')
     || '@'
     || l.frequency as measure_key,
     coalesce(n.block_name, s.subgroup_id)
     || coalesce(' — ' || nullif(l.measure_label, ''), '')
     || ' — '
     || coalesce(s.measure_unit, '-')
+    || case when l.period_kind = 'YTD' then ' — year to date' else '' end
     || ' ['
     || l.frequency
     || ']' as measure_name,
-    l.measure_label as measure_codes,
+    case
+        when l.period_kind is null then l.measure_label
+        else concat_ws(':', nullif(l.measure_label, ''), l.period_kind)
+    end as measure_codes,
     coalesce(s.measure_unit, '-') as unit_code,
     coalesce(s.measure_unit, '-') as unit_name,
     case when c.unit_code is null then u.geography_source_code else u.twin_code end as geography_source_code,
