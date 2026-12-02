@@ -5,7 +5,7 @@ select
     case
         when s.value is null then 'empty value'
         when s.value = 0 and z.sign is not null then 'no-value sign'
-        else 'cumulative period'
+        else 'cumulative period not from January'
     end as reason,
     count(*) as row_count
 from silver as s
