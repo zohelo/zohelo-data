@@ -62,6 +62,7 @@ topics:
 # Shared Gold built by the dbt project (conformed dimensions and facts across sources). A source's own Gold tables
 # (its build stage) are in its ingestion/sources/<source>.yaml `gold:` (warehouse/declared.py, docs/source-registration.md).
 gold: [gold.frequency,  # seed warehouse/seeds/frequency.csv
+       gold.nuts_pl,  # seed warehouse/seeds/nuts_pl.csv: every Polish NUTS code of Eurostat (D47), read by dim_geography
        gold.domain,  # seed warehouse/seeds/domain.csv
        gold.kpi_dimension,  # catalogue: dimensions per KPI and measure
        gold.kpi, gold.kpi_measure, gold.unit, gold.unit_map,  # code lists kept as rows per source: warehouse/seed_rows/<name>/ (D36; units D33)

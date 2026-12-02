@@ -5,8 +5,12 @@
    Natural keys: 'PL' (country iso2), 'TERC:<code>' (Polish units), 'NUTS:<code>' (NUTS areas
    without a TERC unit), 'BDL:<id>' (BDL podregiony), 'EUROSTAT:<code>' / 'WB:<code>' / 'OECD:<code>'
    (aggregates), '_T', '_Z', '_X'. Hierarchy for Poland: Polska → makroregion → województwo →
-   region (only Mazowieckie splits) → podregion → powiat → gmina. #}
+   region (only Mazowieckie splits) → podregion → powiat → gmina. Polish NUTS codes of earlier NUTS versions
+   (seed nuts_pl, D47) are areas of their own, 'NUTS:<code>', outside the hierarchy (no parent_key): they are
+   linked to today's areas by the attributes nuts_relation and nuts_related_keys only, never restated. #}
 with nuts_pl as ({{ poc_nuts_pl() }}),
+
+nuts_codes as (select * from {{ ref('nuts_pl') }}),
 
 oecd_areas as ({{ poc_oecd_areas() }}),
 
@@ -206,24 +210,50 @@ regiony as (
     where level_name = 'region'
 ),
 
--- BDL podregiony (level 4): no TERC code; the parent voivodeship is in the unit id (characters 3–4).
+-- BDL podregiony (level 4): no TERC code; the parent voivodeship is in the unit id (characters 3–4); the NUTS 3
+-- code from seed nuts_pl (D47).
 podregiony as (
     select
-        'BDL:' || unit_id as geography_key,
-        name as name_en,
-        name as name_pl,
+        'BDL:' || u.unit_id as geography_key,
+        u.name as name_en,
+        u.name as name_pl,
         5 as level,
         'podregion' as level_name,
-        'TERC:' || substr(unit_id, 3, 2) as parent_key,
+        'TERC:' || substr(u.unit_id, 3, 2) as parent_key,
         cast(null as varchar) as iso2,
         cast(null as varchar) as iso3,
-        cast(null as varchar) as nuts_code,
+        n.nuts_code,
         cast(null as varchar) as terc_code,
-        unit_id as bdl_unit_id,
+        u.unit_id as bdl_unit_id,
         cast(null as varchar) as wb_code,
         false as is_aggregate
-    from bdl_units
-    where level = 4
+    from bdl_units as u
+    left join nuts_codes as n on n.geography_key = 'BDL:' || u.unit_id and n.relation = 'current'
+    where u.level = 4
+),
+
+-- Polish NUTS codes of earlier NUTS versions (and of the statistical regions of 2001), and the extra-regio and
+-- not-regionalised codes (seed nuts_pl, D47): each its own area, level by the code's NUTS level, no parent (the
+-- attributes nuts_relation and nuts_related_keys say how it relates to today's areas; nothing is aggregated or
+-- restated through them).
+former_nuts_pl as (
+    select
+        'NUTS:' || nuts_code as geography_key,
+        name_en,
+        cast(null as varchar) as name_pl,
+        case nuts_level when 1 then 2 when 2 then 3 else 5 end as level,
+        case when relation in ('extra_regio', 'not_regionalised') then relation else 'former_nuts' || nuts_level end
+            as level_name,
+        cast(null as varchar) as parent_key,
+        cast(null as varchar) as iso2,
+        cast(null as varchar) as iso3,
+        nuts_code,
+        cast(null as varchar) as terc_code,
+        cast(null as varchar) as bdl_unit_id,
+        cast(null as varchar) as wb_code,
+        false as is_aggregate
+    from nuts_codes
+    where relation <> 'current'
 ),
 
 -- NUTS regions of other countries, from the Eurostat GEO code list (geo_shapes): level by code length.
@@ -351,6 +381,8 @@ members as (
     union all
     select * from podregiony
     union all
+    select * from former_nuts_pl
+    union all
     select * from foreign_nuts
     union all
     select * from aggregates
@@ -373,10 +405,16 @@ select
     m.bdl_unit_id,
     m.wb_code,
     m.is_aggregate,
+    -- how a Polish NUTS code relates to today's areas (seed nuts_pl, D47): current, same_area, within, union,
+    -- extra_regio or not_regionalised, and the keys it relates to (space-separated); null for areas without a
+    -- Polish NUTS code
+    n.relation as nuts_relation,
+    n.related_keys as nuts_related_keys,
     -- flattened Polish hierarchy for drill-down: country → województwo → powiat
     case
         when m.level >= 1 and m.terc_code is not null then 'PL'
-        when m.level_name in ('makroregion', 'region', 'podregion') then 'PL'
+        when m.level_name in ('makroregion', 'region', 'podregion', 'extra_regio', 'not_regionalised') then 'PL'
+        when m.level_name like 'former_nuts%' then 'PL'
         when m.level_name like 'nuts%' then m.parent_key
         else m.geography_key
     end as country_key,
@@ -398,4 +436,5 @@ select
     t.state_date as teryt_state_date
 from members as m
 left join terc as t on m.terc_code = t.terc_code
+left join nuts_codes as n on m.nuts_code = n.nuts_code and m.geography_key = n.geography_key
 qualify row_number() over (partition by m.geography_key order by m.name_en) = 1
