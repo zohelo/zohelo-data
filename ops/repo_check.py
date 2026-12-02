@@ -1521,6 +1521,51 @@ def seed_files(files: list[Path]) -> list[str]:
         f"warehouse/models/gold/seed_rows/{name}.sql: no folder warehouse/seed_rows/{name}/"
         for name in sorted(set(models) - set(lists))
     ]
+    seeds = {f.stem for f in files if f.parent == Path("warehouse/seeds") and f.suffix == ".csv"}
+    owners = {
+        name.removeprefix("gold."): source
+        for source, config in declared.sources().items()
+        for name in config.get("gold") or []
+        if name.removeprefix("gold.") in seeds
+    }
+    texts = {
+        f.name: (ROOT / f).read_text(encoding="utf-8")
+        for f in files
+        if f.parent == Path("warehouse/seeds") and f.suffix in (".yml", ".yaml") and (ROOT / f).exists()
+    }
+    problems += seed_properties_problems(texts, owners, sources)
+    return problems
+
+
+def seed_properties_problems(texts: dict[str, str], owners: dict[str, str], sources: set[str]) -> list[str]:
+    """Where a dbt seed's properties are written (D34, docs/source-registration.md, "Seeds of one source"); pure.
+    texts: file name in warehouse/seeds/ -> its text; owners: seed -> the source whose `gold:` lists it. A seed of
+    one source is described in warehouse/seeds/_<source_system>.yml, a shared seed (warehouse.yaml `gold`) in
+    _seeds.yml, so a new source appends to no shared file."""
+    problems = []
+    for file, text in sorted(texts.items()):
+        where = f"warehouse/seeds/{file}"
+        stem = file.rsplit(".", 1)[0]
+        source = stem[1:] if stem.startswith("_") else None
+        if stem != "_seeds" and source not in sources:
+            problems.append(f"{where}: seed properties go in _seeds.yml (shared) or _<source_system>.yml")
+            continue
+        entries = (yaml.safe_load(text) or {}).get("seeds") or []
+        for entry in entries:
+            name = entry.get("name") if isinstance(entry, dict) else None
+            owner = owners.get(name)
+            if owner and stem == "_seeds":
+                problems.append(
+                    f"{where}: seed {name} is listed in `gold:` of ingestion/sources/{owner}.yaml; describe it "
+                    f"in warehouse/seeds/_{owner}.yml"
+                )
+            elif owner and source != owner:
+                problems.append(f"{where}: seed {name} belongs to {owner}; describe it in warehouse/seeds/_{owner}.yml")
+            elif not owner and stem != "_seeds":
+                problems.append(
+                    f"{where}: seed {name} is not in `gold:` of ingestion/sources/{source}.yaml; a shared seed "
+                    "is described in warehouse/seeds/_seeds.yml"
+                )
     return problems
 
 
