@@ -269,19 +269,28 @@ def main(blocks: list[str]) -> None:
             },
         )
         note(
-            "nuts final 5 Poland spot values (block, area, name, nuts_relation, date, value, measure)",
+            "nuts final 5 rows by area kind (block, level_name of the area, rows, areas)",
             q(
-                """select o.block_id, o.geography_key, g.name, g.nuts_relation, o.date_key::varchar, o.value,
-                          left(o.measure_key, 60)
-                   from o_b as o join s_b as s using (series_key) left join geo as g using (geography_key)
-                   where s.is_total and (o.geography_key in ('PL', 'TERC:14', 'NUTS:PL91', 'NUTS:PL12')
-                         or o.geography_key like 'BDL:%' or o.geography_key like 'NUTS:PL1%')
-                   qualify row_number() over (partition by o.block_id, o.geography_key order by o.date_key desc,
-                                              o.measure_key) = 1
-                   order by 1, 2 limit 40"""
+                """select o.block_id, coalesce(g.level_name, o.geography_key), count(*), count(distinct o.geography_key)
+                   from o_b as o left join geo as g on g.geography_key = o.geography_key group by all order by 1, 2"""
             ),
         )
-    note("nuts final 6 cleanup", {"cleanup": cleanup(cat, client), "minutes": round((time.monotonic() - started) / 60, 1)})
+        note(
+            "nuts final 6 Poland spot values (block, area, name, nuts_relation, date, value, source code)",
+            q(
+                """select o.block_id, o.geography_key, left(g.name, 40), g.nuts_relation, o.date_key::varchar, o.value,
+                          gg.geography_source_code
+                   from o_b as o join s_b as s on s.series_key = o.series_key
+                   left join geo as g on g.geography_key = o.geography_key
+                   left join g_b as gg on gg.block_id = o.block_id and gg.geography_key = o.geography_key
+                   where s.is_total and o.geography_key in ('PL', 'TERC:14', 'BDL:071412800000', 'NUTS:PL127',
+                         'NUTS:PL12', 'NUTS:PL1', 'NUTS:PL07', 'NUTS:PLZZ', 'NUTS:PLXX', 'NUTS:PL91', 'BDL:011212100000')
+                   qualify row_number() over (partition by o.block_id, o.geography_key order by o.date_key desc,
+                                              o.measure_key) = 1
+                   order by 1, 2 limit 45"""
+            ),
+        )
+    note("nuts final 7 cleanup", {"cleanup": cleanup(cat, client), "minutes": round((time.monotonic() - started) / 60, 1)})
 
 
 if __name__ == "__main__":
