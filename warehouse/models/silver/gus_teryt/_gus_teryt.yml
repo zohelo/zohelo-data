@@ -14,3 +14,8 @@ models:
         tests: [not_null, unique]
       - name: gmina_terc_code
         tests: [not_null, {relationships: {arguments: {to: ref('teryt_terc'), field: terc_code}}}]
+      - name: has_common_name
+        description: MZ, "występowanie nazwy zwyczajowej (0-tak,1-nie)" (GUS); true for '0', false for '1', else null.
+      - name: source_version
+        description: Bronze source_version of the newest SIMC file, as loaded.
+        tests: [not_null]

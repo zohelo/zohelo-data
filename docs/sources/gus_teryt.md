@@ -29,7 +29,8 @@ Poland, each voivodeship and each powiat by unit type (`NAZWA_DOD` as published)
 variant) localities and their parts in Poland and each voivodeship, powiat and gmina by `RM` code as published.
 Draft KPIs `teryt_territorial_units` and `teryt_localities`. The entity table `gold.teryt_locality`
 (`warehouse/models/gold/teryt_locality.sql`) holds every SIMC (official variant) record, one row per `simc_code`
-(`SYM`), with its name, `RM` code, `MZ` flag and basic locality (`SYMPOD`) as published, and its gmina, powiat and
+(`SYM`), with its name, `RM` code, `MZ` flag and basic locality (`SYMPOD`) as published (`has_common_name`: GUS describes
+`MZ` as "występowanie nazwy zwyczajowej (0-tak,1-nie)", so `0` is true and `1` false), and its gmina, powiat and
 voivodeship as `TERC:<code>` keys mapped by code (`_X` when TERC does not hold the code). Left out: ULIC (streets) and WMRODZ (names of the `RM`
 codes) are in Bronze but not in Silver; the address and statistical variants of TERC and SIMC (the official
 variant is the register); the history of earlier catalogue states (Silver keeps the newest state only, so Gold
