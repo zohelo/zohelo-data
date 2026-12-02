@@ -79,7 +79,12 @@ shifted as (  -- the period label (if any) is taken out; the labels shift left
             else 'A'
         end as frequency,
         coalesce(
-            period_month, (period_quarter - 1) * 3 + 1, (period_half - 1) * 6 + 1, ytd_month, (ytd_quarter - 1) * 3 + 1, 1
+            period_month,
+            (period_quarter - 1) * 3 + 1,
+            (period_half - 1) * 6 + 1,
+            ytd_month,
+            (ytd_quarter - 1) * 3 + 1,
+            1
         ) as start_month,
         case
             when period_month is not null or period_quarter is not null or period_year or period_cumulative
