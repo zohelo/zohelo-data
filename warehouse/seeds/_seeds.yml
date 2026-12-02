@@ -112,23 +112,3 @@ seeds:
         tests: [not_null]
       - name: member_key
         tests: [not_null]
-  - name: dbw_area
-    description: >-
-      GUS DBW territory positions whose name is not one unit (D46, docs/sources/gus_dbw.md): ten pairs of land
-      powiaty share a name ("POWIAT BIELSKI" is TERC 2003 and 2402), so the geography map cannot place them by name
-      and maps them by their DBW position id (stable across blocks, Dev probe 46743530855). One row per position
-      id: the label as DBW gives it, the current TERC area (or '_X' for a position of a unit that no longer exists
-      but whose name a current powiat has), the evidence and the date it was checked.
-      tests/gus_dbw_area_current.sql warns when a key is no longer a current powiat (TERYT changes on 1 January).
-    config: {column_types: {position_id: bigint, name: varchar, geography_key: varchar, evidence: varchar, checked_on: date}}
-    columns:
-      - name: position_id
-        tests: [not_null, unique]
-      - name: name
-        tests: [not_null]
-      - name: geography_key
-        tests: [not_null]
-      - name: evidence
-        tests: [not_null]
-      - name: checked_on
-        tests: [not_null]

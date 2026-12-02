@@ -24,6 +24,7 @@ code lists every source adds rows to followed on 13 November (D36, below).
 | `warehouse/observations.py`, `SOURCES`: the per-block Gold entry of a source whose Silver is dbt tables | `gold_observations:` in `ingestion/sources/<source>.yaml` (tables and build stages, `geo_map`, lookups; [gold-coverage.md](gold-coverage.md)) | `observations.py` reads every source's YAML (`declared_entry()`) |
 | `docs/gold-coverage.md`, decision 5: a per-block source's measure-key bullet and its cells bullet | a section "Gold by rule" in `docs/sources/<source>.md` | – |
 | `ingestion/register.yaml`: the source's entry in one list of every entry | `ingestion/register/<id lower>.yaml` (the entry as its own file; D42) | readers use `ingestion/common/register.py` `entries()` |
+| `warehouse/seeds/_seeds.yml`: the properties (description, `column_types`, tests) of a dbt seed that one source owns | `warehouse/seeds/_<source_system>.yml` (`version: 2`, `seeds:`); the CSV is its own file `warehouse/seeds/<seed>.csv` and the table is in the source's `gold:` | dbt reads every YAML file under `seeds/`; `repo_check` (`seed files`, below) |
 
 `warehouse.yaml` keeps what belongs to no single source: conformed dimensions, facts, seeds, KPI metrics
 that read several sources, and their ceilings.
@@ -130,6 +131,10 @@ it cannot follow macros found by name; a full parse takes about five seconds.
   for several sources (ILOSTAT and UNECE; Findex, ICP and WGI; the Ministry of Finance workbooks) keeps its label in
   each of their files. Decision 5 keeps the key's form, the totals rule and the cells principle; the quality gates
   (decision 8) name no source and stay.
+  Moved (2 December): the properties of `dbw_area`, the one seed that a single source owns (GUS DBW, D46), from
+  `seeds/_seeds.yml` to `seeds/_gus_dbw.yml`. The manifest has the same seed config, tests and compiled SQL and
+  every build fingerprint is unchanged (only the seed's `patch_path` differs, which no fingerprint reads). The
+  other seeds of `_seeds.yml` are shared or predate D34 (topics, news outlets, release calendar, v2 lists) and stay.
 
 ## Value ranges
 
@@ -237,6 +242,10 @@ source or whose name already exists (in `poc_map_geography.sql` or in another so
 `poc_optional_ref` table the map does not list in `optional_parents`, or one listed and not read;
 a `source.csv` or `licence.csv` row missing for a source (`register`); a choice list put back on the
 Pipeline `source` input.
+
+`seed files` also checks where a dbt seed is described: a seed listed in one source's `gold:` in
+`warehouse/seeds/_<source_system>.yml`, a shared seed (warehouse.yaml `gold`) in `_seeds.yml`; any other YAML file
+name under `seeds/` fails.
 
 `seed files` checks the code lists. A dbt seed: a repeated row or key, a second header line, a row with the
 wrong number of fields, a last line without a line break (what a union merge can leave behind). A list kept as
