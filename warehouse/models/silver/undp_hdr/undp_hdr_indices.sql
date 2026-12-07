@@ -3,7 +3,9 @@
    is split into the indicator code and the year (hdi_2023 → hdi, 2023; le_f_2023 → le_f; gii_rank_2023 →
    gii_rank). Indicators: hdi, le (life expectancy at birth), eys, mys (expected / mean years of schooling),
    gnipc (GNI per capita, 2021 PPP $), gdi, gii, ihdi, phdi, coef_ineq, … and their sex (_f, _m) variants;
-   ranks as published. The whole series is recalculated with each report, so compare within one release. #}
+   ranks as published. The whole series is recalculated with each report, so compare within one release.
+   The indicator code is lower-cased: HDR26 (December 2026) names two columns HDI_f_<year> and HDI_m_<year>
+   where HDR25 had hdi_f and hdi_m; the code stays one key across reports, column_name keeps the source's name. #}
 with source_rows as (
     select *
     from {{ source('undp_hdr', 'undp_hdr_values') }}
@@ -21,7 +23,7 @@ select
     country,
     nullif(hdicode, '') as hdicode,
     nullif(region, '') as region,
-    regexp_extract(column_name, '^(.*)_([0-9]{4})$', 1) as indicator,
+    lower(regexp_extract(column_name, '^(.*)_([0-9]{4})$', 1)) as indicator,
     cast(regexp_extract(column_name, '_([0-9]{4})$', 1) as integer) as year,
     column_name,
     try_cast(value as double) as value,
