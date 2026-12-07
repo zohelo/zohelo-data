@@ -17,15 +17,18 @@
 -- Not loaded: a point that is the newest of its file (Silver last_point_of_file: the day was still being counted when
 -- the file was landed; a later copy was higher in 4 of 5 cases, Dev probe 47755797708; the next file replaces it and
 -- the day loads then); the norm of volraw points (all articles GDELT monitored that day: one total of GDELT, returned
--- with every query, not a series of the topic; Silver keeps it and silver.topic_volume uses it); the tone of a day on
--- which the same query matched no article (GDELT prints 0 there: an average of no article is no value, not a neutral
--- tone). Text that is not a number fails tests/gdelt_daily_complete.sql before Gold; nothing is 0-filled.
-with no_article as (
-    select
+-- with every query, not a series of the topic; Silver keeps it and silver.topic_volume uses it); a tone point unless
+-- the same topic and day has a loaded article count above 0. GDELT prints tone 0 on a day the query matched no
+-- article (an average of no article is no value, not a neutral tone), and the volraw file of that day is often
+-- missing (GDELT refuses runner addresses, so one mode lands without the other: 201 such tone points in Dev trial
+-- 47756146264), so the tone needs positive evidence of articles, not only the absence of a zero count.
+-- Text that is not a number fails tests/gdelt_daily_complete.sql before Gold; nothing is 0-filled.
+with with_articles as (
+    select distinct
         topic_key,
         day
     from silver
-    where mode = 'volraw' and value = 0 and not last_point_of_file
+    where mode = 'volraw' and value > 0 and not last_point_of_file
 )
 
 select
@@ -62,7 +65,7 @@ where
     and s.value is not null
     and not isnan(s.value)
     and not isinf(s.value)
-    and not (
-        s.mode = 'tone'
-        and exists (select 1 from no_article as n where n.topic_key = s.topic_key and n.day = s.day)
+    and (
+        s.mode = 'volraw'
+        or exists (select 1 from with_articles as a where a.topic_key = s.topic_key and a.day = s.day)
     )
