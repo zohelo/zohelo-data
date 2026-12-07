@@ -5,8 +5,9 @@ description: "dane.gov.pl open-data catalogue (Chancellery of the Prime Minister
 # (dane.gov.pl, api.dane.gov.pl) does not accept a TCP connection from GitHub runners (Dev runs 43282997907,
 # 43288930412, 43831903004); the official EU republisher data.europa.eu harvests its catalogue as `dane-gov-pl` and
 # serves it through its public search API (no key, no published limit). No bulk file: the whole catalogue is read
-# through the API's scroll (pages of 1,000, one request at a time, a second apart; plain paging stops at 10,000 records
-# and repeats records), `includes` asks only for the fields kept, and each dataset record is reduced before Landing to
+# by sorted paging (sort id asc, then id desc for the records past the API's 10,000-record paging window; pages of
+# 1,000, one request at a time, a second apart; the scroll used until Dec 2026 now repeats its first page, #3563),
+# `includes` asks only for the fields kept, and each dataset record is reduced before Landing to
 # an allowlist of catalogue fields (ingestion/to_landing/dane_gov_pl/): descriptions, keywords and the publishers'
 # e-mail addresses are dropped in memory. Entity = the catalogue (one JSON-lines file sorted by dataset id), version =
 # download time (the API gives no version of the harvest); an unchanged catalogue (same SHA-256) is not landed again.

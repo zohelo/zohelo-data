@@ -3,15 +3,17 @@
 **Built (register PLG-030, #3263).** The national open-data catalogue dane.gov.pl (Chancellery of the Prime
 Minister) does not accept connections from GitHub runners, so its catalogue is read from the official EU republisher:
 data.europa.eu harvests it as the catalogue `dane-gov-pl` and serves it through its public search API (no key, no
-published limit). Route (`ingestion/to_landing/dane_gov_pl/`): the API's scroll
-(`/api/hub/search/search?filter=dataset&facets={"catalog":["dane-gov-pl"]}&scroll=true`, then
-`/api/hub/search/scroll?scrollId=…`), pages of 1,000, one request at a time, a second apart; `includes` asks only
-for the fields kept. Plain paging is not used: it stops at 10,000 records and its order is not stable (probe
-45813541234 read 7,751 distinct records in 10,000 rows). Each record is reduced before Landing to an allowlist of
+published limit). Route (`ingestion/to_landing/dane_gov_pl/`): sorted paging of the search API
+(`/api/hub/search/search?filter=dataset&facets={"catalog":["dane-gov-pl"]}&limit=1000&page=<n>&sort=id asc`), pages of
+1,000, one request at a time, a second apart; `includes` asks only for the fields kept. One query serves at most 10,000
+records by paging, so a larger catalogue is completed from the other end (`sort=id desc`) until every id is read
+(10,001 records: 10 + 1 pages). Unsorted paging is not used: its order is not stable (probe 45813541234 read 7,751
+distinct records in 10,000 rows). The API's scroll, used until December, now repeats its first page with the same
+`scrollId` (probes 47746707374, 47747296283; #3563). Each record is reduced before Landing to an allowlist of
 catalogue fields; descriptions in 24 languages, keywords and the publishers' e-mail addresses never land. The
 catalogue lands only when the distinct dataset ids equal the `count` of the first answer. Entity = the catalogue
 (`catalogue`, one JSON-lines file sorted by id), version = download time (the API gives no version), written only when
-the SHA-256 changed; restart unit: the whole catalogue (12 requests). Size and history:
+the SHA-256 changed; restart unit: the whole catalogue (11 requests). Size and history:
 `ingestion/sources/dane_gov_pl.yaml`.
 
 Bronze (`ingestion/to_bronze/dane_gov_pl/`; another key layout, a missing or repeated id rejects the file into
