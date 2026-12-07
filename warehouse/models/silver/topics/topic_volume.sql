@@ -1,21 +1,7 @@
-{# News volume and tone per topic and day (topics, docs/topics.md) from bronze.gdelt_timeline (GDELT DOC 2.0
-   API, every landed copy; the newest value per topic, mode and day wins). volume = matching articles,
-   monitored = all articles GDELT monitored that day, volume_share = volume / monitored (the normalised volume
-   used by the heat score), tone = average tone (negative = negative coverage). Grain: topic_key × day. #}
-with points as (
-    select
-        topic_key,
-        mode,
-        strptime(left(date_text, 8), '%Y%m%d')::date as day,
-        try_cast(value_text as double) as value,
-        try_cast(norm_text as double) as norm,
-        raw_sha256
-    from {{ source('gdelt', 'gdelt_timeline') }}
-    qualify row_number() over (
-        partition by topic_key, mode, left(date_text, 8) order by ingested_at desc, raw_sha256 asc
-    ) = 1
-)
-
+{# News volume and tone per topic and day (topics, docs/topics.md) from silver.gdelt_daily (GDELT DOC 2.0 API
+   timelines, the newest landed value per topic, mode and day). volume = matching articles, monitored = all
+   articles GDELT monitored that day, volume_share = volume / monitored (the normalised volume used by the heat
+   score), tone = average tone (negative = negative coverage). Grain: topic_key × day. #}
 select
     topic_key,
     day,
@@ -25,5 +11,5 @@ select
         as volume_share,
     max(case when mode = 'tone' then value end) as tone,
     min(raw_sha256) as raw_sha256
-from points
+from {{ ref('gdelt_daily') }}
 group by topic_key, day

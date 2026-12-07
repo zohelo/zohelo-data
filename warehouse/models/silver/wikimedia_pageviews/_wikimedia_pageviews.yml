@@ -1,0 +1,35 @@
+version: 2
+models:
+  - name: wiki_article_views
+    description: >-
+      Wikimedia pageviews REST API (register CD-025, CC0 1.0): daily user views (all access) per Wikipedia article
+      listed in seed topic_signal (wiki_article rows, pl and en), as published; the newest landed copy of an article
+      and day wins. Grain: project x article x day. A day the API does not list has no row, never 0. Read by
+      silver.topic_attention and the per-block Gold load (gold.wikimedia_pageviews_observations). Trial run: see
+      ingestion/sources/wikimedia_pageviews.yaml.
+    tests:
+      - unique:
+          column_name: "concat_ws('|', project, article, cast(day as varchar))"
+    columns:
+      - name: entity
+        description: Bronze entity of the article's Landing file (<lang>_<title slug>).
+        tests: [not_null]
+      - name: project
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['pl.wikipedia', 'en.wikipedia']
+      - name: article
+        description: The title with underscores, as the API returns it.
+        tests: [not_null]
+      - name: day
+        tests: [not_null]
+      - name: views
+        description: User views that day, as published (a non-negative integer).
+        tests: [not_null]
+      - name: source_version
+        tests: [not_null]
+      - name: raw_sha256
+        description: Landing SHA-256 of the file the row came from (lineage to Landing/Archive).
+        tests: [not_null]

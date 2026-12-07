@@ -24,12 +24,20 @@ archive_policy:
   retention: {keep_latest: 1, keep_days: 30}
   prune: report
 bronze: [bronze.gdelt_timeline, bronze.gdelt_rejected_files]
-silver: [silver.topic_volume]
-gold: []
+silver: [silver.gdelt_daily, silver.topic_volume]
+# Gold by rule (O36, O43, D35; docs/sources/gdelt.md "Gold by rule"): the article counts and tones of every topic query
+# and day go to the per-block tables with frequency D, written by gold.observations (warehouse/observations.py), not by
+# dbt; the block is the Silver table gdelt_daily. No poc_build stage and no KPI: an attention signal, not a statistic
+# of the curated facts. The topic signals (topic_volume) stay in the topics layer (gold.topic_daily).
+gold: [gold.gdelt_observations, gold.gdelt_series, gold.gdelt_measures, gold.gdelt_geography,
+       gold.observations_rejected]
+gold_observations:
+  tables: {gdelt_daily: gold_gdelt_build}
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
+  gdelt_daily: {rows: 60000}
   topic_volume: {rows: 50000}  # 35 topics × days since the first landing
 
 # Refresh policy for all layers (owner decision #875): some 70 small files a day; Silver rebuilt in full.
 refresh: {mode: full, decided: "#875"}
 
-activities: [landing.extract, landing.verify, bronze.load, bronze.verify, landing.archive, archive.prune]
+activities: [landing.extract, landing.verify, bronze.load, bronze.verify, landing.archive, archive.prune, gold.observations]
