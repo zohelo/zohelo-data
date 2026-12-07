@@ -5,7 +5,7 @@ models:
       UNDP Human Development Report composite indices from bronze.undp_hdr_values (Human Development Data
       Center, HDR25 complete time series, CC BY 3.0 IGO): newest report, every country and aggregate (ZZ…
       codes), indicators hdi, le, eys, mys, gnipc, gdi, gii, ihdi, phdi and components with sex variants,
-      1990 to the report's last year. Grain: iso3 × indicator × year. A new report recalculates the whole
+      1990 to the report's last year (HDR26: 2025). Grain: iso3 × indicator × year. A new report recalculates the whole
       series (compare within one release).
     tests:
       - unique:
@@ -15,8 +15,9 @@ models:
         tests: [not_null]
       - name: indicator
         description: >-
-          Indicator code from the source column name; the HDR25 set (Dev trial 43093051337). A new report that
-          adds an indicator fails this test until the list (and its meaning) is reviewed.
+          Indicator code from the source column name, lower-cased (HDR26 writes HDI_f and HDI_m, HDR25 hdi_f and
+          hdi_m); the HDR25 set (Dev trial 43093051337), unchanged in HDR26 (Dev probe 47745690664). A new report
+          that adds an indicator fails this test until the list (and its meaning) is reviewed.
         tests:
           - not_null
           - accepted_values:
