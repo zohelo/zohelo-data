@@ -34,7 +34,9 @@ gold: [gold.gdelt_observations, gold.gdelt_series, gold.gdelt_measures, gold.gde
 gold_observations:
   tables: {gdelt_daily: gold_gdelt_build}
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
-  gdelt_daily: {rows: 60000}
+  # 1,221 measured (13 of 35 topics landed so far, GDELT refuses runner addresses); 35 topics x 2 modes x 91 days
+  # = 6,370 once every topic has landed its 3-month window, +70 a day
+  gdelt_daily: {rows: 10000}  # Dev trial RUNID
   topic_volume: {rows: 50000}  # 35 topics × days since the first landing
 
 # Refresh policy for all layers (owner decision #875): some 70 small files a day; Silver rebuilt in full.
