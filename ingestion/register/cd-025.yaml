@@ -24,8 +24,11 @@ access:
     pageview dumps are the bulk route but are about 100 GB a year for a few dozen articles.'
 licence:
   status: open
-  notes: 'Pageview statistics are published as CC0 1.0 (Wikimedia Analytics datasets; Terms of Use
-    https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use). Article text (CC BY-SA) is never fetched.'
+  notes: 'Pageview statistics are published as CC0 1.0. The Analytics datasets readme for pageviews
+    (https://dumps.wikimedia.org/other/pageviews/readme.html, "Analytics Datasets: Pageviews"; read 7 Dec 2026 on the
+    mirror copy https://tutankhamon.acc.umu.se/mirror/wikimedia.org/other/pageviews/readme.html) says: "All Analytics
+    datasets are available under the Creative Commons CC0 dedication." Terms of Use
+    https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use. Article text (CC BY-SA) is never fetched.'
 updates: Daily; views of day d are available on d+1. Past days are not revised.
 ingestion:
   history: 455 days on the first landing per article.

@@ -113,7 +113,9 @@ headline count. The trend arrow compares the window with the window before it.
 
 Bronze `bronze.news_items`, `bronze.gdelt_timeline`, `bronze.wiki_pageviews`, `bronze.release_calendar_items` →
 Silver `silver.news_headlines` (deduplicated by canonical URL, then by outlet + normalised title),
-`silver.topic_volume`, `silver.topic_attention`, `silver.releases` → Gold `gold.topic_matches`,
+`silver.gdelt_daily` and `silver.wiki_article_views` (the timelines per query and the views per article, as
+published), `silver.topic_volume` and `silver.topic_attention` (built on them per topic), `silver.releases` → Gold
+`gold.topic_matches`,
 `gold.topic_daily` (topic × day: signals, z-scores, heat), `gold.topic_rank` (period × rank), `gold.topic_quality`
 (feed freshness, matched share, topics without signals). Headlines are kept for 400 days, then dropped (enough for
 the year ranking); scores are kept.

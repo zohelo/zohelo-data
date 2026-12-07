@@ -24,12 +24,20 @@ archive_policy:
   retention: {keep_latest: 1, keep_days: 30}
   prune: report
 bronze: [bronze.wiki_pageviews, bronze.wikimedia_pageviews_rejected_files]
-silver: [silver.topic_attention]
-gold: []
+silver: [silver.wiki_article_views, silver.topic_attention]
+# Gold by rule (O36, O43, D35; docs/sources/wikimedia_pageviews.md "Gold by rule"): the views of every article and day
+# go to the per-block tables with frequency D, written by gold.observations (warehouse/observations.py), not by dbt; the
+# block is the Silver table wiki_article_views. No poc_build stage and no KPI: an attention signal, not a statistic of
+# the curated facts. The topic sums (topic_attention) stay in the topics layer (gold.topic_daily).
+gold: [gold.wikimedia_pageviews_observations, gold.wikimedia_pageviews_series, gold.wikimedia_pageviews_measures,
+       gold.wikimedia_pageviews_geography, gold.observations_rejected]
+gold_observations:
+  tables: {wiki_article_views: gold_wikimedia_pageviews_build}
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
+  wiki_article_views: {rows: 56000}  # 36,950 (79 articles, 2025-08-12..2026-12-04; Dev trial 47756146264); +79 a day
   topic_attention: {rows: 50000}  # 35 topics × 455 days
 
 # Refresh policy for all layers (owner decision #875): a few dozen small files a day; Silver rebuilt in full.
 refresh: {mode: full, decided: "#875"}
 
-activities: [landing.extract, landing.verify, bronze.load, bronze.verify, landing.archive, archive.prune]
+activities: [landing.extract, landing.verify, bronze.load, bronze.verify, landing.archive, archive.prune, gold.observations]

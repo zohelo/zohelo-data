@@ -1,0 +1,46 @@
+version: 2
+models:
+  - name: gdelt_daily
+    description: >-
+      GDELT DOC 2.0 API timelines (register CD-030; unrestricted use with citation) of each topic query in seed
+      topic_signal, as published: mode volraw (value = matching articles, norm = all articles GDELT monitored that
+      day) and mode tone (value = average tone). The newest landed copy of a point wins. Grain: topic_key x mode x
+      day; one point a day (the timestamp is midnight, tests/gdelt_daily_complete.sql). source_country is the query's
+      sourcecountry filter (FIPS 10-4). Read by silver.topic_volume and the per-block Gold load
+      (gold.gdelt_observations). Trial run: see ingestion/sources/gdelt.yaml.
+    tests:
+      - unique:
+          column_name: "concat_ws('|', topic_key, mode, cast(day as varchar))"
+    columns:
+      - name: entity
+        description: Bronze entity of the Landing file (<topic>__<mode>).
+        tests: [not_null]
+      - name: topic_key
+        tests: [not_null, {relationships: {arguments: {to: ref('topic'), field: topic_key}}}]
+      - name: mode
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['volraw', 'tone']
+      - name: day
+        tests: [not_null]
+      - name: date_text
+        description: The point's timestamp as published (YYYYMMDDThhmmssZ).
+        tests: [not_null]
+      - name: value
+        description: The published value; NULL when the text is not a number (value_text keeps it), never 0.
+      - name: norm
+        description: volraw only, all articles GDELT monitored that day; NULL for tone.
+      - name: last_point_of_file
+        description: >-
+          True when the point is the newest of its file: the day still being counted when the file was landed (a
+          partial count). A later copy replaces it once the next file lands; Gold does not load it.
+        tests: [not_null]
+      - name: source_country
+        description: The sourcecountry filter of the topic's query (FIPS 10-4, PL = Poland); NULL without one.
+      - name: source_version
+        tests: [not_null]
+      - name: raw_sha256
+        description: Landing SHA-256 of the file the row came from (lineage to Landing/Archive).
+        tests: [not_null]
