@@ -25,8 +25,9 @@ layer's own calculation, not a published figure. Geography none (`_Z`): pageview
 **Cells.** Views as published; a published 0 is kept (the API lists days with no view as 0); a day the API does not
 list has no row; nothing is 0-filled.
 
-Dev trial 47753426967 (7 Dec 2026, read-only against production Bronze): 52,184 Bronze rows in 1,333 files, 79
+Dev trial 47756146264 (7 Dec 2026, final code, read-only against production Bronze): 52,184 Bronze rows in 1,333 files, 79
 entities = 79 articles; Silver `wiki_article_views` 36,950 rows, 2025-08-12 to 2026-12-04 (480 days; 11 articles have
 fewer days), 1,358 published zeros; `topic_attention` equal to main's SQL on the same Bronze (16,800 rows, 0 differ).
 Gold: 1 block, result `complete`, 36,950 rows (= Silver), 79 series, 1 measure, 0 duplicates by series_key x date_key,
-all `_Z`, views 0 to 44,339.
+all `_Z`, views 0 to 44,339 (14 series hold zeros, most `pl:Wynagrodzenie`, 235 days). pl:Inflacja 28 Nov to 4 Dec:
+17, 35, 49, 49, 39, 72, 41; the most viewed article over the window is en:Gross_domestic_product (1,482,017).

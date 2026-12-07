@@ -34,7 +34,7 @@ gold: [gold.wikimedia_pageviews_observations, gold.wikimedia_pageviews_series, g
 gold_observations:
   tables: {wiki_article_views: gold_wikimedia_pageviews_build}
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
-  wiki_article_views: {rows: 56000}  # 36,950 (79 articles, 2025-08-12..2026-12-04; Dev trial RUNID); +79 a day
+  wiki_article_views: {rows: 56000}  # 36,950 (79 articles, 2025-08-12..2026-12-04; Dev trial 47756146264); +79 a day
   topic_attention: {rows: 50000}  # 35 topics × 455 days
 
 # Refresh policy for all layers (owner decision #875): a few dozen small files a day; Silver rebuilt in full.
