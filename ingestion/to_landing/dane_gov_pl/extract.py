@@ -2,12 +2,14 @@
 
 Route (Dev probes 45813541234 and 45815120866, 26 Nov 2026): dane.gov.pl does not answer GitHub runners, so the
 catalogue is read from the official EU republisher, the search API of data.europa.eu (no key, no published limit):
-``https://data.europa.eu/api/hub/search/search?filter=dataset&facets={"catalog":["dane-gov-pl"]}``. Plain paging
-(``page``, ``limit``) is unusable: the index serves at most 10,000 records that way and its default order is not
-stable (probe 45813541234: 10,000 rows read, 7,751 distinct). The scroll is: ``scroll=true`` on the first request
-returns a ``scrollId``, ``/api/hub/search/scroll?scrollId=<id>`` the next page of the same snapshot of the index,
-until a page comes back empty (probe 45815120866: 10,001 of 10,001 records in 12 pages of 1,000). ``includes``
-limits each record to the fields named, which cuts the transfer to about a third (3.0 GB for the full records).
+``https://data.europa.eu/api/hub/search/search?filter=dataset&facets={"catalog":["dane-gov-pl"]}``. Paging
+(``page``, ``limit``) serves at most 10,000 records of one query, and without a sort its order is not stable (probe
+45813541234: 10,000 rows read, 7,751 distinct). Until December the API's scroll read past that window; since then
+it repeats its first scroll page for ever with the same ``scrollId`` (probes 47746707374 and 47747296283: 160 pages,
+2,000 distinct ids; the production runs of 2 Dec stopped at 100 pages, #3563). The read is now sorted paging: pages
+of 1,000 sorted by ``id`` ascending (stable: 4 pages, 4,000 distinct), and, when the catalogue holds more records
+than the window, sorted by ``id`` descending from the other end until every id is read (10,001 records: 10 + 1
+pages). ``includes`` limits each record to the fields named, which cuts the transfer to about a third.
 
 Reduction: each record keeps the catalogue fields of ``reduce`` (identifier, Polish title, publisher name, type and
 dane.gov.pl institution link, issued and modified, periodicity, categories, high-value flag, the harvest record's
@@ -15,9 +17,10 @@ times, and per distribution its id, format, media type, size, times, status, res
 kept, so never written: descriptions in 24 languages, keywords, the publisher's and contact points' e-mail
 addresses, translations' metadata. The distributions' files are not read (they are on api.dane.gov.pl).
 
-Completeness: the catalogue lands only when the distinct dataset ids equal the ``count`` of the first answer;
-a record repeated with the same content is counted, one repeated with other content stops the run. A failed request
-restarts the scroll once (a lost answer would otherwise skip a page). Landing: one entity ``catalogue``, one JSON line
+Completeness: the catalogue lands only when the distinct dataset ids equal the ``count`` of the first answer and
+every page reports that same count; a record repeated with the same content is counted, one repeated with other
+content stops the run. A page is a numbered request, so a failed one is simply asked again; a read that still fails
+or comes out incomplete starts again once. Landing: one entity ``catalogue``, one JSON line
 per dataset sorted by id with sorted keys, so an unchanged catalogue gives the same bytes and is not landed again
 (receipt after the file). Version = download time (the API gives no version of the harvest).
 """
@@ -41,10 +44,11 @@ from ingestion.to_landing.patterns import bulk_file
 API = "https://data.europa.eu/api/hub/search"
 CATALOGUE = "dane-gov-pl"
 FACETS = json.dumps({"catalog": [CATALOGUE]}, separators=(",", ":"))
-PAGE_SIZE = 1000  # accepted by the API (probe 45813541234); 12 pages for the catalogue
+PAGE_SIZE = 1000  # accepted by the API (probe 45813541234); 11 pages for the catalogue of 10,001
+WINDOW = 10_000  # records of one query the API serves by paging (page 10 of 1,000 comes back empty)
+SORTS = ("id asc", "id desc")  # stable orders; the second reads the records past the window from the other end
 PAUSE_SECONDS = 1.0  # between requests: one request at a time, a second apart (register PLG-030)
-MAX_PAGES = 100  # a guard against a scroll that never ends
-PASSES = 2  # a failed request restarts the scroll once
+PASSES = 2  # a failed or incomplete read starts again once
 RETRY_WAITS = (15, 45, 120)  # seconds before the second, third and fourth attempt of the first request
 RETRY_STATUSES = {408, 429, 500, 502, 503, 504}
 INCLUDES = ",".join(
@@ -172,28 +176,36 @@ class Client:
         result = self.call("/search", {"filter": "dataset", "facets": FACETS, "limit": 1, "includes": "id"})
         return result.get("count") if isinstance(result.get("count"), int) else None
 
-    def scroll(self, deadline: float) -> tuple[dict[str, dict[str, Any]], dict[str, Any]]:
-        """Every dataset of the catalogue, reduced, from one scroll; with the facts for the receipt."""
-        first = {"filter": "dataset", "facets": FACETS, "limit": PAGE_SIZE, "scroll": "true", "includes": INCLUDES}
-        result = self.call("/search", first)
-        count, records, pages, served = result.get("count"), {}, 1, 0
-        while True:
-            for raw in result["results"]:
-                record = reduce(raw)
-                served += 1
-                held = records.get(record["id"])
-                if held is not None and held != record:
-                    raise Stop(f"{record['id']}: served twice with other content")
-                records[record["id"]] = record
-            scroll_id = result.get("scrollId")
-            if not result["results"] or not scroll_id:
+    def read(self, deadline: float) -> tuple[dict[str, dict[str, Any]], dict[str, Any]]:
+        """Every dataset of the catalogue, reduced, by sorted paging; with the facts for the receipt."""
+        count, records, pages, served = None, {}, 0, 0
+        for sort in SORTS:
+            for page in range(WINDOW // PAGE_SIZE):
+                if time.monotonic() > deadline:
+                    raise Stop(f"time budget ended after {pages} pages")
+                params = {
+                    "filter": "dataset", "facets": FACETS, "limit": PAGE_SIZE, "page": page, "sort": sort,
+                    "includes": INCLUDES,
+                }  # fmt: skip
+                result = self.call("/search", params)
+                pages += 1
+                if not isinstance(result.get("count"), int):
+                    raise Stop(f"page {page} ({sort}): no count")
+                if count is None:
+                    count = result["count"]
+                elif result["count"] != count:
+                    raise Stop(f"the count changed during the read: {count}, then {result['count']}")
+                for raw in result["results"]:
+                    record = reduce(raw)
+                    served += 1
+                    held = records.get(record["id"])
+                    if held is not None and held != record:
+                        raise Stop(f"{record['id']}: served twice with other content")
+                    records[record["id"]] = record
+                if len(records) >= count or len(result["results"]) < PAGE_SIZE:
+                    break
+            if count is not None and len(records) >= count:
                 break
-            if time.monotonic() > deadline:
-                raise Stop(f"time budget ended after {pages} pages")
-            if pages >= MAX_PAGES:
-                raise Stop(f"more than {MAX_PAGES} pages")
-            result = self.call("/scroll", {"scrollId": scroll_id}, waits=())  # a repeat could skip a page
-            pages += 1
         if not isinstance(count, int) or len(records) != count:
             raise Stop(f"{len(records)} distinct datasets, the API reports count {count}")
         distributions = sum(len(r["distributions"]) for r in records.values())
@@ -202,15 +214,15 @@ class Client:
 
 
 def catalogue(client: Client, deadline: float) -> tuple[dict[str, dict[str, Any]], dict[str, Any]]:
-    """The catalogue from a complete scroll; a failed scroll is started again once (PASSES)."""
+    """The catalogue from a complete read; a failed or incomplete read is started again once (PASSES)."""
     for attempt in range(PASSES):
         try:
-            records, facts = client.scroll(deadline)
-            return records, {**facts, "scroll_passes": attempt + 1}
+            records, facts = client.read(deadline)
+            return records, {**facts, "read_passes": attempt + 1}
         except Stop as exc:
             if attempt == PASSES - 1 or time.monotonic() > deadline:
                 raise
-            print(json.dumps({"status": "scroll restarted", "error": str(exc)[:300]}), flush=True)
+            print(json.dumps({"status": "read restarted", "error": str(exc)[:300]}), flush=True)
     raise Stop("unreachable")
 
 
@@ -245,8 +257,9 @@ def _land(client: Any, bucket: str, records: dict, facts: dict, held: list, land
         "version_token": ingested,
         "version_basis": "download time",
         "ingested_at": ingested,
-        "source_url": f"{API}/search?filter=dataset&facets={FACETS}&limit={PAGE_SIZE}&scroll=true&includes=<fields>",
-        "final_url": f"{API}/scroll",
+        "source_url": f"{API}/search?filter=dataset&facets={FACETS}&limit={PAGE_SIZE}&page=<n>&sort=<id asc|id desc>"
+        "&includes=<fields>",
+        "final_url": f"{API}/search",
         "sha256": digest,
         "size_bytes": len(body),
         "object": {"bucket": bucket, "key": key},
