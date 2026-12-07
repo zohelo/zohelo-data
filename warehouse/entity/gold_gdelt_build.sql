@@ -14,8 +14,10 @@
 --   value       = as published (D33); a published 0 article count is kept
 --   date_key    = the day; period_label the ISO date
 --   status      = `ok`: the API has no flags
--- Not loaded: the norm of volraw points (all articles GDELT monitored that day: one total of GDELT, repeated in every
--- query's response, not a series of the topic; Silver keeps it and silver.topic_volume uses it); the tone of a day on
+-- Not loaded: a point that is the newest of its file (Silver last_point_of_file: the day was still being counted when
+-- the file was landed; a later copy was higher in 4 of 5 cases, Dev probe 47755797708; the next file replaces it and
+-- the day loads then); the norm of volraw points (all articles GDELT monitored that day: one total of GDELT, returned
+-- with every query, not a series of the topic; Silver keeps it and silver.topic_volume uses it); the tone of a day on
 -- which the same query matched no article (GDELT prints 0 there: an average of no article is no value, not a neutral
 -- tone). Text that is not a number fails tests/gdelt_daily_complete.sql before Gold; nothing is 0-filled.
 with no_article as (
@@ -23,7 +25,7 @@ with no_article as (
         topic_key,
         day
     from silver
-    where mode = 'volraw' and value = 0
+    where mode = 'volraw' and value = 0 and not last_point_of_file
 )
 
 select
@@ -56,7 +58,8 @@ select
     s.raw_sha256
 from silver as s
 where
-    s.value is not null
+    not s.last_point_of_file
+    and s.value is not null
     and not isnan(s.value)
     and not isinf(s.value)
     and not (
