@@ -32,6 +32,11 @@ models:
         description: The published value; NULL when the text is not a number (value_text keeps it), never 0.
       - name: norm
         description: volraw only, all articles GDELT monitored that day; NULL for tone.
+      - name: last_point_of_file
+        description: >-
+          True when the point is the newest of its file: the day still being counted when the file was landed (a
+          partial count). A later copy replaces it once the next file lands; Gold does not load it.
+        tests: [not_null]
       - name: source_country
         description: The sourcecountry filter of the topic's query (FIPS 10-4, PL = Poland); NULL without one.
       - name: source_version
