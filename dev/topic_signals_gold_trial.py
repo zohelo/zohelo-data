@@ -255,8 +255,8 @@ def main(argv) -> int:
                 summary = gold(cat, con, n, source, table, stage)
                 o = f"{source}_observations"
                 expected = {
-                    "gdelt": "select count(*) from gdelt_daily t where not last_point_of_file and not (mode = 'tone' and "
-                             "exists (select 1 from gdelt_daily v where v.mode = 'volraw' and v.value = 0 and not "
+                    "gdelt": "select count(*) from gdelt_daily t where not last_point_of_file and (mode = 'volraw' or "
+                             "exists (select 1 from gdelt_daily v where v.mode = 'volraw' and v.value > 0 and not "
                              "v.last_point_of_file and v.topic_key = t.topic_key and v.day = t.day))",
                     "wikimedia_pageviews": "select count(*) from wiki_article_views",
                 }[source]
@@ -275,11 +275,18 @@ def main(argv) -> int:
                     "date_range": n(f"select min(date_key) || '..' || max(date_key) from {o}"),
                     "null_values": n(f"select count(*) from {o} where value is null"),
                     "zero_values": n(f"select count(*) from {o} where value = 0"),
+                    "zeros_per_measure": n(f"select coalesce(string_agg(measure_key || '=' || z, '; '), 'none') from "
+                                           f"(select measure_key, count(*) filter (where value = 0) z from {o} "
+                                           f"group by 1)"),
+                    "rows_per_measure": n(f"select string_agg(measure_key || '=' || c, '; ') from (select "
+                                          f"measure_key, count(*) c from {o} group by 1)"),
+                    "tone_zeros": n(f"select count(*) from {o} where value = 0 and measure_key like '%tone%'"),
                     "min_max": n(f"select string_agg(measure_key || ' ' || mn || '..' || mx, '; ') from (select "
                                  f"measure_key, min(value) mn, max(value) mx from {o} group by 1)"),
                 }
                 g_ok = summary.get("result") == "complete" and stats["rows"] == stats["expected_rows"] \
-                    and not stats["dup_series_date"] and stats["frequencies"] == "D" and not stats["null_values"]
+                    and not stats["dup_series_date"] and stats["frequencies"] == "D" and not stats["null_values"] \
+                    and not stats["tone_zeros"]
                 ok &= g_ok
                 annotate("notice" if g_ok else "error", f"topic gold trial: {source} gold", stats)
             try:
