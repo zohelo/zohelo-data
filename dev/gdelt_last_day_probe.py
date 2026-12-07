@@ -49,6 +49,17 @@ def main(argv) -> int:
             "select case when l.value = e.value then 'same' else 'differs' end, count(*) from f join p e on "
             "e.raw_sha256 = f.raw_sha256 and e.day < f.last_day - 1 join p l on l.topic_key = e.topic_key and "
             "l.mode = e.mode and l.day = e.day and l.ingested_at > e.ingested_at where f.mode = 'volraw' group by 1"),
+        "by_position_later_copy": rows(
+            "select datediff('day', e.day, f.last_day) pos, case when l.value = e.value then 'same' when l.value > "
+            "e.value then 'later higher' else 'later lower' end, count(*) from f join p e on e.raw_sha256 = "
+            "f.raw_sha256 join p l on l.topic_key = e.topic_key and l.mode = e.mode and l.day = e.day and "
+            "l.ingested_at > e.ingested_at where f.mode = 'volraw' group by all order by 1, 2"),
+        "busiest_topic_last_8_days_newest_copy": rows(
+            "with s as (select topic_key, day, value, datediff('day', day, max(day) over (partition by raw_sha256)) "
+            "pos from p where mode = 'volraw' qualify row_number() over (partition by topic_key, day order by "
+            "ingested_at desc) = 1), t as (select topic_key from s group by 1 order by sum(value) desc limit 1) "
+            "select topic_key, day, value, pos from s where topic_key = (select topic_key from t) order by day desc "
+            "limit 8"),
         "tone_last_day": rows(
             "select case when p.value = 0 then 'zero' else 'nonzero' end, count(*) from f join p using (raw_sha256) "
             "where f.mode = 'tone' and p.day = f.last_day group by 1"),
