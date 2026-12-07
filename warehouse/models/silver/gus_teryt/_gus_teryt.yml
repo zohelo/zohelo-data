@@ -15,7 +15,10 @@ models:
       - name: gmina_terc_code
         tests: [not_null, {relationships: {arguments: {to: ref('teryt_terc'), field: terc_code}}}]
       - name: has_common_name
-        description: MZ, "występowanie nazwy zwyczajowej (0-tak,1-nie)" (GUS); true for '0', false for '1', else null.
+        description: >-
+          MZ, "występowanie nazwy zwyczajowej (0-tak,1-nie)" (GUS); true for '0', false for '1', else null. The
+          warning shows an MZ code other than '0'/'1' (a change in GUS's coding) instead of a silent null (#1192).
+        tests: [{not_null: {config: {severity: warn}}}]
       - name: source_version
         description: Bronze source_version of the newest SIMC file, as loaded.
         tests: [not_null]
