@@ -28,6 +28,7 @@ from datetime import UTC, datetime, timedelta
 import os
 from pathlib import Path
 import sys
+import time
 
 import requests
 import yaml
@@ -37,6 +38,11 @@ LABEL = "alert"
 CANCELLED_BY_DESIGN = ("gold.publish",)  # a newer queued publish replaces an older queued one
 CONTINUE_ON_ERROR = "landing.extract"  # pipeline.yml: the extract legs continue on error
 REOPEN_DAYS = 14
+# Every job this one needs has ended before it starts, but the jobs API can still report one as in_progress for a
+# few seconds (run 46938397572: landing.extract ended 18:21:09, notify read it as in_progress at 18:21:13 and
+# raised a false alert, #3211). An unfinished job is read again after these pauses before it counts as failed.
+UNFINISHED_PAUSES = (10, 20, 30)
+UNFINISHED = " (status "  # failed_jobs marks a job not yet completed as "<name> (status <status>)"
 REPOSITORY = Path(__file__).resolve().parent.parent  # the register is read from ingestion/register/ under it
 
 
@@ -54,13 +60,28 @@ def failed_jobs(session: requests.Session, repo: str, run_id: str) -> list[str]:
             if name == "notify":
                 continue
             if conclusion is None and job.get("status") != "completed":  # not finished: never fail open
-                names.append(f"{name} (status {job.get('status')})")
+                names.append(f"{name}{UNFINISHED}{job.get('status')})")
                 continue
             if conclusion == "failure" or (conclusion == "cancelled" and not name.startswith(CANCELLED_BY_DESIGN)):
                 names.append(name)
         if len(jobs) < 100:
             return names
         page += 1
+
+
+def failed_jobs_settled(
+    session: requests.Session, repo: str, run_id: str, pauses=UNFINISHED_PAUSES, sleep=time.sleep
+) -> list[str]:
+    """failed_jobs, read again while a job is still reported unfinished; one still unfinished after the
+    pauses counts as failed (never fail open)."""
+    failed = failed_jobs(session, repo, run_id)
+    for pause in pauses:
+        if not any(UNFINISHED in name for name in failed):
+            break
+        print(f"job status not settled, reading again in {pause} s: {failed}")
+        sleep(pause)
+        failed = failed_jobs(session, repo, run_id)
+    return failed
 
 
 def newest_alert(session: requests.Session, repo: str, title: str) -> dict | None:
@@ -161,7 +182,7 @@ def main(argv=None) -> int:
     session.headers.update({"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"})
     failed: list[str] = []
     if args.check_jobs:
-        failed = failed_jobs(session, repo, run_id)
+        failed = failed_jobs_settled(session, repo, run_id)
         if not failed:
             print("no failed or cancelled job: no alert")
             return 0
