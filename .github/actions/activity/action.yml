@@ -25,6 +25,15 @@ inputs:
   budget-minutes:
     description: Stop starting new work after this many minutes
     default: "300"
+  continue-on-budget:
+    description: >-
+      "true": an activity that stops on its time budget with work left (exit 2) ends green with a warning and sets
+      the output incomplete, for a continuation job of the same run (D49); "false": exit 2 fails the step
+    default: "false"
+outputs:
+  incomplete:
+    description: '"true" when the activity stopped on its time budget with work left and continue-on-budget is "true"'
+    value: ${{ steps.activity.outputs.incomplete }}
 runs:
   using: composite
   steps:
@@ -37,6 +46,7 @@ runs:
       shell: bash
       run: for attempt in 1 2 3; do python -m pip install --require-hashes -r requirements.txt && break; [ "$attempt" = 3 ] && exit 1; sleep $((attempt * 20)); done
     - name: ${{ inputs.source }} · ${{ inputs.activity }}
+      id: activity
       shell: bash
       env:
         PYTHONPATH: .
@@ -48,16 +58,26 @@ runs:
         JOB_INDEX: ${{ inputs.job-index }}
         PARALLEL_DOWNLOADS: ${{ inputs.parallel-downloads }}
         BUDGET_MINUTES: ${{ inputs.budget-minutes }}
+        CONTINUE_ON_BUDGET: ${{ inputs.continue-on-budget }}
         DUCKDB_TEMP_DIRECTORY: /mnt/duckdb_tmp
       run: |
         sudo mkdir -p "$DUCKDB_TEMP_DIRECTORY" && sudo chown "$(id -u)" "$DUCKDB_TEMP_DIRECTORY"
         # The sampler's stdout carries its live annotations (a killed runner skips the report below).
         python -m ops.runner_resources sample "$RUNNER_TEMP/runner_resources.log" \
           2> "$RUNNER_TEMP/runner_resources.err" &
+        status=0
         python run.py activity --source "$SOURCE" --activity "$ACTIVITY" \
           --filter "$FILTER" --max-items "$MAX_ITEMS" --parallel-jobs "$PARALLEL_JOBS" \
           --job-index "$JOB_INDEX" --parallel-downloads "$PARALLEL_DOWNLOADS" \
-          --budget-minutes "$BUDGET_MINUTES"
+          --budget-minutes "$BUDGET_MINUTES" || status=$?
+        # Exit 2 = stopped on the time budget with work left; failures exit 1 (D49). A continuation job takes the rest.
+        if [ "$status" = 2 ] && [ "$CONTINUE_ON_BUDGET" = true ]; then
+          echo "::warning title=$SOURCE $ACTIVITY incomplete::time budget used with work left; the continuation job of this run takes the rest (D49)"
+          echo "incomplete=true" >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+        echo "incomplete=false" >> "$GITHUB_OUTPUT"
+        exit "$status"
     # A job killed from outside (exit 143, e.g. runner out of memory) ends as cancelled, not failed.
     - name: Runner resources (only when the activity failed or was cancelled)
       if: failure() || cancelled()

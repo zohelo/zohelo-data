@@ -230,6 +230,30 @@ jobs:
     name: bronze.load
     runs-on: ubuntu-24.04
     timeout-minutes: 350
+    # A load that stops on its time budget with work left ends with a warning and is continued once by the next
+    # job (D49, #926): one week of Eurostat changes no longer fits one pass.
+    outputs:
+      incomplete: ${{ steps.load.outputs.incomplete }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/activity
+        id: load
+        with:
+          source: ${{ inputs.source }}
+          activity: bronze.load
+          budget-minutes: "300"
+          continue-on-budget: "true"
+
+  bronze-load-continue:
+    # The one continuation pass of bronze.load (D49): the same load, which skips what pass 1 wrote. Work still left
+    # after it (exit 2) fails the run, so the scheduler's retry (#839) and the alert stay.
+    needs: [plan, bronze-load]
+    if: "${{ !cancelled() && !failure() && needs.bronze-load.outputs.incomplete == 'true' }}"
+    name: bronze.load · continuation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -241,7 +265,7 @@ jobs:
           budget-minutes: "300"
 
   bronze-verify:
-    needs: [plan, bronze-load]
+    needs: [plan, bronze-load, bronze-load-continue]
     if: "${{ !cancelled() && !failure() && contains(fromJSON(needs.plan.outputs.activities), 'bronze.verify') }}"
     name: bronze.verify
     runs-on: ubuntu-24.04
@@ -453,7 +477,8 @@ jobs:
   notify:
     # A failed or cancelled run opens (or comments on) an `alert` issue, so the owner gets an
     # e-mail. Cancelled counts: a job killed from outside (exit 143) ends as cancelled.
-    needs: [scheduler, plan, landing-inspect, landing-extract, landing-verify, bronze-load, bronze-verify,
+    needs: [scheduler, plan, landing-inspect, landing-extract, landing-verify, bronze-load, bronze-load-continue,
+            bronze-verify,
             landing-archive, archive-prune, build-queue, silver-gold-build, gold-publish, gold-observations,
             serving-refresh-index]
     # A failed or cancelled model build is an alert (#878 review, #2950): build-queue keeps builds from being
@@ -470,6 +495,7 @@ jobs:
       needs.landing-extract.result == 'cancelled' ||
       needs.landing-verify.result == 'cancelled' ||
       needs.bronze-load.result == 'cancelled' ||
+      needs.bronze-load-continue.result == 'cancelled' ||
       needs.bronze-verify.result == 'cancelled' ||
       needs.landing-archive.result == 'cancelled' ||
       needs.archive-prune.result == 'cancelled' ||

@@ -423,7 +423,8 @@ def main(argv=None) -> int:
     }
     print(json.dumps(summary, sort_keys=True), flush=True)
     annotate("notice" if left == 0 and not rejected_now else "warning", "eurostat entities", summary)
-    return 0 if left == 0 else 2
+    # exit 2 only for work left on the time budget, which the continuation pass takes (D49); failures exit 1
+    return 1 if failed else 2 if left else 0
 
 
 def worker_exit(workers: list[Any]) -> str:
