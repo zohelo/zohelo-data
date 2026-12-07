@@ -31,7 +31,7 @@ query names `sourcecountry:PL`.
 
 **Cells.** Values as published, published zeros of the article count kept. Not loaded: a point that is the newest
 of its file (Silver `last_point_of_file`): the day was still being counted when the file was landed, and a later copy
-of that day was higher in 4 of 5 cases while every earlier day, the day before included, repeated exactly (52
+of that day was higher in 4 of 5 cases while every earlier day, the day before included, repeated exactly (47
 compared; Dev probes 47755797708, 47756928303); the next file replaces it and the day loads then. The `norm` of volraw points (all articles GDELT monitored that day: a total of
 GDELT returned with every query, not a series of the topic, and two copies landed at different times can differ; Silver
 keeps it, `topic_volume` uses it). The tone of a day on which the same query matched no article (GDELT prints 0 there:
