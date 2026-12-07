@@ -29,19 +29,26 @@ overlap; `is_total` false). Geography: the query's `sourcecountry:` filter (a FI
 `source_country`); `PL` is Poland, any other code or none stays `_X` with the code kept (Gold has no FIPS map). Every
 query names `sourcecountry:PL`.
 
-**Cells.** Values as published, published zeros of the article count kept. Not loaded: the `norm` of volraw points
-(all articles GDELT monitored that day: a total of GDELT returned with every query, not a series of the topic, and two
-copies landed at different times can differ; Silver keeps it, `topic_volume` uses it); the tone of a day on which the
-same query matched no article (GDELT prints 0 there: an average of no article is no value). A tone point whose volraw
-file did not land for that day is loaded (nothing says it had no article). Text that is not a number fails
-`tests/gdelt_daily_complete.sql`; nothing is 0-filled. Only one point a day is accepted (timestamp at midnight); a
-response with a finer timeline fails the Silver unique test.
+**Cells.** Values as published, published zeros of the article count kept. Not loaded: a point that is the newest
+of its file (Silver `last_point_of_file`): the day was still being counted when the file was landed, and a later copy
+of that day was higher in 4 of 5 cases while every earlier day, the day before included, repeated exactly (47
+compared; Dev probes 47755797708, 47756928303); the next file replaces it and the day loads then. The `norm` of volraw points (all articles GDELT monitored that day: a total of
+GDELT returned with every query, not a series of the topic, and two copies landed at different times can differ; Silver
+keeps it, `topic_volume` uses it). The tone of a day on which the same query matched no article (GDELT prints 0 there:
+an average of no article is no value). A tone point whose volraw file did not land for that day is loaded (nothing says
+it had no article). Text that is not a number fails `tests/gdelt_daily_complete.sql`; nothing is 0-filled. Only one
+point a day is accepted (timestamp at midnight); a response with a finer timeline fails the Silver unique test.
+`silver.topic_volume` (the heat score) still reads the newest point of each day, the partial one included; that is
+the topics layer's choice and unchanged here.
 
-Dev trial 47753426967 (7 Dec 2026, read-only against production Bronze): 1,306 Bronze rows in 26 files, 18 entities of
-13 topics (the other 22 topics have not landed yet: GDELT refuses runner addresses, the run is best effort); every
-point at `T000000Z`, one point per file and day, no text that is not a number; Silver `gdelt_daily` 1,221 rows (volraw
-680, tone 541), `topic_volume` equal to main's SQL on the same Bronze (881 rows, 0 differ); norm differs between
-topics on 5 of 91 days. 230 volraw days with 0 articles; the tone on 121 of them is 0.0 (not loaded); no tone of 0 on
-a day with articles; 201 tone points without a volraw point. Gold: 1 block, result `complete`, 1,100 rows (= the
-Silver rows less the 121 tones), 18 series, 2 measures, 0 duplicates by series_key x date_key, all `PL`, 2026-08-13 to
-2026-12-04, 327 published zeros, article counts 0 to 94, tone -6.31 to +5.11.
+Dev trial 47756146264 (7 Dec 2026, final code, read-only against production Bronze): 1,306 Bronze rows in 26 files,
+18 entities of 13 topics (the other 22 topics have not landed yet: GDELT refuses runner addresses, the run is best
+effort); every point at `T000000Z`, one point per file and day, no text that is not a number; Silver `gdelt_daily`
+1,221 rows (volraw 680, tone 541; 18 newest points of their files, 13 of them 0), `topic_volume` equal to main's SQL
+on the same Bronze (881 rows, 0 differ); norm differs between topics on 5 of 91 days. 230 volraw days with 0
+articles; the tone on 121 of them is 0.0 (117 not loaded, the other 4 are newest points); no tone of 0 on a day with
+articles; 201 tone points without a volraw point. Gold: 1 block, result `complete`, 1,086 rows (= 1,221 less 18 newest
+points and 117 tones), 18 series, 2 measures, 0 duplicates by series_key x date_key, all `PL`, 2026-08-13 to
+2026-12-03, 318 published zeros, article counts 0 to 94, tone -6.31 to +5.11. The busiest topic so far, `fuel_prices`
+(landed up to 10 Nov): 10, 6 and 9 articles on 6, 7 and 8 Nov, 0 on 9 Nov; its 10 Nov point (0, the newest of its
+file) is not loaded.
