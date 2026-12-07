@@ -109,7 +109,7 @@ def gold(cat, con, n, source: str, table: str, stage: str) -> dict:
 
 def spots(n, last_g: str) -> dict:
     top = n("select s.breakdown_json from gdelt_observations o join gdelt_series s using (series_key) where "
-            "o.measure_key like '%volraw%' group by 1 order by count(*) desc, 1 limit 1")
+            "o.measure_key like '%volraw%' group by s.breakdown_json order by count(*) desc, s.breakdown_json limit 1")
     return {
         "gdelt_topic": top,
         "gdelt_topics_in_gold": n("select count(distinct breakdown_json) from gdelt_series"),
@@ -133,10 +133,10 @@ def spots(n, last_g: str) -> dict:
         "wiki_top_article_total": n(
             "select s.breakdown_json || ' ' || cast(sum(o.value) as bigint) from "
             "wikimedia_pageviews_observations o join wikimedia_pageviews_series s using (series_key) group "
-            "by 1 order by sum(o.value) desc limit 1"),
+            "by s.breakdown_json order by sum(o.value) desc limit 1"),
         "wiki_zero_series": n("select count(distinct o.series_key) || ' series; top: ' || coalesce((select "
                               "s.breakdown_json || ' ' || count(*) from wikimedia_pageviews_observations o join "
-                              "wikimedia_pageviews_series s using (series_key) where o.value = 0 group by 1 order by "
+                              "wikimedia_pageviews_series s using (series_key) where o.value = 0 group by s.breakdown_json order by "
                               "count(*) desc limit 1), '') from wikimedia_pageviews_observations o where o.value = 0"),
     }
 
