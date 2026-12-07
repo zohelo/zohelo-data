@@ -41,7 +41,8 @@ Load order (owner decision O43): blocks that hold Polish regions, then blocks th
 country or an aggregate such as the EU, then the rest; smaller blocks first within a group. The group of a
 waiting block comes from the geography codes of its Silver files (one column, read once per run for the
 blocks to build): the structure messages Eurostat publishes name one GEO code list for all datasets, not
-the codes of each.
+the codes of each. A block whose group nothing decided (no geography column, as GUS DBW, or not read in time) is
+ordered with the countries and reported under "group not read", never as countries.
 
 The Pipeline activity ``gold.observations`` (run.py) calls ``activity``: a run that reaches its time budget
 ends green with a warning and the next run continues; a run without a filter only continues a load (Gold
@@ -98,6 +99,7 @@ DBW_FILE_END = re.compile(r"(_[0-9]{4})?_pl$")
 # Load order (O43). Areas of dim_geography below the country level carry a prefix; the Polish ones are
 # TERC: (voivodeship and below), BDL: (podregion) and NUTS:PL (makroregion, region).
 GROUPS = ("Polish regions", "countries and aggregates", "other")
+NOT_READ = "group not read"  # reported apart: ordered with group 1, but no geography decided it
 POLISH_REGION_KEYS = ("TERC:", "BDL:", "NUTS:PL")
 REGION_KEYS = ("TERC:", "BDL:", "NUTS:")
 PROBE_FILES = 200  # Silver files per query when the geography codes of waiting blocks are read
@@ -676,20 +678,22 @@ def without_geography(source: str, lookups: dict[str, str]) -> set[str] | None:
 
 def load_order(
     source: str, todo: list[dict[str, Any]], geo_map: dict[str, str], seconds: float, no_area: set[str] | None = None
-) -> dict[str, int]:
-    """Block -> load-order group. A block without a geography dimension (``no_area``, from the structure)
-    is group 2 and nothing is read for it. For the others the group comes from the geography column of the
-    Silver files of the blocks to build (one column; nothing is read for a block that needs no build). A block
-    whose files could not be read within ``seconds`` is ordered with the countries (group 1)."""
+) -> tuple[dict[str, int], set[str]]:
+    """Block -> load-order group, and the blocks whose group was decided. A block without a geography dimension
+    (``no_area``, from the structure) is group 2 and nothing is read for it. For the others the group comes from
+    the geography column of the Silver files of the blocks to build (one column; nothing is read for a block that
+    needs no build). A block whose files were not read (the source names no geography column, or not within
+    ``seconds``) is ordered with the countries (group 1) but is not decided: the run reports it apart."""
     import duckdb
 
     from warehouse import entity
 
     column = SOURCES[source].get("geography_column")
     groups = {c["block"]: 2 if c["block"] in (no_area or ()) else 1 for c in todo}
+    decided = {c["block"] for c in todo if c["block"] in (no_area or ())}
     todo = [c for c in todo if c["block"] not in (no_area or ())]
     if not column or not todo:
-        return groups
+        return groups, decided
     # DuckDB names a file as it was given; the scheme is dropped in case a version spells it another way
     block_of_path = {path.split("://", 1)[-1]: c["block"] for c in todo for path in c["paths"]}
     codes: dict[str, set[str]] = {c["block"]: set() for c in todo}
@@ -722,7 +726,7 @@ def load_order(
         con.close()
     for block in read:
         groups[block] = area_group(source, geo_map, codes[block])
-    return groups
+    return groups, decided | read
 
 
 def matches(only: set[str] | None, block: str) -> bool:
@@ -1035,15 +1039,16 @@ def run(argv=None) -> dict[str, Any]:
         if SOURCES[source].get("load_order"):  # the order is in the source's structure lookup: nothing is read
             ranks = load_ranks(source, lookups)
             groups = {c["block"]: min(ranks.get(c["block"], len(GROUPS) - 1), len(GROUPS) - 1) for c in p["todo"]}
+            decided = set(groups)  # the last group's name says "or level unknown"
         else:
-            groups = load_order(
+            groups, decided = load_order(
                 source, p["todo"], geo_map, args.minutes * 60 * PROBE_SHARE, without_geography(source, lookups)
             )
         group_names = SOURCES[source].get("groups", GROUPS)
         todo = sorted(p["todo"], key=lambda c: (groups[c["block"]], c["rows"]))
         totals = {"built": 0, "rows": 0, "series": 0, "measures": 0, "bytes": 0, "silver_rows": 0}
         built: list[dict[str, Any]] = []
-        built_by_group = [0, 0, 0]
+        built_by_group = [0, 0, 0, 0]  # the three groups, then the blocks whose group was not read
         not_loaded: dict[str, int] = {}
         rejected_now: list[dict[str, str]] = []
         failed: list[dict[str, str]] = []
@@ -1094,7 +1099,7 @@ def run(argv=None) -> dict[str, Any]:
                 phase_seconds[phase] = phase_seconds.get(phase, 0.0) + seconds
             if result["status"] == "ok":
                 totals["built"] += 1
-                built_by_group[groups[result["block"]]] += 1
+                built_by_group[groups[result["block"]] if result["block"] in decided else len(GROUPS)] += 1
                 for key in ("rows", "series", "measures", "bytes", "silver_rows"):
                     totals[key] += result[key]
                 for reason, rows in result.get("not_loaded", {}).items():
@@ -1175,10 +1180,16 @@ def run(argv=None) -> dict[str, Any]:
         "result": "removal_refused" if removal_refused else result,
         "blocks_in_silver": p["blocks"],
         "todo": len(todo),
+        # a block whose group nothing decided (no geography read) is counted apart, not with the countries
         "todo_by_group": dict(
-            zip(group_names, [sum(1 for c in todo if groups[c["block"]] == g) for g in range(3)], strict=True)
+            zip(
+                (*group_names, NOT_READ),
+                [sum(1 for c in todo if c["block"] in decided and groups[c["block"]] == g) for g in range(3)]
+                + [sum(1 for c in todo if c["block"] not in decided)],
+                strict=True,
+            )
         ),
-        "built_by_group": dict(zip(group_names, built_by_group, strict=True)),
+        "built_by_group": dict(zip((*group_names, NOT_READ), built_by_group, strict=True)),
         "remapped_geography": p["remapped"],
         "remaining": left,
         **totals,

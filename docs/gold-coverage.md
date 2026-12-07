@@ -57,8 +57,9 @@ last group, from the structure metadata alone. For the other blocks the structur
 the structure messages Eurostat publishes name one `GEO` code list for every dataset, not the codes a
 dataset holds. So the builder reads the geography column of the Silver files of the blocks it is about
 to build (one column, once per run, at most a tenth of the run's time; nothing is read for a block
-that needs no build) and looks each code up in the geography map. A block not read in that time is
-ordered with the countries. The order is a preference, never a filter: every block is loaded.
+that needs no build) and looks each code up in the geography map. A block not read in that time, or
+of a source that names no geography column (GUS DBW), is ordered with the countries but counted under
+`group not read` in the run's annotation (#3584). The order is a preference, never a filter: every block is loaded.
 
 ### 2. One path for every statistical source: per block
 
