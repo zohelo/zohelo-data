@@ -107,11 +107,47 @@ def gold(cat, con, n, source: str, table: str, stage: str) -> dict:
     return {k: v for k, v in summary.items() if len(str(v)) < 300}
 
 
+def spots(n, last_g: str) -> dict:
+    top = n("select s.breakdown_json from gdelt_observations o join gdelt_series s using (series_key) where "
+            "o.measure_key like '%volraw%' group by 1 order by count(*) desc, 1 limit 1")
+    return {
+        "gdelt_topic": top,
+        "gdelt_topics_in_gold": n("select count(distinct breakdown_json) from gdelt_series"),
+        "gdelt_articles_last_14_days": n(
+            f"select string_agg(cast(o.date_key as varchar) || '=' || cast(o.value as bigint), ' ' order by "
+            f"o.date_key) from gdelt_observations o join gdelt_series s using (series_key) where "
+            f"o.measure_key like '%volraw%' and s.breakdown_json = '{top}' and o.date_key > {last_g} - 14"),
+        "gdelt_tone_last_7_days": n(
+            f"select string_agg(cast(o.date_key as varchar) || '=' || round(o.value, 3), ' ' order by o.date_key) "
+            f"from gdelt_observations o join gdelt_series s using (series_key) where o.measure_key like '%tone%' "
+            f"and s.breakdown_json = '{top}' and o.date_key > {last_g} - 7"),
+        "gdelt_top_topic_last_day": n(
+            f"select s.breakdown_json || ' ' || cast(o.value as bigint) || ' on ' || o.date_key from "
+            f"gdelt_observations o join gdelt_series s using (series_key) where o.measure_key like '%volraw%' and "
+            f"o.date_key = {last_g} order by o.value desc limit 1"),
+        "wiki_pl_inflacja_last_7_days": n(
+            "select string_agg(cast(o.date_key as varchar) || '=' || cast(o.value as bigint), ' ' order by "
+            "o.date_key) from wikimedia_pageviews_observations o join wikimedia_pageviews_series s using "
+            "(series_key) where s.breakdown_json = '{\"project\":\"pl.wikipedia\",\"article\":\"Inflacja\"}' "
+            "and o.date_key > (select max(date_key) from wikimedia_pageviews_observations) - 7"),
+        "wiki_top_article_total": n(
+            "select s.breakdown_json || ' ' || cast(sum(o.value) as bigint) from "
+            "wikimedia_pageviews_observations o join wikimedia_pageviews_series s using (series_key) group "
+            "by 1 order by sum(o.value) desc limit 1"),
+        "wiki_zero_series": n("select count(distinct o.series_key) || ' series; top: ' || coalesce((select "
+                              "s.breakdown_json || ' ' || count(*) from wikimedia_pageviews_observations o join "
+                              "wikimedia_pageviews_series s using (series_key) where o.value = 0 group by 1 order by "
+                              "count(*) desc limit 1), '') from wikimedia_pageviews_observations o where o.value = 0"),
+    }
+
+
 def main(argv) -> int:
     client = s3()
     cat = bf.retry(catalog, "catalog")
     con = duckdb.connect()
-    n = lambda q: con.sql(q).fetchall()[0][0]  # noqa: E731
+    def n(q):
+        rows = con.sql(q).fetchall()
+        return rows[0][0] if rows else None
     os.environ["GITHUB_ACTIONS"] = "true"
     ok = True
     try:
@@ -188,7 +224,7 @@ def main(argv) -> int:
             if rows:
                 print(test, rows, flush=True)
         silver = {
-            "gdelt_daily": n("select count(*) || ' rows: ' || string_agg(mode || '=' || c, ' ') from (select mode, "
+            "gdelt_daily": n("select sum(c) || ' rows: ' || string_agg(mode || '=' || c, ' ') from (select mode, "
                              "count(*) c from gdelt_daily group by 1)"),
             "wiki_article_views": n("select count(*) from wiki_article_views"),
             "topic_volume_vs_main": same(con, n, "topic_volume", "old_volume"),
@@ -244,31 +280,11 @@ def main(argv) -> int:
             except Exception:  # noqa: BLE001
                 rejected_tables = []
             last_g = "(select max(date_key) from gdelt_observations where measure_key like '%volraw%')"
-            spot = {
-                "gdelt_inflation_last_14_days": n(
-                    f"select string_agg(cast(o.date_key as varchar) || '=' || cast(o.value as bigint), ' ' order by "
-                    f"o.date_key) from gdelt_observations o join gdelt_series s using (series_key) where "
-                    f"o.measure_key like '%volraw%' and s.breakdown_json like '%\"inflation\"%' and o.date_key > "
-                    f"{last_g} - 14"),
-                "gdelt_tone_inflation_last_day": n(
-                    f"select o.value from gdelt_observations o join gdelt_series s using (series_key) where "
-                    f"o.measure_key like '%tone%' and s.breakdown_json like '%\"inflation\"%' and o.date_key = "
-                    f"{last_g}"),
-                "gdelt_top_topic_last_day": n(
-                    f"select s.breakdown_json || ' ' || cast(o.value as bigint) from gdelt_observations o join "
-                    f"gdelt_series s using (series_key) where o.measure_key like '%volraw%' and o.date_key = {last_g}"
-                    f" order by o.value desc limit 1"),
-                "wiki_pl_inflacja_last_7_days": n(
-                    "select string_agg(cast(o.date_key as varchar) || '=' || cast(o.value as bigint), ' ' order by "
-                    "o.date_key) from wikimedia_pageviews_observations o join wikimedia_pageviews_series s using "
-                    "(series_key) where s.breakdown_json = '{\"project\":\"pl.wikipedia\",\"article\":\"Inflacja\"}' "
-                    "and o.date_key > (select max(date_key) from wikimedia_pageviews_observations) - 7"),
-                "wiki_top_article_total": n(
-                    "select s.breakdown_json || ' ' || cast(sum(o.value) as bigint) from "
-                    "wikimedia_pageviews_observations o join wikimedia_pageviews_series s using (series_key) group "
-                    "by 1 order by sum(o.value) desc limit 1"),
-                "rejected": [{k: str(v)[:160] for k, v in r.items()} for r in rejected_tables][:3],
-            }
+            try:
+                spot = spots(n, last_g)
+            except Exception as exc:  # noqa: BLE001
+                spot = {"error": str(exc)[:300]}
+            spot["rejected"] = [{k: str(v)[:160] for k, v in r.items()} for r in rejected_tables][:3]
             ok &= not rejected_tables
             annotate("notice", "topic gold trial: values", spot)
         finally:
