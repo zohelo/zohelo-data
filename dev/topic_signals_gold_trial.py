@@ -198,6 +198,13 @@ def main(argv) -> int:
                                            "where t.mode = 'tone'"),
             "gdelt_source_country": n("select string_agg(coalesce(source_country, 'NULL') || '=' || c, ' ') from "
                                       "(select source_country, count(*) c from gdelt_daily group by 1)"),
+            "gdelt_last_points_in_silver": n("select string_agg(mode || '=' || c || ' (zero ' || z || ')', ' ') from "
+                                             "(select mode, count(*) c, count(*) filter (where value = 0) z from "
+                                             "gdelt_daily where last_point_of_file group by 1)"),
+            "gdelt_tone_dropped_zero_volume": n("select count(*) from gdelt_daily t where t.mode = 'tone' and not "
+                                                "t.last_point_of_file and exists (select 1 from gdelt_daily v where "
+                                                "v.mode = 'volraw' and v.value = 0 and not v.last_point_of_file and "
+                                                "v.topic_key = t.topic_key and v.day = t.day)"),
             "gdelt_days": n("select min(day) || '..' || max(day) || ' (' || count(distinct day) || ')' "
                             "from gdelt_daily"),
             "wiki_entities_vs_articles": n("select count(distinct entity) || ' entities, ' || count(distinct project "
@@ -248,9 +255,9 @@ def main(argv) -> int:
                 summary = gold(cat, con, n, source, table, stage)
                 o = f"{source}_observations"
                 expected = {
-                    "gdelt": "select count(*) from gdelt_daily t where not (mode = 'tone' and exists (select 1 from "
-                             "gdelt_daily v where v.mode = 'volraw' and v.value = 0 and v.topic_key = t.topic_key and "
-                             "v.day = t.day))",
+                    "gdelt": "select count(*) from gdelt_daily t where not last_point_of_file and not (mode = 'tone' and "
+                             "exists (select 1 from gdelt_daily v where v.mode = 'volraw' and v.value = 0 and not "
+                             "v.last_point_of_file and v.topic_key = t.topic_key and v.day = t.day))",
                     "wikimedia_pageviews": "select count(*) from wiki_article_views",
                 }[source]
                 stats = {
