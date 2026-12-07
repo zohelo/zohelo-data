@@ -97,10 +97,10 @@ def main(argv=None) -> int:
         if scanned[prefix]
     }
     deleted = 0
-    if args.delete and any(share > args.max_share for share in orphan_share.values()):
-        # A share this high suggests the catalog scan missed tables, not real orphans.
-        raise RuntimeError(f"refusing to delete: orphan share per prefix {orphan_share} above {args.max_share}")
-    if args.delete:
+    # A share this high suggests the catalog scan missed tables, not real orphans: nothing is deleted, and the
+    # folders are still reported (below) so the refusal can be explained.
+    refused = args.delete and any(share > args.max_share for share in orphan_share.values())
+    if args.delete and not refused:
         for start in range(0, len(orphans), 1000):
             batch = orphans[start : start + 1000]
             response = client.delete_objects(
@@ -126,10 +126,14 @@ def main(argv=None) -> int:
         "deleted": deleted,
         "top_folders": dict(sorted(by_folder.items(), key=lambda kv: -kv[1][1])[:15]),
     }
-    annotate("notice", "orphan files", result)
+    if refused:
+        result["refused"] = f"orphan share above --max-share {args.max_share}: nothing deleted"
+    annotate("warning" if refused else "notice", "orphan files", result)
     output = Path(os.environ.get("OPS_OUTPUT_DIR", ".")) / "orphan-files.json"
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps({**result, "orphans": orphans}, indent=2))
+    if refused:  # the run stays red: a refused clean-up needs a look
+        raise RuntimeError(f"refusing to delete: orphan share per prefix {orphan_share} above {args.max_share}")
     return 0
 
 
