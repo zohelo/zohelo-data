@@ -40,10 +40,17 @@ from itertools import pairwise
 import json
 import os
 from pathlib import Path
+import time
 
 import requests
 
 from ingestion.common.report import annotate, step_summary
+
+# GitHub's API answers a read with a 5xx now and then (scheduler run 47687394645: 502 Bad Gateway on one page of
+# the catch-up history, so the run failed and opened alert #3565). A read is repeated after these pauses; a write
+# (a dispatch) is never repeated, because a lost answer may hide a started run.
+READ_RETRY_PAUSES = (5, 20)
+READ_RETRY_STATUSES = {429, 500, 502, 503, 504}
 
 FIELDS = ((0, 59), (0, 23), (1, 31), (1, 12), (0, 6))
 RELEASE_CALENDAR = Path(__file__).resolve().parents[2] / "warehouse" / "seeds" / "release_calendar.csv"
@@ -249,6 +256,26 @@ def _minute(value: str) -> datetime:
     return datetime.fromisoformat(value.replace("Z", "+00:00")).replace(second=0, microsecond=0)
 
 
+def _read(url: str, token: str, params: dict, pauses=READ_RETRY_PAUSES, sleep=time.sleep) -> requests.Response:
+    """GET from the GitHub API, repeated after a connection error or a 429/5xx answer; the last error is raised."""
+    for pause in (*pauses, None):
+        try:
+            response = requests.get(
+                url,
+                headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"},
+                params=params,
+                timeout=30,
+            )
+            if response.status_code not in READ_RETRY_STATUSES or pause is None:
+                response.raise_for_status()
+                return response
+        except (requests.ConnectionError, requests.Timeout):
+            if pause is None:
+                raise
+        sleep(pause)
+    raise AssertionError("unreachable")
+
+
 def window(repo: str | None, token: str | None, now: datetime) -> tuple[datetime, int, int | None, datetime | None]:
     """(end minute, window minutes, raw gap, start minute) for this scheduler run.
 
@@ -271,13 +298,11 @@ def window(repo: str | None, token: str | None, now: datetime) -> tuple[datetime
     try:
         runs = []
         for event in ("schedule", "workflow_dispatch"):
-            response = requests.get(
+            response = _read(
                 f"https://api.github.com/repos/{repo}/actions/workflows/pipeline.yml/runs",
-                headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"},
-                params={"event": event, "per_page": 10 if event == "schedule" else 50},
-                timeout=30,
+                token,
+                {"event": event, "per_page": 10 if event == "schedule" else 50},
             )
-            response.raise_for_status()
             runs += [
                 r
                 for r in response.json()["workflow_runs"]
@@ -404,13 +429,11 @@ def pipeline_runs(repo: str, token: str, since: datetime, until: datetime) -> di
     day = since.date()
     while day <= until.date():
         for page in range(1, 11):
-            response = requests.get(
+            response = _read(
                 f"https://api.github.com/repos/{repo}/actions/workflows/pipeline.yml/runs",
-                headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"},
-                params={"event": "workflow_dispatch", "created": day.isoformat(), "per_page": 100, "page": page},
-                timeout=30,
+                token,
+                {"event": "workflow_dispatch", "created": day.isoformat(), "per_page": 100, "page": page},
             )
-            response.raise_for_status()
             runs = response.json()["workflow_runs"]
             for r in runs:
                 out.setdefault(str(r.get("display_title", "")), []).append(r)
