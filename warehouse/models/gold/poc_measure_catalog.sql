@@ -1,6 +1,6 @@
 {{ config(alias='measure_catalog') }}
 {# The measure catalogue with its bilingual names (O47): every row and column of gold.dim_measure (listed, so a new
-   dim_measure column is added here on purpose) plus name_pl, name_en and
+   dim_measure column is added here on purpose; kpi_keys, the semantic layer's KPI filter, is left out) plus name_pl, name_en and
    name_unclear from gold.measure_name (null where a measure has no reviewed name yet). A leaf on purpose: no model
    reads it, so a names pull request rebuilds this table only. Joining the names into poc_dim_measure itself would
    make gold.measure_name an input of every scoped metrics model (poc_metrics reads poc_dim_measure), and each new

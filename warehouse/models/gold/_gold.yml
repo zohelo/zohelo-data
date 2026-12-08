@@ -80,6 +80,10 @@ models:
         tests: [not_null]
       - name: status
         tests: [not_null]
+      - name: kpi_keys
+        description: >-
+          The KPIs whose kpi_measure.csv patterns match the activated measure, as '|a|b|' (sorted); null otherwise.
+          Same pairs as gold.bridge_kpi_measure (test kpi_keys_match_bridge).
   - name: poc_measure_catalog
     description: >-
       The measure catalogue read by zohelo-bi: every row of dim_measure with its bilingual names from measure_name
