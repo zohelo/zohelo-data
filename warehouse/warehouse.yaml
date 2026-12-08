@@ -203,7 +203,7 @@ full_rebuild:   # model: {rows: ceiling}
   poc_metrics_business_confidence_oecd: {rows: 50000}  # 27,432 rows, 55 areas (#2738)
   poc_metrics_consumer_confidence_oecd: {rows: 50000}  # 24,611 rows, 51 areas
   poc_metrics_cli_oecd: {rows: 30000}  # 14,307 rows, 22 areas
-  poc_metrics_lei_issued: {rows: 3500}  # 463 (prod build 47943963184, 8 Dec): 2 daily snapshots x 232 areas; +232 per weekly GLEIF load
+  poc_metrics_lei_issued: {rows: 1200, per_week: 350, since: 2026-12-08}  # 463 (prod build 47943963184, 8 Dec): 2 snapshots x 232 areas; +232 per weekly GLEIF load, so the ceiling grows 1.5 x that a week (#3595)
   poc_metrics_vat_whitelist_entries: {rows: 10}  # 1 (Dev trial 43099545187)
   poc_metrics_external_debt_stocks: {rows: 10000}  # 6,623 (Dev trial 43202506484); the others 5,404-6,604
   poc_metrics_external_debt_gni: {rows: 10000}

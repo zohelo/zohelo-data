@@ -10,6 +10,7 @@ Reads YAML only: no R2, no dbt.
 
 from __future__ import annotations
 
+import datetime as dt
 from pathlib import Path
 from typing import Any
 
@@ -47,6 +48,21 @@ def full_rebuild() -> dict[str, dict[str, Any]]:
         for model, entry in (config.get("full_rebuild") or {}).items():
             ceilings.setdefault(model, entry)
     return ceilings
+
+
+def ceiling(entry: dict[str, Any], today: dt.date | None = None) -> int:
+    """The row ceiling of one `full_rebuild` entry on `today`: `rows`, plus `per_week` rows for every full
+    week since `since` when the model keeps one copy per snapshot of a source that loads on a schedule
+    (#3595: the GLEIF totals grow by one weekly golden copy). The allowance never shrinks the ceiling
+    before `since`, and a model that grows faster than declared still warns and fails as before."""
+    rows = int(entry["rows"])
+    per_week = entry.get("per_week")
+    if not per_week:
+        return rows
+    since = entry["since"]
+    since = since if isinstance(since, dt.date) else dt.date.fromisoformat(str(since))
+    weeks = max(0, ((today or dt.date.today()) - since).days // 7)
+    return rows + int(per_week) * weeks
 
 
 def full_rebuild_twice() -> list[str]:

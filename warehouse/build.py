@@ -402,7 +402,7 @@ def row_ceilings(results: list[dict]) -> dict:
             out["errors"].append(f"{name}: {type(exc).__name__}: {str(exc)[:150]}")
             continue
         out["checked"] += 1
-        ceiling = int(FULL_REBUILD[name]["rows"])
+        ceiling = declared.ceiling(FULL_REBUILD[name])  # rows, plus a declared weekly growth (#3595)
         if rows > ceiling:
             out["over"].append({"model": name, "rows": rows, "ceiling": ceiling})
         if rows > 2 * ceiling:
