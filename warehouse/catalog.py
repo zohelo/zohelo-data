@@ -157,8 +157,23 @@ def publish() -> dict[str, Any]:
     return {"key": CATALOG_KEY, "bytes": len(body), **catalog["counts"]}
 
 
-def manifest_object(semantic: dict, kpis: list[dict], generated_at: str) -> dict:
-    """manifest.json object (docs/published.md): one metric per published KPI with a semantic model."""
+FACT_TABLES = {
+    "A": "fact_annual",
+    "S": "fact_semiannual",
+    "Q": "fact_quarterly",
+    "M": "fact_monthly",
+    "D": "fact_daily",
+}
+
+
+def manifest_object(semantic: dict, kpis: list[dict], generated_at: str, source: str = "metrics") -> dict:
+    """manifest.json object (docs/published.md). ``source`` is warehouse.yaml ``kpi_source``: with ``metrics``, one
+    metric per published KPI with a semantic model on its gold.metrics_<kpi> table; with ``facts`` (Gold redesign
+    P1, #3609, decision A), one per published KPI defined under semantic_models/kpi/: its table is the fact of the
+    KPI's default frequency, plus ``metric`` (the semantic metric) and ``normalisation`` (the bridge that holds the
+    ratio to the KPI's unit; values in the fact are as published, D33)."""
+    if source == "facts":
+        return manifest_from_facts(semantic, kpis, generated_at)
     models = {}
     for model in semantic.get("semantic_models", []):
         alias = (model.get("node_relation") or {}).get("alias") or ""
@@ -192,7 +207,41 @@ def manifest_object(semantic: dict, kpis: list[dict], generated_at: str) -> dict
     return {"version": 1, "generated_at": generated_at, "metrics": metrics}
 
 
+def manifest_from_facts(semantic: dict, kpis: list[dict], generated_at: str) -> dict:
+    """manifest.json metrics on the facts (decision A of #3609): the published KPIs whose metric (named after the KPI,
+    config meta kpi_key) is in the semantic manifest, in the order of the kpi rows."""
+    defined = {
+        (m.get("config") or {}).get("meta", {}).get("kpi_key"): m
+        for m in semantic.get("metrics", [])
+        if (m.get("config") or {}).get("meta", {}).get("kpi_key") == m.get("name")
+    }
+    metrics = []
+    for kpi in kpis:
+        metric = defined.get(kpi["kpi_key"])
+        if kpi.get("status") != "published" or metric is None:
+            continue
+        frequency = metric["config"]["meta"]["frequency"]
+        metrics.append(
+            {
+                "kpi_key": kpi["kpi_key"],
+                "table": f"gold.{FACT_TABLES[frequency]}",
+                "unit_key": kpi["unit_key"],
+                "frequency": kpi["frequency_default"],
+                "time_column": "date_key",
+                "value_column": "value",
+                "source_column": "source_system",
+                "dimensions": [{"dimension_key": "geography", "column": "geography_key"}],
+                "metric": metric["name"],
+                "normalisation": "gold.bridge_kpi_measure",
+            }
+        )
+    return {"version": 1, "generated_at": generated_at, "metrics": metrics}
+
+
 def manifest() -> dict:
     """Build the manifest object from dbt's semantic manifest and the kpi rows (warehouse/seed_rows.py); no writes."""
+    import yaml
+
     semantic = json.loads((PROJECT / "target" / "semantic_manifest.json").read_text())
-    return manifest_object(semantic, seed_rows.rows("kpi"), datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"))
+    source = yaml.safe_load((PROJECT / "warehouse.yaml").read_text()).get("kpi_source", "metrics")
+    return manifest_object(semantic, seed_rows.rows("kpi"), datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"), source)
