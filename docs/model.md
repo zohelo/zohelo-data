@@ -26,23 +26,23 @@ non-volatile; there is no normalised layer between Silver and Gold (O60).
 
 ### Bus matrix
 
-Rows are the subject areas (the statistical ones follow the CSA codes of `seeds/domain.csv`), columns the
+Rows are the subject areas (the statistical ones name the `domain_key`s of `seeds/domain.csv` they cover; their CSA codes are in that seed), columns the
 conformed dimensions. ● the fact carries the dimension's key; ○ the key where the source publishes the breakdown,
 the `_T`/`_Z` member otherwise; blank: not a dimension of that fact. Geography, calendar, source, unit and indicator
 are on every statistical fact.
 
-| Subject area (CSA) | Frequencies | geo | cal | src | unit | ind | sex | age | NACE/PKD | ISCED | ISCO | ICD | COICOP | COFOG/ESA | s.a. + price base | org | person | doc | Source-specific (one breakdown key) |
+| Subject area (domains) | Frequencies | geo | cal | src | unit | ind | sex | age | NACE/PKD | ISCED | ISCO | ICD | COICOP | COFOG/ESA | s.a. + price base | org | person | doc | Source-specific (one breakdown key) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| labour_market (103) | M, Q, A | ● | ● | ● | ● | ● | ○ | ○ | ○ | ○ | ○ | | | | ○ | | | | Eurostat `lfs*`/`une*`, BDL n1–n5, MRPiPS, ZUS, ILOSTAT |
-| prices (205) | M, A | ● | ● | ● | ● | ● | | | ○ | | | | ○ | | ○ | | | | Eurostat `prc_*`, BDL, NBP prices, URE |
-| national_accounts (201) | Q, A | ● | ● | ● | ● | ● | | | ○ | | | | ○ | ○ | ● | | | | Eurostat `nama_*`, OECD, WDI, UNdata |
-| public_finance (201) | M, Q, A | ● | ● | ● | ● | ● | | | | | | | | ● | | ○ | | | MF budget and debt, JST budgets, Eurostat `gov_*` |
-| population (101, 102) | M, A | ● | ● | ● | ● | ● | ○ | ○ | | ○ | | | | | | | | | Eurostat `demo_*`, BDL, UN WPP, UNHCR |
-| health (104) | W, A | ● | ● | ● | ● | ● | ○ | ○ | | | | ○ | | | | ○ | | | WHO, GUS health, PZH, NFZ, CEZ |
-| education (105) | A | ● | ● | ● | ● | ● | ○ | ○ | | ● | | | | | | ○ | | | UIS, EdStats, CIE SIO, RAD-on, exam results |
-| energy_environment (203, 3) | H, D, M, A | ● | ● | ● | ● | ● | | | ○ | | | | | | | ○ | | | Eurostat `nrg_*`/`env_*`, GIOŚ, EEA, IRENA, ERA5, PSE |
-| enterprises (202, 203) | M, Q, A | ● | ● | ● | ● | ● | | | ● | | | | | | ○ | ○ | | | size class, legal form; Eurostat `sbs_*`, BDL, GLEIF, KRS counts, CEIDG counts |
-| external_financial (204, 20306) | D, M, Q, A | ● | ● | ● | ● | ● | | | | | | | | ○ | ○ | | | | partner area (geography as a role), NBP rate type, BoP item; NBP, ECB, BIS, IMF, Eurostat `bop_*` |
+| labour_market (`labour.employment`, `labour.wages`) | M, Q, A | ● | ● | ● | ● | ● | ○ | ○ | ○ | ○ | ○ | | | | ○ | | | | Eurostat `lfs*`/`une*`, BDL n1–n5, MRPiPS, ZUS, ILOSTAT |
+| prices (`economy.prices`) | M, A | ● | ● | ● | ● | ● | | | ○ | | | | ○ | | ○ | | | | Eurostat `prc_*`, BDL, NBP prices, URE |
+| national_accounts (`economy.national_accounts`, `economy.investment`) | Q, A | ● | ● | ● | ● | ● | | | ○ | | | | ○ | ○ | ● | | | | Eurostat `nama_*`, OECD, WDI, UNdata |
+| public_finance (`finance.public_finance`, `finance.local_government`) | M, Q, A | ● | ● | ● | ● | ● | | | | | | | | ● | | ○ | | | MF budget and debt, JST budgets, Eurostat `gov_*` |
+| population (`population`) | M, A | ● | ● | ● | ● | ● | ○ | ○ | | ○ | | | | | | | | | Eurostat `demo_*`, BDL, UN WPP, UNHCR |
+| health (`health`) | W, A | ● | ● | ● | ● | ● | ○ | ○ | | | | ○ | | | | ○ | | | WHO, GUS health, PZH, NFZ, CEZ |
+| education (`education`) | A | ● | ● | ● | ● | ● | ○ | ○ | | ● | | | | | | ○ | | | UIS, EdStats, CIE SIO, RAD-on, exam results |
+| energy_environment (`environment`, `environment.energy`) | H, D, M, A | ● | ● | ● | ● | ● | | | ○ | | | | | | | ○ | | | Eurostat `nrg_*`/`env_*`, GIOŚ, EEA, IRENA, ERA5, PSE |
+| enterprises (`business`) | M, Q, A | ● | ● | ● | ● | ● | | | ● | | | | | | ○ | ○ | | | size class, legal form; Eurostat `sbs_*`, BDL, GLEIF, KRS counts, CEIDG counts |
+| external_financial (`economy.trade_bop`, `finance.money_banking`, `finance.fx_gold`) | D, M, Q, A | ● | ● | ● | ● | ● | | | | | | | | ○ | ○ | | | | partner area (geography as a role), NBP rate type, BoP item; NBP, ECB, BIS, IMF, Eurostat `bop_*` |
 | parliament_voting | event | | ● | ● | | | | | | | | | | | | ○ | ● | ● | voting kind, club |
 | legislation_act | event | | ● | ● | | | | | | | | | | | | ● | | ● | act type, procedure stage |
 | procurement_notice | event | ● | ● | ● | ● | | | | | | | | | | | ● | | ● | CPV, procedure type |

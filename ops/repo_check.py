@@ -1708,7 +1708,9 @@ GOLD_MODELS = Path("warehouse/models/gold")
 FREQUENCY_FACT = re.compile(
     r"^(poc_)?fact_(annual|yearly|semiannual|halfyearly|quarterly|monthly|weekly|daily|hourly)(_|$)"
 )
-NOT_ENTITY = re.compile(r"^(poc_|dim_|fact_|bridge_|map_|geo_)")
+NOT_ENTITY = re.compile(
+    r"^(poc_|dim_|fact_|bridge_|map_|geo_)|_breakdown(_slot|_member|_bridge)?$"
+)  # P3 source dims (D50)
 NOT_ENTITY_FOLDERS = {"seed_rows", "topics"}
 
 
@@ -1739,7 +1741,7 @@ def gold_shape_violations(files: list[Path], identifiers: list[str]) -> dict[str
                 stem = name.removesuffix(f"_{source}")
                 if stem != name and any(f"{stem}_{other}" in models for other in sources - {source}):
                     found["per_source_copies"].add(name)
-        entity = not NOT_ENTITY.match(name) and not NOT_ENTITY_FOLDERS & set(f.parts)
+        entity = not NOT_ENTITY.search(name) and not NOT_ENTITY_FOLDERS & set(f.parts)
         if entity and not any(official.fullmatch(column) for column in columns.get(name, ())):
             found["entity_tables_without_identifier"].add(name)
     return found
@@ -1760,8 +1762,11 @@ def gold_shape(files: list[Path]) -> list[str]:
     }
     problems = []
     for rule, names in gold_shape_violations(files, spec["official_identifiers"]).items():
-        for name in sorted(names - set(grandfathered.get(rule) or [])):
+        listed = set(grandfathered.get(rule) or [])
+        for name in sorted(names - listed):
             problems.append(f"{GOLD_MODELS}/{name}: {why[rule]}")
+        for name in sorted(listed - names):  # the lists only shrink: a fixed or removed model leaves its list
+            problems.append(f"{GOLD_SHAPE} grandfathered.{rule}: {name} no longer breaks the rule; remove it")
     return problems
 
 
