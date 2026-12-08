@@ -5,9 +5,10 @@ Per registered source (ingestion/sources/*.yaml): Landing and Archive files, byt
 latest write; Bronze / Silver / Gold tables with rows, data files, bytes, snapshot count
 and oldest snapshot age (from Iceberg metadata, no data scan). Also storage per bucket
 and top folder, Landing/Archive folders and Iceberg tables that no source claims, and
-registered tables that do not exist. Every catalog namespace is read (bronze / silver / gold,
-`poc`, scratch); a namespace that no declaration names and any `zz_dev_` scratch namespace or
-folder left behind are warnings (report only). Fails fast when credentials or the catalog are broken.
+registered tables that do not exist. Every catalog namespace is read (bronze / silver / gold and
+gold_stage, the Gold layer's staging, counted with Gold; `poc`, scratch); a namespace that no
+declaration names and any `zz_dev_` scratch namespace or folder left behind are warnings (report
+only). Fails fast when credentials or the catalog are broken.
 
 Output: annotations (totals, tables with more than one snapshot, sources), the job
 summary, and the full JSON in $OPS_OUTPUT_DIR. Args: --source <id> ... to limit the per-source part.
@@ -32,10 +33,12 @@ from ingestion.common.bronze_files import retry
 from ingestion.common.r2 import catalog, req, s3, sources
 from ingestion.common.report import annotate, step_summary
 from ops.orphan_files import namespaces
+from warehouse.declared import GOLD_NAMESPACES
 from warehouse.declared import gold as declared_gold
 
 ROOT = Path(__file__).resolve().parents[1]
-LAYERS = ("bronze", "silver", "gold")
+LAYERS = ("bronze", "silver", "gold")  # the declaration lists; `gold:` names tables of gold and gold_stage
+NAMESPACES = ("bronze", "silver", *GOLD_NAMESPACES)  # the catalog namespaces of the three layers
 SCRATCH = "zz_dev_"  # Dev branch runs write only here and remove it (AGENTS.md); anything left is reported
 # R2 Standard storage (docs/operating.md): first 10 GB-month free per account, then
 # $0.015 per GB-month. Operations are not estimated here. A warning is raised above
@@ -103,13 +106,13 @@ def namespace_check(
     *,
     declared_namespaces: Iterable[str] = (),
 ) -> dict:
-    """Tables per namespace, namespaces no declared table lives in (bronze/silver/gold and
+    """Tables per namespace, namespaces no declared table lives in (bronze/silver/gold/gold_stage and
     `declared_namespaces` are always declared), and zz_dev_ scratch namespaces and storage
     folders left behind (report only; nothing is removed)."""
     per_namespace = Counter(name.rsplit(".", 1)[0] for name in found)
     for space in spaces:
         per_namespace.setdefault(space, 0)
-    known = set(LAYERS) | set(declared_namespaces) | {name.rsplit(".", 1)[0] for name in declared}
+    known = set(NAMESPACES) | set(declared_namespaces) | {name.rsplit(".", 1)[0] for name in declared}
     return {
         "tables_per_namespace": dict(sorted(per_namespace.items())),
         "undeclared_namespaces": sorted(n for n in per_namespace if n not in known),

@@ -33,6 +33,8 @@ import traceback
 
 import yaml
 
+from warehouse.declared import GOLD_NAMESPACES
+
 ROOT = Path(__file__).resolve().parent
 SOURCES = ROOT / "ingestion" / "sources"
 PLATFORM_CONFIG = (ROOT / "warehouse" / "warehouse.yaml", ROOT / "portal" / "portal.yaml")
@@ -246,7 +248,8 @@ def config_problems(config: dict) -> list[str]:
         if set(cfg.get("extraction") or {}) - EXTRACTION_KEYS:
             problems.append(f"{source}: unknown extraction keys {sorted(set(cfg['extraction']) - EXTRACTION_KEYS)}")
         for layer in ("bronze", "silver", "gold"):
-            bad = [t for t in cfg.get(layer) or [] if not str(t).startswith(f"{layer}.")]
+            namespaces = GOLD_NAMESPACES if layer == "gold" else (layer,)
+            bad = [t for t in cfg.get(layer) or [] if not str(t).startswith(tuple(f"{n}." for n in namespaces))]
             if bad:
                 problems.append(f"{source}: {layer} lists tables of another layer: {bad}")
         refresh = cfg.get("refresh") if isinstance(cfg.get("refresh"), dict) else {}

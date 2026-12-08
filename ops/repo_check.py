@@ -388,6 +388,17 @@ def growth_allowance(name: str, entry: dict) -> list[str]:
 
 
 GOLD_ALIAS = re.compile(r"alias\s*=\s*['\"]([a-z0-9_]+)['\"]")
+# The model folders of the Gold layer and the namespace dbt builds each into (warehouse/dbt_project.yml):
+# models/gold -> gold, models/gold_stage -> gold_stage (build stages and other staging, Gold redesign P2).
+GOLD_FOLDERS = {("warehouse", "models", "gold"): "gold", ("warehouse", "models", "gold_stage"): "gold_stage"}
+
+
+def gold_namespace(f: Path) -> str | None:
+    """The Gold namespace a model file under warehouse/models/gold/ or warehouse/models/gold_stage/ is built into;
+    None for any other file."""
+    return GOLD_FOLDERS.get(f.parts[:3])
+
+
 # Gold tables that dbt does not build: gold.coverage is written by each source's bronze.verify
 # (ingestion/common/coverage.py); the per-block tables of a source with a build stage
 # warehouse/entity/gold_<source>_build.sql are written by gold.observations (warehouse/observations.py, D35).
@@ -401,17 +412,19 @@ NOT_DBT_GOLD = {"gold.coverage", "gold.observations_rejected"} | {
 
 def gold_list(files: list[Path]) -> list[str]:
     """The declared Gold list (warehouse.yaml `gold` plus each source's `gold:`, warehouse/declared.py) holds every
-    Gold model (by alias) and seed of the dbt project plus the tables dbt does not build (NOT_DBT_GOLD), and nothing
-    else (ops/retire_tables.py retires unlisted Gold tables)."""
+    Gold model (by alias, as `gold.<alias>` under models/gold and `gold_stage.<alias>` under models/gold_stage) and
+    seed of the dbt project plus the tables dbt does not build (NOT_DBT_GOLD), and nothing else
+    (ops/retire_tables.py retires unlisted Gold tables)."""
     from warehouse import declared
 
     built = set()
     for f in files:
         if not (ROOT / f).exists():
             continue
-        if f.parts[:3] == ("warehouse", "models", "gold") and f.suffix in (".sql", ".py"):
+        namespace = gold_namespace(f)
+        if namespace and f.suffix in (".sql", ".py"):
             alias = GOLD_ALIAS.search((ROOT / f).read_text())
-            built.add("gold." + (alias.group(1) if alias else f.stem))
+            built.add(f"{namespace}." + (alias.group(1) if alias else f.stem))
         elif f.parent == Path("warehouse/seeds") and f.suffix == ".csv":
             built.add("gold." + f.stem)
     listed = set(declared.gold())
@@ -472,7 +485,16 @@ REGISTRATION = re.compile(r"\{%-?\s*macro\s+poc_(source|geography)__(\w+)\s*\(\s
 REGISTERED_MODEL = re.compile(r"['\"]block_model['\"]\s*:\s*['\"](\w+)['\"]")
 REGISTERED_BLOCKS = re.compile(r"['\"](activated|blocks)['\"]\s*:")
 CTE_NAME = re.compile(r"^\s*(\w+) as \(", re.M)
-MAP_GEOGRAPHY = Path("warehouse/models/gold/poc_map_geography.sql")
+# poc_map_geography.sql, in models/gold until it moves to models/gold_stage (Gold redesign P2); either is read.
+MAP_GEOGRAPHY = (
+    Path("warehouse/models/gold/poc_map_geography.sql"),
+    Path("warehouse/models/gold_stage/poc_map_geography.sql"),
+)
+
+
+def map_geography() -> Path:
+    """Where poc_map_geography.sql is (the first of MAP_GEOGRAPHY that exists)."""
+    return next((path for path in MAP_GEOGRAPHY if (ROOT / path).exists()), MAP_GEOGRAPHY[0])
 
 
 def registrations(files: list[Path]) -> tuple[dict[str, dict], list[str]]:
@@ -485,7 +507,8 @@ def registrations(files: list[Path]) -> tuple[dict[str, dict], list[str]]:
     them only in the build)."""
     found: dict[str, dict] = {}
     problems = []
-    taken = {name: str(MAP_GEOGRAPHY) for name in CTE_NAME.findall((ROOT / MAP_GEOGRAPHY).read_text())}
+    mapping = map_geography()
+    taken = {name: str(mapping) for name in CTE_NAME.findall((ROOT / mapping).read_text())}
     for f in files:
         if f.parts[:2] != ("warehouse", "macros") or f.suffix != ".sql" or not (ROOT / f).exists():
             continue
@@ -556,15 +579,15 @@ def value_ranges(files: list[Path]) -> list[str]:
 
 
 def gold_blocks(files: list[Path]) -> list[str]:
-    """Every Gold build stage model (models/gold/poc_build_*.sql except poc_build_check) is tagged `gold_block`
-    and declared exactly once, registered by its source (poc_source__<source_system>() in
+    """Every Gold build stage model (poc_build_*.sql under models/gold or models/gold_stage, except poc_build_check) is
+    tagged `gold_block` and declared exactly once, registered by its source (poc_source__<source_system>() in
     warehouse/macros/sources/<source_system>.sql); the tagged models are exactly the declared ones, and each
     registration has activated blocks. The shared lists of macros/poc_blocks.sql (poc_legacy_block_models,
     poc_legacy_activated_blocks) do not come back. warehouse/changed.py lets a waiting block's children build;
     poc_observations() unions only the declared blocks."""
     stages, tagged = set(), set()
     for f in files:
-        if f.parts[:3] != ("warehouse", "models", "gold") or f.suffix != ".sql" or not (ROOT / f).exists():
+        if not gold_namespace(f) or f.suffix != ".sql" or not (ROOT / f).exists():
             continue
         if f.stem.startswith("poc_build_") and f.stem not in GOLD_BLOCK_EXEMPT:
             stages.add(f.stem)
@@ -1637,7 +1660,7 @@ def kpi_metrics(semantic: dict) -> list[str]:
 
 
 GOLD_SHAPE = Path("ops/gold_shape.yaml")
-GOLD_MODELS = Path("warehouse/models/gold")
+GOLD_MODELS = Path("warehouse/models/gold")  # models/gold only: the staging of models/gold_stage is no shape target
 FREQUENCY_FACT = re.compile(
     r"^(poc_)?fact_(annual|yearly|semiannual|halfyearly|quarterly|monthly|weekly|daily|hourly)(_|$)"
 )

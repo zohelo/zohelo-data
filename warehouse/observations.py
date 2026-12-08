@@ -92,6 +92,10 @@ SERIAL_BYTES_PER_MINUTE = 6_000_000
 # 3 workers at most 12 requests are open at once.
 IO_THREADS = 4
 MAP_DIGEST = "zohelo.geography_map_digest"  # on gold.<source>_geography: the map its rows were last checked against
+# Gold redesign P2: map_geography moves from gold to gold_stage by a rebuild. A lookup of gold.map_geography reads
+# gold_stage.map_geography once that table exists, else gold.map_geography; the rows, and so the map digest, are the
+# same. The lookups below keep naming gold.map_geography until the fallback is removed (P2, PR 5).
+STAGED_LOOKUPS = {("gold", "map_geography"): ("gold_stage", "map_geography")}
 # A DBW file id is <indicator>_<cross-section>_<presentation>_<periodicity>[_<year>]_pl; 570 yearly files
 # are named <indicator>_<cross-section>_<presentation>_<year>_282_pl instead (282 is the period "rok").
 DBW_YEAR_INSIDE = re.compile(r"^([0-9]+_[0-9]+_[0-9]+)_[0-9]{4}(_[0-9]{1,3})_pl$")
@@ -350,6 +354,19 @@ def table_ids(source: str, namespace: str = "gold") -> dict[str, tuple[str, str]
     return {name: (namespace, f"{source}_{name}") for name in TABLES}
 
 
+def lookup_table(cat, namespace: str, table: str):
+    """The catalog table a lookup reads: its STAGED_LOOKUPS location when that table exists, else the one named."""
+    from pyiceberg.exceptions import NoSuchNamespaceError, NoSuchTableError
+
+    staged = STAGED_LOOKUPS.get((namespace, table))
+    if staged:
+        try:
+            return cat.load_table(staged)
+        except (NoSuchTableError, NoSuchNamespaceError):
+            pass
+    return cat.load_table((namespace, table))
+
+
 def export_lookups(cat, source: str, directory: Path) -> tuple[dict[str, str], dict[str, str]]:
     """The source's lookup tables as local Parquet files (read once per run), and its geography map
     (source code -> geography_key)."""
@@ -359,7 +376,7 @@ def export_lookups(cat, source: str, directory: Path) -> tuple[dict[str, str], d
     spec = SOURCES[source]
     paths, geo_map = {}, {}
     for name, (namespace, table, columns, only_source) in spec["lookups"].items():
-        data = bf.retry(lambda n=namespace, t=table, c=columns: cat.load_table((n, t)).scan(selected_fields=c), name)
+        data = bf.retry(lambda n=namespace, t=table, c=columns: lookup_table(cat, n, t).scan(selected_fields=c), name)
         data = data.to_arrow()
         if only_source:
             column, value = only_source if isinstance(only_source, tuple) else ("source_system", only_source)
