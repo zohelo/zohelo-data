@@ -40,7 +40,8 @@ silver: [silver.nfz_services_benefits, silver.nfz_services_basic_data]
 gold: [gold.build_nfz_services, gold.nfz_services_observations, gold.nfz_services_series, gold.nfz_services_measures,
        gold.nfz_services_geography, gold.observations_rejected]
 # Per-block Gold (D35; rule in docs/sources/nfz_services.md "Gold by rule"): every benefit, every basic-data field,
-# Poland and the 16 NFZ branches (the source's static rows of gold.map_geography), whole-year tables.
+# Poland and the 16 NFZ branches (the source's static rows of gold.map_geography), whole-year tables (@A) and the
+# part-year tables that are exact half-years (@S, their own measures).
 # Dev trial 46582696005 (#3486, production Silver): 1,588,034 rows, 199,103 series, 12,498 measures, 0 duplicates by
 # series_key x date_key, 0 rejected; every row of build_nfz_services found in it.
 gold_observations:
