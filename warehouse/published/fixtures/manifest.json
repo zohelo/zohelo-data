@@ -82,11 +82,9 @@
       "time_column": "date_key",
       "value_column": "value",
       "source_column": "source_system",
-      "dimensions": [
-        {"dimension_key": "geography", "column": "geography_key"},
-        {"dimension_key": "currency", "column": "currency_code"}
-      ],
-      "default_filters": {"currency_code": "EUR"}
+      "dimensions": [{"dimension_key": "geography", "column": "geography_key"}],
+      "metric": "fx_rate",
+      "normalisation": "gold.bridge_kpi_measure"
     }
   ]
 }
