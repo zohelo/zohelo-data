@@ -255,6 +255,18 @@ def check_format(path: Path, fmt: str) -> dict[str, Any]:
             raise RuntimeError(f"7z archive failed its test: {(tested.stdout + tested.stderr)[-300:]}")
         return {}
     if fmt == "json":  # an API answer cut off mid-stream (HTTP 200, no Content-Length) is not landed
+        with path.open("rb") as handle:
+            head = handle.read(1024)
+        if head.lstrip().lower().startswith((b"<html", b"<!doctype")):
+            # An HTML page answered with 200 (a firewall's "Request Rejected", an error page) is not landed, nor
+            # retried: retrying a block only repeats the refused request (eli_pl, #3626).
+            title = re.search(rb"<title>([^<]{0,80})</title>", head, re.IGNORECASE)
+            support = re.search(rb"support ID is:\s*<?(\d{6,})", head, re.IGNORECASE)
+            raise PermanentError(
+                "an HTML page instead of JSON"
+                + (f": {title.group(1).decode(errors='replace').strip()}" if title else "")
+                + (f" (support ID {support.group(1).decode()})" if support else "")
+            )
         try:
             with path.open("rb") as handle:
                 json.load(handle)
