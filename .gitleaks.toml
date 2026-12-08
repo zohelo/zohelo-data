@@ -24,4 +24,5 @@ regexes = [
   '''^intl_usd_2011_per_person$''',
   '''^co2_consumption_per_capita$''',
   '''^price_m2_secondary$''',
+  '''^employment_rate_15plus$''',
 ]
