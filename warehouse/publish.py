@@ -392,7 +392,10 @@ def kpi_latest(
         ranked as (
             select p.source_system, p.geography_key, p.geography_level, p.date_key, p.frequency,
                 p.value, p.observation_status_key, p.value_unit_key,
-                row_number() over (partition by p.source_system, p.geography_key order by p.date_key desc) as n
+                row_number() over (
+                    partition by p.source_system, p.geography_key
+                    order by p.date_key desc, p.frequency, p.series_key
+                ) as n
             from prioritised p join chosen c using (source_system, geography_key, measure_key, frequency)
         )
         select * from ranked where n <= 2
@@ -510,7 +513,7 @@ def kpi_series(metrics: pa.Table, measures: list[dict], kpi_key: str, unit_key: 
                 else observation_status_key end as flags
             {dim_sql}
         from kept
-        order by source_key, measure_key, geography_key, period_start
+        order by source_key, measure_key, geography_key, period_start, frequency, series_key
         """,
         params=[kpi_key, unit_key, *[path for path, _ in dims]],
     ).to_arrow_table()
@@ -963,15 +966,35 @@ def preload(cat, client, prefix: str, namespace: str, measures, licensed: set[st
             if entry["kpi_key"] in live_v2:
                 waited_for.add(table)
     seeds = {table for table in support if seed_rows.exists(table[1]) and seed(table[1])}
+    from_facts = kpi_source() == "facts"
+    concepts = {name[len("metrics_") :] for ns, name in wanted if name.startswith("metrics_")} if from_facts else set()
+    kpi_tables = {t for t in wanted if t[1].startswith("metrics_")} if from_facts else set()
     tables, missing, empty = read_tables(
-        cat, wanted, waited_for, scans={t: scan for t, (_fed, scan) in support.items()}, never_empty=seeds
+        cat,
+        [t for t in wanted if t not in kpi_tables],
+        waited_for,
+        scans={t: scan for t, (_fed, scan) in support.items()},
+        never_empty=seeds,
     )
+    result: dict[str, Any] = {"v2_only": v2_only}
+    if from_facts:  # the KPI rows from the facts and dimensions (warehouse/kpi.py), under the old table names
+        from warehouse import kpi
+
+        exported = concepts & kpi.defined()
+        missing += sorted(t for t in kpi_tables if t[1][len("metrics_") :] not in exported)
+        read_kpi = kpi.read(cat, namespace, exported) if exported else {"inputs": None, "lost": [], "orphans": 0}
+        result["kpi"] = {k: v for k, v in read_kpi.items() if k != "inputs"} | {"concepts": len(exported)}
+        if read_kpi["lost"]:
+            return result | {"tables": tables, "lost": {name: ["KPI inputs"] for name in read_kpi["lost"]}}
+        if exported:
+            for concept, table in kpi.rows(read_kpi["inputs"], exported).items():
+                tables[(namespace, f"metrics_{concept}")] = table
     lost = {
         f"{ns}.{name}": sorted(feeds[(ns, name)]) + (["read with no rows"] if (ns, name) in empty else [])
         for ns, name in missing
         if (ns, name) in waited_for
     }
-    return {"tables": tables, "v2_only": v2_only, "lost": lost}
+    return result | {"tables": tables, "lost": lost}
 
 
 def deferred(client, prefix: str, lost: dict[str, list[str]], now: datetime) -> dict[str, Any]:
@@ -1067,6 +1090,8 @@ def main(prefix: str = PREFIX, namespace: str = "gold") -> dict[str, Any]:
         )
         raise ValueError(f"{len(problems)} latest.json values differ from Gold")
     result = {"written": written, "skipped": sorted(SKIP), "missing": missing, "differences": 0}
+    if "kpi" in preloaded:  # kpi_source facts: attempts, orphans, snapshot ids of the KPI inputs
+        result["kpi_inputs"] = preloaded["kpi"]
     result["licence_gate"] = {"blocked": blocked, "rows_removed": licence_removed}
     result["series"] = series
     result["catalog_tables"] = catalog_tables(client, prefix, namespace, read)
@@ -1120,6 +1145,17 @@ def main(prefix: str = PREFIX, namespace: str = "gold") -> dict[str, Any]:
             raise
         annotate("notice", "gold.publish: v2", result["v2"])
     return result
+
+
+def kpi_source() -> str:
+    """warehouse.yaml ``kpi_source``: where gold.publish reads the KPI rows, ``metrics`` (the gold.metrics_<kpi>
+    tables) or ``facts`` (warehouse/kpi.py, Gold redesign P1, #3609)."""
+    import yaml
+
+    source = yaml.safe_load((PROJECT / "warehouse.yaml").read_text()).get("kpi_source", "metrics")
+    if source not in ("metrics", "facts"):
+        raise ValueError(f"warehouse.yaml kpi_source is {source!r}, not metrics or facts")
+    return source
 
 
 def published_v2() -> bool:

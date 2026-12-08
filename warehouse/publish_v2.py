@@ -1050,10 +1050,20 @@ def write(
     tables = dict(metrics)
     candidates = v2_kpis(seed("kpi"), seed("kpi_v2_map"))
     if silver_releases is None:
-        for entry in candidates:
-            if entry["concept"] not in tables:
+        from warehouse.publish import kpi_source
+
+        wanted = {entry["concept"] for entry in candidates} - set(tables)
+        if kpi_source() == "facts":  # the KPI rows from the facts and dimensions (warehouse/kpi.py)
+            from warehouse import kpi
+
+            exported = wanted & kpi.defined()
+            read = kpi.read(cat, "gold", exported, waits=()) if exported else {"inputs": None}
+            if read["inputs"] is not None:
+                tables.update(kpi.rows(read["inputs"], exported))
+        else:
+            for concept in sorted(wanted):
                 with suppress(NoSuchTableError):
-                    tables[entry["concept"]] = gold(cat, "gold", f"metrics_{entry['concept']}")
+                    tables[concept] = gold(cat, "gold", f"metrics_{concept}")
         try:
             silver_releases = gold(cat, "silver", "releases").to_pylist()
         except NoSuchTableError:
