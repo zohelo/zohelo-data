@@ -1703,6 +1703,68 @@ def semantic_models() -> list[str]:
     return problems
 
 
+GOLD_SHAPE = Path("ops/gold_shape.yaml")
+GOLD_MODELS = Path("warehouse/models/gold")
+FREQUENCY_FACT = re.compile(
+    r"^(poc_)?fact_(annual|yearly|semiannual|halfyearly|quarterly|monthly|weekly|daily|hourly)(_|$)"
+)
+NOT_ENTITY = re.compile(r"^(poc_|dim_|fact_|bridge_|map_|geo_)")
+NOT_ENTITY_FOLDERS = {"seed_rows", "topics"}
+
+
+def gold_shape_violations(files: list[Path], identifiers: list[str]) -> dict[str, set[str]]:
+    """Gold models against the target model of #3604 (docs/model.md "Target model"), by rule."""
+    models = {f.stem: f for f in files if f.suffix == ".sql" and f.parent.is_relative_to(GOLD_MODELS)}
+    sources = {f.stem for f in files if f.parent == Path("ingestion/sources") and f.suffix == ".yaml"}
+    columns: dict[str, set[str]] = {}
+    for f in files:
+        if f.suffix == ".yml" and f.parent.is_relative_to(GOLD_MODELS) and (ROOT / f).exists():
+            for model in (yaml.safe_load((ROOT / f).read_text(encoding="utf-8")) or {}).get("models") or []:
+                columns.setdefault(model["name"], set()).update(c["name"] for c in model.get("columns") or [])
+    official = re.compile("|".join(f"(?:{pattern})" for pattern in identifiers) or r"(?!)")
+    found: dict[str, set[str]] = {
+        "metrics_models": set(),
+        "frequency_facts": set(),
+        "per_source_copies": set(),
+        "entity_tables_without_identifier": set(),
+    }
+    for name, f in models.items():
+        alias = GOLD_ALIAS.search((ROOT / f).read_text(encoding="utf-8")) if (ROOT / f).exists() else None
+        if name.startswith("poc_metrics_"):
+            found["metrics_models"].add(name)
+        if FREQUENCY_FACT.match(name) or (alias and FREQUENCY_FACT.match(alias.group(1))):
+            found["frequency_facts"].add(name)
+        if not name.startswith(("poc_build_", "poc_metrics_")):
+            for source in sources:
+                stem = name.removesuffix(f"_{source}")
+                if stem != name and any(f"{stem}_{other}" in models for other in sources - {source}):
+                    found["per_source_copies"].add(name)
+        entity = not NOT_ENTITY.match(name) and not NOT_ENTITY_FOLDERS & set(f.parts)
+        if entity and not any(official.fullmatch(column) for column in columns.get(name, ())):
+            found["entity_tables_without_identifier"].add(name)
+    return found
+
+
+def gold_shape(files: list[Path]) -> list[str]:
+    """No new Gold model of a shape the target model retires (#3604); the models of 8 Dec are listed in
+    ops/gold_shape.yaml and pass."""
+    spec = yaml.safe_load((ROOT / GOLD_SHAPE).read_text(encoding="utf-8"))
+    grandfathered = spec["grandfathered"]
+    why = {
+        "metrics_models": "a new poc_metrics_* model; KPIs are semantic-layer measures (O55)",
+        "frequency_facts": "a new generic fact_<frequency> model; facts are per subject area and frequency (O54)",
+        "per_source_copies": "a copy of an existing table for another source, city or variant; extend the "
+        "existing table with a source or area column instead",
+        "entity_tables_without_identifier": "a Gold entity table without an official-identifier column in its "
+        f"properties file (patterns in {GOLD_SHAPE})",
+    }
+    problems = []
+    for rule, names in gold_shape_violations(files, spec["official_identifiers"]).items():
+        for name in sorted(names - set(grandfathered.get(rule) or [])):
+            problems.append(f"{GOLD_MODELS}/{name}: {why[rule]}")
+    return problems
+
+
 CONFIG_LINE = re.compile(r"^\s*\{\{\s*config\(.*\)\s*\}\}\s*$")
 
 
@@ -1759,6 +1821,7 @@ def main() -> int:
         "seed files": lambda: seed_files(files),
         "published v2 seeds": published_v2_seeds,
         "semantic models": semantic_models,
+        "gold shape": lambda: gold_shape(files),
     }
     failed = 0
     for name, check in checks.items():

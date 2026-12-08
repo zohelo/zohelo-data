@@ -6,6 +6,167 @@ dimension, with the source mappings and a coverage table over the 182-source inv
 The dbt project in `warehouse/models/` builds Silver and Gold (Pipeline `platform`,
 "silver/gold: build models"); sources not yet modelled are in Bronze only.
 
+## Target model (8 Dec 2026)
+
+Owner decisions O53 to O60 and the target model D50 ([decisions.md](decisions.md), #3604). They replace the Gold
+shape described under "Built" below, which stays in production until the migration at the end of this section
+retires it piece by piece. `ops/repo_check.py` (`gold shape`) already fails a new model of a retired shape:
+a `poc_metrics_*` model, a generic `fact_<frequency>` model, a copy of a table for another source, city or variant,
+and a Gold entity table without an official-identifier column; the models of 8 Dec are listed in
+`ops/gold_shape.yaml` and only leave that list.
+
+**Shape.** Gold is a Kimball dimensional model (O53): one fact table per subject area and frequency
+(`fact_<subject>_<frequency>`, O54), each with one declared grain and one fact type, and shared (conformed)
+dimensions that the facts of different subject areas are drilled across through. KPIs are measures of the semantic
+layer (`warehouse/semantic_models/`) over those facts; there are no `metrics_<kpi>` tables and no copy that
+replaces them (O55). Published files are exported from the facts and dimensions. The namespace `gold` holds only
+facts, dimensions and bridges; staging (`build_*`, `src_*`, the checks) goes to `gold_stage`, the catalogue tables
+later to `meta` (O57). Inmon's properties hold throughout: subject-oriented, integrated, time-variant,
+non-volatile; there is no normalised layer between Silver and Gold (O60).
+
+### Bus matrix
+
+Rows are the subject areas (the statistical ones follow the CSA codes of `seeds/domain.csv`), columns the
+conformed dimensions. ● the fact carries the dimension's key; ○ the key where the source publishes the breakdown,
+the `_T`/`_Z` member otherwise; blank: not a dimension of that fact. Geography, calendar, source, unit and indicator
+are on every statistical fact.
+
+| Subject area (CSA) | Frequencies | geo | cal | src | unit | ind | sex | age | NACE/PKD | ISCED | ISCO | ICD | COICOP | COFOG/ESA | s.a. + price base | org | person | doc | Source-specific (one breakdown key) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| labour_market (103) | M, Q, A | ● | ● | ● | ● | ● | ○ | ○ | ○ | ○ | ○ | | | | ○ | | | | Eurostat `lfs*`/`une*`, BDL n1–n5, MRPiPS, ZUS, ILOSTAT |
+| prices (205) | M, A | ● | ● | ● | ● | ● | | | ○ | | | | ○ | | ○ | | | | Eurostat `prc_*`, BDL, NBP prices, URE |
+| national_accounts (201) | Q, A | ● | ● | ● | ● | ● | | | ○ | | | | ○ | ○ | ● | | | | Eurostat `nama_*`, OECD, WDI, UNdata |
+| public_finance (201) | M, Q, A | ● | ● | ● | ● | ● | | | | | | | | ● | | ○ | | | MF budget and debt, JST budgets, Eurostat `gov_*` |
+| population (101, 102) | M, A | ● | ● | ● | ● | ● | ○ | ○ | | ○ | | | | | | | | | Eurostat `demo_*`, BDL, UN WPP, UNHCR |
+| health (104) | W, A | ● | ● | ● | ● | ● | ○ | ○ | | | | ○ | | | | ○ | | | WHO, GUS health, PZH, NFZ, CEZ |
+| education (105) | A | ● | ● | ● | ● | ● | ○ | ○ | | ● | | | | | | ○ | | | UIS, EdStats, CIE SIO, RAD-on, exam results |
+| energy_environment (203, 3) | H, D, M, A | ● | ● | ● | ● | ● | | | ○ | | | | | | | ○ | | | Eurostat `nrg_*`/`env_*`, GIOŚ, EEA, IRENA, ERA5, PSE |
+| enterprises (202, 203) | M, Q, A | ● | ● | ● | ● | ● | | | ● | | | | | | ○ | ○ | | | size class, legal form; Eurostat `sbs_*`, BDL, GLEIF, KRS counts, CEIDG counts |
+| external_financial (204, 20306) | D, M, Q, A | ● | ● | ● | ● | ● | | | | | | | | ○ | ○ | | | | partner area (geography as a role), NBP rate type, BoP item; NBP, ECB, BIS, IMF, Eurostat `bop_*` |
+| parliament_voting | event | | ● | ● | | | | | | | | | | | | ○ | ● | ● | voting kind, club |
+| legislation_act | event | | ● | ● | | | | | | | | | | | | ● | | ● | act type, procedure stage |
+| procurement_notice | event | ● | ● | ● | ● | | | | | | | | | | | ● | | ● | CPV, procedure type |
+| regulatory_filing | event | | ● | ● | | | | | | | | | | | | ● | | ● | report type, XBRL concept |
+| organisation_snapshot | D, M | ● | ● | ● | | | | | ● | | | | | ○ | | ● | | | register status, legal form |
+
+### Grain and fact type
+
+| Fact table | Fact type | Declared grain (one row per) |
+|---|---|---|
+| `fact_<statistical subject>_<frequency>` (the first ten rows) | periodic snapshot | indicator × geography × period × the conformed members it carries × source breakdown (`breakdown_sk`) × source; additive only where `dim_indicator` says so; `series_key` × `date_key` stays unique |
+| `fact_parliament_voting` | transaction | one voting of one sitting (counts by vote); `fact_parliament_vote` one member × one voting; sitting days are a factless fact `fact_parliament_sitting` (chamber × day) |
+| `fact_legislation_act` | accumulating snapshot | one legislative procedure, with milestone dates as calendar roles (draft, print, vote, publication, entry into force) |
+| `fact_procurement_notice` | transaction | one published notice (TED publication number, BZP notice number) |
+| `fact_regulatory_filing` | transaction | one filing (ESPI/EBI report, ESEF filing); `fact_regulatory_filing_item` one reported value of one filing |
+| `fact_organisation_snapshot` | periodic snapshot | organisation (or, where only counts are allowed, geography × class) × snapshot date |
+
+Grain is declared in the model's properties file (`meta: {grain: [...], fact_type: ...}`) and tested
+(`tests/fact_grain.sql` pattern). Facts of different subject areas are never unioned; they are drilled across.
+
+### Keys, special members and history
+
+- Every dimension has a hash surrogate key `<dim>_sk` (BIGINT, the first 64 bits of md5 of the dimension name
+  and the natural-key parts joined by `|`, one shared macro), with a collision test per table. The natural key
+  stays an attribute under its present name (`geography_key`, `measure_key`, `series_key`, …), so no published
+  value changes meaning; the published `series_key` values do not change (O58). `dim_calendar` keeps the date as
+  its key (`date_key`).
+- Every conformed dimension has the special members `_T` total, `_Z` not applicable and `_U` unknown (above,
+  "Special members"); a fact key is never NULL. A fact row whose member has not arrived yet gets an inferred
+  member (`is_inferred`), completed in place when the member arrives (late-arriving dimension).
+- SCD type per attribute (O58). Default per dimension: geography, organisation and person type 2 (validity from
+  the register's published dates where they exist — TERYT, KRS, GLEIF, terms of office — else from the first
+  build); classifications type 0 per code-list version (a new version is a new member, correspondence bridges
+  between versions); indicator, source and source-specific labels type 1; document type 0 with type-1 status
+  attributes; unit and calendar type 0.
+- Role-playing dimensions (calendar as publication / reference / as-of date, geography as reporting and partner
+  area), junk dimensions (one breakdown combination per source dataset, below), degenerate dimensions (notice
+  number, report id on the event facts) and bridges (multi-valued: CPV codes, ATC codes, categories) follow
+  Kimball (O60).
+- Natural persons (O59): `dim_person` holds public-office holders only; sole traders stay out of
+  `dim_organisation` (CEIDG reaches Gold only as counts); UOKiK parties stay in Bronze.
+
+**Build order of the conformed dimensions:** age, NACE/PKD, COICOP, seasonal adjustment and price base, ISCED,
+COFOG/ESA sector, ISCO/ICD. Sex, geography, calendar, source, unit and indicator exist already and are re-keyed in
+P2. `dim_indicator` (one row per source measure: concept, unit, frequency, additivity) is completed in P2, before
+the subject facts of P4 rely on it for their indicator key and for which measures may be summed; until then
+`dim_measure` carries the indicator and the facts of today are not summed across measures.
+
+### Source-specific dimensions on subject facts
+
+A breakdown only one source has (Eurostat `indic_*` and its other dataset dimensions, BDL n1–n5 labels, DBW
+positional dimensions, NBP rate type) is a real dimension table keyed from the fact (O56); `breakdown_json` is
+retired with no JSON column in its place. Eurostat alone has hundreds of dimension ids, so the fact cannot carry a
+key column per possible dimension. Options (the architect's assessment, 8 Dec):
+
+| Option | Shape | Cost and risk |
+|---|---|---|
+| (a) key slots on the fact | `dim_<source>_<dimension>` tables, `src_dim_1_sk … src_dim_N_sk` on every fact, a map of which dimension each slot holds per dataset | N columns on billions of rows; a dataset with N+1 dimensions changes every fact's schema and forces full rebuilds (against D35/D39); a slot means something different per measure, so BI shows "src_dim_3"; each slot is its own role-playing relationship; promoting a dimension rewrites fact rows |
+| (b) one combination ("junk") dimension per source dataset | one `breakdown_sk` on the fact; per source a table with one row per distinct combination of a dataset's codes, slot attributes on the dimension, conformed keys mapped so far as columns | one BIGINT per fact row (compresses well, block files sorted by series); combinations are far fewer than series (geography and measure are not in them); new dimension ids and promotions touch the dimension only |
+| (c) bridge only | combination key → bridge → member | many-to-many: Power BI needs bidirectional filters, MetricFlow cannot model it, a filter on two members needs two passes; fine for browsing only |
+
+**Recommendation: (b), with the slots on the dimension rather than the fact, and a member bridge for browsing.**
+The facts stay narrow and never change when a source gains a dimension or a dimension is promoted to conformed, so
+per-block rebuilds are unaffected; BI users filter plain columns of a one-to-many star dimension. Rules for the
+builder (P3):
+
+1. `breakdown_sk` = hash of `source_system | dataset_key | canonical`, where `canonical` is the breakdown pairs
+   sorted by dimension id, written `dim=code`, joined by `;`; a dataset without breakdowns has its own "none"
+   row. `series_key` is still built by `poc_series_key()` from the same pairs (the JSON text lives only inside that
+   expression); a test rebuilds `series_key` from the dimension and compares, and grain is checked both ways
+   (`measure_sk, geography_sk, breakdown_sk, date_key` and `series_key × date_key`).
+2. Per source, written only from that source's files (D34): `gold.<source>_breakdown` (one row per combination:
+   `breakdown_sk`, `source_system`, `dataset_key`, `slot_1_code`/`slot_1_label` … `slot_8_*`, the conformed keys
+   mapped so far with `_T`/`_Z` where absent, `is_total`); `<source>_breakdown_slot` (`dataset_key`, `slot`,
+   `dimension_id`, `dimension_label`); `<source>_breakdown_member` (`member_sk`, code, labels, total flag,
+   `promoted_to`); `<source>_breakdown_bridge` (`breakdown_sk`, `member_sk`). D35 sources write them per block in
+   `observations.py`, as `_series` today; small sources from their build model.
+3. Slots follow the dataset's own dimension order: BDL n1–n5 (label as code), DBW its positional dimensions, NBP
+   one slot (rate type). `repo_check` fails a dataset with more than eight breakdown dimensions.
+4. `gold.dim_breakdown` is a view over the per-source tables, its list derived from the `gold:` declarations;
+   it is what the facts relate to in Power BI and MetricFlow.
+5. Promotion to conformed: a mapping row per source code in `seed_rows/map_<dim>/<source>.csv` (D36: the folder
+   is read by a model of the same name, `gold_stage.map_<dim>`; the older `unit_map` keeps its name) with the
+   columns `source_system`, `source_code`, `<dim>_key`, `match_type` (`exact`, `broader`, `narrower` or `partial`:
+   how the source code relates to the conformed member) and `evidence` (where the correspondence is stated: the
+   producer's code list, an official correspondence table, or the reviewer's reading), plus a column on the
+   source's combination dimension; the source code stays in its slot. Only `exact` rows put the conformed key on
+   the combination dimension; the other match types are kept for browsing and never used to sum or restate
+   values (D33). A conformed key is copied onto the facts only by a separate decision.
+6. An unmatched area (`_X`): `geography_sk` hashes `geography_key` with the source code, so two unmatched codes
+   never share a key.
+
+Would change the recommendation: Eurostat combinations in the tens of millions (then per-subject views of
+`dim_breakdown` restricted to the combinations each fact uses), or many datasets with more than eight
+breakdown dimensions. Both counts are taken at the start of P3 (`gold.eurostat_series` per block; the metabase).
+
+### Migration
+
+| Phase | What | Done when |
+|---|---|---|
+| P0 | This section, decisions O53–O60 and D50, the `gold shape` guard (#3604) | merged; `repo_check` fails a branch that adds a `poc_metrics_*.sql` |
+| P1 | KPIs as measures of the semantic layer over the existing facts and dimensions; published files (v1, v2) exported from facts and dimensions; the 179 `metrics_*` models, their value-range models list and D38 dropped; no `mart.kpi_observation` or other copy | every published KPI is a semantic-layer measure; v1 and v2 files have the same rows as before the change; no `poc_metrics_*` model; `metrics_models` empty in `ops/gold_shape.yaml` |
+| P2 | Namespaces and keys: staging to `gold_stage`; `<dim>_sk` hash keys and `_T`/`_Z`/`_U`/inferred members on the existing dimensions; `dim_indicator` completed from `dim_measure` (concept, unit, frequency, additivity), so the facts of P4 can key and sum by it | `gold` holds only facts, dimensions and bridges; every `series_key` unchanged (compared before and after); every activated measure has one `dim_indicator` row with its additivity |
+| P3 | Conformed dimensions in the build order above; source-specific combination dimensions (above) replacing `breakdown_json` | no `breakdown_json` column in Gold; promotion maps for sex and age for the sources that have them |
+| P4 | Subject-area facts per frequency, fed from the build stages and the D35 per-block tables, in this order: `fact_labour_market_<frequency>`, then `fact_prices_<frequency>`, then the other subject areas of the bus matrix; `fact_<frequency>` retired | the bus matrix rows exist with declared grain and passing grain tests; `frequency_facts` empty |
+| P5 | Event facts (`fact_parliament_voting`/`_vote`/`_sitting`, `fact_legislation_act`, `fact_procurement_notice`, `fact_regulatory_filing`) and `fact_organisation_snapshot`; entity tables become `dim_organisation` (keyed KRS, then REGON, then NIP; LEI abroad), `dim_person`, `dim_document` (SCD2); `bridge_organisation_identifier` (only the links the registers themselves state, with a conflict table for identifiers two registers link differently) and `bridge_organisation_role`; `dim_transport_stop` and `dim_transport_route` across cities (union of the GTFS feeds); per-source and per-city copies merged | `per_source_copies` and `entity_tables_without_identifier` empty |
+| P6 | Catalogue tables to `meta`; published contract and readers checked against the new shape (`dim_indicator` already exists from P2) | `ops/gold_shape.yaml` grandfathered lists all empty; `gold` namespace matches the bus matrix |
+
+### Open checks
+
+Taken before or at the start of the phase that needs them; none of them changes P0.
+
+- Reconcile this bus matrix with bus matrix v2 of design draft 2 (Claude Doc `ACogpKGt46vjsGZhZLNXxq`).
+- The share of source age codes that map `exact` to the conformed age dimension (sizes P3 only).
+- The cross-namespace rename (`gold` → `gold_stage`, later `meta`) in the R2 Data Catalog: how tables move without
+  a rewrite (P2).
+- Catalogue operation counts of the new tables and keys (#3133).
+- Publish export from facts and dimensions within the build time limit (P1).
+- The two Eurostat counts of the source-specific design note: distinct breakdown combinations, and datasets with
+  more than eight breakdown dimensions (start of P3).
+
+Must not change in any phase: the `series_key` formula, the published v1/v2 file schemas, D33 (values as
+published) and the licence gate.
+
 ## Built (October 2026)
 
 Gold v1 (cut over 28 Oct 2026, expand/contract D6): the former proof of concept (design draft 2:
@@ -44,7 +205,7 @@ portal.
 |---|---|---|
 | **Conformed** | Shared by all sources; built on an international standard where one exists (SDMX cross-domain code lists, ISO, NUTS, NACE, ISCED, ISCO, COICOP, COFOG, ESA 2010, ICD, CSA). Sources *enrich* it: every attribute records the source that contributed it. | Standard code (+ scheme and version where codes are versioned); correspondence tables between versions |
 | **Entity** | Registers of real-world objects: organisations, persons in public roles, securities, markets, institutions, political actors, documents, transport stops and routes, monitoring sites, facilities, addresses, spatial features. | SCD2 (valid_from/valid_to); official identifiers (REGON, NIP, KRS, LEI, ISIN, MIC, RSPO, TERYT, ELI, GTFS ids …) as conformed keys, all of them in one identifier cross-reference with validity and evidence |
-| **Source-specific** | Breakdowns only one source has (most Eurostat `indic_*`, BDL n1..n5 labels, DBW positional dimensions, NBP rate type). | Kept in a bridge next to the fact (`breakdown`), source codes and labels as published |
+| **Source-specific** | Breakdowns only one source has (most Eurostat `indic_*`, BDL n1..n5 labels, DBW positional dimensions, NBP rate type). | Source codes and labels as published; today in `breakdown_json`, in the target model a combination dimension per source dataset (above, "Source-specific dimensions on subject facts") |
 
 **Promotion rule.** When a second source has the same dimension, it is promoted to
 conformed: adopt the standard (or the better-documented code list), add a mapping table
@@ -142,10 +303,10 @@ Other open points are listed per dimension (`open_questions`) and marked `unveri
 ## Gold v1 (decided 27 Oct 2026)
 
 1. Namespace gold; PoC tables keep their names without the poc_ prefix; v0 models dim_date, dim_period, dim_currency, dim_geography, dim_indicator, fact_observation, fact_fx_rate, fact_gold_price are deleted (dim_calendar replaces dim_date, PoC dim_geography replaces v0).
-2. Keys stay natural strings (geography_key, measure_key, series_key as in the PoC); no hash keys in v1.
+2. Keys stay natural strings (geography_key, measure_key, series_key as in the PoC); no hash keys in v1. Superseded by O58 (hash surrogate keys, natural keys kept as attributes; "Target model").
 3. Geography: GUS KTS–TERYT correspondence for BDL ids, NUTS 3 ↔ podregion for DBW; name matching only as a reported fallback.
 4. Measure rules per source stay as in the PoC for v1; per-domain refinements are new Tasks.
-5. Facts: annual, half-yearly, quarterly, monthly, daily (`fact_quarterly` added for the zohelo-bi first slice: Eurostat, DBW and BDL quarterly series; `fact_semiannual` for half-yearly series, Eurostat minimum wages, #2743: a half-year is never folded into another frequency). Full coverage is per source and block, not per frequency (D35).
+5. Facts: annual, half-yearly, quarterly, monthly, daily (`fact_quarterly` added for the zohelo-bi first slice: Eurostat, DBW and BDL quarterly series; `fact_semiannual` for half-yearly series, Eurostat minimum wages, #2743: a half-year is never folded into another frequency). Full coverage is per source and block, not per frequency (D35). To be replaced by facts per subject area and frequency (O54, "Target model").
 6. Rows without a value are not loaded; status flags kept.
 7. warehouse/entity/*.sql stay: they are per-entity models applied by warehouse/entity.py (design #875). The Silver models are not Gold (deviation from plan A-23, logged in docs/decisions.md); the per-block Gold models of decision D35 (`gold_*.sql`, added with #2831; docs/gold-coverage.md) are applied by `warehouse/observations.py` the same way.
 
