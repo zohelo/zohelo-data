@@ -8,7 +8,7 @@ reduced JSON document (code: `ingestion/to_landing/knf_espi/` on `ingestion/comm
 download time; a day is written again only when its SHA-256 changed. Each weekly run reads today and the 8 days before,
 every older day without a copy (a day a past run failed on, weekends included; days without reports are asked
 again, one request each), and, until the history is held, every day back to 1 January of the previous year
-(newest first, 45 minutes a run); held days are kept, so the history accumulates. Restart unit: one day.
+(newest first, 45 minutes a run); held days are kept, so the history accumulates. An older day that still answers 5xx or times out after its tries is skipped with a warning and read again by the next run; three such days in a row stop the run red (#3600). Restart unit: one day.
 
 Stored per report: OAM document id, issuer name, day received, the ESPI form code that starts the listed title
 (`RB`, `RB-W`, `QSr`, `UNI-EN`, …; `_U` when none), link to the report's page, the day's stated count. **Left out:**

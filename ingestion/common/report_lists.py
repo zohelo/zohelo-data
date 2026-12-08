@@ -46,6 +46,7 @@ WARSAW = ZoneInfo("Europe/Warsaw")
 PAUSE_SECONDS = 5  # between any two requests to one host
 RETRIES = 3
 REREAD_DAYS = 8  # days before today every run reads again: a weekly run (O46) plus one day of margin
+STOP_AFTER_FAILED_DAYS = 3  # gap or backfill days in a row that fail after their retries: the host is in trouble
 MAX_PAGES = 60  # pages of one KNF day or of one GPW pass: beyond this is an error or a stop, never an endless loop
 FIELDS = {  # the reduced row of each source: every value is text, as listed; never the title (persons)
     "knf_espi": ["report_id", "issuer_name", "received_date", "report_type", "link"],
@@ -406,8 +407,18 @@ def land_day(
     return {"day": day.isoformat(), "outcome": "landed_new" if not held else "landed_changed", "rows": detail["rows"]}
 
 
-def finish(source: str, started: float, reader: Reader, done: list[dict], failed: list[dict], extra: dict) -> int:
-    """The run's summary (annotation, job summary, log line with every day) and exit code."""
+def finish(
+    source: str,
+    started: float,
+    reader: Reader,
+    done: list[dict],
+    failed: list[dict],
+    extra: dict,
+    skipped: list[dict] | None = None,
+) -> int:
+    """The run's summary (annotation, job summary, log line with every day) and exit code: 1 when ``failed`` holds
+    a day, else 0; ``skipped`` days (read again by the next run) make the annotation a warning, not a failure."""
+    skipped = skipped or []
     outcomes: dict[str, int] = {}
     for item in done:
         outcomes[item["outcome"]] = outcomes.get(item["outcome"], 0) + 1
@@ -424,8 +435,10 @@ def finish(source: str, started: float, reader: Reader, done: list[dict], failed
         "seconds": round(time.monotonic() - started),
         "failed": failed[:10],
     }
+    if skipped:
+        summary["skipped_for_next_run"] = skipped[:10]
     print(json.dumps({**summary, "days": done}, sort_keys=True), flush=True)
-    annotate("error" if failed else "notice", f"{source} landing load", summary)
+    annotate("error" if failed else "warning" if skipped else "notice", f"{source} landing load", summary)
     step_summary(f"## {source} · landing extract\n\n```json\n{json.dumps(summary, indent=2)}\n```\n")
     return 1 if failed else 0
 
@@ -441,8 +454,11 @@ def extract_by_day(
 ) -> int:
     """landing.extract of a list with a view by day: read the days of ``days_to_read`` with
     ``read_day(reader, day)`` → (listed, rows, url) and land each day that has reports. A window day that fails
-    is reported and the run ends with 1 after the other window days were read; a refusal, or a gap or backfill
-    day that fails, stops the run there (the next run continues from it). The time budget stops the backfill
+    is reported and the run ends with 1 after the other window days were read. A refusal (4xx) or a page the
+    parser does not know stops the run there with 1. A gap or backfill day that still fails after its retries
+    (5xx, timeout, rows that do not add up) is skipped with a warning and the run goes on: the day stays without
+    a copy, so the next run reads it again as a gap day (#3600); ``STOP_AFTER_FAILED_DAYS`` such days in a row
+    stop the run with 1 (the host is in trouble; the next run continues). The time budget stops the backfill
     early, never the window."""
     from ingestion.common.r2 import req, s3
 
@@ -451,13 +467,14 @@ def extract_by_day(
     backfill = backfill_days(today) if backfill is None else backfill
     reader, started = Reader(), time.monotonic()
     plan = days_to_read(today, landed_days(client, bucket, source, landing_root), reread, backfill)
-    done, failed, left = [], [], 0
+    done, failed, skipped, left, in_a_row = [], [], [], 0, 0
     for n, (day, why) in enumerate(plan):
         if why != "window" and time.monotonic() - started > budget_minutes * 60:
             left = len(plan) - n
             break
         try:
             listed, rows, url = read_day(reader, day)
+            in_a_row = 0
             if not rows:
                 done.append({"day": day.isoformat(), "outcome": "no reports", "rows": 0, "why": why})
                 continue
@@ -465,12 +482,22 @@ def extract_by_day(
             detail = {"rows": len(rows), "listed": listed}
             done.append({**land_day(client, bucket, source, day, body, url, landing_root, detail), "why": why})
         except (Refused, Layout, RuntimeError) as exc:
-            failed.append({"day": day.isoformat(), "why": why, "error": f"{type(exc).__name__}: {str(exc)[:200]}"})
-            if why != "window" or isinstance(exc, Refused):
-                left = len(plan) - n - 1
-                break
+            item = {"day": day.isoformat(), "why": why, "error": f"{type(exc).__name__}: {str(exc)[:200]}"}
+            if why == "window" or isinstance(exc, (Refused, Layout)):
+                failed.append(item)
+                if why != "window" or isinstance(exc, Refused):
+                    left = len(plan) - n - 1
+                    break
+                continue
+            in_a_row += 1
+            if in_a_row < STOP_AFTER_FAILED_DAYS:
+                skipped.append(item)
+                continue
+            failed.append({**item, "stop": f"{in_a_row} gap or backfill days in a row failed"})
+            left = len(plan) - n - 1
+            break
     extra = {"today": today.isoformat(), "days_planned": len(plan), "days_left_for_next_run": left}
-    return finish(source, started, reader, done, failed, extra)
+    return finish(source, started, reader, done, failed, extra, skipped)
 
 
 def extract_newest_first(
