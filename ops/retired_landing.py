@@ -8,8 +8,8 @@ GB and newest write. Owner decision 27 Oct 2026 (#2) approves the deletion.
 
 `--prefix 01_landing/<source>/<group>/` (repeatable) lists only those prefixes instead: an owner-approved
 one-off retirement of other key groups (world_bank_wdi `responses/` and `bulk/`, owner decision 8 Dec 2026,
-#1577). The same safety checks apply: the source must keep objects outside the given prefixes (or in
-`05_archive/<source>/`).
+#1577). `snapshot/` and `manual/` are refused, as is a prefix inside another. The same totals check applies, and
+each source must keep objects in its current layout (`01_landing/<source>/snapshot/` or `05_archive/<source>/`).
 
 Without --apply nothing is written. `--apply --expect-objects N --expect-gb G` deletes in batches
 of 1000 only when the found totals equal N and round(GB, 2) == G, and only for sources that
@@ -24,7 +24,7 @@ from __future__ import annotations
 import argparse
 from typing import Any
 
-from ingestion.common.r2 import KEPT_OLD_FOLDERS, req, s3
+from ingestion.common.r2 import KEPT_OLD_FOLDERS, MANUAL, SNAPSHOT, req, s3
 from ingestion.common.report import annotate, step_summary
 
 
@@ -47,10 +47,14 @@ def scratch_prefixes(client, bucket: str) -> list[str]:
 
 
 def current_layout_count(client, bucket: str, source: str, kept: tuple[str, ...] | None = None) -> int:
-    """Objects of the source's current layout: Landing outside the kept entries (or the given groups), plus Archive."""
-    kept = KEPT_OLD_FOLDERS[source] if kept is None else kept
+    """Objects of the source's current layout, plus its Archive. Without groups: Landing outside the kept entries.
+    With the groups of `--prefix`: only Landing `snapshot/` (kept folders and other old groups do not count)."""
     prefix = f"01_landing/{source}/"
-    count = sum(1 for o in list_objects(client, bucket, prefix) if not o["key"][len(prefix) :].startswith(kept))
+    if kept is None:
+        kept = KEPT_OLD_FOLDERS[source]
+        count = sum(1 for o in list_objects(client, bucket, prefix) if not o["key"][len(prefix) :].startswith(kept))
+    else:
+        count = len(list_objects(client, bucket, prefix + SNAPSHOT))
     return count + len(list_objects(client, bucket, f"05_archive/{source}/"))
 
 
@@ -77,10 +81,13 @@ def groups(client, landing: str, lakehouse: str) -> list[dict[str, Any]]:
 
 
 def source_of(prefix: str) -> str:
-    """The source named in a `--prefix` (01_landing/<source>/<group>/); ValueError for anything else."""
+    """The source named in a `--prefix` (01_landing/<source>/<group>/); ValueError for anything else, and for the
+    current layout (`snapshot/`) or the owner's drops (`manual/`), which this script never retires."""
     parts = prefix.split("/")
     if len(parts) < 4 or parts[0] != "01_landing" or not parts[1] or not parts[2] or not prefix.endswith("/"):
         raise ValueError(f"--prefix must look like 01_landing/<source>/<group>/: {prefix!r}")
+    if parts[2] in (SNAPSHOT.strip("/"), MANUAL.strip("/")):
+        raise ValueError(f"--prefix may not name the current layout or the owner's drops: {prefix!r}")
     return parts[1]
 
 
@@ -146,6 +153,8 @@ def main(argv=None) -> int:
             source_of(prefix)
         except ValueError as exc:
             parser.error(str(exc))
+        if any(other != prefix and prefix.startswith(other) for other in args.prefix):
+            parser.error(f"--prefix {prefix!r} lies inside another given prefix")
     client, landing, lakehouse = s3(), req("STORAGE_LANDING_BUCKET_NAME"), req("STORAGE_LAKEHOUSE_BUCKET_NAME")
 
     def listing() -> tuple[list[dict[str, Any]], dict[str, tuple[str, ...]]]:
@@ -154,7 +163,10 @@ def main(argv=None) -> int:
         return groups(client, landing, lakehouse), dict(KEPT_OLD_FOLDERS)
 
     found, kept = listing()
-    safety = {source: current_layout_count(client, landing, source, entries) for source, entries in kept.items()}
+    safety = {
+        source: current_layout_count(client, landing, source, entries if args.prefix else None)
+        for source, entries in kept.items()
+    }
     report(found, safety)
     if not args.apply:
         return 0
