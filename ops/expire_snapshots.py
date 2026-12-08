@@ -3,7 +3,7 @@
 
 The R2 Data Catalog setting (ops/catalog_maintenance) keeps 1 snapshot and expires older
 ones after 1 hour, but it does not expire snapshots of tables without new commits (#820).
-This script applies the same policy to every Bronze / Silver / Gold table: snapshots
+This script applies the same policy to every Bronze / Silver / Gold (gold and gold_stage) table: snapshots
 older than MAX_AGE that are neither the current snapshot nor a branch/tag head.
 
 Without --apply it only lists them (annotation per run, tables with most snapshots
@@ -18,11 +18,14 @@ from datetime import UTC, datetime, timedelta
 import json
 from typing import Any
 
+from pyiceberg.exceptions import NoSuchNamespaceError
+
 from ingestion.common.bronze_files import retry
 from ingestion.common.r2 import catalog
 from ingestion.common.report import annotate
+from warehouse.declared import GOLD_NAMESPACES
 
-LAYERS = ("bronze", "silver", "gold")
+LAYERS = ("bronze", "silver", *GOLD_NAMESPACES)  # catalog namespaces; gold_stage exists once its first table is built
 MAX_AGE = timedelta(hours=1)  # policy #822: the grace for queries running during a commit
 
 
@@ -56,7 +59,11 @@ def main(argv: list[str] | None = None) -> int:
     cutoff_ms = int((datetime.now(UTC) - MAX_AGE).timestamp() * 1000)
     rows, errors, expired = [], {}, 0
     for layer in LAYERS:
-        for identifier in cat.list_tables(layer):
+        try:
+            listed = cat.list_tables(layer)
+        except NoSuchNamespaceError:
+            continue
+        for identifier in listed:
             name = f"{layer}.{identifier[-1]}"
             table = retry(lambda identifier=identifier: cat.load_table(identifier), f"load {name}")
             ids = expirable(table, cutoff_ms)

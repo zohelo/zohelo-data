@@ -42,11 +42,15 @@ from ingestion.common.r2 import catalog, get_with_backoff, req, s3, sources
 from ingestion.common.report import annotate, step_summary
 from ops.orphan_files import namespaces
 from ops.platform_inventory import SCRATCH, folders, namespace_check, warn_namespaces
+from warehouse.declared import GOLD_NAMESPACES
 from warehouse.declared import gold as declared_gold
 
 ROOT = Path(__file__).resolve().parents[1]
 REST = "https://api.github.com"
 LAYERS = ("bronze", "silver", "gold")
+# Catalog namespace -> its layer (the declaration list that names its tables): gold_stage is part of the Gold layer.
+LAYER_OF = {"bronze": "bronze", "silver": "silver", **{namespace: "gold" for namespace in GOLD_NAMESPACES}}
+GOLD_ALIAS = re.compile(r"alias\s*=\s*['\"]([a-z0-9_]+)['\"]")
 STAGES = ("landing", "bronze", "silver", "gold", "semantic", "catalog", "portal")
 TEMP = re.compile(r"__dbt_(tmp|backup)$")
 RUN_PAGES = 10  # up to 1,000 finished Pipeline runs, newest first
@@ -95,15 +99,19 @@ def models() -> dict[str, list[str]]:
     return {d.name: sorted(p.stem for p in d.glob("*.sql")) for d in sorted(base.iterdir()) if d.is_dir()}
 
 
-def gold_feeds(silver_models: dict[str, list[str]]) -> dict[str, list[str]]:
-    """Shared Gold models per source, from the ref()s of warehouse/models/gold/*.sql."""
+def gold_feeds(silver_models: dict[str, list[str]]) -> dict[str, dict[str, str]]:
+    """Shared Gold models per source, from the ref()s of warehouse/models/<Gold namespace>/*.sql (gold and gold_stage):
+    source -> {model: its table, `<namespace>.<alias>`}."""
     owner = {m: s for s, names in silver_models.items() for m in names}
-    feeds: dict[str, set[str]] = defaultdict(set)
-    for path in (ROOT / "warehouse" / "models" / "gold").glob("*.sql"):
-        for ref in re.findall(r"ref\(\s*['\"]([a-z0-9_]+)['\"]\s*\)", path.read_text()):
-            if ref in owner:
-                feeds[owner[ref]].add(path.stem)
-    return {s: sorted(v) for s, v in feeds.items()}
+    feeds: dict[str, dict[str, str]] = defaultdict(dict)
+    for namespace in GOLD_NAMESPACES:
+        for path in (ROOT / "warehouse" / "models" / namespace).glob("*.sql"):
+            text = path.read_text()
+            alias = GOLD_ALIAS.search(text)
+            for ref in re.findall(r"ref\(\s*['\"]([a-z0-9_]+)['\"]\s*\)", text):
+                if ref in owner:
+                    feeds[owner[ref]][path.stem] = f"{namespace}.{alias.group(1) if alias else path.stem}"
+    return {s: dict(sorted(v.items())) for s, v in feeds.items()}
 
 
 def issues(token: str, repo: str) -> list[dict[str, Any]]:
@@ -260,14 +268,15 @@ def classify(
 ) -> tuple[str, str | None]:
     """(class, source) of a catalog table: current, copy, legacy, leftover (also any table of a
     `zz_dev_` scratch namespace), current/demo (a table of a declared demo namespace), or other
-    (a table outside bronze / silver / gold that nothing declares; reported, never retired)."""
-    layer = name.rsplit(".", 1)[0]
-    if any(part.startswith(SCRATCH) for part in layer.split(".")):
+    (a table outside bronze / silver / gold / gold_stage that nothing declares; reported, never retired)."""
+    namespace = name.rsplit(".", 1)[0]
+    if any(part.startswith(SCRATCH) for part in namespace.split(".")):
         return "leftover", None
-    if layer in demo_namespaces:
+    if namespace in demo_namespaces:
         return "current", "demo"
-    if layer not in LAYERS:
+    if namespace not in LAYER_OF:
         return ("current", "platform") if name in shared_gold else ("other", None)
+    layer = LAYER_OF[namespace]
     if TEMP.search(name):
         return "leftover", None
     if name in shared_gold:
@@ -407,7 +416,7 @@ def main(argv=None) -> int:
             cells["silver"] = "⬜ not modelled"
 
         if source in feeds:
-            names = [f"gold.{m}" for m in feeds[source]]
+            names = list(feeds[source].values())
             cells["gold"] = measured(names, "shared: " + ", ".join(feeds[source]))
         elif config.get("gold"):
             cells["gold"] = measured(list(config["gold"]), "🟨 old-code copy, not modelled")
@@ -417,7 +426,7 @@ def main(argv=None) -> int:
         metrics = sorted({m for g in feeds.get(source, []) for m in semantic.get(g, [])})
         cells["semantic"] = ("✅ " + ", ".join(metrics)) if metrics else "⬜ none"
         # dbt-built tables of the source: its Silver models and the shared Gold they feed
-        own = [f"silver.{m}" for m in silver_models.get(source, [])] + [f"gold.{m}" for m in feeds.get(source, [])]
+        own = [f"silver.{m}" for m in silver_models.get(source, [])] + list(feeds.get(source, {}).values())
         if not own:
             cells["catalog"] = "⬜ not modelled"
         elif catalog_tables is None:

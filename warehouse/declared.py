@@ -19,6 +19,10 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 PLATFORM = ROOT / "warehouse" / "warehouse.yaml"
 SOURCES = ROOT / "ingestion" / "sources"
+# The catalog namespaces of the Gold layer: `gold` holds facts, dimensions, bridges and (until P5/P6 of the Gold
+# redesign, docs/model.md) entity and catalogue tables; `gold_stage` holds the build stages and other staging tables
+# (warehouse/models/gold_stage/). A `gold:` list names tables of both, as `gold.<table>` or `gold_stage.<table>`.
+GOLD_NAMESPACES = ("gold", "gold_stage")
 
 
 def platform() -> dict[str, Any]:
@@ -32,7 +36,8 @@ def sources() -> dict[str, dict[str, Any]]:
 
 def gold() -> list[str]:
     """Every Gold table the dbt project builds, plus gold.coverage: warehouse.yaml `gold`, then each source's
-    `gold:` list; a table listed in both places counts once."""
+    `gold:` list; a table listed in both places counts once. A name is `<namespace>.<table>` with a namespace of
+    GOLD_NAMESPACES."""
     names = list(platform().get("gold") or [])
     for config in sources().values():
         names += [name for name in config.get("gold") or [] if name not in names]

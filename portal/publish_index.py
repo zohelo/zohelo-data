@@ -44,8 +44,11 @@ EXCLUDED_LAKEHOUSE_PREFIXES = (
     "_portal_index/",
     "_portal_catalog/",
 )
-# Catalog namespaces shown in the portal and the layer folder their tables appear in.
-NAMESPACE_LAYERS = {"bronze": "02_bronze", "silver": "03_silver", "gold": "04_gold"}
+# Catalog namespaces shown in the portal and the layer folder their tables appear in. dbt writes every table to the
+# catalog's default location (__r2_data_catalog/<uuid>/), so the folder is only where the index shows it: gold_stage
+# (the Gold layer's staging, Gold redesign P2) under the Gold folder, in its own subfolder, so a staging table and a
+# gold table of the same name (both exist until the old gold copies are retired) never share a folder.
+NAMESPACE_LAYERS = {"bronze": "02_bronze", "silver": "03_silver", "gold": "04_gold", "gold_stage": "04_gold/gold_stage"}
 # Intermediate tables dbt creates and drops while it swaps a table in (silver_gold.build).
 DBT_SWAP_SUFFIXES = ("__dbt_tmp", "__dbt_backup")
 # Wait before re-checking the listed tables that were not found (a swap takes a few seconds).
@@ -75,6 +78,8 @@ def catalog_folders(cat=None, recheck_seconds=SWAP_RECHECK_SECONDS):
     """Bucket key prefix of every catalog-located table in a shown namespace → its display folder."""
     from urllib.parse import urlsplit
 
+    from pyiceberg.exceptions import NoSuchNamespaceError
+
     from ingestion.common.bronze_files import retry
     from ingestion.common.report import annotate
 
@@ -84,7 +89,10 @@ def catalog_folders(cat=None, recheck_seconds=SWAP_RECHECK_SECONDS):
         cat = catalog()
     listed = []
     for namespace, layer in NAMESPACE_LAYERS.items():
-        identifiers = retry(lambda namespace=namespace: cat.list_tables(namespace), f"list {namespace}")
+        try:
+            identifiers = retry(lambda namespace=namespace: cat.list_tables(namespace), f"list {namespace}")
+        except NoSuchNamespaceError:  # gold_stage exists once its first table is built
+            continue
         listed += [(layer, i) for i in identifiers if not i[-1].endswith(DBT_SWAP_SUFFIXES)]
     tables = {}
     missing = []
