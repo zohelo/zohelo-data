@@ -60,7 +60,8 @@ the full stages);
 `parked` → no Epic: the sync closes the entry's open issues as not planned (owner O61, 8 Dec 2026, replacing the
 rule of 12 Nov that kept them open). The register is the list of parked sources: the entry's first
 `research.blockers` item gives the reason and what would reopen it. When a parked entry returns to `reviewing` or
-`approved`, reopen its Epic issue by hand (the sync never reopens one). Keys do not change with the status.
+`approved`, reopen by hand its Epic issue and its stage-1 review Deliverable and Tasks (the sync never reopens
+an issue, and its roll-up would close a reopened Epic again while those stay closed). Keys do not change with the status.
 
 Keys are stable lower-case slugs, unique across the org, prefixed by repo: `data/…`, `bi/…`, `com/…`.
 A Deliverable key is `<epic-key>/<slug>`; a Task key `<deliverable-key>/<slug>`. Keys never change after an

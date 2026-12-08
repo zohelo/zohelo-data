@@ -37,7 +37,8 @@ stages are `.github/backlog/stages.yaml`.
 - Outcome: register `status: approved` (route and terms known, or `unresolved` and internal),
   or `parked` with the reason as the first `research.blockers` item (never for a technical
   reason; when the data is fully in a source already loaded, that item starts with
-  `Contained in:` and names it, which is what lets the backlog sync close the entry's issues).
+  `Contained in:` and names it). The backlog sync closes a parked entry's issues as not
+  planned (O61).
   A new key or account, a paid tier or unclear legality is an owner question (AGENTS.md "Ask
   the owner first").
 
