@@ -33,7 +33,7 @@ strings in ISO 8601 UTC.
   Gold facts keep the value as published. Currencies, index bases and price bases are never converted: a KPI
   published in EUR, PLN and USD has one series per currency, each with its own `unit_key`. Since 12 Nov 2026 the World
   Bank series of `gdp_current_prices` (`NY.GDP.MKTP.CD`) is in `mln_usd` (was `usd`, values ÷ 1,000,000).
-  A series whose published unit code has no `unit_map.csv` row (warning test `metrics_unit_unmapped`; none on 12 Nov 2026) is not
+  A series whose published unit code has no `unit_map.csv` row (warning test `kpi_unit_unmapped`; none on 12 Nov 2026) is not
   converted: its value stays as published, the metrics `unit` column carries the published code, and the `unit_key` written here is then only the series' intended
   unit, not a verified one, until the row is added.
 - gold.publish checks every JSON file against its schema in warehouse/published/schemas/ before writing it and fails

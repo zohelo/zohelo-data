@@ -10,8 +10,8 @@
    scale: published value × factor(source unit) / factor(target unit), unit.csv, with the published
    decimals shifted by the factor (poc_rescale). The source unit is the unit_map.csv row of
    the measure's unit code. `value_published` and `unit_published` keep what the source published.
-   No conversion when the code has no unit_map row (reported by test metrics_unit_unmapped) or the
-   two units have different bases (test metrics_unit_base fails): then `value` stays as published and
+   No conversion when the code has no unit_map row (reported by test kpi_unit_unmapped) or the
+   two units have different bases (test kpi_unit_base fails): then `value` stays as published and
    `unit` is the published unit code, never a target the value is not in. Currencies, index bases and
    price bases are never converted. #}
 {% macro poc_concept_metrics(concept_key) %}

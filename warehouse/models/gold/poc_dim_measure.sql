@@ -3,7 +3,10 @@
    per measure of each activated block); every other block each source publishes or holds
    comes from gold.coverage with its status, so a block the source does not offer is
    visible as a measure not offered, not as missing data.
-   dataset_key = source_system:block_id, the key of gold.dim_dataset. #}
+   dataset_key = source_system:block_id, the key of gold.dim_dataset.
+   kpi_keys: the KPIs whose kpi_measure.csv patterns match the activated measure, as '|a|b|' (sorted), null
+   otherwise; the same rule as gold.bridge_kpi_measure (test kpi_keys_match_bridge), so a semantic-layer KPI
+   filters a plain attribute of this dimension (Gold redesign P1, #3609). #}
 with built as (
     select
         measure_key,
@@ -21,6 +24,18 @@ with built as (
         count(distinct geography_key) as areas
     from ({{ poc_observations() }})
     group by measure_key, source_system, block_id
+),
+
+concepts as ({{ poc_concepts() }}),
+
+kpi_members as (
+    select
+        b.measure_key,
+        '|' || string_agg(distinct c.concept_key, '|' order by c.concept_key) || '|' as kpi_keys
+    from built as b
+    inner join concepts as c
+        on b.source_system = c.source_system and b.measure_key like c.measure_key_pattern
+    group by b.measure_key
 ),
 
 activated_blocks as (
@@ -78,8 +93,10 @@ select
     b.areas,
     true as activated,
     'activated' as status,
-    cast(null as bigint) as silver_rows
+    cast(null as bigint) as silver_rows,
+    km.kpi_keys
 from built as b
+left join kpi_members as km on b.measure_key = km.measure_key
 union all
 select
     source_system || ':' || block_id as measure_key,
@@ -98,5 +115,6 @@ select
     null as areas,
     false as activated,
     case status when 'loaded' then 'not activated' else status end as status,
-    silver_rows
+    silver_rows,
+    cast(null as varchar) as kpi_keys
 from coverage
