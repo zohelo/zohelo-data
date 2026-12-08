@@ -98,7 +98,7 @@ SHARED_CODE = ("macros", "dimensions", "dbt_project.yml", "../requirements.txt")
 DOC_SUFFIXES = (".md",)  # documentation among the shared code (dimensions/README.md): in no fingerprint
 # Per-source macro files (D34): left out of the shared digest, fingerprinted with the models that use them.
 SOURCE_MACROS = "macros/sources"
-# Per-source value-range declarations, read by the data test metrics_value_range only (no model calls them): left out of
+# Per-source value-range declarations, read by the data tests *_value_range only (no model calls them): left out of
 # the shared digest like SOURCE_MACROS, but not given to the models that reach the registration macros, so a new or
 # changed bound rebuilds nothing (a test has no build fingerprint; it runs whenever a model it reads is built).
 VALUE_RANGES = "macros/value_range"

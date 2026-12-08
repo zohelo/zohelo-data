@@ -9,6 +9,9 @@ activities: [silver_gold.build, gold.publish, gold.observations]
 # 06_published/v2/ (warehouse/publish_v2.py) after the v1 files; v1 is unchanged and zohelo.com reads v1 only.
 # Only KPIs with status published in the kpi list (seed_rows/kpi/) reach v2. false: v2 is not written.
 published_v2: true
+# Where gold.publish reads the KPI rows (Gold redesign P1, #3609): metrics (the gold.metrics_<kpi> tables) or facts
+# (warehouse/kpi.py: the facts, dimensions and gold.bridge_kpi_measure, for the KPIs of semantic_models/kpi/).
+kpi_source: metrics
 # Release briefs (docs/published.md, "briefs.json"): written with v2. A KPI × geography gets a brief when its
 # latest.json period is newer than in the previously published latest.json (same source and frequency); the brief
 # stays for window_days after it was first detected. extreme: highest/lowest for at least extreme_min_periods observed values back.

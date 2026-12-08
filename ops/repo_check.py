@@ -526,10 +526,11 @@ VALUE_RANGE_CALL = re.compile(r"\bpoc_value_range__\w+")
 
 
 def value_ranges(files: list[Path]) -> list[str]:
-    """A source's value-range bounds for the test metrics_value_range: warehouse/macros/value_range/<source_system>.sql
-    is named after a declared source and defines one macro, poc_value_range__<source_system>(), and no file elsewhere
-    defines one. No model calls such a macro: warehouse/changed.py leaves these files out of every build fingerprint,
-    so a bound change rebuilds nothing; a model reading them would not be rebuilt when they change."""
+    """A source's value-range bounds for the tests metrics_value_range and kpi_value_range:
+    warehouse/macros/value_range/<source_system>.sql is named after a declared source and defines one macro,
+    poc_value_range__<source_system>(), and no file elsewhere defines one. No model calls such a macro:
+    warehouse/changed.py leaves these files out of every build fingerprint, so a bound change rebuilds nothing; a model
+    reading them would not be rebuilt when they change."""
     problems = []
     for f in files:
         if f.suffix != ".sql" or not (ROOT / f).exists():
@@ -546,7 +547,7 @@ def value_ranges(files: list[Path]) -> list[str]:
                 if name.startswith("poc_value_range__"):
                     problems.append(f"{f}: macro {name} belongs in {VALUE_RANGES}/{name[17:]}.sql")
         if f.parts[:2] == ("warehouse", "models") and VALUE_RANGE_CALL.search(text):
-            problems.append(f"{f}: a model must not call poc_value_range__ macros (only tests/metrics_value_range.sql)")
+            problems.append(f"{f}: a model must not call poc_value_range__ macros (only the tests *_value_range.sql)")
     return problems
 
 
