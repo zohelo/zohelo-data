@@ -1,14 +1,15 @@
--- Gold metrics: the total-series observations of a KPI's measures that the metrics tables leave out
--- because their area is unmatched (`_X`, #2307). A warning, not a failure: the build annotation lists
--- the count, and gold.build_check names the source codes (unmatched_sample) to map or accept.
+-- KPI values from the facts: the total-series observations of a published KPI's measures (gold.bridge_kpi_measure)
+-- that gold.publish leaves out because their area is unmatched (`_X`, #2307). A warning, not a failure: the build
+-- annotation lists the count, and gold.build_check names the source codes (unmatched_sample) to map or accept.
 {{ config(severity='warn') }}
 
 with members as (
     select distinct
-        concept_key,
-        measure_key
-    from {{ ref('poc_concept_measures') }}
-    where concept_key in ('population', 'gdp_current_prices', 'inflation', 'unemployment_rate', 'fx_rate')
+        b.kpi_key,
+        b.measure_key
+    from {{ ref('bridge_kpi_measure') }} as b
+    inner join {{ ref('kpi') }} as k on b.kpi_key = k.kpi_key
+    where k.status = 'published'
 ),
 
 facts as (
@@ -24,7 +25,7 @@ facts as (
 )
 
 select
-    m.concept_key,
+    m.kpi_key,
     f.source_system,
     f.measure_key,
     f.series_key,

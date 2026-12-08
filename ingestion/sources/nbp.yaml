@@ -22,7 +22,7 @@ archive_policy:
   prune: report
 bronze: [bronze.nbp_observations, bronze.nbp_rejected_files]
 silver: [silver.nbp_fx_rates, silver.nbp_gold_fixings]
-# Gold v1 (curated): build_nbp (listed here) → fact_daily, metrics_fx_rate (warehouse/warehouse.yaml).
+# Gold v1 (curated): build_nbp (listed here) → fact_daily; KPI fx_rate in semantic_models/kpi/.
 # Full coverage (O43, D35, docs/gold-coverage.md): tables A, B and C and the gold price by rule, written by
 # gold.observations (warehouse/observations.py), not by dbt; the blocks are the Silver tables nbp_fx_rates
 # and nbp_gold_fixings.

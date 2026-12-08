@@ -6,6 +6,5 @@
         'bounds': [
             ['legal_acts_published', '%', '1', '5000'],
         ],
-        'models': ['poc_metrics_legal_acts_published'],
     }) }}
 {% endmacro %}

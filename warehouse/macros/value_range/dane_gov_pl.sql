@@ -7,6 +7,5 @@
             ['open_data_datasets_modified', '%', '1', '30000'],
             ['open_data_distributions_modified', '%', '1', '2e6'],
         ],
-        'models': ['poc_metrics_open_data_datasets_modified', 'poc_metrics_open_data_distributions_modified'],
     }) }}
 {% endmacro %}

@@ -68,7 +68,7 @@ silver: [silver.pkw_results]
 # The curated build_pkw (Poland and voivodeships in full, turnout below them), pkw_elections and the KPI model are the
 # KPI layer; every published value of silver.pkw_results goes to Gold by rule, written by gold.observations
 # (warehouse/observations.py, D35), not by dbt; the Silver table is one block (#3502).
-gold: [gold.build_pkw, gold.pkw_elections, gold.metrics_voter_turnout,
+gold: [gold.build_pkw, gold.pkw_elections,
        gold.pkw_observations, gold.pkw_series, gold.pkw_measures, gold.pkw_geography, gold.observations_rejected]
 # Per-block Gold (D35; rule in docs/sources/pkw.md "Gold by rule"): every election x level x area x protocol column,
 # list or candidate, values and units as published; areas through the source's static TERYT rows of
@@ -83,7 +83,6 @@ full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   pkw_results: {rows: 950000}  # 633,215 measured (Dev trial of the PR); a national election adds about 130,000
   poc_build_pkw: {rows: 32500}  # 21,616 measured
   pkw_elections: {rows: 10}  # 5 measured (elections and rounds)
-  poc_metrics_voter_turnout: {rows: 13000}  # 8,670 measured: 2,890 areas x 3 elections
 
 bronze_latest_only: true   # policy #822/#845: a Bronze load removes superseded versions
 # Refresh policy for all layers (D32): 25 files of at most 0.5 MB, static after each election, no changed-since

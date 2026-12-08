@@ -5,6 +5,5 @@
         'bounds': [
             ['scholarly_works_pl_affiliation', '%', '0', '2e5'],
         ],
-        'models': ['poc_metrics_scholarly_works_pl_affiliation'],
     }) }}
 {% endmacro %}

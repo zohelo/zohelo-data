@@ -58,11 +58,10 @@ archive_policy:
   prune: report
 bronze: [bronze.barometr_zawodow_occupations, bronze.barometr_zawodow_rejected_files]
 silver: [silver.barometr_zawodow_forecasts]
-gold: [gold.build_barometr_zawodow, gold.metrics_occupations_deficit_forecast]
+gold: [gold.build_barometr_zawodow]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   barometr_zawodow_forecasts: {rows: 45000}  # 30,198 in the Dev trial
   poc_build_barometr_zawodow: {rows: 850}  # 561 in the Dev trial
-  poc_metrics_occupations_deficit_forecast: {rows: 280}  # 187 in the Dev trial
 
 bronze_latest_only: true   # policy #822/#845: a Bronze load removes superseded versions of a file
 # Refresh policy for all layers (D32): 17 posters a year (about 0.2 MB each), one edition a year, some 31,000 Bronze

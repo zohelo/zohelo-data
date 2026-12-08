@@ -41,7 +41,7 @@ for the blocks newer than its last recorded build and replaces each of them agai
 A model whose source table does not exist yet (a new source before its first Bronze load), directly or
 through other models, is left out and listed under ``waiting``. A Gold block (a model tagged ``gold_block``,
 listed by ``poc_block_models()``, macros/source_registration.sql) stops that: it waits itself, but the models that
-union the blocks (facts, dimensions, metrics) are planned as usual and read only the blocks whose table
+union the blocks (facts and dimensions) are planned as usual and read only the blocks whose table
 exists (``poc_observations()``), so a new source's block contributes zero rows until its first run instead
 of holding back the whole Gold layer. Those blocks are listed again under ``empty_blocks``, but only when
 their own table does not exist either. A model also does not wait for a parent it declares optional (config
@@ -57,18 +57,6 @@ A waiting model that already has a table is not a new source: an input it was bu
 input was added to it before that input's first load. It is listed under ``stalled`` with the missing source
 tables, and the build stops before dbt runs (warehouse/build.py): such a model would otherwise stay frozen
 without a word, and a stalled Gold block must never be passed on as an empty one.
-
-Block-scoped metrics (#3204, kill switch ``metrics_scoped`` in warehouse.yaml): every ``poc_metrics_<kpi>`` model reads
-the shared facts and dimensions, which union all Gold blocks, so one changed block used to rebuild all of them. A
-metrics model whose concept's sources (seed_rows/kpi_measure) all map to Gold blocks (``block_sources()``) is
-"scoped": its parents that derive from blocks (facts, dimensions, concept measures) are replaced by its scope blocks
-and by the inputs of those parents that do not derive from blocks (kpi_measure, kpi, unit; not gold.coverage, whose
-rows never reach a metrics row: OUTSIDE_METRICS, enforced by a data test). It is
-rebuilt when one of those or one of its other parents was rebuilt in this run or changed after its build, not when
-another source's block changed. Its fingerprint carries the code of the block-derived models above it (without the
-per-source macro files and the block parents), its scope blocks and its sources' macro files, so an edit to a fact
-model still rebuilds every metrics model and a new source rebuilds none of the others. A concept with a source that
-maps to no block stays unscoped (the rule above).
 
 Table compaction also makes a new snapshot, so a compacted input causes a rebuild:
 conservative, never a missed change.
@@ -128,24 +116,6 @@ POSITION_DELETE_SHARE = 0.5
 # BASE_FILES; more than FILE_GROWTH_LIMIT files added since then rebuilds the table in full ("file growth", #3204 B2).
 BASE_FILES = "zohelo.base_files"
 FILE_GROWTH_LIMIT = 64
-# Block-scoped metrics (#3204): the models, the one macro call each must be, and where a block names its sources.
-METRICS_PREFIX = "poc_metrics_"
-CONCEPT_CALL = re.compile(r"\bpoc_concept_metrics\(\s*'([a-z0-9_]+)'\s*\)")
-SOURCE_REGISTRATION = "poc_source__"  # macros/sources/<source>.sql: {'block_model': ...}
-REGISTERED_MODEL = re.compile(r"['\"]block_model['\"]\s*:\s*['\"](\w+)['\"]")
-SOURCE_SYSTEMS = "source_systems"  # config meta of a block that emits more source_systems than it is declared for
-SCOPED_SWITCH = "metrics_scoped"  # warehouse.yaml; false = every metrics model reads all blocks (the rule before #3204)
-# Sources (`<source>.<table>`) that a block-derived ancestor reads but whose rows never reach a metrics row, so they
-# are not scope inputs (#3204 PR A2). gold.coverage adds only activated = false rows to poc_dim_measure, and the
-# metrics read activated measures only. Not assumed: the data test warehouse/tests/gold_coverage_outside_metrics.sql
-# fails the build when a coverage row could reach a metrics model, and ops/repo_check.py requires that test.
-OUTSIDE_METRICS = ("gold_coverage.coverage",)
-OUTSIDE_METRICS_TEST = "warehouse/tests/gold_coverage_outside_metrics.sql"
-
-
-def metrics_scoped() -> bool:
-    """The kill switch of block-scoped metrics: ``metrics_scoped`` in warehouse.yaml (absent = off)."""
-    return bool((yaml.safe_load((PROJECT / "warehouse.yaml").read_text()) or {}).get(SCOPED_SWITCH, False))
 
 
 def manifest(target: str = "prod") -> dict[str, Any]:
@@ -420,8 +390,7 @@ def block_set(meta: dict[str, Any]) -> str:
 
 
 def models(meta: dict[str, Any]) -> dict[str, dict[str, Any]]:
-    """unique_id → name, namespace, table, parents (unique ids of models, seeds and sources), fingerprint, core
-    (the fingerprint without per-source macro files and block parents), scope (metric_scopes(); None for others).
+    """unique_id → name, namespace, table, parents (unique ids of models, seeds and sources), fingerprint.
     Seeds are planned like models: their checksum is the CSV's, so an edited seed rebuilds itself
     and the models that ref it. A model that reads a code list kept per source (config meta SEED_ROWS) has the
     list's files in its fingerprint, so an added or edited file does the same."""
@@ -453,8 +422,7 @@ def models(meta: dict[str, Any]) -> dict[str, dict[str, Any]]:
             sort_keys=True,
             default=str,
         )
-        # The code of the model without the per-source macro files and the block parents (#3204): what a scoped
-        # metrics model takes from each block-derived model above it, so a new block changes none of them.
+        # A per-block model: the code without the per-source macro files and the block parents (#3204 PR B).
         core = json.dumps(
             [
                 shared,
@@ -477,124 +445,10 @@ def models(meta: dict[str, Any]) -> dict[str, dict[str, Any]]:
             # A per-block model's code is its core: a block added or removed is not "code changed" (a full refresh)
             # but a block change, replaced incrementally (block_set()).
             "fingerprint": hashlib.sha256((core if per_block else code).encode()).hexdigest()[:32],
-            "core": hashlib.sha256(core.encode()).hexdigest()[:32],
             "incremental": incremental,
             "per_block": per_block,
             "block": uid in blocks,
             "optional": set(node.get("config", {}).get("meta", {}).get(OPTIONAL_PARENTS) or []),
-            "scope": None,
-        }
-    for uid, scope in metric_scopes(meta, out).items():
-        model = out[uid]
-        model["scope"] = scope
-        if scope is None:
-            continue
-        macro_files = [
-            f"{SOURCE_MACROS}/{source}.sql"
-            for source in scope["sources"]
-            if (PROJECT / SOURCE_MACROS / f"{source}.sql").is_file()
-        ]
-        extra = json.dumps(
-            [
-                model["fingerprint"],
-                sorted((out[a]["name"], out[a]["core"]) for a in scope["ancestors"]),
-                sorted(out[b]["name"] for b in scope["blocks"]),
-                files_digest(macro_files),
-            ],
-            sort_keys=True,
-        )
-        model["fingerprint"] = hashlib.sha256(extra.encode()).hexdigest()[:32]
-    return out
-
-
-def block_sources(meta: dict[str, Any]) -> dict[str, set[str]]:
-    """source_system → the names of the Gold block models that emit it; pure (reads the manifest only).
-
-    From each registration poc_source__<source>() (its 'block_model') and the config meta ``source_systems`` of a
-    block that emits other source_systems too (poc_build_public_finance). A source under two blocks is returned
-    with both (ops/repo_check.py forbids it)."""
-    project = meta["metadata"]["project_name"]
-    macros = {m["name"]: m.get("macro_sql", "") for m in meta["macros"].values() if m["package_name"] == project}
-    out: dict[str, set[str]] = {}
-    for name, sql in macros.items():
-        found = REGISTERED_MODEL.search(sql) if name.startswith(SOURCE_REGISTRATION) else None
-        if found:
-            out.setdefault(name[len(SOURCE_REGISTRATION) :], set()).add(found.group(1))
-    for node in meta["nodes"].values():
-        if node.get("resource_type") == "model" and BLOCK_TAG in node.get("tags", []):
-            for source in node.get("config", {}).get("meta", {}).get(SOURCE_SYSTEMS) or []:
-                out.setdefault(source, set()).add(node["name"])
-    return out
-
-
-def outside_metrics(uid: str) -> bool:
-    """True for a source node listed in OUTSIDE_METRICS (``source.<project>.<source>.<table>``)."""
-    return uid.startswith("source.") and ".".join(uid.split(".")[-2:]) in OUTSIDE_METRICS
-
-
-def concept_sources() -> dict[str, set[str]]:
-    """kpi_key → the source_systems of its kpi_measure rows (seed_rows/kpi_measure)."""
-    out: dict[str, set[str]] = {}
-    for row in seed_rows.rows("kpi_measure"):
-        out.setdefault(row["kpi_key"], set()).add(row["source_system"])
-    return out
-
-
-def metric_scopes(meta: dict[str, Any], graph: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any] | None]:
-    """unique_id of every metrics model (``poc_metrics_*``) → its scope, or None when it stays unscoped (#3204).
-
-    A scope is {"concept", "sources", "blocks": block unique ids, "ancestors": the block-derived models above it
-    (reached without passing a block), "inputs": its parents and its ancestors' parents that neither are nor derive
-    from a block, without the ancestors' OUTSIDE_METRICS sources}. Unscoped: the model is not exactly one
-    poc_concept_metrics('<kpi>') call, the concept has no kpi_measure rows, or one of its sources maps to no block of
-    the project."""
-    by_source = block_sources(meta)
-    sources_of = concept_sources()
-    names = {m["name"]: uid for uid, m in graph.items()}
-    derived: dict[str, bool] = {}
-
-    def block_derived(uid: str) -> bool:
-        if uid not in graph:
-            return False
-        if uid not in derived:
-            derived[uid] = False  # a cycle cannot occur in dbt; this only guards the recursion
-            derived[uid] = graph[uid]["block"] or any(block_derived(p) for p in graph[uid]["parents"])
-        return derived[uid]
-
-    out: dict[str, dict[str, Any] | None] = {}
-    for uid, model in graph.items():
-        if not model["name"].startswith(METRICS_PREFIX) or model["block"]:
-            continue
-        out[uid] = None
-        calls = CONCEPT_CALL.findall(meta["nodes"][uid].get("raw_code", ""))
-        if len(calls) != 1:
-            continue
-        sources = sources_of.get(calls[0], set())
-        blocks = {names.get(b) for s in sources for b in by_source.get(s, ())}
-        if not sources or any(not by_source.get(s) for s in sources) or None in blocks:
-            continue
-        if not all(graph[b]["block"] for b in blocks):
-            continue
-        ancestors: set[str] = set()
-        inputs: set[str] = set()
-        queue = [uid]
-        while queue:
-            child = queue.pop()
-            for p in graph[child]["parents"]:
-                if p in graph and graph[p]["block"]:
-                    continue
-                if block_derived(p):
-                    if p not in ancestors:
-                        ancestors.add(p)
-                        queue.append(p)
-                elif child == uid or not outside_metrics(p):  # read by the metrics model itself: always an input
-                    inputs.add(p)
-        out[uid] = {
-            "concept": calls[0],
-            "sources": sorted(sources),
-            "blocks": sorted(blocks),
-            "ancestors": sorted(ancestors),
-            "inputs": sorted(inputs),
         }
     return out
 
@@ -657,16 +511,14 @@ def file_growth(own: dict[str, Any]) -> bool:
     return files is not None and base is not None and files - base > FILE_GROWTH_LIMIT
 
 
-def plan(cat, meta: dict[str, Any], scoped: bool | None = None) -> dict[str, Any]:
+def plan(cat, meta: dict[str, Any]) -> dict[str, Any]:
     """{"select": model names to build, "reasons": name → why, "unchanged": count,
     "full_refresh": incremental models among them to rebuild in full, "changed_blocks": the Gold blocks the
     per-block incremental models replace (the dbt var changed_blocks), "waiting": models left out because a
     source table they read does not exist yet, "empty_blocks": the Gold blocks among them that have no table
     either, read as zero rows, "stalled": waiting model → the missing source tables, for every waiting model
     that has a table (the build must stop on any), "waiting_tests": the data tests that read a waiting model
-    (waiting_tests; the build leaves them out), "scoped": whether metrics models were block-scoped,
-    "scoped_skipped": the models the unscoped rule would also rebuild}. ``scoped``: None reads the kill switch
-    (metrics_scoped()). Both rules use the same table states: the comparison costs no catalog read."""
+    (waiting_tests; the build leaves them out)}."""
     graph = models(meta)
     relations = {uid: (m["namespace"], m["table"]) for uid, m in graph.items()}
     for uid in {p for m in graph.values() for p in m["parents"] if p.startswith("source.")}:
@@ -704,8 +556,8 @@ def plan(cat, meta: dict[str, Any], scoped: bool | None = None) -> dict[str, Any
             missing[uid] = found
         return missing[uid]
 
-    def rebuild(scope_metrics: bool) -> dict[str, str]:
-        """name → why, for every model to rebuild; scope_metrics: scoped metrics models read their scope only."""
+    def rebuild() -> dict[str, str]:
+        """name → why, for every model to rebuild."""
         reasons: dict[str, str] = {}
         done: dict[str, bool] = {}
 
@@ -716,10 +568,7 @@ def plan(cat, meta: dict[str, Any], scoped: bool | None = None) -> dict[str, Any
             if waiting(uid):
                 done[uid] = False
                 return False
-            scope = model["scope"] if scope_metrics else None
-            # A scoped metrics model: its block-derived parents stand for their blocks; only its own blocks count.
-            inputs = model["parents"] if scope is None else scope["inputs"] + scope["blocks"]
-            upstream = [p for p in inputs if p in graph and stale(p)]
+            upstream = [p for p in model["parents"] if p in graph and stale(p)]
             reason = None
             if model["name"] in EXTERNAL_MODELS:
                 reason = None
@@ -736,7 +585,7 @@ def plan(cat, meta: dict[str, Any], scoped: bool | None = None) -> dict[str, Any
             elif upstream:
                 reason = "upstream rebuilt: " + ", ".join(graph[p]["name"] for p in upstream[:3])
             else:
-                newer = [p for p in inputs if updated(p) > own["built_from_ms"]]
+                newer = [p for p in model["parents"] if updated(p) > own["built_from_ms"]]
                 if newer:
                     reason = "input changed: " + ", ".join(".".join(relations[p]) for p in newer[:3])
                 elif model["per_block"] and own.get("build_blocks") != blocks_now:
@@ -751,9 +600,7 @@ def plan(cat, meta: dict[str, Any], scoped: bool | None = None) -> dict[str, Any
         return reasons
 
     blocks_now = block_set(meta)
-    use_scope = metrics_scoped() if scoped is None else scoped
-    reasons = rebuild(use_scope)
-    skipped = sorted(set(rebuild(False)) - set(reasons)) if use_scope else []
+    reasons = rebuild()
     waits = sorted(graph[u]["name"] for u, b in blocked.items() if b)
     full = sorted(
         m["name"]
@@ -778,8 +625,6 @@ def plan(cat, meta: dict[str, Any], scoped: bool | None = None) -> dict[str, Any
         "unchanged": len(graph) - len(reasons) - sum(blocked.values()),
         "full_refresh": full,
         "changed_blocks": changed_blocks,
-        "scoped": use_scope,
-        "scoped_skipped": skipped,
         "waiting": waits,
         "waiting_tests": sorted(waiting_tests(meta, waits).values()),
         "empty_blocks": sorted(

@@ -52,7 +52,7 @@ measure name = the table's English name and the newest year's heading as publish
 1 January of the year they start (period_label `2023/2024`); MZ-11 report years 1 January. Areas: `PL`, powiats by
 their 4-digit TERYT code, voivodeships by name. Not in the build stage: the two ICD-10 condition tables (about 114,000
 values a year); they are in the per-block Gold load with every other value ("Gold by rule"). Draft KPIs `phc_declared_persons` (phc_declarations_c02) and
-`pupils_school_nurse_active_care` (school_nurses_all_c09); no metrics models yet.
+`pupils_school_nurse_active_care` (school_nurses_all_c09); no KPI metrics yet.
 
 Dev trial 46625028081 (probe 46620761972): 65 files, 3.25 MB, in 444 s, the second Landing run downloaded nothing;
 Bronze 722,315 cells, 0 rejected, the second load appended nothing; Silver 700,355 rows (140,071 per report year,

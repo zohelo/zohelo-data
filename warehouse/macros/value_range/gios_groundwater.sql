@@ -6,6 +6,5 @@
         'bounds': [
             ['groundwater_nitrate_above_50_share', '%', '0', '100'],
         ],
-        'models': ['poc_metrics_groundwater_nitrate_above_50_share'],
     }) }}
 {% endmacro %}

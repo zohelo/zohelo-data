@@ -15,9 +15,3 @@ models:
         tests: [not_null, {accepted_values: {arguments: {values: ['PL']}}}]
       - name: value
         tests: [not_null]
-  - name: poc_metrics_court_cases_received
-    description: Gold PoC metrics view of the KPI court_cases_received (draft), total series only.
-  - name: poc_metrics_court_cases_resolved
-    description: Gold PoC metrics view of the KPI court_cases_resolved (draft), total series only.
-  - name: poc_metrics_court_case_duration
-    description: Gold PoC metrics view of the KPI court_case_duration (draft), total series only.

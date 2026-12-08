@@ -38,7 +38,7 @@ and is never used. Entity = one ZIP; version = its Last-Modified (the files on t
 - **Full coverage (#3493, owner decision O36):** every published count of the three Silver tables, every filing
   office x applicant origin x technology field or Locarno class x year, goes to the per-block Gold tables
   (`gold.wipo_ip_stats_observations`, `_series`, `_measures`, `_geography`; activity `gold.observations`, D35; rule
-  under "Gold by rule" below). The curated `build_wipo_ip_stats`, its KPIs and metrics models stay the KPI layer and
+  under "Gold by rule" below). The curated `build_wipo_ip_stats`, its KPIs and KPI metrics stay the KPI layer and
   are unchanged; each of its rows is a sum of rows of the new tables. Dev trial 46588801932 (production Silver,
   1 Dec 2026, files of 11 April and 21 June 2024): 1,497,467 rows, every Silver row (publications 663,584, grants
   428,490, designs in applications 202,802 and in registrations 202,591), 253,098 series, 4 measures, 2000-2022;

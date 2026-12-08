@@ -15,5 +15,3 @@ models:
         tests: [not_null]
       - name: value
         tests: [not_null]
-  - name: poc_metrics_women_in_parliament
-    description: KPI women_in_parliament (draft) from gold.build_un_sdg (macros/poc_metrics.sql).

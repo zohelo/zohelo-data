@@ -6,6 +6,5 @@
             ['agricultural_holdings', '%', '0', '3e6'],
             ['average_farm_area', '%', '0', '100'],
         ],
-        'models': ['poc_metrics_agricultural_holdings', 'poc_metrics_average_farm_area'],
     }) }}
 {% endmacro %}

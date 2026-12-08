@@ -144,7 +144,7 @@ breakdown dimensions. Both counts are taken at the start of P3 (`gold.eurostat_s
 | Phase | What | Done when |
 |---|---|---|
 | P0 | This section, decisions O53–O60 and D50, the `gold shape` guard (#3604) | merged; `repo_check` fails a branch that adds a `poc_metrics_*.sql` |
-| P1 | KPIs as measures of the semantic layer over the existing facts and dimensions; published files (v1, v2) exported from facts and dimensions; the 179 `metrics_*` models, their value-range models list and D38 dropped; no `mart.kpi_observation` or other copy | every published KPI is a semantic-layer measure; v1 and v2 files have the same rows as before the change; no `poc_metrics_*` model; `metrics_models` empty in `ops/gold_shape.yaml` |
+| P1 | KPIs as measures of the semantic layer over the existing facts and dimensions; published files (v1, v2) exported from facts and dimensions; the 179 `metrics_*` models, their value-range models list and D38 dropped (D51, #3609); no `mart.kpi_observation` or other copy | every published KPI is a semantic-layer measure; v1 and v2 files have the same rows as before the change; no `poc_metrics_*` model; `metrics_models` empty in `ops/gold_shape.yaml` |
 | P2 | Namespaces and keys: staging to `gold_stage`; `<dim>_sk` hash keys and `_T`/`_Z`/`_U`/inferred members on the existing dimensions; `dim_indicator` completed from `dim_measure` (concept, unit, frequency, additivity), so the facts of P4 can key and sum by it | `gold` holds only facts, dimensions and bridges; every `series_key` unchanged (compared before and after); every activated measure has one `dim_indicator` row with its additivity |
 | P3 | Conformed dimensions in the build order above; source-specific combination dimensions (above) replacing `breakdown_json` | no `breakdown_json` column in Gold; promotion maps for sex and age for the sources that have them |
 | P4 | Subject-area facts per frequency, fed from the build stages and the D35 per-block tables, in this order: `fact_labour_market_<frequency>`, then `fact_prices_<frequency>`, then the other subject areas of the bus matrix; `fact_<frequency>` retired | the bus matrix rows exist with declared grain and passing grain tests; `frequency_facts` empty |
@@ -170,7 +170,7 @@ published) and the licence gate.
 ## Built (October 2026)
 
 Gold v1 (cut over 28 Oct 2026, expand/contract D6): the former proof of concept (design draft 2:
-series grain, facts by frequency, measure catalogue, concepts, metrics tables; history in
+series grain, facts by frequency, measure catalogue, concepts; history in
 [docs/gold-poc.md](gold-poc.md)) is built from `warehouse/models/gold/` into the namespace
 `gold`. Model files keep the `poc_` prefix; the tables are named by their aliases. The v0
 tables and the `poc` namespace stay until the retire Task drops them.
@@ -184,18 +184,16 @@ tables and the `poc` namespace stay until the retire Task drops them.
 | `dim_measure`, `measure_dimensions`, `dim_series` | measure catalogue, the dimensions each measure offers, one row per series (measure × geography × breakdown) |
 | `measure_catalog` | `dim_measure` with the bilingual names of `measure_name` (O47; null until a measure is named); the table zohelo-bi's catalogue reads. A leaf: no model reads it, so a names pull request rebuilds only this table and `measure_name` |
 | `fact_annual`, `fact_semiannual`, `fact_quarterly`, `fact_monthly`, `fact_daily` | observations per series and year / half-year / quarter / month / day (the curated KPI selections; full coverage of every loaded series goes to the per-block tables `<source>_observations`, `_series`, `_measures`, `_geography` of D35, [gold-coverage.md](gold-coverage.md)); with `dim_series` they carry the column `gold_block`, the Gold block model a row came from, and are replaced per block (D39) |
-| `dim_concept`, `concept_measures` | cross-source concepts (KPIs) and their measures |
-| `metrics_population`, `metrics_gdp_current_prices`, `metrics_inflation`, `metrics_unemployment_rate`, `metrics_fx_rate`, `metrics_gdp_per_capita`, `metrics_gdp_volume_growth` | the published metrics; draft concepts have their own `metrics_<kpi>` tables (e.g. OECD `metrics_business_confidence_oecd`, `metrics_consumer_confidence_oecd`, `metrics_cli_oecd`) |
+| `dim_concept`, `bridge_kpi_measure` | cross-source concepts (KPIs); each KPI's measures with the target unit and the pure-scale ratio to it (D33, D51) |
 | `src_eurostat`, `src_dbw`, `src_dbw_dictionary`, `build_eurostat`, `build_bdl`, `build_dbw`, `build_wdi`, `build_nbp`, `build_nbp_bop`, `build_nbp_interest_rates`, `build_oecd`, `build_gleif`, `build_mf_biala_lista`, `build_prg`, `build_ids`, `build_bis`, `build_ilostat`, `build_undp_hdr`, `build_undata`, `build_unece` | extraction and build stages per source |
 | `build_check`, `grain_check` | per activated block rows, series, unmatched geography; fact grain check |
 | `coverage` | one row per block a source publishes (Eurostat dataset, BDL subgroup, DBW file, GLEIF/MF file, OpenData member, Landing entity of NBP/WDI/TERYT/PRG): published and landed version, in Bronze, in Silver, Silver rows, status `loaded` / `loading` / `outdated` / `waiting` / `rejected` / `published without data` / `excluded` / `no longer published` (Eurostat: held, but gone from the inventory). Not dbt: each source's `bronze.verify` replaces its own rows from catalogue and table metadata (`ingestion/common/coverage.py`). `excluded` marks a published block outside the scope (Eurostat Comext datasets, from `_control/eurostat/catalogue.json`, rewritten from the whole inventory by every `landing.inspect` and `landing.extract`). A verify that stops before its checks (no snapshot, no Landing file) leaves the previous rows; `checked_at` shows their age. Tells a block that is not offered apart from a block not loaded yet |
 
-Metrics (MetricFlow, `warehouse/semantic_models/gold.yml`): population, GDP at current prices, GDP per capita,
-GDP volume growth, unemployment rate, inflation and NBP exchange rates over the Gold v1 metrics tables. A metrics
-table holds every source of its concept side by side, each in its own unit (D33) and at every geography level, so
-a metric is meaningful only for one source, one unit, one geography level and one frequency: each semantic model
-has those dimensions (`source_system`, `unit`, `geography_level`, `frequency`) and each metric's description says
-so (MetricFlow has no required filter; `repo_check` `semantic models` checks both, #2509).
+KPIs (MetricFlow): one metric per KPI under `warehouse/semantic_models/kpi/` (generated by `python -m
+warehouse.semantic`) on the semantic models of the facts and dimensions in `warehouse/semantic_models/gold.yml`. A
+metric returns values as published and filters the total series; the normalisation to the KPI's unit is
+`gold.bridge_kpi_measure.ratio`, applied by `gold.publish` (`warehouse/kpi.py`, D51). A sum is meaningful only for one
+source, one unit and one geography level (#2509).
 A machine-readable catalog of every table, column, test, lineage edge, metric and registry dimension is published after each build (`warehouse/catalog.py`) and shown in the
 portal.
 

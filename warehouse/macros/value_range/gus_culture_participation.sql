@@ -5,6 +5,5 @@
             ['museum_visiting_share', '%', '0', '100'],
             ['theatre_attendance_share', '%', '0', '100'],
         ],
-        'models': ['poc_metrics_museum_visiting_share', 'poc_metrics_theatre_attendance_share'],
     }) }}
 {% endmacro %}

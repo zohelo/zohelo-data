@@ -8,10 +8,5 @@
             ['pig_purchase_price', '%', '0', '30'],
             ['wheat_purchase_price', '%', '0', '5000'],
         ],
-        'models': [
-            'poc_metrics_milk_purchase_price',
-            'poc_metrics_pig_purchase_price',
-            'poc_metrics_wheat_purchase_price',
-        ],
     }) }}
 {% endmacro %}

@@ -10,9 +10,5 @@
             ['wind_generation', '%', '0', '15000'],
             ['pv_generation', '%', '0', '25000'],
         ],
-        'models': [
-            'poc_metrics_electricity_price_rce', 'poc_metrics_electricity_demand', 'poc_metrics_wind_generation',
-            'poc_metrics_pv_generation',
-        ],
     }) }}
 {% endmacro %}

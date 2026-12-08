@@ -19,15 +19,15 @@ code lists every source adds rows to followed on 13 November (D36, below).
 | `poc_blocks.sql`: block macros, `poc_block_models()`, `poc_activated_blocks()`, the union in `poc_observations()` | `warehouse/macros/sources/<source>.sql`: the block macros and `poc_source__<source>()` | `macros/source_registration.sql` finds the macros by name |
 | `poc_map_geography.sql`: a CTE and a union branch | `poc_geography__<source>()` in the same `warehouse/macros/sources/<source>.sql` | the same |
 | `docs/sources.md` | `docs/sources/<source>.md` (the same section, as its own file) | – |
-| `warehouse/tests/metrics_value_range.sql`: a row of `bounds`, a branch of the `metrics` union | `warehouse/macros/value_range/<source>.sql`: `poc_value_range__<source>()` with the bounds and the metrics models | the test finds the macros by name (below, "Value ranges") |
+| the value-range test: a row of `bounds` (`warehouse/tests/kpi_value_range.sql` since D51) | `warehouse/macros/value_range/<source>.sql`: `poc_value_range__<source>()` with the bounds | the test finds the macros by name (below, "Value ranges") |
 | `warehouse/seeds/source.csv`, `licence.csv`, `kpi.csv`, `kpi_measure.csv`, `kpi_v2_map.csv`, `unit.csv`, `unit_map.csv`, `unit_decimals.csv` | `warehouse/seed_rows/<list>/<source>.csv` (the list's header, then the source's rows; D36, below) | the model `warehouse/models/gold/seed_rows/<list>.sql` reads every CSV file of the folder; Python reads `warehouse/seed_rows.py` `rows()` |
 | `warehouse/observations.py`, `SOURCES`: the per-block Gold entry of a source whose Silver is dbt tables | `gold_observations:` in `ingestion/sources/<source>.yaml` (tables and build stages, `geo_map`, lookups; [gold-coverage.md](gold-coverage.md)) | `observations.py` reads every source's YAML (`declared_entry()`) |
 | `docs/gold-coverage.md`, decision 5: a per-block source's measure-key bullet and its cells bullet | a section "Gold by rule" in `docs/sources/<source>.md` | – |
 | `ingestion/register.yaml`: the source's entry in one list of every entry | `ingestion/register/<id lower>.yaml` (the entry as its own file; D42) | readers use `ingestion/common/register.py` `entries()` |
 | `warehouse/seeds/_seeds.yml`: the properties (description, `column_types`, tests) of a dbt seed that one source owns | `warehouse/seeds/_<source_system>.yml` (`version: 2`, `seeds:`); the CSV is its own file `warehouse/seeds/<seed>.csv` and the table is in the source's `gold:` | dbt reads every YAML file under `seeds/`; `repo_check` (`seed files`, below) |
 
-`warehouse.yaml` keeps what belongs to no single source: conformed dimensions, facts, seeds, KPI metrics
-that read several sources, and their ceilings.
+`warehouse.yaml` keeps what belongs to no single source: conformed dimensions, facts, seeds and their
+ceilings.
 `models/bronze/sources.yml` keeps the tables of no single source's Bronze (the Silver tables the loaders write
 per entity, `gold.coverage`) and `models/gold/_gold.yml` the shared Gold models; the entries of the sources
 registered before D34 moved to their own files on 16 November.
@@ -92,8 +92,8 @@ it cannot follow macros found by name; a full parse takes about five seconds.
   source id instead of picking it; a typo fails the plan job in seconds with the message naming the rule.
 - **`kpi`, `unit`, `unit_decimals` and `licence` rows** belong to a KPI, a unit or a licence, not to a source, so
   no check can say which file a row belongs in. The rule is the same as for the other lists (next section): the
-  pull request that adds the row puts it into the file named after its source. A KPI pull request still adds a
-  metrics model of several sources to `warehouse.yaml`.
+  pull request that adds the row puts it into the file named after its source. A KPI is a metric under
+  `warehouse/semantic_models/kpi/` (D51), not a table.
 - **Lines of sources registered before D34** moved to the sources' own files one kind at a time, each move
   proved not to change the resolved lists, the compiled SQL or a build fingerprint. Moved (16 November): the
   sources' Gold tables and row ceilings in `warehouse.yaml` (`gold.build_public_finance` stays, shared by
@@ -138,8 +138,10 @@ it cannot follow macros found by name; a full parse takes about five seconds.
 
 ## Value ranges
 
-`warehouse/tests/metrics_value_range.sql` fails every metrics row outside its KPI × source bound, and every row
-without one. Each source added a row to its `bounds` and a branch to its `metrics` union at the same two places, so
+`warehouse/tests/kpi_value_range.sql` fails every value of a defined KPI (a metric under `semantic_models/kpi/`)
+outside its KPI × source bound, and every value without one; it reads the facts through `gold.bridge_kpi_measure`,
+the rows `gold.publish` exports (D51; before it, `tests/metrics_value_range.sql` read the metrics tables). Each
+source added a row to its `bounds` and a branch to its `metrics` union at the same two places, so
 after D36 it was the main cause of conflicts between source pull requests (#3002, #3136). Since 16 November a
 source declares both in its own file, `warehouse/macros/value_range/<source_system>.sql`:
 
@@ -151,7 +153,6 @@ source declares both in its own file, `warehouse/macros/value_range/<source_syst
             ['example_rate', '%', '0', '100'],
             ['example_count', 'example:table_1:%', '0', '5e6'],
         ],
-        'models': ['poc_metrics_example_rate', 'poc_metrics_example_count'],
     }) }}
 {% endmacro %}
 ```
@@ -159,11 +160,10 @@ source declares both in its own file, `warehouse/macros/value_range/<source_syst
 - A bound is `[concept_key, measure_key_pattern, value_min, value_max]`; the source is the file's. The numbers are
   text, written as SQL reads them (`'5e7'`, `'-0.5'`), so the compiled test shows them as written. The evidence for
   each bound goes into the comment, as before.
-- `models` lists the `poc_metrics_*` models of the source's KPIs. A model that several sources feed is listed by
-  each of them; the union reads it once. `'models': []` until the KPI's metrics model exists (the bound then waits:
-  documentation only).
-- The test reads each source's file in name order; it writes no bound or model itself. It fails the parse on a
-  malformed bound, a bound declared twice by one source, or a model that is not `poc_metrics_*`.
+- A bound applies once its KPI is defined; until then it is documentation only. The file returns `{'bounds': [...]}`
+  and nothing else (`repo_check` `value ranges`; the `models` lists went with the metrics tables, D51).
+- The test reads each source's file in name order; it writes no bound itself. It fails the parse on a malformed
+  bound or a bound declared twice by one source.
 - Moved on 16 November: the bounds and the single-source models of cie_sio, crossref, gugik_prng, gus_culture,
   gus_culture_participation, gus_nsp2021, gus_psr2020, gus_tourism, mrpips_social_assistance, ms_isws, owid,
   policja_statistics, radon, rpwdl, ted_notices and ulc_airports (the compiled test reads the same 116 bounds and 57 models, and returns the

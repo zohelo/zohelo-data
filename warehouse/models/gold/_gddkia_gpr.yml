@@ -14,5 +14,3 @@ models:
         tests: [not_null]
       - name: value
         tests: [not_null]
-  - name: poc_metrics_average_daily_traffic_national_roads
-    description: KPI average_daily_traffic_national_roads (draft) from gold.build_gddkia_gpr (macros/poc_metrics.sql).

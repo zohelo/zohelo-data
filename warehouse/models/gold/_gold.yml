@@ -64,9 +64,9 @@ models:
           column_name: "kpi_key || '|' || measure_key"
     columns:
       - name: kpi_key
-        tests: [not_null]
+        tests: [not_null, {relationships: {arguments: {to: ref('kpi'), field: kpi_key}}}]
       - name: measure_key
-        tests: [not_null]
+        tests: [not_null, {relationships: {arguments: {to: ref('poc_dim_measure'), field: measure_key}}}]
       - name: source_system
         tests: [not_null]
   - name: poc_dim_measure
@@ -166,10 +166,6 @@ models:
     columns:
       - name: concept_key
         tests: [not_null, unique]
-  - name: poc_concept_measures
-    columns:
-      - name: measure_key
-        tests: [not_null, {relationships: {arguments: {to: ref('poc_dim_measure'), field: measure_key}}}]
   - name: geo_unit
     description: >-
       One row per Polish administrative unit with a PRG boundary (country, voivodeships, powiats, gminas): PRG

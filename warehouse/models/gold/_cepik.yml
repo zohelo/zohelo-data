@@ -12,7 +12,3 @@ models:
         tests: [not_null]
       - name: geography_key
         tests: [not_null]
-  - name: poc_metrics_vehicle_registrations
-    description: >-
-      Metrics view of the draft KPI vehicle_registrations (vehicles registered in the month): CEPiK totals for Poland
-      and the voivodeships.

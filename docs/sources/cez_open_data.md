@@ -66,7 +66,7 @@ recoveries stay in Silver. Not loaded: `<5` cells, the partial year 2023, prescr
 voivodeship (`_BRAK_DANYCH`). No total is derived: with suppressed cells the published parts do not add up to one.
 KPIs `pharmacy_covid_vaccinated_persons`, `pharmacist_prescriptions`, `covid_new_cases`, `covid_deaths` and
 `covid_fully_vaccinated_share`, draft, v2 map rows `needs-block` (no
-publishable total or metrics model yet).
+publishable total or KPI metric yet).
 
 Left out: the older resources of each series (contained in the newest), the "current data" files of dataset 2477
 (the archives' last day), the older gmina coverage files, dataset 2538 (vaccinations report: a 651 MB record-level

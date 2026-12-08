@@ -48,7 +48,7 @@ null, never 0, as do the rows marked `kontrola` (`value_flag`). The FOB table is
 week; EUR/t as published, unit `eur_per_tonne`); areas US and FR, the Black Sea ports stay `_X` (`BLACK_SEA`, no area
 in `dim_geography`). The two weekly tables are not in the curated facts (no weekly fact model, as for the weekly
 tables of `mrirw_zsrir`); every published price of all three tables is in Gold by rule (section below). Draft KPI
-`wheat_export_price_fob` (Rouen; no metrics model and no `kpi_v2_map` row yet).
+`wheat_export_price_fob` (Rouen; no KPI metric and no `kpi_v2_map` row yet).
 
 **Not read.** The ZSRIR weekly price table and summary box of the grain report (MRiRW ZSRIR, loaded as
 `mrirw_zsrir`), its charts, its narrative (MATIF futures from Kaack Terminhandel GmbH, GUS monthly prices and

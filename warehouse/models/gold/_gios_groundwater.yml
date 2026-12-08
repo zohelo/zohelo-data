@@ -14,5 +14,3 @@ models:
         tests: [not_null]
       - name: value
         tests: [not_null]
-  - name: poc_metrics_groundwater_nitrate_above_50_share
-    description: KPI groundwater_nitrate_above_50_share (draft) from gold.build_gios_groundwater (macros/poc_metrics.sql).

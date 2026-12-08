@@ -1,13 +1,12 @@
 -- unit_map.csv (decision D33): a KPI measure whose unit code is matched by two or more unit_map rows with patterns
--- of the same, longest length. The metrics view takes the longest matching measure_key_pattern; a tie would make
+-- of the same, longest length. gold.bridge_kpi_measure takes the longest matching measure_key_pattern; a tie would make
 -- the source unit depend on row order. Make one pattern more specific or drop one row.
 with measures as (
     select distinct
-        cm.measure_key,
-        cm.source_system,
-        dm.unit_key as unit_code
-    from {{ ref('poc_concept_measures') }} as cm
-    inner join {{ ref('poc_dim_measure') }} as dm on cm.measure_key = dm.measure_key
+        b.measure_key,
+        b.source_system,
+        b.unit_code
+    from {{ ref('bridge_kpi_measure') }} as b
 ),
 
 matches as (

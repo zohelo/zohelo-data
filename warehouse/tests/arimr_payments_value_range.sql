@@ -2,7 +2,7 @@
 -- measure; Poland is the largest area. Report of 30.09.2026 (probe 43345651745): amount paid, highest campaign 2022 =
 -- 16,858,050,328 PLN; applications 2021 = 1,282,582; decisions 2021 = 1,262,580 (2004 campaign about 1.4 million).
 -- The bounds catch scale and column errors (a value x1000, an amount read as a count), not small mistakes. A live
--- test on the build stage, as no metrics model reads this source yet. Returns the rows outside.
+-- test on the build stage, as no KPI of this source is defined yet (tests/kpi_value_range.sql). Returns the rows outside.
 select
     measure_key,
     geography_key,

@@ -30,14 +30,12 @@ archive_policy:
   prune: report
 bronze: [bronze.nfz_waiting_times_queues, bronze.nfz_waiting_times_rejected_files]
 silver: [silver.nfz_waiting_times_queues, silver.nfz_waiting_times_providers, silver.nfz_waiting_times_monthly]
-# The curated build_nfz_waiting_times (monthly counts by voivodeship, its own keys) and the metrics are the KPI layer;
+# The curated build_nfz_waiting_times (monthly counts by voivodeship, its own keys) feeds the KPI layer;
 # every published statistic of every queue entry of silver.nfz_waiting_times_queues goes to Gold by rule, written by
 # gold.observations (warehouse/observations.py, D35), not by dbt; the Silver table is one block (rule in
 # docs/sources/nfz_waiting_times.md "Gold by rule").
 gold:
   - gold.build_nfz_waiting_times
-  - gold.metrics_waiting_list_persons
-  - gold.metrics_waiting_lists
   - gold.nfz_waiting_times_observations
   - gold.nfz_waiting_times_series
   - gold.nfz_waiting_times_measures
@@ -58,8 +56,6 @@ full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   nfz_waiting_times_providers: {rows: 18000}  # 11,939 (Dev trial 45705953620; newest month only)
   nfz_waiting_times_monthly: {rows: 2500}  # 102 rows a month (3 measures x 17 areas x 2 cases), accumulating: two years
   poc_build_nfz_waiting_times: {rows: 2500}  # as the monthly counts (102 a month): two years
-  poc_metrics_waiting_list_persons: {rows: 420}  # 17 areas a month, accumulating: two years
-  poc_metrics_waiting_lists: {rows: 420}  # 17 areas a month, accumulating: two years
 
 bronze_latest_only: true   # policy #822/#845: a Bronze load removes superseded copies of a month's entity
 # Refresh policy for all layers (D32): about 150,000 records a month, read whole (the API has no changed-since filter

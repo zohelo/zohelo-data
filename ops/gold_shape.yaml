@@ -33,69 +33,8 @@ official_identifiers:
   - 'orcid'
 
 grandfathered:
-  # 179 KPI metrics tables; removed in P1 (KPIs become semantic-layer measures, O55).
-  metrics_models: [
-    poc_metrics_account_ownership, poc_metrics_activity_rate, poc_metrics_adult_learning,
-    poc_metrics_agricultural_holdings, poc_metrics_air_temperature, poc_metrics_area, poc_metrics_arope_rate,
-    poc_metrics_average_daily_traffic_national_roads, poc_metrics_average_farm_area, poc_metrics_average_gross_wage,
-    poc_metrics_basic_digital_skills, poc_metrics_bdot10k_powiat_packages, poc_metrics_bond_yield_10y,
-    poc_metrics_business_climate, poc_metrics_business_confidence_oecd, poc_metrics_capacity_utilisation,
-    poc_metrics_child_arope, poc_metrics_cinema_admissions, poc_metrics_cli_oecd,
-    poc_metrics_co2_consumption_per_capita, poc_metrics_construction_output, poc_metrics_consumer_confidence,
-    poc_metrics_consumer_confidence_oecd, poc_metrics_core_inflation, poc_metrics_court_case_duration,
-    poc_metrics_court_cases_received, poc_metrics_court_cases_resolved, poc_metrics_cpi_annual_rate,
-    poc_metrics_credit_to_gdp, poc_metrics_current_account_components, poc_metrics_current_account_gdp,
-    poc_metrics_debt_service_ratio, poc_metrics_disposable_income_pc, poc_metrics_ecb_deposit_rate,
-    poc_metrics_electoral_democracy_index, poc_metrics_electricity_demand,
-    poc_metrics_electricity_price_competitive_annual, poc_metrics_electricity_price_competitive_quarterly,
-    poc_metrics_electricity_price_households, poc_metrics_electricity_price_rce, poc_metrics_employment_enterprise,
-    poc_metrics_employment_rate, poc_metrics_esi, poc_metrics_exports_goods, poc_metrics_exports_services,
-    poc_metrics_external_debt_gni, poc_metrics_external_debt_service, poc_metrics_external_debt_service_exports,
-    poc_metrics_external_debt_service_gni, poc_metrics_external_debt_stocks, poc_metrics_extreme_poverty,
-    poc_metrics_fdi_inflow, poc_metrics_fire_service_false_alarms, poc_metrics_fire_service_fires,
-    poc_metrics_fire_service_local_hazards, poc_metrics_firms_bribery_incidence,
-    poc_metrics_firms_finance_constraint, poc_metrics_fixed_broadband_subscriptions,
-    poc_metrics_floor_area_per_person, poc_metrics_fx_rate, poc_metrics_gas_import_price_eu_efta,
-    poc_metrics_gdp_contributions, poc_metrics_gdp_current_prices, poc_metrics_gdp_per_capita,
-    poc_metrics_gdp_per_capita_pps, poc_metrics_gdp_qoq_sa, poc_metrics_gdp_regional_growth,
-    poc_metrics_gdp_volume_growth, poc_metrics_gender_pay_gap, poc_metrics_gerd_gdp, poc_metrics_gfcf_by_asset,
-    poc_metrics_gfcf_growth, poc_metrics_gfcf_rate, poc_metrics_gg_balance_gdp, poc_metrics_gg_debt_gdp,
-    poc_metrics_ghg_emissions, poc_metrics_gini, poc_metrics_government_drafts_published,
-    poc_metrics_groundwater_nitrate_above_50_share, poc_metrics_gva_by_section, poc_metrics_hdi,
-    poc_metrics_health_expenditure_gdp, poc_metrics_healthcare_providers, poc_metrics_higher_education_institutions,
-    poc_metrics_house_price_growth, poc_metrics_industrial_design_applications, poc_metrics_industrial_production,
-    poc_metrics_inflation, poc_metrics_internet_users, poc_metrics_investment_outlays, poc_metrics_job_vacancy_rate,
-    poc_metrics_labour_productivity, poc_metrics_legal_acts_published, poc_metrics_lei_issued,
-    poc_metrics_life_expectancy, poc_metrics_localities, poc_metrics_long_term_unemployment, poc_metrics_m3_growth,
-    poc_metrics_median_wage, poc_metrics_medical_practices, poc_metrics_milk_purchase_price, poc_metrics_min_wage,
-    poc_metrics_mobile_broadband_subscriptions, poc_metrics_museum_visiting_share, poc_metrics_museum_visitors,
-    poc_metrics_nbp_reference_rate, poc_metrics_neet_rate, poc_metrics_niip_gdp, poc_metrics_nominal_wage_growth,
-    poc_metrics_occupations_deficit_forecast, poc_metrics_old_age_dependency,
-    poc_metrics_open_data_datasets_modified, poc_metrics_open_data_distributions_modified,
-    poc_metrics_operating_licence_days, poc_metrics_patent_applications, poc_metrics_patent_grants_applicant_origin,
-    poc_metrics_patent_grants_filing_office, poc_metrics_patents_granted, poc_metrics_pensioners,
-    poc_metrics_persons_per_room, poc_metrics_pig_purchase_price, poc_metrics_policy_rate, poc_metrics_population,
-    poc_metrics_population_projection, poc_metrics_ppi_annual_rate, poc_metrics_precipitation,
-    poc_metrics_price_level_index, poc_metrics_price_m2_secondary, poc_metrics_procurement_notices,
-    poc_metrics_public_library_users, poc_metrics_pv_generation, poc_metrics_real_house_price_growth,
-    poc_metrics_real_wage_growth, poc_metrics_recycling_rate, poc_metrics_reer, poc_metrics_registered_unemployed,
-    poc_metrics_registered_unemployment_rate, poc_metrics_renewable_capacity, poc_metrics_renewable_generation,
-    poc_metrics_retail_sales, poc_metrics_scholarly_works_pl_affiliation,
-    poc_metrics_scholarly_works_pl_institution, poc_metrics_sejm_prints, poc_metrics_sejm_sitting_days,
-    poc_metrics_sejm_votings, poc_metrics_senate_sitting_days, poc_metrics_senate_votes,
-    poc_metrics_social_assistance_recipients, poc_metrics_social_spending_gdp, poc_metrics_study_programmes,
-    poc_metrics_surface_water_good_status_share, poc_metrics_teachers, poc_metrics_tertiary_attainment,
-    poc_metrics_theatre_attendance_share, poc_metrics_total_fertility_rate, poc_metrics_tourist_bed_places,
-    poc_metrics_tourist_overnight_stays, poc_metrics_tourists_accommodated, poc_metrics_trademark_applications,
-    poc_metrics_unemployment_rate, poc_metrics_unit_labour_cost, poc_metrics_urban_population_share,
-    poc_metrics_vacancies_per_unemployed, poc_metrics_vat_whitelist_entries, poc_metrics_vehicle_registrations,
-    poc_metrics_voter_turnout, poc_metrics_waiting_list_persons, poc_metrics_waiting_lists,
-    poc_metrics_wgi_control_of_corruption, poc_metrics_wgi_government_effectiveness,
-    poc_metrics_wgi_political_stability, poc_metrics_wgi_regulatory_quality, poc_metrics_wgi_rule_of_law,
-    poc_metrics_wgi_voice_accountability, poc_metrics_wheat_purchase_price, poc_metrics_wind_generation,
-    poc_metrics_women_in_parliament, poc_metrics_youth_unemployment, poc_metrics_zus_pension_avg
-  ]
-  # The five generic facts by frequency; replaced by subject-area facts in P2 to P4 (O54).
+  # The 179 KPI metrics tables were deleted in P1 (#3609, D51; KPIs are semantic-layer measures, O55); the rule stays.
+  metrics_models: []
   frequency_facts: [
     poc_fact_annual, poc_fact_daily, poc_fact_monthly, poc_fact_quarterly, poc_fact_semiannual
   ]

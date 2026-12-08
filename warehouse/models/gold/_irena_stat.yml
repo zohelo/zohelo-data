@@ -15,7 +15,3 @@ models:
         tests: [not_null]
       - name: value
         tests: [not_null]
-  - name: poc_metrics_renewable_capacity
-    description: KPI renewable_capacity (draft) from gold.build_irena_stat (macros/poc_metrics.sql).
-  - name: poc_metrics_renewable_generation
-    description: KPI renewable_generation (draft) from gold.build_irena_stat (macros/poc_metrics.sql).

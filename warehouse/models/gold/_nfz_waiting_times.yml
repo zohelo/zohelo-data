@@ -15,7 +15,3 @@ models:
         tests: [not_null, {accepted_values: {arguments: {values: ['PL', 'TERC:02', 'TERC:04', 'TERC:06', 'TERC:08', 'TERC:10', 'TERC:12', 'TERC:14', 'TERC:16', 'TERC:18', 'TERC:20', 'TERC:22', 'TERC:24', 'TERC:26', 'TERC:28', 'TERC:30', 'TERC:32']}}}]
       - name: value
         tests: [not_null]
-  - name: poc_metrics_waiting_list_persons
-    description: Gold PoC metrics of the draft KPI waiting_list_persons (NFZ waiting times, stable case).
-  - name: poc_metrics_waiting_lists
-    description: Gold PoC metrics of the draft KPI waiting_lists (NFZ waiting times, stable case).

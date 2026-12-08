@@ -1,6 +1,6 @@
 ---
 name: gold-modeller
-description: Use for Gold modelling of a zohelo-data source that is in Silver, under the decided model - the Gold build stage (poc_build_<source>), conformance to the shared dimensions (calendar, geography, unit, domain), measures, KPI seeds (kpi.csv, kpi_measure.csv, kpi_v2_map.csv), metrics models, and entity or dimension tables for register sources. Invoke with one source system (or a family that shares a shape) once its Silver tables exist. Questions the decided model does not answer (a new fact kind, frequency or shared dimension) go to the architect agent, not here.
+description: Use for Gold modelling of a zohelo-data source that is in Silver, under the decided model - the Gold build stage (poc_build_<source>), conformance to the shared dimensions (calendar, geography, unit, domain), measures, KPI seeds (kpi.csv, kpi_measure.csv, kpi_v2_map.csv), KPI metrics (semantic_models/kpi/), and entity or dimension tables for register sources. Invoke with one source system (or a family that shares a shape) once its Silver tables exist. Questions the decided model does not answer (a new fact kind, frequency or shared dimension) go to the architect agent, not here.
 tools: Read, Grep, Glob, Edit, Write, Bash, Skill
 model: opus
 skills:
@@ -36,7 +36,7 @@ skills:
   `warehouse/warehouse.yaml` and `_gold.yml`. A per-block (rule-based) Gold load writes its measure-key rule and its rules for cells that are not plain observed values in a section "Gold by rule" of `docs/sources/<source>.md`, never in `docs/gold-coverage.md`. Rows of `kpi`, `kpi_measure`, `kpi_v2_map`, `unit`, `unit_map` and
   `unit_decimals` go in `warehouse/seed_rows/<list>/<source_system>.csv` (the header line of `_shared.csv`, then
   your rows; D36): never a new row in `_shared.csv` or in another source's file; a row that exists is edited
-  where it is. Still shared (`seeds/domain.csv`; `warehouse.yaml` for a metrics model of several sources): your
+  where it is. Still shared (`seeds/domain.csv`): your
   own rows and lines only, merge `origin/main` right before the PR, keep both sides in conflicts.
 - Size policy: a model rebuilt in full has a measured ceiling under `full_rebuild:` (in the source's
   `ingestion/sources/<source>.yaml`; `warehouse.yaml` for a model shared by several sources) and stays below
@@ -74,8 +74,8 @@ define the measure); which source dimensions are breakdowns; frequency; how each
    REGON, KRS), with validity where the source has it; no observations invented from a register.
 3. Code lists, each as `warehouse/seed_rows/<list>/<source_system>.csv`: `unit` (with `unit_decimals` and
    `unit_map`), `kpi` (new KPIs `draft`, PL and EN name), `kpi_measure` (one row per KPI × source measure,
-   priority), `kpi_v2_map` (one row per v2 key × source). A `poc_metrics_<kpi>.sql` model and a
-   semantic model before any KPI becomes `published`.
+   priority), `kpi_v2_map` (one row per v2 key × source). A metric under `semantic_models/kpi/`
+   (`python -m warehouse.semantic`; never a `poc_metrics_*` model, D51) before any KPI becomes `published`.
 4. The source YAML `gold:` and `full_rebuild:` ceiling, `warehouse/models/gold/_<source>.yml` description and
    tests (`warehouse.yaml` and `_gold.yml` only for models shared by several sources), `docs/gold-poc.md` activation table row. Leave the register `status` as it is: the orchestrator sets
    `gold` at Verify, after a scheduled production build shows the source in `build_check`.
@@ -94,13 +94,12 @@ These are the defects reviewers found repeatedly. A PR that skips a line goes to
 3. **Suppressed cells are not zeros.** Read the source's suppression, confidentiality and "no value" markers (flag
    attribute, `:`, `c`, `x`, `-`, empty) and drop the row or set `observation_status_key`; never cast them to `0.0`.
    A lower bound of 0 does not catch this. Name the source's markers and their count in the trial.
-4. **Value bounds.** Every new KPI × source in a `poc_metrics_*` model has a bound in the source's own
-   `warehouse/macros/value_range/<source_system>.sql` (`bounds`), and the model is in its `models` list, so it is in
-   the union of `warehouse/tests/metrics_value_range.sql` (a bound for a model outside the union never runs; the
-   rows written in the test file take no new lines, docs/source-registration.md). Run the test's SQL in the trial
-   on the final head.
+4. **Value bounds.** Every new KPI × source has a bound in the source's own
+   `warehouse/macros/value_range/<source_system>.sql` (`bounds` only); `warehouse/tests/kpi_value_range.sql` checks
+   it once the KPI is defined (the test file takes no bound itself, docs/source-registration.md). Run the test's SQL
+   in the trial on the final head.
 5. **One row per source × area × period.** A `kpi_measure.csv` pattern ending in `%` must not match several
-   overlapping variants (price bases, vintages, adjustments). Show the count of metrics rows per source × area ×
+   overlapping variants (price bases, vintages, adjustments). Show the count of KPI rows per source × area ×
    period: maximum 1.
 6. **Publish ordering.** v1 publish sorts a KPI's values by `source_key`, so a new source on a published KPI can
    change the first entry zohelo.com shows. Check the order with the new source; keep it out of v1 for published
@@ -108,7 +107,7 @@ These are the defects reviewers found repeatedly. A PR that skips a line goes to
 7. **Licence gate, checked not assumed.** `source.csv` `licence_key` exists in `licence.csv`; terms the source does not
    state are `unresolved`. Say which status the source has and what the catalogue row of the trial shows for it;
    do not write "the gate hides it" without that row.
-8. **Ceilings.** Every new full-rebuild model (build stage, metrics, Silver) has a `full_rebuild` ceiling in
+8. **Ceilings.** Every new full-rebuild model (build stage, Silver) has a `full_rebuild` ceiling in
    the source's `ingestion/sources/<source>.yaml` (`warehouse/warehouse.yaml` only for a model of several sources), about
    1.5 × the rows measured on the final head, at most 1 M; above that the model is
    incremental from the start (D28).

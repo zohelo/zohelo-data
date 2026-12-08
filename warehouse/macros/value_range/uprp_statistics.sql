@@ -10,9 +10,5 @@
             ['trademark_applications', '%', '5000', '1e5'],
             ['industrial_design_applications', '%', '200', '1e4'],
         ],
-        'models': [
-            'poc_metrics_patent_applications', 'poc_metrics_patents_granted',
-            'poc_metrics_trademark_applications', 'poc_metrics_industrial_design_applications',
-        ],
     }) }}
 {% endmacro %}

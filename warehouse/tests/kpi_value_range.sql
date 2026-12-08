@@ -1,10 +1,9 @@
 -- KPI values from the facts (Gold redesign P1, #3609): every value of a KPI defined in the semantic layer (a metric
 -- under semantic_models/kpi/, found through its meta kpi_key) lies within the plausible range for its KPI, source and
--- measure. The same rows gold.publish exports with kpi_source facts (warehouse/kpi.py): total series, `_X` left out,
+-- measure. The same rows gold.publish exports (warehouse/kpi.py): total series, `_X` left out,
 -- the value normalised to the KPI's unit through gold.bridge_kpi_measure and poc_rescale. The bounds and the rules
--- (positive_concepts, published_zeros, a measure without a bound fails) are those of tests/metrics_value_range.sql,
--- which reads the metrics tables until the contract PR of P1 deletes it with them; keep the two lists equal until then.
-{#- A declaration returns {'bounds': [...]} or, while the metrics tables exist, {'bounds': [...], 'models': [...]}. #}
+-- (positive_concepts, published_zeros, a measure without a bound fails) are those of the metrics-table test it replaced.
+{#- A declaration returns {'bounds': [...]} (warehouse/macros/value_range/<source>.sql). #}
 {%- set positive_concepts = [
     'population',
     'population_projection',
@@ -24,13 +23,11 @@
     {%- set key = (metric.config.meta or {}).get('kpi_key') or (metric.meta or {}).get('kpi_key') -%}
     {%- if key and key not in kpis -%}{%- do kpis.append(key) -%}{%- endif -%}
 {%- endfor -%}
-{%- set registered = namespace(bounds=[], keys=[], models=[]) -%}
+{%- set registered = namespace(bounds=[], keys=[]) -%}
 {%- for source in (poc_registered('poc_value_range__') if context is defined else []) -%}
     {%- set declared = context['poc_value_range__' ~ source]() -%}
-    {%- if declared is not mapping or declared.keys() | list | sort not in [['bounds'], ['bounds', 'models']] -%}
-        {%- do exceptions.raise_compiler_error(
-            'poc_value_range__' ~ source ~ ': return {"bounds": [...]}, optionally with "models": [...]'
-        ) -%}
+    {%- if declared is not mapping or declared.keys() | list != ['bounds'] -%}
+        {%- do exceptions.raise_compiler_error('poc_value_range__' ~ source ~ ': return {"bounds": [...]}') -%}
     {%- endif -%}
     {%- for bound in declared.bounds -%}
         {%- set text = bound | map('string') | list -%}
@@ -50,15 +47,7 @@
         {%- do registered.keys.append(key) -%}
         {%- do registered.bounds.append([text[0], source, text[1], text[2], text[3]]) -%}
     {%- endfor -%}
-    {%- for model in declared.get('models') or [] -%}
-        {%- do registered.models.append(model) -%}
-    {%- endfor -%}
-{%- endfor -%}
-{#- Expand phase: while declarations list metrics models, the KPIs checked are the defined ones whose model is listed,
-    the coverage of tests/metrics_value_range.sql; once no declaration lists one, every defined KPI. #}
-{%- if registered.models -%}
-    {%- set kpis = kpis | select('in', registered.models | map('replace', 'poc_metrics_', '') | list) | list -%}
-{%- endif %}
+{%- endfor %}
 with bounds (concept_key, source_system, measure_key_pattern, value_min, value_max) as (
     values
     {%- for bound in registered.bounds %}

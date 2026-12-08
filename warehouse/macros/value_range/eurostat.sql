@@ -1,4 +1,4 @@
-{# Eurostat (moved from tests/metrics_value_range.sql). population: persons; largest area EEA31 2020 =
+{# Eurostat. population: persons; largest area EEA31 2020 =
    519,826,027 (demo_pjan, #2788). gdp_current_prices: million EUR (CP_MEUR), and million national currency (CP_MNAC),
    largest HU 2025 = 87,307,647 million HUF (nama_10_gdp, #2788). core_inflation: 550.6 (Dev trial 43093114523: a
    candidate country in the 1990s). min_wage: national currencies; 322,800 (Dev trial 43093114523).
@@ -101,21 +101,6 @@
             ['total_fertility_rate', '%', '0', '10'],
             ['unit_labour_cost', '%', '-50', '5000'],
             ['youth_unemployment', '%', '0', '100'],
-        ],
-        'models': [
-            'poc_metrics_population',
-            'poc_metrics_gdp_current_prices',
-            'poc_metrics_inflation',
-            'poc_metrics_unemployment_rate',
-            'poc_metrics_gdp_per_capita',
-            'poc_metrics_gdp_volume_growth',
-            'poc_metrics_core_inflation',
-            'poc_metrics_min_wage',
-            'poc_metrics_adult_learning',
-            'poc_metrics_industrial_production',
-            'poc_metrics_construction_output',
-            'poc_metrics_arope_rate',
-            'poc_metrics_long_term_unemployment',
         ],
     }) }}
 {% endmacro %}

@@ -4,6 +4,5 @@
         'bounds': [
             ['teachers', '%', '0', '2e6'],
         ],
-        'models': ['poc_metrics_teachers'],
     }) }}
 {% endmacro %}

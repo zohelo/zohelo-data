@@ -14,9 +14,3 @@ models:
         tests: [not_null]
       - name: value
         tests: [not_null]
-  - name: poc_metrics_fire_service_fires
-    description: KPI fire_service_fires (draft) from gold.build_kgpsp_interventions (macros/poc_metrics.sql).
-  - name: poc_metrics_fire_service_local_hazards
-    description: KPI fire_service_local_hazards (draft) from gold.build_kgpsp_interventions (macros/poc_metrics.sql).
-  - name: poc_metrics_fire_service_false_alarms
-    description: KPI fire_service_false_alarms (draft) from gold.build_kgpsp_interventions (macros/poc_metrics.sql).

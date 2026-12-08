@@ -8,6 +8,5 @@
             ['renewable_capacity', 'irena_stat:elecstat:MW:capacity.total_renewable', '0', '5e6'],
             ['renewable_generation', 'irena_stat:elecstat:GWh:generation.total_renewable', '0', '1e7'],
         ],
-        'models': ['poc_metrics_renewable_capacity', 'poc_metrics_renewable_generation'],
     }) }}
 {% endmacro %}

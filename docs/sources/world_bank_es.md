@@ -35,7 +35,7 @@ values and units as published (D33; UNIT_MULT is 0 in every row). Units: `PT_F` 
 index (0 to 100), `SCORE` score (0 to 100), `COUNT` number, `YR` years, `H` hours, `WK` weeks, `M` months, each
 mapped in `unit_map`. Economies by ISO3 through `dim_geography`. Trial: 70,029 rows (every all-firms total in Silver),
 191 measures, 33,379 series, 0 duplicates by series_key x date_key; 180 economies matched, `TWN` (Taiwan, China; 190
-rows) has no Gold country and stays `_X` with its code. KPIs (new drafts, with metrics models,
+rows) has no Gold country and stays `_X` with its code. KPIs (new drafts, with KPI metrics,
 value bounds and v2 map rows): `firms_bribery_incidence` (WB_ES_T_GRAFT3, % of firms experiencing at least one bribe
 payment request), `firms_finance_constraint` (WB_ES_T_FIN16, % of firms identifying access to finance as a major or
 very severe constraint) and `operating_licence_days` (WB_ES_T_BUS2, days to obtain an operating license). Poland
@@ -51,7 +51,7 @@ the all-firms ones by sector.
 **Full coverage (#3488, owner decision O36):** every published value of `silver.world_bank_es_observations`, every
 indicator, economy, survey year and breakdown, goes to the per-block Gold tables (`gold.world_bank_es_observations`,
 `_series`, `_measures`, `_geography`; activity `gold.observations`, D35; rule under "Gold by rule" below). The curated
-`build_world_bank_es`, its KPIs and metrics models stay the KPI layer and are unchanged; each of its rows is also a
+`build_world_bank_es`, its KPIs and KPI metrics stay the KPI layer and are unchanged; each of its rows is also a
 row of the new table (same indicator, economy, year and value, all breakdowns `_T`). Dev trial
 46585685500 (production Silver, 1 Dec 2026, file version 20261119T073417Z): 1,195,422 rows, every Silver row (all
 have a value and status `A`; `WB_ES_T_*` 811,867, `WB_ES_M_*` 192,362, `WB_ES_S_*` 191,193), 615,136 series (33,379

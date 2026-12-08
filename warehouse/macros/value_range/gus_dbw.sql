@@ -1,4 +1,4 @@
-{# GUS DBW (moved from tests/metrics_value_range.sql). gdp_current_prices: million PLN, Poland only; 2025 =
+{# GUS DBW. gdp_current_prices: million PLN, Poland only; 2025 =
    3.915e6 (1038_16_105_4; Eurostat CP_MNAC PL is the same order). unemployment_rate: percent of the labour force
    (LFS/BAEL); 1514_1360_95_3 1.3-6.5 (#2788). gdp_volume_growth: an index, previous period or same quarter of the
    previous year = 100 (rate = value - 100); Poland published 92.6-111.2 (1038_16_389_3) and 98.0-106.9 (1038_16_92_4),
@@ -40,19 +40,6 @@
             ['real_wage_growth', '%', '0', '500'],
             ['registered_unemployment_rate', '%', '0', '100'],
             ['retail_sales', '%', '0', '500'],
-        ],
-        'models': [
-            'poc_metrics_population',
-            'poc_metrics_gdp_current_prices',
-            'poc_metrics_unemployment_rate',
-            'poc_metrics_gdp_volume_growth',
-            'poc_metrics_industrial_production',
-            'poc_metrics_construction_output',
-            'poc_metrics_median_wage',
-            'poc_metrics_price_m2_secondary',
-            'poc_metrics_arope_rate',
-            'poc_metrics_long_term_unemployment',
-            'poc_metrics_registered_unemployed',
         ],
     }) }}
 {% endmacro %}

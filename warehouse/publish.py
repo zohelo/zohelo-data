@@ -93,9 +93,9 @@ SERIES_LEVELS = {
 }
 
 
-# The tables gold.publish reads besides gold.metrics_<kpi>. Like those, every one of them is read before the first
-# write (preload, support_reads): seeds are dropped and loaded again by a concurrent silver_gold.build, and a read
-# in the middle of the writes left v1 written and topics.json and v2 not (#2944).
+# The tables gold.publish reads besides the KPI inputs (warehouse/kpi.py). Like those, every one of them is read before
+# the first write (preload, support_reads): seeds are dropped and loaded again by a concurrent silver_gold.build, and a
+# read in the middle of the writes left v1 written and topics.json and v2 not (#2944).
 COVERAGE = ("gold", "coverage")
 GEO_UNITS = ("silver", "prg_units")
 GEO_NAMES = ("gold", "dim_geography")
@@ -113,7 +113,7 @@ TOPIC_TABLES = (
 
 
 def support_reads(namespace: str, production: bool) -> dict[tuple[str, str], tuple[str, dict[str, Any]]]:
-    """Every table a run reads besides the metrics tables: (namespace, table) → (the files it feeds, the pyiceberg
+    """Every table a run reads besides the KPI inputs: (namespace, table) → (the files it feeds, the pyiceberg
     scan arguments). ``production`` adds what only the production run writes (topics.json, contract v2).
     ValueError when two uses of one table would need different scans."""
     from pyiceberg.expressions import In
@@ -148,7 +148,7 @@ def support_reads(namespace: str, production: bool) -> dict[tuple[str, str], tup
 
 
 def v1_rows(metrics: pa.Table) -> pa.Table:
-    """The rows of gold.metrics_<kpi> that v1 publishes: every source except V2_ONLY_SOURCES; pure."""
+    """The KPI rows (warehouse/kpi.py) that v1 publishes: every source except V2_ONLY_SOURCES; pure."""
     keep = pc.invert(pc.is_in(metrics.column("source_system"), value_set=pa.array(sorted(V2_ONLY_SOURCES))))
     return metrics.filter(keep)
 
@@ -253,13 +253,13 @@ def licensed_sources(sources: list[dict[str, str]], licences: list[dict[str, str
 
 
 def licence_gated(metrics: pa.Table, licensed: set[str], kpi_key: str = "") -> pa.Table:
-    """The rows of a gold.metrics_<kpi_key> table whose source_system is licensed; pure. ValueError when a row has
+    """The KPI rows (warehouse/kpi.py) whose source_system is licensed; pure. ValueError when a row has
     no source_system (a Gold defect, never counted as a licence removal)."""
     import pyarrow.compute as pc
 
     column = metrics.column("source_system")
     if column.null_count:
-        raise ValueError(f"gold.metrics_{kpi_key}: {column.null_count} rows without source_system")
+        raise ValueError(f"KPI {kpi_key}: {column.null_count} rows without source_system")
     return metrics.filter(pc.is_in(column, value_set=pa.array(sorted(licensed), pa.string())))
 
 
@@ -309,7 +309,7 @@ def put(client, key: str, body: bytes, content_type: str = "application/json") -
 
 
 def compare_latest(latest: dict[str, Any], metrics: pa.Table) -> list[str]:
-    """Values and previous values of latest that are not in gold.metrics_<kpi_key> for their source,
+    """Values and previous values of latest that are not in the KPI rows for their source,
     geography and period; pure (no R2)."""
     gold_values: dict[tuple[str, str, str], set[float]] = {}
     for row in metrics.to_pylist():
@@ -344,7 +344,7 @@ def kpi_latest(
     unit_key: str,
     generated_at: str,
 ) -> dict[str, Any]:
-    """latest.json of one KPI from its gold.metrics_<kpi_key> rows; pure (no R2)."""
+    """latest.json of one KPI from its rows (warehouse/kpi.py); pure (no R2)."""
     measure_rows = pa.table(
         {
             "kpi_key": pa.array([m["kpi_key"] for m in measures], pa.string()),
@@ -447,7 +447,7 @@ def parquet(table: pa.Table) -> bytes:
 
 
 def kpi_series(metrics: pa.Table, measures: list[dict], kpi_key: str, unit_key: str) -> pa.Table:
-    """series.parquet of one KPI from its gold.metrics_<kpi_key> rows; pure (no R2).
+    """series.parquet of one KPI from its rows (warehouse/kpi.py); pure (no R2).
 
     Each row's unit_key is its measure's unit from kpi_measure (as in kpi_latest), else the KPI's unit.
     """
@@ -927,8 +927,8 @@ def preload(cat, client, prefix: str, namespace: str, measures, licensed: set[st
 
     Returns ``tables`` ((namespace, table) → Arrow), ``v2_only`` (v2 concepts that are not v1 tables of this run)
     and ``lost``: the tables that feed live files but are still missing after the waits of read_tables, each with
-    what it feeds. A metrics table missing for a KPI that has no live file (not built yet) is not waited for and
-    is not lost; the same holds for a catalog table (support_reads) without a live catalog/<name>.parquet. Every
+    what it feeds. The rows of a KPI that has no live file (not built yet) are not waited for and
+    are not lost; the same holds for a catalog table (support_reads) without a live catalog/<name>.parquet. Every
     other table of support_reads is always waited for. A support table that is a seed with rows in the repository
     and is read with no rows counts as missing (dbt creates a seed's table before it inserts the rows)."""
     from warehouse import publish_v2
@@ -947,7 +947,7 @@ def preload(cat, client, prefix: str, namespace: str, measures, licensed: set[st
     catalog_keys = {(namespace, table) for table in CATALOG_TABLES.values()}
     for table, (fed, _scan) in support.items():
         if table in feeds:
-            raise ValueError(f"{'.'.join(table)} is read as a metrics table and as a support table")
+            raise ValueError(f"{'.'.join(table)} is read as KPI rows and as a support table")
         wanted.append(table)
         feeds[table] = {fed}
         if table not in catalog_keys or table in catalog_live:
@@ -966,9 +966,7 @@ def preload(cat, client, prefix: str, namespace: str, measures, licensed: set[st
             if entry["kpi_key"] in live_v2:
                 waited_for.add(table)
     seeds = {table for table in support if seed_rows.exists(table[1]) and seed(table[1])}
-    from_facts = kpi_source() == "facts"
-    concepts = {name[len("metrics_") :] for ns, name in wanted if name.startswith("metrics_")} if from_facts else set()
-    kpi_tables = {t for t in wanted if t[1].startswith("metrics_")} if from_facts else set()
+    kpi_tables = {t for t in wanted if t[1].startswith("metrics_")}
     tables, missing, empty = read_tables(
         cat,
         [t for t in wanted if t not in kpi_tables],
@@ -976,24 +974,25 @@ def preload(cat, client, prefix: str, namespace: str, measures, licensed: set[st
         scans={t: scan for t, (_fed, scan) in support.items()},
         never_empty=seeds,
     )
-    result: dict[str, Any] = {"v2_only": v2_only}
-    if from_facts:  # the KPI rows from the facts and dimensions (warehouse/kpi.py), under the old table names
-        from warehouse import kpi
+    # The KPI rows from the facts and dimensions (warehouse/kpi.py, #3609), each under the key (namespace,
+    # metrics_<kpi>) that the writers below and publish_v2 take; no gold.metrics_* table is read.
+    from warehouse import kpi
 
-        exported = concepts & kpi.defined()
-        missing += sorted(t for t in kpi_tables if t[1][len("metrics_") :] not in exported)
-        read_kpi = kpi.read(cat, namespace, exported) if exported else {"inputs": None, "lost": [], "orphans": 0}
-        result["kpi"] = {k: v for k, v in read_kpi.items() if k != "inputs"} | {"concepts": len(exported)}
-        if read_kpi["lost"]:
-            return result | {"tables": tables, "lost": {name: ["KPI inputs"] for name in read_kpi["lost"]}}
-        if exported:
-            for concept, table in kpi.rows(read_kpi["inputs"], exported).items():
-                key = (namespace, f"metrics_{concept}")
-                if table.num_rows == 0 and key in waited_for:  # live files, no rows: never overwritten with empty ones
-                    missing.append(key)
-                    empty.append(key)
-                    continue
-                tables[key] = table
+    exported = {name[len("metrics_") :] for _ns, name in kpi_tables} & kpi.defined()
+    missing += sorted(t for t in kpi_tables if t[1][len("metrics_") :] not in exported)
+    read_kpi = kpi.read(cat, namespace, exported) if exported else {"inputs": None, "lost": [], "orphans": 0}
+    result: dict[str, Any] = {"v2_only": v2_only}
+    result["kpi"] = {k: v for k, v in read_kpi.items() if k != "inputs"} | {"concepts": len(exported)}
+    if read_kpi["lost"]:
+        return result | {"tables": tables, "lost": {name: ["KPI inputs"] for name in read_kpi["lost"]}}
+    if exported:
+        for concept, table in kpi.rows(read_kpi["inputs"], exported).items():
+            key = (namespace, f"metrics_{concept}")
+            if table.num_rows == 0 and key in waited_for:  # live files, no rows: never overwritten with empty ones
+                missing.append(key)
+                empty.append(key)
+                continue
+            tables[key] = table
     lost = {
         f"{ns}.{name}": sorted(feeds[(ns, name)]) + (["read with no rows"] if (ns, name) in empty else [])
         for ns, name in missing
@@ -1044,7 +1043,7 @@ def main(prefix: str = PREFIX, namespace: str = "gold") -> dict[str, Any]:
     entries: list[dict[str, Any]] = []
     problems: list[str] = []
     domains = {d["domain_key"]: d for d in seed("domain")}
-    tables: dict[str, pa.Table] = {}  # gold.metrics_<kpi_key> read below (licence-gated), reused by contract v2
+    tables: dict[str, pa.Table] = {}  # KPI rows read below (licence-gated), reused by contract v2
     licensed = licensed_sources(seed("source"), seed("licence"))
     licence_removed: dict[str, int] = {}  # KPI → rows left out by the licence gate
     blocked: list[str] = []  # published KPIs whose every source is unlicensed: no files (earlier ones removed)
@@ -1095,8 +1094,7 @@ def main(prefix: str = PREFIX, namespace: str = "gold") -> dict[str, Any]:
         )
         raise ValueError(f"{len(problems)} latest.json values differ from Gold")
     result = {"written": written, "skipped": sorted(SKIP), "missing": missing, "differences": 0}
-    if "kpi" in preloaded:  # kpi_source facts: attempts, orphans, snapshot ids of the KPI inputs
-        result["kpi_inputs"] = preloaded["kpi"]
+    result["kpi_inputs"] = preloaded["kpi"]  # attempts, orphans, snapshot ids of the KPI inputs
     result["licence_gate"] = {"blocked": blocked, "rows_removed": licence_removed}
     result["series"] = series
     result["catalog_tables"] = catalog_tables(client, prefix, namespace, read)
@@ -1150,17 +1148,6 @@ def main(prefix: str = PREFIX, namespace: str = "gold") -> dict[str, Any]:
             raise
         annotate("notice", "gold.publish: v2", result["v2"])
     return result
-
-
-def kpi_source() -> str:
-    """warehouse.yaml ``kpi_source``: where gold.publish reads the KPI rows, ``metrics`` (the gold.metrics_<kpi>
-    tables) or ``facts`` (warehouse/kpi.py, Gold redesign P1, #3609)."""
-    import yaml
-
-    source = yaml.safe_load((PROJECT / "warehouse.yaml").read_text()).get("kpi_source", "metrics")
-    if source not in ("metrics", "facts"):
-        raise ValueError(f"warehouse.yaml kpi_source is {source!r}, not metrics or facts")
-    return source
 
 
 def published_v2() -> bool:

@@ -43,7 +43,7 @@ as published (D33); nine unit codes are mapped in `unit_map` (PERCENT, PER_10000
 KMSQ, TONNES, CU_USD, CU_USD_M, CON_USD_M); the other 35 codes in Gold stay unmapped and are reported. Gold holds
 390,962 rows, 548 measures and 42,275 series in the trial, with all 27 areas matched and 0 duplicates by series × date.
 Draft KPI
-`women_in_parliament` (SG_GEN_PARL, indicator 5.5.1, IPU Parline), with its metrics model, value bound and v2 map row.
+`women_in_parliament` (SG_GEN_PARL, indicator 5.5.1, IPU Parline), with its KPI metric, value bound and v2 map row.
 
 Left out: the 379 other areas (other countries and the UN regional aggregates) stay in Bronze. They do not reach Silver
 and Gold because the register's smallest Gold selection is Poland and the EU, and all areas in one dbt table would be

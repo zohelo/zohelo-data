@@ -36,7 +36,7 @@ rows: historic ANT and YUG, territories such as AIA, ASC, COK, FLK, GLP, GUF, RE
 rows, 49 measures, 12,091 series, 0 duplicates by series_key x date_key. KPIs: `internet_users`
 (existing draft KPI; ITU joins UNdata's Statistical Yearbook copy as a second source, O31) and the new drafts
 `fixed_broadband_subscriptions` (IT_NET_BBND per 100 inhabitants) and `mobile_broadband_subscriptions` (ACT_MOB_SB
-per 100 inhabitants), with metrics models, value bounds and v2 map rows. Poland 2024: internet users 88.58 %, fixed broadband 25.36 and
+per 100 inhabitants), with KPI metrics, value bounds and v2 map rows. Poland 2024: internet users 88.58 %, fixed broadband 25.36 and
 active mobile broadband 196.42 per 100 inhabitants.
 
 Left out: `ITU_DH_INT_CONN_BAND_MBIT` (international bandwidth to 2022), which the Data360 API lists but the file

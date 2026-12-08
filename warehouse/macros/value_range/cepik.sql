@@ -6,6 +6,5 @@
         'bounds': [
             ['vehicle_registrations', '%', '0', '1e6'],
         ],
-        'models': ['poc_metrics_vehicle_registrations'],
     }) }}
 {% endmacro %}

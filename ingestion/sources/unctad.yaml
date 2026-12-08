@@ -69,7 +69,7 @@ silver: [silver.unctad_fdi_flows_stock, silver.unctad_merchandise_trade, silver.
          silver.unctad_merchant_fleet, silver.unctad_seaborne_trade, silver.unctad_port_calls]
 # Full coverage (O43, D35, docs/gold-coverage.md): every measure of the nine Silver tables by rule, written by
 # gold.observations (warehouse/observations.py), not by dbt; each Silver table is one block.
-gold: [gold.build_unctad, gold.metrics_exports_goods, gold.metrics_exports_services, gold.unctad_observations,
+gold: [gold.build_unctad, gold.unctad_observations,
        gold.unctad_series, gold.unctad_measures, gold.unctad_geography, gold.observations_rejected]
 # Per-block Gold (D35; keys in docs/gold-coverage.md, read by warehouse/observations.py):
 # Nine Silver tables of one shape (macros/unctad.sql), each one block, all through one build stage;

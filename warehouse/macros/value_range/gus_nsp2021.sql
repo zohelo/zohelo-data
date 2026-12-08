@@ -8,6 +8,5 @@
             ['floor_area_per_person', '%', '5', '100'],
             ['persons_per_room', '%', '0.1', '5'],
         ],
-        'models': ['poc_metrics_urban_population_share', 'poc_metrics_floor_area_per_person', 'poc_metrics_persons_per_room'],
     }) }}
 {% endmacro %}

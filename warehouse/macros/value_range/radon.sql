@@ -6,6 +6,5 @@
             ['higher_education_institutions', '%', '0', '2000'],
             ['study_programmes', '%', '0', '30000'],
         ],
-        'models': ['poc_metrics_higher_education_institutions', 'poc_metrics_study_programmes'],
     }) }}
 {% endmacro %}

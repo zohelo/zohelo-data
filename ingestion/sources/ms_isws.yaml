@@ -25,14 +25,10 @@ archive_policy:
   prune: report
 bronze: [bronze.ms_isws_cells, bronze.ms_isws_rejected_files]
 silver: [silver.ms_isws_tables]
-gold: [gold.build_ms_isws, gold.metrics_court_cases_received, gold.metrics_court_cases_resolved,
-       gold.metrics_court_case_duration]
+gold: [gold.build_ms_isws]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   ms_isws_tables: {rows: 750}  # 499 rows: caseload 315, adoptions 104, duration 45, notarial acts 35 (Dev trial 43804846162)
   poc_build_ms_isws: {rows: 750}  # 499 (Dev trial 43804846162)
-  poc_metrics_court_cases_received: {rows: 50}  # 15 years, Poland
-  poc_metrics_court_cases_resolved: {rows: 50}  # 15 years, Poland
-  poc_metrics_court_case_duration: {rows: 50}  # 15 years, Poland
 
 bronze_latest_only: true   # policy #822/#845
 # Refresh policy for all layers (D32): four workbooks of a few thousand cells; small, rebuilt in full.

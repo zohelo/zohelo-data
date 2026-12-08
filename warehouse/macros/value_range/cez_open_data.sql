@@ -1,8 +1,8 @@
 {# cez_open_data (#3436, #3437): persons vaccinated against COVID-19 in pharmacies in one powiat and day 5 to
    4,000 (values below 5 are suppressed); pharmacist prescriptions in one voivodeship, month and status up to 58,385
    (Dev trial 46514274831); COVID-19 cases reported in one area and day up to about 35,000 (Poland, April 2021), deaths
-   up to about 1,000, shares of fully vaccinated residents 0 to 100 % (PLS-038, #3478). No metrics models yet, so the
-   bounds are documentation only (docs/source-registration.md "Value ranges"). #}
+   up to about 1,000, shares of fully vaccinated residents 0 to 100 % (PLS-038, #3478). The bounds
+   are checked by tests/kpi_value_range.sql once the KPI is defined (semantic_models/kpi/). #}
 {% macro poc_value_range__cez_open_data() %}
     {{ return({
         'bounds': [
@@ -12,6 +12,5 @@
             ['covid_deaths', 'cez_open_data:covid:persons:covid_deaths', '0', '5e3'],
             ['covid_fully_vaccinated_share', 'cez_open_data:covid:pct_population:full_share', '0', '100'],
         ],
-        'models': [],
     }) }}
 {% endmacro %}

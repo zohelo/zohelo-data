@@ -1,5 +1,5 @@
-{# World Bank WDI (moved from tests/metrics_value_range.sql). population: persons; largest area WLD 2025 =
-   8,215,424,893 (API SP.POP.TOTL, #2788). gdp_current_prices: million US$ since D33 (metrics convert the published US$
+{# World Bank WDI. population: persons; largest area WLD 2025 =
+   8,215,424,893 (API SP.POP.TOTL, #2788). gdp_current_prices: million US$ since D33 (the KPI converts the published US$
    by scale), the former bound 3e14 US$ / 1e6; and current local currency units, largest IR 2025 = 2.693e17 IRR as
    published (NY.GDP.MKTP.CN, #2788). #3602 (Dev trial 48024845680, production Gold of 8 Dec): employment_rate_15plus
    (SL.EMP.TOTL.SP.ZS, per cent) 19.841 to 87.461 (QA 2022), Poland 2025 = 56.577; net_migration (SM.POP.NETM, persons)
@@ -49,14 +49,6 @@
             ['tertiary_attainment', '%', '0', '100'],
             ['total_fertility_rate', '%', '0', '20'],
             ['youth_unemployment', '%', '0', '100'],
-        ],
-        'models': [
-            'poc_metrics_population',
-            'poc_metrics_gdp_current_prices',
-            'poc_metrics_inflation',
-            'poc_metrics_unemployment_rate',
-            'poc_metrics_gdp_per_capita',
-            'poc_metrics_gdp_volume_growth',
         ],
     }) }}
 {% endmacro %}

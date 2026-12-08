@@ -22,7 +22,3 @@ models:
         tests: [not_null]
       - name: raw_sha256
         tests: [not_null]
-  - name: poc_metrics_air_temperature
-    description: Metrics of the draft KPI air_temperature (monthly mean air temperature, IMGW synoptic stations).
-  - name: poc_metrics_precipitation
-    description: Metrics of the draft KPI precipitation (monthly precipitation total, IMGW synoptic stations).

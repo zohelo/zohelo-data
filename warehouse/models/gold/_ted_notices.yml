@@ -24,7 +24,3 @@ models:
         tests: [not_null, unique]
       - name: date_key
         tests: [not_null]
-  - name: poc_metrics_procurement_notices
-    description: >-
-      KPI procurement_notices (draft): TED notices of Polish buyers per publication month, Poland and
-      voivodeships, total of all notice types (poc_concept_metrics).

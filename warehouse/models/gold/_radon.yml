@@ -37,7 +37,3 @@ models:
         tests: [not_null]
       - name: value
         tests: [not_null]
-  - name: poc_metrics_higher_education_institutions
-    description: KPI layer of higher_education_institutions (draft) from gold.build_radon via the facts.
-  - name: poc_metrics_study_programmes
-    description: KPI layer of study_programmes (draft) from gold.build_radon via the facts.

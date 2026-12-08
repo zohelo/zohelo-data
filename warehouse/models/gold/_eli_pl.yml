@@ -28,5 +28,3 @@ models:
         tests: [not_null, {accepted_values: {arguments: {values: ['PL']}}}]
       - name: value
         tests: [not_null]
-  - name: poc_metrics_legal_acts_published
-    description: Draft KPI legal_acts_published - acts published in Dziennik Ustaw per month, Poland.

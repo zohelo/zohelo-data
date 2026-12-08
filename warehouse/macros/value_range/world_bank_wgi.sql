@@ -15,6 +15,5 @@
             ['wgi_rule_of_law', '%', '-10', '5'],
             ['wgi_voice_accountability', '%', '-5', '5'],
         ],
-        'models': [],
     }) }}
 {% endmacro %}

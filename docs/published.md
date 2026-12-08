@@ -27,7 +27,7 @@ strings in ISO 8601 UTC.
   (`licence_gate` in its annotation). Since 12 Nov 2026 this leaves NBP (`nbp`, `nbp_interest_rates`) out, so v1
   has no `fx_rate` and v2 no `eurpln`, until NBP's terms are established.
 - **Units** (decision D33): every value whose published unit is mapped is in the `unit_key` written beside it, the
-  target unit of its series (the measure's `kpi_measure.csv` `unit_key`, else the KPI's). the KPI rows (`warehouse/kpi.py`, through `gold.bridge_kpi_measure`; before the switch `gold.metrics_<kpi>`) convert the published value to that
+  target unit of its series (the measure's `kpi_measure.csv` `unit_key`, else the KPI's). the KPI rows (`warehouse/kpi.py`, through `gold.bridge_kpi_measure`) convert the published value to that
   unit by pure scale only (same `base_unit_key` in `unit.csv`; × factor of the published unit ÷ factor of the target,
   with the published decimals shifted by the factor) and keeps `value_published` and `unit_published` beside it;
   Gold facts keep the value as published. Currencies, index bases and price bases are never converted: a KPI
@@ -83,8 +83,8 @@ strings in ISO 8601 UTC.
 v1 files (latest.json, series.parquet, catalog.json) leave out the sources in `V2_ONLY_SOURCES` of
 `warehouse/publish.py` (ECB, BIS, ILOSTAT, UNDP HDR, UNdata, UNECE, Our World in Data): they reach contract v2 only, so a new source never changes what zohelo.com shows first. Our World in Data is in no published file until a `kpi_v2_map` row is added (and its licence, `unresolved` today, is resolved).
 
-`warehouse/publish.py` writes it (`kpi_entry`, `catalog_json`) with one `kpis` entry per published KPI that has a
-`gold.metrics_<kpi_key>` table, computed from that KPI's series.parquet rows: `source_keys` and `geo_levels`
+`warehouse/publish.py` writes it (`kpi_entry`, `catalog_json`) with one `kpis` entry per published KPI that has
+KPI rows (`warehouse/kpi.py`), computed from that KPI's series.parquet rows: `source_keys` and `geo_levels`
 (non-geographic `_Z` rows count as `country`) as they occur, `first_period`/`last_period` from the rows of
 `frequency_default` (all rows when there are none), `dimensions` from the `dim_*` columns (`member_count` without
 `'_T'`; `levels` empty until dimension levels exist), `domain_path` by walking `domain.csv` parents of
@@ -134,7 +134,7 @@ published is not "not built yet": when it cannot be read the run is deferred (v2
 | metrics[].metric | string | optional | the semantic metric (`warehouse/semantic_models/kpi/<kpi_key>.yml`), since 8 Dec 2026 |
 | metrics[].normalisation | string | optional | the table holding the ratio from the published unit to the KPI's (`gold.bridge_kpi_measure`): the fact keeps values as published (D33) |
 
-`warehouse/catalog.py` `manifest()` builds this object from the dbt semantic manifest and `kpi.csv`. With `warehouse.yaml` `kpi_source: facts` (Gold redesign P1, #3609, decision A) each published KPI defined under `warehouse/semantic_models/kpi/` names the fact of its default frequency (`gold.fact_annual` … `gold.fact_daily`), `time_column` `date_key`, `value_column` `value`, `source_column` `source_system`, the geography dimension on `geography_key`, `metric` and `normalisation`: a reader filters the fact by the metric's measures (`gold.dim_measure.kpi_keys`), total series and its own source, unit and geography level. With `kpi_source: metrics` (the rollback) the entries name the `gold.metrics_<kpi>` tables as before. A published KPI without a semantic model is left out. `gold.publish` (`warehouse/publish.py` `manifest_json`) writes it after a fresh `dbt parse` (the job starts without `target/`).
+`warehouse/catalog.py` `manifest()` builds this object from the dbt semantic manifest and `kpi.csv`. Each published KPI (Gold redesign P1, #3609, decision A) defined under `warehouse/semantic_models/kpi/` names the fact of its default frequency (`gold.fact_annual` … `gold.fact_daily`), `time_column` `date_key`, `value_column` `value`, `source_column` `source_system`, the geography dimension on `geography_key`, `metric` and `normalisation`: a reader filters the fact by the metric's measures (`gold.dim_measure.kpi_keys`), total series and its own source, unit and geography level. A published KPI without a semantic model is left out. `gold.publish` (`warehouse/publish.py` `manifest_json`) writes it after a fresh `dbt parse` (the job starts without `target/`).
 
 ## kpi/<kpi_key>/latest.json
 
@@ -155,7 +155,7 @@ published is not "not built yet": when it cannot be read the run is deferred (v2
 | values[].flags | array | yes | status flags of the value |
 | values[].checked_at | string | yes | when the source was last checked (ISO 8601 UTC) |
 
-`warehouse/publish.py` writes it from `gold.metrics_<kpi_key>`: only country and voivodeship rows with a value
+`warehouse/publish.py` writes it from the KPI rows (`warehouse/kpi.py`): only country and voivodeship rows with a value
 (and not geography `_X`) count; each row gets the priority of its source's measure in `kpi_measure.csv` (999 when
 none matches); per source and geography one series is kept, the one with the finest frequency, then the best
 priority, then the lowest measure key; its newest period gives `period` and `value`, the period before gives
@@ -181,7 +181,7 @@ gold.publish reads each file back and fails when a value is not in Gold.
 | flags | string | yes | status flags |
 | dim_<dimension_key> | string | yes | one column per extra dimension; `'_T'` = total |
 
-`warehouse/publish.py` `kpi_series()` writes it from `gold.metrics_<kpi_key>` for every published KPI (`fx_rate`
+`warehouse/publish.py` `kpi_series()` writes it from the KPI rows (`warehouse/kpi.py`) for every published KPI (`fx_rate`
 included): rows with a value, not geography `_X`, either not geographic (geography `_Z`, e.g. exchange rates) or at
 a level the contract names (Gold `wojewodztwo` → `voivodeship`, `makroregion` → `nuts1`, `region` → `nuts2`;
 `country`, `powiat`, `gmina`, `nuts1`, `nuts2` as they are). Every breakdown key of the kept rows that takes more
@@ -303,7 +303,7 @@ schemas and the cross-file rules of `published_v2_problems`). Seeds: `kpi_v2_map
   only for a KPI out of scope (no longer a candidate by the seeds and the licence gate), after the read-back. A KPI
   still in scope whose `series.json` is published but that this run could not build (missing table, read failure,
   no row at the shown frequency) fails the run before anything is written, so the live files stay; take it out of
-  scope in `kpi_v2_map.csv` to retire it. Every table the run reads is read before the first write: the KPI inputs (with `kpi_source: facts` the five facts, `dim_series`, `dim_measure`, `dim_geography`, `dim_calendar` and `gold.bridge_kpi_measure`, `warehouse/kpi.py`, read again when a snapshot changed during the read or a fact row has no series; with `metrics` the metrics tables), and `gold.coverage`, the catalog tables, the geo tables, the topic tables and `silver.releases` (`warehouse/publish.py` `support_reads`, #2944). A missing table that feeds a live file (a live v1 or v2 KPI, a published `catalog/<name>.parquet`, and always the others of `support_reads`) is waited for first (up to 9 minutes); still missing, the whole run is deferred: no v1 or v2 file is written or removed, and the run fails only when the live files are more than 6 hours old (`preload`, `deferred`). A seed table that is read with no rows while its CSV has rows counts as missing. With `kpi_source: facts`, a KPI with live files whose rows come back empty counts as missing too (its files are never overwritten with empty ones). `catalog.json` has at least one KPI (`minItems`); no history; UTF-8; ISO 8601 UTC; additive fields are allowed, any rename or removal
+  scope in `kpi_v2_map.csv` to retire it. Every table the run reads is read before the first write: the KPI inputs (the five facts, `dim_series`, `dim_measure`, `dim_geography`, `dim_calendar` and `gold.bridge_kpi_measure`, `warehouse/kpi.py`, read again when a snapshot changed during the read or a fact row has no series), and `gold.coverage`, the catalog tables, the geo tables, the topic tables and `silver.releases` (`warehouse/publish.py` `support_reads`, #2944). A missing table that feeds a live file (a live v1 or v2 KPI, a published `catalog/<name>.parquet`, and always the others of `support_reads`) is waited for first (up to 9 minutes); still missing, the whole run is deferred: no v1 or v2 file is written or removed, and the run fails only when the live files are more than 6 hours old (`preload`, `deferred`). A seed table that is read with no rows while its CSV has rows counts as missing. A KPI with live files whose rows come back empty counts as missing too (its files are never overwritten with empty ones). `catalog.json` has at least one KPI (`minItems`); no history; UTF-8; ISO 8601 UTC; additive fields are allowed, any rename or removal
   needs v3 alongside.
 - The licence gate of v1 (Rules above, O37) applies to v2 too.
 - A KPI whose live `series.json` holds only series of sources the licence gate now removes, and whose other
@@ -316,7 +316,7 @@ schemas and the cross-file rules of `published_v2_problems`). Seeds: `kpi_v2_map
   `warehouse/seeds/kpi.csv`, with at least one `ready` map row for a licensed source (licence gate, above) and Gold
   series at the shown frequency, whatever the concept's `status` (`draft` or `published`). The status is
   information only: `catalog.json` carries it per KPI (`kpis[].status`) so the portal can mark drafts. Map rows
-  that are `needs-block` or `needs-source` publish nothing; a concept without its `metrics_<concept>` table or
+  that are `needs-block` or `needs-source` publish nothing; a concept without KPI rows (not defined under `semantic_models/kpi/`) or
   without a row at the shown frequency is left out and reported (`missing`, `empty`). v1 is not affected: it
   still publishes only `status = published` (zohelo.com is public). Its v2 key is the
   `v2_key` of the concept's rows in `warehouse/seeds/kpi_v2_map.csv` (one place for the mapping, no `v2_key` column
@@ -340,7 +340,7 @@ schemas and the cross-file rules of `published_v2_problems`). Seeds: `kpi_v2_map
 - Units: every series and every latest value carries its own `unit_key` (the measure's `kpi_measure.csv` unit, else
   the KPI's), because sources publish one KPI in different currencies or index bases (GDP in mln EUR, mln PLN and
   mln US$; GUS indices `index_py_100` beside rates in %). Values are in that unit, converted by pure scale from the
-  published unit in `gold.metrics_<kpi>` (D33, as v1).
+  published unit in the KPI rows (D33, as v1).
 - Flags: Gold observation status → letter: provisional `p`, estimated `e`, break `b`, forecast `f`, low reliability
   `u`, definition differs `d`, not significant `n`, confidential `c`; other statuses carry no flag.
 - Every JSON file is checked against its schema in `warehouse/published/schemas/v2/` before it is written; the
@@ -487,7 +487,7 @@ current-account components or FDI flows in mln EUR, where a relative change mean
 in per cent, for every other level (counts, money, index levels such as `2020=100`, ratios), null when the previous
 value is not above zero.
 
-**What is new.** Gold keeps no load time per observation (the metrics tables are rebuilt), so "new" is read from the
+**What is new.** Gold keeps no load time per observation, so "new" is read from the
 published files themselves: before writing, `gold.publish` reads the previous `latest.json` and `briefs.json` under
 `06_published/v2/`. A KPI × geography gets a brief when its `latest.json` period is later than the one in the
 previous `latest.json`, of the same frequency and from the same source (`detected_at` = now). `detections` keeps
@@ -571,8 +571,8 @@ never substituted). Columns: `concept_key` (one concept per v2 key; empty when n
 voivodeships), `dimensions`, `aggregation`, `polarity`, `status` and `note`:
 
 - `ready`: the measures are in activated blocks and the concept maps them in `kpi_measure.csv` (one row per source
-  measure, units per measure where they differ, e.g. GUS indices `index_py_100` beside Eurostat rates); a
-  `metrics_<concept>` table after the next Gold build, and in v2 from then on (O37). New concepts start as `draft`
+  measure, units per measure where they differ, e.g. GUS indices `index_py_100` beside Eurostat rates); KPI
+  rows once the concept is defined under `semantic_models/kpi/` (D51), and in v2 from then on (O37). New concepts start as `draft`
   (shown as such in v2) and become `published` once the owner's review in bi.zohelo.com raised nothing; only
   `published` concepts reach v1.
 - `needs-block`: in Silver (codes checked or block named) but not activated: a member filter, a half-yearly fact, a

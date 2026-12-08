@@ -31,7 +31,9 @@
               "additionalProperties": true
             }
           },
-          "default_filters": {"type": "object"}
+          "default_filters": {"type": "object"},
+          "metric": {"type": "string", "pattern": "^[a-z0-9_]+$"},
+          "normalisation": {"type": "string"}
         },
         "additionalProperties": true
       }
