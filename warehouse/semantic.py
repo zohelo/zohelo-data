@@ -91,7 +91,8 @@ def render(kpi: dict, maps: list[dict]) -> str:
             f"        unit_key: {kpi['unit_key']}",
             f"        frequency: {code}",
             f"        status: {kpi['status']}",
-            f"        required_dimensions: [observation_{f}__source_system, measure__unit, geography__geography_level]",
+            f"        required_dimensions: [observation_{f}__source_system, measure, measure__unit,"
+            " geography__geography_level]",
             "        normalisation: gold.bridge_kpi_measure.ratio",
         ]
     return "\n".join(lines) + "\n"

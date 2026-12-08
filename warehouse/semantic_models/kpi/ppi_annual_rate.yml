@@ -15,7 +15,7 @@ metrics:
         unit_key: pct
         frequency: M
         status: draft
-        required_dimensions: [observation_m__source_system, measure__unit, geography__geography_level]
+        required_dimensions: [observation_m__source_system, measure, measure__unit, geography__geography_level]
         normalisation: gold.bridge_kpi_measure.ratio
   - name: ppi_annual_rate_a
     label: "Producer prices in industry, annual change (annual)"
@@ -32,7 +32,7 @@ metrics:
         unit_key: pct
         frequency: A
         status: draft
-        required_dimensions: [observation_a__source_system, measure__unit, geography__geography_level]
+        required_dimensions: [observation_a__source_system, measure, measure__unit, geography__geography_level]
         normalisation: gold.bridge_kpi_measure.ratio
   - name: ppi_annual_rate_q
     label: "Producer prices in industry, annual change (quarterly)"
@@ -49,5 +49,5 @@ metrics:
         unit_key: pct
         frequency: Q
         status: draft
-        required_dimensions: [observation_q__source_system, measure__unit, geography__geography_level]
+        required_dimensions: [observation_q__source_system, measure, measure__unit, geography__geography_level]
         normalisation: gold.bridge_kpi_measure.ratio

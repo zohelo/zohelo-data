@@ -15,7 +15,7 @@ metrics:
         unit_key: mw
         frequency: D
         status: draft
-        required_dimensions: [observation_d__source_system, measure__unit, geography__geography_level]
+        required_dimensions: [observation_d__source_system, measure, measure__unit, geography__geography_level]
         normalisation: gold.bridge_kpi_measure.ratio
   - name: electricity_demand_m
     label: "Power demand of the national power system (daily mean of 15-minute values) (monthly)"
@@ -32,5 +32,5 @@ metrics:
         unit_key: mw
         frequency: M
         status: draft
-        required_dimensions: [observation_m__source_system, measure__unit, geography__geography_level]
+        required_dimensions: [observation_m__source_system, measure, measure__unit, geography__geography_level]
         normalisation: gold.bridge_kpi_measure.ratio

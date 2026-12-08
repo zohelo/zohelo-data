@@ -1711,8 +1711,8 @@ def kpi_metrics(semantic: dict) -> list[str]:
     `python -m warehouse.semantic` generates, every published KPI has one, and while the metrics models exist
     (ops/gold_shape.yaml `metrics_models` not empty) the defined KPIs are exactly those models (decision C: P1
     publishes the same set). The semantic models they read keep what their filters and #2509 need: each fact
-    model the entities series, measure, geography and the dimension source_system; measure the dimensions unit
-    and kpi_keys; geography the dimension geography_level."""
+    model the entities series, measure, geography and the dimensions source_system, geography_key; measure the
+    dimensions unit and kpi_keys; geography the dimension geography_level; series the dimension is_total."""
     from warehouse import seed_rows
     from warehouse import semantic as kpi_semantic
 
@@ -1725,9 +1725,13 @@ def kpi_metrics(semantic: dict) -> list[str]:
     for name in [n for n in models if str(n).startswith("fact_")]:
         for missing in sorted(KPI_FACT_ENTITIES - names(models[name], "entities")):
             problems.append(f"semantic models: {name} has no entity {missing}")
-        if "source_system" not in names(models[name], "dimensions"):
-            problems.append(f"semantic models: {name} has no dimension source_system (#2509)")
-    for name, wanted in (("measure", {"unit", "kpi_keys"}), ("geography", {"geography_level"})):
+        for missing in sorted({"source_system", "geography_key"} - names(models[name], "dimensions")):
+            problems.append(f"semantic models: {name} has no dimension {missing}")
+    for name, wanted in (
+        ("measure", {"unit", "kpi_keys"}),
+        ("geography", {"geography_level"}),
+        ("series", {"is_total"}),
+    ):
         for missing in sorted(wanted - names(models.get(name) or {}, "dimensions")):
             problems.append(f"semantic models: {name} has no dimension {missing}")
     defined = kpi_semantic.defined()
