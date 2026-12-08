@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import ast
 import csv
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 import os
 from pathlib import Path
 import re
@@ -362,7 +362,29 @@ def full_rebuild(files: list[Path]) -> list[str]:
             problems.append(f"full_rebuild: {name} needs rows: <positive integer>")
         elif rows > POLICY_ROWS and not EXCEPTION.match(str(entry.get("exception", ""))):
             problems.append(f'full_rebuild: {name} ceiling {rows:,} > 1M needs exception: "#<issue>"')
+        problems += growth_allowance(name, entry) if isinstance(entry, dict) else []
     return problems
+
+
+def growth_allowance(name: str, entry: dict) -> list[str]:
+    """An optional weekly allowance of a snapshot model (#3595): `per_week` (positive integer) and `since`
+    (a date) come together; the effective ceiling (warehouse/declared.py `ceiling`) must stay below the
+    1M-row policy for the next five years unless the entry has an exception issue."""
+    per_week, since = entry.get("per_week"), entry.get("since")
+    if per_week is None and since is None:
+        return []
+    if not isinstance(per_week, int) or isinstance(per_week, bool) or per_week <= 0:
+        return [f"full_rebuild: {name} needs per_week: <positive integer> with since"]
+    try:
+        start = since if isinstance(since, date) else date.fromisoformat(str(since))
+    except ValueError:
+        return [f"full_rebuild: {name} needs since: <YYYY-MM-DD> with per_week"]
+    from warehouse import declared as declarations
+
+    horizon = declarations.ceiling(entry, start + timedelta(days=5 * 365))
+    if horizon > POLICY_ROWS and not EXCEPTION.match(str(entry.get("exception", ""))):
+        return [f'full_rebuild: {name} grows to {horizon:,} > 1M within five years; needs exception: "#<issue>"']
+    return []
 
 
 GOLD_ALIAS = re.compile(r"alias\s*=\s*['\"]([a-z0-9_]+)['\"]")
