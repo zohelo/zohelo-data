@@ -110,10 +110,19 @@ def main(argv=None) -> int:
                 raise RuntimeError(f"delete failed: {response['Errors'][:3]}")
             deleted += len(batch)
     by_folder: dict[str, list[int]] = {}
+    # Loaders write Bronze and Silver data files outside their table's location, so a folder is live when any
+    # snapshot references a file in it, not only when a table's location matches it (#3583).
+    referenced_folders = {"/".join(key.split("/")[:3]) for key in keys}
     for orphan in orphans:
         folder = "/".join(orphan["key"].split("/")[:3])
         live = [name for path, name in folders.items() if path.startswith(folder) or folder.startswith(path)]
-        folder = f"{folder} ({', '.join(live[:3]) if live else 'no live table: dropped'})"
+        if live:
+            label = ", ".join(live[:3])
+        elif folder in referenced_folders:
+            label = "live files: superseded versions"
+        else:
+            label = "no referenced file: dropped"
+        folder = f"{folder} ({label})"
         by_folder.setdefault(folder, [0, 0])
         by_folder[folder][0] += 1
         by_folder[folder][1] += orphan["bytes"]

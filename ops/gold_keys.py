@@ -15,6 +15,8 @@ when no build is in flight: a build swaps tables while they are read.
 Output: the full JSON (one entry per table and block) to --out, default $OPS_OUTPUT_DIR/gold-keys.json, the table
 totals as an annotation and in the job summary. ``--compare <baseline.json>`` (an earlier output) prints every
 difference and exits 1 when there is any; the namespaces may differ (a Dev trial against production).
+``--compare run:<id>`` reads the baseline from the artifact ``ops-gold_keys-<id>`` of an earlier Ops run of this
+script (GitHub API, token GITHUB_TOKEN), so a production comparison needs no local file.
 
 Args: ``[--namespace gold] [--out PATH] [--block MODEL ...] [--compare BASELINE]``. ``--block`` measures only those
 Gold blocks; a comparison then covers those blocks of the baseline and no table totals.
@@ -134,6 +136,9 @@ def compare(baseline: dict[str, Any], current: dict[str, Any]) -> list[str]:
     if baseline.get("blocks_selected") and baseline["blocks_selected"] != selected:
         return [f"the baseline measured only blocks {baseline['blocks_selected']}; compare against a full baseline"]
     problems = []
+    if selected:
+        seen = {b for entry in (baseline, current) for t in entry["tables"].values() for b in t.get("blocks") or {}}
+        problems += [f"block {block}: in neither measurement" for block in selected if block not in seen]
     for table in sorted(set(baseline["tables"]) | set(current["tables"])):
         before, now = (
             baseline["tables"].get(table) or {"missing": True},
@@ -183,6 +188,50 @@ def summary(result: dict[str, Any]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def load_baseline(spec: str) -> dict[str, Any]:
+    """The baseline fingerprint: a JSON file, or ``run:<id>``, the gold-keys.json in the artifact
+    ``ops-gold_keys-<id>`` of that Ops run of this repository."""
+    if not spec.startswith("run:"):
+        return json.loads(Path(spec).read_text(encoding="utf-8"))
+    import io
+    import urllib.error
+    import urllib.request
+    import zipfile
+
+    run_id = spec.removeprefix("run:")
+    if not run_id.isdigit():
+        raise SystemExit(f"--compare run:<id> needs a numeric run id, got {spec!r}")
+    api = f"https://api.github.com/repos/{os.environ.get('GITHUB_REPOSITORY', 'zohelo/zohelo-data')}"
+    headers = {"Authorization": f"Bearer {os.environ['GITHUB_TOKEN']}", "Accept": "application/vnd.github+json"}
+
+    def get(url: str) -> bytes:
+        with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=120) as response:
+            return response.read()
+
+    name = f"ops-gold_keys-{run_id}"
+    artifacts = json.loads(get(f"{api}/actions/runs/{run_id}/artifacts?name={name}"))["artifacts"]
+    if not artifacts:
+        raise SystemExit(f"run {run_id} has no artifact {name}")
+
+    class NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, *args: Any, **kwargs: Any) -> None:
+            return None
+
+    # The download answers with a redirect to a signed storage URL, fetched without the GitHub token.
+    request = urllib.request.Request(artifacts[0]["archive_download_url"], headers=headers)
+    try:
+        urllib.request.build_opener(NoRedirect).open(request, timeout=120)
+        raise SystemExit(f"run {run_id}: the artifact download did not redirect")
+    except urllib.error.HTTPError as redirect:
+        if redirect.code not in (301, 302, 303, 307, 308):
+            raise
+        location = redirect.headers["Location"]
+    with urllib.request.urlopen(location, timeout=300) as response:
+        data = response.read()
+    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        return json.loads(archive.read("gold-keys.json"))
+
+
 def main(argv: list[str] | None = None) -> int:
     from ingestion.common.report import annotate, step_summary
 
@@ -192,7 +241,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--block", nargs="+", default=None, help="measure only these Gold blocks (gold_block)")
     parser.add_argument("--compare", default=None, help="a baseline JSON of an earlier run: exit 1 on any difference")
     args = parser.parse_args(argv)
-    baseline = json.loads(Path(args.compare).read_text(encoding="utf-8")) if args.compare else None
+    baseline = load_baseline(args.compare) if args.compare else None
 
     con = connect()
     try:

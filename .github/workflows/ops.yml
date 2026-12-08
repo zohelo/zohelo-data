@@ -80,7 +80,7 @@ jobs:
     permissions:
       contents: read
       issues: write  # notify_failure: alert issue when a scheduled run fails
-      actions: read  # scheduler_trigger heartbeat: counts Pipeline runs
+      actions: read  # scheduler_trigger heartbeat: counts Pipeline runs; gold_keys: reads a baseline artifact
     env:
       PYTHONPATH: .
       OPS_OUTPUT_DIR: /tmp/ops-output
@@ -195,8 +195,9 @@ jobs:
           # and check_credentials, which runs the Worker's token code).
           ORG_BOT_CLIENT_ID: ${{ (needs.resolve.outputs.script == 'scheduler_trigger' || needs.resolve.outputs.script == 'check_credentials') && vars.ORG_BOT_CLIENT_ID || '' }}
           ORG_BOT_PRIVATE_KEY: ${{ (needs.resolve.outputs.script == 'scheduler_trigger' || needs.resolve.outputs.script == 'check_credentials') && secrets.ORG_BOT_PRIVATE_KEY || '' }}
-          # scheduler_trigger heartbeat reads the Pipeline runs (blank for other scripts).
-          GITHUB_TOKEN: ${{ needs.resolve.outputs.script == 'scheduler_trigger' && github.token || '' }}
+          # scheduler_trigger heartbeat reads the Pipeline runs; gold_keys --compare run:<id> reads an earlier run's
+          # artifact (blank for other scripts).
+          GITHUB_TOKEN: ${{ (needs.resolve.outputs.script == 'scheduler_trigger' || needs.resolve.outputs.script == 'gold_keys') && github.token || '' }}
           SCRIPT: ${{ needs.resolve.outputs.script }}
           ARGS: ${{ needs.resolve.outputs.args }}
         run: |
