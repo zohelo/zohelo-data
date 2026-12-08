@@ -18,7 +18,10 @@ paths = [
   '''^warehouse/target/''',
 ]
 # unit codes of warehouse/seed_rows/unit*.csv quoted in SQL match the generic API-key rule (checked 27 Nov 2026,
-# #3322: OWID's unit code for GDP per capita in international-$ of 2011, no secret)
+# #3322: OWID's unit code for GDP per capita in international-$ of 2011, no secret); KPI keys of
+# warehouse/seed_rows/kpi written as `kpi_key: <key>` in warehouse/semantic_models/kpi/ (checked 8 Dec 2026, #3616)
 regexes = [
   '''^intl_usd_2011_per_person$''',
+  '''^co2_consumption_per_capita$''',
+  '''^price_m2_secondary$''',
 ]

@@ -6,8 +6,9 @@
 # Column names (Python regular expressions, matched whole) that hold an official identifier: a register's or a
 # standard's own id (LEI, REGON, NIP, KRS, ISIN, MIC, RSPO, ELI, TERYT/TERC/SIMC/ULIC, PRNG, CBDG, Companies
 # House number, TED publication number, BZP notice number, water-body codes, DOI, ROR, ORCID). A Gold entity table
-# (a model not named poc_*, dim_*, fact_*, bridge_*, map_* or geo_*) must declare one of them in its properties
-# file. Add a pattern only for an identifier its issuer publishes and keeps stable, with the issuer named here.
+# (a model not named poc_*, dim_*, fact_*, bridge_*, map_*, geo_* or *_breakdown[_slot|_member|_bridge]) must
+# declare one of them in its properties file. Add a pattern only for an identifier its issuer publishes and keeps
+# stable, with the issuer named here.
 official_identifiers:
   - 'lei'
   - '(\w+_)?regon'

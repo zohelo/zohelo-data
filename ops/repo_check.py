@@ -1700,6 +1700,51 @@ def semantic_models() -> list[str]:
             problems.append(f"semantic models: published KPI {k} has no semantic model on metrics_{k}")
         if not (ROOT / "warehouse" / "models" / "gold" / f"poc_metrics_{k}.sql").exists():
             problems.append(f"semantic models: published KPI {k} has no warehouse/models/gold/poc_metrics_{k}.sql")
+    return problems + kpi_metrics(semantic)
+
+
+KPI_FACT_ENTITIES = {"series", "measure", "geography"}
+
+
+def kpi_metrics(semantic: dict) -> list[str]:
+    """Gold redesign P1 (#3609): the KPI metric files under warehouse/semantic_models/kpi/ are exactly what
+    `python -m warehouse.semantic` generates, every published KPI has one, and while the metrics models exist
+    (ops/gold_shape.yaml `metrics_models` not empty) the defined KPIs are exactly those models (decision C: P1
+    publishes the same set). The semantic models they read keep what their filters and #2509 need: each fact
+    model the entities series, measure, geography and the dimensions source_system, geography_key; measure the
+    dimensions unit and kpi_keys; geography the dimension geography_level; series the dimension is_total."""
+    from warehouse import seed_rows
+    from warehouse import semantic as kpi_semantic
+
+    problems = [f"semantic models: {p}" for p in kpi_semantic.problems()]
+    models = {m.get("name"): m for m in semantic.get("semantic_models") or []}
+
+    def names(model: dict, kind: str) -> set[str]:
+        return {item.get("name") for item in model.get(kind) or []}
+
+    for name in [n for n in models if str(n).startswith("fact_")]:
+        for missing in sorted(KPI_FACT_ENTITIES - names(models[name], "entities")):
+            problems.append(f"semantic models: {name} has no entity {missing}")
+        for missing in sorted({"source_system", "geography_key"} - names(models[name], "dimensions")):
+            problems.append(f"semantic models: {name} has no dimension {missing}")
+    for name, wanted in (
+        ("measure", {"unit", "kpi_keys"}),
+        ("geography", {"geography_level"}),
+        ("series", {"is_total"}),
+    ):
+        for missing in sorted(wanted - names(models.get(name) or {}, "dimensions")):
+            problems.append(f"semantic models: {name} has no dimension {missing}")
+    defined = kpi_semantic.defined()
+    for row in seed_rows.rows("kpi"):
+        if row["status"] == "published" and row["kpi_key"] not in defined:
+            problems.append(f"semantic models: published KPI {row['kpi_key']} has no semantic_models/kpi file")
+    spec = yaml.safe_load((ROOT / GOLD_SHAPE).read_text(encoding="utf-8"))
+    metrics_models = {m.removeprefix("poc_metrics_") for m in spec["grandfathered"].get("metrics_models") or []}
+    if metrics_models:
+        for key in sorted(defined - metrics_models):
+            problems.append(f"semantic models: kpi/{key}.yml defines a KPI without a metrics model during P1 (#3609)")
+        for key in sorted(metrics_models - defined):
+            problems.append(f"semantic models: metrics model of {key} has no kpi/{key}.yml (#3609)")
     return problems
 
 
