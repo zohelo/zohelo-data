@@ -27,7 +27,7 @@ strings in ISO 8601 UTC.
   (`licence_gate` in its annotation). Since 12 Nov 2026 this leaves NBP (`nbp`, `nbp_interest_rates`) out, so v1
   has no `fx_rate` and v2 no `eurpln`, until NBP's terms are established.
 - **Units** (decision D33): every value whose published unit is mapped is in the `unit_key` written beside it, the
-  target unit of its series (the measure's `kpi_measure.csv` `unit_key`, else the KPI's). `gold.metrics_<kpi>` converts the published value to that
+  target unit of its series (the measure's `kpi_measure.csv` `unit_key`, else the KPI's). the KPI rows (`warehouse/kpi.py`, through `gold.bridge_kpi_measure`; before the switch `gold.metrics_<kpi>`) convert the published value to that
   unit by pure scale only (same `base_unit_key` in `unit.csv`; × factor of the published unit ÷ factor of the target,
   with the published decimals shifted by the factor) and keeps `value_published` and `unit_published` beside it;
   Gold facts keep the value as published. Currencies, index bases and price bases are never converted: a KPI
@@ -131,8 +131,10 @@ published is not "not built yet": when it cannot be read the run is deferred (v2
 | metrics[].dimensions[].dimension_key | string | yes | dimension key |
 | metrics[].dimensions[].column | string | yes | column in the table |
 | metrics[].default_filters | object | optional | column → value applied by default |
+| metrics[].metric | string | optional | the semantic metric (`warehouse/semantic_models/kpi/<kpi_key>.yml`), since 8 Dec 2026 |
+| metrics[].normalisation | string | optional | the table holding the ratio from the published unit to the KPI's (`gold.bridge_kpi_measure`): the fact keeps values as published (D33) |
 
-`warehouse/catalog.py` `manifest()` builds this object from the dbt semantic models and `kpi.csv`; a published KPI without a semantic model is left out. `gold.publish` (`warehouse/publish.py` `manifest_json`) writes it after a fresh `dbt parse` (the job starts without `target/`).
+`warehouse/catalog.py` `manifest()` builds this object from the dbt semantic manifest and `kpi.csv`. With `warehouse.yaml` `kpi_source: facts` (Gold redesign P1, #3609, decision A) each published KPI defined under `warehouse/semantic_models/kpi/` names the fact of its default frequency (`gold.fact_annual` … `gold.fact_daily`), `time_column` `date_key`, `value_column` `value`, `source_column` `source_system`, the geography dimension on `geography_key`, `metric` and `normalisation`: a reader filters the fact by the metric's measures (`gold.dim_measure.kpi_keys`), total series and its own source, unit and geography level. With `kpi_source: metrics` (the rollback) the entries name the `gold.metrics_<kpi>` tables as before. A published KPI without a semantic model is left out. `gold.publish` (`warehouse/publish.py` `manifest_json`) writes it after a fresh `dbt parse` (the job starts without `target/`).
 
 ## kpi/<kpi_key>/latest.json
 
@@ -301,7 +303,7 @@ schemas and the cross-file rules of `published_v2_problems`). Seeds: `kpi_v2_map
   only for a KPI out of scope (no longer a candidate by the seeds and the licence gate), after the read-back. A KPI
   still in scope whose `series.json` is published but that this run could not build (missing table, read failure,
   no row at the shown frequency) fails the run before anything is written, so the live files stay; take it out of
-  scope in `kpi_v2_map.csv` to retire it. Every table the run reads is read before the first write: the metrics tables, and `gold.coverage`, the catalog tables, the geo tables, the topic tables and `silver.releases` (`warehouse/publish.py` `support_reads`, #2944). A missing table that feeds a live file (a live v1 or v2 KPI, a published `catalog/<name>.parquet`, and always the others of `support_reads`) is waited for first (up to 9 minutes); still missing, the whole run is deferred: no v1 or v2 file is written or removed, and the run fails only when the live files are more than 6 hours old (`preload`, `deferred`). A seed table that is read with no rows while its CSV has rows counts as missing. `catalog.json` has at least one KPI (`minItems`); no history; UTF-8; ISO 8601 UTC; additive fields are allowed, any rename or removal
+  scope in `kpi_v2_map.csv` to retire it. Every table the run reads is read before the first write: the KPI inputs (with `kpi_source: facts` the five facts, `dim_series`, `dim_measure`, `dim_geography`, `dim_calendar` and `gold.bridge_kpi_measure`, `warehouse/kpi.py`, read again when a snapshot changed during the read or a fact row has no series; with `metrics` the metrics tables), and `gold.coverage`, the catalog tables, the geo tables, the topic tables and `silver.releases` (`warehouse/publish.py` `support_reads`, #2944). A missing table that feeds a live file (a live v1 or v2 KPI, a published `catalog/<name>.parquet`, and always the others of `support_reads`) is waited for first (up to 9 minutes); still missing, the whole run is deferred: no v1 or v2 file is written or removed, and the run fails only when the live files are more than 6 hours old (`preload`, `deferred`). A seed table that is read with no rows while its CSV has rows counts as missing. With `kpi_source: facts`, a KPI with live files whose rows come back empty counts as missing too (its files are never overwritten with empty ones). `catalog.json` has at least one KPI (`minItems`); no history; UTF-8; ISO 8601 UTC; additive fields are allowed, any rename or removal
   needs v3 alongside.
 - The licence gate of v1 (Rules above, O37) applies to v2 too.
 - A KPI whose live `series.json` holds only series of sources the licence gate now removes, and whose other

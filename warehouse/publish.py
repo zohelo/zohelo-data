@@ -988,7 +988,12 @@ def preload(cat, client, prefix: str, namespace: str, measures, licensed: set[st
             return result | {"tables": tables, "lost": {name: ["KPI inputs"] for name in read_kpi["lost"]}}
         if exported:
             for concept, table in kpi.rows(read_kpi["inputs"], exported).items():
-                tables[(namespace, f"metrics_{concept}")] = table
+                key = (namespace, f"metrics_{concept}")
+                if table.num_rows == 0 and key in waited_for:  # live files, no rows: never overwritten with empty ones
+                    missing.append(key)
+                    empty.append(key)
+                    continue
+                tables[key] = table
     lost = {
         f"{ns}.{name}": sorted(feeds[(ns, name)]) + (["read with no rows"] if (ns, name) in empty else [])
         for ns, name in missing

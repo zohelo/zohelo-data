@@ -1057,9 +1057,13 @@ def write(
             from warehouse import kpi
 
             exported = wanted & kpi.defined()
-            read = kpi.read(cat, "gold", exported, waits=()) if exported else {"inputs": None}
+            read = kpi.read(cat, "gold", exported, waits=()) if exported else {"inputs": None, "lost": []}
             if read["inputs"] is not None:
                 tables.update(kpi.rows(read["inputs"], exported))
+            elif read["lost"]:
+                from ingestion.common.report import annotate
+
+                annotate("warning", "gold.publish v2 trial: KPI inputs not read, those KPIs are missing", read["lost"])
         else:
             for concept in sorted(wanted):
                 with suppress(NoSuchTableError):

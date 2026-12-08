@@ -163,7 +163,7 @@ def read(cat, namespace: str, concepts: set[str], waits=None) -> dict[str, Any]:
         if wait is not None:
             time.sleep(wait)
         before = snapshots(cat, namespace)
-        tables, missing, _ = read_tables(cat, [bridge_key], {bridge_key}, waits=waits)
+        tables, missing, _ = read_tables(cat, [bridge_key], {bridge_key}, waits=waits, never_empty={bridge_key})
         if missing:
             return {"inputs": None, "lost": [f"{namespace}.{BRIDGE}"], "orphans": 0, "attempts": attempt}
         keys = measure_keys(tables[bridge_key], concepts)
