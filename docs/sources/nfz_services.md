@@ -65,9 +65,14 @@ D35; rule under "Gold by rule" below). The curated `build_nfz_services` stays th
 its rows is also a row of the new table (same area, year and value). Dev trial 46582696005 (production Silver, 1 Dec
 2026): 1,588,034 rows (every non-null field of the 195,659 whole-year, single-record Silver rows), 199,103 series,
 12,498 measures of 1,342 benefits, 2009-2024, Poland and all 16 branches matched; 0 duplicates by series_key ×
-date_key; all 30,900 curated rows found. Left out: the part-year tables (1,173 Silver rows, 10,465 values, 63
-benefit-years, 2013-2020; mostly the halves of 2013 and 2018, 6 of them beside a whole-year table) and the repeated
-areas (56 records, 336 values, 28 tables of 2023). Exact halves could be loaded as frequency S (D35) later.
+date_key; all 30,900 curated rows found. Since 8 Dec 2026 the part-year tables that are exact half-years are loaded
+too, as their own measures with frequency S (D35; Dev trial 47990509988, production Silver: 6,605 values of 799 Silver
+rows, 2013, 2018 and 2020, 2,478 first and 4,127 second halves, 401 measures; the whole-year rows unchanged at
+1,588,034; 1,594,639 rows, 205,708 series, 12,899 measures, 0 duplicates by series_key × date_key; no half-year sits
+beside a whole-year table of its benefit). Left out: the other part-year tables (374 Silver rows, 3,860 values, 16
+benefit-years, 2013-2018, e.g. 1 February-31 December 2014, January 2014, 1 January-30 April 2014: periods that
+start or end with a change of the benefit; the fourth quarters of 2013 and 2018, 85 rows, could be loaded as their
+own `@Q` measures later) and the repeated areas (56 records, 336 values, 28 tables of 2023).
 
 **Terms:** Regulamin API Statystyki NFZ – Świadczenia v1.1 (https://api.nfz.gov.pl/app-stat-api-jgp/terms, read in
 the probe of 12 Nov 2026): the source must be stated by giving https://api.nfz.gov.pl/; the user may not modify the
@@ -80,19 +85,22 @@ The source's rules for the per-block Gold load (`gold.observations`, D35; the sh
 [gold-coverage.md](../gold-coverage.md)). The block is `nfz_services_basic_data` (the Silver table; stage
 `warehouse/entity/gold_nfz_services_build.sql`).
 
-**Measure key.** `nfz_services:nfz_services_basic_data:<unit>:<catalog>:<benefit code>:<field>@A`: each benefit is its
+**Measure key.** `nfz_services:nfz_services_basic_data:<unit>:<catalog>:<benefit code>:<field>@<A|S>`: each benefit is its
 own measure, as in the curated stage (the API publishes no total over benefits, and the catalogs overlap), the catalog
 stays in the key because a product code is only unique within it, and the eleven basic-data fields (`hospitalisations`,
 `patients`, `hospitalisations_per_patient`, `percentage`, `percentage_of_section`, `stay_median`, `stay_mode`,
 `value_per_stay`, `value_per_stay_points`, `value_per_group`, `value_per_group_points`) each have their unit as
 published (`hospitalisations`, `persons`, `hospitalisations_per_patient`, `pct`, `days`, `PLN`, `points`; the
-source's `unit_map` rows). The year is the period (1 January, frequency A); breakdown `{}`. The name is the benefit's
-name in its newest year, its catalog and code, and the field. Areas by the source's static rows of the map (`PL`;
+source's `unit_map` rows). The year is the period (1 January, frequency A); a part-year table that is exactly 1
+January-30 June or 1 July-31 December is a half-year (1 January or 1 July, frequency S, label `<year>-S1`/`-S2`) and
+its own measure (`@S`), never folded into the year; breakdown `{}`. The name is the benefit's name in its newest whole
+year (a benefit with half-years only: its newest half-year), its catalog and code, and the field. Areas by the source's static rows of the map (`PL`;
 branch code n → `TERC:2n`).
 
 **Cells that are not plain observed values.** A null is no row: a value the API does not publish (average values after
 2016, `percentage-of-sections` of several benefits) and the ratio, lengths of stay and average values of a row without
 hospitalisations (the API's placeholder 0, null in Silver). The counts and shares of such a row are published zeros and
-are loaded. A part-year table (a benefit changed within a year, with its own dates) fits no frequency and is not
-loaded. A table whose answer repeats an area keeps every record in Silver (`area_records` > 1); none of them is loaded
+are loaded. Any other part-year table (a benefit changed within a year, with its own dates, e.g. 1 February-31
+December) fits no frequency and is not loaded; a half-year that two tables of one benefit cover for one area is not
+loaded either (nothing is chosen between; none on 8 Dec 2026). A table whose answer repeats an area keeps every record in Silver (`area_records` > 1); none of them is loaded
 and nothing is chosen between. Values are never rescaled or rounded (the API terms forbid modifying the data).
