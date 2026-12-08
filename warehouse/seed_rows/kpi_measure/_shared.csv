@@ -66,7 +66,6 @@ unemployment_rate,eurostat,eurostat:UNE_RT_Q:PC_ACT:Y15-74,"quarterly, 15-74, se
 unemployment_rate,eurostat,eurostat:LFST_R_LFU3RT:PC,"annual, 15-74, countries and NUTS 2 regions",5,
 unemployment_rate,gus_dbw,gus_dbw:1514_1360_95_3:95,"LFS (BAEL) quarterly, Poland, macroregions, voivodeships",6,
 unemployment_rate,gus_bdl,gus_bdl:P2361:%:wartość liczbowa,"LFS (BAEL) annual average, 15+, to 2020",7,
-unemployment_rate_monthly_sa,eurostat,eurostat:UNE_RT_M:PC_ACT:Y_LT25,"monthly, under 25, seasonally adjusted",9,
 registered_unemployment_rate,gus_dbw,gus_dbw:875_143_95_1:95,"registered, end of month",2,
 employment_rate,eurostat,eurostat:LFSI_EMP_Q:PC_POP:EMP_LFS,"quarterly, 20-64, seasonally adjusted",2,
 employment_rate,gus_dbw,gus_dbw:1513_1360_95_3:95,"LFS (BAEL) quarterly, 15-89",3,
