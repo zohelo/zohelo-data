@@ -456,8 +456,9 @@ def extract_by_day(
     ``read_day(reader, day)`` → (listed, rows, url) and land each day that has reports. A window day that fails
     is reported and the run ends with 1 after the other window days were read. A refusal (4xx) or a page the
     parser does not know stops the run there with 1. A gap or backfill day that still fails after its retries
-    (5xx, timeout, rows that do not add up) is skipped with a warning and the run goes on: the day stays without
-    a copy, so the next run reads it again as a gap day (#3600); ``STOP_AFTER_FAILED_DAYS`` such days in a row
+    (5xx, timeout, rows that do not add up) is skipped with a warning and the run goes on: nothing was written
+    for it, so the next run reads it again as a gap day (#3600). A failed or unverified Landing write is never
+    skipped: it stops the run with 1 as before. ``STOP_AFTER_FAILED_DAYS`` skippable days in a row
     stop the run with 1 (the host is in trouble; the next run continues). The time budget stops the backfill
     early, never the window."""
     from ingestion.common.r2 import req, s3
@@ -472,9 +473,10 @@ def extract_by_day(
         if why != "window" and time.monotonic() - started > budget_minutes * 60:
             left = len(plan) - n
             break
+        stage = "read"  # only a failed read may be skipped; a failed or unverified Landing write always stops
         try:
             listed, rows, url = read_day(reader, day)
-            in_a_row = 0
+            stage, in_a_row = "land", 0
             if not rows:
                 done.append({"day": day.isoformat(), "outcome": "no reports", "rows": 0, "why": why})
                 continue
@@ -483,7 +485,7 @@ def extract_by_day(
             done.append({**land_day(client, bucket, source, day, body, url, landing_root, detail), "why": why})
         except (Refused, Layout, RuntimeError) as exc:
             item = {"day": day.isoformat(), "why": why, "error": f"{type(exc).__name__}: {str(exc)[:200]}"}
-            if why == "window" or isinstance(exc, (Refused, Layout)):
+            if why == "window" or stage != "read" or isinstance(exc, (Refused, Layout)):
                 failed.append(item)
                 if why != "window" or isinstance(exc, Refused):
                     left = len(plan) - n - 1
