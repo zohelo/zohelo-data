@@ -5,6 +5,16 @@
    #2788. industrial_production and construction_output: index, same month a year earlier = 100. median_wage: PLN.
    price_m2_secondary: PLN per m2; 2,202 the lowest (Dev trial 43093114523). The bounds from industrial_production on
    came with the slice needs-block rows (#2743). #}
+{# #3609 (P1, KPIs without a bound before; Dev run 48132697129, production Gold of 8 Dec through warehouse/kpi.py,
+   values in the KPI's unit, min and max of all its measures): activity_rate 51.2 (TERC:18) to 68.5 (NUTS:PL91),
+   Poland 2026-01-01 = 58.7; average_gross_wage 2,835.65 (TERC:28) to 11,502 (TERC:14), Poland 2026-09-01 =
+   9,266.48; consumer_confidence -45.5 (PL) to 10.2 (PL), Poland 2026-10-01 = -14; cpi_annual_rate 98.4 (PL) to
+   118.4 (PL), Poland 2026-10-01 = 103.5; employment_rate 49.3 (TERC:18) to 67.1 (NUTS:PL91), Poland 2026-01-01 =
+   56.8; gdp_qoq_sa 91 (PL) to 106.6 (PL), Poland 2026-07-01 = 100.8; gdp_regional_growth 95.3 (TERC:18) to 110.1
+   (TERC:24), Poland 2024-01-01 = 103; nominal_wage_growth 93.1 (TERC:02) to 128.3 (TERC:24), Poland 2026-09-01 =
+   105.9; real_wage_growth 94.8 (PL) to 111.8 (PL), Poland 2026-10-01 = 102.4; registered_unemployment_rate 1
+   (TERC:2469) to 39.3 (TERC:1430), Poland 2026-09-01 = 5.8; retail_sales 77.1 (PL) to 121.1 (PL), Poland 2026-09-01
+   = 103.3. #}
 {% macro poc_value_range__gus_dbw() %}
     {{ return({
         'bounds': [
@@ -19,6 +29,17 @@
             ['arope_rate', '%', '0', '100'],
             ['long_term_unemployment', '%', '0', '100'],
             ['registered_unemployed', '%', '0', '5e6'],
+            ['activity_rate', '%', '0', '100'],
+            ['average_gross_wage', '%', '0', '5e4'],
+            ['consumer_confidence', '%', '-100', '50'],
+            ['cpi_annual_rate', '%', '0', '500'],
+            ['employment_rate', '%', '0', '100'],
+            ['gdp_qoq_sa', '%', '0', '500'],
+            ['gdp_regional_growth', '%', '0', '500'],
+            ['nominal_wage_growth', '%', '0', '500'],
+            ['real_wage_growth', '%', '0', '500'],
+            ['registered_unemployment_rate', '%', '0', '100'],
+            ['retail_sales', '%', '0', '500'],
         ],
         'models': [
             'poc_metrics_population',
