@@ -128,7 +128,7 @@ full_rebuild:   # model: {rows: ceiling}
   poc_dim_source: {rows: 1000}
   poc_dim_unit: {rows: 1000}
   poc_map_geography: {rows: 150000}
-  poc_measure_dimensions: {rows: 11500}  # 7,692 (prod build 45735962376, 26 Nov); 1.5 x
+  poc_measure_dimensions: {rows: 34000}  # 22,748 rows, 10,238 measures (prod build 47943963184, Dev 47958098469, 7 Dec); 1.5 x
   kpi_dimension: {rows: 10000}
   poc_metrics_fx_rate: {rows: 600000}
   poc_metrics_exports_goods: {rows: 3000}  # 1,880 build rows of the measure (Dev trial 43100532689)
@@ -199,11 +199,11 @@ full_rebuild:   # model: {rows: ceiling}
   poc_metrics_vacancies_per_unemployed: {rows: 20000}
   poc_metrics_average_gross_wage: {rows: 20000}
   poc_metrics_employment_rate: {rows: 20000}
-  poc_metrics_registered_unemployment_rate: {rows: 56000}  # 37,170 rows on prod (12 Nov, review of #2852)
+  poc_metrics_registered_unemployment_rate: {rows: 184000}  # 122,610 (prod build 47943963184, Dev 47958098469, 7 Dec): gus_dbw monthly powiats since 2008 89,265, MRPiPS 26,996, BDL 6,349; 1.5 x
   poc_metrics_business_confidence_oecd: {rows: 50000}  # 27,432 rows, 55 areas (#2738)
   poc_metrics_consumer_confidence_oecd: {rows: 50000}  # 24,611 rows, 51 areas
   poc_metrics_cli_oecd: {rows: 30000}  # 14,307 rows, 22 areas
-  poc_metrics_lei_issued: {rows: 350}  # 232 (Dev trial 43099545187)
+  poc_metrics_lei_issued: {rows: 700}  # 463: daily 26 Nov to 2 Dec, 216 countries and 16 voivodeships (prod build 47943963184, Dev 47958098469, 7 Dec); 1.5 x
   poc_metrics_vat_whitelist_entries: {rows: 10}  # 1 (Dev trial 43099545187)
   poc_metrics_external_debt_stocks: {rows: 10000}  # 6,623 (Dev trial 43202506484); the others 5,404-6,604
   poc_metrics_external_debt_gni: {rows: 10000}
