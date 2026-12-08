@@ -1708,7 +1708,9 @@ GOLD_MODELS = Path("warehouse/models/gold")
 FREQUENCY_FACT = re.compile(
     r"^(poc_)?fact_(annual|yearly|semiannual|halfyearly|quarterly|monthly|weekly|daily|hourly)(_|$)"
 )
-NOT_ENTITY = re.compile(r"^(poc_|dim_|fact_|bridge_|map_|geo_)|_breakdown(_slot|_member|_bridge)?$")  # P3 source dims (D50)
+NOT_ENTITY = re.compile(
+    r"^(poc_|dim_|fact_|bridge_|map_|geo_)|_breakdown(_slot|_member|_bridge)?$"
+)  # P3 source dims (D50)
 NOT_ENTITY_FOLDERS = {"seed_rows", "topics"}
 
 
