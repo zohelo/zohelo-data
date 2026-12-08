@@ -40,7 +40,3 @@ models:
         tests: [not_null, {accepted_values: {arguments: {values: ['PL']}}}]
       - name: value
         tests: [not_null]
-  - name: poc_metrics_senate_sitting_days
-    description: Draft KPI senate_sitting_days - sitting days of the Senate per month, Poland (finished sittings).
-  - name: poc_metrics_senate_votes
-    description: Draft KPI senate_votes - votes held in the Senate per month, Poland (finished sittings).

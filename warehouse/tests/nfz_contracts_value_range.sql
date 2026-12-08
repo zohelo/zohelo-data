@@ -3,7 +3,7 @@
 -- newest (a year NFZ has just opened can still be small) is at least 10 bn PLN. The bounds catch a unit or scale error
 -- (an amount in grosze or in thousands: Poland's total would be about 1.7e8 instead of 1.7e11; a count summed twice),
 -- not small mistakes. Measured values: docs/sources/nfz_contracts.md ("Trial"). A live test on the build stage: no
--- metrics model of this source is in tests/metrics_value_range.sql's union. Returns the rows outside.
+-- KPI of this source is defined yet (tests/kpi_value_range.sql). Returns the rows outside.
 with build as (
     select * from {{ ref('poc_build_nfz_contracts') }}
 ),

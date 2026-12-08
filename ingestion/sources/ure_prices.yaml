@@ -50,17 +50,9 @@ bronze: [bronze.ure_prices_cells, bronze.ure_prices_rejected_files]
 silver: [silver.ure_prices_indicators]
 gold:
   - gold.build_ure_prices
-  - gold.metrics_electricity_price_competitive_annual
-  - gold.metrics_electricity_price_competitive_quarterly
-  - gold.metrics_electricity_price_households
-  - gold.metrics_gas_import_price_eu_efta
 full_rebuild:   # model: {rows: ceiling} (owner policy #822); rows measured by dbt on the pages of Dev probe 45790234209
   ure_prices_indicators: {rows: 280}  # 181: 7852 19 years x 5 cells, 7853 14, 7859 14 x 4 + 4 x 4 (empty and dash cells kept)
   poc_build_ure_prices: {rows: 220}  # 145: 6 measures, rows with a value only
-  poc_metrics_electricity_price_competitive_annual: {rows: 30}  # 18 (2008-2025)
-  poc_metrics_electricity_price_competitive_quarterly: {rows: 70}  # 45 (2015 Q2-2026 Q2)
-  poc_metrics_electricity_price_households: {rows: 25}  # 14 (2012-2025)
-  poc_metrics_gas_import_price_eu_efta: {rows: 75}  # 47 (2015 Q1-2026 Q3)
 
 bronze_latest_only: true   # policy #822/#845: a Bronze load removes superseded versions
 # Refresh policy for all layers (D32): three pages of 20-60 KB, a few hundred cells, edited a few times a year; small,

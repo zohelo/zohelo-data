@@ -23,11 +23,10 @@ archive_policy:
   prune: report
 bronze: [bronze.cepik_cells, bronze.cepik_rejected_files]
 silver: [silver.cepik_vehicle_registrations]
-gold: [gold.build_cepik, gold.metrics_vehicle_registrations]
+gold: [gold.build_cepik]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   cepik_vehicle_registrations: {rows: 6500}  # 4,242 measured (Dev trial of the PR, 26 Nov 2026): 2016-01 to 2026-10
   poc_build_cepik: {rows: 6500}  # 4,226 measured (Silver rows less the 16 outside_table cells)
-  poc_metrics_vehicle_registrations: {rows: 3500}  # 2,210 measured: 17 areas x 130 months
 
 bronze_latest_only: true   # policy #822/#845
 # Refresh policy for all layers (D32): 22 workbooks of about 17 KB, one changed a month, a few thousand Silver rows;

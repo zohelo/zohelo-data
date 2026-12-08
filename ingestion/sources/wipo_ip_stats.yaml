@@ -41,10 +41,10 @@ archive_policy:
   prune: report
 bronze: [bronze.wipo_ip_stats_counts, bronze.wipo_ip_stats_rejected_files]
 silver: [silver.wipo_ip_stats_patent_publications, silver.wipo_ip_stats_patent_grants, silver.wipo_ip_stats_designs]
-# The curated build_wipo_ip_stats (sums by office and by origin) and its metrics models are the KPI layer; every
+# The curated build_wipo_ip_stats (sums by office and by origin) feeds the KPI layer; every
 # published count of the three Silver tables goes to Gold by rule, written by gold.observations
 # (warehouse/observations.py, D35), not by dbt; each Silver table is one block (#3493).
-gold: [gold.build_wipo_ip_stats, gold.metrics_patent_grants_filing_office, gold.metrics_patent_grants_applicant_origin,
+gold: [gold.build_wipo_ip_stats,
        gold.wipo_ip_stats_observations, gold.wipo_ip_stats_series, gold.wipo_ip_stats_measures,
        gold.wipo_ip_stats_geography, gold.observations_rejected]
 # Per-block Gold (D35; rule in docs/sources/wipo_ip_stats.md "Gold by rule"): every filing office x applicant origin x
@@ -63,8 +63,6 @@ full_rebuild:   # model: {rows: ceiling} (owner policy #822), measured in the De
   wipo_ip_stats_patent_grants: {rows: 643000}  # 428,490
   wipo_ip_stats_designs: {rows: 609000}  # 405,393 = 202,802 applications + 202,591 registrations
   poc_build_wipo_ip_stats: {rows: 564000}  # 375,863: by office and by origin per field or class, patent totals; 15,168 _X
-  poc_metrics_patent_grants_filing_office: {rows: 1900}  # 1,250: office-years of 64 countries (EP, EA, ** ... are _X)
-  poc_metrics_patent_grants_applicant_origin: {rows: 4700}  # 3,132: origin-years of 195 countries
 
 bronze_latest_only: true   # policy #822/#845: a Bronze load removes superseded versions
 # Refresh policy for all layers (D32): two ZIPs of 4 MB and 1.5 MB (about 1.5 M rows), replaced whole about once a

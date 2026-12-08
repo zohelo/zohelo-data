@@ -7,10 +7,5 @@
             ['tourist_overnight_stays', '%', '0', '5e8'],
             ['tourist_bed_places', '%', '0', '5e6'],
         ],
-        'models': [
-            'poc_metrics_tourists_accommodated',
-            'poc_metrics_tourist_overnight_stays',
-            'poc_metrics_tourist_bed_places',
-        ],
     }) }}
 {% endmacro %}

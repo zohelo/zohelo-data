@@ -5,6 +5,5 @@
         'bounds': [
             ['occupations_deficit_forecast', 'barometr_zawodow:forecast:occupations:deficyt', '0', '400'],
         ],
-        'models': ['poc_metrics_occupations_deficit_forecast'],
     }) }}
 {% endmacro %}

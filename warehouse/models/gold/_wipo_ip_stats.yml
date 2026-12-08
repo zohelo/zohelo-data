@@ -15,7 +15,3 @@ models:
         tests: [not_null]
       - name: value
         tests: [not_null]
-  - name: poc_metrics_patent_grants_filing_office
-    description: KPI patent_grants_filing_office (draft) from gold.build_wipo_ip_stats (macros/poc_metrics.sql).
-  - name: poc_metrics_patent_grants_applicant_origin
-    description: KPI patent_grants_applicant_origin (draft) from gold.build_wipo_ip_stats (macros/poc_metrics.sql).

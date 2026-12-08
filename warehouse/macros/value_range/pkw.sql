@@ -5,6 +5,5 @@
         'bounds': [
             ['voter_turnout', '%', '0', '100'],
         ],
-        'models': ['poc_metrics_voter_turnout'],
     }) }}
 {% endmacro %}

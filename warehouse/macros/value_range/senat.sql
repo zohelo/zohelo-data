@@ -9,6 +9,5 @@
             ['senate_sitting_days', '%', '1', '31'],
             ['senate_votes', '%', '1', '2000'],
         ],
-        'models': ['poc_metrics_senate_sitting_days', 'poc_metrics_senate_votes'],
     }) }}
 {% endmacro %}

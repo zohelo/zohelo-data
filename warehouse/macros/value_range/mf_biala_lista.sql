@@ -6,6 +6,5 @@
         'bounds': [
             ['vat_whitelist_entries', '%', '0', '1e7'],
         ],
-        'models': [],
     }) }}
 {% endmacro %}

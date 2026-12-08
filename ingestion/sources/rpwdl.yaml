@@ -59,7 +59,7 @@ bronze: [bronze.rpwdl_providers, bronze.rpwdl_establishments, bronze.rpwdl_units
          bronze.rpwdl_practices, bronze.rpwdl_rejected_files]
 silver: [silver.rpwdl_providers, silver.rpwdl_establishments, silver.rpwdl_units, silver.rpwdl_cells,
          silver.rpwdl_practices]
-gold: [gold.build_rpwdl, gold.metrics_healthcare_providers, gold.metrics_medical_practices]  # counts only
+gold: [gold.build_rpwdl]  # counts only
 full_rebuild:   # model: {rows: ceiling} (owner policy #822); one year measured in Dev trials 43796970764 and 43813074556
   # (16 Nov 2026, same rows); since #3139 every past year keeps its year-end state and the rows grow by one year each
   # January: the ceilings are 1.5 x two snapshot years (2026 and 2027); three years pass them, so raise them before
@@ -70,8 +70,6 @@ full_rebuild:   # model: {rows: ceiling} (owner policy #822); one year measured 
   rpwdl_cells: {rows: 1900000, exception: "#3139"}  # 627,566 a year (483,755 + 143,811); #822 exception recorded on #3139 (kept open for it, review 2027-12-31)
   rpwdl_practices: {rows: 835000}  # 278,341 a year (8 practice registers, active + inactive)
   poc_build_rpwdl: {rows: 610}  # 203 a year (5 measures x 17 areas, practices also by 8 registers)
-  poc_metrics_healthcare_providers: {rows: 52}  # 17 a year (Poland and 16 voivodeships)
-  poc_metrics_medical_practices: {rows: 52}  # 17 a year (Poland and 16 voivodeships)
 
 bronze_latest_only: true   # policy #822/#845: a Bronze load removes superseded versions of each entity (each year)
 # Refresh policy for all layers (D32): the current year's 18 whole-register ZIPs (about 104 MB, 1.1 M Bronze rows)

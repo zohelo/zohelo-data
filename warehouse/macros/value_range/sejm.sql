@@ -7,6 +7,5 @@
             ['sejm_votings', '%', '1', '3000'],
             ['sejm_prints', '%', '1', '1000'],
         ],
-        'models': ['poc_metrics_sejm_sitting_days', 'poc_metrics_sejm_votings', 'poc_metrics_sejm_prints'],
     }) }}
 {% endmacro %}

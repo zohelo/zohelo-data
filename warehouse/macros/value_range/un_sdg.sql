@@ -6,6 +6,5 @@
         'bounds': [
             ['women_in_parliament', 'un_sdg:sdg_observations:PERCENT:SG_GEN_PARL', '0', '100'],
         ],
-        'models': ['poc_metrics_women_in_parliament'],
     }) }}
 {% endmacro %}

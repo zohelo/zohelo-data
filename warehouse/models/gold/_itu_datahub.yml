@@ -16,7 +16,3 @@ models:
         tests: [not_null]
       - name: value
         tests: [not_null]
-  - name: poc_metrics_fixed_broadband_subscriptions
-    description: KPI fixed_broadband_subscriptions (draft) from gold.build_itu_datahub (macros/poc_metrics.sql).
-  - name: poc_metrics_mobile_broadband_subscriptions
-    description: KPI mobile_broadband_subscriptions (draft) from gold.build_itu_datahub (macros/poc_metrics.sql).

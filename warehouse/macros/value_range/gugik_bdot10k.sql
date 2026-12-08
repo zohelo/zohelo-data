@@ -5,6 +5,5 @@
         'bounds': [
             ['bdot10k_powiat_packages', '%', '1', '500'],
         ],
-        'models': ['poc_metrics_bdot10k_powiat_packages'],
     }) }}
 {% endmacro %}

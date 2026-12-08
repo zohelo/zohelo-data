@@ -15,5 +15,3 @@ models:
         tests: [not_null]
       - name: value
         tests: [not_null]
-  - name: poc_metrics_occupations_deficit_forecast
-    description: KPI occupations_deficit_forecast (draft) from gold.build_barometr_zawodow (macros/poc_metrics.sql).

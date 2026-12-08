@@ -44,16 +44,15 @@ model: opus
 3. **Ordering and defaults**: anything a reader takes as "first" or "default". v1 sorts a KPI's values by
    `source_key`: a new source or key on a published KPI changes zohelo.com's first entry. The PR shows the
    resulting order for each published KPI it touches, or keeps the source out of v1.
-4. **What gets published**: only KPIs the rules allow (`kpi.csv` status, `kpi_v2_map.csv` readiness, a metrics
-   model and a semantic definition, PL and EN name and definition). List what newly appears and newly disappears,
+4. **What gets published**: only KPIs the rules allow (`kpi.csv` status, `kpi_v2_map.csv` readiness, a metric
+   under `semantic_models/kpi/`, PL and EN name and definition). List what newly appears and newly disappears,
    from the trial's output, not from reading the code.
 5. **Licence gate**: follow one `unresolved` and one `restricted` source through the writer and each reader. The
    gate must hold in the published files and in the reader; a path where the reader trusts a field the writer
    might not set is a blocker. No attribution text is invented: it comes from `licence.csv`.
 6. **Values**: suppressed and missing observations are absent or flagged, never `0`; one value per KPI × source ×
    area × period; decimals and units as the seeds say; a new KPI × source has a bound in
-   `macros/value_range/<source_system>.sql` and its model is in that file's `models` (the union of
-   `tests/metrics_value_range.sql`). Spot-check the newest value of each new
+   `macros/value_range/<source_system>.sql`, checked by `tests/kpi_value_range.sql` once the KPI is defined. Spot-check the newest value of each new
    KPI × source against the figure the PR cites from the source's own page.
 7. **Validation still bites**: `gold.publish` validates every file against its schema before writing and fails
    on a problem; the PR does not loosen a schema (`additionalProperties`, dropped `required`, widened `pattern`)

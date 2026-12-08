@@ -6,6 +6,5 @@
         'bounds': [
             ['lei_issued', '%', '0', '1e6'],
         ],
-        'models': [],
     }) }}
 {% endmacro %}

@@ -29,7 +29,3 @@ models:
         tests: [not_null, unique]
       - name: display_name
         tests: [not_null]
-  - name: poc_metrics_scholarly_works_pl_institution
-    description: >-
-      Draft KPI scholarly_works_pl_institution - works with an author affiliated with an institution in Poland per
-      publication year (OpenAlex), Poland.

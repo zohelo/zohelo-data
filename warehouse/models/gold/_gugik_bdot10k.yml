@@ -15,8 +15,3 @@ models:
         tests: [not_null]
       - name: value
         tests: [not_null]
-  - name: poc_metrics_bdot10k_powiat_packages
-    description: >-
-      Gold PoC metrics view of concept bdot10k_powiat_packages (draft): powiat download packages of the topographic
-      objects database (GUGiK BDOT10k, all edition years), Poland and voivodeships, at the date the index was read
-      (macros/poc_metrics.sql).

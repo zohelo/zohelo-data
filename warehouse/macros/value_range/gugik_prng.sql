@@ -5,6 +5,5 @@
         'bounds': [
             ['localities', '%', '0', '5e5'],
         ],
-        'models': ['poc_metrics_localities'],
     }) }}
 {% endmacro %}

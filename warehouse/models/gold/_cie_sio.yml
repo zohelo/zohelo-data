@@ -15,5 +15,3 @@ models:
         tests: [not_null]
       - name: value
         tests: [not_null]
-  - name: poc_metrics_teachers
-    description: KPI teachers (draft) from every source that publishes it; today SIO (cie_sio) persons, all grades.

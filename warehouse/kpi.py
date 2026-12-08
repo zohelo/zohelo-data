@@ -1,14 +1,13 @@
 """KPI rows exported from the Gold facts and dimensions (Gold redesign P1, #3609, O55).
 
-Replaces the ``gold.metrics_<kpi>`` tables as the input of ``gold.publish``: the same rows and columns that
-``poc_concept_metrics()`` (warehouse/macros/poc_metrics.sql) wrote, built in memory from the five facts,
+The input of ``gold.publish`` since the ``gold.metrics_<kpi>`` tables were deleted (D51): the same rows and columns
+that ``poc_concept_metrics()`` (warehouse/macros/poc_metrics.sql) wrote into them, built in memory from the five facts,
 ``dim_series``, ``dim_measure``, ``dim_geography``, ``dim_calendar`` and ``gold.bridge_kpi_measure``. Nothing is
 stored back in Gold. The value is normalised to the KPI's unit only here, by the one text of ``poc_rescale`` (D33);
 the facts keep values as published.
 
-``warehouse.yaml`` ``kpi_source`` selects the path in ``gold.publish``: ``metrics`` (the tables, until the switch)
-or ``facts`` (this module). A KPI is exported only when it is defined in the semantic layer (``defined()``: it has a
-file under semantic_models/kpi/), so the published set cannot change by the switch itself.
+A KPI is exported only when it is defined in the semantic layer (``defined()``: it has a file under
+semantic_models/kpi/).
 
 Two guards keep a concurrent build from going unnoticed (a build swaps blocks in the facts and ``dim_series``
 separately, where one metrics table was one consistent snapshot): the snapshot ids of the tables read are taken

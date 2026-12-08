@@ -4,6 +4,5 @@
         'bounds': [
             ['social_assistance_recipients', '%', '0', '1e7'],
         ],
-        'models': ['poc_metrics_social_assistance_recipients'],
     }) }}
 {% endmacro %}

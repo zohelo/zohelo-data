@@ -16,7 +16,6 @@ from ``seeds/geography_v2.csv``, decimals from ``seeds/unit_decimals.csv``, cura
 from __future__ import annotations
 
 from collections import defaultdict
-from contextlib import suppress
 from datetime import UTC, date, datetime, timedelta
 import gzip
 import json
@@ -151,8 +150,8 @@ def _like(value: str, pattern: str) -> bool:
 
 
 def gold_rows(metrics: pa.Table, entry: dict[str, Any], geo: dict[str, str]) -> list[dict[str, Any]]:
-    """The rows of gold.metrics_<concept> that can reach v2: a value, a v2 geography, a ready source of the map
-    and a measure matching that source's patterns, at a v2 frequency (M, Q, A, or daily for the monthly mean).
+    """The KPI rows of a concept (warehouse/kpi.py) that can reach v2: a value, a v2 geography, a ready source of
+    the map and a measure matching that source's patterns, at a v2 frequency (M, Q, A, or daily for the monthly mean).
     Rows of every frequency are read: a source without the shown frequency gets a series of its own (O31)."""
     patterns = [(s, p) for s, ps in entry["sources"].items() for p in ps]
     frequencies = [*SHOWN, *DAILY]
@@ -206,7 +205,7 @@ def kpi_cells(
     """Cells (source, geography, members, measure, period → value and flags) of one v2 KPI from its gold rows, and
     the KPI's dimension keys; pure.
 
-    Gold metrics hold total series, so a breakdown key is a dimension only where it splits the rows of one measure
+    The KPI rows hold total series, so a breakdown key is a dimension only where it splits the rows of one measure
     at one frequency (daily counting as M; more than one value, a missing key counting as '_T'), e.g. the currency
     of the NBP rates; a key that differs only between frequencies (seasonally adjusted quarterly, unadjusted annual
     rows) is not a dimension, so rows of another frequency never change the shown series. Where kpi_member.csv
@@ -898,7 +897,7 @@ def build(
     generated_at: str,
     previous: dict[str, dict[str, Any] | None] | None = None,
 ) -> tuple[dict[str, dict[str, Any]], dict[str, Any]]:
-    """Every v2 file (path under the v2 prefix → document) from the gold.metrics_<concept> tables of the v2 KPIs
+    """Every v2 file (path under the v2 prefix → document) from the KPI rows of the v2 KPIs
     (``metrics``, by concept; a concept missing there is reported as missing) and the seeds, plus the read-back
     context; no R2. ``previous`` holds the previously published ``latest.json`` and ``briefs.json`` (None when
     absent), from which briefs.json tells which periods are new. ValueError when a series has a period with two
@@ -1038,7 +1037,7 @@ def write(
 ) -> dict[str, Any]:
     """Write every v2 file under prefix, read each back and compare its numbers with Gold; returns sizes and counts.
 
-    ``metrics`` holds the gold.metrics_<concept> tables gold.publish has already read (by concept).
+    ``metrics`` holds the KPI rows gold.publish has already read (warehouse/kpi.py, by concept).
     ``silver_releases``: the rows of silver.releases gold.publish read before its first write; with them the
     caller has read every table it could, and nothing is read from the catalog here (a concept that was missing
     then is not built in this run). A caller that passes none (a trial) has the other concepts and the releases
@@ -1050,24 +1049,17 @@ def write(
     tables = dict(metrics)
     candidates = v2_kpis(seed("kpi"), seed("kpi_v2_map"))
     if silver_releases is None:
-        from warehouse.publish import kpi_source
+        from warehouse import kpi  # the KPI rows from the facts and dimensions
 
         wanted = {entry["concept"] for entry in candidates} - set(tables)
-        if kpi_source() == "facts":  # the KPI rows from the facts and dimensions (warehouse/kpi.py)
-            from warehouse import kpi
+        exported = wanted & kpi.defined()
+        read = kpi.read(cat, "gold", exported, waits=()) if exported else {"inputs": None, "lost": []}
+        if read["inputs"] is not None:
+            tables.update(kpi.rows(read["inputs"], exported))
+        elif read["lost"]:
+            from ingestion.common.report import annotate
 
-            exported = wanted & kpi.defined()
-            read = kpi.read(cat, "gold", exported, waits=()) if exported else {"inputs": None, "lost": []}
-            if read["inputs"] is not None:
-                tables.update(kpi.rows(read["inputs"], exported))
-            elif read["lost"]:
-                from ingestion.common.report import annotate
-
-                annotate("warning", "gold.publish v2 trial: KPI inputs not read, those KPIs are missing", read["lost"])
-        else:
-            for concept in sorted(wanted):
-                with suppress(NoSuchTableError):
-                    tables[concept] = gold(cat, "gold", f"metrics_{concept}")
+            annotate("warning", "gold.publish v2 trial: KPI inputs not read, those KPIs are missing", read["lost"])
         try:
             silver_releases = gold(cat, "silver", "releases").to_pylist()
         except NoSuchTableError:
@@ -1173,13 +1165,13 @@ def licence_gated_out(
     """Splits the lost KPIs of ``stale_plan`` into those the licence gate explains and those still lost; pure.
 
     ``live``: the source_keys of each lost KPI's published ``series.json`` (``series_sources``); ``candidates``:
-    the v2_kpis entries (their sources are the ready, licensed ones); ``empty``: the KPIs whose metrics table was
+    the v2_kpis entries (their sources are the ready, licensed ones); ``empty``: the KPIs whose KPI rows were
     read in this run and gave no v2 row.
 
     A lost KPI is out of scope for this run (returned first: KPI → ``gated_sources``, ``ready_without_rows``)
     only when all three hold:
 
-    - its metrics table was read and gave no row of a ready, licensed source (``empty``); a missing or unreadable
+    - its KPI rows were read and gave no row of a ready, licensed source (``empty``); a missing or unreadable
       table is never explained by the gate;
     - its live ``series.json`` was read and names its sources;
     - none of those live sources is licensed any more: everything that is live came from sources the licence gate

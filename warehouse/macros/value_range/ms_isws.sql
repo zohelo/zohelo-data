@@ -7,10 +7,5 @@
             ['court_cases_resolved', '%', '0', '5e7'],
             ['court_case_duration', '%', '0', '60'],
         ],
-        'models': [
-            'poc_metrics_court_cases_received',
-            'poc_metrics_court_cases_resolved',
-            'poc_metrics_court_case_duration',
-        ],
     }) }}
 {% endmacro %}

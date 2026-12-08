@@ -6,6 +6,5 @@
             ['healthcare_providers', '%', '0', '2e5'],
             ['medical_practices', '%', '0', '1e6'],
         ],
-        'models': ['poc_metrics_healthcare_providers', 'poc_metrics_medical_practices'],
     }) }}
 {% endmacro %}

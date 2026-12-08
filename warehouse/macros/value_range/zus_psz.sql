@@ -6,6 +6,5 @@
         'bounds': [
             ['zus_pension_avg', '%', '0', '1e4'],
         ],
-        'models': [],
     }) }}
 {% endmacro %}

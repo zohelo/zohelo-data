@@ -16,7 +16,3 @@ models:
         tests: [not_null]
       - name: value
         tests: [not_null]
-  - name: poc_metrics_floor_area_per_person
-    description: KPI floor_area_per_person (draft) from every source that publishes it; today the NSP 2011 and 2021 censuses (gus_nsp2021), m² per person.
-  - name: poc_metrics_persons_per_room
-    description: KPI persons_per_room (draft) from every source that publishes it; today the NSP 2011 and 2021 censuses (gus_nsp2021).

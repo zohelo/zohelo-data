@@ -67,9 +67,3 @@ models:
         tests: [not_null, {accepted_values: {arguments: {values: ['PL']}}}]
       - name: value
         tests: [not_null]
-  - name: poc_metrics_sejm_sitting_days
-    description: Draft KPI sejm_sitting_days - held sitting days of the Sejm per month, Poland.
-  - name: poc_metrics_sejm_votings
-    description: Draft KPI sejm_votings - votings held in the Sejm per month, Poland.
-  - name: poc_metrics_sejm_prints
-    description: Draft KPI sejm_prints - prints delivered to the Sejm per month, Poland.

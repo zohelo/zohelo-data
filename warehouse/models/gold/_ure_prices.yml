@@ -17,11 +17,3 @@ models:
         tests: [not_null, {accepted_values: {arguments: {values: [A, Q]}}}]
       - name: value
         tests: [not_null]
-  - name: poc_metrics_electricity_price_competitive_annual
-    description: KPI electricity_price_competitive_annual (draft) from gold.build_ure_prices (macros/poc_metrics.sql).
-  - name: poc_metrics_electricity_price_competitive_quarterly
-    description: KPI electricity_price_competitive_quarterly (draft) from gold.build_ure_prices (macros/poc_metrics.sql).
-  - name: poc_metrics_electricity_price_households
-    description: KPI electricity_price_households (draft) from gold.build_ure_prices (macros/poc_metrics.sql).
-  - name: poc_metrics_gas_import_price_eu_efta
-    description: KPI gas_import_price_eu_efta (draft) from gold.build_ure_prices (macros/poc_metrics.sql).

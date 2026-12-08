@@ -6,6 +6,5 @@
             ['waiting_list_persons', '%', '0', '2e7'],
             ['waiting_lists', '%', '1', '1e6'],
         ],
-        'models': ['poc_metrics_waiting_list_persons', 'poc_metrics_waiting_lists'],
     }) }}
 {% endmacro %}

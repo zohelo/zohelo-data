@@ -8,9 +8,5 @@
             ['fire_service_local_hazards', '%', '1000', '1.5e6'],
             ['fire_service_false_alarms', '%', '50', '2e5'],
         ],
-        'models': [
-            'poc_metrics_fire_service_fires', 'poc_metrics_fire_service_local_hazards',
-            'poc_metrics_fire_service_false_alarms',
-        ],
     }) }}
 {% endmacro %}

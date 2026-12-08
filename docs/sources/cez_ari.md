@@ -43,7 +43,7 @@ event in a week presumably has no row; an absent cell stays absent in Silver and
 
 Gold: no curated stage. Weekly series have no curated fact model (playbook "Time"; D35 (4)), so the source goes to Gold
 only by rule, through `gold.observations` (section "Gold by rule"). Unit `medical_events` (new, count, decimals 0). No
-KPI, no `kpi_v2_map` row and no metrics model until a weekly fact model exists (an architect question).
+KPI, no `kpi_v2_map` row and no KPI metric until a weekly fact model exists (an architect question).
 
 ## Gold by rule
 

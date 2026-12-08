@@ -61,7 +61,7 @@ bronze: [bronze.ecb_observations, bronze.ecb_rejected_files]
 silver: [silver.ecb_observations]
 # Full coverage (O43, D35, docs/gold-coverage.md): every series of silver.ecb_observations by rule, written by
 # gold.observations (warehouse/observations.py), not by dbt; the block is the Silver table ecb_observations.
-gold: [gold.build_ecb, gold.metrics_m3_growth, gold.metrics_ecb_deposit_rate, gold.ecb_observations, gold.ecb_series,
+gold: [gold.build_ecb, gold.ecb_observations, gold.ecb_series,
        gold.ecb_measures, gold.ecb_geography, gold.observations_rejected]
 # Per-block Gold (D35; keys in docs/gold-coverage.md, read by warehouse/observations.py):
 # Every series by rule; the curated build_ecb stays the KPI layer.

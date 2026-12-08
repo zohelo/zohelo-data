@@ -34,7 +34,7 @@ connection is the breakdown, and `All` is the total. Technology parents (`Total 
 forbid disaggregating its statistics. Countries are matched by ISO3 through `dim_geography` (208). 16 codes have no
 Gold country and stay `_X` with their code (AIA, BES, BLM, COK, FLK, GLP, GUF, MSR, MTQ, MYT, NIU, REU, SGS, SPM, TKL,
 TWN; 9,466 rows). Draft KPIs: `renewable_capacity` (Total Renewable capacity, All) and `renewable_generation` (Total
-Renewable generation, All), with metrics models, value bounds and v2 map rows. Licence: `unresolved`, so the licence
+Renewable generation, All), with KPI metrics, value bounds and v2 map rows. Licence: `unresolved`, so the licence
 gate keeps them internal.
 
 Left out: the regional table (`Region_ELECSTAT`, IRENA's own regions with another technology grouping, no Gold

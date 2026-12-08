@@ -5,6 +5,5 @@
         'bounds': [
             ['average_daily_traffic_national_roads', '%', '1000', '1e5'],
         ],
-        'models': ['poc_metrics_average_daily_traffic_national_roads'],
     }) }}
 {% endmacro %}

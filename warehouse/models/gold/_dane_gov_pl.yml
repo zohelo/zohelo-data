@@ -33,11 +33,3 @@ models:
         tests: [not_null, {accepted_values: {arguments: {values: ['PL']}}}]
       - name: value
         tests: [not_null]
-  - name: poc_metrics_open_data_datasets_modified
-    description: >-
-      KPI open_data_datasets_modified (draft) from gold.build_dane_gov_pl: datasets of the dane.gov.pl catalogue by
-      month of last modification, Poland (macros/poc_metrics.sql).
-  - name: poc_metrics_open_data_distributions_modified
-    description: >-
-      KPI open_data_distributions_modified (draft) from gold.build_dane_gov_pl: distributions of the dane.gov.pl
-      catalogue by month of last modification, Poland (macros/poc_metrics.sql).

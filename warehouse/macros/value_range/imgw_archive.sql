@@ -7,6 +7,5 @@
             ['air_temperature', '%', '-30', '35'],
             ['precipitation', '%', '0', '1000'],
         ],
-        'models': ['poc_metrics_air_temperature', 'poc_metrics_precipitation'],
     }) }}
 {% endmacro %}

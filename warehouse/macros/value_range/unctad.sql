@@ -9,6 +9,5 @@
             ['exports_services', '%', '0', '2e7'],
             ['fdi_inflow', '%', '-1e6', '5e6'],
         ],
-        'models': [],
     }) }}
 {% endmacro %}

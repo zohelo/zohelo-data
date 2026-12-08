@@ -31,5 +31,3 @@ models:
         tests: [not_null, unique]
       - name: election_date
         tests: [not_null, unique]
-  - name: poc_metrics_voter_turnout
-    description: Draft KPI voter_turnout - turnout as published by PKW per election (Sejm, EP, sejmiki), every area.

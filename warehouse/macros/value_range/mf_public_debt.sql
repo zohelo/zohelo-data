@@ -6,6 +6,5 @@
         'bounds': [
             ['gg_debt_gdp', '%', '0', '200'],
         ],
-        'models': [],
     }) }}
 {% endmacro %}

@@ -16,9 +16,3 @@ models:
         tests: [not_null]
       - name: value
         tests: [not_null]
-  - name: poc_metrics_firms_bribery_incidence
-    description: KPI firms_bribery_incidence (draft) from gold.build_world_bank_es (macros/poc_metrics.sql).
-  - name: poc_metrics_firms_finance_constraint
-    description: KPI firms_finance_constraint (draft) from gold.build_world_bank_es (macros/poc_metrics.sql).
-  - name: poc_metrics_operating_licence_days
-    description: KPI operating_licence_days (draft) from gold.build_world_bank_es (macros/poc_metrics.sql).

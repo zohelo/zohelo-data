@@ -4,77 +4,87 @@
   "metrics": [
     {
       "kpi_key": "population",
-      "table": "gold.metrics_population",
+      "table": "gold.fact_annual",
       "unit_key": "persons",
       "frequency": "A",
-      "time_column": "period",
+      "time_column": "date_key",
       "value_column": "value",
       "source_column": "source_system",
-      "dimensions": [{"dimension_key": "geography", "column": "geography_key"}]
+      "dimensions": [{"dimension_key": "geography", "column": "geography_key"}],
+      "metric": "population",
+      "normalisation": "gold.bridge_kpi_measure"
     },
     {
       "kpi_key": "gdp_current_prices",
-      "table": "gold.metrics_gdp_current_prices",
+      "table": "gold.fact_annual",
       "unit_key": "mln_ncu",
       "frequency": "A",
-      "time_column": "period",
+      "time_column": "date_key",
       "value_column": "value",
       "source_column": "source_system",
-      "dimensions": [{"dimension_key": "geography", "column": "geography_key"}]
+      "dimensions": [{"dimension_key": "geography", "column": "geography_key"}],
+      "metric": "gdp_current_prices",
+      "normalisation": "gold.bridge_kpi_measure"
     },
     {
       "kpi_key": "gdp_per_capita",
-      "table": "gold.metrics_gdp_per_capita",
+      "table": "gold.fact_annual",
       "unit_key": "ncu_per_person",
       "frequency": "A",
-      "time_column": "period",
+      "time_column": "date_key",
       "value_column": "value",
       "source_column": "source_system",
-      "dimensions": [{"dimension_key": "geography", "column": "geography_key"}]
+      "dimensions": [{"dimension_key": "geography", "column": "geography_key"}],
+      "metric": "gdp_per_capita",
+      "normalisation": "gold.bridge_kpi_measure"
     },
     {
       "kpi_key": "gdp_volume_growth",
-      "table": "gold.metrics_gdp_volume_growth",
+      "table": "gold.fact_annual",
       "unit_key": "pct",
       "frequency": "A",
-      "time_column": "period",
+      "time_column": "date_key",
       "value_column": "value",
       "source_column": "source_system",
-      "dimensions": [{"dimension_key": "geography", "column": "geography_key"}]
+      "dimensions": [{"dimension_key": "geography", "column": "geography_key"}],
+      "metric": "gdp_volume_growth",
+      "normalisation": "gold.bridge_kpi_measure"
     },
     {
       "kpi_key": "inflation",
-      "table": "gold.metrics_inflation",
+      "table": "gold.fact_monthly",
       "unit_key": "pct",
       "frequency": "M",
-      "time_column": "period",
+      "time_column": "date_key",
       "value_column": "value",
       "source_column": "source_system",
-      "dimensions": [{"dimension_key": "geography", "column": "geography_key"}]
+      "dimensions": [{"dimension_key": "geography", "column": "geography_key"}],
+      "metric": "inflation",
+      "normalisation": "gold.bridge_kpi_measure"
     },
     {
       "kpi_key": "unemployment_rate",
-      "table": "gold.metrics_unemployment_rate",
+      "table": "gold.fact_annual",
       "unit_key": "pct_labour_force",
       "frequency": "A",
-      "time_column": "period",
+      "time_column": "date_key",
       "value_column": "value",
       "source_column": "source_system",
-      "dimensions": [{"dimension_key": "geography", "column": "geography_key"}]
+      "dimensions": [{"dimension_key": "geography", "column": "geography_key"}],
+      "metric": "unemployment_rate",
+      "normalisation": "gold.bridge_kpi_measure"
     },
     {
       "kpi_key": "fx_rate",
-      "table": "gold.metrics_fx_rate",
+      "table": "gold.fact_daily",
       "unit_key": "pln_per_unit",
       "frequency": "D",
-      "time_column": "period",
+      "time_column": "date_key",
       "value_column": "value",
       "source_column": "source_system",
-      "dimensions": [
-        {"dimension_key": "geography", "column": "geography_key"},
-        {"dimension_key": "currency", "column": "currency_code"}
-      ],
-      "default_filters": {"currency_code": "EUR"}
+      "dimensions": [{"dimension_key": "geography", "column": "geography_key"}],
+      "metric": "fx_rate",
+      "normalisation": "gold.bridge_kpi_measure"
     }
   ]
 }

@@ -21,7 +21,3 @@ models:
         tests: [not_null]
       - name: value
         tests: [not_null]
-  - name: poc_metrics_agricultural_holdings
-    description: KPI agricultural_holdings (draft) from every source that publishes it; today the PSR 2010 and 2020 censuses (gus_psr2020), holdings.
-  - name: poc_metrics_average_farm_area
-    description: KPI average_farm_area (draft) from every source that publishes it; today the PSR 2020 census (gus_psr2020), ha per holding.

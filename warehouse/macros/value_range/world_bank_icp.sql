@@ -7,6 +7,5 @@
             ['gdp_per_capita_pps', '%', '0', '5e5'],
             ['price_level_index', '%', '0', '500'],
         ],
-        'models': [],
     }) }}
 {% endmacro %}

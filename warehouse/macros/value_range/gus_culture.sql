@@ -7,6 +7,5 @@
             ['cinema_admissions', '%', '0', '2e8'],
             ['public_library_users', '%', '0', '3e7'],
         ],
-        'models': ['poc_metrics_museum_visitors', 'poc_metrics_cinema_admissions', 'poc_metrics_public_library_users'],
     }) }}
 {% endmacro %}

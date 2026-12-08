@@ -41,10 +41,8 @@ codes (29 territories and Taiwan) have no Gold area and stay `_X` with their cod
 observations: IMGW (`imgw_archive`) stays the national observation source, and the two are kept side by side, never
 merged.
 
-Not linked to KPIs yet: the monthly measures fit the draft KPIs `air_temperature` and `precipitation` (O31), but their
-metrics models and ceilings are declared by `imgw_archive` for 17 areas, and all CCKP countries would add about
-225,000 rows to each. That needs the metrics models moved to `warehouse.yaml` as models of several sources, with a new
-ceiling, first. Left out: the other CCKP variables (tasmax, tasmin, extremes), the seasonal aggregation, climatologies
+Not linked to KPIs yet: the monthly measures fit the draft KPIs `air_temperature` and `precipitation` (O31), (since D51 a
+KPI is a metric over the facts, so linking them is `kpi_measure` rows and value bounds, with no table ceiling). Left out: the other CCKP variables (tasmax, tasmin, extremes), the seasonal aggregation, climatologies
 and anomalies, other countries' first-level units, watersheds and EEZs, and the gridded NetCDF files.
 
 Schedule: monthly, the first Thursday at 09:35 UTC (CCKP extends the series about once a year; O46 allows weekly at

@@ -5,6 +5,5 @@
         'bounds': [
             ['procurement_notices', '%', '0', '1e5'],
         ],
-        'models': ['poc_metrics_procurement_notices'],
     }) }}
 {% endmacro %}

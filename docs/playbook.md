@@ -146,8 +146,9 @@ source_version, raw_sha256`. Then:
    `kpi` (status `draft` until checked), one `kpi_measure` row per KPI × source measure, and for a KPI of the
    v2 map one `kpi_v2_map` row per v2 key × source (O31: a source is added next to the others, never instead
    of one);
-4. list the model and the source's own metrics models in the source YAML `gold:` and give each a measured
-   ceiling under `full_rebuild:` there; describe and test them in `warehouse/models/gold/_<source>.yml`.
+4. list the model in the source YAML `gold:` and give it a measured
+   ceiling under `full_rebuild:` there; describe and test it in `warehouse/models/gold/_<source>.yml`. A KPI is
+   a metric under `warehouse/semantic_models/kpi/` (`python -m warehouse.semantic`, D51), never a table.
    `warehouse/warehouse.yaml` and `_gold.yml` take only models shared by several sources.
 
 A reference or register source (`kpi: false`) enters Gold as a dimension or entity table
@@ -160,8 +161,8 @@ keyed by official identifiers (TERYT, LEI, NIP, REGON, KRS), never matched by na
 source as its own series (`source_key`). v2 (bi.zohelo.com, the owner's review stage) gets
 every KPI with Gold series and a ready `kpi_v2_map.csv` row, draft or published (O37); v1
 (zohelo.com, public) only KPIs with `status: published` in `kpi.csv`. A KPI is set to
-`published` after the owner's review in bi.zohelo.com, with its `poc_metrics_<kpi>.sql`
-model, a semantic model, and PL and EN name and definition. The licence gate is in
+`published` after the owner's review in bi.zohelo.com, with its metric under
+`warehouse/semantic_models/kpi/` and PL and EN name and definition. The licence gate is in
 `gold.publish` (O37): no row of a source whose licence is `unresolved` or missing reaches
 v1 or v2; zohelo.com's build applies the same rule again (zohelo#469).
 
@@ -206,7 +207,7 @@ reported, never forced.
 |---|---|
 | **Time** | `date_key` is a date at day grain = the **first day of the period** (2025 → 2025-01-01, 2025-Q3 → 2025-07-01, 2025-11 → 2025-11-01, a day → that day); it joins `dim_calendar`. `frequency` is a `frequency.csv` key (`A`, `S`, `Q`, `M`, `W`, `D`, `B`); `period_label` keeps the source's period text. Facts exist for A, Q, M and D: a source with S or W periods needs a new fact model first, it is not folded into another frequency. Full-coverage Gold (D35, [gold-coverage.md](gold-coverage.md)) loads S and W with their own frequency into its per-block tables. Annual values are never expanded to days. Stock dates (31 December, 1 January, mid-year) stay in the measure definition, not in `date_key`. |
 | **Geography** | `geography_key` is the area, not the source's code: countries ISO 3166-1 alpha-2 (`PL`; Eurostat `EL` → `GR`, `UK` → `GB`; ISO3 and World Bank codes through `dim_geography.iso3` / `wb_code`); Polish units `TERC:<7-digit code>` (województwo `WW00000`, powiat `WWPP000`, gmina `WWPPGGT`); other regions `NUTS:<code>` (a Polish NUTS 2 that equals a voivodeship maps to its `TERC:` key, `poc_nuts_pl`); aggregates keep a scheme prefix (`EUROSTAT:EU27_2020`, `WB:WLD`); no geography → `_Z`; unmatched → `_X` with `geography_source_code` kept. Each source maps every source code in its own `poc_geography__<source>()` ([source-registration.md](source-registration.md)); map by code or an official correspondence table (GUS KTS–TERYT), by name only as a reported fallback. |
-| **Units** | Values are stored as published (D33): `unit_code` and `unit_name` as the source publishes them, no conversion or rescaling in Silver or the build stage (a source in thousands stays in thousands, with its own unit). Each unit is a `unit.csv` row with `base_unit_key` and `factor` (exact decimal: base units per unit) and decimals in `unit_decimals.csv`; each source code gets a `unit_map.csv` row (`source_system`, `unit_code` → `unit_key`; a `measure_key_pattern` only where the code's meaning depends on the measure, as WDI "as named"); an unmapped code stays as published and is reported (`dim_unit.mapped`, test `kpi_unit_unmapped`). A KPI is normalised only in the KPI layer (`poc_concept_metrics`): the target unit is the `kpi_measure.csv` `unit_key`, else the KPI's; the metrics `value` is converted by pure scale (same `base_unit_key`, test `kpi_unit_base`), with `value_published` and `unit_published` beside it. Targets: counts in single units, money in the KPI's scale per currency (`mln_eur`, `mln_pln`, `mln_usd`), area in `km2`. A source that publishes a share between 0 and 1 keeps it and maps to `share` (base `pct`, factor 100; Findex); a ratio per 100 people of the reference group maps to `pct` (UN WPP old-age dependency). Currencies, index bases and price bases are never converted; multiplier and currency are part of the unit (`mln_ncu`), price base and seasonal adjustment belong to the measure. |
+| **Units** | Values are stored as published (D33): `unit_code` and `unit_name` as the source publishes them, no conversion or rescaling in Silver or the build stage (a source in thousands stays in thousands, with its own unit). Each unit is a `unit.csv` row with `base_unit_key` and `factor` (exact decimal: base units per unit) and decimals in `unit_decimals.csv`; each source code gets a `unit_map.csv` row (`source_system`, `unit_code` → `unit_key`; a `measure_key_pattern` only where the code's meaning depends on the measure, as WDI "as named"); an unmapped code stays as published and is reported (`dim_unit.mapped`, test `kpi_unit_unmapped`). A KPI is normalised only in the KPI layer (`gold.bridge_kpi_measure`, applied by `warehouse/kpi.py` on export, D51): the target unit is the `kpi_measure.csv` `unit_key`, else the KPI's; the exported `value` is converted by pure scale (same `base_unit_key`, test `kpi_unit_base`), with `value_published` and `unit_published` beside it. Targets: counts in single units, money in the KPI's scale per currency (`mln_eur`, `mln_pln`, `mln_usd`), area in `km2`. A source that publishes a share between 0 and 1 keeps it and maps to `share` (base `pct`, factor 100; Findex); a ratio per 100 people of the reference group maps to `pct` (UN WPP old-age dependency). Currencies, index bases and price bases are never converted; multiplier and currency are part of the unit (`mln_ncu`), price base and seasonal adjustment belong to the measure. |
 | **Measure and breakdowns** | `measure_key` = `<source>:<block>:<unit>[:<measure codes>]` (full-coverage Gold, D35: `…@<frequency>` at the end, [gold-coverage.md](gold-coverage.md)); everything else that splits a series goes to `breakdown_json` with source codes as published. Totals (`TOTAL`, `T`, `ogółem`) set `is_total = true`; sex goes to `sex_code` (`T`, `M`, `F`). |
 | **Domain** | Every KPI has one `subgroup_key`, the key of a group or subgroup row of `warehouse/seeds/domain.csv` (12 domains: economy, finance, business, labour, population, health, education, society, housing, environment, transport, state; groups and subgroups below them, CSA codes attached). Add a group or subgroup row only when no existing one fits, in the same PR. |
 | **Source and status** | `source_system` is the `source.csv` key; `observation_status_key` maps the source's flags to `dim_observation_status` (`ok` when the source has none); rows without a value are not loaded. |
@@ -227,5 +228,5 @@ reported, never forced.
    and any `--apply`/`--delete` Ops run only for a Task whose Epic cites an owner decision,
    O8; otherwise it is an owner action).
 5. Silver models with tests; scheduled; the source is green.
-6. In Gold; KPIs with metrics where the source publishes KPIs.
+6. In Gold; KPIs defined in the semantic layer where the source publishes KPIs.
 7. Portal shows the source; `platform_inventory` claims every table and folder.

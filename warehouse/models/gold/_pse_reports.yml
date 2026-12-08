@@ -21,11 +21,3 @@ models:
         tests: [not_null, {accepted_values: {arguments: {values: [PL]}}}]
       - name: value
         tests: [not_null]
-  - name: poc_metrics_electricity_price_rce
-    description: Metrics view of the draft KPI electricity_price_rce (PSE market energy price RCE, daily mean, Poland).
-  - name: poc_metrics_electricity_demand
-    description: Metrics view of the draft KPI electricity_demand (PSE power demand of the national power system, daily mean).
-  - name: poc_metrics_wind_generation
-    description: Metrics view of the draft KPI wind_generation (PSE wind generation, daily mean, Poland).
-  - name: poc_metrics_pv_generation
-    description: Metrics view of the draft KPI pv_generation (PSE photovoltaic generation, daily mean, Poland).

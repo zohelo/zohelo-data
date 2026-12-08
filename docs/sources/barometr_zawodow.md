@@ -46,7 +46,7 @@ observations: `barometr_zawodow:forecast:occupations:<category_key>` = the numbe
 puts in the category, per area (Poland and the 16 voivodeships) and forecast year, annual, `date_key` = 1 January of
 the forecast year, unit `occupations`, observation status `forecast` on every row. Every category an edition uses gets a row for every area of that edition, 0
 when the area has none (each poster lists every occupation assessed for it). Voivodeship counts do not add up to
-Poland (each area has its own list). Draft KPI `occupations_deficit_forecast` (metrics model, value bound, v2 map row).
+Poland (each area has its own list). Draft KPI `occupations_deficit_forecast` (KPI metric, value bound, v2 map row).
 
 Left out: the powiat posters (the publication form's powiat option; not read), the voivodeship and national reports'
 commentary, the occupation-to-KZiS correspondence printed in the reports' occupation list, and the Barometr's second

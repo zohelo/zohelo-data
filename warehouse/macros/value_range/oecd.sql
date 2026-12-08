@@ -9,6 +9,5 @@
             ['cli_oecd', '%', '0', '500'],
             ['consumer_confidence_oecd', '%', '0', '500'],
         ],
-        'models': [],
     }) }}
 {% endmacro %}

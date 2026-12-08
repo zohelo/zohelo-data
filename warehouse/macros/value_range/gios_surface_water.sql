@@ -5,6 +5,5 @@
         'bounds': [
             ['surface_water_good_status_share', '%', '0', '100'],
         ],
-        'models': ['poc_metrics_surface_water_good_status_share'],
     }) }}
 {% endmacro %}

@@ -15,10 +15,6 @@ models:
         tests: [not_null]
       - name: value
         tests: [not_null]
-  - name: poc_metrics_localities
-    description: >-
-      Gold PoC metrics view of concept localities (draft): localities in the state register of geographical names
-      (GUGiK PRNG, all kinds), Poland, voivodeships, powiats and gminas, at the export date (macros/poc_metrics.sql).
   - name: prng_object
     description: >-
       Gold entity table (register source, #3531): one row per named object of the GUGiK state register of geographical

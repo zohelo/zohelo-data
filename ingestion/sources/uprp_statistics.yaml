@@ -29,17 +29,9 @@ bronze: [bronze.uprp_statistics_cells, bronze.uprp_statistics_rejected_files]
 silver: [silver.uprp_statistics_counts]
 gold:
   - gold.build_uprp_statistics
-  - gold.metrics_patent_applications
-  - gold.metrics_patents_granted
-  - gold.metrics_trademark_applications
-  - gold.metrics_industrial_design_applications
 full_rebuild:   # model: {rows: ceiling} (owner policy #822); measured in the PR's Dev trial
   uprp_statistics_counts: {rows: 800}  # 535: 48 table rows x 11 years (2015-2025), validations 9, less 2 cells
   poc_build_uprp_statistics: {rows: 800}  # 535, one per Silver row
-  poc_metrics_patent_applications: {rows: 30}  # 11 years
-  poc_metrics_patents_granted: {rows: 30}
-  poc_metrics_trademark_applications: {rows: 30}
-  poc_metrics_industrial_design_applications: {rows: 30}
 
 bronze_latest_only: true   # policy #822/#845
 # Refresh policy for all layers (D32): seven yearly PDF reports, about 1,700 table cells; one new file a year;

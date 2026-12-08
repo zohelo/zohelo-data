@@ -10,9 +10,5 @@
             ['electricity_price_households', '%', '0.1', '3'],
             ['gas_import_price_eu_efta', '%', '5', '3000'],
         ],
-        'models': [
-            'poc_metrics_electricity_price_competitive_annual', 'poc_metrics_electricity_price_competitive_quarterly',
-            'poc_metrics_electricity_price_households', 'poc_metrics_gas_import_price_eu_efta',
-        ],
     }) }}
 {% endmacro %}

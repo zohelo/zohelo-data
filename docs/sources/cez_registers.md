@@ -67,7 +67,7 @@ manufacturers of products). Dev trial 46697794376 (1 Dec 2026, Silver built from
 pharmacies and all 1,099 wholesalers matched, 9 inactive pharmacies keep the former powiat name "jeleniogórski" (now
 karkonoski) and stay `_X`; active counts per voivodeship, powiat and Poland equal the build stage.
 
-Draft KPIs `active_pharmacies`, `medicinal_products_registered`, `active_pharmaceutical_wholesalers` (no metrics models
+Draft KPIs `active_pharmacies`, `medicinal_products_registered`, `active_pharmaceutical_wholesalers` (no KPI metrics
 yet; per 10,000 residents needs the population join).
 
 Dev trial 46598429049 (final code): 3 files, 109.8 MB, in 234 s, the second Landing run downloaded nothing; Bronze

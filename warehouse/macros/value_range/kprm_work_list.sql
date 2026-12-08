@@ -5,6 +5,5 @@
         'bounds': [
             ['government_drafts_published', '%', '1', '500'],
         ],
-        'models': ['poc_metrics_government_drafts_published'],
     }) }}
 {% endmacro %}

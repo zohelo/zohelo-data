@@ -523,12 +523,14 @@ def registrations(files: list[Path]) -> tuple[dict[str, dict], list[str]]:
 VALUE_RANGES = Path("warehouse/macros/value_range")
 MACRO_NAME = re.compile(r"\{%-?\s*macro\s+(\w+)\s*\(")
 VALUE_RANGE_CALL = re.compile(r"\bpoc_value_range__\w+")
+VALUE_RANGE_MODELS = re.compile(r"['\"]models['\"]\s*:")
 
 
 def value_ranges(files: list[Path]) -> list[str]:
-    """A source's value-range bounds for the tests metrics_value_range and kpi_value_range:
+    """A source's value-range bounds for the test kpi_value_range:
     warehouse/macros/value_range/<source_system>.sql is named after a declared source and defines one macro,
-    poc_value_range__<source_system>(), and no file elsewhere defines one. No model calls such a macro:
+    poc_value_range__<source_system>(), which returns {'bounds': [...]} only (the `models` lists went with the
+    metrics tables, #3609), and no file elsewhere defines one. No model calls such a macro:
     warehouse/changed.py leaves these files out of every build fingerprint, so a bound change rebuilds nothing; a model
     reading them would not be rebuilt when they change."""
     problems = []
@@ -541,6 +543,8 @@ def value_ranges(files: list[Path]) -> list[str]:
                 problems.append(f"{f}: the file name must be a source_system (ingestion/sources/{f.stem}.yaml)")
             if MACRO_NAME.findall(text) != [f"poc_value_range__{f.stem}"]:
                 problems.append(f"{f}: define exactly one macro, poc_value_range__{f.stem}()")
+            if VALUE_RANGE_MODELS.search(text):
+                problems.append(f"{f}: return {{'bounds': [...]}} only; `models` went with the metrics tables (#3609)")
             continue
         if f.parts[:2] == ("warehouse", "macros"):
             for name in MACRO_NAME.findall(text):
@@ -589,82 +593,7 @@ def gold_blocks(files: list[Path]) -> list[str]:
     problems += [f"{m} is a Gold build stage but not declared: {declare}" for m in stages - set(entries)]
     problems += [f"{m} is tagged gold_block but not declared: {declare}" for m in tagged - set(entries)]
     problems += [f"{m} is declared a Gold block but not tagged gold_block" for m in set(entries) - tagged]
-    problems += scoped_metrics(files, entries)
     return sorted(problems)
-
-
-METRICS_MODEL = re.compile(
-    r"\{\{\s*config\(alias='metrics_([a-z0-9_]+)'\)\s*\}\}\s*(?:\{#.*?#\}\s*)?"
-    r"\{\{\s*poc_concept_metrics\('([a-z0-9_]+)'\)\s*\}\}\s*",
-    re.S,
-)
-BLOCK_SOURCE_SYSTEMS = re.compile(r"['\"]source_systems['\"]\s*:\s*\[([^\]]*)\]")
-SOURCE_LITERAL = re.compile(r"'([a-z0-9_]+)'\s+as\s+source_system\b")
-# warehouse/changed.py: the sources left out of the metrics scope inputs and the data test that enforces it (#3204 A2).
-OUTSIDE_METRICS = re.compile(r"^OUTSIDE_METRICS\s*=\s*\(([^)]*)\)", re.M)
-OUTSIDE_METRICS_TEST = re.compile(r"^OUTSIDE_METRICS_TEST\s*=\s*\"([^\"]+)\"", re.M)
-
-
-def scoped_metrics(files: list[Path], entries: dict[str, str]) -> list[str]:
-    """What block-scoped metrics (warehouse/changed.py, #3204) relies on. Every poc_metrics_<kpi>.sql is exactly
-    `config(alias='metrics_<kpi>')`, an optional comment and `poc_concept_metrics('<kpi>')`: the planner takes the
-    concept from that call. A source_system maps to one Gold block: its declaration (`entries`: block → source)
-    or the block's config meta `source_systems`, never two blocks. A block writes only the source_systems it is
-    declared for (each `'<x>' as source_system` literal in its SQL): an undeclared one would be missed by the
-    metrics of that source's KPIs."""
-    problems = []
-    owner: dict[str, str] = {}
-    for model, source in sorted(entries.items()):
-        path = ROOT / "warehouse/models/gold" / f"{model}.sql"
-        text = path.read_text() if path.exists() else ""
-        meta = BLOCK_SOURCE_SYSTEMS.search(text)
-        declared_sources = {source} | (set(re.findall(r"['\"](\w+)['\"]", meta.group(1))) if meta else set())
-        for name in sorted(declared_sources):
-            if name in owner and owner[name] != model:
-                problems.append(f"source_system {name} is declared under two Gold blocks: {owner[name]} and {model}")
-            owner.setdefault(name, model)
-        for literal in sorted(set(SOURCE_LITERAL.findall(text)) - declared_sources):
-            problems.append(
-                f"{model}: writes source_system '{literal}' but is declared for {sorted(declared_sources)}; add it to "
-                "config meta source_systems (warehouse/changed.py block_sources)"
-            )
-    problems += outside_metrics()
-    for f in files:
-        if f.parts[:3] != ("warehouse", "models", "gold") or not f.stem.startswith("poc_metrics_"):
-            continue
-        if f.suffix != ".sql" or not (ROOT / f).exists():
-            continue
-        found = METRICS_MODEL.fullmatch((ROOT / f).read_text())
-        if not found or found.group(1) != f.stem[len("poc_metrics_") :] or found.group(2) != found.group(1):
-            kpi = f.stem[len("poc_metrics_") :]
-            problems.append(
-                f"{f}: a metrics model is exactly {{{{ config(alias='metrics_{kpi}') }}}}, an optional comment and "
-                f"{{{{ poc_concept_metrics('{kpi}') }}}} (warehouse/changed.py scopes it by that concept)"
-            )
-    return problems
-
-
-def outside_metrics() -> list[str]:
-    """A source that warehouse/changed.py leaves out of the metrics scope inputs (OUTSIDE_METRICS) is safe only while
-    the data test OUTSIDE_METRICS_TEST runs: it must exist, read poc_dim_measure and poc_concept_measures, and not be
-    disabled or lowered to a warning (#3204 PR A2)."""
-    text = (ROOT / "warehouse/changed.py").read_text()
-    listed = OUTSIDE_METRICS.search(text)
-    names = re.findall(r"['\"]([\w.]+)['\"]", listed.group(1)) if listed else []
-    if not names:
-        return []
-    found = OUTSIDE_METRICS_TEST.search(text)
-    test = ROOT / found.group(1) if found else None
-    if test is None or not test.is_file():
-        return [f"warehouse/changed.py: OUTSIDE_METRICS {names} needs its data test (OUTSIDE_METRICS_TEST) to exist"]
-    sql = test.read_text()
-    problems = []
-    for model in ("poc_dim_measure", "poc_concept_measures"):
-        if not re.search(r"ref\(\s*['\"]" + model + r"['\"]\s*\)", sql):
-            problems.append(f"{test.relative_to(ROOT)}: must read {model} (it guards OUTSIDE_METRICS {names})")
-    if re.search(r"enabled\s*=\s*false|severity\s*=\s*['\"]warn", sql, re.I):
-        problems.append(f"{test.relative_to(ROOT)}: must stay enabled at error severity (it guards OUTSIDE_METRICS)")
-    return problems
 
 
 SILVER_ALIAS = GOLD_ALIAS
@@ -1657,63 +1586,28 @@ def _schema_problems(value: object, schema: dict, where: str) -> list[str]:
 
 
 def semantic_models() -> list[str]:
-    """Every published KPI of the kpi rows (warehouse/seed_rows/kpi/) has a metrics model and a semantic model on it.
-
-    A metrics table holds every source of its concept, each in its own unit and at every geography level, and
-    MetricFlow has no required filter (#2509): every semantic model on a metrics table declares the categorical
-    dimensions source_system, unit and frequency (and geography_level when it has the poc_geography entity), and
-    every metric on it says in its description that it is of ONE source, ONE unit (and ONE geography level)."""
+    """No semantic model reads a metrics table (gold.metrics_<kpi>, poc_metrics_*): the tables were deleted in P1 of
+    the Gold redesign (#3609, D51) and KPIs are metrics on the facts (O55); then the KPI metric rules (kpi_metrics)."""
     semantic = yaml.safe_load((ROOT / "warehouse" / "semantic_models" / "gold.yml").read_text(encoding="utf-8"))
-    problems = []
-    models = set()
-    measure_geo: dict[str, bool] = {}
-    for entry in semantic.get("semantic_models") or []:
-        match = re.fullmatch(r"ref\('(?:poc_)?metrics_(\w+)'\)", str(entry.get("model", "")).strip())
-        if not match:
-            continue
-        models.add(match.group(1))
-        has_geo = any(e.get("name") == "poc_geography" for e in entry.get("entities") or [])
-        required = {"source_system", "unit", "frequency"} | ({"geography_level"} if has_geo else set())
-        declared = {d.get("name") for d in entry.get("dimensions") or [] if d.get("type") == "categorical"}
-        for name in sorted(required - declared):
-            problems.append(f"semantic models: {entry.get('name')} has no categorical dimension {name} (#2509)")
-        for measure in entry.get("measures") or []:
-            measure_geo[measure.get("name")] = has_geo
-    for metric in semantic.get("metrics") or []:
-        measure = (metric.get("type_params") or {}).get("measure")
-        measure = measure.get("name") if isinstance(measure, dict) else measure
-        if measure not in measure_geo:
-            continue
-        text = " ".join(str(metric.get("description") or "").lower().split())
-        needed = ["one source", "one unit"] + (["one geography level"] if measure_geo[measure] else [])
-        for phrase in needed:
-            if phrase not in text:
-                problems.append(
-                    f'semantic models: metric {metric.get("name")} description does not say "{phrase}" (#2509)'
-                )
-    from warehouse import seed_rows
-
-    for row in seed_rows.rows("kpi"):
-        if row["status"] != "published":
-            continue
-        k = row["kpi_key"]
-        if k not in models:
-            problems.append(f"semantic models: published KPI {k} has no semantic model on metrics_{k}")
-        if not (ROOT / "warehouse" / "models" / "gold" / f"poc_metrics_{k}.sql").exists():
-            problems.append(f"semantic models: published KPI {k} has no warehouse/models/gold/poc_metrics_{k}.sql")
+    problems = [
+        f"semantic models: {entry.get('name')} reads a metrics table ({entry.get('model')}); KPIs are metrics on "
+        "the facts under semantic_models/kpi/ (O55, D51)"
+        for entry in semantic.get("semantic_models") or []
+        if METRICS_TABLE.search(str(entry.get("model", "")))
+    ]
     return problems + kpi_metrics(semantic)
 
 
+METRICS_TABLE = re.compile(r"\bref\(\s*['\"](?:poc_)?metrics_\w+['\"]\s*\)|\bgold\.metrics_\w+")
 KPI_FACT_ENTITIES = {"series", "measure", "geography"}
 
 
 def kpi_metrics(semantic: dict) -> list[str]:
     """Gold redesign P1 (#3609): the KPI metric files under warehouse/semantic_models/kpi/ are exactly what
-    `python -m warehouse.semantic` generates, every published KPI has one, and while the metrics models exist
-    (ops/gold_shape.yaml `metrics_models` not empty) the defined KPIs are exactly those models (decision C: P1
-    publishes the same set). The semantic models they read keep what their filters and #2509 need: each fact
-    model the entities series, measure, geography and the dimensions source_system, geography_key; measure the
-    dimensions unit and kpi_keys; geography the dimension geography_level; series the dimension is_total."""
+    `python -m warehouse.semantic` generates and every published KPI has one. The semantic models they read keep
+    what their filters and #2509 need: each fact model the entities series, measure, geography and the dimensions
+    source_system, geography_key; measure the dimensions unit and kpi_keys; geography the dimension
+    geography_level; series the dimension is_total."""
     from warehouse import seed_rows
     from warehouse import semantic as kpi_semantic
 
@@ -1739,13 +1633,6 @@ def kpi_metrics(semantic: dict) -> list[str]:
     for row in seed_rows.rows("kpi"):
         if row["status"] == "published" and row["kpi_key"] not in defined:
             problems.append(f"semantic models: published KPI {row['kpi_key']} has no semantic_models/kpi file")
-    spec = yaml.safe_load((ROOT / GOLD_SHAPE).read_text(encoding="utf-8"))
-    metrics_models = {m.removeprefix("poc_metrics_") for m in spec["grandfathered"].get("metrics_models") or []}
-    if metrics_models:
-        for key in sorted(defined - metrics_models):
-            problems.append(f"semantic models: kpi/{key}.yml defines a KPI without a metrics model during P1 (#3609)")
-        for key in sorted(metrics_models - defined):
-            problems.append(f"semantic models: metrics model of {key} has no kpi/{key}.yml (#3609)")
     return problems
 
 

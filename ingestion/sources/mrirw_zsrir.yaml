@@ -27,14 +27,11 @@ archive_policy:
   prune: report
 bronze: [bronze.mrirw_zsrir_cells, bronze.mrirw_zsrir_rejected_files]
 silver: [silver.mrirw_zsrir_prices]
-gold: [gold.build_mrirw_zsrir, gold.metrics_milk_purchase_price, gold.metrics_pig_purchase_price, gold.metrics_wheat_purchase_price]
+gold: [gold.build_mrirw_zsrir]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   # measured in Dev trial 45705794335 (issues of week 46/2026); growth about 160 rows a year
   mrirw_zsrir_prices: {rows: 4800}  # 3,208
   poc_build_mrirw_zsrir: {rows: 4500}  # 3,007
-  poc_metrics_milk_purchase_price: {rows: 400}  # 270
-  poc_metrics_pig_purchase_price: {rows: 90}  # 58
-  poc_metrics_wheat_purchase_price: {rows: 360}  # 240
 
 bronze_latest_only: true   # policy #822/#845: a Bronze load removes superseded versions
 # Refresh policy for all layers (D32): three workbooks of 1-3 MB a week and a few thousand Silver rows, no changed-since

@@ -5,6 +5,5 @@
         'bounds': [
             ['area', '%', '0', '1e5'],
         ],
-        'models': [],
     }) }}
 {% endmacro %}
