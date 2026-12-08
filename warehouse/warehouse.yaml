@@ -82,6 +82,7 @@ gold: [gold.frequency,  # seed warehouse/seeds/frequency.csv
        gold.metrics_lei_issued, gold.metrics_vat_whitelist_entries,  # registry counts GLEIF, MF white list (#2740), draft until checked
        gold.geo_unit, gold.geo_neighbour, gold.metrics_area,  # PRG/TERYT geography blocks (#2739): areas, centroids, contiguity
        gold.metrics_external_debt_stocks, gold.metrics_external_debt_gni, gold.metrics_external_debt_service, gold.metrics_external_debt_service_gni, gold.metrics_external_debt_service_exports,  # World Bank IDS (#2819), draft until checked
+       gold.metrics_deaths, gold.metrics_live_births, gold.metrics_net_migration, gold.metrics_population_usual_residence, gold.metrics_unemployment_rate_monthly_sa, gold.metrics_dwellings_completed, gold.metrics_population_density, gold.metrics_employment_rate_15plus, gold.metrics_gold_price,  # Eurostat, GUS BDL, WDI, NBP and others (#3602), draft until checked
        gold.coverage,   # coverage: not dbt, each source's bronze.verify writes its rows (ingestion/common/coverage.py)
        gold.dim_dataset,  # catalogue: one row per source block (from gold.coverage)
        gold.dimension, gold.dimension_alias, gold.dim_dimension,  # catalogue: axes
@@ -238,6 +239,16 @@ full_rebuild:   # model: {rows: ceiling}
   poc_metrics_employment_enterprise: {rows: 7000}  # 4,598 (Dev trial 43292078190)
   poc_metrics_median_wage: {rows: 1700}  # 1,097 (Dev trial 43292078190)
   poc_metrics_price_m2_secondary: {rows: 4300}  # 2,853 (Dev trial 43292078190)
+  # #3602 (Dev trial 48024845680, production Gold of 8 Dec): 1.5 x measured
+  poc_metrics_deaths: {rows: 4600}  # 3,072: Eurostat 59 areas, 1960-2025
+  poc_metrics_live_births: {rows: 16000}  # 10,738: Eurostat 3,106 and GUS BDL 7,632
+  poc_metrics_net_migration: {rows: 31000}  # 20,542: Eurostat 3,052 and WDI 17,490
+  poc_metrics_population_usual_residence: {rows: 26000}  # 17,468: Eurostat DEMO_PJAN and DEMO_R_PJANAGGR3
+  poc_metrics_unemployment_rate_monthly_sa: {rows: 61000}  # 40,445: Eurostat 14,655, UNECE 14,949, World Bank GEM 10,841
+  poc_metrics_dwellings_completed: {rows: 11500}  # 7,645: GUS BDL 2010-2025, down to powiats
+  poc_metrics_population_density: {rows: 9500}  # 6,349: GUS BDL 2010-2025, Poland, voivodeships, powiats
+  poc_metrics_employment_rate_15plus: {rows: 12500}  # 8,211: WDI 235 areas
+  poc_metrics_gold_price: {rows: 5300}  # 3,513: one daily series since 2 Jan 2013, about 250 rows a year
   dim_dataset: {rows: 40000}
   # Code lists kept as rows per source (warehouse/seed_rows/, D36): they grow with every source by review, not
   # with data, so the ceilings are far above today's rows (13 Nov: 50, 42, 138, 265, 192, 67, 211, 67).
