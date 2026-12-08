@@ -54,6 +54,21 @@ models:
     columns:
       - name: observation_status_key
         tests: [not_null, unique]
+  - name: bridge_kpi_measure
+    description: >-
+      KPI × activated measure with the units of the KPI layer (Gold redesign P1, #3609; D33): the target unit, the
+      source unit from unit_map.csv and the pure-scale ratio between them. Facts keep values as published; a KPI
+      value is value × ratio where ratio is set. One row per KPI and measure (best-priority pattern).
+    tests:
+      - unique:
+          column_name: "kpi_key || '|' || measure_key"
+    columns:
+      - name: kpi_key
+        tests: [not_null]
+      - name: measure_key
+        tests: [not_null]
+      - name: source_system
+        tests: [not_null]
   - name: poc_dim_measure
     description: >-
       The measure catalogue: activated measures (from the build stages) and every other block the

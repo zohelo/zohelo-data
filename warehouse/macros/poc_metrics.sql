@@ -10,8 +10,8 @@
    scale: published value × factor(source unit) / factor(target unit), unit.csv, with the published
    decimals shifted by the factor (poc_rescale). The source unit is the unit_map.csv row of
    the measure's unit code. `value_published` and `unit_published` keep what the source published.
-   No conversion when the code has no unit_map row (reported by test metrics_unit_unmapped) or the
-   two units have different bases (test metrics_unit_base fails): then `value` stays as published and
+   No conversion when the code has no unit_map row (reported by test kpi_unit_unmapped) or the
+   two units have different bases (test kpi_unit_base fails): then `value` stays as published and
    `unit` is the published unit code, never a target the value is not in. Currencies, index bases and
    price bases are never converted. #}
 {% macro poc_concept_metrics(concept_key) %}
@@ -104,26 +104,4 @@ where s.is_total and f.geography_key <> '_X'
     left join {{ ref('unit') }} as su on su.unit_key = src.unit_key
     left join {{ ref('unit') }} as tu on tu.unit_key = tgt.unit_key
     {% if concept_key is not none %}where cm.concept_key = '{{ concept_key }}'{% endif %}
-{% endmacro %}
-
-{# A value converted by pure scale (D33). For a power-of-ten ratio (every unit.csv factor today) the decimal point
-   of the published value's shortest decimal text is moved by the ratio's exponent and the text is read back, so
-   the result is the double nearest to the exact decimal (1035491784197.4406 US$ → 1035491.7841974406 million US$,
-   12.3 thousand → 12300) with the published decimals shifted by the factor and no float artefacts; any other ratio
-   multiplies. NaN and infinite values are returned as they are. #}
-{% macro poc_rescale(value, ratio) %}
-    case
-        when not isfinite(cast({{ value }} as double)) then cast({{ value }} as double)
-        when abs(log10({{ ratio }}) - round(log10({{ ratio }}))) < 1e-9 then cast(
-            regexp_extract(cast(cast({{ value }} as double) as varchar), '^[^eE]*')
-            || 'e'
-            || cast(
-                coalesce(try_cast(regexp_extract(cast(cast({{ value }} as double) as varchar), '[eE]([-+]?[0-9]+)', 1) as integer), 0)
-                + cast(round(log10({{ ratio }})) as integer)
-                as varchar
-            )
-            as double
-        )
-        else cast({{ value }} as double) * {{ ratio }}
-    end
 {% endmacro %}

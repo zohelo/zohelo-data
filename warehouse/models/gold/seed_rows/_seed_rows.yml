@@ -53,7 +53,7 @@ models:
       (a LIKE pattern, empty = every measure of the code) maps a code whose meaning depends on the measure: World
       Bank WDI publishes the unit only in the indicator name ("as named"), GUS BDL "-" is dimensionless; the
       longest matching pattern wins. A code without a row stays as published and is reported (dim_unit
-      `mapped`, test metrics_unit_unmapped).
+      `mapped`, test kpi_unit_unmapped).
     tests:
       - unique:
           arguments:
