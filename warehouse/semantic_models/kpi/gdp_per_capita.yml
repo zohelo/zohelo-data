@@ -2,7 +2,7 @@
 metrics:
   - name: gdp_per_capita
     label: "GDP per capita"
-    description: "GDP per capita Values as published, of ONE source, ONE unit and ONE geography level; annual; average over the chosen areas and periods."
+    description: "Gross domestic product divided by the population: Eurostat in euro per inhabitant, the World Bank and the UN in US dollars, at current prices; Our World in Data (Maddison Project Database) in international dollars at 2011 prices. Values as published, of ONE source, ONE unit and ONE geography level; annual; average over the chosen areas and periods."
     type: simple
     type_params: {measure: value_avg_a}
     filter: |
