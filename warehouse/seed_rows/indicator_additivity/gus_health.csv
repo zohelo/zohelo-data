@@ -1,0 +1,4 @@
+source_system,measure_key_pattern,additivity,evidence
+gus_health,gus_health:health_care_resources:beds:beds,semi_additive_time,"sum KPI hospital_beds (Beds in general hospitals, beds): a stock: a count at a date or a period average, so areas and breakdowns add up but periods do not"
+gus_health,gus_health:health_care_resources:persons:doctors,semi_additive_time,"sum KPI doctors_working (Doctors working in health care, persons): a stock: a count at a date or a period average, so areas and breakdowns add up but periods do not"
+gus_health,gus_health:health_care_resources:persons:nurses,semi_additive_time,"sum KPI nurses_working (Nurses working in health care, persons): a stock: a count at a date or a period average, so areas and breakdowns add up but periods do not"

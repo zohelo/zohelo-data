@@ -1,0 +1,3 @@
+source_system,measure_key_pattern,additivity,evidence
+cez_care_reports,cez_care_reports:mz06:number:school_nurses_all_c09,semi_additive_time,"sum KPI pupils_school_nurse_active_care (Pupils under active care of school nurses, number): a stock: a count at a date or a period average, so areas and breakdowns add up but periods do not"
+cez_care_reports,cez_care_reports:mz11:number:phc_declarations_c02,semi_additive_time,"sum KPI phc_declared_persons (Persons declared to a primary health care doctor, number): a stock: a count at a date or a period average, so areas and breakdowns add up but periods do not"

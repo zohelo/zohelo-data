@@ -67,6 +67,7 @@ gold: [gold.frequency,  # seed warehouse/seeds/frequency.csv
        gold.geography_v2, gold.unit_decimals, gold.kpi_member,  # code lists of published contract v2 (docs/published.md); unit_decimals in warehouse/seed_rows/
        gold.measure_name,  # warehouse/seed_rows/measure_name/ (D36): bilingual measure names of batch-labels.yml (O47)
        gold.measure_catalog,  # dim_measure with the names of gold.measure_name; read by zohelo-bi's catalogue
+       gold.dim_indicator, gold.indicator_additivity,  # indicator dimension with additivity; warehouse/seed_rows/indicator_additivity/ (D36; Gold redesign P2, #3633)
        gold.news_outlet,  # seed news_outlet.csv: outlets of the news feeds (topics, O32)
        gold.topic, gold.topic_kpi, gold.topic_keyword, gold.topic_signal, gold.release_kpi,  # topic seeds (O32, docs/topics.md)
        gold.topic_matches, gold.topic_daily, gold.topic_rank, gold.topic_quality,  # topics Gold (O32, docs/topics.md)
@@ -99,6 +100,7 @@ full_rebuild:   # model: {rows: ceiling}
   poc_dim_geography: {rows: 120000}
   poc_dim_measure: {rows: 40000}
   poc_measure_catalog: {rows: 40000}  # one row per dim_measure row
+  poc_dim_indicator: {rows: 16500}  # 10,814 rows (Dev trial 48218259277, 9 Dec 2026) x 1.5
   poc_dim_observation_status: {rows: 1000}
   poc_dim_sex: {rows: 1000}  # seed sex (6 rows) and inferred keys of dim_series
   poc_dim_source: {rows: 1000}
@@ -122,5 +124,6 @@ full_rebuild:   # model: {rows: ceiling}
   unit: {rows: 3000}
   unit_map: {rows: 30000}
   unit_decimals: {rows: 3000}
+  indicator_additivity: {rows: 30000}  # 90 rows on 9 Dec (the measures of the sum KPIs); P4 adds the rest per source
   measure_name: {rows: 100000}  # one row per named measure (gold.dim_measure: about 20,000 on 27 Nov)
   dim_dimension: {rows: 1000}

@@ -1,0 +1,2 @@
+source_system,measure_key_pattern,additivity,evidence
+unhcr,unhcr:population_by_asylum:persons:refugees,semi_additive_time,"sum KPI refugees_hosted (Refugees hosted (end of year), persons): a stock: a count at a date or a period average, so areas and breakdowns add up but periods do not"

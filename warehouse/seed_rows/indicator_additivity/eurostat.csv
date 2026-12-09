@@ -1,0 +1,10 @@
+source_system,measure_key_pattern,additivity,evidence
+eurostat,eurostat:BOP_C6_Q:%:MIO_EUR:%:BAL,additive,"sum KPI current_account_components (Current account components, mln_eur): a flow: events or amounts of the period, so periods, areas and breakdowns add up"
+eurostat,eurostat:BOP_FDI6_FLOW:%:MIO_EUR:NI:DI__D__F,additive,"sum KPI fdi_inflow (Foreign direct investment inflow, mln_eur): a flow: events or amounts of the period, so periods, areas and breakdowns add up"
+eurostat,eurostat:DEMO_PJAN:NR,semi_additive_time,"sum KPI population (Population, persons): a stock: a count at a date or a period average, so areas and breakdowns add up but periods do not"
+eurostat,eurostat:ENV_AIR_GGE:THS_T:GHG,additive,"sum KPI ghg_emissions (Greenhouse gas emissions, mt_co2e): a flow: events or amounts of the period, so periods, areas and breakdowns add up"
+eurostat,eurostat:NAMA_10_A10:CP_MNAC:B1G,additive,"sum KPI gva_by_section (Gross value added, mln_ncu): a flow in national currency: periods and breakdowns of one area add up; areas only after conversion to one currency"
+eurostat,eurostat:NAMA_10_AN6:CP_MNAC,additive,"sum KPI gfcf_by_asset (Gross fixed capital formation by asset, mln_ncu): a flow in national currency: periods and breakdowns of one area add up; areas only after conversion to one currency"
+eurostat,eurostat:NAMA_10_GDP:CP_MEUR:B1GQ,additive,"sum KPI gdp_current_prices (GDP, current prices, mln_eur): a flow: events or amounts of the period, so periods, areas and breakdowns add up"
+eurostat,eurostat:NAMA_10_GDP:CP_MNAC:B1GQ,additive,"sum KPI gdp_current_prices (GDP, current prices, mln_ncu): a flow in national currency: periods and breakdowns of one area add up; areas only after conversion to one currency"
+eurostat,eurostat:NAMQ_10_GDP:CON_PPCH_SM:%,unknown,"sum KPI gdp_contributions (Contributions to GDP growth, pct_points): percentage-point contributions add up across GDP components of one area and period only, never across areas or periods (rate unit pct_points); declared unknown, not additive, until P4 settles a rule for them"

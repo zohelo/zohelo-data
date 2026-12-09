@@ -1,0 +1,2 @@
+source_system,measure_key_pattern,additivity,evidence
+sw_statistics,sw_statistics:t1_population:persons:total,semi_additive_time,"sum KPI prison_population (Persons held in prisons and remand centres, persons): a stock: a count at a date or a period average, so areas and breakdowns add up but periods do not"

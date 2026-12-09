@@ -1,0 +1,4 @@
+source_system,measure_key_pattern,additivity,evidence
+nfz_pharmacy_refunds,nfz_pharmacy_refunds:monthly_provisions:PLN:contribution_of_patient,additive,"sum KPI nfz_pharmacy_patient_payment (Patient payment for reimbursed medicines, mln_pln): a flow: events or amounts of the period, so periods, areas and breakdowns add up"
+nfz_pharmacy_refunds,nfz_pharmacy_refunds:monthly_provisions:PLN:refund,additive,"sum KPI nfz_pharmacy_refund (NFZ reimbursement of medicines dispensed by pharmacies, mln_pln): a flow: events or amounts of the period, so periods, areas and breakdowns add up"
+nfz_pharmacy_refunds,nfz_pharmacy_refunds:monthly_provisions:packages:quantity,additive,"sum KPI nfz_reimbursed_packages (Reimbursed medicine packages dispensed, medicine_packages): a flow: events or amounts of the period, so periods, areas and breakdowns add up"

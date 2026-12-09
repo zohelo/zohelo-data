@@ -1,0 +1,4 @@
+source_system,measure_key_pattern,additivity,evidence
+cez_registers,cez_registers:medicinal_products:medicinal_products:listed,semi_additive_time,"sum KPI medicinal_products_registered (Medicinal products in the register, medicinal_products): a stock: a count at a date or a period average, so areas and breakdowns add up but periods do not"
+cez_registers,cez_registers:pharmacies:facilities:active_pharmacies,semi_additive_time,"sum KPI active_pharmacies (Active pharmacies, facilities): a stock: a count at a date or a period average, so areas and breakdowns add up but periods do not"
+cez_registers,cez_registers:wholesalers:facilities:active_wholesalers,semi_additive_time,"sum KPI active_pharmaceutical_wholesalers (Active pharmaceutical wholesalers, facilities): a stock: a count at a date or a period average, so areas and breakdowns add up but periods do not"

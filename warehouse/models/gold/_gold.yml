@@ -115,6 +115,52 @@ models:
         description: True for _T (total), _Z (not applicable) and _U (unknown).
       - name: is_inferred
         description: True for a sex_key of dim_series that seed sex does not list (names null).
+  - name: poc_dim_indicator
+    description: >-
+      The indicator dimension (Gold redesign P2, #3633 items 7–8): one row per activated measure of dim_measure plus
+      the special members _Z and _U (is_special), with indicator_sk, the keys of its source and unit (source_sk,
+      unit_sk: the same poc_sk formula as dim_source and dim_unit), its conformed and base unit (unit_map, longest
+      pattern), its frequencies ('|A|Q|') and single frequency (else _U), and its additivity with the basis it was
+      decided on: declared (indicator_additivity), unit_rate (a rate unit is non_additive) or none (unknown).
+      tests/dim_indicator_rows.sql (activated measures + 2), dim_indicator_sum_kpi_additivity.sql (a sum KPI has no
+      non_additive measure), dim_indicator_unknown_share.sql (warn), indicator_additivity_pattern_ties.sql.
+    columns:
+      - name: indicator_sk
+        description: Surrogate key, poc_sk('indicator', [measure_key]) (macros/poc_keys.sql); never published.
+        tests: [not_null, unique]
+      - name: measure_key
+        tests: [not_null, unique]
+      - name: source_sk
+        description: poc_sk('source', [source_system]); joins dim_source.source_sk ('_U' for the special members).
+        tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('poc_dim_source'), field: source_sk}
+              config: {severity: warn}
+      - name: unit_sk
+        description: poc_sk('unit', [unit_key]), '_U' where the measure has no unit code; joins dim_unit.unit_sk.
+        tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('poc_dim_unit'), field: unit_sk}
+              config: {severity: warn}
+      - name: frequency
+        description: The measure's single frequency code, '_U' when it has several (or for a special member).
+        tests: [not_null]
+      - name: additivity
+        tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: [additive, semi_additive_time, non_additive, unknown]}
+      - name: additivity_basis
+        tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: [declared, unit_rate, 'none']}
+      - name: is_special
+        description: True for _Z (not applicable) and _U (unknown).
+      - name: is_inferred
+        description: Always false; every activated measure is a row.
   - name: bridge_kpi_measure
     description: >-
       KPI × activated measure with the units of the KPI layer (Gold redesign P1, #3609; D33): the target unit, the

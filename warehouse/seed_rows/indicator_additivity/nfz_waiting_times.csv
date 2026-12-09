@@ -1,0 +1,3 @@
+source_system,measure_key_pattern,additivity,evidence
+nfz_waiting_times,nfz_waiting_times:waiting_lists:persons:persons_awaiting:case1,semi_additive_time,"sum KPI waiting_list_persons (Persons awaiting healthcare on NFZ waiting lists, persons): a stock: a count at a date or a period average, so areas and breakdowns add up but periods do not"
+nfz_waiting_times,nfz_waiting_times:waiting_lists:waiting_lists:waiting_lists:case1,semi_additive_time,"sum KPI waiting_lists (NFZ waiting lists, waiting_lists): a stock: a count at a date or a period average, so areas and breakdowns add up but periods do not"

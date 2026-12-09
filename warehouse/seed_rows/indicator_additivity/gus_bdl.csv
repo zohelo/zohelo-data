@@ -1,0 +1,6 @@
+source_system,measure_key_pattern,additivity,evidence
+gus_bdl,gus_bdl:P2137:osoba,semi_additive_time,"sum KPI population (Population, persons): a stock: a count at a date or a period average, so areas and breakdowns add up but periods do not"
+gus_bdl,gus_bdl:P2837:osoba,semi_additive_time,"sum KPI employment_enterprise (Employment in the enterprise sector, persons): a stock: a count at a date or a period average, so areas and breakdowns add up but periods do not"
+gus_bdl,gus_bdl:P2861:osoba:przeciętna liczba emerytów i rencistów ogółem,semi_additive_time,"sum KPI pensioners (Pensioners, persons): a stock: a count at a date or a period average, so areas and breakdowns add up but periods do not"
+gus_bdl,gus_bdl:P2862:tys. zł:nakłady inwestycyjne w przedsiębiorstwach,additive,"sum KPI investment_outlays (Investment outlays of enterprises, thousand_pln): a flow: events or amounts of the period, so periods, areas and breakdowns add up"
+gus_bdl,gus_bdl:P2961:osoba,semi_additive_time,"sum KPI registered_unemployed (Registered unemployed, persons): a stock: a count at a date or a period average, so areas and breakdowns add up but periods do not"

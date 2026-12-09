@@ -1,0 +1,3 @@
+source_system,measure_key_pattern,additivity,evidence
+epo_statistics,epo_statistics:by_country:applications:applications,additive,"sum KPI european_patent_applications (European patent applications by country of residence of the applicant, applications): a flow: events or amounts of the period, so periods, areas and breakdowns add up"
+epo_statistics,epo_statistics:by_country:patents:grants,additive,"sum KPI european_patents_granted (European patents granted by country of residence of the patentee, ip_rights): a flow: events or amounts of the period, so periods, areas and breakdowns add up"

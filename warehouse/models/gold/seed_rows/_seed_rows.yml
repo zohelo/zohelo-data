@@ -91,3 +91,22 @@ models:
         tests: [not_null]
       - name: unclear
         tests: [not_null]
+  - name: indicator_additivity
+    description: >-
+      Declared additivity of measures (Gold redesign P2, #3633 item 8): source_system, a LIKE pattern on measure_key
+      (empty = every measure of the source; the longest matching pattern wins, test
+      indicator_additivity_pattern_ties), additivity and the evidence for it. Read by gold.dim_indicator.
+    tests:
+      - unique:
+          arguments:
+            column_name: "source_system || '|' || coalesce(measure_key_pattern, '')"
+    columns:
+      - name: source_system
+        tests: [not_null, {relationships: {arguments: {to: ref('source'), field: source_key}}}]
+      - name: additivity
+        tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: [additive, semi_additive_time, non_additive, unknown]}
+      - name: evidence
+        tests: [not_null]

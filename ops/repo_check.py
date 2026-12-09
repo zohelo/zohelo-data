@@ -1315,6 +1315,7 @@ SEED_KEYS = {
     "domain": ["domain_key"],
     "frequency": ["frequency_key"],
     "geography_v2": ["geography_key"],
+    "indicator_additivity": ["source_system", "measure_key_pattern"],
     "kpi": ["kpi_key"],
     "kpi_measure": ["kpi_key", "source_system", "measure_key_pattern"],
     "kpi_v2_map": ["v2_key", "source_key"],
@@ -1335,6 +1336,7 @@ SEED_KEYS = {
 SEED_ROW_OWNER = {
     "source": "source_key",
     "kpi_measure": "source_system",
+    "indicator_additivity": "source_system",
     "kpi_v2_map": "source_key",
     "unit_map": "source_system",
 }

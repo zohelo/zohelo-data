@@ -1,0 +1,3 @@
+source_system,measure_key_pattern,additivity,evidence
+irena_stat,irena_stat:elecstat:GWh:generation.total_renewable,additive,"sum KPI renewable_generation (Renewable electricity generation, gwh): a flow: events or amounts of the period, so periods, areas and breakdowns add up"
+irena_stat,irena_stat:elecstat:MW:capacity.total_renewable,semi_additive_time,"sum KPI renewable_capacity (Installed renewable electricity capacity, mw): a stock: a count at a date or a period average, so areas and breakdowns add up but periods do not"
