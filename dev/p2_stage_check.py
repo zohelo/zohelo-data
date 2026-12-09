@@ -25,7 +25,11 @@ def main() -> int:
         try:
             new = con.execute(f"select count(*) from r2.gold_stage.{name}").fetchone()[0]
         except Exception as exc:
-            problems.append(f"{name}: gold_stage missing ({type(exc).__name__})")
+            try:
+                old = con.execute(f"select count(*) from r2.gold.{name}").fetchone()[0]
+            except Exception:
+                old = "missing"
+            problems.append(f"{name}: gold_stage missing ({type(exc).__name__}); gold: {old}")
             continue
         try:
             old = con.execute(f"select count(*) from r2.gold.{name}").fetchone()[0]
@@ -41,11 +45,14 @@ def main() -> int:
         if a or b:
             problems.append(f"{name}: {a} rows only in gold_stage, {b} only in gold")
     grain = con.execute("select count(*) from r2.gold_stage.grain_check").fetchone()[0]
+    report_grain = con.execute("select * from r2.gold_stage.grain_check limit 10").fetchall()
+    old_grain = con.execute("select count(*) from r2.gold.grain_check").fetchone()[0]
     if grain:
         problems.append(f"grain_check: {grain} rows")
-    report = {"tables": len(names), "compared": len(counts), "grain_check": grain, "problems": problems}
-    (OUT / "p2_stage_check.json").write_text(json.dumps({**report, "counts": counts}, indent=1))
-    annotate("error" if problems else "notice", "p2 stage check", report)
+    report = {"tables": len(names), "compared": len(counts), "grain_check": grain, "grain_rows": report_grain,
+              "grain_check_old": old_grain, "problems": problems}  # fmt: skip
+    (OUT / "p2_stage_check.json").write_text(json.dumps({**report, "counts": counts}, indent=1, default=str))
+    annotate("error" if problems else "notice", "p2 stage check", json.loads(json.dumps(report, default=str)))
     return 1 if problems else 0
 
 

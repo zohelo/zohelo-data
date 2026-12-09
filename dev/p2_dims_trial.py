@@ -25,6 +25,7 @@ Exit 1 when any check fails. Delete dev/ before the PR.
 from __future__ import annotations
 
 import argparse
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -47,11 +48,15 @@ NEW_COLUMNS = ("is_special", "is_inferred")
 
 
 def compile_models() -> None:
+    from warehouse.build import TOPICS
+
     command = [
         "dbt", "compile", "--target", "prod", "--project-dir", str(WAREHOUSE), "--profiles-dir", str(WAREHOUSE),
-        "--select", *MODELS,
+        "--select", *MODELS, "--vars", json.dumps({"topics": TOPICS}),
     ]  # fmt: skip
-    subprocess.run(command, cwd=WAREHOUSE, check=True)
+    done = subprocess.run(command, cwd=WAREHOUSE, capture_output=True, text=True)
+    if done.returncode:
+        raise SystemExit(f"dbt compile failed: {(done.stdout + done.stderr)[-2000:]}")
 
 
 def compiled_sql(model: str) -> str:
