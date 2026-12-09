@@ -1,4 +1,4 @@
-"""Read-only probe for P3 PR 3 (#3659): the shape of gold.dim_series.breakdown_json before the dbt cut-over.
+"""Read-only probe for P3 PR 3 (#3659), run 2: datasets with more than eight breakdown dimensions; the shape of gold.dim_series.breakdown_json before the dbt cut-over.
 
 Reads production gold.dim_series (R2 attached READ_ONLY through ops.gold_keys.connect()); writes nothing. Reports:
 keys a JSON path cannot address ('.' or '[' in the key, which json_extract_string(breakdown_json, '$.' || key) in
@@ -20,30 +20,19 @@ from ops import gold_keys  # noqa: E402
 ESC = "replace(replace(replace({x}, '\\', '\\\\'), ';', '\\;'), '=', '\\=')"
 
 QUERIES = {
-    "rows": """select count(*), count(*) filter (where block_id is null), count(*) filter (where breakdown_json is null),
-                      count(distinct source_system), count(distinct source_system || ':' || block_id),
-                      count(distinct gold_block) from r2.gold.dim_series""",
-    "pathless_keys": """select source_system, k, count(*) from (select source_system, unnest(json_keys(breakdown_json)) as k
-                        from r2.gold.dim_series) where k like '%.%' or k like '%[%' or k like '%"%' group by all
-                        order by 3 desc limit 40""",
-    "non_string_values": """select source_system, json_type(e.value) as t, count(*) from r2.gold.dim_series as s,
-                            json_each(s.breakdown_json) as e where json_type(e.value) <> 'VARCHAR' group by all
-                            order by 3 desc limit 20""",
-    "repeated_keys": """select count(*) from r2.gold.dim_series
-                        where len(json_keys(breakdown_json)) <> len(list_distinct(json_keys(breakdown_json)))""",
-    "datasets_in_two_blocks": """select source_system, block_id, list(distinct gold_block) from r2.gold.dim_series
-                                 group by all having count(distinct gold_block) > 1 limit 20""",
-    "max_slots": """select max(n) from (select source_system, block_id, count(distinct k) as n from
-                    (select source_system, block_id, unnest(json_keys(breakdown_json)) as k from r2.gold.dim_series)
-                    group by all)""",
-    "label_json": """select source_system, count(*) from r2.gold.dim_series where breakdown_label_json is not null
-                     group by all order by 2 desc limit 30""",
-    "json_formats": """select source_system, regexp_matches(breakdown_json, '": "') as spaced, count(*)
-                       from r2.gold.dim_series group by all order by 1, 2 limit 120""",
-    "maps": """select 'map_sex', count(*) from r2.gold_stage.map_sex union all
-               select 'map_age', count(*) from r2.gold_stage.map_age""",
-    "measure_dimensions": "select count(*), count(distinct measure_key) from r2.gold.measure_dimensions",
-    "kpi_dimension": "select count(*) from r2.gold.kpi_dimension",
+    "slot_distribution": """with k as (select source_system, block_id, count(distinct key) as n from
+                            (select source_system, block_id, unnest(json_keys(breakdown_json)) as key from r2.gold.dim_series)
+                            group by all)
+                            select n, count(*) from k group by n order by n""",
+    "wide_datasets": """with s as (select source_system, block_id, breakdown_json, measure_key from r2.gold.dim_series),
+                        k as (select source_system, block_id, count(distinct key) as dims, list(distinct key) as keys from
+                              (select source_system, block_id, unnest(json_keys(breakdown_json)) as key from s) group by all),
+                        c as (select source_system, block_id, count(distinct breakdown_json) as combos,
+                              max(len(json_keys(breakdown_json))) as max_keys_per_combo, count(distinct measure_key) as measures,
+                              count(*) as series from s group by all)
+                        select k.source_system, k.block_id, k.dims, c.max_keys_per_combo, c.combos, c.measures, c.series,
+                               k.keys[1:12] from k join c using (source_system, block_id) where k.dims > 8 order by k.dims desc""",
+    "max_keys_per_combination": "select max(len(json_keys(breakdown_json))) from r2.gold.dim_series",
 }
 
 CANONICAL = f"""
@@ -64,18 +53,14 @@ from pairs group by all having count(*) <> count(distinct canonical) order by 3 
 def main() -> int:
     con = gold_keys.connect()
     out = {}
-    for name, sql in {**QUERIES, "same_canonical": CANONICAL}.items():
+    for name, sql in QUERIES.items():
         try:
             out[name] = con.sql(sql).fetchall()
         except Exception as exc:  # report and go on
             out[name] = f"{type(exc).__name__}: {str(exc)[:400]}"
         print(name, out[name], flush=True)
-    annotate("notice", "p3c probe: dim_series shape", {k: out[k] for k in ("rows", "repeated_keys", "max_slots",
-                                                                           "maps", "measure_dimensions",
-                                                                           "kpi_dimension", "datasets_in_two_blocks")})
-    annotate("notice", "p3c probe: keys and values", {k: out[k] for k in ("pathless_keys", "non_string_values",
-                                                                          "same_canonical")})
-    annotate("notice", "p3c probe: json formats and labels", {k: out[k] for k in ("json_formats", "label_json")})
+    annotate("notice", "p3c probe 2: slots", {k: out[k] for k in ("slot_distribution", "max_keys_per_combination")})
+    annotate("notice", "p3c probe 2: datasets over 8 dimensions", out["wide_datasets"])
     return 0
 
 
