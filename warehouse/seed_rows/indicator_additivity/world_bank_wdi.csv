@@ -2,5 +2,5 @@ source_system,measure_key_pattern,additivity,evidence
 world_bank_wdi,world_bank_wdi:BX.KLT.DINV.CD.WD,additive,"sum KPI fdi_inflow (Foreign direct investment inflow, mln_usd): a flow: events or amounts of the period, so periods, areas and breakdowns add up"
 world_bank_wdi,world_bank_wdi:EN.GHG.ALL.MT.CE.AR5,additive,"sum KPI ghg_emissions (Greenhouse gas emissions, mt_co2e): a flow: events or amounts of the period, so periods, areas and breakdowns add up"
 world_bank_wdi,world_bank_wdi:NY.GDP.MKTP.CD,additive,"sum KPI gdp_current_prices (GDP, current prices, mln_usd): a flow: events or amounts of the period, so periods, areas and breakdowns add up"
-world_bank_wdi,world_bank_wdi:NY.GDP.MKTP.CN,additive,"sum KPI gdp_current_prices (GDP, current prices, ncu): a flow: events or amounts of the period, so periods, areas and breakdowns add up"
+world_bank_wdi,world_bank_wdi:NY.GDP.MKTP.CN,additive,"sum KPI gdp_current_prices (GDP, current prices, ncu): a flow in national currency: periods and breakdowns of one area add up; areas only after conversion to one currency"
 world_bank_wdi,world_bank_wdi:SP.POP.TOTL,semi_additive_time,"sum KPI population (Population, persons): a stock: a count at a date or a period average, so areas and breakdowns add up but periods do not"
