@@ -1422,7 +1422,7 @@ def seed_rows_problems(name: str, texts: dict[str, str], sources: set[str], mode
     folder = f"warehouse/seed_rows/{name}"
     problems = []
     if model is None:
-        problems.append(f"{folder}: no model warehouse/models/gold/seed_rows/{name}.sql reads it")
+        problems.append(f"{folder}: no model warehouse/models/gold[_stage]/seed_rows/{name}.sql reads it")
     else:
         where, text = model
         if f"/seed_rows/{name}/*.csv'" not in text:
