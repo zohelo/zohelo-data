@@ -13,6 +13,58 @@ from ingestion.common import entity_tables as et
 from ingestion.common.r2 import catalog
 from warehouse import observations as obs
 
+BDL_SAMPLE = [
+    "P1312",
+    "P1355",
+    "P1358",
+    "P1604",
+    "P1732",
+    "P1869",
+    "P1876",
+    "P2067",
+    "P2091",
+    "P2093",
+    "P2262",
+    "P2343",
+    "P2347",
+    "P2418",
+    "P2670",
+    "P2737",
+    "P2773",
+    "P2866",
+    "P2878",
+    "P2964",
+    "P3235",
+    "P3239",
+    "P3248",
+    "P3271",
+    "P3301",
+    "P3324",
+    "P3429",
+    "P3481",
+    "P3542",
+    "P3551",
+    "P3553",
+    "P3555",
+    "P3778",
+    "P3860",
+    "P3872",
+    "P3898",
+    "P3917",
+    "P3934",
+    "P3954",
+    "P4054",
+    "P4113",
+    "P4117",
+    "P4221",
+    "P4273",
+    "P4280",
+    "P4311",
+    "P4332",
+    "P4502",
+    "P4602",
+    "P4613",
+]
 BDL_DIFF = ["P1355", "P1604", "P1732", "P2670", "P2878", "P3248"]
 DBW_SAMPLE = [
     "1493_1204_93_4",
@@ -102,7 +154,6 @@ def main() -> int:
             out[source] = item
         return out
 
-    step("probe declared", declared)
     con = t.connect("10GB")
 
     def series_files(source, blocks, table="series"):
@@ -110,118 +161,36 @@ def main() -> int:
         return t.files(t.paths_of(state, blocks))
 
     def bdl():
-        rows = list(csv.DictReader(open("warehouse/seed_rows/map_sex/gus_bdl.csv", encoding="utf-8")))
-        slots = sorted({r["source_dimension"] for r in rows})
-        blocks = sorted({s.split(":")[0] for s in slots})
-        con.execute(
-            "create or replace temp table sexslot as select split_part(s, ':', 1) as block_id, "
-            "split_part(s, ':', 2) as dim from (select unnest(?::varchar[]) as s)",
-            [slots],
-        )
-        con.execute(
-            f"create or replace temp table bs as select block_id, series_key, breakdown_json, sex_key, "
-            f"is_total from {series_files('gus_bdl', blocks)}"
-        )
-        con.execute("""create or replace temp table bp as
-            select s.*, (select count(*) from sexslot x where x.block_id = s.block_id
-                         and json_extract_string(s.breakdown_json, '$.' || x.dim) is not null) as sex_pairs
-            from bs as s""")
+        with open("warehouse/seed_rows/map_sex/gus_bdl.csv", encoding="utf-8") as f:
+            sexed = {r["source_dimension"].split(":")[0] for r in csv.DictReader(f)}
+        blocks = [b for b in BDL_SAMPLE if b not in sexed]
         return {
-            "blocks_with_sex_slot": len(blocks),
-            "series": q(con, "select count(*) from bp")[0][0],
-            "(old sex_key, has sex pair, is_total, series)": q(
-                con, "select sex_key, sex_pairs > 0, is_total, count(*) from bp group by all order by all"
-            ),
-            "examples without pair (block, breakdown, old sex)": q(
-                con,
-                "select block_id, breakdown_json, sex_key, count(*) from bp where sex_pairs = 0 "
-                "group by all order by 4 desc limit 25",
-            ),
-            "blocks with series lacking the pair": q(
-                con, "select count(distinct block_id) from bp where sex_pairs = 0"
-            )[0][0],
-            "two sex slots in a block": q(
-                con, "select block_id, list(dim) from sexslot group by 1 having count(*) > 1"
+            "sample blocks without a sex slot": len(blocks),
+            "(old sex_key, series) in them": q(
+                con, f"select sex_key, count(*) from {series_files('gus_bdl', blocks)} group by 1 order by 1"
             ),
         }
 
-    step("probe bdl sex", bdl)
+    step("probe bdl sample blocks without sex slot", bdl)
 
     def dbw():
-        mapped = list(csv.DictReader(open("warehouse/seed_rows/map_sex/gus_dbw.csv", encoding="utf-8")))
-        con.execute(
-            "create or replace temp table m as select * from (select unnest(?::varchar[]) as d, "
-            "unnest(?::varchar[]) as c, unnest(?::varchar[]) as k)",
-            [
-                [r["source_dimension"] for r in mapped],
-                [r["source_code"] for r in mapped],
-                [r["sex_key"] for r in mapped],
-            ],
-        )
-        con.execute(
-            f"create or replace temp table ds as select block_id, series_key, breakdown_json, sex_key "
-            f"from {series_files('gus_dbw', DBW_SAMPLE)}"
-        )
-        con.execute("""create or replace temp table dp as
-            select s.block_id, s.series_key, s.sex_key, e.key as d, e.value ->> '$' as c
-            from ds as s, json_each(s.breakdown_json) as e""")
-        con.execute("""create or replace temp table lost as
-            select s.* from ds as s where s.sex_key in ('M', 'F')
-            and not exists (select 1 from dp join m on dp.d = m.d and dp.c = m.c
-                            where dp.series_key = s.series_key and m.k = s.sex_key)""")
-        pairs = q(
-            con,
-            """select dp.block_id, dp.d, dp.c, any_value(dp.sex_key), count(*) from dp
-            join lost using (series_key) group by all order by 5 desc limit 40""",
-        )
-        ids = sorted({str(p[1]) for p in pairs} | {str(p[2]) for p in pairs})
         gcon = t.gk.connect()
-        labels = gcon.execute(
-            """select regexp_replace(lower(nazwa_kolumny), '_[1-9]$', ''), cast(id_elementu as varchar), any_value(opis)
-            from r2.bronze.dbw_dictionary_items where cast(id_elementu as varchar) in (select unnest(?::varchar[]))
-            and regexp_matches(lower(nazwa_kolumny), '^id_(wymiar|pozycja)_[1-9]$') group by all order by all""",
-            [ids],
-        ).fetchall()
-        sexdims = gcon.execute(
-            """select cast(id_elementu as varchar), any_value(opis), count(distinct entity_id)
-            from r2.bronze.dbw_dictionary_items where regexp_matches(lower(nazwa_kolumny), '^id_wymiar_[1-9]$')
-            and (lower(opis) like '%płeć%' or lower(opis) like '%plec%' or lower(opis) like '%płci%')
-            group by 1 order by 1"""
-        ).fetchall()
-        gcon.close()
-        return {
-            "lost M/F series in sample (old sex, series)": q(con, "select sex_key, count(*) from lost group by 1"),
-            "their pairs (block, dim, position, old sex, series)": pairs,
-            "labels": labels,
-            "dimensions named płeć in all of DBW (id, label, files)": sexdims,
-        }
-
-    step("probe dbw sex", dbw)
-
-    def versions():
         out = {}
-        for source, blocks in (("gus_bdl", BDL_DIFF), ("gus_dbw", DBW_SAMPLE[:5] + DBW_SAMPLE[5:12])):
-            out[source] = q(
-                con,
-                f"""select block_id, count(distinct series_key),
-                count(distinct series_key) filter (where nv > 1), count(distinct series_key) filter (where nr > 1)
-                from (select block_id, series_key, count(distinct source_version) as nv,
-                      count(distinct raw_sha256) as nr from {series_files(source, blocks, "observations")}
-                      group by all) group by 1 order by 1""",
-            )
-        return {"(block, series, series with >1 source_version, >1 raw_sha256)": out}
+        for dim in ("339", "1210", "1211", "91"):
+            out[dim] = gcon.execute(
+                """with f as (select entity_id, right(lower(nazwa_kolumny), 1) as n from r2.bronze.dbw_dictionary_items
+                    where regexp_matches(lower(nazwa_kolumny), '^id_wymiar_[1-9]$') and cast(id_elementu as varchar) = ?)
+                select cast(d.id_elementu as varchar), any_value(d.opis), count(distinct d.entity_id),
+                    any_value(d.entity_id)
+                from r2.bronze.dbw_dictionary_items as d join f on d.entity_id = f.entity_id
+                    and lower(d.nazwa_kolumny) = 'id_pozycja_' || f.n
+                group by 1 order by 3 desc limit 30""",
+                [dim],
+            ).fetchall()
+        gcon.close()
+        return out
 
-    step("probe versions within a series", versions)
-
-    def eurostat():
-        blocks = ["LFSA_EGAN", "HLTH_CD_YCDRM", "MIGR_DUBDO", "TOUR_DEM_EXSEX", "HLTH_SILC_08", "LFSQ_EGACOB"]
-        return q(
-            con,
-            f"""select block_id, sex_key, json_extract_string(breakdown_json, '$.sex') as sex, count(*)
-            from {series_files("eurostat", blocks)} group by all order by all""",
-        )
-
-    step("probe eurostat sex codes", eurostat)
+    step("probe dbw sex dimensions positions", dbw)
     con.close()
     return 0
 
