@@ -5,8 +5,7 @@
 
 # Column names (Python regular expressions, matched whole) that hold an official identifier: a register's or a
 # standard's own id (LEI, REGON, NIP, KRS, ISIN, MIC, RSPO, ELI, TERYT/TERC/SIMC/ULIC, PRNG, CBDG, Companies
-# House number, TED publication number, BZP notice number, water-body codes, DOI, ROR, ORCID, the INSPIRE id GDOŚ's
-# CRFOP gives each form of nature protection, the EU Natura 2000 site code). A Gold entity table
+# House number, TED publication number, BZP notice number, water-body codes, DOI, ROR, ORCID). A Gold entity table
 # (a model not named poc_*, dim_*, fact_*, bridge_*, map_*, geo_* or *_breakdown[_slot|_member|_bridge]) must
 # declare one of them in its properties file. Add a pattern only for an identifier its issuer publishes and keeps
 # stable, with the issuer named here.
@@ -32,8 +31,6 @@ official_identifiers:
   - 'doi'
   - 'ror_id'
   - 'orcid'
-  - 'crfop_inspire_id'
-  - 'natura2000_site_code'
 
 grandfathered:
   # The 179 KPI metrics tables were deleted in P1 (#3609, D51; KPIs are semantic-layer measures, O55); the rule stays.

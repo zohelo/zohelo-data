@@ -1,16 +1,24 @@
 version: 2
 models:
-  - name: protected_area
+  - name: poc_dim_protected_area
     description: >-
-      Gold entity table (register source, #3662): one row per form of nature protection in GDOŚ's Central Register of
+      Gold dimension dim_protected_area (Kimball target, docs/model.md; register source, #3662): one row per form of nature protection in GDOŚ's Central Register of
       Nature Protection Forms (CRFOP, register PL-ENV-017), newest dane.gov.pl export of each form (dataset 471):
       Natura 2000 sites, national and landscape parks, nature reserves, protected landscape areas, documentation sites,
       nature-landscape complexes and ecological sites (no nature monuments). Keyed by the INSPIRE identifier CRFOP
       publishes; CRFOP id and Natura 2000 site code beside it. Name, type, creation date, area in hectares, supervising
-      body, form-specific attributes and the legal-act count as published (an area published as 0.0000 is NULL). No geography key: the export names no
+      body, form-specific attributes and the legal-act count as published (an area or buffer area published as 0.0000 is NULL). No geography key: the export names no
       administrative unit. Licence: CC0 1.0 (licence.csv cc0_gdos_crfop); map data are not a legal determination of the
       boundaries (GDOŚ).
     columns:
+      - name: protected_area_sk
+        description: Surrogate key, poc_sk('protected_area', crfop_inspire_id) (D52). Type 1 until P5.
+        tests: [not_null, unique]
+      - name: archiwalny_flag
+        description: >-
+          CRFOP's column `archiwalny` as published ('t'/'f'). Meaning not documented by GDOŚ and not verified: in the
+          export of 4 Feb 2026 't' is on 23 of 23 national parks, 990 of 1,016 Natura 2000 sites and 124 of 126
+          landscape parks (including PLH240005, created 2023), so it does not read as "archived"; do not filter on it.
       - name: crfop_inspire_id
         description: INSPIRE identifier of the form as CRFOP publishes it (PL.ZIPOP.1393.<form>.<number>).
         tests: [not_null, unique]

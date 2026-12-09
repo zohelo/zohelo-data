@@ -25,7 +25,7 @@ first data row without `fop_id` or a `fop_id` without `inspire_id` rejects the f
 (`bronze.gdos_crfop_rejected_files`).
 
 Silver `silver.gdos_crfop_protected_areas`: one row per form (`fop_id`; `inspire_id` unique too), with the Natura 2000
-site code, type, name, the flag `archiwalny` as published (undocumented; every national park reads `t`), creation date,
+site code, type, name, the column `archiwalny` as published text (`archiwalny_flag`; undocumented, not "archived": every national park reads `t`), creation date,
 area (ha; published 0.0000 on 96 forms, loaded as NULL), supervising body, form-specific attributes, the number of
 legal acts and the newest act publication date. Boundary descriptions, protection goals and act texts stay in Bronze.
 The 10 Natura 2000 sites with a PLC code (both directives) are two forms each, so the site code is not unique.
@@ -36,7 +36,7 @@ sites 7,647, nature reserves 1,677, Natura 2000 sites 1,016 (1,006 codes), prote
 nature-landscape complexes 277, documentation sites 190, landscape parks 126, national parks 23; created 1932-06-01 to
 2026-02-03 (4 without a date); 4,342 without a name (4,336 of them ecological sites).
 
-Gold: entity table `gold.protected_area`, keyed by `crfop_inspire_id`, with `crfop_fop_id` and `natura2000_site_code`
+Gold: dimension `gold.dim_protected_area` (Kimball target, docs/model.md), surrogate key `protected_area_sk` (poc_sk, D52), natural key `crfop_inspire_id`, with `crfop_fop_id` and `natura2000_site_code`
 (official identifiers in `ops/gold_shape.yaml`). No geography key: the export names no administrative unit.
 
 Schedule: monthly, the 21st at 05:40 UTC (irregular exports, one API request and no download when nothing is new).

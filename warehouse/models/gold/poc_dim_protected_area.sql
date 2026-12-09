@@ -1,12 +1,14 @@
-{{ config(alias='protected_area') }}
-{# Gold entity table (register source, playbook section 7; #3662): one row per form of nature protection of Poland
-   from GDOŚ's Central Register of Nature Protection Forms (CRFOP, register PL-ENV-017), keyed by the form's INSPIRE
+{{ config(alias='dim_protected_area') }}
+{# Gold dimension (Kimball target, docs/model.md; register source PL-ENV-017, #3662): one row per form of nature
+   protection of Poland from GDOŚ's Central Register of Nature Protection Forms (CRFOP), keyed by the form's INSPIRE
    identifier as CRFOP publishes it (crfop_inspire_id, namespace PL.ZIPOP.1393), with the CRFOP id and, for Natura
    2000 sites, the EU site code. Newest dane.gov.pl export of each form (silver.gdos_crfop_protected_areas is
    latest-only). No areas: the export names no gmina, powiat or voivodeship and has no geometry (only the blocked WFS
-   has them), so no geography key. source_system is a column so that another source's protected areas extend this
-   table instead of copying it. #}
+   has them), so no geography key. protected_area_sk = poc_sk('protected_area', inspire id) (D52). History: type 1 (the
+   newest export only) until P5 sets the SCD type of the entity dimensions; crfop_inspire_id stays the natural key, so a
+   second source of protected areas needs its own key rule first (P5), not rows in this table. #}
 select
+    {{ poc_sk('protected_area', ['inspire_id']) }} as protected_area_sk,
     inspire_id as crfop_inspire_id,
     fop_id as crfop_fop_id,
     natura2000_site_code,
@@ -14,7 +16,7 @@ select
     form_group,
     form_type,
     name,
-    archiwalny,
+    archiwalny_flag,
     created_date,
     area_ha,
     supervisor,

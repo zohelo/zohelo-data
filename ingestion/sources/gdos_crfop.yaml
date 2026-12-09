@@ -27,10 +27,10 @@ archive_policy:
   prune: report
 bronze: [bronze.gdos_crfop_rows, bronze.gdos_crfop_rejected_files]
 silver: [silver.gdos_crfop_protected_areas]
-gold: [gold.protected_area]
+gold: [gold.dim_protected_area]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822); measured in the Dev trial of the final code (#3662)
   gdos_crfop_protected_areas: {rows: 17000}  # 11,362 forms (exports of 4 Feb 2026; Dev trial 48410499094)
-  protected_area: {rows: 17000}  # one row per form = silver.gdos_crfop_protected_areas
+  poc_dim_protected_area: {rows: 17000}  # one row per form = silver.gdos_crfop_protected_areas
 
 bronze_latest_only: true   # policy #822/#845: a Bronze load removes superseded versions of a form
 # Refresh policy for all layers (D32): eight workbooks of 3.1 MB in all, 31,593 Bronze rows, a new export every one to two
