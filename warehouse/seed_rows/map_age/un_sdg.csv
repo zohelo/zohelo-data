@@ -1,4 +1,5 @@
 source_system,source_dimension,source_code,age_key,match_type,evidence
+un_sdg,Age,0-59,Y_LT60,exact,"un_sdg breakdown 'Age' code '0-59' (years, as the other un_sdg Age codes)"
 un_sdg,Age,10+,Y_GE10,exact,un_sdg breakdown 'Age' code '10+'
 un_sdg,Age,10-14,Y10T14,exact,un_sdg breakdown 'Age' code '10-14'
 un_sdg,Age,12+,Y_GE12,exact,un_sdg breakdown 'Age' code '12+'

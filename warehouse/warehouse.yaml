@@ -105,7 +105,7 @@ full_rebuild:   # model: {rows: ceiling}
   poc_dim_indicator: {rows: 16500}  # 10,814 rows (Dev trial 48218259277, 9 Dec 2026) x 1.5
   poc_dim_observation_status: {rows: 1000}
   poc_dim_sex: {rows: 1000}  # seed sex (7 rows) and inferred keys of dim_series
-  poc_dim_age: {rows: 3000}  # seed age (551 rows, 9 Dec 2026) and inferred keys of map_age
+  poc_dim_age: {rows: 1000}  # seed age (551 rows, 9 Dec 2026) x 1.5, plus inferred keys of map_age (none)
   poc_dim_source: {rows: 1000}
   poc_dim_unit: {rows: 1000}
   poc_map_geography: {rows: 150000}

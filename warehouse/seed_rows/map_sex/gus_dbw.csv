@@ -2,6 +2,7 @@ source_system,source_dimension,source_code,sex_key,match_type,evidence
 gus_dbw,1,6648208,M,exact,"GUS DBW dimension 1 'Płeć', position 'Mężczyźni'"
 gus_dbw,1,6648236,F,exact,"GUS DBW dimension 1 'Płeć', position 'Kobiety'"
 gus_dbw,1,6648242,_T,exact,"GUS DBW dimension 1 'Płeć', position 'Ogółem'"
+gus_dbw,66,6648242,_T,exact,"GUS DBW dimension 66 'Płeć - Kobiety', position 'Ogółem'"
 gus_dbw,66,6690442,F,exact,"GUS DBW dimension 66 'Płeć - Kobiety', position 'Kobiety'"
 gus_dbw,67,6648242,_T,exact,"GUS DBW dimension 67 'Płeć dziecka', position 'Ogółem'"
 gus_dbw,67,6690441,F,exact,"GUS DBW dimension 67 'Płeć dziecka', position 'dziewczynki'"
