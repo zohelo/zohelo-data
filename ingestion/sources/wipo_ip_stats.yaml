@@ -46,7 +46,9 @@ silver: [silver.wipo_ip_stats_patent_publications, silver.wipo_ip_stats_patent_g
 # (warehouse/observations.py, D35), not by dbt; each Silver table is one block (#3493).
 gold: [gold_stage.build_wipo_ip_stats,
        gold.wipo_ip_stats_observations, gold.wipo_ip_stats_series, gold.wipo_ip_stats_measures,
-       gold.wipo_ip_stats_geography, gold.observations_rejected]
+       gold.wipo_ip_stats_geography,
+       gold.wipo_ip_stats_breakdown, gold.wipo_ip_stats_breakdown_slot, gold.wipo_ip_stats_breakdown_member,
+       gold.observations_rejected]
 # Per-block Gold (D35; rule in docs/sources/wipo_ip_stats.md "Gold by rule"): every filing office x applicant origin x
 # technology field or Locarno class x year, counts and units as published; offices through the source's static ISO2
 # rows of gold.map_geography, the origin in the breakdown. Dev trial 46588801932 (#3493, production Silver): 1,497,467

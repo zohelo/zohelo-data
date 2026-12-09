@@ -4,38 +4,44 @@
 Every loaded Silver block of the source (Eurostat: a dataset; GUS BDL: a subgroup; a source whose Silver
 is dbt tables: a table) is put into Gold by rule, without an activation list: the block's Silver files go
 through the source's build stage
-(warehouse/entity/gold_<source>_*.sql, the common observation shape) and three projections shared
-by all sources (gold_observations.sql, gold_series.sql, gold_measures.sql). Gold holds exactly one
+(warehouse/entity/gold_<source>_*.sql, the common observation shape) and projections shared
+by all sources (gold_observations.sql, gold_series.sql, gold_measures.sql, gold_geography.sql, and the source
+combination dimension of the block, gold_breakdown*.sql: Gold redesign P3, #3649). Gold holds exactly one
 file per block in each table, as Silver does (design #875):
 
   04_gold/<source>/<table>/<block>/<recipe>.<content>.parquet   gold.<source>_observations | _series |
-                                                                  _measures | _geography
+                                                                  _measures | _geography | _breakdown |
+                                                                  _breakdown_slot | _breakdown_member
 
 ``<content>`` is a digest of the file's own bytes, so an upload never replaces an object: a key a table
 holds is never rewritten (a rebuild after an interrupted run writes new keys), and an existing key
 with other bytes stops the run. ``<recipe>`` names what the file was made from: the block's Silver
 files (their names carry the Landing SHA-256 and the Silver model), the Gold SQL, and the mapping of
-the geography codes the block holds. A block is rebuilt only when its recipe changed: a new source
-version rebuilds that block, a changed rule rebuilds every block, a changed row of gold_stage.map_geography
-rebuilds the blocks that hold that code (gold.<source>_geography lists each block's codes), and a
+the geography codes and the promoted breakdown codes the block holds. A block is rebuilt only when its recipe
+changed: a new source version rebuilds that block, a changed rule rebuilds every block, a changed row of
+gold_stage.map_geography rebuilds the blocks that hold that code (gold.<source>_geography lists each block's codes),
+a changed row of gold_stage.map_sex or map_age the blocks that hold that code (gold.<source>_breakdown_member), and a
 block that left Silver leaves Gold. What Gold holds is read from the tables' file lists; data is read
-only to find the blocks a changed geography map touches. The four tables are committed one after
-the other (observations last); a block counts as built only when all four hold the same recipe, so
-a run that stops between the commits rebuilds the block next time.
+only to find the blocks a changed map touches. The tables are committed one after
+the other (observations last); a block counts as built only when all of them hold the same recipe, so
+a run that stops between the commits rebuilds the block next time. A gold.<source>_series table written before P3
+keeps its JSON columns (LEGACY_COLUMNS, null in the files written since) until P3 PR 5 drops them.
 
 Limits of a run (decision D35; these replace the #822 row ceilings, which are for dbt models): the
 time budget; a block estimated to need more than the time left waits for a run with enough; at most
 MAX_REMOVE_SHARE of the blocks held may be removed in one run, so a partial Silver listing cannot empty
 Gold (above it nothing is removed and the run fails).
 
-The grain is checked on every block before it is accepted: one row per series_key × date_key.
+The grain is checked on every block before it is accepted: one row per series_key × date_key, and one breakdown_sk
+per breakdown text of the block (gold_breakdown_combinations.sql), so the combination key is as fine as series_key.
 measure_key begins with the source and the block, so a duplicate can only occur inside one block
 and the per-block check covers the whole table. A block that breaks the grain or yields no rows is
 rejected (gold.observations_rejected, keyed by its recipe and the geography map) and never loaded in
 part; the block keeps the version Gold already holds, if any, and stays listed as rejected. A block
 that fails for another reason (storage, memory) is tried once more alone with the full memory limit,
 then reported and retried by the next run. Work runs in parallel processes; finished blocks are committed in chunks,
-so a run that stops resumes where it stopped. Prints one JSON result line.
+so a run that stops resumes where it stopped. Prints one JSON result line, with the series of the built blocks by the
+age and sex match of their breakdown (exact, broader, narrower, partial, unmapped, conflict; none: no such slot).
 
 Load order (owner decision O43): blocks that hold Polish regions, then blocks that hold Poland, another
 country or an aggregate such as the EU, then the rest; smaller blocks first within a group. The group of a
@@ -128,8 +134,11 @@ TABLES: dict[str, dict[str, Any]] = {
     },
     "series": {
         "model": "gold_series",
+        "relations": ("combinations",),
         "unique_key": ("series_key",),
-        "not_null": ("series_key", "measure_key", "geography_key", "sex_key", "is_total"),
+        "not_null": ("series_key", "measure_key", "geography_key", "sex_key", "is_total", "breakdown_sk"),
+        # breakdown_sk last: a table written before P3 (#3649) keeps its two JSON columns (LEGACY_COLUMNS) until
+        # every block is rewritten, and gets breakdown_sk appended, so its columns without them are these
         "columns": [
             ("series_key", "VARCHAR"),
             ("measure_key", "VARCHAR"),
@@ -138,8 +147,6 @@ TABLES: dict[str, dict[str, Any]] = {
             ("block_id", "VARCHAR"),
             ("frequency", "VARCHAR"),
             ("unit_key", "VARCHAR"),
-            ("breakdown_json", "VARCHAR"),
-            ("breakdown_label_json", "VARCHAR"),
             ("sex_key", "VARCHAR"),
             ("is_total", "BOOLEAN"),
             ("first_date", "DATE"),
@@ -148,6 +155,7 @@ TABLES: dict[str, dict[str, Any]] = {
             ("geography_source_code", "VARCHAR"),
             ("source_version", "VARCHAR"),
             ("raw_sha256", "VARCHAR"),
+            ("breakdown_sk", "BIGINT"),
         ],
     },
     "measures": {
@@ -192,6 +200,103 @@ TABLES["geography"] = {
     ],
 }
 
+# The source combination dimension of a block (Gold redesign P3, #3649; docs/model.md "Source-specific dimensions on
+# subject facts"): one row per distinct breakdown, its slots, and the codes of its slots. They are made from the
+# block's combinations (COMBINATIONS, a local file of the block), never from another block: no table unions them
+# across datasets.
+SLOTS = 8
+TABLES["breakdown"] = {
+    "model": "gold_breakdown",
+    "input": "combinations",
+    "unique_key": ("breakdown_sk",),
+    "not_null": (
+        "breakdown_sk",
+        "source_system",
+        "dataset_key",
+        "block_id",
+        "sex_key",
+        "sex_sk",
+        "age_key",
+        "age_sk",
+        "is_total",
+    ),
+    "columns": [
+        ("breakdown_sk", "BIGINT"),
+        ("source_system", "VARCHAR"),
+        ("dataset_key", "VARCHAR"),
+        ("block_id", "VARCHAR"),
+        *((f"slot_{n}_{part}", "VARCHAR") for n in range(1, SLOTS + 1) for part in ("code", "label")),
+        ("sex_key", "VARCHAR"),
+        ("sex_sk", "BIGINT"),
+        ("age_key", "VARCHAR"),
+        ("age_sk", "BIGINT"),
+        ("is_total", "BOOLEAN"),
+    ],
+}
+TABLES["breakdown_slot"] = {
+    "model": "gold_breakdown_slot",
+    "input": "combinations",
+    "labels": True,  # reads `breakdown_labels`, the source's names of dimensions and codes
+    "unique_key": ("slot",),
+    "not_null": ("slot", "dimension_id"),
+    "reject_if": f"slot > {SLOTS}",
+    "columns": [
+        ("source_system", "VARCHAR"),
+        ("dataset_key", "VARCHAR"),
+        ("block_id", "VARCHAR"),
+        ("slot", "BIGINT"),
+        ("dimension_id", "VARCHAR"),
+        ("dimension_label", "VARCHAR"),
+        ("promoted_to", "VARCHAR"),
+        ("codes", "BIGINT"),
+    ],
+}
+TABLES["breakdown_member"] = {
+    "model": "gold_breakdown_member",
+    "input": "combinations",
+    "labels": True,
+    "relations": ("qualifier",),
+    "unique_key": ("dimension_id", "code"),
+    "not_null": ("member_sk", "dimension_id", "code", "is_total"),
+    "columns": [
+        ("member_sk", "BIGINT"),
+        ("source_system", "VARCHAR"),
+        ("dataset_key", "VARCHAR"),
+        ("block_id", "VARCHAR"),
+        ("slot", "BIGINT"),
+        ("dimension_id", "VARCHAR"),
+        ("code", "VARCHAR"),
+        ("label", "VARCHAR"),
+        ("is_total", "BOOLEAN"),
+        ("promoted_to", "VARCHAR"),
+        ("conformed_key", "VARCHAR"),
+        ("match_type", "VARCHAR"),
+    ],
+}
+# The block's combinations: the input of gold_series.sql and of the three tables above, made from the build stage.
+# One row per breakdown text, so a repeated breakdown_sk is two breakdowns that one key cannot tell apart (the key must
+# be as fine as series_key); with a pair without code or dimension id, a dimension id twice in one breakdown, or more
+# than SLOTS dimensions, the block is rejected.
+COMBINATIONS = {
+    "model": "gold_breakdown_combinations",
+    "unique_key": ("breakdown_sk",),
+    "not_null": ("breakdown_sk", "canonical", "sex_key", "age_key", "is_total"),
+    "reject_if": f"bad_pairs > 0 or repeated_dimensions > 0 or slots > {SLOTS}",
+}
+LABELS = "gold_breakdown_labels"  # a source without a code list of its breakdowns (SOURCES `breakdown_labels`)
+# Columns a table written before P3 holds and new files do not: kept until every block is rewritten (P3 PR 5 drops
+# them); a file without them reads them as null.
+LEGACY_COLUMNS = {"series": ("breakdown_json", "breakdown_label_json")}
+# Promotion maps (D50 rule 5): the conformed dimension -> its gold_stage map and key column. A map row is keyed by
+# source_system, source_dimension (the breakdown's dimension id; a source with SOURCES `map_scope: block` writes
+# `<block>:<dimension>`) and source_code; only `exact` rows put the key on gold.<source>_breakdown.
+PROMOTIONS = {"sex": ("gold_stage", "map_sex", "sex_key"), "age": ("gold_stage", "map_age", "age_key")}
+# Pairs that make an exact promotion of another dimension inexact in the combinations that hold them: source ->
+# (dimension id, code, promoted dimension, match type). Eurostat agedef=REACH counts the age reached during the year,
+# while the exact map_age rows read the code as completed age (#3649, PR 2 review).
+QUALIFIERS: dict[str, tuple[tuple[str, str, str, str], ...]] = {"eurostat": (("agedef", "REACH", "age", "partial"),)}
+PROMOTION_DIGEST = "zohelo.promotion_map_digest"  # on gold.<source>_breakdown_member, as MAP_DIGEST on _geography
+
 
 def dbw_block(entity: str) -> str:
     """The block of a GUS DBW file: its id without the language and the year, wherever the year stands
@@ -210,7 +315,9 @@ def dbw_block(entity: str) -> str:
 # `not_loaded` (a model that counts the Silver rows the build stage leaves out, by reason, for the run
 # summary), `load_order` (lookup, block column, rank column, ranks: the load-order group of a block comes
 # from this lookup instead of the geography codes of its Silver files, so nothing is read for it; `groups`
-# names the three groups).
+# names the three groups), `breakdown_labels` (a model over the lookups, the `with` files and `combinations` that
+# names the block's breakdown dimensions and codes: kind, dimension_id, code, label; default LABELS, none),
+# `map_scope: block` (the promotion maps name a dimension `<block>:<dimension>`).
 SOURCES: dict[str, dict[str, Any]] = {
     "eurostat": {
         "silver": ("silver", "eurostat_observations"),
@@ -230,6 +337,7 @@ SOURCES: dict[str, dict[str, Any]] = {
         # geography dimension holds no area, and its Silver files are not read for the load order
         "geography_dimension": ("dims", "dataset_id", "dimension_id", "geo"),
         "polish_code": "PL",  # an unmatched code that starts with it and is longer is a Polish region
+        "breakdown_labels": "gold_eurostat_breakdown_labels",  # names of the breakdown codes (P3, #3649)
     },
     "gus_bdl": {
         "silver": ("silver", "bdl_observations"),
@@ -257,6 +365,8 @@ SOURCES: dict[str, dict[str, Any]] = {
         # macroregions, voivodeships, regions and subregions; 5 powiat; 6 gmina; 7 statistical locality).
         "load_order": ("levels", "subgroup_id", "level", ((4, 0), (5, 1), (7, 2))),
         "groups": ("to voivodeships and subregions", "to powiats", "to gminas and below, or level unknown"),
+        # label positions have no dimension id: a promotion map row names `<subgroup>:n<k>` (P3, #3649)
+        "map_scope": "block",
     },
     # GUS DBW: a block is indicator × cross-section × presentation × periodicity; its Silver files are one
     # per year (or one file), and each has its own dictionary file in Bronze (the labels of its ids).
@@ -283,6 +393,7 @@ SOURCES: dict[str, dict[str, Any]] = {
         # several steps read the Silver and dictionary files: each is downloaded once, then read locally
         "local_input": True,
         "not_loaded": "gold_gus_dbw_not_loaded",
+        "breakdown_labels": "gold_gus_dbw_breakdown_labels",  # names of dimensions and positions (P3, #3649)
     },
 }
 
@@ -393,6 +504,107 @@ def export_lookups(cat, source: str, directory: Path) -> tuple[dict[str, str], d
     return paths, geo_map
 
 
+def export_promotion(cat, source: str, directory: Path) -> tuple[dict[str, str], dict[str, Any]]:
+    """The source's rows of the promotion maps (PROMOTIONS) and its qualifier pairs (QUALIFIERS) as the local
+    lookups ``promotion`` and ``qualifier``, and the same rows for the changed-map check (``promotion_remapped``):
+    {"rows": {(block or None, dimension_id, code): (promoted_to, conformed_key, match_type)}, "dimensions":
+    {(block or None, dimension_id): promoted_to}, "qualifiers": {(dimension_id, code): (promoted_to, match_type)},
+    "scoped": bool, "digest": str}. A code listed twice, or a dimension promoted to two dimensions, stops the run:
+    either would repeat the block's pairs."""
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+
+    scoped = SOURCES[source].get("map_scope") == "block"
+    rows: dict[tuple[str | None, str, str], tuple[str, str, str]] = {}
+    dimensions: dict[tuple[str | None, str], str] = {}
+    for promoted_to, (namespace, table, key) in PROMOTIONS.items():
+        fields = ("source_system", "source_dimension", "source_code", key, "match_type")
+        data = bf.retry(lambda n=namespace, t=table, f=fields: load_swapped(cat, (n, t)).scan(selected_fields=f), table)
+        data = data.to_arrow()
+        for system, dimension, code, value, match in zip(*(data.column(f).to_pylist() for f in fields), strict=True):
+            if system != source or dimension is None or code is None:
+                continue
+            block = None
+            if scoped:
+                if ":" not in dimension:
+                    raise ValueError(f"{source}: {table} names dimension {dimension!r}, not <block>:<dimension>")
+                block, dimension = dimension.split(":", 1)
+            if dimensions.setdefault((block, dimension), promoted_to) != promoted_to:
+                raise ValueError(f"{source}: dimension {dimension!r} is in two promotion maps")
+            if (block, dimension, code) in rows:
+                raise ValueError(f"{source}: {table} lists {dimension!r} {code!r} twice")
+            rows[(block, dimension, code)] = (promoted_to, value, match)
+    qualifiers = {(d, c): (to, match) for d, c, to, match in QUALIFIERS.get(source, ())}
+    paths = {"promotion": str(directory / "promotion.parquet"), "qualifier": str(directory / "qualifier.parquet")}
+    promoted = [(to, block, d, c, value, match) for (block, d, c), (to, value, match) in rows.items()]
+    qualifying = [(d, c, to, match) for (d, c), (to, match) in qualifiers.items()]
+    for path, names, listed_rows in (
+        (
+            paths["promotion"],
+            ("promoted_to", "map_block", "dimension_id", "code", "conformed_key", "match_type"),
+            promoted,
+        ),
+        (paths["qualifier"], ("dimension_id", "code", "promoted_to", "match_type"), qualifying),
+    ):
+        table = {name: pa.array([r[i] for r in listed_rows], pa.string()) for i, name in enumerate(names)}
+        pq.write_table(pa.table(table), path)
+    listed = sorted([[b or "", d, c, *(v or "" for v in value)] for (b, d, c), value in rows.items()])
+    text = json.dumps({"rows": listed, "qualifiers": sorted([*k, *v] for k, v in qualifiers.items())})
+    digest = sha256(text.encode()).hexdigest()[:16]
+    return paths, {"rows": rows, "dimensions": dimensions, "qualifiers": qualifiers, "scoped": scoped, "digest": digest}
+
+
+def promotion_remapped(table, promotion: dict[str, Any]) -> tuple[set[str], str]:
+    """Blocks holding a breakdown code whose promotion differs from the maps now (gold.<source>_breakdown_member:
+    promoted_to, conformed_key, match_type), and the maps' digest. The table's rows are read only when the maps
+    changed since they were last checked (table property PROMOTION_DIGEST), as for the geography map."""
+    digest = promotion["digest"]
+    if table is None or table.properties.get(PROMOTION_DIGEST) == digest or table.current_snapshot() is None:
+        return set(), digest
+    fields = ("block_id", "dimension_id", "code", "promoted_to", "conformed_key", "match_type")
+    held = table.scan(selected_fields=fields).to_arrow()
+    members = list(zip(*(held.column(f).to_pylist() for f in fields), strict=True))
+    qualified: dict[str, dict[str, str]] = {}  # block -> promoted dimension -> match type its qualifier pair sets
+    for block, dimension, code, *_ in members:
+        if (dimension, code) in promotion["qualifiers"]:
+            to, match = promotion["qualifiers"][(dimension, code)]
+            qualified.setdefault(block, {})[to] = match
+    changed = set()
+    for block, dimension, code, *now in members:
+        scope = block if promotion["scoped"] else None
+        to = promotion["dimensions"].get((scope, dimension))
+        key, match = promotion["rows"].get((scope, dimension, code), (None, None, None))[1:] if to else (None, None)
+        if match == "exact" and key != "_T" and to in qualified.get(block, {}):
+            match = qualified[block][to]
+        if [to, key, match] != now:
+            changed.add(block)
+    return changed, digest
+
+
+def ensure_table(cat, name: str, table_id: tuple[str, str]):
+    """The block table ``name`` (TABLES), created when absent. A table written before a column was added keeps its
+    LEGACY_COLUMNS and gets the new columns appended (optional, read as null from its older files); any other
+    difference from TABLES stops the run."""
+    from pyiceberg.exceptions import NoSuchTableError
+
+    columns, legacy = TABLES[name]["columns"], LEGACY_COLUMNS.get(name, ())
+    try:
+        table = bf.retry(lambda: cat.load_table(table_id), name)
+    except NoSuchTableError:
+        return bf.ensure_table(cat, table_id, columns, ENTITY)
+    held = [f.name for f in table.schema().fields]
+    missing = [(column, kind) for column, kind in columns if column not in held]
+    if missing and legacy and set(held) - {c for c, _ in columns} <= set(legacy):
+        with table.update_schema() as update:
+            for column, kind in missing:
+                update.add_column(column, bf.TYPES[kind])
+        table = bf.retry(lambda: cat.load_table(table_id), name)
+        held = [f.name for f in table.schema().fields]
+    if [c for c in held if c not in legacy] != [c for c, _ in columns]:
+        raise RuntimeError(f"{'.'.join(table_id)} schema differs from warehouse/observations.py TABLES[{name!r}]")
+    return table
+
+
 def expected_area(geo_map: dict[str, str], code: str | None) -> str | None:
     """The geography_key the build stage gives a source code: no code `_Z`, unmatched `_X`.
     A code written ``<code>#<area>[#<name>]`` is a unit that maps to ``<area>`` but does not hold it in its
@@ -461,6 +673,12 @@ def upload_new(client, bucket: str, key: str, path: Path, recipe: str) -> str:
 def geography_digest(pairs: list[tuple[str | None, str]]) -> str:
     """Digest of a block's geography codes and the areas they map to."""
     return sha256(json.dumps(sorted(pairs, key=lambda p: (p[0] or "", p[1]))).encode()).hexdigest()[:8]
+
+
+def promotion_pairs_digest(members: list[tuple]) -> str:
+    """Digest of a block's breakdown codes and their promotion (dimension_id, code, promoted_to, conformed_key,
+    match_type: the rows of gold.<source>_breakdown_member that promotion_remapped compares with the maps)."""
+    return sha256(json.dumps(sorted([v or "" for v in m] for m in members)).encode()).hexdigest()[:8]
 
 
 def build_stages(source: str) -> dict[str | None, str]:
@@ -581,7 +799,8 @@ def model_digest(source: str) -> str:
     spec = SOURCES[source]
     stages = sorted(set(build_stages(source).values()))
     rules = (spec.get("map_model"), *spec.get("map_views", {}).values(), *spec.get("prepare", {}).values(), *stages)
-    for model in (*(m for m in rules if m), *(t["model"] for t in TABLES.values())):
+    projections = (COMBINATIONS["model"], spec.get("breakdown_labels", LABELS), *(t["model"] for t in TABLES.values()))
+    for model in (*(m for m in rules if m), *projections):
         digest.update((MODELS / f"{model}.sql").read_bytes())
     return digest.hexdigest()[:12]
 
@@ -790,10 +1009,13 @@ def plan(
     rejected_id: tuple[str, str],
     only: set[str] | None,
     create: bool = True,
+    promotion: dict[str, Any] | None = None,
 ) -> dict:
     """What each block needs, from the tables' file lists: build (new Silver files, new rule, a changed
-    mapping of one of its geography codes), or removal (the block left Silver).
-    ``create=False`` (checks): reads only, never creates a table."""
+    mapping of one of its geography or promoted breakdown codes), or removal (the block left Silver).
+    ``create=False`` (checks): reads only, never creates a table; a table that does not exist yet holds no block."""
+    from pyiceberg.exceptions import NoSuchTableError
+
     listed = silver_blocks(cat, source)
     if not listed:
         raise RuntimeError(f"{source}: the Silver table lists no blocks; nothing is built or removed")
@@ -802,22 +1024,30 @@ def plan(
     states, tables = {}, {}
     for name, table_id in ids.items():
         if create:
-            load = lambda t=table_id, n=name: bf.ensure_table(cat, t, TABLES[n]["columns"], ENTITY)  # noqa: E731
+            tables[name] = ensure_table(cat, name, table_id)
         else:
-            load = lambda t=table_id: cat.load_table(t)  # noqa: E731
-        tables[name] = bf.retry(load, name)
-        states[name] = et.state(tables[name], ENTITY)
-    remapped, map_digest = remapped_blocks(tables["geography"], geo_map, SOURCES[source].get("map_code"))
+            try:
+                tables[name] = bf.retry(lambda t=table_id: cat.load_table(t), name)
+            except NoSuchTableError:
+                tables[name] = None
+        states[name] = et.state(tables[name], ENTITY) if tables[name] is not None else {}
+    if tables["geography"] is None:
+        remapped, map_digest = set(), sha256(json.dumps(sorted(geo_map.items())).encode()).hexdigest()[:16]
+    else:
+        remapped, map_digest = remapped_blocks(tables["geography"], geo_map, SOURCES[source].get("map_code"))
+    promotion = promotion or {"digest": "", "rows": {}, "dimensions": {}, "qualifiers": {}, "scoped": False}
+    promoted, promotion_digest = promotion_remapped(tables["breakdown_member"], promotion)
+    maps_digest = f"{map_digest}.{promotion_digest}"  # a rejection holds for these maps only
     refused = bf.retry(lambda: bf.rejected_hashes(cat, rejected_id), "rejected")
     todo, rejected, complete = [], [], []
     for block, item in sorted(blocks.items()):
-        recipe = f"{item['silver_recipe']}.{digest}"  # the worker adds the block's geography digest
-        if f"{source}:{block}:{recipe}.{map_digest}" in refused:  # a fixed map retries the block
+        recipe = f"{item['silver_recipe']}.{digest}"  # the worker adds the block's geography and promotion digests
+        if f"{source}:{block}:{recipe}.{maps_digest}" in refused:  # a fixed map retries the block
             rejected.append(block)
             continue
         held = [{recipe_of_file(p) for p in states[name].get(block, {}).get("paths", [])} for name in ids]
         current = len(held[0]) == 1 and all(h == held[0] for h in held) and next(iter(held[0])).startswith(recipe + ".")
-        if current and block not in remapped:
+        if current and block not in remapped and block not in promoted:
             complete.append(block)
         else:
             todo.append({"block": block, "recipe": recipe, **item})
@@ -836,7 +1066,10 @@ def plan(
         "gone": gone,
         "held": len(held_blocks),
         "remapped": len(remapped & set(blocks)),
+        "remapped_promotion": len(promoted & set(blocks)),
         "map_digest": map_digest,
+        "promotion_digest": promotion_digest,
+        "maps_digest": maps_digest,
         "ids": ids,
         "tables": tables,
     }
@@ -941,29 +1174,78 @@ def work(source: str, item: dict[str, Any], lookups: dict[str, str], memory: str
                 )
             if built["rows"] == 0:
                 raise entity.EntityModelError("no row with a value and a period the calendar can place")
+            step_started = time.monotonic()
+            combinations = work_dir / "combinations.parquet"  # the block's breakdowns (P3, #3649); not uploaded
+            entity.apply(
+                COMBINATIONS["model"],
+                str(build),
+                combinations,
+                not_null=COMBINATIONS["not_null"],
+                same_rows=False,
+                unique_key=COMBINATIONS["unique_key"],
+                reject_if=COMBINATIONS["reject_if"],
+                lookups={name: lookups[name] for name in ("promotion", "qualifier")},
+                memory_limit=memory,
+                temp_directory=str(work_dir),
+                source_view="build",
+                row_group_size=ROW_GROUP,
+            )
+            phases["breakdown"] = time.monotonic() - step_started
+            relations = {"build": str(build), "combinations": str(combinations), **lookups}
             reports = {}
             for name, table in TABLES.items():
+                step_started = time.monotonic()
+                source_view = table.get("input", "build")
+                views = {r: relations[r] for r in table.get("relations", ())}
+                if table.get("labels"):  # the source's names of its breakdowns, from its lookups and `with` files
+                    views.update({**lookups, **extra})
                 reports[name] = entity.apply(
                     table["model"],
-                    str(build),
+                    relations[source_view],
                     work_dir / f"{name}.parquet",
                     not_null=table["not_null"],
                     same_rows=name == "observations",
                     unique_key=table["unique_key"],
                     reject_if=table.get("reject_if", ""),
+                    lookups=views,
                     memory_limit=memory,
                     temp_directory=str(work_dir),
-                    source_view="build",
+                    source_view=source_view,
                     row_group_size=ROW_GROUP,
+                    prepare={"breakdown_labels": spec.get("breakdown_labels", LABELS)} if table.get("labels") else None,
                 )
+                if source_view == "combinations":
+                    phases["breakdown"] += time.monotonic() - step_started
+                out.setdefault("projection_seconds", {})[name] = round(time.monotonic() - step_started, 2)
         except entity.EntityModelError as exc:  # verdict on the block under this recipe
             phases["sql"] = time.monotonic() - started - phases["read"]
             out.update(status="rejected", error=str(exc)[:1000])
             return out
         phases["sql"] = time.monotonic() - started - phases["read"]
-        geography = str(work_dir / "geography.parquet").replace("'", "''")
-        pairs = duckdb.sql(f"select geography_source_code, geography_key from read_parquet('{geography}')").fetchall()
-        recipe = f"{item['recipe']}.{geography_digest(pairs)}"
+        quoted = {name: str(work_dir / f"{name}.parquet").replace("'", "''") for name in (*TABLES, "combinations")}
+        con = entity._connect(memory, str(work_dir))
+        try:
+            pairs = con.execute(
+                f"select geography_source_code, geography_key from read_parquet('{quoted['geography']}')"
+            ).fetchall()
+            members = con.execute(
+                "select dimension_id, code, promoted_to, conformed_key, match_type "
+                f"from read_parquet('{quoted['breakdown_member']}')"
+            ).fetchall()
+            # series by the age and sex match of their breakdown, for the run summary (#3649: Eurostat check C)
+            matched = con.execute(
+                f"select c.age_match, c.sex_match, count(*) from read_parquet('{quoted['series']}') as s "
+                f"inner join read_parquet('{quoted['combinations']}') as c using (breakdown_sk) group by all"
+            ).fetchall()
+        finally:
+            con.close()
+        for dimension, index in (("age", 0), ("sex", 1)):
+            counted: dict[str, int] = {}
+            for row in matched:
+                counted[row[index]] = counted.get(row[index], 0) + row[2]
+            out[f"series_by_{dimension}_match"] = counted
+        out["combinations"] = reports["breakdown"]["rows"]
+        recipe = f"{item['recipe']}.{geography_digest(pairs)}.{promotion_pairs_digest(members)}"
 
         def put(name: str) -> str:
             path = work_dir / f"{name}.parquet"
@@ -1030,8 +1312,10 @@ def run(argv=None) -> dict[str, Any]:
     lookup_dir = Path(tempfile.mkdtemp(prefix=f"gold-{source}-lookups-", dir=tmp_root))
     try:
         lookups, geo_map = export_lookups(cat, source, lookup_dir)
+        promotion_paths, promotion = export_promotion(cat, source, lookup_dir)
+        lookups.update(promotion_paths)
         only = {b.upper() for b in args.only} if args.only else None
-        p = plan(cat, source, model_digest(source), geo_map, namespace, rejected_id, only)
+        p = plan(cat, source, model_digest(source), geo_map, namespace, rejected_id, only, promotion=promotion)
         ids = p["ids"]
         for table_id in ids.values():
             et.configure(table_id)
@@ -1046,7 +1330,9 @@ def run(argv=None) -> dict[str, Any]:
             )
         group_names = SOURCES[source].get("groups", GROUPS)
         todo = sorted(p["todo"], key=lambda c: (groups[c["block"]], c["rows"]))
-        totals = {"built": 0, "rows": 0, "series": 0, "measures": 0, "bytes": 0, "silver_rows": 0}
+        totals = {"built": 0, "rows": 0, "series": 0, "measures": 0, "combinations": 0, "bytes": 0, "silver_rows": 0}
+        # series of the built blocks by the age and sex match of their breakdown (P3, #3649 condition 7)
+        matches_by = {"age": {}, "sex": {}}
         built: list[dict[str, Any]] = []
         built_by_group = [0, 0, 0, 0]  # the three groups, then the blocks whose group was not read
         not_loaded: dict[str, int] = {}
@@ -1077,7 +1363,7 @@ def run(argv=None) -> dict[str, Any]:
                 [
                     {
                         "entity": f"{source}:{r['block']}",
-                        "raw_sha256": f"{source}:{r['block']}:{r['recipe']}.{p['map_digest']}",
+                        "raw_sha256": f"{source}:{r['block']}:{r['recipe']}.{p['maps_digest']}",
                         "landing_key": "",
                         "error": r["error"],
                         "recorded_at": datetime.now(UTC),
@@ -1100,8 +1386,11 @@ def run(argv=None) -> dict[str, Any]:
             if result["status"] == "ok":
                 totals["built"] += 1
                 built_by_group[groups[result["block"]] if result["block"] in decided else len(GROUPS)] += 1
-                for key in ("rows", "series", "measures", "bytes", "silver_rows"):
+                for key in ("rows", "series", "measures", "combinations", "bytes", "silver_rows"):
                     totals[key] += result[key]
+                for dimension, counted in matches_by.items():
+                    for match, series in result.get(f"series_by_{dimension}_match", {}).items():
+                        counted[match] = counted.get(match, 0) + series
                 for reason, rows in result.get("not_loaded", {}).items():
                     not_loaded[reason] = not_loaded.get(reason, 0) + rows
                 slowest.append((result["seconds"], result["block"], result["rows"]))
@@ -1171,6 +1460,8 @@ def run(argv=None) -> dict[str, Any]:
         if left == 0 and not removal_refused and only is None:  # every block is checked against this map
             with p["tables"]["geography"].refresh().transaction() as tx:
                 tx.set_properties({MAP_DIGEST: p["map_digest"]})
+            with p["tables"]["breakdown_member"].refresh().transaction() as tx:
+                tx.set_properties({PROMOTION_DIGEST: p["promotion_digest"]})
     finally:
         shutil.rmtree(lookup_dir, ignore_errors=True)
     minutes = (time.monotonic() - started) / 60
@@ -1191,6 +1482,7 @@ def run(argv=None) -> dict[str, Any]:
         ),
         "built_by_group": dict(zip((*group_names, NOT_READ), built_by_group, strict=True)),
         "remapped_geography": p["remapped"],
+        "remapped_promotion": p["remapped_promotion"],
         "remaining": left,
         **totals,
         "removed": 0 if removal_refused else len(p["gone"]),
@@ -1206,6 +1498,8 @@ def run(argv=None) -> dict[str, Any]:
         "commit_seconds": round(commit_seconds),
         "minutes": round(minutes, 1),
         "rows_per_minute": round(totals["rows"] / minutes) if minutes else 0,
+        "series_by_age_match": dict(sorted(matches_by["age"].items())),
+        "series_by_sex_match": dict(sorted(matches_by["sex"].items())),
     }
     if SOURCES[source].get("not_loaded"):  # Silver rows of the built blocks = rows + these
         summary["not_loaded"] = not_loaded
@@ -1246,8 +1540,9 @@ def completeness(source: str) -> dict[str, Any]:
     cat = bf.retry(catalog, "catalog")
     with tempfile.TemporaryDirectory() as directory:
         _, geo_map = export_lookups(cat, source, Path(directory))
+        _, promotion = export_promotion(cat, source, Path(directory))
     try:
-        p = plan(cat, source, model_digest(source), geo_map, "gold", REJECTED, None, create=False)
+        p = plan(cat, source, model_digest(source), geo_map, "gold", REJECTED, None, create=False, promotion=promotion)
     except NoSuchTableError as exc:
         return {"source": source, "error": f"table missing: {exc}"}
     return {
@@ -1256,6 +1551,7 @@ def completeness(source: str) -> dict[str, Any]:
         "gold_complete": len(p["complete"]),
         "to_build": len(p["todo"]),
         "remapped_geography": p["remapped"],
+        "remapped_promotion": p["remapped_promotion"],
         "rejected": len(p["rejected"]),
         "rejected_sample": p["rejected"][:10],
         "to_remove": len(p["gone"]),

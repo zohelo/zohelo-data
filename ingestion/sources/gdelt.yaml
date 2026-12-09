@@ -30,6 +30,7 @@ silver: [silver.gdelt_daily, silver.topic_volume]
 # dbt; the block is the Silver table gdelt_daily. No poc_build stage and no KPI: an attention signal, not a statistic
 # of the curated facts. The topic signals (topic_volume) stay in the topics layer (gold.topic_daily).
 gold: [gold.gdelt_observations, gold.gdelt_series, gold.gdelt_measures, gold.gdelt_geography,
+       gold.gdelt_breakdown, gold.gdelt_breakdown_slot, gold.gdelt_breakdown_member,
        gold.observations_rejected]
 gold_observations:
   tables: {gdelt_daily: gold_gdelt_build}

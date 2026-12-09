@@ -38,7 +38,9 @@ silver: [silver.nfz_services_benefits, silver.nfz_services_basic_data]
 # KPI groups by branch) is the KPI layer; every published value of silver.nfz_services_basic_data goes to Gold by rule,
 # written by gold.observations (warehouse/observations.py, D35), not by dbt; the block is the Silver table (#3486).
 gold: [gold_stage.build_nfz_services, gold.nfz_services_observations, gold.nfz_services_series, gold.nfz_services_measures,
-       gold.nfz_services_geography, gold.observations_rejected]
+       gold.nfz_services_geography,
+       gold.nfz_services_breakdown, gold.nfz_services_breakdown_slot, gold.nfz_services_breakdown_member,
+       gold.observations_rejected]
 # Per-block Gold (D35; rule in docs/sources/nfz_services.md "Gold by rule"): every benefit, every basic-data field,
 # Poland and the 16 NFZ branches (the source's static rows of gold.map_geography), whole-year tables (@A) and the
 # part-year tables that are exact half-years (@S, their own measures).

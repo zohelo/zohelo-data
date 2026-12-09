@@ -59,8 +59,9 @@ select
     make_date(s.year, l.start_month, 1) as date_key,
     coalesce(l.period_code || ' ', '') || s.year as period_label,
     l.breakdown_json,
-    -- the breakdown values are the labels themselves: not repeated in a second column
-    cast(null as varchar) as breakdown_label_json,
+    -- the breakdown values are the labels themselves: the same text names them (slot_<n>_label of
+    -- gold.gus_bdl_breakdown, Gold redesign P3, #3649)
+    l.breakdown_json as breakdown_label_json,
     l.sex_code,
     l.is_total,
     s.value,

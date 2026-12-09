@@ -34,7 +34,9 @@ silver: [silver.treasury_debt]
 # Full coverage (O43, D35, docs/gold-coverage.md): every series of silver.treasury_debt by rule, written by
 # gold.observations (warehouse/observations.py), not by dbt; the block is the Silver table treasury_debt.
 gold: [gold_stage.build_public_finance, gold.mf_treasury_debt_observations, gold.mf_treasury_debt_series,
-       gold.mf_treasury_debt_measures, gold.mf_treasury_debt_geography, gold.observations_rejected]
+       gold.mf_treasury_debt_measures, gold.mf_treasury_debt_geography,
+       gold.mf_treasury_debt_breakdown, gold.mf_treasury_debt_breakdown_slot, gold.mf_treasury_debt_breakdown_member,
+       gold.observations_rejected]
 # Per-block Gold (D35; keys in docs/gold-coverage.md, read by warehouse/observations.py):
 # Every sheet, block and item by rule; Poland's own accounts (geography PL, no lookup); the curated
 # build_public_finance stays the KPI layer.

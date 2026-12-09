@@ -30,7 +30,9 @@ silver: [silver.entsog_physical_flow, silver.entsog_points]
 # Full coverage (O43, D35, docs/gold-coverage.md): every series of silver.entsog_physical_flow by rule, written by
 # gold.observations (warehouse/observations.py), not by dbt; the block is the Silver table entsog_physical_flow.
 gold: [gold_stage.build_entsog, gold.entsog_observations, gold.entsog_series,
-       gold.entsog_measures, gold.entsog_geography, gold.observations_rejected]
+       gold.entsog_measures, gold.entsog_geography,
+       gold.entsog_breakdown, gold.entsog_breakdown_slot, gold.entsog_breakdown_member,
+       gold.observations_rejected]
 # Per-block Gold (D35; keys in docs/gold-coverage.md, read by warehouse/observations.py):
 # Every point and direction of GAZ-SYSTEM, area by the operator's map row; the curated build_entsog
 # (direction totals, point groups, monthly sums) stays the KPI layer.

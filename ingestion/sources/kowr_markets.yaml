@@ -34,6 +34,9 @@ gold:
   - gold.kowr_markets_series
   - gold.kowr_markets_measures
   - gold.kowr_markets_geography
+  - gold.kowr_markets_breakdown
+  - gold.kowr_markets_breakdown_slot
+  - gold.kowr_markets_breakdown_member
   - gold.observations_rejected
 # Per-block Gold (D35): FOB prices daily at the quotation date (D), the EU purchase prices by member state and the
 # exchange offers weekly (W, the week's Monday); values and units as published (EUR_T, PLN_T); areas through the

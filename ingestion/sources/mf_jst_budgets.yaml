@@ -27,7 +27,9 @@ silver: [silver.mf_jst_budget_summary]
 # Full coverage (O43, D35, docs/gold-coverage.md): every series of silver.mf_jst_budget_summary by rule, written by
 # gold.observations (warehouse/observations.py), not by dbt; the block is the Silver table mf_jst_budget_summary.
 gold: [gold_stage.build_mf_jst_budgets, gold.mf_jst_budgets_observations, gold.mf_jst_budgets_series,
-       gold.mf_jst_budgets_measures, gold.mf_jst_budgets_geography, gold.observations_rejected]
+       gold.mf_jst_budgets_measures, gold.mf_jst_budgets_geography,
+       gold.mf_jst_budgets_breakdown, gold.mf_jst_budgets_breakdown_slot, gold.mf_jst_budgets_breakdown_member,
+       gold.observations_rejected]
 # Per-block Gold (D35; keys in docs/gold-coverage.md, read by warehouse/observations.py):
 # Every item of each unit type's DW and ZN workbook (national totals per unit type, geography PL,
 # no lookup); the curated build_mf_jst_budgets (four totals) stays the KPI layer.

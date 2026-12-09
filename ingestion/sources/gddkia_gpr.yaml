@@ -29,7 +29,9 @@ silver: [silver.gddkia_gpr_sdrr]
 # published value of silver.gddkia_gpr_sdrr goes to Gold by rule, written by gold.observations
 # (warehouse/observations.py, D35), not by dbt; the Silver table is one block (#3515).
 gold: [gold_stage.build_gddkia_gpr, gold.gddkia_gpr_observations,
-       gold.gddkia_gpr_series, gold.gddkia_gpr_measures, gold.gddkia_gpr_geography, gold.observations_rejected]
+       gold.gddkia_gpr_series, gold.gddkia_gpr_measures, gold.gddkia_gpr_geography,
+       gold.gddkia_gpr_breakdown, gold.gddkia_gpr_breakdown_slot, gold.gddkia_gpr_breakdown_member,
+       gold.observations_rejected]
 # Per-block Gold (D35; rule in docs/sources/gddkia_gpr.md "Gold by rule"): every measured section x vehicle class x
 # edition SDRR and each section's length, values and units as published; the area is the voivodeship the file states
 # for the section, through the source's static TERYT rows of gold.map_geography; road and section in the breakdown.

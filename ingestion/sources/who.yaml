@@ -37,6 +37,7 @@ silver: [silver.who_observations]
 # gold.observations (warehouse/observations.py), not by dbt; the block is the Silver table who_observations.
 gold: [gold_stage.build_who,
        gold.who_observations, gold.who_series, gold.who_measures, gold.who_geography,
+       gold.who_breakdown, gold.who_breakdown_slot, gold.who_breakdown_member,
        gold.observations_rejected]
 # Per-block Gold (D35; keys in docs/gold-coverage.md, read by warehouse/observations.py):
 # Every series and area by rule; areas by M49 code through ISO 3166-1 like UNdata (gold_who_map.sql:
