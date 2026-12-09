@@ -12,7 +12,8 @@
    gold_breakdown_combinations.sql, P3 PR 4):
    - poc_breakdown_pairs(text): a breakdown text of the build stages (the common observation shape) as a list of
      {'d': dimension id, 'c': code} in the order the text names them ('{}' gives []). Every code is text (start-of-P3
-     probe B); a dimension named twice fails the cast (MAP keys are unique), as the per-block build rejects it.
+     probe B); a dimension named twice makes the cast return NULL in DuckDB (so [] here): the
+     test breakdown_text_repeated_dimension fails on such a text, as the per-block build rejects it.
    - poc_breakdown_canonical(pairs): the pairs sorted by dimension id (then code), written `dim=code`, joined by `;`,
      with `\`, `;` and `=` escaped by a backslash; '' for no pairs (the "none" combination).
    - poc_breakdown_key(source_system, dataset_key, canonical): poc_sk('breakdown', [source_system, dataset_key,

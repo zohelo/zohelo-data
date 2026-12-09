@@ -177,11 +177,23 @@ def connect(inputs: dict[str, pa.Table]) -> duckdb.DuckDBPyConnection:
 
 def orphans(inputs: dict[str, pa.Table]) -> int:
     """Fact rows of a wanted measure whose series has no dim_series row, plus series of a wanted measure whose
-    combination has no dim_breakdown row: a build swapped one table and not the other while they were read."""
+    combination has no dim_breakdown row, plus slot codes of dim_breakdown without their dim_breakdown_slot row
+    (published as a missing pair): a build swapped one table and not the other while they were read."""
     con = connect(inputs)
     facts = con.execute("select count(*) from facts as f anti join dim_series as s using (series_key)").fetchone()[0]
     series = con.execute("select count(*) from dim_series as s anti join dim_breakdown as b using (breakdown_sk)")
-    return facts + series.fetchone()[0]
+    codes = ", ".join(f"b.slot_{n}_code" for n in range(1, SLOTS + 1))
+    slots = con.execute(
+        f"""
+        select count(*) from (
+            select b.dataset_key, unnest(range(1, {SLOTS + 1})) as slot, unnest([{codes}]) as code
+            from dim_breakdown as b
+        ) as c
+        anti join dim_breakdown_slot as s on c.dataset_key = s.dataset_key and c.slot = s.slot
+        where c.code is not null
+        """
+    )
+    return facts + series.fetchone()[0] + slots.fetchone()[0]
 
 
 def read(cat, namespace: str, concepts: set[str], waits=None) -> dict[str, Any]:
@@ -214,7 +226,7 @@ def read(cat, namespace: str, concepts: set[str], waits=None) -> dict[str, Any]:
         if before == after and not found:
             return {"inputs": inputs, "lost": [], "orphans": 0, "snapshots": after, "attempts": attempt}
         reason = [n for n in TABLES if before[n] != after[n]]
-    lost = [f"{namespace}.{n} changed during the read" for n in reason] or [f"{found} fact rows without a series"]
+    lost = [f"{namespace}.{n} changed during the read" for n in reason] or [f"{found} rows without a dimension row"]
     return {"inputs": None, "lost": lost, "orphans": found, "attempts": len(waits) + 1}
 
 

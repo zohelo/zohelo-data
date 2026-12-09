@@ -5,7 +5,8 @@
    row in gold_stage.map_sex or map_age, by its id or `<block_id>:<id>`) and its number of codes. Slots follow the
    dataset's own order (the first position the dimension stands in its breakdowns, then the id), as the per-block
    gold.<source>_breakdown_slot. gold.dim_breakdown has eight slot columns: a dataset with more slots fails the test
-   on `slot` (accepted range 1 to 8). CTEs: macros/poc_breakdown.sql. Incremental per Gold block like dim_series. #}
+   dim_breakdown_slots (tests/dim_breakdown_slots.sql); a slot code without its slot row fails
+   dim_breakdown_slot_orphans. CTEs: macros/poc_breakdown.sql. Incremental per Gold block like dim_series. #}
 {{
     config(
         alias='dim_breakdown_slot',
