@@ -13,16 +13,27 @@
      the build until the change carries the old rows over, instead of filling them silently.
    - The history lives only in this table: dropping it (or a build into another namespace) starts from the
      current snapshot again. Silver and Bronze keep the newest file only, and the Archive keeps a few days.
-   At parse time and when the table does not exist yet (first build, a Dev scratch namespace) only the current
-   rows are selected. sqlfluff lints with plain Jinja, where `context` is not defined: current rows only. #}
+   - Gold redesign P2 (#3633): the block models moved from the namespace gold to gold_stage by a rebuild. When the
+     table does not exist in gold_stage yet, the held rows are read from the same table in gold (the copy before
+     the move), so the first build in gold_stage keeps the history; once the old copy is dropped this reads
+     nothing. Remove the fallback with the next deliberate full rebuild after the drop.
+   At parse time and when neither table exists (first build, a Dev scratch namespace) only the current rows are
+   selected. sqlfluff lints with plain Jinja, where `context` is not defined: current rows only. #}
 {% macro poc_snapshot_history(current, keep) %}
     select * from {{ current }}
-    {%- if context is defined and execute and load_relation(this) is not none %}
+    {%- if context is defined and execute %}
+        {%- set held = load_relation(this) %}
+        {%- if held is none and this.schema == var('gold_stage_schema', 'gold_stage') %}
+            {%- set held = load_relation(api.Relation.create(
+                database=this.database, schema=var('gold_schema', 'gold'), identifier=this.identifier)) %}
+        {%- endif %}
+        {%- if held is not none %}
     union all
     select held.*
-    from {{ this }} as held
+    from {{ held }} as held
     where
         ({{ keep }})
         and held.date_key < coalesce((select min(c.date_key) from {{ current }} as c), date '9999-12-31')
+        {%- endif %}
     {%- endif %}
 {% endmacro %}
