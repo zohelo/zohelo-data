@@ -129,7 +129,7 @@ builder (P3):
    `<source>_breakdown_member` (`member_sk`, code, label, total flag, `promoted_to` and the code's map row). The
    member bridge (`breakdown_sk`, `member_sk`) is deferred until a reader needs it. The 47 per-block (D35) sources
    write them per block in `observations.py` (P3 PR 4, #3655), from the block's combinations only: `_breakdown`
-   ordered by the slot codes, and `_series` ordered by `breakdown_sk, measure_key, geography_key, series_key` so the key
+   ordered by the slot codes, and `_series` ordered by `breakdown_sk, measure_key, geography_key` and then the rest of `series_key` (its geography part and breakdown text) so the key
    run-length encodes. No table, view or model unions `_breakdown` rows across datasets; readers filter
    `block_id`. The dbt sources get one shared `gold.dim_breakdown` and its companions (P3 PR 3).
 3. Slots follow the dataset's own dimension order (the dataset of rule 1, so a declared part numbers its own
