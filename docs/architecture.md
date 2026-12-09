@@ -20,7 +20,7 @@ Target architecture, C4 views, gap and fitness checks per product (Architect, O2
 | Source → Landing | `ingestion/to_landing/<source_system>/`, or the shared pattern named by `extraction.kind` (`ingestion/to_landing/patterns/`) | `zohelo-landing-prod/01_landing/` |
 | Landing → Bronze | `ingestion/to_bronze/<source_system>/` | Iceberg `bronze`, `05_archive/` |
 | Shared ingestion code | `ingestion/common/` (R2 access, Bronze file helpers, reporting, lineage, archive, retention, scheduler) | — |
-| Bronze → Silver → Gold, dimensional model, semantic layer | `warehouse/` (`warehouse.yaml`) | Iceberg `silver`, `gold` |
+| Bronze → Silver → Gold, dimensional model, semantic layer | `warehouse/` (`warehouse.yaml`) | Iceberg `silver`, `gold` (facts, dimensions, bridges; entity and catalogue tables until P5/P6), `gold_stage` (build stages, D52) |
 | Data catalog and lineage | generated from `warehouse/`, shown in the portal | — |
 | Serving | `portal/` (`app/` portal, `worker/` R2 read API, `publish_index.py`, `portal.yaml`) | `_portal_index/` |
 | Orchestration | `.github/workflows/`, `run.py` | run results in the workflow run (annotations, summary); no state files |

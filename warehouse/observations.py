@@ -16,7 +16,7 @@ holds is never rewritten (a rebuild after an interrupted run writes new keys), a
 with other bytes stops the run. ``<recipe>`` names what the file was made from: the block's Silver
 files (their names carry the Landing SHA-256 and the Silver model), the Gold SQL, and the mapping of
 the geography codes the block holds. A block is rebuilt only when its recipe changed: a new source
-version rebuilds that block, a changed rule rebuilds every block, a changed row of gold.map_geography
+version rebuilds that block, a changed rule rebuilds every block, a changed row of gold_stage.map_geography
 rebuilds the blocks that hold that code (gold.<source>_geography lists each block's codes), and a
 block that left Silver leaves Gold. What Gold holds is read from the tables' file lists; data is read
 only to find the blocks a changed geography map touches. The four tables are committed one after
@@ -92,10 +92,6 @@ SERIAL_BYTES_PER_MINUTE = 6_000_000
 # 3 workers at most 12 requests are open at once.
 IO_THREADS = 4
 MAP_DIGEST = "zohelo.geography_map_digest"  # on gold.<source>_geography: the map its rows were last checked against
-# Gold redesign P2: map_geography moves from gold to gold_stage by a rebuild. A lookup of gold.map_geography reads
-# gold_stage.map_geography once that table exists, else gold.map_geography; the rows, and so the map digest, are the
-# same. The lookups below keep naming gold.map_geography until the fallback is removed (P2, PR 5).
-STAGED_LOOKUPS = {("gold", "map_geography"): ("gold_stage", "map_geography")}
 # A DBW file id is <indicator>_<cross-section>_<presentation>_<periodicity>[_<year>]_pl; 570 yearly files
 # are named <indicator>_<cross-section>_<presentation>_<year>_282_pl instead (282 is the period "rok").
 DBW_YEAR_INSIDE = re.compile(r"^([0-9]+_[0-9]+_[0-9]+)_[0-9]{4}(_[0-9]{1,3})_pl$")
@@ -223,7 +219,7 @@ SOURCES: dict[str, dict[str, Any]] = {
         # steps before the build, each kept as a table it reads (table -> model)
         "prepare": {"dimension_sets": "gold_eurostat_dimension_sets", "measure_names": "gold_eurostat_measure_names"},
         "lookups": {
-            "geo_map": ("gold", "map_geography", ("source_system", "source_code", "geography_key"), "eurostat"),
+            "geo_map": ("gold_stage", "map_geography", ("source_system", "source_code", "geography_key"), "eurostat"),
             "flows": ("silver", "eurostat_dataflows", ("dataset_id", "name_en"), None),
             "dims": ("silver", "eurostat_dimensions", ("dataset_id", "dimension_id", "codelist_id"), None),
             "codes": ("silver", "eurostat_codes", ("codelist_id", "code", "name_en"), None),
@@ -247,7 +243,7 @@ SOURCES: dict[str, dict[str, Any]] = {
             "cells": "gold_gus_bdl_cells",
         },
         "lookups": {
-            "geo_map": ("gold", "map_geography", ("source_system", "source_code", "geography_key"), "gus_bdl"),
+            "geo_map": ("gold_stage", "map_geography", ("source_system", "source_code", "geography_key"), "gus_bdl"),
             "bdl_units": ("silver", "bdl_units", ("unit_id", "name", "level"), None),
             "names": ("gold", "coverage", ("source", "block_id", "block_name"), ("source", "gus_bdl")),
             "levels": ("silver", "bdl_variables", ("subgroup_id", "level"), None),
@@ -276,7 +272,7 @@ SOURCES: dict[str, dict[str, Any]] = {
             "twins": "gold_gus_dbw_twins",
         },
         "lookups": {
-            "geo_map": ("gold", "map_geography", ("source_system", "source_code", "geography_key"), "gus_dbw"),
+            "geo_map": ("gold_stage", "map_geography", ("source_system", "source_code", "geography_key"), "gus_dbw"),
         },
         "keyed_by": ("geo_map",),
         # the files of the block's entities in another table, read with the block (relation -> table)
@@ -292,8 +288,8 @@ SOURCES: dict[str, dict[str, Any]] = {
 
 
 def _area_map(source: str) -> dict[str, tuple]:
-    """The lookup of a source's rows of gold.map_geography (source_code -> geography_key)."""
-    return {"geo_map": ("gold", "map_geography", ("source_system", "source_code", "geography_key"), source)}
+    """The lookup of a source's rows of gold_stage.map_geography (source_code -> geography_key)."""
+    return {"geo_map": ("gold_stage", "map_geography", ("source_system", "source_code", "geography_key"), source)}
 
 
 # Sources whose Silver is dbt tables, not per-entity files (docs/gold-coverage.md, decision 2), declare their entry
@@ -308,9 +304,9 @@ DECLARED_KEYS = {"tables", "geo_map", "lookups", "map_model", "map_views"}
 
 def declared_entry(source: str, spec: dict[str, Any]) -> dict[str, Any]:
     """The builder's entry of a source from its `gold_observations:` declaration:
-    ``tables`` (Silver table = block id -> build stage), ``geo_map`` (true: the source's rows of gold.map_geography
-    decide the areas, as lookup ``geo_map``), ``lookups`` (name -> [namespace, table, [columns]]), and
-    ``map_model`` / ``map_views`` as above."""
+    ``tables`` (Silver table = block id -> build stage), ``geo_map`` (true: the source's rows of
+    gold_stage.map_geography decide the areas, as lookup ``geo_map``), ``lookups`` (name -> [namespace, table,
+    [columns]]), and ``map_model`` / ``map_views`` as above."""
     unknown = set(spec) - DECLARED_KEYS
     if unknown or not spec.get("tables"):
         raise ValueError(f"{source}: gold_observations needs `tables` and takes only {sorted(DECLARED_KEYS)}")
@@ -354,19 +350,6 @@ def table_ids(source: str, namespace: str = "gold") -> dict[str, tuple[str, str]
     return {name: (namespace, f"{source}_{name}") for name in TABLES}
 
 
-def lookup_table(cat, namespace: str, table: str):
-    """The catalog table a lookup reads: its STAGED_LOOKUPS location when that table exists, else the one named."""
-    from pyiceberg.exceptions import NoSuchNamespaceError, NoSuchTableError
-
-    staged = STAGED_LOOKUPS.get((namespace, table))
-    if staged:
-        try:
-            return cat.load_table(staged)
-        except (NoSuchTableError, NoSuchNamespaceError):
-            pass
-    return cat.load_table((namespace, table))
-
-
 def export_lookups(cat, source: str, directory: Path) -> tuple[dict[str, str], dict[str, str]]:
     """The source's lookup tables as local Parquet files (read once per run), and its geography map
     (source code -> geography_key)."""
@@ -376,7 +359,7 @@ def export_lookups(cat, source: str, directory: Path) -> tuple[dict[str, str], d
     spec = SOURCES[source]
     paths, geo_map = {}, {}
     for name, (namespace, table, columns, only_source) in spec["lookups"].items():
-        data = bf.retry(lambda n=namespace, t=table, c=columns: lookup_table(cat, n, t).scan(selected_fields=c), name)
+        data = bf.retry(lambda n=namespace, t=table, c=columns: cat.load_table((n, t)).scan(selected_fields=c), name)
         data = data.to_arrow()
         if only_source:
             column, value = only_source if isinstance(only_source, tuple) else ("source_system", only_source)
