@@ -4,7 +4,8 @@
    same key, slots and conformed keys, computed per dataset (dataset_key = `<source_system>:<block_id>`) of each Gold
    block (`gold_block`) instead of per per-block file. Emitted after a model's `with`; the model selects from:
    - `slotted`: one row per pair of a combination (combo_id, gold_block, source_system, block_id, dimension_id, code,
-     slot, label, is_total of the combination).
+     slot, label: the build stage's newest label of the code in that combination, is_total and last_date of the
+     combination).
    - `combinations`: one row per distinct breakdown text of a dataset: gold_block, source_system, block_id,
      dataset_key, combo_id, canonical, breakdown_sk, sex_key, sex_match, age_key, age_match, is_total.
    - `slots`: one row per breakdown dimension of a dataset, in the dataset's own order (first position, then id).
@@ -26,6 +27,7 @@
             source_system,
             block_id,
             measure_key,
+            date_key,
             breakdown_json,
             breakdown_label_json,
             is_total
@@ -40,7 +42,11 @@
             breakdown_json,
             measure_key,
             bool_and(is_total) as is_total,
-            any_value(breakdown_label_json) as label_json  -- the build stage's labels of the codes (null: none)
+            max(date_key) as last_date,
+            -- the build stage's labels of the codes (null: none) on the newest date, so a renamed code shows its
+            -- newest name whatever rows an incremental run reads (the label is a struct field after the date)
+            max({'d': date_key, 'l': breakdown_label_json}) filter (where breakdown_label_json is not null)
+                as label_state
         from observed
         group by gold_block, source_system, block_id, breakdown_json, measure_key
     ),
@@ -52,9 +58,10 @@
             block_id,
             breakdown_json,
             bool_and(is_total) as is_total,
+            max(last_date) as last_date,
             {{ poc_breakdown_pairs('breakdown_json') }} as pair_list,
             {{ poc_breakdown_canonical(poc_breakdown_pairs('breakdown_json')) }} as canonical,
-            {{ poc_breakdown_pairs('any_value(label_json)') }} as label_list,
+            {{ poc_breakdown_pairs("struct_extract(max(label_state), 'l')") }} as label_list,
             row_number() over () as combo_id  -- a small key for the steps below, so the text is joined once
         from series
         group by gold_block, source_system, block_id, breakdown_json
@@ -67,6 +74,7 @@
             source_system,
             block_id,
             is_total,
+            last_date,
             position,
             pair_list[position].d as dimension_id,
             pair_list[position].c as code,
@@ -98,7 +106,8 @@
             p.code,
             s.slot,
             list_filter(p.label_list, lambda l: l.d = p.dimension_id)[1].c as label,
-            p.is_total
+            p.is_total,
+            p.last_date
         from pairs as p
         inner join slots as s
             on

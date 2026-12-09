@@ -2,7 +2,7 @@
    "Source-specific dimensions on subject facts", rule 2): one row per code of a slot of a dataset of
    gold.dim_breakdown, as the per-block gold.<source>_breakdown_member:
      member_sk       poc_sk('breakdown_member', [source_system, dataset_key, dimension_id, code])
-     label           the build stage's label of the code, where it gives one
+     label           the build stage's label of the code, where it gives one (its newest)
      is_total        the code stands in a total combination, or its exact map row says `_T`
      promoted_to     the conformed dimension of the slot (sex, age), when gold_stage.map_<dim> lists the dimension
      conformed_key, match_type   the code's row of that map as it stands (every match type, for browsing; only
@@ -20,7 +20,7 @@
 }}
 with {{ poc_breakdown_ctes() }},
 
-members as (  -- a code's label is the same in every combination that holds it (the build stage's code -> label)
+members as (  -- the code's label in the combination with the newest observation (a renamed code: its newest name)
     select
         gold_block,
         source_system,
@@ -28,7 +28,7 @@ members as (  -- a code's label is the same in every combination that holds it (
         slot,
         dimension_id,
         code,
-        any_value(label) as label,
+        struct_extract(max({'d': last_date, 'l': label}) filter (where label is not null), 'l') as label,
         bool_or(is_total) as in_total
     from slotted
     group by gold_block, source_system, block_id, slot, dimension_id, code
