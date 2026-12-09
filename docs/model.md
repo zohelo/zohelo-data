@@ -145,11 +145,30 @@ breakdown dimensions. Both counts are taken at the start of P3 (`gold.eurostat_s
 |---|---|---|
 | P0 | This section, decisions O53–O60 and D50, the `gold shape` guard (#3604) | merged; `repo_check` fails a branch that adds a `poc_metrics_*.sql` |
 | P1 | KPIs as measures of the semantic layer over the existing facts and dimensions; published files (v1, v2) exported from facts and dimensions; the 179 `metrics_*` models, their value-range models list and D38 dropped (D51, #3609); no `mart.kpi_observation` or other copy | every published KPI is a semantic-layer measure; v1 and v2 files have the same rows as before the change; no `poc_metrics_*` model; `metrics_models` empty in `ops/gold_shape.yaml` |
-| P2 | Namespaces and keys: staging to `gold_stage`; `<dim>_sk` hash keys and `_T`/`_Z`/`_U`/inferred members on the existing dimensions; `dim_indicator` completed from `dim_measure` (concept, unit, frequency, additivity), so the facts of P4 can key and sum by it | `gold` holds only facts, dimensions and bridges; every `series_key` unchanged (compared before and after); every activated measure has one `dim_indicator` row with its additivity |
+| P2 | Namespaces and keys: staging to `gold_stage`; `<dim>_sk` hash keys and `_T`/`_Z`/`_U`/inferred members on the existing dimensions; `dim_indicator` completed from `dim_measure` (concept, unit, frequency, additivity), so the facts of P4 can key and sum by it | `gold` holds only facts, dimensions and bridges; every `series_key` unchanged (compared before and after); every activated measure has one `dim_indicator` row with its additivity Done 9 Dec 2026 (#3633, D52). |
 | P3 | Conformed dimensions in the build order above; source-specific combination dimensions (above) replacing `breakdown_json` | no `breakdown_json` column in Gold; promotion maps for sex and age for the sources that have them |
 | P4 | Subject-area facts per frequency, fed from the build stages and the D35 per-block tables, in this order: `fact_labour_market_<frequency>`, then `fact_prices_<frequency>`, then the other subject areas of the bus matrix; `fact_<frequency>` retired | the bus matrix rows exist with declared grain and passing grain tests; `frequency_facts` empty |
 | P5 | Event facts (`fact_parliament_voting`/`_vote`/`_sitting`, `fact_legislation_act`, `fact_procurement_notice`, `fact_regulatory_filing`) and `fact_organisation_snapshot`; entity tables become `dim_organisation` (keyed KRS, then REGON, then NIP; LEI abroad), `dim_person`, `dim_document` (SCD2); `bridge_organisation_identifier` (only the links the registers themselves state, with a conflict table for identifiers two registers link differently) and `bridge_organisation_role`; `dim_transport_stop` and `dim_transport_route` across cities (union of the GTFS feeds); per-source and per-city copies merged | `per_source_copies` and `entity_tables_without_identifier` empty |
 | P6 | Catalogue tables to `meta`; published contract and readers checked against the new shape (`dim_indicator` already exists from P2) | `ops/gold_shape.yaml` grandfathered lists all empty; `gold` namespace matches the bus matrix |
+
+### Keys and special members (P2, D52)
+
+`<dim>_sk` = `poc_sk('<dim>', [natural key parts])` (`macros/poc_keys.sql`): the first 64 bits of md5 of
+`<dim>|<part>|…`, a signed BIGINT; a NULL part gives a NULL key. Never written into a published JSON file.
+
+| Dimension | `_T` | `_Z` | `_U` | Inferred rows (`is_inferred`) |
+|---|---|---|---|---|
+| geography | yes | yes | yes | no (an unmatched area stays `_X`) |
+| sex | yes | yes | yes | a `sex_key` of `dim_series` missing from seed `sex` |
+| unit | no | yes | yes | no |
+| source | no | no | yes | an activated `source_system` missing from seed `source` |
+| indicator | no | yes | yes | no |
+| frequency, observation status, concept | no | no | no | no |
+
+A total over units or sources is never valid (D33), so those dimensions have no `_T`. A fact computes the key from its
+natural key and never joins the dimension for it (P4). `dim_indicator` carries `additivity` (`additive`,
+`semi_additive_time`, `non_additive`, `unknown`) from `seed_rows/indicator_additivity/` (longest pattern), else
+`non_additive` for a rate unit, else `unknown`.
 
 ### Open checks
 
@@ -157,8 +176,9 @@ Taken before or at the start of the phase that needs them; none of them changes 
 
 - Reconcile this bus matrix with bus matrix v2 of design draft 2 (Claude Doc `ACogpKGt46vjsGZhZLNXxq`).
 - The share of source age codes that map `exact` to the conformed age dimension (sizes P3 only).
-- The cross-namespace rename (`gold` → `gold_stage`, later `meta`) in the R2 Data Catalog: how tables move without
-  a rewrite (P2).
+- ~~The cross-namespace rename in the R2 Data Catalog (P2).~~ Answered by P2 (D52): a table moves by a rebuild into the
+  new namespace, not a rename (`changed.py` fingerprints the schema, so a renamed table is rebuilt anyway); history kept
+  only in a table (`poc_snapshot_history`) is read from the old copy on the first build.
 - Catalogue operation counts of the new tables and keys (#3133).
 - Publish export from facts and dimensions within the build time limit (P1).
 - The two Eurostat counts of the source-specific design note: distinct breakdown combinations, and datasets with
