@@ -28,7 +28,7 @@ members as (  -- the code's label in the combination with the newest observation
         slot,
         dimension_id,
         code,
-        struct_extract(max({'d': last_date, 'l': label}) filter (where label is not null), 'l') as label,
+        struct_extract(max({ 'd': last_date, 'l': label }) filter (where label is not null), 'l') as label,
         bool_or(is_total) as in_total
     from slotted
     group by gold_block, source_system, block_id, slot, dimension_id, code
