@@ -49,8 +49,14 @@ def main() -> int:
     old_grain = con.execute("select count(*) from r2.gold.grain_check").fetchone()[0]
     if grain:
         problems.append(f"grain_check: {grain} rows")
-    report = {"tables": len(names), "compared": len(counts), "grain_check": grain, "grain_rows": report_grain,
-              "grain_check_old": old_grain, "problems": problems}  # fmt: skip
+    report = {
+        "tables": len(names),
+        "compared": len(counts),
+        "grain_check": grain,
+        "grain_rows": [r[:4] for r in report_grain],
+        "grain_check_old": old_grain,
+        "problems": problems,
+    }
     (OUT / "p2_stage_check.json").write_text(json.dumps({**report, "counts": counts}, indent=1, default=str))
     annotate("error" if problems else "notice", "p2 stage check", json.loads(json.dumps(report, default=str)))
     return 1 if problems else 0

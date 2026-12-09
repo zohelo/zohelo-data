@@ -47,12 +47,19 @@ MODELS = {
 NEW_COLUMNS = ("is_special", "is_inferred")
 
 
+# The empty blocks of the last full build (Pipeline 48199869746): declared waiting, as changed.py does.
+WAITING = [
+    "poc_build_cez_open_data", "poc_build_epo_statistics", "poc_build_gus_nsp2021", "poc_build_gus_psr2020",
+    "poc_build_internet_gov_broadband", "poc_build_nid_monuments", "poc_build_osm_poland", "poc_build_senat",
+]  # fmt: skip
+
+
 def compile_models() -> None:
     from warehouse.build import TOPICS
 
     command = [
         "dbt", "compile", "--target", "prod", "--project-dir", str(WAREHOUSE), "--profiles-dir", str(WAREHOUSE),
-        "--select", *MODELS, "--vars", json.dumps({"topics": TOPICS}),
+        "--select", *MODELS, "--vars", json.dumps({"topics": TOPICS, "waiting_blocks": WAITING}),
     ]  # fmt: skip
     done = subprocess.run(command, cwd=WAREHOUSE, capture_output=True, text=True)
     if done.returncode:
