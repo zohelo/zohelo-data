@@ -1,11 +1,16 @@
 {# Source combination dimension of the dbt sources (Gold redesign P3 PR 3, #3659; docs/model.md "Source-specific
    dimensions on subject facts"): the CTEs that gold.dim_breakdown, dim_breakdown_slot and dim_breakdown_member read,
    the dbt counterpart of warehouse/entity/gold_breakdown_combinations.sql (the per-block sources, P3 PR 4) with the
-   same key, slots and conformed keys, computed per dataset (dataset_key = `<source_system>:<block_id>`) of each Gold
-   block (`gold_block`) instead of per per-block file. Emitted after a model's `with`; the model selects from:
-   - `slotted`: one row per pair of a combination (combo_id, gold_block, source_system, block_id, dimension_id, code,
-     slot, label: the build stage's newest label of the code in that combination, is_total and last_date of the
-     combination).
+   same key, slots and conformed keys, computed per dataset of each Gold block (`gold_block`) instead of per per-block
+   file. The dataset (dataset_key, poc_breakdown_dataset_key(), macros/source_registration.sql) is
+   `<source_system>:<block_id>`, or the finer part of the block a source declares in its registration
+   ('breakdown_dataset', starting with `<source_system>:<block_id>:`; un_sdg: the measure, as its one block holds 40
+   breakdown dimensions); slots, combinations, keys and the absent rule are per dataset, and source_system and
+   block_id are carried along (block_id names the block in dim_dataset and dim_measure, and scopes GUS BDL's map
+   rows). Emitted after a model's `with`; the model selects from:
+   - `slotted`: one row per pair of a combination (combo_id, gold_block, dataset_key, source_system, block_id,
+     dimension_id, code, slot, label: the build stage's newest label of the code in that combination, is_total and
+     last_date of the combination).
    - `combinations`: one row per distinct breakdown text of a dataset: gold_block, source_system, block_id,
      dataset_key, combo_id, canonical, breakdown_sk, sex_key, sex_match, age_key, age_match, is_total.
    - `slots`: one row per breakdown dimension of a dataset, in the dataset's own order (first position, then id).
@@ -24,6 +29,7 @@
     observed as (
         select
             gold_block,
+            {{ poc_breakdown_dataset_key() }} as dataset_key,
             source_system,
             block_id,
             measure_key,
@@ -37,6 +43,7 @@
     series as (  -- one row per breakdown text and measure of a dataset (the absent rule reads the measures)
         select
             gold_block,
+            dataset_key,
             source_system,
             block_id,
             breakdown_json,
@@ -48,12 +55,13 @@
             max({'d': date_key, 'l': breakdown_label_json}) filter (where breakdown_label_json is not null)
                 as label_state
         from observed
-        group by gold_block, source_system, block_id, breakdown_json, measure_key
+        group by gold_block, dataset_key, source_system, block_id, breakdown_json, measure_key
     ),
 
     combos as materialized (
         select
             gold_block,
+            dataset_key,
             source_system,
             block_id,
             breakdown_json,
@@ -64,13 +72,14 @@
             {{ poc_breakdown_pairs("struct_extract(max(label_state), 'l')") }} as label_list,
             row_number() over () as combo_id  -- a small key for the steps below, so the text is joined once
         from series
-        group by gold_block, source_system, block_id, breakdown_json
+        group by gold_block, dataset_key, source_system, block_id, breakdown_json
     ),
 
     pairs as (
         select
             combo_id,
             gold_block,
+            dataset_key,
             source_system,
             block_id,
             is_total,
@@ -85,21 +94,23 @@
     slots as (  -- the dataset's dimensions in the order they first stand, then by id
         select
             gold_block,
+            dataset_key,
             source_system,
             block_id,
             dimension_id,
             row_number() over (
-                partition by gold_block, source_system, block_id order by min(position), dimension_id
+                partition by gold_block, dataset_key order by min(position), dimension_id
             ) as slot,
             count(distinct code) as codes
         from pairs
-        group by gold_block, source_system, block_id, dimension_id
+        group by gold_block, dataset_key, source_system, block_id, dimension_id
     ),
 
     slotted as (
         select
             p.combo_id,
             p.gold_block,
+            p.dataset_key,
             p.source_system,
             p.block_id,
             p.dimension_id,
@@ -112,8 +123,7 @@
         inner join slots as s
             on
                 p.gold_block = s.gold_block
-                and p.source_system = s.source_system
-                and p.block_id = s.block_id
+                and p.dataset_key = s.dataset_key
                 and p.dimension_id = s.dimension_id
     ),
 
@@ -140,6 +150,7 @@
     promoted_dimensions as (  -- the dataset's dimensions that a map promotes
         select distinct
             s.gold_block,
+            s.dataset_key,
             s.source_system,
             s.block_id,
             s.dimension_id,
@@ -162,8 +173,7 @@
         inner join promoted_dimensions as d
             on
                 p.gold_block = d.gold_block
-                and p.source_system = d.source_system
-                and p.block_id = d.block_id
+                and p.dataset_key = d.dataset_key
                 and p.dimension_id = d.dimension_id
         left join promotion as m
             on
@@ -209,15 +219,13 @@
         select distinct
             c.combo_id,
             c.gold_block,
-            c.source_system,
-            c.block_id,
+            c.dataset_key,
             s.measure_key
         from series as s
         inner join combos as c
             on
                 s.gold_block = c.gold_block
-                and s.source_system = c.source_system
-                and s.block_id = c.block_id
+                and s.dataset_key = c.dataset_key
                 and s.breakdown_json = c.breakdown_json
     ),
 
@@ -229,12 +237,11 @@
         inner join (
             select distinct
                 gold_block,
-                source_system,
-                block_id,
+                dataset_key,
                 promoted_to
             from promoted_dimensions
         ) as d
-            on c.gold_block = d.gold_block and c.source_system = d.source_system and c.block_id = d.block_id
+            on c.gold_block = d.gold_block and c.dataset_key = d.dataset_key
         anti join conformed_keys as f on c.combo_id = f.combo_id and d.promoted_to = f.promoted_to
     ),
 
@@ -243,8 +250,7 @@
             a.combo_id,
             a.promoted_to,
             m.gold_block,
-            m.source_system,
-            m.block_id,
+            m.dataset_key,
             m.measure_key
         from absent as a
         inner join series_combos as m on a.combo_id = m.combo_id
@@ -253,15 +259,13 @@
     measures_with_dimension as (  -- of those measures, the ones that also stand in a combination with a pair of it
         select distinct
             m.gold_block,
-            m.source_system,
-            m.block_id,
+            m.dataset_key,
             m.promoted_to,
             m.measure_key
         from (
             select distinct
                 gold_block,
-                source_system,
-                block_id,
+                dataset_key,
                 promoted_to,
                 measure_key
             from absent_measures
@@ -269,8 +273,7 @@
         inner join series_combos as s
             on
                 m.gold_block = s.gold_block
-                and m.source_system = s.source_system
-                and m.block_id = s.block_id
+                and m.dataset_key = s.dataset_key
                 and m.measure_key = s.measure_key
         anti join absent as a on s.combo_id = a.combo_id and m.promoted_to = a.promoted_to
     ),
@@ -283,8 +286,7 @@
         inner join measures_with_dimension as m
             on
                 a.gold_block = m.gold_block
-                and a.source_system = m.source_system
-                and a.block_id = m.block_id
+                and a.dataset_key = m.dataset_key
                 and a.promoted_to = m.promoted_to
                 and a.measure_key = m.measure_key
     ),
@@ -294,10 +296,10 @@
             c.gold_block,
             c.source_system,
             c.block_id,
-            c.source_system || ':' || c.block_id as dataset_key,
+            c.dataset_key,
             c.combo_id,
             c.canonical,
-            {{ poc_breakdown_key('c.source_system', 'c.block_id', 'c.canonical') }} as breakdown_sk,
+            {{ poc_breakdown_key('c.source_system', 'c.dataset_key', 'c.canonical') }} as breakdown_sk,
             case
                 when sx.conformed_key is not null then sx.conformed_key
                 when ts.combo_id is not null then '_T'

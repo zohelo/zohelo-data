@@ -1,7 +1,9 @@
 {# Gold source combination dimension of the dbt sources (Gold redesign P3 PR 3, #3659; docs/model.md "Source-specific
    dimensions on subject facts", rule 2; settled choices 4 to 6 of #3649): one row per distinct breakdown of a dataset
-   (dataset_key = `<source_system>:<block_id>`) of the dbt Gold blocks, keyed by breakdown_sk (poc_breakdown_key,
-   macros/poc_keys.sql: the per-block tables' key), with the codes of its slots in the dataset's own dimension order
+   of the dbt Gold blocks (dataset_key: `<source_system>:<block_id>`, or the finer part of the block the source
+   declares, `breakdown_dataset` in its registration: un_sdg's measure_key; block_id stays the block, the join to
+   dim_dataset and dim_measure), keyed by breakdown_sk (poc_breakdown_key, macros/poc_keys.sql: the per-block tables'
+   key over the dataset key), with the codes of its slots in the dataset's own dimension order
    (gold.dim_breakdown_slot names each slot's dimension), the label where the build stage gives one, the conformed
    sex and age keys (`_Z` no such slot, `_T` the source's total, `_X` a code without an exact map row; the
    per-measure absent rule of PR 4) and the total flag. A dataset without breakdowns has one row, the "none"

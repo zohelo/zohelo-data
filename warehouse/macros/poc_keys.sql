@@ -15,10 +15,13 @@
      probe B); a dimension named twice fails the cast (MAP keys are unique), as the per-block build rejects it.
    - poc_breakdown_canonical(pairs): the pairs sorted by dimension id (then code), written `dim=code`, joined by `;`,
      with `\`, `;` and `=` escaped by a backslash; '' for no pairs (the "none" combination).
-   - poc_breakdown_key(source_system, block_id, canonical): poc_sk('breakdown', [source_system, dataset_key,
-     canonical]) with dataset_key = `<source_system>:<block_id>`.
-   - poc_breakdown_sk(aggregate): the key of an observation-shaped row from its columns source_system, block_id and
-     its breakdown text; with an aggregate ('any_value'), of a group of rows that share them (dim_series: one series).
+   - poc_breakdown_key(source_system, dataset_key, canonical): poc_sk('breakdown', [source_system, dataset_key,
+     canonical]); dataset_key is `<source_system>:<block_id>`, or the finer dataset a source declares in its
+     registration ('breakdown_dataset', poc_breakdown_dataset_key(), macros/source_registration.sql: un_sdg's
+     measure_key), as the per-block tables use `<source_system>:<block_id>`.
+   - poc_breakdown_sk(aggregate): the key of an observation-shaped row from its columns source_system, its dataset
+     key (poc_breakdown_dataset_key() over its columns) and its breakdown text; with an aggregate ('any_value'), of a
+     group of rows that share them (dim_series: one series, so one measure and one block).
    series_key keeps the breakdown text itself (poc_series_key()); within a dataset two texts never share a key
    (tests: dim_breakdown unique breakdown_sk, dim_series grain both ways). #}
 {% macro poc_breakdown_pairs(text) -%}
@@ -48,15 +51,15 @@
     )
 {%- endmacro %}
 
-{% macro poc_breakdown_key(source_system, block_id, canonical) -%}
-    {{ poc_sk('breakdown', [source_system, source_system ~ " || ':' || " ~ block_id, canonical]) }}
+{% macro poc_breakdown_key(source_system, dataset_key, canonical) -%}
+    {{ poc_sk('breakdown', [source_system, dataset_key, canonical]) }}
 {%- endmacro %}
 
 {% macro poc_breakdown_sk(aggregate=none) -%}
     {%- set wrap = (aggregate ~ '(') if aggregate else '(' -%}
     {{ poc_breakdown_key(
         wrap ~ 'source_system)',
-        wrap ~ 'block_id)',
+        wrap ~ poc_breakdown_dataset_key() ~ ')',
         poc_breakdown_canonical(poc_breakdown_pairs(wrap ~ 'breakdown_json)'))
     ) }}
 {%- endmacro %}

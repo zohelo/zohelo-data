@@ -122,7 +122,8 @@ semantic_models:
   - name: breakdown
     description: >-
       The source combination dimension of the dbt sources (gold.dim_breakdown, Gold redesign P3 PR 3, #3659): one row
-      per distinct breakdown of a dataset, its codes in eight slots (named per dataset by gold.dim_breakdown_slot)
+      per distinct breakdown of a dataset (dataset_key: the block, or the part of it the source declares, un_sdg's
+      measure), its codes in eight slots (named per dataset by gold.dim_breakdown_slot)
       and the conformed sex and age keys promoted so far (exact map rows only; _Z, _T, _X otherwise). The per-block
       sources' gold.<source>_breakdown tables are not in the semantic layer.
     model: ref('poc_dim_breakdown')

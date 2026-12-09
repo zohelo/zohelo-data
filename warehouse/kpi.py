@@ -17,9 +17,11 @@ the join. Either one means read again after the next wait, and when the waits ar
 
 The column ``breakdown_json`` of the rows is assembled here (Gold redesign P3 PR 3, #3659): Gold holds no breakdown
 JSON since P3, a series has the key of its source combination (``dim_series.breakdown_sk``), and the combination's
-codes stand in its slots (``dim_breakdown``), each slot naming its dimension (``dim_breakdown_slot``). The text is
-one JSON object of those pairs in slot order (``{}`` without any), the same keys and codes the build stage's text
-held, which is all that publish.py and publish_v2.py read from it (they parse it).
+codes stand in its slots (``dim_breakdown``), each slot naming its dimension (``dim_breakdown_slot``) for the
+combination's dataset (``dataset_key``: the block, or the part of it the source declares, un_sdg's measure, #3649).
+The text is one JSON object of those pairs in slot order (``{}`` without any), the same keys and codes the build
+stage's text held, which is all that publish.py and publish_v2.py read from it (they parse it); for a declared part
+the key order is that part's slot order, not the block's.
 """
 
 from __future__ import annotations

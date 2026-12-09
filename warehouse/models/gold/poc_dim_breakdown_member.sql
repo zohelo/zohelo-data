@@ -1,6 +1,7 @@
 {# Gold members of the source combination dimension of the dbt sources (Gold redesign P3 PR 3, #3659; docs/model.md
    "Source-specific dimensions on subject facts", rule 2): one row per code of a slot of a dataset of
-   gold.dim_breakdown, as the per-block gold.<source>_breakdown_member:
+   gold.dim_breakdown (dataset_key as there: the block, or the part of it the source declares), as the per-block
+   gold.<source>_breakdown_member:
      member_sk       poc_sk('breakdown_member', [source_system, dataset_key, dimension_id, code])
      label           the build stage's label of the code, where it gives one (its newest)
      is_total        the code stands in a total combination, or its exact map row says `_T`
@@ -23,6 +24,7 @@ with {{ poc_breakdown_ctes() }},
 members as (  -- the code's label in the combination with the newest observation (a renamed code: its newest name)
     select
         gold_block,
+        dataset_key,
         source_system,
         block_id,
         slot,
@@ -31,14 +33,13 @@ members as (  -- the code's label in the combination with the newest observation
         struct_extract(max({ 'd': last_date, 'l': label }) filter (where label is not null), 'l') as label,
         bool_or(is_total) as in_total
     from slotted
-    group by gold_block, source_system, block_id, slot, dimension_id, code
+    group by gold_block, dataset_key, source_system, block_id, slot, dimension_id, code
 ),
 
 member_promotion as (  -- a member of a promoted dimension, with its map row if it has one
     select
         m.gold_block,
-        m.source_system,
-        m.block_id,
+        m.dataset_key,
         m.dimension_id,
         m.code,
         d.promoted_to,
@@ -48,8 +49,7 @@ member_promotion as (  -- a member of a promoted dimension, with its map row if 
     inner join promoted_dimensions as d
         on
             m.gold_block = d.gold_block
-            and m.source_system = d.source_system
-            and m.block_id = d.block_id
+            and m.dataset_key = d.dataset_key
             and m.dimension_id = d.dimension_id
     left join promotion as r
         on
@@ -61,11 +61,10 @@ member_promotion as (  -- a member of a promoted dimension, with its map row if 
 
 select
     cast(
-        {{ poc_sk('breakdown_member', ['m.source_system', "m.source_system || ':' || m.block_id", 'm.dimension_id',
-                                       'm.code']) }} as bigint
+        {{ poc_sk('breakdown_member', ['m.source_system', 'm.dataset_key', 'm.dimension_id', 'm.code']) }} as bigint
     ) as member_sk,
     cast(m.source_system as varchar) as source_system,
-    cast(m.source_system || ':' || m.block_id as varchar) as dataset_key,
+    cast(m.dataset_key as varchar) as dataset_key,
     cast(m.block_id as varchar) as block_id,
     cast(m.slot as bigint) as slot,
     cast(m.dimension_id as varchar) as dimension_id,
@@ -80,7 +79,6 @@ from members as m
 left join member_promotion as p
     on
         m.gold_block = p.gold_block
-        and m.source_system = p.source_system
-        and m.block_id = p.block_id
+        and m.dataset_key = p.dataset_key
         and m.dimension_id = p.dimension_id
         and m.code = p.code

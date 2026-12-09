@@ -3,7 +3,10 @@
    levels, time (frequency and range) and every breakdown with its members. Derived from
    dim_series here; in v1 from the sources' structure definitions. A series' breakdown pairs come from its
    combination (gold.dim_breakdown by breakdown_sk, the dimension of each slot from gold.dim_breakdown_slot; Gold
-   redesign P3 PR 3, #3659): the same members as the breakdown text gave; sex members are dim_series.sex_key. #}
+   redesign P3 PR 3, #3659): the same members as the breakdown text gave; sex members are dim_series.sex_key. Time
+   members are the measure's frequencies in gold.dim_measure (every frequency its observations stand in), for the
+   measures with series: dim_series keeps one frequency per series (the smallest), so a measure whose series stand
+   in two frequency facts would otherwise lose one (#3649). #}
 with series as (
     select
         s.*,
@@ -25,13 +28,13 @@ geography as (
 
 time_dim as (
     select
-        measure_key,
+        m.measure_key,
         'time' as dimension,
-        list(distinct frequency order by frequency) as members,
-        count(distinct frequency) as member_count,
+        m.frequencies as members,
+        len(m.frequencies) as member_count,
         false as has_unmatched
-    from series
-    group by measure_key
+    from {{ ref('poc_dim_measure') }} as m
+    where m.measure_key in (select s.measure_key from series as s)
 ),
 
 pairs as (  -- the (dimension, code) pairs of each combination: its slot codes, named by gold.dim_breakdown_slot
