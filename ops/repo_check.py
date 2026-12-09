@@ -1311,6 +1311,7 @@ def briefs_problems(
 # What identifies a row of a code list (warehouse/seeds/<name>.csv, or the files of warehouse/seed_rows/<name>/): the
 # columns dbt's tests or the readers treat as its key. A list without an entry is checked for repeated rows only.
 SEED_KEYS = {
+    "age": ["age_key"],
     "dimension": ["dimension_key"],
     "domain": ["domain_key"],
     "frequency": ["frequency_key"],
@@ -1320,6 +1321,8 @@ SEED_KEYS = {
     "kpi_measure": ["kpi_key", "source_system", "measure_key_pattern"],
     "kpi_v2_map": ["v2_key", "source_key"],
     "licence": ["licence_key"],
+    "map_age": ["source_system", "source_dimension", "source_code"],
+    "map_sex": ["source_system", "source_dimension", "source_code"],
     "measure_name": ["measure_key"],
     "news_outlet": ["outlet_key"],
     "sex": ["sex_key"],
@@ -1339,6 +1342,8 @@ SEED_ROW_OWNER = {
     "indicator_additivity": "source_system",
     "kpi_v2_map": "source_key",
     "unit_map": "source_system",
+    "map_age": "source_system",
+    "map_sex": "source_system",
 }
 # Optional trailing columns of a list kept per source: a file may leave them out (its rows then have none), so a
 # column added to the published contract does not fail the source pull requests opened before it. A file that has
@@ -1401,10 +1406,11 @@ def seed_file_problems(name: str, text: str, where: str = "") -> list[str]:
     return problems
 
 
-def seed_rows_problems(name: str, texts: dict[str, str], sources: set[str], model: str | None) -> list[str]:
+def seed_rows_problems(name: str, texts: dict[str, str], sources: set[str], model: tuple[str, str] | None) -> list[str]:
     """What is wrong with one code list kept as rows per source (warehouse/seed_rows/<name>/, D36); pure.
-    ``texts``: file stem → content; ``sources``: the declared source_system ids; ``model``: the text of
-    warehouse/models/gold/seed_rows/<name>.sql, None when there is none.
+    ``texts``: file stem → content; ``sources``: the declared source_system ids; ``model``: (path, text) of the
+    model that reads the folder, warehouse/models/gold/seed_rows/<name>.sql or, for a promotion map read into
+    gold_stage (docs/model.md rule 5), warehouse/models/gold_stage/seed_rows/<name>.sql; None when there is none.
 
     Every file is a clean table (seed_file_problems) with the header of the others, because the model reads the
     columns by name; a key (SEED_KEYS) is on one row across the files; a file is ``_shared.csv`` or named after a
@@ -1416,14 +1422,13 @@ def seed_rows_problems(name: str, texts: dict[str, str], sources: set[str], mode
     folder = f"warehouse/seed_rows/{name}"
     problems = []
     if model is None:
-        problems.append(f"{folder}: no model warehouse/models/gold/seed_rows/{name}.sql reads it")
+        problems.append(f"{folder}: no model warehouse/models/gold[_stage]/seed_rows/{name}.sql reads it")
     else:
-        if f"/seed_rows/{name}/*.csv'" not in model:
-            problems.append(f"warehouse/models/gold/seed_rows/{name}.sql: does not read seed_rows/{name}/*.csv")
-        if not re.search(rf"meta\s*=\s*\{{\s*'{seed_rows.META}'\s*:\s*'{name}'\s*\}}", model):
-            problems.append(
-                f"warehouse/models/gold/seed_rows/{name}.sql: config needs meta={{'{seed_rows.META}': '{name}'}}"
-            )
+        where, text = model
+        if f"/seed_rows/{name}/*.csv'" not in text:
+            problems.append(f"{where}: does not read seed_rows/{name}/*.csv")
+        if not re.search(rf"meta\s*=\s*\{{\s*'{seed_rows.META}'\s*:\s*'{name}'\s*\}}", text):
+            problems.append(f"{where}: config needs meta={{'{seed_rows.META}': '{name}'}}")
     headers: dict[str, list[str]] = {}
     keys: dict[tuple[str, ...], str] = {}
     for stem, text in sorted(texts.items()):
@@ -1478,6 +1483,11 @@ def seed_rows_problems(name: str, texts: dict[str, str], sources: set[str], mode
     return problems
 
 
+# The folders of the models that read a list kept as rows per source: gold for the code lists, gold_stage for the
+# promotion maps map_<dim> (docs/model.md "Source-specific dimensions", rule 5).
+SEED_ROW_READERS = (Path("warehouse/models/gold/seed_rows"), Path("warehouse/models/gold_stage/seed_rows"))
+
+
 def seed_files(files: list[Path]) -> list[str]:
     """Every code list is a clean table: the dbt seeds (seed_file_problems) and the lists kept as rows per source
     (seed_rows_problems). A list is one or the other: a seed CSV put back next to its folder fails."""
@@ -1497,8 +1507,10 @@ def seed_files(files: list[Path]) -> list[str]:
                 lists.setdefault(f.parts[2], {})[f.stem] = handle.read()
         elif f.parts[:2] == ("warehouse", "seed_rows"):
             problems.append(f"{f}: only warehouse/seed_rows/<list>/<source_system>.csv belongs here")
-        elif f.parent == Path("warehouse/models/gold/seed_rows") and f.suffix == ".sql":
-            models[f.stem] = (ROOT / f).read_text(encoding="utf-8")
+        elif f.parent in SEED_ROW_READERS and f.suffix == ".sql":
+            if f.stem in models:
+                problems.append(f"{f}: {models[f.stem][0]} reads the same list")
+            models[f.stem] = (f.as_posix(), (ROOT / f).read_text(encoding="utf-8"))
     sources = set(declared.sources())
     for name, texts in lists.items():
         problems += seed_rows_problems(name, texts, sources, models.get(name))
@@ -1509,8 +1521,7 @@ def seed_files(files: list[Path]) -> list[str]:
                 "(same header) and delete this file"
             )
     problems += [
-        f"warehouse/models/gold/seed_rows/{name}.sql: no folder warehouse/seed_rows/{name}/"
-        for name in sorted(set(models) - set(lists))
+        f"{models[name][0]}: no folder warehouse/seed_rows/{name}/" for name in sorted(set(models) - set(lists))
     ]
     seeds = {f.stem for f in files if f.parent == Path("warehouse/seeds") and f.suffix == ".csv"}
     owners = {

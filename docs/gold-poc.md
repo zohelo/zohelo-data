@@ -18,7 +18,7 @@ decide what becomes v1. Nothing in `gold` changed; the PoC is rebuilt in full by
 | `dim_calendar` | one day 1900–2100 | `gold.dim_date` + period labels, period-start flags; `date_key` is the date |
 | `dim_geography` | one **area** | codes of every source as attributes (iso2, nuts_code, terc_code, bdl_unit_id, wb_code); Polish hierarchy Polska → makroregion → województwo → region → podregion → powiat → gmina; `country_key`, `wojewodztwo_key`, `powiat_key` for drill-down |
 | `map_geography` | one source code → area | `_X` when unmatched; `build_check` counts them |
-| `dim_unit`, `dim_frequency`, `dim_source`, `dim_observation_status`, `dim_sex` | code lists | `<dim>_sk`, `is_special`, `is_inferred` (docs/model.md "Built") |
+| `dim_unit`, `dim_frequency`, `dim_source`, `dim_observation_status`, `dim_sex`, `dim_age` | code lists | `<dim>_sk`, `is_special`, `is_inferred` (docs/model.md "Built") |
 | `dim_measure` | one measure | **the catalogue**: activated measures (from the samples) and every other block of the five sources from `gold.coverage` with its status (`not activated`, `waiting`, `published without data`…) |
 | `measure_dimensions` | one measure × dimension | geography levels, time, each breakdown with its members (scenarios 2 and 3) |
 | `dim_series` | one time series | measure × geography × breakdown; `is_total`, `sex_key`, first/last date, points |

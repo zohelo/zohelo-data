@@ -1,0 +1,4 @@
+source_system,source_dimension,source_code,sex_key,match_type,evidence
+gus_culture_participation,sex,F,F,exact,gus_culture_participation breakdown 'sex' code 'F' (kobiety)
+gus_culture_participation,sex,M,M,exact,gus_culture_participation breakdown 'sex' code 'M' (mężczyźni)
+gus_culture_participation,sex,T,_T,exact,gus_culture_participation breakdown 'sex' code 'T' (ogółem)

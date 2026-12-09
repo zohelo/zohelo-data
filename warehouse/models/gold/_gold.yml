@@ -103,8 +103,9 @@ models:
         description: Always false (no inferred members).
   - name: poc_dim_sex
     description: >-
-      Sex (SDMX CL_SEX) from seed sex: F, M, _O (other) and the special members _T, _Z and _U (is_special), plus an
-      inferred row for each sex_key of dim_series that the seed does not list (none expected).
+      Sex (SDMX CL_SEX) from seed sex: F, M, _O (other) and the special members _T, _Z, _U and _X (not mapped; P3,
+      #3649) (is_special), plus an inferred row for each sex_key of dim_series that the seed does not list (none
+      expected). Source codes promote to it through gold_stage.map_sex.
     columns:
       - name: sex_key
         tests: [not_null, unique]
@@ -112,9 +113,29 @@ models:
         description: Surrogate key, poc_sk('sex', [sex_key]) (macros/poc_keys.sql); never published.
         tests: [not_null, unique]
       - name: is_special
-        description: True for _T (total), _Z (not applicable) and _U (unknown).
+        description: True for _T (total), _Z (not applicable), _U (unknown) and _X (not mapped).
       - name: is_inferred
         description: True for a sex_key of dim_series that seed sex does not list (names null).
+  - name: poc_dim_age
+    description: >-
+      Age (Gold redesign P3, #3649) from seed age: one row per age class, the half-open interval [age_from, age_to)
+      in age_unit (Y, M, D; age_to null = open-ended) with a CL_AGE-style key derived from the bounds (Y15T64,
+      Y_LT15, Y_GE65, Y15), and the special members _T (all ages), _Z (no age dimension), _U (age unknown) and _X
+      (not mapped) (is_special), plus an inferred row for each age_key of gold_stage.map_age that the seed does not
+      list (none expected). Classes overlap, so a total over ages comes only from _T. Source codes promote to it
+      through gold_stage.map_age. Tests: age_key_bounds, age_bounds_unique, map_promotion_keys.
+    columns:
+      - name: age_key
+        tests: [not_null, unique]
+      - name: age_sk
+        description: Surrogate key, poc_sk('age', [age_key]) (macros/poc_keys.sql); never published.
+        tests: [not_null, unique]
+      - name: age_unit
+        tests: [{accepted_values: {arguments: {values: ['Y', 'M', 'D']}, config: {where: not is_special}}}]
+      - name: is_special
+        description: True for _T (all ages), _Z (no age dimension), _U (age unknown) and _X (not mapped).
+      - name: is_inferred
+        description: True for an age_key of map_age that seed age does not list (names and bounds null).
   - name: poc_dim_indicator
     description: >-
       The indicator dimension (Gold redesign P2, #3633 items 7–8): one row per activated measure of dim_measure plus

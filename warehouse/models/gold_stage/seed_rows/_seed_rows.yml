@@ -1,0 +1,57 @@
+version: 2
+
+# Promotion maps of the conformed dimensions (Gold redesign P3, #3649; docs/model.md "Source-specific dimensions",
+# rule 5), kept as rows per source (warehouse/seed_rows/map_<dim>/<source_system>.csv, D36) and read into gold_stage.
+# tests/map_promotion_keys.sql: every row names a member of the seed (never _X, which means "no row").
+models:
+  - name: map_sex
+    description: >-
+      Source sex codes → seed sex (sex_key): one row per source_system, source_dimension and source_code, with
+      match_type and evidence. Only exact rows set the conformed key (P3 PR 3 and PR 4). Eurostat's full SEX code
+      list (DIFF, the difference between males and females, has no row), the GUS DBW sex dimensions by dimension id
+      and position id (curated dbt build_dbw by dimension name and label), the GUS BDL label positions that hold
+      "kobiety" or "mężczyźni" (`<subgroup>:n<k>`), and the sex breakdowns of the dbt sources.
+    tests:
+      - unique:
+          arguments:
+            column_name: "source_system || '|' || source_dimension || '|' || source_code"
+    columns:
+      - name: source_system
+        tests: [not_null, {relationships: {arguments: {to: ref('source'), field: source_key}}}]
+      - name: source_dimension
+        tests: [not_null]
+      - name: source_code
+        tests: [not_null]
+      - name: sex_key
+        tests: [not_null]
+      - name: match_type
+        tests: [not_null, {accepted_values: {arguments: {values: [exact, broader, narrower, partial]}}}]
+      - name: evidence
+        tests: [not_null]
+  - name: map_age
+    description: >-
+      Source age codes → seed age (age_key): one row per source_system, source_dimension and source_code, with
+      match_type and evidence. Only exact rows set the conformed key (P3 PR 3 and PR 4). A code whose label states
+      its bounds is exact; GUS's economic age groups (przedprodukcyjny, produkcyjny, mobilny, niemobilny,
+      poprodukcyjny) and the sex-dependent classes (18-59/64) are broader, narrower or partial; durations, cohorts and
+      class names without bounds have no row (so they are _X). Eurostat's AGE code list for the dimension `age`, the
+      GUS DBW age dimensions of the persons counted (not the spouses', parents' or carers' age dimensions, which share
+      a block with another age dimension, nor vehicles or ships), the GUS BDL label positions read as age
+      (`<subgroup>:n<k>`, listed by review), and the age breakdowns of the dbt sources.
+    tests:
+      - unique:
+          arguments:
+            column_name: "source_system || '|' || source_dimension || '|' || source_code"
+    columns:
+      - name: source_system
+        tests: [not_null, {relationships: {arguments: {to: ref('source'), field: source_key}}}]
+      - name: source_dimension
+        tests: [not_null]
+      - name: source_code
+        tests: [not_null]
+      - name: age_key
+        tests: [not_null]
+      - name: match_type
+        tests: [not_null, {accepted_values: {arguments: {values: [exact, broader, narrower, partial]}}}]
+      - name: evidence
+        tests: [not_null]

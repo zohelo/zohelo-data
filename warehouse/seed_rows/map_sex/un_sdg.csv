@@ -1,0 +1,5 @@
+source_system,source_dimension,source_code,sex_key,match_type,evidence
+un_sdg,Sex,BOTHSEX,_T,exact,un_sdg breakdown 'Sex' code 'BOTHSEX'
+un_sdg,Sex,FEMALE,F,exact,un_sdg breakdown 'Sex' code 'FEMALE'
+un_sdg,Sex,MALE,M,exact,un_sdg breakdown 'Sex' code 'MALE'
+un_sdg,Sex,_U,_U,exact,un_sdg breakdown 'Sex' code '_U'

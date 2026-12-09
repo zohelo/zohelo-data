@@ -1,0 +1,4 @@
+source_system,source_dimension,source_code,sex_key,match_type,evidence
+gus_exam_results,sex,F,F,exact,gus_exam_results breakdown 'sex' code 'F' (dziewczęta)
+gus_exam_results,sex,M,M,exact,gus_exam_results breakdown 'sex' code 'M' (chłopcy)
+gus_exam_results,sex,T,_T,exact,gus_exam_results breakdown 'sex' code 'T' (ogółem)

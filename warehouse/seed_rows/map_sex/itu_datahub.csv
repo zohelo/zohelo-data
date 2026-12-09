@@ -1,0 +1,4 @@
+source_system,source_dimension,source_code,sex_key,match_type,evidence
+itu_datahub,sex,F,F,exact,itu_datahub breakdown 'sex' code 'F' (Female)
+itu_datahub,sex,M,M,exact,itu_datahub breakdown 'sex' code 'M' (Male)
+itu_datahub,sex,_T,_T,exact,itu_datahub breakdown 'sex' code '_T' (Total)

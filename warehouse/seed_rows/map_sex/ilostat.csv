@@ -1,0 +1,4 @@
+source_system,source_dimension,source_code,sex_key,match_type,evidence
+ilostat,sex,SEX_F,F,exact,ilostat breakdown 'sex' code 'SEX_F'
+ilostat,sex,SEX_M,M,exact,ilostat breakdown 'sex' code 'SEX_M'
+ilostat,sex,SEX_T,_T,exact,ilostat breakdown 'sex' code 'SEX_T'

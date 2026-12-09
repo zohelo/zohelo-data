@@ -1,0 +1,4 @@
+source_system,source_dimension,source_code,sex_key,match_type,evidence
+unesco_uis,sex,F,F,exact,unesco_uis breakdown 'sex' code 'F'
+unesco_uis,sex,M,M,exact,unesco_uis breakdown 'sex' code 'M'
+unesco_uis,sex,T,_T,exact,unesco_uis breakdown 'sex' code 'T'

@@ -1,0 +1,3 @@
+source_system,source_dimension,source_code,sex_key,match_type,evidence
+mrpips_unemployment,sex,F,F,exact,mrpips_unemployment breakdown 'sex' code 'F' (kobiety)
+mrpips_unemployment,sex,T,_T,exact,mrpips_unemployment breakdown 'sex' code 'T' (ogółem)

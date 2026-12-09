@@ -1,0 +1,2 @@
+source_system,source_dimension,source_code,sex_key,match_type,evidence
+sw_statistics,sex,F,F,exact,sw_statistics breakdown 'sex' code 'F' (women)

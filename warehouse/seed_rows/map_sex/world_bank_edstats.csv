@@ -1,0 +1,4 @@
+source_system,source_dimension,source_code,sex_key,match_type,evidence
+world_bank_edstats,sex,F,F,exact,world_bank_edstats breakdown 'sex' code 'F'
+world_bank_edstats,sex,M,M,exact,world_bank_edstats breakdown 'sex' code 'M'
+world_bank_edstats,sex,T,_T,exact,world_bank_edstats breakdown 'sex' code 'T'

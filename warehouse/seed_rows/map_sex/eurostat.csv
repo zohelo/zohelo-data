@@ -1,0 +1,8 @@
+source_system,source_dimension,source_code,sex_key,match_type,evidence
+eurostat,sex,F,F,exact,Eurostat code list ESTAT:SEX 2.0: Females
+eurostat,sex,M,M,exact,Eurostat code list ESTAT:SEX 2.0: Males
+eurostat,sex,NAP,_Z,exact,Eurostat code list ESTAT:SEX 2.0: Not applicable
+eurostat,sex,NRP,_U,narrower,Eurostat code list ESTAT:SEX 2.0: No response
+eurostat,sex,OTH,_O,exact,Eurostat code list ESTAT:SEX 2.0: Other
+eurostat,sex,T,_T,exact,Eurostat code list ESTAT:SEX 2.0: Total
+eurostat,sex,UNK,_U,exact,Eurostat code list ESTAT:SEX 2.0: Unknown

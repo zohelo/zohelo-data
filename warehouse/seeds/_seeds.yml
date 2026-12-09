@@ -1,6 +1,30 @@
 version: 2
 
 seeds:
+  - name: age
+    description: >-
+      Age classes (Gold redesign P3, #3649; read by gold.dim_age): age_key, English and Polish name, the half-open
+      interval [age_from, age_to) in age_unit (Y years, M months, D days; age_to empty = open-ended) and sort. The
+      key is derived from the bounds in the CL_AGE style (Y15T64 = 15 to 64 years, Y_LT15, Y_GE65, Y15; M and D
+      alike; tests/age_key_bounds.sql, age_bounds_unique.sql). Classes overlap; totals only through _T. Special
+      members _T (all ages), _Z (no age dimension), _U (age unknown) and _X (not mapped) have no bounds. One row per
+      class that a row of seed_rows/map_age/ names.
+    config:
+      column_types:
+        age_key: varchar
+        name_en: varchar
+        name_pl: varchar
+        age_from: integer
+        age_to: integer
+        age_unit: varchar
+        sort: integer
+    columns:
+      - name: age_key
+        tests: [not_null, unique]
+      - name: name_en
+        tests: [not_null]
+      - name: name_pl
+        tests: [not_null]
   - name: nuts_pl
     description: >-
       Every Polish NUTS code Eurostat uses (D47, docs/sources/eurostat.md): one row per code with its NUTS level,
