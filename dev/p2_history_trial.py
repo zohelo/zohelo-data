@@ -42,6 +42,7 @@ def main() -> int:
             "--profiles-dir",
             "warehouse",
             "--select",
+            "poc_map_geography",
             *MODELS,
             "--vars",
             json.dumps({"topics": TOPICS, "gold_stage_schema": STAGE}),
