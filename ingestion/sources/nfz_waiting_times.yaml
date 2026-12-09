@@ -40,6 +40,9 @@ gold:
   - gold.nfz_waiting_times_series
   - gold.nfz_waiting_times_measures
   - gold.nfz_waiting_times_geography
+  - gold.nfz_waiting_times_breakdown
+  - gold.nfz_waiting_times_breakdown_slot
+  - gold.nfz_waiting_times_breakdown_member
   - gold.observations_rejected
 # Per-block Gold (D35): persons awaiting, persons removed, the provider's and NFZ's average waiting period of each queue
 # entry, monthly (M), by the NFZ branch's voivodeship (static map rows), breakdown benefit x provider x place x queue;

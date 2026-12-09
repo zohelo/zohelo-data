@@ -49,6 +49,7 @@ silver: [silver.ilostat_observations]
 # Full coverage (O43, D35, docs/gold-coverage.md, #2943): every series of silver.ilostat_observations by rule, written by
 # gold.observations (warehouse/observations.py), not by dbt; the block is the Silver table ilostat_observations.
 gold: [gold_stage.build_ilostat, gold.ilostat_observations, gold.ilostat_series, gold.ilostat_measures, gold.ilostat_geography,
+       gold.ilostat_breakdown, gold.ilostat_breakdown_slot, gold.ilostat_breakdown_member,
        gold.observations_rejected]
 # Per-block Gold (D35; keys in docs/gold-coverage.md, read by warehouse/observations.py):
 # #2943: every series by rule; the curated build_ilostat stays the KPI layer.

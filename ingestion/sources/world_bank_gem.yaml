@@ -29,6 +29,7 @@ silver: [silver.gem_observations]
 # gold.observations (warehouse/observations.py), not by dbt; the block is the Silver table gem_observations.
 gold: [gold_stage.build_world_bank_gem,
        gold.world_bank_gem_observations, gold.world_bank_gem_series, gold.world_bank_gem_measures, gold.world_bank_gem_geography,
+       gold.world_bank_gem_breakdown, gold.world_bank_gem_breakdown_slot, gold.world_bank_gem_breakdown_member,
        gold.observations_rejected]
 # Per-block Gold (D35; keys in docs/gold-coverage.md, read by warehouse/observations.py):
 # #3314: every series by rule; the curated build_world_bank_gem (one frequency per series) stays

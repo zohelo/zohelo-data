@@ -28,7 +28,9 @@ silver: [silver.wgi_observations, silver.wgi_indicators]
 # Full coverage (O43, D35, docs/gold-coverage.md): every series of silver.wgi_observations by rule, written by
 # gold.observations (warehouse/observations.py), not by dbt; the block is the Silver table wgi_observations.
 gold: [gold_stage.build_wgi, gold.world_bank_wgi_observations, gold.world_bank_wgi_series, gold.world_bank_wgi_measures,
-       gold.world_bank_wgi_geography, gold.observations_rejected]
+       gold.world_bank_wgi_geography,
+       gold.world_bank_wgi_breakdown, gold.world_bank_wgi_breakdown_slot, gold.world_bank_wgi_breakdown_member,
+       gold.observations_rejected]
 # Per-block Gold (D35; keys in docs/gold-coverage.md, read by warehouse/observations.py):
 # Every series by rule (economy codes as WDI), indicator names from silver.wgi_indicators; the
 # curated build_wgi stays the KPI layer.

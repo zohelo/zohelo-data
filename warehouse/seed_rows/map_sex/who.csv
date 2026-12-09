@@ -1,4 +1,4 @@
 source_system,source_dimension,source_code,sex_key,match_type,evidence
-who,sex,FEMALE,F,exact,who breakdown 'sex' code 'FEMALE'
-who,sex,MALE,M,exact,who breakdown 'sex' code 'MALE'
-who,sex,TOTAL,_T,exact,who breakdown 'sex' code 'TOTAL'
+who,sex,F,F,exact,"who breakdown 'sex' code 'F' (gold_who_build.sql: WHO FEMALE)"
+who,sex,M,M,exact,"who breakdown 'sex' code 'M' (gold_who_build.sql: WHO MALE)"
+who,sex,T,_T,exact,"who breakdown 'sex' code 'T' (gold_who_build.sql: WHO TOTAL, BOTHSEXES)"

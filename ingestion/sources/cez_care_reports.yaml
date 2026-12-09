@@ -30,7 +30,9 @@ silver: [silver.cez_care_values]
 # silver.cez_care_values, the two ICD-10 condition tables included, goes to Gold by rule, written by gold.observations
 # (warehouse/observations.py, D35), not by dbt; the Silver table is one block (#3523).
 gold: [gold_stage.build_cez_care_reports, gold.cez_care_reports_observations, gold.cez_care_reports_series,
-       gold.cez_care_reports_measures, gold.cez_care_reports_geography, gold.observations_rejected]
+       gold.cez_care_reports_measures, gold.cez_care_reports_geography,
+       gold.cez_care_reports_breakdown, gold.cez_care_reports_breakdown_slot, gold.cez_care_reports_breakdown_member,
+       gold.observations_rejected]
 # Per-block Gold (D35; rule in docs/sources/cez_care_reports.md "Gold by rule"): one measure per column of the eleven
 # plain tables; in the condition tables one measure per condition group (keyed by its place) and kind (persons by age,
 # age total _T; persons found for the first time), values and unit as published, areas through the source's static

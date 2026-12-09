@@ -30,7 +30,9 @@ silver: [silver.wiki_article_views, silver.topic_attention]
 # block is the Silver table wiki_article_views. No poc_build stage and no KPI: an attention signal, not a statistic of
 # the curated facts. The topic sums (topic_attention) stay in the topics layer (gold.topic_daily).
 gold: [gold.wikimedia_pageviews_observations, gold.wikimedia_pageviews_series, gold.wikimedia_pageviews_measures,
-       gold.wikimedia_pageviews_geography, gold.observations_rejected]
+       gold.wikimedia_pageviews_geography,
+       gold.wikimedia_pageviews_breakdown, gold.wikimedia_pageviews_breakdown_slot, gold.wikimedia_pageviews_breakdown_member,
+       gold.observations_rejected]
 gold_observations:
   tables: {wiki_article_views: gold_wikimedia_pageviews_build}
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)

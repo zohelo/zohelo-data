@@ -40,6 +40,7 @@ silver: [silver.unesco_uis_observations]
 # gold.observations (warehouse/observations.py), not by dbt; the block is the Silver table unesco_uis_observations.
 gold: [gold_stage.build_unesco_uis,
        gold.unesco_uis_observations, gold.unesco_uis_series, gold.unesco_uis_measures, gold.unesco_uis_geography,
+       gold.unesco_uis_breakdown, gold.unesco_uis_breakdown_slot, gold.unesco_uis_breakdown_member,
        gold.observations_rejected]
 # Per-block Gold (D35; keys in docs/gold-coverage.md, read by warehouse/observations.py):
 # #3314: every series by rule; the curated build_unesco_uis (EU27 members) stays the KPI layer.

@@ -29,6 +29,7 @@ silver: [silver.cez_ari_weekly]
 # ARI count of every Silver row goes to the per-block tables with frequency W, written by gold.observations
 # (warehouse/observations.py), not by dbt; the block is the Silver table. No poc_build stage and no KPI yet.
 gold: [gold.cez_ari_observations, gold.cez_ari_series, gold.cez_ari_measures, gold.cez_ari_geography,
+       gold.cez_ari_breakdown, gold.cez_ari_breakdown_slot, gold.cez_ari_breakdown_member,
        gold.observations_rejected]
 gold_observations:
   tables: {cez_ari_weekly: gold_cez_ari_build}

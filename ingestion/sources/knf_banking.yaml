@@ -40,7 +40,9 @@ silver: [silver.knf_banking_series]
 # Full coverage (O43, D35, docs/gold-coverage.md): every series of silver.knf_banking_series by rule, written by
 # gold.observations (warehouse/observations.py), not by dbt; the block is the Silver table knf_banking_series.
 gold: [gold_stage.build_knf_banking, gold.knf_banking_observations, gold.knf_banking_series,
-       gold.knf_banking_measures, gold.knf_banking_geography, gold.observations_rejected]
+       gold.knf_banking_measures, gold.knf_banking_geography,
+       gold.knf_banking_breakdown, gold.knf_banking_breakdown_slot, gold.knf_banking_breakdown_member,
+       gold.observations_rejected]
 # Per-block Gold (D35; keys in docs/gold-coverage.md, read by warehouse/observations.py):
 # Every item of every sheet and bank group of the current workbook (national figures, geography PL,
 # no lookup); the curated build_knf_banking (seven items) stays the KPI layer.

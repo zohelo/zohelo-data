@@ -35,6 +35,7 @@ silver: [silver.bdl_observations, silver.bdl_variables, silver.bdl_units]
 # gold.observations (warehouse/observations.py, build stage warehouse/entity/gold_gus_bdl_build.sql), not
 # by dbt. observations_rejected is the rejections table of every per-block source.
 gold: [gold.gus_bdl_observations, gold.gus_bdl_series, gold.gus_bdl_measures, gold.gus_bdl_geography,
+       gold.gus_bdl_breakdown, gold.gus_bdl_breakdown_slot, gold.gus_bdl_breakdown_member,
        gold.observations_rejected, gold_stage.build_bdl]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   bdl_units: {rows: 20000}  # 4,694 (20 Oct, Dev run 39374769989)

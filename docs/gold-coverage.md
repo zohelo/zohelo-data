@@ -103,22 +103,25 @@ build of another run replaces a dbt table by drop and rename, so a table not fou
 load order needs no read for these sources. Whole tables as blocks hold up to the size one worker builds
 alone (WDI: about 9 M rows); a larger table gets an entity column and per-entity Silver files first.
 
-### 3. Layout: four tables per source, one file per block
+### 3. Layout: seven tables per source, one file per block
 
 | Table | One row is | Columns |
 |---|---|---|
 | `gold.<source>_observations` | series × period | as `gold.fact_*`: `series_key, measure_key, geography_key, date_key, frequency, value, observation_status_key, source_system, block_id, period_label, source_version, raw_sha256` |
-| `gold.<source>_series` | one time series | as `gold.dim_series`, plus `source_version, raw_sha256` |
+| `gold.<source>_series` | one time series | as `gold.dim_series`, with `breakdown_sk` for the breakdown and the conformed `sex_key` (P3, #3649), plus `source_version, raw_sha256` (the newest version of the series' rows, and the geography code of its newest period, so a rebuild writes the same file); rows ordered by `breakdown_sk, measure_key, geography_key, series_key`, so the key columns run-length encode (the smallest of the three layouts the P3 PR 4 Dev trial 48340135381 measured, the sort itself costing 1.04 times today's block time (the whole P3 block build is 1.2 to 1.4 times main's: Eurostat 1.22, GUS BDL 1.36, GUS DBW 1.35): Eurostat 3.49 bytes per row against 10.76 today and 9.96 unordered, GUS BDL 4.56 against 13.34, GUS DBW 10.24 against 18.81); a table written before P3 keeps its `breakdown_json` and `breakdown_label_json` columns (null in rewritten blocks) until P3 PR 5 |
 | `gold.<source>_measures` | one measure | as the activated rows of `gold.dim_measure`, plus `unit_name`, unmatched-geography and total-series point counts |
 | `gold.<source>_geography` | block × source geography code | the area the code was mapped to (`_X` unmatched, `_Z` none) and its points |
+| `gold.<source>_breakdown` | one breakdown combination of the block | `breakdown_sk` (`poc_sk('breakdown', [source_system, dataset_key, canonical])`, canonical = the pairs sorted by dimension id, `dim=code` joined by `;`, `\`, `;` and `=` escaped), `slot_1_code`/`_label` … `slot_8_*` in the dataset's dimension order (labels only where the build stage gives them: GUS BDL and the sources with `breakdown_label_json`), `sex_key`/`sex_sk`, `age_key`/`age_sk` (`exact` map rows only; `_Z` the block has no such slot or no measure using the combination is broken down by it (keys are per combination, not per series), `_T` the source's total, also for a combination without a pair of a dimension its measure is broken down by in other combinations, `_X` not mapped), `is_total`; rows ordered by the slot codes; never unioned across blocks (readers filter `block_id`) |
+| `gold.<source>_breakdown_slot` | block × slot | the dimension id, its name where the source has one (GUS DBW), the conformed dimension it is promoted to |
+| `gold.<source>_breakdown_member` | block × dimension × code | `member_sk`, the label (build stage, Eurostat code lists, DBW dictionary), `is_total`, `promoted_to`, and the code's row of `map_sex`/`map_age` as it stands (`conformed_key`, `match_type`, every match type) |
 
 Each table is partitioned by `block_id` and holds exactly one Parquet file per block
 (`04_gold/<source>/<table>/<block>/<recipe>.<content>.parquet`), the layout Silver uses for the big
 sources (design #875). `<recipe>` names what the file was made from (decision 4); `<content>` is a
 digest of the file's own bytes. **A Gold file is never replaced:** an upload writes a new key or finds
 the same bytes under the key and keeps them; other bytes under an existing key stop the run, because a
-table may point to that object. The four tables are committed one after the other (observations last)
-and a block counts as built only when all four hold one recipe, so a run that stops between the commits
+table may point to that object. The tables are committed one after the other (observations last)
+and a block counts as built only when all of them hold one recipe, so a run that stops between the commits
 rebuilds the block next time under new keys or the same bytes. A superseded file stays as an
 unreferenced object until Ops `orphan_files` removes it.
 
@@ -142,19 +145,22 @@ object per table. A source may have a block's Silver files downloaded once per r
   `@<frequency>` ending.
 
 A source's build stage turns its Silver rows into the 21-column common observation shape of
-`poc_build_nbp.sql`; four projections, the same SQL for every source, make the four tables
-(`warehouse/entity/gold_*.sql` and the builder `warehouse/observations.py`, added with #2831).
+`poc_build_nbp.sql`; projections, the same SQL for every source, make the tables
+(`warehouse/entity/gold_*.sql` and the builder `warehouse/observations.py`, added with #2831). The three breakdown
+tables come from the block's combinations (`gold_breakdown_combinations.sql`, one row per distinct breakdown, a local
+file of the block), never from another block: no table unions them across datasets (#3649).
 
 ### 4. Incremental by block; the grain is checked on every block
 
 A block's recipe is a digest of what its files were made from: the names of its Silver files (they
 carry the Landing SHA-256 and the Silver model), the Gold SQL of the source, and the mapping of the
-geography codes **that block holds**. A run builds only blocks whose recipe changed:
+geography codes and of the promoted breakdown codes (`map_sex`, `map_age`) **that block holds**. A run builds only blocks whose recipe changed:
 
 | What changed | What is rebuilt |
 |---|---|
 | A block's source version | that block (the daily load) |
 | A row of `gold_stage.map_geography` | the blocks holding that code, found in `gold.<source>_geography`, which is read only when the map changed |
+| A row of `gold_stage.map_sex` or `map_age` | the blocks holding that code (or a code of that dimension), found in `gold.<source>_breakdown_member`, which is read only when the maps changed |
 | The Gold SQL of the source (a rule) | every block of the source, over several resumable runs; Gold stays readable block by block meanwhile |
 | A block left Silver | it is removed from Gold, within the removal cap of D35 |
 
@@ -220,8 +226,8 @@ Names come from the source's own dictionaries (Eurostat: `eurostat_dataflows`, `
 `eurostat_codes`; BDL: `bdl_variables`; DBW: the block's files of `bronze.dbw_dictionary_items`). `measure_name` = block name, unit
 name and the names of the measure codes, stored once per measure. Names of breakdown codes are
 **not** stored per row or per series (about 1,000 M Eurostat series): `breakdown_label_json` stays
-empty for these sources, as in the curated `poc_build_eurostat`, and the names belong in one small table
-per block (open decision 2). A name that changes without a new data version is picked up at the
+empty for these sources, as in the curated `poc_build_eurostat`, and the names are in one small table
+per block, `gold.<source>_breakdown_member` (P3, #3649). A name that changes without a new data version is picked up at the
 block's next rebuild.
 
 ### 8. Quality gates
@@ -232,6 +238,7 @@ block's next rebuild.
 | Keys not null (`measure_key, geography_key, date_key, frequency, value`) | every block, same pass |
 | Series and measures unique; points add up to the fact rows | every block, same pass |
 | One source code maps to one area | every block (`gold.<source>_geography`) |
+| One `breakdown_sk` per breakdown (the key as fine as `series_key`); no pair without code or dimension id, no dimension twice in one breakdown, at most eight dimensions | every block (`gold_breakdown_combinations.sql`) |
 | Completeness Gold against Silver (blocks holding the expected recipe, rejected, to build) | the builder's check, file lists only |
 | Unmatched geography (`_X`) | per block and code in `gold.<source>_geography`; the source code stays in the key |
 | Rows against Silver | each run's summary: Silver rows, Gold rows, rows not loaded with the reason |

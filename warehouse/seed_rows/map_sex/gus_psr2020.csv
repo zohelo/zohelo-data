@@ -1,0 +1,3 @@
+source_system,source_dimension,source_code,sex_key,match_type,evidence
+gus_psr2020,sex,F,F,exact,"GUS PSR 2020 build stage (gold_gus_psr2020_build.sql): breakdown sex F"
+gus_psr2020,sex,M,M,exact,"GUS PSR 2020 build stage (gold_gus_psr2020_build.sql): breakdown sex M"

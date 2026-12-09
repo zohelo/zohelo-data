@@ -35,6 +35,7 @@ silver: [silver.undp_hdr_indices]
 # Full coverage (O43, D35, docs/gold-coverage.md, #2943): every series of silver.undp_hdr_indices by rule, written by
 # gold.observations (warehouse/observations.py), not by dbt; the block is the Silver table undp_hdr_indices.
 gold: [gold_stage.build_undp_hdr, gold.undp_hdr_observations, gold.undp_hdr_series, gold.undp_hdr_measures, gold.undp_hdr_geography,
+       gold.undp_hdr_breakdown, gold.undp_hdr_breakdown_slot, gold.undp_hdr_breakdown_member,
        gold.observations_rejected]
 # Per-block Gold (D35; keys in docs/gold-coverage.md, read by warehouse/observations.py):
 # #2943: every series by rule; the curated build_undp_hdr stays the KPI layer.

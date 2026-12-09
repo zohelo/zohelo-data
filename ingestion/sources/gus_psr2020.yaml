@@ -52,7 +52,9 @@ silver: [silver.gus_psr2020_tables, silver.gus_psr2020_matrix]
 # layer; the national tables (silver.gus_psr2020_matrix: part 1 TABL. 2 to 12, the annex's national tables; #2922) go to
 # Gold by rule, written by gold.observations (warehouse/observations.py, D35), not by dbt; the block is the Silver table.
 gold: [gold_stage.build_gus_psr2020, gold.gus_psr2020_observations, gold.gus_psr2020_series, gold.gus_psr2020_measures,
-       gold.gus_psr2020_geography, gold.observations_rejected]
+       gold.gus_psr2020_geography,
+       gold.gus_psr2020_breakdown, gold.gus_psr2020_breakdown_slot, gold.gus_psr2020_breakdown_member,
+       gold.observations_rejected]
 # Per-block Gold (D35; rule in docs/sources/gus_psr2020.md "Gold by rule"): every item of part 1 TABL. 2 to 12 and of
 # the annex's national tables (geography PL, no lookup).
 gold_observations:

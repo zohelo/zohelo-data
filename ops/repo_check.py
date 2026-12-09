@@ -402,7 +402,15 @@ def gold_namespace(f: Path) -> str | None:
 # Gold tables that dbt does not build: gold.coverage is written by each source's bronze.verify
 # (ingestion/common/coverage.py); the per-block tables of a source with a build stage
 # warehouse/entity/gold_<source>_build.sql are written by gold.observations (warehouse/observations.py, D35).
-PER_BLOCK_TABLES = ("observations", "series", "measures", "geography")
+PER_BLOCK_TABLES = (
+    "observations",
+    "series",
+    "measures",
+    "geography",
+    "breakdown",
+    "breakdown_slot",
+    "breakdown_member",
+)
 NOT_DBT_GOLD = {"gold.coverage", "gold.observations_rejected"} | {
     f"gold.{stage.stem.removeprefix('gold_').removesuffix('_build')}_{table}"
     for stage in (ROOT / "warehouse" / "entity").glob("gold_*_build.sql")

@@ -69,7 +69,9 @@ silver: [silver.pkw_results]
 # KPI layer; every published value of silver.pkw_results goes to Gold by rule, written by gold.observations
 # (warehouse/observations.py, D35), not by dbt; the Silver table is one block (#3502).
 gold: [gold_stage.build_pkw, gold.pkw_elections,
-       gold.pkw_observations, gold.pkw_series, gold.pkw_measures, gold.pkw_geography, gold.observations_rejected]
+       gold.pkw_observations, gold.pkw_series, gold.pkw_measures, gold.pkw_geography,
+       gold.pkw_breakdown, gold.pkw_breakdown_slot, gold.pkw_breakdown_member,
+       gold.observations_rejected]
 # Per-block Gold (D35; rule in docs/sources/pkw.md "Gold by rule"): every election x level x area x protocol column,
 # list or candidate, values and units as published; areas through the source's static TERYT rows of
 # gold.map_geography, abroad and ships kept as _X with their code. Dev trial 46596690360 (#3502, production Silver):

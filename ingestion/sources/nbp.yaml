@@ -27,6 +27,7 @@ silver: [silver.nbp_fx_rates, silver.nbp_gold_fixings]
 # gold.observations (warehouse/observations.py), not by dbt; the blocks are the Silver tables nbp_fx_rates
 # and nbp_gold_fixings.
 gold: [gold_stage.build_nbp, gold.nbp_observations, gold.nbp_series, gold.nbp_measures, gold.nbp_geography,
+       gold.nbp_breakdown, gold.nbp_breakdown_slot, gold.nbp_breakdown_member,
        gold.observations_rejected]
 # Per-block Gold (D35; keys in docs/gold-coverage.md, read by warehouse/observations.py):
 # No areas: exchange rates and the gold price belong to no territory (_Z).

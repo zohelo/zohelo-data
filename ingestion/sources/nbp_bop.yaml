@@ -50,7 +50,9 @@ silver: [silver.nbp_bop_observations, silver.nbp_bop_services]
 # silver.nbp_bop_services by rule, written by gold.observations (warehouse/observations.py), not by dbt; each Silver
 # table is one block.
 gold: [gold_stage.build_nbp_bop, gold.nbp_bop_observations, gold.nbp_bop_series,
-       gold.nbp_bop_measures, gold.nbp_bop_geography, gold.observations_rejected]
+       gold.nbp_bop_measures, gold.nbp_bop_geography,
+       gold.nbp_bop_breakdown, gold.nbp_bop_breakdown_slot, gold.nbp_bop_breakdown_member,
+       gold.observations_rejected]
 # Per-block Gold (D35; keys in docs/gold-coverage.md, read by warehouse/observations.py):
 # Every series by rule; Poland's own accounts (geography PL, no lookup, as NBP's rates); the curated
 # build_nbp_bop stays the KPI layer.

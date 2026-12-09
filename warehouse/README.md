@@ -107,8 +107,10 @@ sees them as sources (`silver_entities` in `models/bronze/sources.yml`) for Gold
 
 Gold per block (docs/gold-coverage.md, O36, O43, decision D35): `observations.py` puts every loaded Silver
 block of a big source into `gold.<source>_observations`, `_series`, `_measures` and `_geography` by
-rule, one file per block, rebuilt only when the block's Silver files, the Gold SQL
-(`entity/gold_*.sql`) or the mapping of its geography codes changed; each block is checked for one
+rule, with the block's source combination dimension `_breakdown`, `_breakdown_slot` and `_breakdown_member`
+(P3, #3649; `entity/gold_breakdown*.sql`), one file per block, rebuilt only when the block's Silver files, the Gold
+SQL (`entity/gold_*.sql`), the mapping of its geography codes or the sex and age promotion maps of its codes
+changed; each block is checked for one
 row per `series_key` × `date_key` before it is accepted. Built for Eurostat, GUS DBW and GUS BDL
 (`entity/gold_gus_dbw_*.sql`, `entity/gold_gus_bdl_*.sql`); the Pipeline activity `gold.observations` runs it for
 every source that lists it in `activities` (docs/operating.md; Eurostat; the tables of GUS DBW and GUS BDL are

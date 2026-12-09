@@ -36,6 +36,9 @@ gold:
   - gold.kgpsp_interventions_series
   - gold.kgpsp_interventions_measures
   - gold.kgpsp_interventions_geography
+  - gold.kgpsp_interventions_breakdown
+  - gold.kgpsp_interventions_breakdown_slot
+  - gold.kgpsp_interventions_breakdown_member
   - gold.observations_rejected
 # Per-block Gold (D35; rule in docs/sources/kgpsp_interventions.md "Gold by rule"): every year x table x area x measure
 # with a number, values and units as published, no sums; areas through the source's static TERYT rows of
