@@ -50,7 +50,17 @@ from warehouse import observations as obs
 
 NS = "zz_dev_p4"
 BIG = ("eurostat", "gus_bdl", "gus_dbw")
-DECLARED = ("who", "undp_hdr", "ilostat", "unesco_uis", "world_bank_edstats", "nbp", "cez_ari", "gddkia_gpr", "wto_stats")
+DECLARED = (
+    "who",
+    "undp_hdr",
+    "ilostat",
+    "unesco_uis",
+    "world_bank_edstats",
+    "nbp",
+    "cez_ari",
+    "gddkia_gpr",
+    "wto_stats",
+)
 N_SAMPLE, N_EXTRA = 50, 3
 ENTITY_DIR = Path("warehouse/entity")
 SWAPPED = {"gold_series": "dev/old_gold_series.sql", "gold_gus_bdl_build": "dev/old_gold_gus_bdl_build.sql"}
@@ -65,7 +75,9 @@ NOTES = 0
 def note(title: str, data, level: str = "notice") -> None:
     global NOTES
     text = json.dumps(data, default=str, separators=(",", ":"), ensure_ascii=False)
-    print(f"=== BEGIN {title}\n{json.dumps(data, default=str, indent=1, ensure_ascii=False)}\n=== END {title}", flush=True)
+    print(
+        f"=== BEGIN {title}\n{json.dumps(data, default=str, indent=1, ensure_ascii=False)}\n=== END {title}", flush=True
+    )
     if level == "notice":
         NOTES += 1
         if NOTES > 10:
@@ -75,7 +87,9 @@ def note(title: str, data, level: str = "notice") -> None:
 
 
 def log(title: str, data) -> None:
-    print(f"=== BEGIN {title}\n{json.dumps(data, default=str, indent=1, ensure_ascii=False)}\n=== END {title}", flush=True)
+    print(
+        f"=== BEGIN {title}\n{json.dumps(data, default=str, indent=1, ensure_ascii=False)}\n=== END {title}", flush=True
+    )
 
 
 def minutes() -> float:
@@ -119,7 +133,8 @@ def cleanup(cat, client) -> dict:
             client.delete_objects(Bucket=bucket, Delete={"Objects": keys, "Quiet": True})
             gone["objects"] += len(keys)
     gone["objects_left"] = sum(
-        len(p.get("Contents", [])) for p in client.get_paginator("list_objects_v2").paginate(Bucket=bucket, Prefix=NS + "/")
+        len(p.get("Contents", []))
+        for p in client.get_paginator("list_objects_v2").paginate(Bucket=bucket, Prefix=NS + "/")
     )
     gone["namespace_left"] = (NS,) in cat.list_namespaces()
     return gone
@@ -184,11 +199,15 @@ def sample(cat) -> dict:
         silver = obs.silver_blocks(cat, source)
         prod = prod_silver(cat, source)
         same = sorted(b for b, v in silver.items() if prod.get(b) == v["silver_recipe"])
-        low, high = {"eurostat": (300_000, 40_000_000), "gus_bdl": (30_000, 30_000_000)}.get(source, (20_000, 30_000_000))
+        low, high = {"eurostat": (300_000, 40_000_000), "gus_bdl": (30_000, 30_000_000)}.get(
+            source, (20_000, 30_000_000)
+        )
         pool = [b for b in same if low <= silver[b]["bytes"] <= high]
         first: list[str] = []
         if source == "eurostat":
-            dims = cat.load_table(("silver", "eurostat_dimensions")).scan(selected_fields=("dataset_id", "dimension_id"))
+            dims = cat.load_table(("silver", "eurostat_dimensions")).scan(
+                selected_fields=("dataset_id", "dimension_id")
+            )
             dims = dims.to_arrow().to_pylist()
             by = {}
             for r in dims:
@@ -196,7 +215,11 @@ def sample(cat) -> dict:
             agedef = [b for b in pool if "agedef" in by.get(b, set())]
             age = [b for b in pool if "age" in by.get(b, set()) and b not in agedef]
             sex = [b for b in pool if "sex" in by.get(b, set()) and b not in agedef and b not in age]
-            first = rng.sample(agedef, min(5, len(agedef))) + rng.sample(age, min(15, len(age))) + rng.sample(sex, min(10, len(sex)))
+            first = (
+                rng.sample(agedef, min(5, len(agedef)))
+                + rng.sample(age, min(15, len(age)))
+                + rng.sample(sex, min(10, len(sex)))
+            )
         elif source == "gus_bdl":
             mapped = set()
             for name in ("map_sex", "map_age"):
@@ -240,9 +263,23 @@ def sample(cat) -> dict:
 
 def summary_brief(out: dict) -> dict:
     keep = (
-        "result", "todo", "built", "rows", "series", "combinations", "bytes", "rejected", "rejected_blocks", "failed",
-        "failed_blocks", "remapped_geography", "remapped_promotion", "minutes", "worker_seconds",
-        "series_by_age_match", "series_by_sex_match",
+        "result",
+        "todo",
+        "built",
+        "rows",
+        "series",
+        "combinations",
+        "bytes",
+        "rejected",
+        "rejected_blocks",
+        "failed",
+        "failed_blocks",
+        "remapped_geography",
+        "remapped_promotion",
+        "minutes",
+        "worker_seconds",
+        "series_by_age_match",
+        "series_by_sex_match",
     )
     return {k: out.get(k) for k in keep if k in out}
 
@@ -251,7 +288,9 @@ def run_old(source: str, blocks: list[str]) -> tuple[dict, list[dict]]:
     dump = TMP / f"a_{source}.json"
     dump.unlink(missing_ok=True)
     cmd = [sys.executable, "-m", "dev.old_observations", "--source", source, "--trial", NS, "--minutes", "110"]
-    proc = subprocess.run([*cmd, "--only", *blocks], env={**os.environ, "P4_DUMP": str(dump)}, capture_output=True, text=True)
+    proc = subprocess.run(
+        [*cmd, "--only", *blocks], env={**os.environ, "P4_DUMP": str(dump)}, capture_output=True, text=True
+    )
     lines = [ln for ln in proc.stdout.splitlines() if ln.startswith("{") and '"operation"' in ln]
     if not lines:
         raise RuntimeError(f"run A {source} printed no result (exit {proc.returncode}): {proc.stderr[-2000:]}")
@@ -308,13 +347,26 @@ def compare_ab(con, a: dict, b: dict, blocks: list[str]) -> dict:
         if not pa_ or not pb:
             out[name] = {"missing": [len(pa_), len(pb)]}
             continue
-        con.execute(f"create or replace temp table ta as select {columns} from {files(pa_)}")
-        con.execute(f"create or replace temp table tb as select {columns} from {files(pb)}")
-        out[name] = con.execute(
-            "select (select count(*) from ta), (select count(*) from tb), "
-            "(select count(*) from (select * from ta except all select * from tb)), "
-            "(select count(*) from (select * from tb except all select * from ta))"
-        ).fetchone()
+
+        # Per-block fingerprints (row count, sum of row hashes): a streaming aggregate, no spill (the EXCEPT ALL of
+        # 123 M Eurostat rows filled the 75 GiB temp disk).
+        def prints(paths):
+            return {
+                r[0]: (r[1], r[2])
+                for r in con.execute(
+                    f"select block_id, count(*), sum(hash(t)::hugeint)::varchar "
+                    f"from (select {columns} from {files(paths)}) as t group by block_id"
+                ).fetchall()
+            }
+
+        fa, fb = prints(pa_), prints(pb)
+        differing = sorted(k for k in fa.keys() | fb.keys() if fa.get(k) != fb.get(k))
+        out[name] = {
+            "rows": [sum(v[0] for v in fa.values()), sum(v[0] for v in fb.values())],
+            "blocks": [len(fa), len(fb)],
+            "blocks_differing": len(differing),
+            "examples": differing[:5],
+        }
     pa_, pb = paths_of(a["series"], blocks), paths_of(b["series"], blocks)
     if pa_ and pb:
         out["series_sex_key (A, B, series)"] = con.execute(
@@ -343,18 +395,26 @@ def breakdown_checks(con, b: dict, blocks: list[str]) -> dict:
             con.execute(f"create or replace temp table {short} as select {columns} where false")
     one = lambda q: con.execute(q).fetchone()  # noqa: E731
     out = {
-        "series, breakdown, slot, member rows": one("select (select count(*) from s), (select count(*) from bd), (select count(*) from sl), (select count(*) from mb)"),
+        "series, breakdown, slot, member rows": one(
+            "select (select count(*) from s), (select count(*) from bd), (select count(*) from sl), (select count(*) from mb)"
+        ),
         "series_without_breakdown_row": one("select count(*) from s anti join bd using (block_id, breakdown_sk)")[0],
-        "breakdown_rows_without_series": one("select count(*) from bd anti join (select distinct block_id, breakdown_sk from s) using (block_id, breakdown_sk)")[0],
+        "breakdown_rows_without_series": one(
+            "select count(*) from bd anti join (select distinct block_id, breakdown_sk from s) using (block_id, breakdown_sk)"
+        )[0],
         "breakdown_sk_null_in_series": one("select count(*) from s where breakdown_sk is null")[0],
         "breakdown_sk_repeated_across_blocks": one("select count(*) - count(distinct breakdown_sk) from bd")[0],
         "grain_series_key_vs_measure_geo_sk": one(
             "select count(*), count(distinct series_key), count(distinct (block_id, measure_key, geography_key "
             "|| case when geography_key = '_X' then ':' || coalesce(geography_source_code, '') else '' end, breakdown_sk)) from s"
         ),
-        "max_slots_per_block": one("select coalesce(max(n), 0) from (select block_id, count(*) as n from sl group by 1)")[0],
+        "max_slots_per_block": one(
+            "select coalesce(max(n), 0) from (select block_id, count(*) as n from sl group by 1)"
+        )[0],
         "member_label_share": one("select round(avg(case when label is not null then 1 else 0 end), 3) from mb")[0],
-        "slot_label_share": one("select round(avg(case when dimension_label is not null then 1 else 0 end), 3) from sl")[0],
+        "slot_label_share": one(
+            "select round(avg(case when dimension_label is not null then 1 else 0 end), 3) from sl"
+        )[0],
         "blocks_without_slot_file": len([x for x in blocks if x in b["breakdown"] and x not in b["breakdown_slot"]]),
         "breakdown_sex_age (sex, age, combinations)": con.execute(
             "select sex_key in ('_Z', '_T', '_X') as sex_special, sex_key, age_key in ('_Z', '_T', '_X') as age_special, "
@@ -363,7 +423,9 @@ def breakdown_checks(con, b: dict, blocks: list[str]) -> dict:
         "member_promotion (promoted_to, match_type, members)": con.execute(
             "select promoted_to, match_type, count(*) from mb where promoted_to is not null group by all order by 1, 3 desc"
         ).fetchall(),
-        "blocks_with_agedef_reach": one("select count(distinct block_id) from mb where dimension_id = 'agedef' and code = 'REACH'")[0],
+        "blocks_with_agedef_reach": one(
+            "select count(distinct block_id) from mb where dimension_id = 'agedef' and code = 'REACH'"
+        )[0],
         "none_rows": one("select count(*) from bd where slot_1_code is null")[0],
     }
     return out
@@ -375,13 +437,21 @@ def legacy_read(cat, con, source: str, sample_blocks: list[str], extra: list[str
     table = cat.load_table((NS, f"{source}_series"))
     fields = [f.name for f in table.schema().fields]
     wanted = [*extra, *sample_blocks[:2]]
-    data = table.scan(row_filter=In("block_id", wanted), selected_fields=("block_id", "breakdown_json", "breakdown_sk")).to_arrow()
+    data = table.scan(
+        row_filter=In("block_id", wanted), selected_fields=("block_id", "breakdown_json", "breakdown_sk")
+    ).to_arrow()
     rows = data.to_pylist()
     py = {
         "extra_rows": sum(1 for r in rows if r["block_id"] in extra),
-        "extra_with_json_and_no_sk": sum(1 for r in rows if r["block_id"] in extra and r["breakdown_json"] and r["breakdown_sk"] is None),
+        "extra_with_json_and_no_sk": sum(
+            1 for r in rows if r["block_id"] in extra and r["breakdown_json"] and r["breakdown_sk"] is None
+        ),
         "new_rows": sum(1 for r in rows if r["block_id"] not in extra),
-        "new_with_sk_and_no_json": sum(1 for r in rows if r["block_id"] not in extra and r["breakdown_json"] is None and r["breakdown_sk"] is not None),
+        "new_with_sk_and_no_json": sum(
+            1
+            for r in rows
+            if r["block_id"] not in extra and r["breakdown_json"] is None and r["breakdown_sk"] is not None
+        ),
     }
     ext = ", ".join("'" + b + "'" for b in extra) or "''"
     dk = con.execute(
@@ -399,7 +469,9 @@ def legacy_read(cat, con, source: str, sample_blocks: list[str], extra: list[str
 def prod_keys(con, cat, source: str, blocks: list[str], a: dict, b: dict) -> dict:
     """ops/gold_keys.py fingerprints (rows, keys, xor and sum of the key hashes) per block of production, run A and run
     B, read from the blocks' files by path (no table scan), compared block by block."""
-    prod_state = {t: et.state(cat.load_table(("gold", f"{source}_{t}")), "block_id") for t in ("series", "observations")}
+    prod_state = {
+        t: et.state(cat.load_table(("gold", f"{source}_{t}")), "block_id") for t in ("series", "observations")
+    }
     out = {}
     for table, key in (("series", "series_key"), ("observations", gk.FACT_KEY)):
         name = f"{source}_{table}"
@@ -444,7 +516,17 @@ def remap_test(cat, source: str, blocks: list[str], b: dict, con) -> dict:
     changed = {**promotion, "rows": {**promotion["rows"], key: (to, value, "broader")}, "digest": "changed"}
     digest = obs.model_digest(source)
     only = {x.upper() for x in blocks}
-    same = obs.plan(cat, source, digest, geo_map, NS, (NS, obs.REJECTED[1]), only, create=False, promotion={**promotion, "digest": "x"})
+    same = obs.plan(
+        cat,
+        source,
+        digest,
+        geo_map,
+        NS,
+        (NS, obs.REJECTED[1]),
+        only,
+        create=False,
+        promotion={**promotion, "digest": "x"},
+    )
     moved = obs.plan(cat, source, digest, geo_map, NS, (NS, obs.REJECTED[1]), only, create=False, promotion=changed)
     return {
         "row_changed": [*key, value, "exact -> broader"],
@@ -466,10 +548,14 @@ UNORDERED = re.sub(r"\norder by c\.breakdown_sk, s\.measure_key, s\.geography_ke
 OLD_SERIES = Path(SWAPPED["gold_series"]).read_text(encoding="utf-8")
 
 
-def timed_copy(views: dict[str, str], sql: str, target: Path, memory: str = "4GB", prepare: dict | None = None) -> tuple[float, int, int]:
+def timed_copy(
+    views: dict[str, str], sql: str, target: Path, memory: str = "4GB", prepare: dict | None = None
+) -> tuple[float, int, int]:
     con = duckdb.connect()
     try:
-        con.execute(f"SET memory_limit = '{memory}'; SET preserve_insertion_order = false; SET temp_directory = '{TMP / 'duck'}'")
+        con.execute(
+            f"SET memory_limit = '{memory}'; SET preserve_insertion_order = false; SET temp_directory = '{TMP / 'duck'}'"
+        )
         for name, path in views.items():
             con.execute(f"create view {name} as select * from read_parquet('{path}')")
         for name, model in (prepare or {}).items():
@@ -489,7 +575,24 @@ def variants(cat, plan_: dict, a_states: dict, a_built: dict, b_built: dict, pro
     box = time.monotonic() + 40 * 60
     con = connect("6GB")
     for source, item in plan_.items():
-        totals = {k: 0.0 for k in ("series", "bytes_i", "bytes_ii", "bytes_iii", "t_i", "t_combos", "t_ii", "t_iii", "t_tables", "bytes_tables", "a_seconds", "b_seconds", "blocks")}
+        totals = {
+            k: 0.0
+            for k in (
+                "series",
+                "bytes_i",
+                "bytes_ii",
+                "bytes_iii",
+                "t_i",
+                "t_combos",
+                "t_ii",
+                "t_iii",
+                "t_tables",
+                "bytes_tables",
+                "a_seconds",
+                "b_seconds",
+                "blocks",
+            )
+        }
         a_secs = {r["block"]: r.get("seconds", 0) for r in a_built.get(source, [])}
         b_secs = {r["block"]: r.get("seconds", 0) for r in b_built.get(source, [])}
         for block in item["sample"]:
@@ -511,19 +614,40 @@ def variants(cat, plan_: dict, a_states: dict, a_built: dict, b_built: dict, pro
                 )
                 t_i, b_i, n = timed_copy({"build": str(build)}, OLD_SERIES, work / "i.parquet")
                 combos = work / "combinations.parquet"
-                t_c, _, _ = timed_copy({"build": str(build), **promo_paths[source]}, sql_of(obs.COMBINATIONS["model"]), combos)
-                t_ii, b_ii, _ = timed_copy({"build": str(build), "combinations": str(combos)}, UNORDERED, work / "ii.parquet")
-                t_iii, b_iii, _ = timed_copy({"build": str(build), "combinations": str(combos)}, sql_of("gold_series"), work / "iii.parquet")
+                t_c, _, _ = timed_copy(
+                    {"build": str(build), **promo_paths[source]}, sql_of(obs.COMBINATIONS["model"]), combos
+                )
+                t_ii, b_ii, _ = timed_copy(
+                    {"build": str(build), "combinations": str(combos)}, UNORDERED, work / "ii.parquet"
+                )
+                t_iii, b_iii, _ = timed_copy(
+                    {"build": str(build), "combinations": str(combos)}, sql_of("gold_series"), work / "iii.parquet"
+                )
                 t_t, b_t = 0.0, 0
                 for name in NEW_TABLES:
                     views = {"combinations": str(combos), **promo_paths[source]}
                     prepare = {"breakdown_labels": obs.LABELS} if obs.TABLES[name].get("labels") else None
-                    t, b_, _ = timed_copy(views, sql_of(obs.TABLES[name]["model"]), work / f"{name}.parquet", prepare=prepare)
+                    t, b_, _ = timed_copy(
+                        views, sql_of(obs.TABLES[name]["model"]), work / f"{name}.parquet", prepare=prepare
+                    )
                     t_t += t
                     b_t += b_
-                row = {"source": source, "block": block, "series": n, "bytes_i": b_i, "bytes_ii": b_ii, "bytes_iii": b_iii,
-                       "t_i": round(t_i, 2), "t_combos": round(t_c, 2), "t_ii": round(t_ii, 2), "t_iii": round(t_iii, 2),
-                       "t_tables": round(t_t, 2), "bytes_tables": b_t, "a_seconds": a_secs[block], "b_seconds": b_secs[block]}
+                row = {
+                    "source": source,
+                    "block": block,
+                    "series": n,
+                    "bytes_i": b_i,
+                    "bytes_ii": b_ii,
+                    "bytes_iii": b_iii,
+                    "t_i": round(t_i, 2),
+                    "t_combos": round(t_c, 2),
+                    "t_ii": round(t_ii, 2),
+                    "t_iii": round(t_iii, 2),
+                    "t_tables": round(t_t, 2),
+                    "bytes_tables": b_t,
+                    "a_seconds": a_secs[block],
+                    "b_seconds": b_secs[block],
+                }
                 rows.append(row)
                 for k in totals:
                     totals[k] += 1 if k == "blocks" else row[k]
@@ -542,13 +666,22 @@ def variants(cat, plan_: dict, a_states: dict, a_built: dict, b_built: dict, pro
         out[source] = {
             "blocks": int(totals["blocks"]),
             "series": int(totals["series"]),
-            "bytes_per_series_row (i, ii, iii)": [round(totals[k] / totals["series"], 2) for k in ("bytes_i", "bytes_ii", "bytes_iii")],
+            "bytes_per_series_row (i, ii, iii)": [
+                round(totals[k] / totals["series"], 2) for k in ("bytes_i", "bytes_ii", "bytes_iii")
+            ],
             "series_projection_seconds (i, ii, iii)": [round(totals[k], 1) for k in ("t_i", "t_ii", "t_iii")],
-            "new_steps_seconds (combinations, three tables)": [round(totals["t_combos"], 1), round(totals["t_tables"], 1)],
+            "new_steps_seconds (combinations, three tables)": [
+                round(totals["t_combos"], 1),
+                round(totals["t_tables"], 1),
+            ],
             "breakdown_tables_bytes": int(totals["bytes_tables"]),
             "block_seconds_run_A_total": round(a_time, 1),
             "block_seconds_run_B_total": round(totals["b_seconds"], 1),
-            "block_time_vs_today (i, ii, iii)": [round(var_time[k] / a_time, 3) for k in ("i_today", "ii_unordered", "iii_ordered")] if a_time else None,
+            "block_time_vs_today (i, ii, iii)": [
+                round(var_time[k] / a_time, 3) for k in ("i_today", "ii_unordered", "iii_ordered")
+            ]
+            if a_time
+            else None,
             "run_B_vs_A_block_time": round(totals["b_seconds"] / a_time, 3) if a_time else None,
         }
     con.close()
@@ -587,8 +720,15 @@ def largest(cat, client, source: str, promo_paths: dict, lookups: dict, budget_m
             con.close()
             before = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
             combos = work / "combinations.parquet"
-            t_c, b_c, n_c = timed_copy({"build": str(build), **promo_paths}, sql_of(obs.COMBINATIONS["model"]), combos, memory="10GB")
-            t_s, b_s, _ = timed_copy({"build": str(build), "combinations": str(combos)}, sql_of("gold_series"), work / "s.parquet", memory="10GB")
+            t_c, b_c, n_c = timed_copy(
+                {"build": str(build), **promo_paths}, sql_of(obs.COMBINATIONS["model"]), combos, memory="10GB"
+            )
+            t_s, b_s, _ = timed_copy(
+                {"build": str(build), "combinations": str(combos)},
+                sql_of("gold_series"),
+                work / "s.parquet",
+                memory="10GB",
+            )
             t_t, b_t = 0.0, 0
             for name in NEW_TABLES:
                 views = {"combinations": str(combos), **promo_paths}
@@ -596,18 +736,36 @@ def largest(cat, client, source: str, promo_paths: dict, lookups: dict, budget_m
                 if source == "eurostat":
                     views.update({k: lookups[k] for k in ("dims", "codes")})
                 prepare = {"breakdown_labels": labels} if obs.TABLES[name].get("labels") else None
-                t, b_, _ = timed_copy(views, sql_of(obs.TABLES[name]["model"]), work / f"{name}.parquet", memory="10GB", prepare=prepare)
+                t, b_, _ = timed_copy(
+                    views, sql_of(obs.TABLES[name]["model"]), work / f"{name}.parquet", memory="10GB", prepare=prepare
+                )
                 t_t += t
                 b_t += b_
-            results.append({
-                "block": block, "series": series, "combinations": n_c, "series_per_combination": round(series / n_c, 2) if n_c else None,
-                "seconds (combinations, series projection, three tables)": [round(t_c, 1), round(t_s, 1), round(t_t, 1)],
-                "bytes (series held, series new, breakdown tables)": [held["bytes"], b_s, b_t],
-                "max_rss_mb": round(max(before, resource.getrusage(resource.RUSAGE_SELF).ru_maxrss) / 1024),
-            })
+            results.append(
+                {
+                    "block": block,
+                    "series": series,
+                    "combinations": n_c,
+                    "series_per_combination": round(series / n_c, 2) if n_c else None,
+                    "seconds (combinations, series projection, three tables)": [
+                        round(t_c, 1),
+                        round(t_s, 1),
+                        round(t_t, 1),
+                    ],
+                    "bytes (series held, series new, breakdown tables)": [held["bytes"], b_s, b_t],
+                    "max_rss_mb": round(max(before, resource.getrusage(resource.RUSAGE_SELF).ru_maxrss) / 1024),
+                }
+            )
             print(f"largest {source} {block}: {results[-1]}", flush=True)
         except Exception as exc:
-            results.append({"block": block, "series": series, "combinations": 0, "error": f"{type(exc).__name__}: {str(exc)[:300]}"})
+            results.append(
+                {
+                    "block": block,
+                    "series": series,
+                    "combinations": 0,
+                    "error": f"{type(exc).__name__}: {str(exc)[:300]}",
+                }
+            )
         finally:
             shutil.rmtree(work, ignore_errors=True)
     results.sort(key=lambda r: r["combinations"], reverse=True)
@@ -658,13 +816,19 @@ def projections(cat, source_plan: dict, b_built: list[dict], var: dict, big: dic
         "eurostat_silver_bytes": sum(v["bytes"] for v in silver.values()),
         "blocks_built_alone (silver rows > BIG_ROWS)": len(alone),
         "fit (seconds = a + b * silver bytes) from run B sample": [round(intercept, 2), slope, n],
-        "worker_minutes (parallel blocks, alone fit, alone 6 MB/min rule)": [round(parallel / 60), round(serial_fit / 60), round(serial_rule / 60)],
+        "worker_minutes (parallel blocks, alone fit, alone 6 MB/min rule)": [
+            round(parallel / 60),
+            round(serial_fit / 60),
+            round(serial_rule / 60),
+        ],
         "full_budget_runs (fit, 6 MB/min rule for blocks alone)": [round(runs_fit, 2), round(runs_rule, 2)],
         "gate_more_than_six_runs": max(runs_fit, runs_rule) > 6,
         "series_rows_and_bytes_today": [series_total, series_bytes],
         "series_bytes_ratio_new_over_today": round(ratio, 4) if ratio else None,
         "growth_gb (series, breakdown at 168.9 M combinations, slot+member)": [
-            round((growth_series or 0) / 1e9, 2), round(growth_breakdown / 1e9, 2), round(growth_members / 1e9, 2)
+            round((growth_series or 0) / 1e9, 2),
+            round(growth_breakdown / 1e9, 2),
+            round(growth_members / 1e9, 2),
         ],
         "breakdown_bytes_per_combination": round(per_combo, 2),
         "growth_gb_total": round(total / 1e9, 2),
@@ -692,13 +856,25 @@ def main() -> int:  # noqa: C901 - one trial, step by step
         before = cleanup(cat, client)
         maps = patch_maps(cat)
         plan_ = sample(cat)
-        note("p4 1 sample", {
-            "maps": maps, "cleanup_before": before, "digest_new": {s: obs.model_digest(s) for s in plan_},
-            **{s: {"sample": len(v["sample"]), "extra": len(v["extra"]), "same_version": len(v["same_version"]),
-                   "silver_rows": sum(v["silver"][b]["rows"] for b in v["sample"]),
-                   "blocks_in_silver": v.get("blocks_in_silver"), "blocks_same_version": v.get("blocks_same_version")}
-               for s, v in plan_.items()},
-        })
+        note(
+            "p4 1 sample",
+            {
+                "maps": maps,
+                "cleanup_before": before,
+                "digest_new": {s: obs.model_digest(s) for s in plan_},
+                **{
+                    s: {
+                        "sample": len(v["sample"]),
+                        "extra": len(v["extra"]),
+                        "same_version": len(v["same_version"]),
+                        "silver_rows": sum(v["silver"][b]["rows"] for b in v["sample"]),
+                        "blocks_in_silver": v.get("blocks_in_silver"),
+                        "blocks_same_version": v.get("blocks_same_version"),
+                    }
+                    for s, v in plan_.items()
+                },
+            },
+        )
         log("p4 sample blocks", {s: {"sample": v["sample"], "extra": v["extra"]} for s, v in plan_.items()})
         # run A: main's code and SQL
         a_runs, a_built = {}, {}
@@ -721,12 +897,25 @@ def main() -> int:  # noqa: C901 - one trial, step by step
             print(f"run B {source}: {b_runs[source]} at {minutes()} min", flush=True)
             b2_runs[source] = summary_brief(run_new(source, item["sample"])[0])
         b_states = {s: states(cat, s, (*OLD_TABLES, *NEW_TABLES)) for s in plan_}
-        note("p4 2 runs (A main, B branch, B2 again)", {
-            s: {"A": {k: a_runs[s].get(k) for k in ("result", "built", "rows", "series", "rejected", "failed", "minutes")},
-                "B": {k: b_runs[s].get(k) for k in ("result", "built", "rows", "series", "combinations", "rejected", "failed", "minutes")},
-                "B2 (result, todo, remapped geo, remapped promotion)": [b2_runs[s].get(k) for k in ("result", "todo", "remapped_geography", "remapped_promotion")]}
-            for s in plan_
-        })
+        note(
+            "p4 2 runs (A main, B branch, B2 again)",
+            {
+                s: {
+                    "A": {
+                        k: a_runs[s].get(k)
+                        for k in ("result", "built", "rows", "series", "rejected", "failed", "minutes")
+                    },
+                    "B": {
+                        k: b_runs[s].get(k)
+                        for k in ("result", "built", "rows", "series", "combinations", "rejected", "failed", "minutes")
+                    },
+                    "B2 (result, todo, remapped geo, remapped promotion)": [
+                        b2_runs[s].get(k) for k in ("result", "todo", "remapped_geography", "remapped_promotion")
+                    ],
+                }
+                for s in plan_
+            },
+        )
         log("p4 runs full", {"A": a_runs, "B": b_runs, "B2": b2_runs})
         # checks
         con = connect("8GB")
@@ -743,15 +932,22 @@ def main() -> int:  # noqa: C901 - one trial, step by step
                     keys[source] = prod_keys(con, cat, source, same, a_states[source], b_states[source])
                 except Exception as exc:
                     keys[source] = {"error": f"{type(exc).__name__}: {str(exc)[:300]}"}
-        note("p4 3 keys: A vs B and B vs production", {
-            s: {"A_vs_B (A rows, B rows, A-B, B-A)": {t: checks[s].get(t) for t in OLD_TABLES},
-                "sex_key_changed_series": checks[s].get("series_sex_key_changed"),
-                "B_vs_production (blocks, differences B, differences A, keys)": {
-                    t: [v["blocks"], v["differences_B_vs_production"], v["differences_A_vs_production"], v["keys"]]
-                    if isinstance(v, dict) and "blocks" in v else v
-                    for t, v in keys.get(s, {}).items()}}
-            for s in plan_
-        })
+        note(
+            "p4 3 keys: A vs B and B vs production",
+            {
+                s: {
+                    "A_vs_B (A rows, B rows, A-B, B-A)": {t: checks[s].get(t) for t in OLD_TABLES},
+                    "sex_key_changed_series": checks[s].get("series_sex_key_changed"),
+                    "B_vs_production (blocks, differences B, differences A, keys)": {
+                        t: [v["blocks"], v["differences_B_vs_production"], v["differences_A_vs_production"], v["keys"]]
+                        if isinstance(v, dict) and "blocks" in v
+                        else v
+                        for t, v in keys.get(s, {}).items()
+                    },
+                }
+                for s in plan_
+            },
+        )
         log("p4 production keys", keys)
         legacy = {}
         gcon = gk.connect()
@@ -770,15 +966,22 @@ def main() -> int:  # noqa: C901 - one trial, step by step
                 except Exception as exc:
                     remaps[source] = {"error": f"{type(exc).__name__}: {str(exc)[:300]}"}
         con.close()
-        note("p4 5 remap and match counts", {
-            "remap": remaps,
-            "series_by_age_match": {s: b_runs[s].get("series_by_age_match") for s in plan_},
-            "series_by_sex_match": {s: b_runs[s].get("series_by_sex_match") for s in plan_},
-            "time_share_new_steps (breakdown phase / block seconds, run B)": {
-                s: round(sum(r.get("phases", {}).get("breakdown", 0) for r in b_built[s]) / max(sum(r.get("seconds", 0) for r in b_built[s]), 1), 4)
-                for s in plan_
+        note(
+            "p4 5 remap and match counts",
+            {
+                "remap": remaps,
+                "series_by_age_match": {s: b_runs[s].get("series_by_age_match") for s in plan_},
+                "series_by_sex_match": {s: b_runs[s].get("series_by_sex_match") for s in plan_},
+                "time_share_new_steps (breakdown phase / block seconds, run B)": {
+                    s: round(
+                        sum(r.get("phases", {}).get("breakdown", 0) for r in b_built[s])
+                        / max(sum(r.get("seconds", 0) for r in b_built[s]), 1),
+                        4,
+                    )
+                    for s in plan_
+                },
             },
-        })
+        )
         # storage variants
         promo_paths = {}
         lookups_dir = TMP / "lookups"
@@ -797,25 +1000,44 @@ def main() -> int:  # noqa: C901 - one trial, step by step
         big["eurostat"] = largest(cat, client, "eurostat", promo_paths["eurostat"], eurostat_lookups, 70)
         big["gus_dbw"] = largest(cat, client, "gus_dbw", promo_paths["gus_dbw"], {}, 20)
         log("p4 largest full", big)
-        note("p4 7 largest datasets by combinations", {
-            s: {"settled": v["top_settled"], "read": v["blocks_read"],
-                "top (block, combinations, series per combination, seconds c/s/t, max rss MB)": [
-                    [r["block"], r["combinations"], r.get("series_per_combination"),
-                     r.get("seconds (combinations, series projection, three tables)"), r.get("max_rss_mb")] for r in v["top"]],
-                "errors": v["errors"]}
-            for s, v in big.items()
-        })
+        note(
+            "p4 7 largest datasets by combinations",
+            {
+                s: {
+                    "settled": v["top_settled"],
+                    "read": v["blocks_read"],
+                    "top (block, combinations, series per combination, seconds c/s/t, max rss MB)": [
+                        [
+                            r["block"],
+                            r["combinations"],
+                            r.get("series_per_combination"),
+                            r.get("seconds (combinations, series projection, three tables)"),
+                            r.get("max_rss_mb"),
+                        ]
+                        for r in v["top"]
+                    ],
+                    "errors": v["errors"],
+                }
+                for s, v in big.items()
+            },
+        )
         # projections (Eurostat)
         bt = {name: 0 for name in NEW_TABLES}
         for name in NEW_TABLES:
-            bt[name] = sum(h["bytes"] for b, h in b_states["eurostat"][name].items() if b in plan_["eurostat"]["sample"])
-        bt["combinations"] = sum(h["rows"] for b, h in b_states["eurostat"]["breakdown"].items() if b in plan_["eurostat"]["sample"])
+            bt[name] = sum(
+                h["bytes"] for b, h in b_states["eurostat"][name].items() if b in plan_["eurostat"]["sample"]
+            )
+        bt["combinations"] = sum(
+            h["rows"] for b, h in b_states["eurostat"]["breakdown"].items() if b in plan_["eurostat"]["sample"]
+        )
         bt["blocks"] = len([b for b in plan_["eurostat"]["sample"] if b in b_states["eurostat"]["breakdown"]])
         for r in big["eurostat"]["top"]:  # the large datasets weigh the bytes per combination
             if r.get("combinations") and "bytes (series held, series new, breakdown tables)" in r:
                 bt["combinations"] += r["combinations"]
                 bt["breakdown"] += r["bytes (series held, series new, breakdown tables)"][2]
-        result["projection"] = projections(cat, plan_["eurostat"], b_built["eurostat"], var.get("eurostat", {}), big["eurostat"], bt)
+        result["projection"] = projections(
+            cat, plan_["eurostat"], b_built["eurostat"], var.get("eurostat", {}), big["eurostat"], bt
+        )
         note("p4 8 Eurostat projection", result["projection"])
     except Exception:
         note("p4 trial failed", {"traceback": traceback.format_exc()[-3000:], "minutes": minutes()}, "error")
