@@ -237,6 +237,8 @@ TABLES["breakdown_slot"] = {
     "model": "gold_breakdown_slot",
     "input": "combinations",
     "labels": True,  # reads `breakdown_labels`, the source's names of dimensions and codes
+    # a block without breakdown dimensions has no slot and no member: no file (an empty file names no block_id)
+    "may_be_empty": True,
     "unique_key": ("slot",),
     "not_null": ("slot", "dimension_id"),
     "reject_if": f"slot > {SLOTS}",
@@ -255,6 +257,7 @@ TABLES["breakdown_member"] = {
     "model": "gold_breakdown_member",
     "input": "combinations",
     "labels": True,
+    "may_be_empty": True,
     "relations": ("qualifier",),
     "unique_key": ("dimension_id", "code"),
     "not_null": ("member_sk", "dimension_id", "code", "is_total"),
@@ -1046,6 +1049,9 @@ def plan(
             rejected.append(block)
             continue
         held = [{recipe_of_file(p) for p in states[name].get(block, {}).get("paths", [])} for name in ids]
+        # a table that may be empty and holds no file of the block counts as holding the recipe (observations, last
+        # committed, holds the block only after every other table was committed)
+        held = [h for name, h in zip(ids, held, strict=True) if h or not TABLES[name].get("may_be_empty")]
         current = len(held[0]) == 1 and all(h == held[0] for h in held) and next(iter(held[0])).startswith(recipe + ".")
         if current and block not in remapped and block not in promoted:
             complete.append(block)
@@ -1253,10 +1259,12 @@ def work(source: str, item: dict[str, Any], lookups: dict[str, str], memory: str
             key = f"{prefix}{source}/{name}/{block}/{recipe}.{content}.parquet"
             return upload_new(client, bucket, key, path, recipe)
 
-        # the four files at once: each is a check, an upload and a verification, and no table points to any of
-        # them until the run commits, so the order of the uploads does not matter
+        # the files at once: each is a check, an upload and a verification, and no table points to any of
+        # them until the run commits, so the order of the uploads does not matter. A table that may be empty gets no
+        # file for a block without rows (its partition value comes from the rows): the block holds none there.
+        written = [name for name in TABLES if reports[name]["rows"] or not TABLES[name].get("may_be_empty")]
         with ThreadPoolExecutor(max_workers=IO_THREADS) as pool:
-            out["uris"] = dict(zip(TABLES, pool.map(put, TABLES), strict=True))
+            out["uris"] = {name: None for name in TABLES} | dict(zip(written, pool.map(put, written), strict=True))
         phases["write"] = time.monotonic() - started - phases["read"] - phases["sql"]
         out.update(
             status="ok",
@@ -1353,7 +1361,7 @@ def run(argv=None) -> dict[str, Any]:
             bad = [r for r in pending if r["status"] == "rejected"]
             # observations last: a block counts as built only when every table holds its recipe
             for name in (*(n for n in TABLES if n != "observations"), "observations"):
-                wanted = {r["block"]: [r["uris"][name]] for r in pending if r["status"] == "ok"}
+                wanted = {r["block"]: [u for u in [r["uris"][name]] if u] for r in pending if r["status"] == "ok"}
                 wanted.update({block: [] for block in removed or []})
                 if wanted:
                     et.replace(cat, ids[name], ENTITY, wanted, [ENTITY], f"{source}-gold-observations")
