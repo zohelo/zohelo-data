@@ -64,6 +64,12 @@ example as (
   block_id, block_name, in that order) or `blocks` (`[[block_id, block_name], …]` for a short fixed list).
   `poc_block_models()`, `poc_observations()` and `poc_activated_blocks()` include it; the waiting-block
   rule of `warehouse/changed.py` (tag `gold_block`) is unchanged.
+- `poc_source__<source>()` may add `'breakdown_dataset'`: a SQL expression over the common observation columns
+  naming the dataset of the source combination dimension (`gold.dim_breakdown.dataset_key`, `breakdown_sk`;
+  docs/model.md "Source-specific dimensions on subject facts", rule 1) when one block holds more than eight
+  breakdown dimensions. Its value equals or starts with `<source_system>:<block_id>:`
+  (`tests/dim_breakdown_dataset_key.sql`); un_sdg declares `'measure_key'`. Without it the dataset is
+  `<source_system>:<block_id>`. `block_id`, the build stage, `dim_measure` and coverage are unchanged by it.
 - `poc_geography__<source>()` is optional (a source without areas maps to `_Z` in its build stage). It
   holds CTE text: one CTE named `<source_system>` with `source_system, source_code, geography_key`, helper
   CTEs named `<source_system>_<x>`. It is placed right after `geo`, so it may read `geo` and any `ref()`,

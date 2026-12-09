@@ -77,7 +77,7 @@ gold: [gold.frequency,  # seed warehouse/seeds/frequency.csv
        gold.coverage,   # coverage: not dbt, each source's bronze.verify writes its rows (ingestion/common/coverage.py)
        gold.dim_dataset,  # catalogue: one row per source block (from gold.coverage)
        gold.dimension, gold.dimension_alias, gold.dim_dimension,  # catalogue: axes
-       gold_stage.build_check, gold_stage.grain_check, gold_stage.build_public_finance, gold.bridge_kpi_measure, gold.dim_calendar, gold.dim_concept, gold.dim_frequency, gold.dim_geography, gold.dim_measure, gold.dim_observation_status, gold.dim_series, gold.dim_sex, gold.dim_source, gold.dim_unit, gold.fact_annual, gold.fact_daily, gold.fact_monthly, gold.fact_semiannual, gold.fact_quarterly, gold_stage.map_geography, gold.measure_dimensions]  # Gold v1 (warehouse/models/gold, docs/model.md)
+       gold_stage.build_check, gold_stage.grain_check, gold_stage.build_public_finance, gold.bridge_kpi_measure, gold.dim_calendar, gold.dim_concept, gold.dim_frequency, gold.dim_geography, gold.dim_measure, gold.dim_observation_status, gold.dim_series, gold.dim_breakdown, gold.dim_breakdown_slot, gold.dim_breakdown_member, gold.dim_sex, gold.dim_source, gold.dim_unit, gold.fact_annual, gold.fact_daily, gold.fact_monthly, gold.fact_semiannual, gold.fact_quarterly, gold_stage.map_geography, gold.measure_dimensions]  # Gold v1 (warehouse/models/gold, docs/model.md)
 demo_namespaces: [demo_bronze, demo_silver, demo_gold]  # phase 2 demo warehouse (program plan §3.3); never in the public catalogue
 
 # Full-rebuild models (not incremental) and their row ceilings (owner policy #822: only tables
@@ -91,7 +91,8 @@ full_rebuild:   # model: {rows: ceiling}
   topic_rank: {rows: 1000}  # 5 periods × 35 topics
   topic_quality: {rows: 1000}
   # Gold v1 (warehouse/models/gold; model names keep the poc_ prefix): rebuilt in full
-  # The five facts and poc_dim_series are incremental per Gold block (#3204 PR B, D39): no ceiling here.
+  # The five facts, poc_dim_series and poc_dim_breakdown, _slot, _member (P3 PR 3, #3659) are incremental per Gold
+  # block (#3204 PR B, D39): no ceiling here.
   poc_build_check: {rows: 1000}
   poc_grain_check: {rows: 10000}
   poc_build_public_finance: {rows: 8600}  # 5,727 (Dev trial 43099813876)

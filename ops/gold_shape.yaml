@@ -61,4 +61,5 @@ grandfathered:
   # either column anywhere, so a pass-through or a new reader fails too. A TABLES entry is found by its `columns` and
   # by `as breakdown_json` / `as breakdown_label_json` in warehouse/entity/gold_<table>.sql. models/gold_stage is
   # exempt: the build stages keep the JSON as the input of poc_series_key().
-  breakdown_json_columns: [poc_dim_series, poc_measure_dimensions]
+  # Empty since P3 PR 3 (#3659): dim_series has breakdown_sk, measure_dimensions reads gold.dim_breakdown.
+  breakdown_json_columns: []

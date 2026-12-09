@@ -2,26 +2,33 @@ name: breakdown
 kind: source_specific
 status: draft
 description: >-
-  Source-specific breakdowns that have no conformed dimension yet, kept in a bridge next
-  to the statistical-observation fact. A fact row carries a breakdown_set_key; the
-  bridge lists (source dimension id, source code, label) for each member of the set.
-  Promoted to a conformed dimension when a second source has the same concept
-  (README promotion rule).
-grain: one row = one (source_system, dimension_id, code) member; bridge row = (breakdown_set_key, member)
+  Source-specific breakdowns that have no conformed dimension yet, as one combination ("junk") dimension per source
+  dataset (docs/model.md "Source-specific dimensions on subject facts", Gold redesign P3, #3649): one row per distinct
+  combination of a dataset's breakdown codes, keyed by breakdown_sk, the codes in up to eight slots in the dataset's
+  own dimension order, the conformed keys promoted so far (sex, age) and a total flag; a slot table names each slot's
+  dimension and a member table lists each code. A dataset is a block (dataset_key `<source_system>:<block_id>`) or a
+  part of it the source declares in its registration ('breakdown_dataset', a key starting with
+  `<source_system>:<block_id>:`; un_sdg: the measure, as its one block holds 40 dimensions, #3649). dbt sources:
+  gold.dim_breakdown, dim_breakdown_slot and dim_breakdown_member (P3 PR 3, #3659), keyed from
+  gold.dim_series.breakdown_sk. Per-block sources (D35):
+  gold.<source>_breakdown, _breakdown_slot and _breakdown_member (P3 PR 4, #3655), keyed from gold.<source>_series,
+  never unioned across datasets. A dimension is promoted to a conformed one through a map
+  (seed_rows/map_<dim>/), exact rows only (README promotion rule).
+grain: one row = one combination of a dataset's breakdown codes; slot row = (dataset_key, slot); member row = (dataset_key, dimension_id, code)
 key:
-  surrogate: breakdown_member_key
-  natural: [source_system, dimension_id, code]
-  set: breakdown_set_key   # hash of the sorted member list of one observation
+  surrogate: breakdown_sk   # poc_breakdown_key: poc_sk('breakdown', [source_system, dataset_key, canonical])
+  natural: [source_system, dataset_key, canonical]   # canonical: pairs sorted by dimension id, `dim=code` joined by `;` (\ ; = escaped)
+  member: member_sk   # poc_sk('breakdown_member', [source_system, dataset_key, dimension_id, code])
 identifiers: [source dimension id + code]
 standards: []
-hierarchy: [source_system, dimension_id, code]
+hierarchy: [source_system, block_id, dataset_key, slot (dimension_id), code]
 versioning: {type: versioned_codelist, rule: "source codelist version (Eurostat codelist version, BDL lastUpdate)"}
-special_members: {_T: total of the source dimension, _Z: dimension not applicable}
+special_members: {"": "the none combination of a dataset without breakdowns (canonical empty, no slot)"}
 attributes:
-  - {name: label_en / label_pl, source: source}
-  - {name: parent_code, source: source codelist hierarchy}
-  - {name: is_total, source: source / registry}
-  - {name: promotion_candidate, description: "conformed dimension it could map to", source: registry}
+  - {name: slot_1_code … slot_8_code, source: source}
+  - {name: slot_1_label … slot_8_label, source: "build stage (where it gives labels)"}
+  - {name: sex_key / age_key, description: "conformed keys: exact map rows; _Z no such dimension, _T source total, _X not mapped", source: "gold_stage.map_sex / map_age"}
+  - {name: is_total, source: build stage}
 used_by:
   platform:
     eurostat: {inventory: GL-001, expresses_as: "any ESTAT dimension without a conformed home (na_item, indic_*, wstatus, citizen …); codes from shared ESTAT codelists; metabase.txt.gz lists dataset→dimension→codes"}

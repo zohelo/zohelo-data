@@ -2,9 +2,9 @@
 
 The input of ``gold.publish`` since the ``gold.metrics_<kpi>`` tables were deleted (D51): the same rows and columns
 that the macro ``poc_concept_metrics()`` (deleted in P2 of the Gold redesign) wrote into them, built in memory from the
-five facts, ``dim_series``, ``dim_measure``, ``dim_geography``, ``dim_calendar`` and ``gold.bridge_kpi_measure``.
-Nothing is stored back in Gold. The value is normalised to the KPI's unit only here, by the one text of
-``poc_rescale`` (D33); the facts keep values as published.
+five facts, ``dim_series``, ``dim_breakdown`` with ``dim_breakdown_slot``, ``dim_measure``, ``dim_geography``,
+``dim_calendar`` and ``gold.bridge_kpi_measure``. Nothing is stored back in Gold. The value is normalised to the
+KPI's unit only here, by the one text of ``poc_rescale`` (D33); the facts keep values as published.
 
 A KPI is exported only when it is defined in the semantic layer (``defined()``: it has a file under
 semantic_models/kpi/).
@@ -14,6 +14,14 @@ separately, where one metrics table was one consistent snapshot): the snapshot i
 before and after the scans, and a fact row whose series has no ``dim_series`` row (an orphan) is never dropped by
 the join. Either one means read again after the next wait, and when the waits are used up the inputs are lost
 (``gold.publish`` then defers, as for a missing table).
+
+The column ``breakdown_json`` of the rows is assembled here (Gold redesign P3 PR 3, #3659): Gold holds no breakdown
+JSON since P3, a series has the key of its source combination (``dim_series.breakdown_sk``), and the combination's
+codes stand in its slots (``dim_breakdown``), each slot naming its dimension (``dim_breakdown_slot``) for the
+combination's dataset (``dataset_key``: the block, or the part of it the source declares, un_sdg's measure, #3649).
+The text is one JSON object of those pairs in slot order (``{}`` without any), the same keys and codes the build
+stage's text held, which is all that publish.py and publish_v2.py read from it (they parse it); for a declared part
+the key order is that part's slot order, not the block's.
 """
 
 from __future__ import annotations
@@ -30,7 +38,8 @@ import pyarrow.compute as pc
 PROJECT = Path(__file__).resolve().parent
 FACTS = ("fact_annual", "fact_semiannual", "fact_quarterly", "fact_monthly", "fact_daily")
 BRIDGE = "bridge_kpi_measure"
-DIMS = ("dim_series", "dim_measure", "dim_geography", "dim_calendar")
+DIMS = ("dim_series", "dim_breakdown", "dim_breakdown_slot", "dim_measure", "dim_geography", "dim_calendar")
+SLOTS = 8  # the slot columns of gold.dim_breakdown (slot_1_code … slot_8_code)
 TABLES = (BRIDGE, *FACTS, *DIMS)
 FACT_FIELDS = (
     "series_key",
@@ -102,8 +111,12 @@ def input_scans(namespace: str, keys: list[str]) -> dict[tuple[str, str], dict[s
     }
     scans[(namespace, "dim_series")] = {
         "row_filter": In("measure_key", keys),
-        "selected_fields": ("series_key", "breakdown_json", "is_total"),
+        "selected_fields": ("series_key", "breakdown_sk", "is_total"),
     }
+    scans[(namespace, "dim_breakdown")] = {
+        "selected_fields": ("breakdown_sk", "dataset_key", *(f"slot_{n}_code" for n in range(1, SLOTS + 1))),
+    }
+    scans[(namespace, "dim_breakdown_slot")] = {"selected_fields": ("dataset_key", "slot", "dimension_id")}
     scans[(namespace, "dim_measure")] = {
         "row_filter": In("measure_key", keys),
         "selected_fields": ("measure_key", "measure_name", "unit_key"),
@@ -128,22 +141,64 @@ def snapshots(cat, namespace: str) -> dict[str, int | None]:
     return ids
 
 
+# The breakdown text of a combination with pairs: its slots' (dimension id, code) as one JSON object in slot order
+# (the dataset's own dimension order, the order the build stage wrote them). A combination without pairs has no row
+# here and its text is '{}'.
+BREAKDOWN_TEXT = f"""
+    select
+        breakdown_sk,
+        cast(to_json(map(list(dimension_id order by slot), list(code order by slot))) as varchar) as breakdown_json
+    from (
+        select
+            b.breakdown_sk,
+            s.slot,
+            s.dimension_id,
+            [{", ".join(f"b.slot_{n}_code" for n in range(1, SLOTS + 1))}][s.slot] as code
+        from dim_breakdown as b
+        inner join dim_breakdown_slot as s on b.dataset_key = s.dataset_key
+    )
+    where code is not null
+    group by breakdown_sk
+"""
+
+
 def connect(inputs: dict[str, pa.Table]) -> duckdb.DuckDBPyConnection:
-    """A DuckDB connection with the inputs registered: facts (the five facts in one), bridge and the dimensions."""
+    """A DuckDB connection with the inputs registered: facts (the five facts in one), bridge and the dimensions, and
+    the view ``breakdown_text`` (breakdown_sk → breakdown_json, BREAKDOWN_TEXT)."""
     con = duckdb.connect()
     facts = [inputs[f].select(list(FACT_FIELDS)) for f in FACTS]
     con.register("facts", pa.concat_tables(facts, promote_options="permissive"))
     con.register("bridge", inputs[BRIDGE])
     for name in DIMS:
         con.register(name, inputs[name])
+    con.execute(f"create temp view breakdown_text as {BREAKDOWN_TEXT}")
     return con
 
 
 def orphans(inputs: dict[str, pa.Table]) -> int:
-    """Fact rows of a wanted measure whose series has no dim_series row: a build swapped one table and not the
-    other while they were read."""
+    """Fact rows of a wanted measure whose series has no dim_series row, plus series of a wanted measure whose
+    combination has no dim_breakdown row, plus slot codes of the wanted series' combinations without their
+    dim_breakdown_slot row (published as a missing pair): a build swapped one table and not the other while they
+    were read."""
     con = connect(inputs)
-    return con.execute("select count(*) from facts as f anti join dim_series as s using (series_key)").fetchone()[0]
+    # con.execute() returns the connection itself: fetch each count before the next query
+    facts = con.execute("select count(*) from facts as f anti join dim_series as s using (series_key)").fetchone()[0]
+    series = con.execute(
+        "select count(*) from dim_series as s anti join dim_breakdown as b using (breakdown_sk)"
+    ).fetchone()[0]
+    codes = ", ".join(f"b.slot_{n}_code" for n in range(1, SLOTS + 1))
+    slots = con.execute(
+        f"""
+        select count(*) from (
+            select b.dataset_key, unnest(range(1, {SLOTS + 1})) as slot, unnest([{codes}]) as code
+            from dim_breakdown as b
+            semi join dim_series as s using (breakdown_sk)
+        ) as c
+        anti join dim_breakdown_slot as s on c.dataset_key = s.dataset_key and c.slot = s.slot
+        where c.code is not null
+        """
+    ).fetchone()[0]
+    return facts + series + slots
 
 
 def read(cat, namespace: str, concepts: set[str], waits=None) -> dict[str, Any]:
@@ -176,7 +231,7 @@ def read(cat, namespace: str, concepts: set[str], waits=None) -> dict[str, Any]:
         if before == after and not found:
             return {"inputs": inputs, "lost": [], "orphans": 0, "snapshots": after, "attempts": attempt}
         reason = [n for n in TABLES if before[n] != after[n]]
-    lost = [f"{namespace}.{n} changed during the read" for n in reason] or [f"{found} fact rows without a series"]
+    lost = [f"{namespace}.{n} changed during the read" for n in reason] or [f"{found} rows without a dimension row"]
     return {"inputs": None, "lost": lost, "orphans": found, "attempts": len(waits) + 1}
 
 
@@ -196,7 +251,7 @@ def rows(inputs: dict[str, pa.Table], concepts: set[str]) -> dict[str, pa.Table]
             m.measure_name,
             b.definition,
             f.series_key,
-            s.breakdown_json,
+            coalesce(t.breakdown_json, '{{}}') as breakdown_json,
             f.geography_key,
             g.name as geography_name,
             g.level_name as geography_level,
@@ -215,6 +270,7 @@ def rows(inputs: dict[str, pa.Table], concepts: set[str]) -> dict[str, pa.Table]
         inner join bridge as b on f.measure_key = b.measure_key
         inner join wanted as w on b.kpi_key = w.kpi_key
         inner join dim_series as s on f.series_key = s.series_key
+        left join breakdown_text as t on s.breakdown_sk = t.breakdown_sk
         inner join dim_measure as m on f.measure_key = m.measure_key
         left join dim_geography as g on f.geography_key = g.geography_key
         left join dim_calendar as c on f.date_key = c.date_key

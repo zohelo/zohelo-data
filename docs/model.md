@@ -112,11 +112,15 @@ builder (P3):
 
 1. `breakdown_sk` = hash of `source_system | dataset_key | canonical`, where `canonical` is the breakdown pairs
    sorted by dimension id, written `dim=code`, joined by `;`; a dataset without breakdowns has its own "none"
-   row. `series_key` is still built by `poc_series_key()` from the same pairs (the JSON text lives only inside that
+   row. The dataset is the block (`dataset_key` = `<source_system>:<block_id>`) or a part of it the source declares
+   in its registration (`'breakdown_dataset'` in `macros/sources/<source>.sql`, an expression whose value starts with
+   `<source_system>:<block_id>:`; un_sdg declares its measure, because its one block holds 40 dimension ids and each
+   measure at most eight; #3649, for D53). `block_id`, the build stage, `dim_measure.dataset_key` and coverage stay
+   per block. `series_key` is still built by `poc_series_key()` from the same pairs (the JSON text lives only inside that
    expression); a test rebuilds `series_key` from the dimension and compares, and grain is checked both ways
    (`measure_sk, geography_sk, breakdown_sk, date_key` and `series_key × date_key`).
 2. Per source, written only from that source's files (D34): `gold.<source>_breakdown` (one row per combination:
-   `breakdown_sk`, `source_system`, `dataset_key`, `slot_1_code`/`slot_1_label` … `slot_8_*`, the conformed keys
+   `breakdown_sk`, `source_system`, `dataset_key` (rule 1), `slot_1_code`/`slot_1_label` … `slot_8_*`, the conformed keys
    mapped so far, `is_total`; `_Z` where the dataset has no such dimension (or, in a table holding several
    indicators, no measure using the combination is broken down by it; keys are set per combination, not per series), `_T` for its total and for a combination
    without a pair of a dimension its measure is broken down by elsewhere in the dataset, `_X` for a code without
@@ -125,11 +129,14 @@ builder (P3):
    `<source>_breakdown_member` (`member_sk`, code, label, total flag, `promoted_to` and the code's map row). The
    member bridge (`breakdown_sk`, `member_sk`) is deferred until a reader needs it. The 47 per-block (D35) sources
    write them per block in `observations.py` (P3 PR 4, #3655), from the block's combinations only: `_breakdown`
-   ordered by the slot codes, and `_series` ordered by `breakdown_sk, measure_key, geography_key, series_key` so the key
+   ordered by the slot codes, and `_series` ordered by `breakdown_sk, measure_key, geography_key` and then the rest of `series_key` (its geography part and breakdown text) so the key
    run-length encodes. No table, view or model unions `_breakdown` rows across datasets; readers filter
    `block_id`. The dbt sources get one shared `gold.dim_breakdown` and its companions (P3 PR 3).
-3. Slots follow the dataset's own dimension order: BDL n1–n5 (label as code), DBW its positional dimensions, NBP
-   one slot (rate type). `repo_check` fails a dataset with more than eight breakdown dimensions.
+3. Slots follow the dataset's own dimension order (the dataset of rule 1, so a declared part numbers its own
+   slots): BDL n1–n5 (label as code), DBW its positional dimensions, NBP one slot (rate type). A dataset with more
+   than eight breakdown dimensions fails: the per-block build rejects the block, and the dbt sources fail
+   `tests/dim_breakdown_slots.sql`. A source whose block exceeds eight declares a finer dataset (rule 1); if a
+   declared part exceeds eight, the deferred member bridge is built, the slot columns are not widened (#3649).
 4. Withdrawn (architect decision on the start-of-P3 probe, #3649; for D53): `gold.dim_breakdown` is not a view
    over the per-source tables. Eurostat holds 168.9 M combinations across 8,178 datasets (largest 11.1 M), so the
    combination dimension stays per dataset; `gold.dim_breakdown` covers the dbt sources only.
@@ -222,7 +229,8 @@ tables and the `poc` namespace stay until the retire Task drops them.
 | `geo_unit`, `geo_neighbour` | from the PRG boundaries (`silver.prg_units`): per unit with a boundary (country, voivodeships, powiats, gminas) the PRG area (the country row includes sea waters, `area_includes_sea`), centroid and neighbour count; contiguity pairs of units of the same level, both directions, with the shared border in km (EPSG:2180) and `rook` / `queen` — the spatial weight matrices of the research kit are pivots of it. The geometry itself stays in Silver (published simplified as `geo/<level>.geojson`) |
 | `dim_unit`, `dim_frequency`, `dim_source`, `dim_observation_status`, `dim_sex` | conformed units, frequencies, sources, observation flags and sex (seed `sex`), each with its surrogate key `<dim>_sk` (`poc_sk`; never published), `is_special` and `is_inferred`; special members `_Z`, `_U` (unit), `_U` (source), `_T`, `_Z`, `_U`, `_X` (sex), none for frequency and flags; inferred rows for a source of an activated measure missing from `source.csv` and a `sex_key` of `dim_series` missing from the seed (none expected); `catalog/dim_source.parquet` keeps the seed's rows and columns |
 | `dim_age`; `map_sex`, `map_age` (both in `gold_stage`) | age classes (seed `age`, P3, #3649): the half-open interval [`age_from`, `age_to`) in `age_unit` (`Y`, `M`, `D`; `age_to` empty = open-ended), the key derived from the bounds in the CL_AGE style (`Y15T64`, `Y_LT15`, `Y_GE65`, `Y15`; test), overlapping classes (a total over ages only through `_T`), `age_sk`, special members `_T`, `_Z`, `_U`, `_X`; the promotion maps of sex and age (rule 5 above; `seed_rows/map_sex/`, `map_age/`), read by P3's combination dimensions |
-| `dim_measure`, `measure_dimensions`, `dim_series` | measure catalogue, the dimensions each measure offers, one row per series (measure × geography × breakdown) |
+| `dim_measure`, `measure_dimensions`, `dim_series` | measure catalogue, the dimensions each measure offers (breakdown members from `dim_breakdown`, time members from `dim_measure.frequencies`), one row per series (measure × geography × breakdown) with `breakdown_sk` and the series' smallest frequency and geography source code (deterministic; a warning test lists measures whose series stand in two frequency facts) |
+| `dim_breakdown`, `dim_breakdown_slot`, `dim_breakdown_member` | the source combination dimension of the dbt sources (P3 PR 3, #3659; rules 1–3 and 5 above): one row per distinct breakdown of a dataset (`dataset_key` = `<source_system>:<block_id>`, or the part of the block the source declares, rule 1: un_sdg's `measure_key`; tests `dim_breakdown_dataset_key`, `dim_breakdown_slots`) keyed by `breakdown_sk` (`poc_breakdown_key`, `macros/poc_keys.sql`, the per-block key), codes and labels in `slot_1` … `slot_8` in the dataset's order, `sex_key`/`sex_sk`, `age_key`/`age_sk` (exact map rows; `_Z`, `_T`, `_X` and the per-measure absent rule as the per-block tables), `is_total`; its slots (dimension id, `promoted_to`) and members (`member_sk`, label, the code's map row). Incremental per Gold block (D39), CTEs in `macros/poc_breakdown.sql`; in the semantic layer (`breakdown`, reached from `series`). `kpi.py` assembles the published rows' breakdown text from it |
 | `measure_catalog` | `dim_measure` with the bilingual names of `measure_name` (O47; null until a measure is named); the table zohelo-bi's catalogue reads. A leaf: no model reads it, so a names pull request rebuilds only this table and `measure_name` |
 | `fact_annual`, `fact_semiannual`, `fact_quarterly`, `fact_monthly`, `fact_daily` | observations per series and year / half-year / quarter / month / day (the curated KPI selections; full coverage of every loaded series goes to the per-block tables `<source>_observations`, `_series`, `_measures`, `_geography` of D35, [gold-coverage.md](gold-coverage.md)); with `dim_series` they carry the column `gold_block`, the Gold block model a row came from, and are replaced per block (D39) |
 | `dim_indicator`, `indicator_additivity` | the indicator dimension (P2, #3633): one row per activated measure of `dim_measure` plus `_Z` and `_U` (`is_special`; no `_T`, no inferred rows), with `indicator_sk` and the keys of its source and unit (`source_sk`, `unit_sk`: the `poc_sk` of `dim_source` and `dim_unit`), its names from `measure_name`, its conformed and base unit (`unit_map`, longest pattern, as in `bridge_kpi_measure`), `frequencies` (`\|A\|Q\|`) and `frequency` (the single code, else `_U`), and its `additivity` (`additive` flows, `semi_additive_time` stocks, `non_additive` rates, ratios, indices and prices, `unknown`) with `additivity_basis`: `declared` in the D36 list `warehouse/seed_rows/indicator_additivity/` (longest pattern of the measure's source wins; tie test), else `unit_rate` (a conformed unit with `is_rate` is `non_additive`), else `none` (`unknown`). A sum KPI has no `non_additive` measure (test); the share of `unknown` per source is a warning until P4 declares the rest. Beside `dim_measure`, which zohelo-bi, `ops/measure_names.py` and `kpi.py` read until P6; a leaf |

@@ -13,20 +13,15 @@
      the build until the change carries the old rows over, instead of filling them silently.
    - The history lives only in this table: dropping it (or a build into another namespace) starts from the
      current snapshot again. Silver and Bronze keep the newest file only, and the Archive keeps a few days.
-   - Gold redesign P2 (#3633): the block models moved from the namespace gold to gold_stage by a rebuild. When the
-     table does not exist in gold_stage yet, the held rows are read from the same table in gold (the copy before
-     the move), so the first build in gold_stage keeps the history; once the old copy is dropped this reads
-     nothing. Remove the fallback with the next deliberate full rebuild after the drop.
-   At parse time and when neither table exists (first build, a Dev scratch namespace) only the current rows are
+   - Gold redesign P2 (#3633) moved the block models from the namespace gold to gold_stage; the first builds there
+     read the held rows from the old copies in gold, which were dropped on 9 Dec 2026, and that fallback was removed
+     with the next full rebuild (P3 PR 3, #3659).
+   At parse time and when the table does not exist (first build, a Dev scratch namespace) only the current rows are
    selected. sqlfluff lints with plain Jinja, where `context` is not defined: current rows only. #}
 {% macro poc_snapshot_history(current, keep) %}
     select * from {{ current }}
     {%- if context is defined and execute %}
         {%- set held = load_relation(this) %}
-        {%- if held is none and this.schema == var('gold_stage_schema', 'gold_stage') %}
-            {%- set held = load_relation(api.Relation.create(
-                database=this.database, schema=var('gold_schema', 'gold'), identifier=this.identifier)) %}
-        {%- endif %}
         {%- if held is not none %}
     union all
     select held.*

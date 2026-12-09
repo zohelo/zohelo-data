@@ -3,13 +3,13 @@ kind: conformed
 status: draft
 description: Age class as an interval [age_from, age_to) with SDMX CL_AGE codes; overlapping classes allowed, so totals come only from _T.
 grain: one row = one age class
-key: {surrogate: age_code, natural: [age_code]}
+key: {surrogate: age_sk, natural: [age_key]}
 identifiers: ["SDMX CL_AGE code (e.g. Y15T64, Y_GE65, Y_LT15)"]
 standards:
   - {name: CL_AGE, owner: SDMX, version: current, url: "https://sdmx.org/sdmx_cdcl", verified: false}
 hierarchy: [_T, broad classes, 5-year classes, single years]
 versioning: {type: versioned_codelist}
-special_members: {_T: all ages, _Z: not applicable, _U: age unknown}
+special_members: {_T: all ages, _Z: not applicable (no age dimension), _U: age unknown, _X: not mapped (an age code without an exact map row)}
 attributes:
   - {name: age_from / age_to, description: "years; age_to null = open-ended", source: derived}
   - {name: age_unit, description: "Y years, M months (infants)", source: SDMX}
@@ -22,5 +22,5 @@ used_by:
     world_bank_wdi: {inventory: GL-005, expresses_as: "inside indicator code/name (e.g. 'ages 15-64')"}
   not_used: [nbp, gleif, mf_biala_lista, gus_teryt, gugik_prg, opendata_org]
   inventory: GL-001, 024, 026, 033, 039; PLS-012 (lower bound)
-mapping_notes: ["Parse source labels to (age_from, age_to) and look up the CL_AGE code; an unparseable label stays source-specific."]
+mapping_notes: ["Source codes map to age_key through gold_stage.map_age (seed_rows/map_age/, P3 #3649); only exact rows set age_key on the combination dimensions (gold.dim_breakdown and gold.<source>_breakdown); a code without one stays in its slot and is _X."]
 open_questions: []

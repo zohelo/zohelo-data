@@ -228,21 +228,97 @@ models:
               config:
                 where: name_pl is not null
   - name: poc_measure_dimensions
-    description: Which dimensions each activated measure offers (geography levels, time, breakdowns with members).
+    description: >-
+      Which dimensions each activated measure offers (geography levels, time, breakdowns with members). Time members
+      are the measure's frequencies in dim_measure (#3649; tests/dim_series_measure_frequencies.sql warns on the
+      measures whose series stand in two frequency facts).
     columns:
       - name: measure_key
         tests: [not_null, {relationships: {arguments: {to: ref('poc_dim_measure'), field: measure_key}}}]
   - name: poc_dim_series
-    description: One row per time series (measure × geography × breakdown); the conformed breakdown keys as columns.
+    description: >-
+      One row per time series (measure × geography × breakdown) of the dbt Gold blocks. breakdown_sk is the key of
+      the series' source combination (gold.dim_breakdown; Gold redesign P3 PR 3, #3659); series_key keeps the build
+      stage's breakdown text (poc_series_key()). Grain both ways: series_key unique, and measure × geography (with the
+      source code of an unmatched area) × breakdown_sk unique (tests/dim_series_breakdown_grain.sql). frequency and
+      geography_source_code are the series' smallest, so two builds of the same rows are identical (#3649).
     columns:
       - name: series_key
         tests: [not_null, unique]
+      - name: breakdown_sk
+        description: >-
+          The source combination, poc_breakdown_sk() (macros/poc_keys.sql) over the series' dataset key (its block,
+          or the part the source declares: un_sdg's measure); never published.
+        tests: [not_null, {relationships: {arguments: {to: ref('poc_dim_breakdown'), field: breakdown_sk}}}]
       - name: measure_key
         tests: [not_null, {relationships: {arguments: {to: ref('poc_dim_measure'), field: measure_key}}}]
       - name: geography_key
         tests: [not_null, {relationships: {arguments: {to: ref('poc_dim_geography'), field: geography_key}}}]
       - name: sex_key
         tests: [not_null, {relationships: {arguments: {to: ref('sex'), field: sex_key}}}]
+  - name: poc_dim_breakdown
+    description: >-
+      Source combination dimension of the dbt sources (Gold redesign P3 PR 3, #3659; docs/model.md "Source-specific
+      dimensions on subject facts"): one row per distinct breakdown of a dataset of the dbt Gold blocks (dataset_key
+      `<source_system>:<block_id>`, or the finer part of the block the source declares as 'breakdown_dataset' in its
+      registration, starting with `<source_system>:<block_id>:`: un_sdg's measure_key; block_id stays the block),
+      keyed by breakdown_sk (the per-block tables' key), with
+      the codes (and labels, where the build stage gives them) of its slots in the dataset's own order, the conformed
+      sex_key and age_key (_Z no such slot or no measure broken down by it, _T the source's total, _X a code without
+      an exact row of gold_stage.map_sex / map_age) and is_total. Two breakdown texts of one dataset never share a
+      key (unique breakdown_sk: one row per text). The per-block sources have their own gold.<source>_breakdown.
+      tests/dim_breakdown_orphans.sql (every combination has a series), dim_breakdown_dataset_key.sql (the dataset
+      is the block or starts with it).
+    columns:
+      - name: breakdown_sk
+        description: poc_breakdown_key(source_system, dataset_key, canonical) (macros/poc_keys.sql); never published.
+        tests: [not_null, unique]
+      - name: dataset_key
+        tests: [not_null]
+      - name: sex_key
+        tests: [not_null, {relationships: {arguments: {to: ref('sex'), field: sex_key}}}]
+      - name: sex_sk
+        tests: [not_null]
+      - name: age_key
+        tests: [not_null, {relationships: {arguments: {to: ref('age'), field: age_key}}}]
+      - name: age_sk
+        tests: [not_null]
+      - name: is_total
+        tests: [not_null]
+  - name: poc_dim_breakdown_slot
+    description: >-
+      The slots of gold.dim_breakdown (P3 PR 3, #3659): one row per dataset_key (the block or its declared part)
+      and slot, with the dimension it
+      holds (the build stage's breakdown key), the conformed dimension it is promoted to (sex, age) and its number
+      of codes. At most eight slots per dataset (tests/dim_breakdown_slots.sql).
+    tests:
+      - unique:
+          arguments:
+            column_name: "dataset_key || '|' || cast(slot as varchar)"
+      - unique:
+          arguments:
+            column_name: "dataset_key || '|' || dimension_id"
+    columns:
+      - name: dataset_key
+        tests: [not_null]
+      - name: slot
+        tests: [not_null]
+      - name: dimension_id
+        tests: [not_null]
+  - name: poc_dim_breakdown_member
+    description: >-
+      The members of gold.dim_breakdown (P3 PR 3, #3659): one row per dataset, dimension and code, with member_sk,
+      the label where the build stage gives one, is_total, and the code's row of the promotion map of its slot
+      (promoted_to, conformed_key, match_type: every match type, for browsing; only exact sets the key on
+      gold.dim_breakdown).
+    columns:
+      - name: member_sk
+        description: poc_sk('breakdown_member', [source_system, dataset_key, dimension_id, code]); never published.
+        tests: [not_null, unique]
+      - name: code
+        tests: [not_null]
+      - name: is_total
+        tests: [not_null]
   - name: poc_fact_annual
     description: One row per series × year; date_key = 1 January.
     columns:

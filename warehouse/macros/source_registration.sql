@@ -8,6 +8,15 @@
                                        'blocks': [[block_id, block_name], ...]
      poc_geography__<source_system>()  the source's CTEs for poc_map_geography: one named <source_system>
                                        (source_system, source_code, geography_key), helpers <source_system>_<x>.
+   and the registration may add, optionally,
+     'breakdown_dataset'               a SQL expression over the common observation columns (the build stage's
+                                       shape) naming the dataset of the source combination dimension
+                                       (gold.dim_breakdown.dataset_key and breakdown_sk, docs/model.md
+                                       "Source-specific dimensions on subject facts", rule 1) when it is finer than
+                                       the block: its value equals or starts with `<source_system>:<block_id>:`
+                                       (tests/dim_breakdown_dataset_key.sql). un_sdg declares 'measure_key' (one
+                                       block holds 40 breakdown dimensions, each measure at most eight; #3649).
+                                       Without it the dataset is `<source_system>:<block_id>`.
    Every source with a Gold block is registered this way (the sources older than D34 moved here from the lists
    of macros/poc_blocks.sql on 27 November). Sources follow in name order, so the compiled SQL does not depend
    on merge order. sqlfluff lints the models with plain Jinja, where `context` is not defined: there the block
@@ -110,3 +119,26 @@
     union all
     {% endfor -%}
 {% endmacro %}
+
+{# The dataset key of the source combination dimension (poc_breakdown_ctes(), macros/poc_breakdown.sql) as one SQL
+   expression over the common observation columns: `case source_system when '<source>' then (<breakdown_dataset>)
+   … else source_system || ':' || block_id end` for the registrations that declare 'breakdown_dataset' (in name
+   order), the plain else-expression when none does or under sqlfluff (no `context`). #}
+{% macro poc_breakdown_dataset_key() -%}
+    {%- set declared = [] -%}
+    {%- for source, registration in (poc_registrations().items() if context is defined else []) -%}
+        {%- if registration.breakdown_dataset -%}
+            {%- do declared.append((source, registration.breakdown_dataset | trim)) -%}
+        {%- endif -%}
+    {%- endfor -%}
+    {%- if declared -%}
+        case source_system
+        {%- for source, expression in declared %}
+            when '{{ source }}' then ({{ expression }})
+        {%- endfor %}
+            else source_system || ':' || block_id
+        end
+    {%- else -%}
+        source_system || ':' || block_id
+    {%- endif -%}
+{%- endmacro %}
