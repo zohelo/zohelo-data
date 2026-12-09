@@ -292,7 +292,11 @@ def kpi_and_published() -> None:
             first.append((concept, "other columns", a.num_rows, b.num_rows))
             continue
         ta, tb = a.column("breakdown_json").to_pylist(), b.column("breakdown_json").to_pylist()
+        sources = a.column("source_system").to_pylist()
         parsed_diff = sum(json.loads(x) != json.loads(y) for x, y in zip(ta, tb, strict=True))
+        stats["parsed_diff_not_un_sdg"] += sum(
+            json.loads(x) != json.loads(y) for x, y, s in zip(ta, tb, sources, strict=True) if s != "un_sdg"
+        )
         order_diff = sum(list(json.loads(x)) != list(json.loads(y)) for x, y in zip(ta, tb, strict=True))
         stats["text_equal"] += sum(x == y for x, y in zip(ta, tb, strict=True))
         stats["parsed_diff"] += parsed_diff
@@ -300,6 +304,12 @@ def kpi_and_published() -> None:
         if parsed_diff:
             sample = next((x, y) for x, y in zip(ta, tb, strict=True) if json.loads(x) != json.loads(y))
             by_concept[concept] = {"rows": a.num_rows, "parsed_diff": parsed_diff, "sample": sample}
+    check(
+        "3d kpi.rows() today vs branch without un_sdg (every column; breakdown_json parsed)",
+        not stats["schema_diff"] and not stats["concepts_other_columns_diff"] and not stats["parsed_diff_not_un_sdg"],
+        {k: stats[k] for k in ("rows_a", "rows_b", "parsed_diff_not_un_sdg", "schema_diff",
+                               "concepts_other_columns_diff")},
+    )  # fmt: skip
     check(
         "3d kpi.rows() today vs branch (every column; breakdown_json parsed)",
         not stats["schema_diff"] and not stats["concepts_other_columns_diff"] and not stats["parsed_diff"],
@@ -425,11 +435,41 @@ def main() -> int:
         compare_tables(con, "3a dim_series other columns", "series_key, gold_block",
                        f"(select {columns} from r2.gold.dim_series)",
                        f"(select {columns} from r2.{SCRATCH}.dim_series)")  # fmt: skip
+        names = [c.strip() for c in columns.split(",")]
+        per_column = rows(
+            con,
+            "select " + ", ".join(f"count(*) filter (where p.{c} is distinct from s.{c})" for c in names)
+            + ", list(distinct p.source_system) filter (where "
+            + " or ".join(f"p.{c} is distinct from s.{c}" for c in names) + ")"
+            + f" from r2.gold.dim_series as p join r2.{SCRATCH}.dim_series as s using (series_key)",
+        )[0]
+        notes["3a dim_series columns that differ (prod vs scratch, by series_key)"] = {
+            **{c: n for c, n in zip(names, per_column[:-1], strict=True) if n}, "sources": per_column[-1]}
+        example = rows(
+            con,
+            f"""select p.series_key, p.geography_source_code, s.geography_source_code, p.points, s.points,
+                       p.last_date, s.last_date, p.is_total, s.is_total, p.sex_key, s.sex_key
+                from r2.gold.dim_series as p join r2.{SCRATCH}.dim_series as s using (series_key)
+                where p.geography_source_code is distinct from s.geography_source_code or p.points <> s.points
+                   or p.last_date <> s.last_date or p.is_total <> s.is_total or p.sex_key <> s.sex_key limit 3""",
+        )
+        notes["3a dim_series columns that differ (prod vs scratch, by series_key)"]["example"] = example
         # 3b catalogue
         compare_tables(con, "3b measure_dimensions", "measure_key, dimension, members",
                        "r2.gold.measure_dimensions", f"r2.{SCRATCH}.measure_dimensions")  # fmt: skip
         compare_tables(con, "3b kpi_dimension", "kpi_key, dimension_key, measure_key, members",
                        "r2.gold.kpi_dimension", f"r2.{SCRATCH}.kpi_dimension")  # fmt: skip
+        no_sdg = "where measure_key not like 'un\\_sdg:%' escape '\\'"
+        compare_tables(con, "3b measure_dimensions without un_sdg", "measure_key, dimension, members",
+                       f"(select * from r2.gold.measure_dimensions {no_sdg})",
+                       f"(select * from r2.{SCRATCH}.measure_dimensions {no_sdg})")  # fmt: skip
+        compare_tables(con, "3b kpi_dimension without un_sdg", "kpi_key, dimension_key, measure_key, members",
+                       f"(select * from r2.gold.kpi_dimension {no_sdg})",
+                       f"(select * from r2.{SCRATCH}.kpi_dimension {no_sdg})")  # fmt: skip
+        notes["3b un_sdg rows of measure_dimensions (prod, scratch)"] = rows(
+            con, f"select (select count(*) from r2.gold.measure_dimensions where measure_key like 'un\\_sdg:%' escape "
+                 f"'\\'), (select count(*) from r2.{SCRATCH}.measure_dimensions where measure_key like 'un\\_sdg:%' "
+                 f"escape '\\')")[0]  # fmt: skip
         # shape of the new tables
         notes["dim_breakdown"] = {
             "rows": rows(con, f"select count(*), count(distinct dataset_key), count(distinct source_system) "
