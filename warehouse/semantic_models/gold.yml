@@ -114,9 +114,25 @@ semantic_models:
     model: ref('poc_dim_series')
     entities:
       - {name: series, type: primary, expr: series_key}
+      - {name: breakdown, type: foreign, expr: breakdown_sk}
     dimensions:
       - {name: is_total, type: categorical}
       - {name: sex_key, type: categorical}
+
+  - name: breakdown
+    description: >-
+      The source combination dimension of the dbt sources (gold.dim_breakdown, Gold redesign P3 PR 3, #3659): one row
+      per distinct breakdown of a dataset, its codes in eight slots (named per dataset by gold.dim_breakdown_slot)
+      and the conformed sex and age keys promoted so far (exact map rows only; _Z, _T, _X otherwise). The per-block
+      sources' gold.<source>_breakdown tables are not in the semantic layer.
+    model: ref('poc_dim_breakdown')
+    entities:
+      - {name: breakdown, type: primary, expr: breakdown_sk}
+    dimensions:
+      - {name: dataset_key, type: categorical}
+      - {name: breakdown_sex_key, type: categorical, expr: sex_key}
+      - {name: age_key, type: categorical}
+      - {name: breakdown_is_total, type: categorical, expr: is_total}
 
   - name: measure
     description: >-

@@ -1,7 +1,9 @@
 {{ config(alias='measure_dimensions') }}
 {# Gold PoC: which dimensions each activated measure offers (scenarios 2 and 3): geography
    levels, time (frequency and range) and every breakdown with its members. Derived from
-   dim_series here; in v1 from the sources' structure definitions. #}
+   dim_series here; in v1 from the sources' structure definitions. A series' breakdown pairs come from its
+   combination (gold.dim_breakdown by breakdown_sk, the dimension of each slot from gold.dim_breakdown_slot; Gold
+   redesign P3 PR 3, #3659): the same members as the breakdown text gave; sex members are dim_series.sex_key. #}
 with series as (
     select
         s.*,
@@ -32,6 +34,19 @@ time_dim as (
     group by measure_key
 ),
 
+pairs as (  -- the (dimension, code) pairs of each combination: its slot codes, named by gold.dim_breakdown_slot
+    select
+        b.breakdown_sk,
+        s.dimension_id as key,
+        [
+            b.slot_1_code, b.slot_2_code, b.slot_3_code, b.slot_4_code,
+            b.slot_5_code, b.slot_6_code, b.slot_7_code, b.slot_8_code
+        ][s.slot] as code
+    from {{ ref('poc_dim_breakdown') }} as b
+    inner join {{ ref('poc_dim_breakdown_slot') }} as s
+        on b.dataset_key = s.dataset_key and b.gold_block = s.gold_block
+),
+
 breakdowns as (
     select
         keyed.measure_key,
@@ -39,24 +54,23 @@ breakdowns as (
         case
             when coalesce(a.dimension_key, keyed.key) = 'sex'
                 then list(distinct keyed.sex_key order by keyed.sex_key)
-            else list(
-                distinct json_extract_string(keyed.breakdown_json, '$.' || keyed.key)
-                order by json_extract_string(keyed.breakdown_json, '$.' || keyed.key)
-            )
+            else list(distinct keyed.code order by keyed.code)
         end as members,
         case
             when coalesce(a.dimension_key, keyed.key) = 'sex' then count(distinct keyed.sex_key)
-            else count(distinct json_extract_string(keyed.breakdown_json, '$.' || keyed.key))
+            else count(distinct keyed.code)
         end as member_count,
         false as has_unmatched
     from (
         select
-            measure_key,
-            source_system,
-            sex_key,
-            breakdown_json,
-            unnest(json_keys(breakdown_json)) as key
-        from series
+            s.measure_key,
+            s.source_system,
+            s.sex_key,
+            p.key,
+            p.code
+        from series as s
+        inner join pairs as p on s.breakdown_sk = p.breakdown_sk
+        where p.code is not null
     ) as keyed
     left join {{ ref('dimension_alias') }} as a
         on keyed.source_system = a.source_system and keyed.key = a.source_dimension
