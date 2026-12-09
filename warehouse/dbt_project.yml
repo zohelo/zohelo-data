@@ -8,7 +8,7 @@ macro-paths: ["macros"]
 clean-targets: ["target", "dbt_packages"]
 
 # Every model is an Iceberg table in the R2 Data Catalog (attached as database "r2").
-# The folder decides the namespace: models/silver -> silver, models/gold -> gold
+# The folder decides the namespace: models/silver -> silver, models/gold -> gold, models/gold_stage -> gold_stage
 # (target "trial" writes everything to its own scratch namespace instead).
 models:
   zohelo:
@@ -19,6 +19,9 @@ models:
     gold:   # Gold v1 (docs/model.md); file names keep the poc_ prefix, aliases drop it.
       # A trial sets gold_schema to a zz_dev_ scratch namespace and selects only this folder.
       +schema: "{{ var('gold_schema', 'gold') }}"
+    gold_stage:   # Gold staging (Gold redesign P2, docs/model.md): build stages, src_*, map_geography and the checks.
+      # A trial sets gold_stage_schema to a zz_dev_ scratch namespace, as gold_schema for the gold folder.
+      +schema: "{{ var('gold_stage_schema', 'gold_stage') }}"
 
 # Seeds: owner-readable code lists (warehouse/seeds/*.csv), built into the Gold namespace.
 seeds:

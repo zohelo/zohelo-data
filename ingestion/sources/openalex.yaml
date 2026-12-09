@@ -24,7 +24,7 @@ archive_policy:
   prune: report
 bronze: [bronze.openalex_works_counts, bronze.openalex_institutions, bronze.openalex_rejected_files]
 silver: [silver.openalex_works_pl_counts, silver.openalex_institutions_pl, silver.openalex_institution_works_by_year]
-gold: [gold.build_openalex, gold.institution_openalex]  # draft KPI
+gold: [gold_stage.build_openalex, gold.institution_openalex]  # draft KPI
 full_rebuild:   # model: {rows: ceiling} (owner policy #822); measured in the Dev trial of #2996
   openalex_works_pl_counts: {rows: 4500}  # 3,072 (Dev trial 45825975173, 26 Nov 2026)
   openalex_institutions_pl: {rows: 2000}  # 1,352 (same trial)

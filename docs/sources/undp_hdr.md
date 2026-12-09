@@ -11,7 +11,7 @@ year; indicators hdi, le, eys, mys, gnipc, gdi, gii, ihdi, phdi, components and 
 Each report recalculates the whole series, so values compare within one release; the Archive keeps the
 previous report 400 days. Terms: CC BY 3.0 IGO, licence row `cc_by_3_0_igo_undp_hdr`. Monthly check.
 Restart unit: the file.
-Gold (#2861): `gold.build_undp_hdr` — HDI, life expectancy at birth, expected and mean years of schooling and GNI
+Gold (#2861): `gold_stage.build_undp_hdr` — HDI, life expectancy at birth, expected and mean years of schooling and GNI
 per capita (total, female, male), IHDI and GII for the EU27 members and World; additional source of KPI
 `life_expectancy` (next to Eurostat, GUS BDL, UN WPP, WHO and the World Bank), draft KPI `hdi`.
 

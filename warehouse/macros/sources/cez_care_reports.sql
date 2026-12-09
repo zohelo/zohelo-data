@@ -1,5 +1,5 @@
 {# cez_care_reports (register PLS-040; #3516): Gold registration, decision D34 (docs/source-registration.md). Two
-   blocks of models/gold/poc_build_cez_care_reports.sql: mz06 (school-nurse tables) and mz11 (outpatient-care
+   blocks of models/gold_stage/poc_build_cez_care_reports.sql: mz06 (school-nurse tables) and mz11 (outpatient-care
    tables). Geography from geo only (the map never waits for the source's Silver table): the 4-digit TERYT powiat
    code → its powiat (a code no longer in TERYT stays unmatched, _X), the voivodeship name in capitals as published →
    its voivodeship (TERYT names, upper-cased), PL → Poland. #}

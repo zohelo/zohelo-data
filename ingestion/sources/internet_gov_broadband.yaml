@@ -47,7 +47,7 @@ archive_policy:
   prune: report
 bronze: [bronze.internet_gov_broadband_cells, bronze.internet_gov_broadband_rejected_files]
 silver: [silver.internet_gov_broadband_coverage]
-gold: [gold.build_internet_gov_broadband]
+gold: [gold_stage.build_internet_gov_broadband]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   internet_gov_broadband_coverage: {rows: 800}  # 520 rows, 10 editions x 52 (Dev trial 45705348125, 25 Nov 2026)
   poc_build_internet_gov_broadband: {rows: 700}  # 440 rows, 10 quarters x 44 (Dev trial 45705348125, 25 Nov 2026)

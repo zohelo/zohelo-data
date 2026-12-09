@@ -1,5 +1,5 @@
 {# cepik (register PL-ENV-024): Gold registration, decision D34 (docs/source-registration.md). Block
-   'vehicle_registrations' (models/gold/poc_build_cepik.sql); areas by voivodeship name as printed (lower case),
+   'vehicle_registrations' (models/gold_stage/poc_build_cepik.sql); areas by voivodeship name as printed (lower case),
    matched to the TERYT voivodeship names of dim_geography, 'polska' = Poland. A static list from geo, so the map
    never waits for the source's Silver table (no optional input needed). #}
 {% macro poc_source__cepik() %}

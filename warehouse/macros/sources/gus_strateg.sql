@@ -1,5 +1,5 @@
 {# gus_strateg (register PLS-003, #2430): Gold registration, decision D34 (docs/source-registration.md). Block 'sor'
-   (models/gold/poc_build_gus_strateg.sql). #}
+   (models/gold_stage/poc_build_gus_strateg.sql). #}
 {% macro poc_source__gus_strateg() %}
     {{ return({'block_model': 'poc_build_gus_strateg', 'blocks': [['sor', 'GUS STRATEG: indicators of the Strategy for Responsible Development (SOR)']]}) }}
 {% endmacro %}

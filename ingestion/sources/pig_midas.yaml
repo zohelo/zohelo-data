@@ -36,7 +36,7 @@ archive_policy:
   prune: report
 bronze: [bronze.pig_midas_features, bronze.pig_midas_rejected_files]
 silver: [silver.pig_midas_deposits, silver.pig_midas_mining_areas, silver.pig_midas_mining_terrains]
-gold: [gold.build_pig_midas, gold.pig_midas_deposit, gold.pig_midas_mining_area, gold.pig_midas_mining_terrain]
+gold: [gold_stage.build_pig_midas, gold.pig_midas_deposit, gold.pig_midas_mining_area, gold.pig_midas_mining_terrain]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822), measured in the Dev trial of the final code (PR body)
   pig_midas_deposits: {rows: 34000}  # 22,188 = 18,186 documented + 4,002 removed contours
   pig_midas_mining_areas: {rows: 17000}  # 11,239 = 6,176 current + 5,063 archival

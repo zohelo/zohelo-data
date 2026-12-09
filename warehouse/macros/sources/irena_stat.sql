@@ -1,5 +1,5 @@
 {# irena_stat (register GL-035): Gold registration, decision D34 (docs/source-registration.md). Block 'elecstat'
-   (models/gold/poc_build_irena_stat.sql). #}
+   (models/gold_stage/poc_build_irena_stat.sql). #}
 {% macro poc_source__irena_stat() %}
     {{ return({'block_model': 'poc_build_irena_stat', 'blocks': [['elecstat', 'IRENASTAT: electrical capacity and generation by technology']]}) }}
 {% endmacro %}

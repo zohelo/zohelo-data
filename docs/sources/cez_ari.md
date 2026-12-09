@@ -56,7 +56,7 @@ events reported for acute respiratory infections (the report's outpatient consul
 the ISO week's Monday, `period_label` as published (`2024-02`). All medical events (`lb_zdarzen_med`) stay in Silver
 only (both counts would double the rows). Breakdown `{"age_group"}`, 18 groups as published; no all-ages total is
 derived (`is_total` false everywhere). Geography: the 4-digit code → powiat through the source's rows of
-`gold.map_geography` (`poc_geography__cez_ari`: `left(terc_code, 4)` of `geo`), lookup `geo_map`; a code the map does
+`gold_stage.map_geography` (`poc_geography__cez_ari`: `left(terc_code, 4)` of `geo`), lookup `geo_map`; a code the map does
 not know stays `_X`.
 
 **Cells.** Counts as published, published zeros kept; a cell with Silver status `unparsed` (none in the file) has no

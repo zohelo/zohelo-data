@@ -1,5 +1,5 @@
 {# kgpsp_interventions (register EX-003): Gold registration, decision D34 (docs/source-registration.md). Blocks
-   'incidents' (table 1) and 'casualties' (table 10) of models/gold/poc_build_kgpsp_interventions.sql. Areas: the
+   'incidents' (table 1) and 'casualties' (table 10) of models/gold_stage/poc_build_kgpsp_interventions.sql. Areas: the
    two-digit TERYT voivodeship code (silver.kgpsp_interventions_counts voivodeship_code), matched to dim_geography's
    terc_code; 'PL' = Poland. For the per-block tables (gold.observations, warehouse/entity/
    gold_kgpsp_interventions_build.sql, #3508) also the gmina code WWPPGG of the 2023-on workbooks: TERC without the

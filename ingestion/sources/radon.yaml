@@ -23,7 +23,7 @@ archive_policy:
   prune: report
 bronze: [bronze.radon_institutions, bronze.radon_courses, bronze.radon_rejected_files]
 silver: [silver.radon_institutions, silver.radon_courses]
-gold: [gold.radon_institution, gold.radon_study_programme, gold.build_radon]
+gold: [gold.radon_institution, gold.radon_study_programme, gold_stage.build_radon]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822); measured counts from the Dev trial on the final head
   radon_institutions: {rows: 1300}  # 840 (Dev probe 43328619935)
   radon_courses: {rows: 18000}  # 11,698 (Dev probe 43799479082)

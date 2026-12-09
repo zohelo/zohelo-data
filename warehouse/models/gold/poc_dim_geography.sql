@@ -4,10 +4,13 @@
    bdl_unit_id, wb_code), so a GUS series and a Eurostat series of Małopolskie share one key.
    Natural keys: 'PL' (country iso2), 'TERC:<code>' (Polish units), 'NUTS:<code>' (NUTS areas
    without a TERC unit), 'BDL:<id>' (BDL podregiony), 'EUROSTAT:<code>' / 'WB:<code>' / 'OECD:<code>'
-   (aggregates), '_T', '_Z', '_X'. Hierarchy for Poland: Polska → makroregion → województwo →
-   region (only Mazowieckie splits) → podregion → powiat → gmina. Polish NUTS codes of earlier NUTS versions
-   (seed nuts_pl, D47) are areas of their own, 'NUTS:<code>', outside the hierarchy (no parent_key): they are
-   linked to today's areas by the attributes nuts_relation and nuts_related_keys only, never restated. #}
+   (aggregates), and the special members '_T' (all areas), '_Z' (not applicable), '_U' (unknown: the source states no
+   area) and '_X' (unmatched: the source's code maps to no area), with is_special = true. geography_sk is the surrogate
+   key of the Gold redesign (poc_sk, macros/poc_keys.sql); is_inferred is true for a row added for a key a fact holds
+   and the dimension does not (none yet: an unmatched code stays '_X'). Hierarchy for Poland: Polska → makroregion →
+   województwo → region (only Mazowieckie splits) → podregion → powiat → gmina. Polish NUTS codes of earlier NUTS
+   versions (seed nuts_pl, D47) are areas of their own, 'NUTS:<code>', outside the hierarchy (no parent_key): they
+   are linked to today's areas by the attributes nuts_relation and nuts_related_keys only, never restated. #}
 with nuts_pl as ({{ poc_nuts_pl() }}),
 
 nuts_codes as (select * from {{ ref('nuts_pl') }}),
@@ -347,7 +350,8 @@ specials as (
             null,
             null,
             false
-        )
+        ),
+        ('_U', 'Unknown', 'Nieznany', -1, 'special', null, null, null, null, null, null, null, false)
     )
         as t (
             geography_key,
@@ -433,7 +437,10 @@ select
     t.unit_type_pl as teryt_unit_type,
     t.gmina_type_code,
     case when m.level_name = 'wojewodztwo' then 'PL-' || m.terc_code end as iso_3166_2,
-    t.state_date as teryt_state_date
+    t.state_date as teryt_state_date,
+    {{ poc_sk('geography', ['m.geography_key']) }} as geography_sk,
+    m.level_name = 'special' as is_special,
+    false as is_inferred
 from members as m
 left join terc as t on m.terc_code = t.terc_code
 left join nuts_codes as n on m.nuts_code = n.nuts_code and m.geography_key = n.geography_key

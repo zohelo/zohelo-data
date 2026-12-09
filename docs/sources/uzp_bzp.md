@@ -27,7 +27,7 @@ every original answer page. Unknown fields fail the day.
 Bronze `bronze.uzp_bzp_notices` (one row per notice, text). Silver `silver.uzp_bzp_notices` (grain: BZP notice
 number; amounts parsed from "<amount> <currency>" with a decimal comma, unparsed or ambiguous ones stay null with
 their line counts; `tests/uzp_bzp_notices_days_complete.sql` checks each type-day against `notice/stats`). Gold:
-`gold.build_uzp_bzp` (block `notices`: `uzp_bzp:notices:notices` by `notice_type`, and
+`gold_stage.build_uzp_bzp` (block `notices`: `uzp_bzp:notices:notices` by `notice_type`, and
 `uzp_bzp:notices:PLN:contract_value`, the sum of the 8.2 contract values of the month's result notices; complete
 months, i.e. every day of the month landed for both types (`silver.uzp_bzp_days`; a day without notices is a
 marker row in Bronze); contract values only in currencies with a `unit_map` row (19 now; others are listed by the

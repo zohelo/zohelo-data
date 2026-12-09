@@ -28,7 +28,7 @@ archive_policy:
   prune: report
 bronze: [bronze.uokik_decisions_entries, bronze.uokik_decisions_rejected_files]
 silver: [silver.uokik_decisions]
-gold: [gold.uokik_decision, gold.build_uokik_decisions]
+gold: [gold.uokik_decision, gold_stage.build_uokik_decisions]
 # Row ceilings (owner policy #822), about 1.5 x Dev trial 46455501126 on the export of 30 Nov 2026: Silver 22,369 rows
 # (decision x category), the entity table 22,342 decisions, the build stage 263 rows (years 2000-2026).
 full_rebuild:

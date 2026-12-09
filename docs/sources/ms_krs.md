@@ -61,7 +61,7 @@ with a current extract (register, legal form, name, NIP, REGON, seat with the vo
 the one GLEIF record registered under exactly this KRS number (`registration_authority_id = 'RA000484'`,
 `registration_authority_entity_id`); when several GLEIF records name one number, or none any more, `lei` is
 null and `lei_count` says how many (no LEI is picked). It joins other sources by NIP or REGON, never by name.
-A number without a current extract (struck off) is not in Gold; the current extract carries no deletion date. `gold.build_ms_krs`: the entities loaded, by legal form and seat voivodeship (today's seat): measure
+A number without a current extract (struck off) is not in Gold; the current extract carries no deletion date. `gold_stage.build_ms_krs`: the entities loaded, by legal form and seat voivodeship (today's seat): measure
 `ms_krs:lei_selection:entities` on the day of the newest request (daily) and `ms_krs:lei_selection:registered`
 by the month of registration in KRS (monthly; a month without registrations has no row). Both count LEI holders
 that still have a current extract, not Polish companies or all registrations of a month. No KPI.

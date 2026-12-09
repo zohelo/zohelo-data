@@ -58,7 +58,7 @@ archive_policy:
   prune: report
 bronze: [bronze.barometr_zawodow_occupations, bronze.barometr_zawodow_rejected_files]
 silver: [silver.barometr_zawodow_forecasts]
-gold: [gold.build_barometr_zawodow]
+gold: [gold_stage.build_barometr_zawodow]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   barometr_zawodow_forecasts: {rows: 45000}  # 30,198 in the Dev trial
   poc_build_barometr_zawodow: {rows: 850}  # 561 in the Dev trial

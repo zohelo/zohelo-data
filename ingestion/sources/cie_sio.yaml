@@ -24,7 +24,7 @@ archive_policy:
   prune: report
 bronze: [bronze.cie_sio_cells, bronze.cie_sio_rejected_files]
 silver: [silver.cie_sio_teachers, silver.cie_sio_schools, silver.cie_sio_graduates]
-gold: [gold.build_cie_sio]
+gold: [gold_stage.build_cie_sio]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822); measured in Dev trial 43807333288 (test/446-sio-trial)
   cie_sio_teachers: {rows: 900}  # 580: Poland 13 dates x 20 + 16 voivodeships x 20
   cie_sio_schools: {rows: 5700}  # 3,804

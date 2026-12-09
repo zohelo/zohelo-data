@@ -38,7 +38,7 @@ bronze:
   - bronze.sejm_mps
   - bronze.sejm_rejected_files
 silver: [silver.sejm_sitting_days, silver.sejm_votings, silver.sejm_prints, silver.sejm_mps]
-gold: [gold.parliament_sejm_sitting_days, gold.parliament_sejm_votings, gold.parliament_sejm_prints, gold.parliament_sejm_mps, gold.build_sejm]
+gold: [gold.parliament_sejm_sitting_days, gold.parliament_sejm_votings, gold.parliament_sejm_prints, gold.parliament_sejm_mps, gold_stage.build_sejm]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   sejm_sitting_days: {rows: 620}  # 412 measured (Dev trial 45755790301, 26 Nov 2026)
   sejm_votings: {rows: 22300}  # 14,856 measured (same trial)

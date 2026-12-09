@@ -42,7 +42,7 @@ checks it against Bronze and against the Gold model built from it.
 
 Gold: `gold.company_uk_poland_origin` (entity table keyed `GB-COH:<company number>`; no KRS, NIP, REGON or LEI in
 the file, so a join to GLEIF goes through GLEIF's own registration-authority fields, never by name) and
-`gold.build_companies_house` (monthly, geography GB, period = the month the snapshot closes):
+`gold_stage.build_companies_house` (monthly, geography GB, period = the month the snapshot closes):
 `companies_house:basic_company_data:companies:on_register` with breakdowns `country_of_origin` (`_T`, `POLAND`),
 `company_status` and `company_category` (one at a time), and `…:incorporated_in_month` (UK total): companies
 incorporated in the month that are on the register at its end, a lower bound, because a snapshot of live companies

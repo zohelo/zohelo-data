@@ -26,7 +26,7 @@ archive_policy:
   prune: report
 bronze: [bronze.gugik_egib_hits, bronze.gugik_egib_rejected_files]
 silver: [silver.gugik_egib_counts]
-gold: [gold.build_gugik_egib]
+gold: [gold_stage.build_gugik_egib]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822); both grow by one round a week per feature type
   gugik_egib_counts: {rows: 62000}  # 397 rows a round and feature type (Dev trial 45920510130): 794 a week, 41,300 a year; 1.5 x a year, then incremental
   poc_build_gugik_egib: {rows: 65000}  # 413 rows a building round (Dev trial 45920510130), at most 415: 830 a week, 43,200 a year; 1.5 x a year

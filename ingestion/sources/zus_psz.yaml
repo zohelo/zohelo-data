@@ -31,7 +31,7 @@ archive_policy:
   prune: report   # quarters the portal no longer lists live only in the Archive
 bronze: [bronze.zus_psz_cells, bronze.zus_psz_rejected_files]
 silver: [silver.zus_psz_observations]
-gold: [gold.build_zus_psz]
+gold: [gold_stage.build_zus_psz]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   zus_psz_observations: {rows: 2400}  # 1,570 (Dev trial 43271727766); about 217 more a quarter + about 90 a year (December tables)
   poc_build_zus_psz: {rows: 2400}  # 1,564 (Dev trial 43271727766): 9 measures, 329 series

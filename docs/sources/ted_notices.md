@@ -17,7 +17,7 @@ day's notices in Silver with the total its answer states. A red Landing stops th
 `!failure()`), so Gold is not rebuilt from a day that failed. Window from 2025-01-01; earlier notices and other buyer countries are left out. Bronze
 `bronze.ted_notices` (one row per notice, values as text; unknown layouts to `bronze.ted_notices_rejected_files`).
 Silver `silver.ted_notices` (grain: publication number; about 115,000 notices a year). Gold: entity table
-`gold.ted_notice` (one row per notice, buyer voivodeship keys) and block `gold.build_ted_notices`: notices per
+`gold.ted_notice` (one row per notice, buyer voivodeship keys) and block `gold_stage.build_ted_notices`: notices per
 publication month for Poland and voivodeships, by form type and by notice type (KPI `procurement_notices`, draft); a
 notice of several buyers counts once in each of their voivodeships; the open month is left out. Refresh full (D32).
 Schedule weekdays 11:35 UTC. Restart unit: one publication day. Licence `unresolved` (the legal notice page could not

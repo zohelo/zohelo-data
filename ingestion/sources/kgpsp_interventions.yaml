@@ -31,7 +31,7 @@ silver: [silver.kgpsp_interventions_counts]
 # models are the KPI layer; every published value of silver.kgpsp_interventions_counts goes to Gold by rule, written by
 # gold.observations (warehouse/observations.py, D35), not by dbt; the Silver table is one block (#3508).
 gold:
-  - gold.build_kgpsp_interventions
+  - gold_stage.build_kgpsp_interventions
   - gold.kgpsp_interventions_observations
   - gold.kgpsp_interventions_series
   - gold.kgpsp_interventions_measures

@@ -47,7 +47,7 @@ archive_policy:
   prune: report   # each version is the whole history; a revision of past periods replaces them
 bronze: [bronze.nbp_financial_cells, bronze.nbp_financial_rejected_files]
 silver: [silver.nbp_financial_accounts, silver.nbp_financial_investment_funds]
-gold: [gold.build_nbp_financial]
+gold: [gold_stage.build_nbp_financial]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   nbp_financial_accounts: {rows: 172000}  # 114,222 measured (Dev trial 46559835685): krf 55,567 + w-t-w 24,365 + rrf 34,290
   nbp_financial_investment_funds: {rows: 28000}  # 18,282 measured (the same trial): 277 items x 66 quarters

@@ -36,7 +36,7 @@ archive_policy:
   prune: report
 bronze: [bronze.bdot10k_packages, bronze.bdot10k_rejected_files]
 silver: [silver.bdot10k_powiat_packages]
-gold: [gold.build_gugik_bdot10k]
+gold: [gold_stage.build_gugik_bdot10k]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   bdot10k_powiat_packages: {rows: 600}  # 380 (Dev 45827286618)
   poc_build_gugik_bdot10k: {rows: 170}  # 109 = 63 count + 46 share rows (Dev 45827286618)

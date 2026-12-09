@@ -1,5 +1,5 @@
 {# pse_reports (register PL-ENV-019): Gold registration, decision D34 (docs/source-registration.md). Blocks 'rce_pln'
-   and 'his_wlk_cal' (models/gold/poc_build_pse_reports.sql); every value is national, source code 'PL' = Poland. A
+   and 'his_wlk_cal' (models/gold_stage/poc_build_pse_reports.sql); every value is national, source code 'PL' = Poland. A
    static list: it reads neither the source's Silver tables nor any CTE it does not define, so the map never waits for
    the source. #}
 {% macro poc_source__pse_reports() %}

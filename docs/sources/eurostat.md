@@ -127,7 +127,7 @@ the indicator-like dimensions (`indic_*`, `na_item`, `bop_item`, `nrg_bal`, `stk
 stage) and `s_adj`, because seasonal adjustment belongs to the measure. Every other dimension is a breakdown, codes
 as published in `breakdown_json`.
 
-**Areas.** By code through `gold.map_geography` (`poc_geography__eurostat()`). Polish codes go through seed `nuts_pl`
+**Areas.** By code through `gold_stage.map_geography` (`poc_geography__eurostat()`). Polish codes go through seed `nuts_pl`
 (D47): current NUTS 1 and NUTS 2 to the macroregion, voivodeship or Mazowieckie region; current NUTS 3 to the
 podregion `BDL:<unit id>`; every older Polish code (NUTS 2013, 2010, 2003, the statistical regions of 2001) and the
 extra-regio (`PLZ`, `PLZZ`, `PLZZZ`) and not-regionalised codes (`PLX`, `PLXX`, `PLXXX`) to an area of its own,

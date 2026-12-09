@@ -27,7 +27,7 @@ bronze: [bronze.gem_observations, bronze.gem_rejected_files]
 silver: [silver.gem_observations]
 # Full coverage (O43, D35, docs/gold-coverage.md): every series of silver.gem_observations by rule, written by
 # gold.observations (warehouse/observations.py), not by dbt; the block is the Silver table gem_observations.
-gold: [gold.build_world_bank_gem,
+gold: [gold_stage.build_world_bank_gem,
        gold.world_bank_gem_observations, gold.world_bank_gem_series, gold.world_bank_gem_measures, gold.world_bank_gem_geography,
        gold.observations_rejected]
 # Per-block Gold (D35; keys in docs/gold-coverage.md, read by warehouse/observations.py):

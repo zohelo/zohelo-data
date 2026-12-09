@@ -67,8 +67,8 @@ define the measure); which source dimensions are breakdowns; frequency; how each
 
 ## Build
 
-1. Statistical source: `poc_build_<source>.sql` (alias `build_<source>`) in the exact column order of
-   `poc_build_nbp.sql`, tagged `gold_block`; register it and its blocks with `poc_source__<source>()` in
+1. Statistical source: `warehouse/models/gold_stage/poc_build_<source>.sql` (alias `build_<source>`, namespace
+   `gold_stage`) in the exact column order of `poc_build_nbp.sql`, tagged `gold_block`; register it and its blocks with `poc_source__<source>()` in
    `warehouse/macros/sources/<source>.sql` (template in `docs/source-registration.md`).
 2. Register or reference source: a dimension or entity table keyed by the official identifier (TERYT, LEI, NIP,
    REGON, KRS), with validity where the source has it; no observations invented from a register.
@@ -76,7 +76,7 @@ define the measure); which source dimensions are breakdowns; frequency; how each
    `unit_map`), `kpi` (new KPIs `draft`, PL and EN name), `kpi_measure` (one row per KPI × source measure,
    priority), `kpi_v2_map` (one row per v2 key × source). A metric under `semantic_models/kpi/`
    (`python -m warehouse.semantic`; never a `poc_metrics_*` model, D51) before any KPI becomes `published`.
-4. The source YAML `gold:` and `full_rebuild:` ceiling, `warehouse/models/gold/_<source>.yml` description and
+4. The source YAML `gold:` (the build stage as `gold_stage.build_<source>`) and `full_rebuild:` ceiling, `warehouse/models/gold/_<source>.yml` description and
    tests (`warehouse.yaml` and `_gold.yml` only for models shared by several sources), `docs/gold-poc.md` activation table row. Leave the register `status` as it is: the orchestrator sets
    `gold` at Verify, after a scheduled production build shows the source in `build_check`.
 

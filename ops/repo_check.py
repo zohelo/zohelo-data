@@ -485,16 +485,7 @@ REGISTRATION = re.compile(r"\{%-?\s*macro\s+poc_(source|geography)__(\w+)\s*\(\s
 REGISTERED_MODEL = re.compile(r"['\"]block_model['\"]\s*:\s*['\"](\w+)['\"]")
 REGISTERED_BLOCKS = re.compile(r"['\"](activated|blocks)['\"]\s*:")
 CTE_NAME = re.compile(r"^\s*(\w+) as \(", re.M)
-# poc_map_geography.sql, in models/gold until it moves to models/gold_stage (Gold redesign P2); either is read.
-MAP_GEOGRAPHY = (
-    Path("warehouse/models/gold/poc_map_geography.sql"),
-    Path("warehouse/models/gold_stage/poc_map_geography.sql"),
-)
-
-
-def map_geography() -> Path:
-    """Where poc_map_geography.sql is (the first of MAP_GEOGRAPHY that exists)."""
-    return next((path for path in MAP_GEOGRAPHY if (ROOT / path).exists()), MAP_GEOGRAPHY[0])
+MAP_GEOGRAPHY = Path("warehouse/models/gold_stage/poc_map_geography.sql")
 
 
 def registrations(files: list[Path]) -> tuple[dict[str, dict], list[str]]:
@@ -507,8 +498,7 @@ def registrations(files: list[Path]) -> tuple[dict[str, dict], list[str]]:
     them only in the build)."""
     found: dict[str, dict] = {}
     problems = []
-    mapping = map_geography()
-    taken = {name: str(mapping) for name in CTE_NAME.findall((ROOT / mapping).read_text())}
+    taken = {name: str(MAP_GEOGRAPHY) for name in CTE_NAME.findall((ROOT / MAP_GEOGRAPHY).read_text())}
     for f in files:
         if f.parts[:2] != ("warehouse", "macros") or f.suffix != ".sql" or not (ROOT / f).exists():
             continue
@@ -617,6 +607,30 @@ def gold_blocks(files: list[Path]) -> list[str]:
     problems += [f"{m} is tagged gold_block but not declared: {declare}" for m in tagged - set(entries)]
     problems += [f"{m} is declared a Gold block but not tagged gold_block" for m in set(entries) - tagged]
     return sorted(problems)
+
+
+# Gold redesign P2 (#3633): the staging of the Gold layer (build stages, poc_src_*, the geography map, the checks and
+# every Gold block) is built into the namespace gold_stage from warehouse/models/gold_stage/, never into gold.
+GOLD_STAGING_NAME = re.compile(r"^poc_(build|src|map)_|_check$")
+# The writers of the published files read Gold from the namespace gold only (#3633).
+GOLD_ONLY_READERS = (Path("warehouse/publish.py"), Path("warehouse/publish_v2.py"), Path("warehouse/kpi.py"))
+
+
+def gold_namespaces(files: list[Path]) -> list[str]:
+    """No staging model under warehouse/models/gold/: a model named poc_build_*, poc_src_*, poc_map_* or *_check, or
+    tagged gold_block, belongs in warehouse/models/gold_stage/ (namespace gold_stage, Gold redesign P2). The published
+    files are written from gold only: warehouse/publish.py, publish_v2.py and kpi.py never name the staging
+    namespace."""
+    problems = []
+    for f in files:
+        if gold_namespace(f) != "gold" or f.suffix not in (".sql", ".py") or not (ROOT / f).exists():
+            continue
+        if GOLD_STAGING_NAME.search(f.stem) or GOLD_BLOCK_TAG.search((ROOT / f).read_text(encoding="utf-8")):
+            problems.append(f"{f}: a Gold staging model; it belongs in warehouse/models/gold_stage/ (docs/model.md)")
+    for f in GOLD_ONLY_READERS:
+        if (ROOT / f).exists() and "gold_stage" in (ROOT / f).read_text(encoding="utf-8"):
+            problems.append(f"{f}: names gold_stage; the published files are read from the namespace gold only")
+    return problems
 
 
 SILVER_ALIAS = GOLD_ALIAS
@@ -1783,6 +1797,7 @@ def main() -> int:
         "published v2 seeds": published_v2_seeds,
         "semantic models": semantic_models,
         "gold shape": lambda: gold_shape(files),
+        "gold namespaces": lambda: gold_namespaces(files),
     }
     failed = 0
     for name, check in checks.items():

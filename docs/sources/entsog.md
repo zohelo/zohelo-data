@@ -35,7 +35,7 @@ D+1 at about 07:05 UTC), about three requests a run.
   03:00 or 04:00 at some (checked by `tests/entsog_gas_days.sql`). The newest Landing copy of each month (by `ingested_at`, like Landing) wins, then the newest
   `lastUpdateDateTime` per key; a tie fails the unique test. `silver.entsog_points`: point dimension (operator,
   point, direction, label, the API's `pointType`, first and last day, days with a value, `reports_flows`).
-- Gold `gold.build_entsog` (block `physical_flow`, geography `PL`: the platform has no regional grain): entry and
+- Gold `gold_stage.build_entsog` (block `physical_flow`, geography `PL`: the platform has no regional grain): entry and
   exit flows per day in kWh/d, all points of the direction (`is_total`) and per point group; monthly sums in kWh as
   a second measure key. Point groups are a reviewed list keyed by `pointKey` (`poc_entsog_point_groups` in
   `warehouse/macros/sources/entsog.sql`: LNG terminal, Baltic Pipe, interconnectors by neighbour, Yamal system

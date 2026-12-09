@@ -8,7 +8,7 @@ download time (unchanged bytes skipped): `gerd_gdp` (EXPGDP.TOT, GERD as % of GD
 `tertiary_attainment` (EA.5T8.AG25T99 with .F and .M, short-cycle tertiary or higher, population 25+,
 1970–2025): 10,689 records, every country and region (Dev trial 43159213097). Bronze:
 `bronze.unesco_uis_observations` (one row per record, DuckDB JSON reader). Silver:
-`silver.unesco_uis_observations` (grain entity × indicator_id × geo_unit × year). Gold: `gold.build_unesco_uis`
+`silver.unesco_uis_observations` (grain entity × indicator_id × geo_unit × year). Gold: `gold_stage.build_unesco_uis`
 for the EU27 members (ISO alpha-3), sex as breakdown for attainment (KPIs gerd_gdp, tertiary_attainment).
 Refresh full (D32). Terms: CC BY-SA 4.0: values derived from UIS data are published under CC BY-SA 4.0 with the credit "Source:
 (Adapted from) UNESCO Institute for Statistics (UIS), <URL>, <date of extraction>"; licence row `cc_by_sa_4_0_uis`.

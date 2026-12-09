@@ -1,5 +1,5 @@
 {# FAOSTAT geography codes (D34 registration, docs/source-registration.md). Reads the source's own Silver
-   data through poc_optional_ref, so models/gold/poc_map_geography.sql lists those models in its config meta
+   data through poc_optional_ref, so models/gold_stage/poc_map_geography.sql lists those models in its config meta
    `optional_parents` (ops/repo_check.py pairs the two). #}
 {% macro poc_geography__faostat() %}
 -- FAOSTAT: FAO area codes; countries through their UN M49 code (poc_m49_eu27: the EU27 members), FAO aggregates

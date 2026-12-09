@@ -62,7 +62,7 @@ Gold, one row per Silver row, every Silver attribute as published; no observatio
 `gold.wody_polskie_apgw_surface_water_body` (plan_cycle × JCWP code), `gold.wody_polskie_apgw_groundwater_body`
 (plan_cycle × JCWPd code) and `gold.wody_polskie_apgw_planning_unit` (plan_cycle × unit kind × code: river basin
 districts, water regions, RZGW areas). Territory: a surface water body gets `voivodeship_key` (TERC, mapped through
-the `wody_polskie_apgw` rows of `gold.map_geography`) only when its published voivodeship list names exactly one
+the `wody_polskie_apgw` rows of `gold_stage.map_geography`) only when its published voivodeship list names exactly one
 voivodeship; a body in two or more voivodeships is `_Z`, with `voivodeship_count` and the published codes kept.
 Powiats and gminas stay as the published lists (no single-unit key yet); groundwater bodies publish no territory and
 planning units are hydrographic, so neither has a TERYT key. The 48 layers listed but not loaded in Bronze (programmes

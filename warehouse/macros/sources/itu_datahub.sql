@@ -1,5 +1,5 @@
 {# itu_datahub (register GL-031): Gold registration, decision D34 (docs/source-registration.md). Block 'itu_dh'
-   (models/gold/poc_build_itu_datahub.sql). #}
+   (models/gold_stage/poc_build_itu_datahub.sql). #}
 {% macro poc_source__itu_datahub() %}
     {{ return({'block_model': 'poc_build_itu_datahub', 'blocks': [['itu_dh', 'ITU DataHub: ICT indicators by economy (World Bank Data360 ITU_DH)']]}) }}
 {% endmacro %}

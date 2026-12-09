@@ -79,7 +79,7 @@ DBW) declares them in its own `ingestion/sources/<source>.yaml` (D34, [source-re
 ```yaml
 gold_observations:
   tables: {knf_banking_series: gold_knf_banking_build}   # Silver table (one block) -> warehouse/entity/<stage>.sql
-  geo_map: true          # optional: the source's rows of gold.map_geography decide the areas (lookup geo_map)
+  geo_map: true          # optional: the source's rows of gold_stage.map_geography decide the areas (lookup geo_map)
   lookups:               # optional: further small tables the stage reads, name: [namespace, table, [columns]]
     indicators: [silver, wgi_indicators, [indicator_code, indicator_name, unit_of_measure]]
   map_model: gold_undata_map                             # optional: codes mapped by rule (UNdata, WHO; section 5)
@@ -154,7 +154,7 @@ geography codes **that block holds**. A run builds only blocks whose recipe chan
 | What changed | What is rebuilt |
 |---|---|
 | A block's source version | that block (the daily load) |
-| A row of `gold.map_geography` | the blocks holding that code, found in `gold.<source>_geography`, which is read only when the map changed |
+| A row of `gold_stage.map_geography` | the blocks holding that code, found in `gold.<source>_geography`, which is read only when the map changed |
 | The Gold SQL of the source (a rule) | every block of the source, over several resumable runs; Gold stays readable block by block meanwhile |
 | A block left Silver | it is removed from Gold, within the removal cap of D35 |
 
@@ -268,7 +268,7 @@ Per source, one number the portal can show:
   source code) and is reported next to it.
 - `gold.coverage` (one row per block a source publishes) gains `silver_series`, `gold_series`,
   `gold_rows`, `excluded_series` and `gold_status` (`in gold` / `rejected` / `to build` /
-  `not modelled`), filled from each block's build; `gold.build_check` gains a per-source summary row.
+  `not modelled`), filled from each block's build; `gold_stage.build_check` gains a per-source summary row.
   Not built yet.
 - Until then every run of `gold.observations` ends with the annotation `<source> gold coverage`, made
   from the tables' file lists only: blocks in Gold over blocks in Silver, series in Gold (the rows of

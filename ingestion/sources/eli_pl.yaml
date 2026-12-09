@@ -30,7 +30,7 @@ archive_policy:
   prune: report
 bronze: [bronze.eli_pl_publishers, bronze.eli_pl_acts, bronze.eli_pl_rejected_files]
 silver: [silver.eli_pl_acts]
-gold: [gold.legal_acts, gold.build_eli_pl]
+gold: [gold.legal_acts, gold_stage.build_eli_pl]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   eli_pl_acts: {rows: 250000}  # 164,958 measured (Dev trial 43856642960): DU 98,083, MP 66,875
   legal_acts: {rows: 250000}  # 164,958 measured: one row per Silver act

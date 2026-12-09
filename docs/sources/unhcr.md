@@ -9,7 +9,7 @@ codes (`cf_type=ISO`). Default aggregation guard: the API sums every dimension l
 selection names its dimensions, Bronze rejects a response over more than one page, and
 `tests/unhcr_selection.sql` checks each entity. The third-party `idmc` and `unrwa` endpoints are not landed. Bronze:
 `bronze.unhcr_population` (values as text, `-` kept). Silver: `silver.unhcr_population` (grain entity × year × coa
-× coo, end-of-year stocks in persons, `-` → null). Gold: `gold.build_unhcr` — refugees, asylum seekers, stateless
+× coo, end-of-year stocks in persons, `-` → null). Gold: `gold_stage.build_unhcr` — refugees, asylum seekers, stateless
 and other people in need of international protection for the EU27 members as countries of asylum, and Poland by
 origin (`{"origin": <ISO3>}`); KPI `refugees_hosted` (draft). Refresh full (D32). Terms: CC BY 4.0 with UNHCR's
 supplemental terms (credit "UNHCR Refugee Population Statistics Database" and link the terms), licence row

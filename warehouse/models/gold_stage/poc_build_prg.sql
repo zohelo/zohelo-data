@@ -7,7 +7,7 @@
    polygon includes internal and territorial sea waters (322,720 km² against 313,937 km² of land units). Third source
    of KPI area beside GUS BDL P1410 (which takes its areas from PRG on 1 January) and the World Bank.
    'punkty_adresowe' (#3106, register PL-ENV-007): the number of address points of the newest national address
-   package per gmina, powiat, voivodeship and Poland (models/gold/poc_prg_address_counts.sql, read through
+   package per gmina, powiat, voivodeship and Poland (models/gold_stage/poc_prg_address_counts.sql, read through
    poc_optional_ref: zero rows until silver.prg_address_points exists, so the boundaries block never waits), an
    entity-snapshot count at the package's Last-Modified date; codes matched through map_geography, a code PRG's
    boundaries do not know maps to _X with its code kept. #}

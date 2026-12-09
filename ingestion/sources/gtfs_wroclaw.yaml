@@ -32,7 +32,7 @@ archive_policy:
   prune: report
 bronze: [bronze.gtfs_wroclaw_records, bronze.gtfs_wroclaw_rejected_files]
 silver: [silver.gtfs_wroclaw_stops, silver.gtfs_wroclaw_routes, silver.gtfs_wroclaw_service_days]
-gold: [gold.build_gtfs_wroclaw, gold.transit_stops_gtfs_wroclaw, gold.transit_routes_gtfs_wroclaw]
+gold: [gold_stage.build_gtfs_wroclaw, gold.transit_stops_gtfs_wroclaw, gold.transit_routes_gtfs_wroclaw]
 # Row ceilings (owner policy #822): stops and routes about 1.5 x Dev run 43800738045; service_days and the Gold
 # block grow by two to three rows per service day, so their ceilings leave about three years of history.
 full_rebuild:

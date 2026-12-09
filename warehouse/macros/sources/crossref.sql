@@ -1,5 +1,5 @@
 {# crossref (register CD-029): Gold registration, decision D34 (docs/source-registration.md). Block 'works_pl'
-   (models/gold/poc_build_crossref.sql): works with affiliation text naming Poland or Polska (lower bound; can
+   (models/gold_stage/poc_build_crossref.sql): works with affiliation text naming Poland or Polska (lower bound; can
    match foreign addresses); the area is Poland by the selection rule (source code 'PL'). The block name repeats
    the one in poc_build_crossref.sql. #}
 {% macro poc_source__crossref() %}

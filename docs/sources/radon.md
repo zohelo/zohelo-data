@@ -30,7 +30,7 @@ millisecond earlier (the boundary records are read again), checks that the curso
 Bronze `bronze.radon_institutions`, `bronze.radon_courses` (one row per record, text, API field names). Silver
 `silver.radon_institutions` (grain `institution_uuid`), `silver.radon_courses` (grain `course_uuid`). Gold entity
 tables `gold.radon_institution`, `gold.radon_study_programme` keyed by POL-on's ids (REGON, NIP and KRS kept for
-joins; voivodeship by name to `dim_geography`), and the build stage `gold.build_radon`: operating institutions by
+joins; voivodeship by name to `dim_geography`), and the build stage `gold_stage.build_radon`: operating institutions by
 kind and study programmes in operation by level, Poland and voivodeships, on the download day (frequency D, draft
 KPIs `higher_education_institutions`, `study_programmes`).
 

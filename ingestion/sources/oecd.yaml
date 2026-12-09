@@ -32,7 +32,7 @@ bronze: [bronze.oecd_observations, bronze.oecd_rejected_files]
 silver: [silver.oecd_cli]
 # Full coverage (O43, D35, docs/gold-coverage.md): every series of silver.oecd_cli by rule, written by
 # gold.observations (warehouse/observations.py), not by dbt; the block is the Silver table oecd_cli.
-gold: [gold.build_oecd, gold.oecd_observations, gold.oecd_series, gold.oecd_measures, gold.oecd_geography,
+gold: [gold_stage.build_oecd, gold.oecd_observations, gold.oecd_series, gold.oecd_measures, gold.oecd_geography,
        gold.observations_rejected]
 # Per-block Gold (D35; keys in docs/gold-coverage.md, read by warehouse/observations.py):
 # OECD CLI: every series by rule.

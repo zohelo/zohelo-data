@@ -23,7 +23,7 @@ archive_policy:
   prune: report
 bronze: [bronze.crossref_facet_counts, bronze.crossref_funders, bronze.crossref_rejected_files]
 silver: [silver.crossref_works_pl_counts, silver.crossref_funders]
-gold: [gold.build_crossref]   # draft KPI, read from this source only
+gold: [gold_stage.build_crossref]   # draft KPI, read from this source only
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   crossref_works_pl_counts: {rows: 27000}  # 17,802 (Dev trial 43336945209); 1.5 x
   crossref_funders: {rows: 300}  # 183 (Dev trial 43336945209); 1.5 x

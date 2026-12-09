@@ -581,7 +581,7 @@ voivodeships), `dimensions`, `aggregation`, `polarity`, `status` and `note`:
   position (`nbp_bop`, PLG-002, PLG-003) are in Gold (`build_nbp_bop`); the workbooks publish amounts only, so the shares of GDP
   (`current_account_gdp`, `niip_gdp`) need a derivation and stay `needs-block`. NBP official rates
   (`nbp_interest_rates`, PLG-006) have the Gold build stage `build_nbp_interest_rates`: Silver holds one row per MPC
-  change, Gold places the rate in force on the last day of each month (today, provisional, in the current month). The OECD CLI (`oecd`, GL-003) is `ready` since `gold.build_oecd` (#2738), for the EU members the
+  change, Gold places the rate in force on the last day of each month (today, provisional, in the current month). The OECD CLI (`oecd`, GL-003) is `ready` since `gold_stage.build_oecd` (#2738), for the EU members the
   OECD covers (DE, ES, FR, IT): it has no Polish or EU-27 series.
 
 v2 keys by their best source status:

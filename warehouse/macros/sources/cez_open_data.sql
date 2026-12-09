@@ -1,5 +1,5 @@
 {# cez_open_data (registers PLS-036, PLS-037, PLS-038; #3436, #3437, #3478): Gold registration, decision D34
-   (docs/source-registration.md). Three blocks of models/gold/poc_build_cez_open_data.sql: vaccinations (PLS-036),
+   (docs/source-registration.md). Three blocks of models/gold_stage/poc_build_cez_open_data.sql: vaccinations (PLS-036),
    prescriptions (PLS-037) and covid (PLS-038). Geography from geo only (the map never waits for the source's Silver
    tables): the 4-digit TERYT powiat code → its powiat (a code no longer in TERYT stays unmatched, _X), the voivodeship
    name in capitals as published → its voivodeship (TERYT names, upper-cased), the 2-digit TERYT voivodeship code →

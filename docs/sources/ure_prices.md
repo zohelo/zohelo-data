@@ -23,7 +23,7 @@ modyfikacji"). No export, file or API.
   decimal comma read, unit from the header or the cell (`1,31 zł/m3`); an empty cell (not published yet) and the
   figure dash `‒` (no such price) keep value null with `value_status` `empty` / `dash`, never 0. The URE notice
   numbers of each row are kept (`notice_refs`).
-- **Gold** `gold.build_ure_prices`, block `energy_prices`, Poland: one measure per indicator × frequency × unit
+- **Gold** `gold_stage.build_ure_prices`, block `energy_prices`, Poland: one measure per indicator × frequency × unit
   (the yearly and quarterly competitive-market prices are separate measures), values and units as published. Draft
   KPIs (environment.energy): `electricity_price_competitive_annual`, `electricity_price_competitive_quarterly`,
   `electricity_price_households`, `gas_import_price_eu_efta` (PLN/MWh measure only).

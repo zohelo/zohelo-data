@@ -34,7 +34,7 @@ archive_policy:
   prune: report
 bronze: [bronze.lasy_bdl_features, bronze.lasy_bdl_rejected_files]
 silver: [silver.lasy_bdl_districts, silver.lasy_bdl_regions]
-gold: [gold.build_lasy_bdl]
+gold: [gold_stage.build_lasy_bdl]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822), measured in the Dev trial of the final code
   lasy_bdl_districts: {rows: 650}  # 429
   lasy_bdl_regions: {rows: 26}  # 17

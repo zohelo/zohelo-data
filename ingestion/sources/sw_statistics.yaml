@@ -26,7 +26,7 @@ archive_policy:
   prune: report
 bronze: [bronze.sw_statistics_cells, bronze.sw_statistics_rejected_files]
 silver: [silver.sw_statistics_monthly]
-gold: [gold.build_sw_statistics]
+gold: [gold_stage.build_sw_statistics]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822); both grow by about 70 rows a month
   sw_statistics_monthly: {rows: 8000}  # 5,283 rows, 74 months 2020-09..2026-10 (Dev trial 46475914298): 1.5x
   poc_build_sw_statistics: {rows: 8000}  # 5,283 rows, 0 duplicates by series_key x date_key (the same trial)

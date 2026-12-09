@@ -44,7 +44,7 @@ silver: [silver.wipo_ip_stats_patent_publications, silver.wipo_ip_stats_patent_g
 # The curated build_wipo_ip_stats (sums by office and by origin) feeds the KPI layer; every
 # published count of the three Silver tables goes to Gold by rule, written by gold.observations
 # (warehouse/observations.py, D35), not by dbt; each Silver table is one block (#3493).
-gold: [gold.build_wipo_ip_stats,
+gold: [gold_stage.build_wipo_ip_stats,
        gold.wipo_ip_stats_observations, gold.wipo_ip_stats_series, gold.wipo_ip_stats_measures,
        gold.wipo_ip_stats_geography, gold.observations_rejected]
 # Per-block Gold (D35; rule in docs/sources/wipo_ip_stats.md "Gold by rule"): every filing office x applicant origin x

@@ -48,7 +48,7 @@ Silver, upload) took about 3 minutes at 3.3 GB peak memory plus 1.4 GB for 7z, t
 markers: the postal code prints the text `null` 751 times (26 more are not `NN-NNN`), one ULIC code prints `null`;
 both stay as published, `postal_code` is null there.
 
-**Gold** `gold.prg_address_counts` (dbt): address points per gmina (the point's TERC code), powiat, voivodeship and
+**Gold** `gold_stage.prg_address_counts` (dbt): address points per gmina (the point's TERC code), powiat, voivodeship and
 Poland; the build stage `build_prg` carries them as block `punkty_adresowe`, measure
 `gugik_prg:punkty_adresowe:address_points`, daily at the package's Last-Modified date (entity snapshot, latest only),
 KPI `address_points` (draft).

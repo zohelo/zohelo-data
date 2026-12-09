@@ -24,7 +24,7 @@ workshop, waste disposal, shower, hydrogen, CNG, LNG, snow ramps).
   text; road class, number, chainage, direction and x/y as published text. The manager (Zarządca) is kept as text
   only for GDDKiA, "Prywatny" and names with a company form; any other value (possibly a sole trader's personal
   name) is `manager_kind = other` without the name.
-- **Gold:** `gold.build_gddkia_mop`, block `rest_areas`: `gddkia_mop:rest_areas:facilities`, the count of listed
+- **Gold:** `gold_stage.build_gddkia_mop`, block `rest_areas`: `gddkia_mop:rest_areas:facilities`, the count of listed
   rest areas per edition month (frequency M), Poland and the 16 voivodeships (printed names matched to the TERYT
   names of dim_geography), breakdown current category as published and `_T`. `gold.gddkia_mop_rest_area`: entity
   table of the newest edition keyed by Lp. Draft KPI `road_rest_areas` (no KPI metric yet). Dev trial 45829412455

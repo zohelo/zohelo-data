@@ -26,7 +26,7 @@ bronze: [bronze.eea_ghg_inventory, bronze.eea_rejected_files]
 silver: [silver.eea_ghg_inventory]
 # Full coverage (O43, D35, docs/gold-coverage.md): every series of silver.eea_ghg_inventory by rule, written by
 # gold.observations (warehouse/observations.py), not by dbt; the block is the Silver table eea_ghg_inventory.
-gold: [gold.build_eea, gold.eea_observations, gold.eea_series, gold.eea_measures, gold.eea_geography,
+gold: [gold_stage.build_eea, gold.eea_observations, gold.eea_series, gold.eea_measures, gold.eea_geography,
        gold.observations_rejected]
 # Per-block Gold (D35; keys in docs/gold-coverage.md, read by warehouse/observations.py):
 # Every series by rule; the curated build_eea stays the KPI layer.

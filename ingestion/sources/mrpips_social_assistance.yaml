@@ -25,7 +25,7 @@ archive_policy:
   prune: report
 bronze: [bronze.mrpips_social_assistance_cells, bronze.mrpips_social_assistance_rejected_files]
 silver: [silver.mrpips_social_assistance_tables]
-gold: [gold.build_mrpips_social_assistance]
+gold: [gold_stage.build_mrpips_social_assistance]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   mrpips_social_assistance_tables: {rows: 550}  # 357 rows, 2019-2025 x 51 (Dev trial 43298219762)
   poc_build_mrpips_social_assistance: {rows: 550}  # 357 (Dev trial 43298219762)

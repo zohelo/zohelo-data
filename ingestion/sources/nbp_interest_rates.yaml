@@ -33,7 +33,7 @@ archive_policy:
   prune: report
 bronze: [bronze.nbp_interest_rate_items, bronze.nbp_interest_rates_rejected_files]
 silver: [silver.nbp_policy_rates]
-gold: [gold.build_nbp_interest_rates]
+gold: [gold_stage.build_nbp_interest_rates]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   poc_build_nbp_interest_rates: {rows: 2500}  # 1,541 (Dev trial 43093114523)
   nbp_policy_rates: {rows: 2000}  # 390 rows, 96 archive dates since 1998 (Dev trial 42777711811)

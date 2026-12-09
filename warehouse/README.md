@@ -9,7 +9,8 @@ models/bronze/<source>.yml        Bronze tables as dbt sources (built by ingesti
 macros/sources/<source>.sql       a source's Gold block, activated blocks and geography codes (docs/source-registration.md)
 declared.py                       the Gold list and row ceilings: warehouse.yaml plus each source's own YAML
 models/silver/<source_system>/    typed, cleaned, conformed source tables
-models/gold/                      conformed dimensions and facts
+models/gold/                      conformed dimensions and facts (namespace gold)
+models/gold_stage/                Gold staging: build stages, src_*, map_geography, the checks (namespace gold_stage)
 semantic_models/                  MetricFlow semantic models and metrics
 seeds/                            seeds/ = owner-readable code lists, built into gold
 seed_rows/<list>/, seed_rows.py   the code lists every source adds rows to, one CSV file per source (docs/source-registration.md, D36)

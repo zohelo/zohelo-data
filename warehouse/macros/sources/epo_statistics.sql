@@ -1,5 +1,5 @@
 {# epo_statistics (register EX-004): Gold registration, decision D34 (docs/source-registration.md). Four blocks
-   (models/gold/poc_build_epo_statistics.sql): the country tables, the field tables (all origins), the field x country
+   (models/gold_stage/poc_build_epo_statistics.sql): the country tables, the field tables (all origins), the field x country
    tables and Poland's NUTS 2 regions. #}
 {% macro poc_source__epo_statistics() %}
     {{ return({'block_model': 'poc_build_epo_statistics', 'blocks': [

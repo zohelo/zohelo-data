@@ -1,5 +1,5 @@
 {# nid_monuments (register PLS-026): Gold registration, decision D34 (docs/source-registration.md). Block 'register'
-   (models/gold/poc_build_nid_monuments.sql): counts of the NID register of immovable monuments by powiat,
+   (models/gold_stage/poc_build_nid_monuments.sql): counts of the NID register of immovable monuments by powiat,
    voivodeship and Poland. The lists name the powiat in each page header ("woj. opolskie – pow. brzeski",
    "pow. miejski Opole", "pow. grodzki Bydgoszcz", "pow. krakowski miejski"; the Warsaw list by district), never by
    code, so the powiat is matched by name within its voivodeship to the TERYT powiat names of dim_geography (a

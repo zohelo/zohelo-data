@@ -1,6 +1,6 @@
 {# gus_psr2020 (register PLS-006): Gold registration, decision D34 (docs/source-registration.md). Blocks
    'agricultural_census_2020' and 'agricultural_census_report' (the "Raport z wyników" annex, #2922)
-   (models/gold/poc_build_gus_psr2020.sql); areas by name as printed (lower case), matched to the TERYT voivodeship
+   (models/gold_stage/poc_build_gus_psr2020.sql); areas by name as printed (lower case), matched to the TERYT voivodeship
    names of dim_geography, 'polska' = Poland. #}
 {% macro poc_source__gus_psr2020() %}
     {{ return({'block_model': 'poc_build_gus_psr2020', 'blocks': [

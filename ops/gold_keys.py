@@ -16,7 +16,8 @@ Output: the full JSON (one entry per table and block) to --out, default $OPS_OUT
 totals as an annotation and in the job summary. ``--compare <baseline.json>`` (an earlier output) prints every
 difference and exits 1 when there is any; the namespaces may differ (a Dev trial against production).
 ``--compare run:<id>`` reads the baseline from the artifact ``ops-gold_keys-<id>`` of an earlier Ops run of this
-script (GitHub API, token GITHUB_TOKEN), so a production comparison needs no local file.
+script (GitHub API, token GITHUB_TOKEN), so a production comparison needs no local file; that artifact is kept 90 days
+(.github/workflows/ops.yml), and an expired one stops the run with a message.
 
 Args: ``[--namespace gold] [--out PATH] [--block MODEL ...] [--compare BASELINE]``. ``--block`` measures only those
 Gold blocks; a comparison then covers those blocks of the baseline and no table totals.
@@ -212,6 +213,11 @@ def load_baseline(spec: str) -> dict[str, Any]:
     artifacts = json.loads(get(f"{api}/actions/runs/{run_id}/artifacts?name={name}"))["artifacts"]
     if not artifacts:
         raise SystemExit(f"run {run_id} has no artifact {name}")
+    if artifacts[0].get("expired"):
+        raise SystemExit(
+            f"run {run_id}: the artifact {name} has expired (gold_keys artifacts are kept 90 days, "
+            ".github/workflows/ops.yml); take a new baseline, or pass the baseline JSON as a file"
+        )
 
     class NoRedirect(urllib.request.HTTPRedirectHandler):
         def redirect_request(self, *args: Any, **kwargs: Any) -> None:
@@ -239,7 +245,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--namespace", default="gold", help="the namespace of dim_series and the facts")
     parser.add_argument("--out", default=None, help="the JSON output (default $OPS_OUTPUT_DIR/gold-keys.json)")
     parser.add_argument("--block", nargs="+", default=None, help="measure only these Gold blocks (gold_block)")
-    parser.add_argument("--compare", default=None, help="a baseline JSON of an earlier run: exit 1 on any difference")
+    parser.add_argument(
+        "--compare",
+        default=None,
+        help="a baseline JSON file of an earlier run, or run:<id> (the ops-gold_keys-<id> artifact of that Ops run): "
+        "exit 1 on any difference",
+    )
     args = parser.parse_args(argv)
     baseline = load_baseline(args.compare) if args.compare else None
 

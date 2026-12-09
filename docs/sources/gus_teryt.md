@@ -23,7 +23,7 @@ union of catalogue columns. Change files (zmiany) are not loaded; successive ful
 states give the history.
 
 **Gold (#1192):** the TERC units are the Polish areas of `gold.dim_geography` (keys `TERC:<code>`, with the
-TERYT unit type, gmina type and state date). The build stage `gold.build_gus_teryt` (`poc_build_gus_teryt`, tag
+TERYT unit type, gmina type and state date). The build stage `gold_stage.build_gus_teryt` (`poc_build_gus_teryt`, tag
 `gold_block`) counts register records at the catalogue state date (frequency D): block `terc`, TERC records below
 Poland, each voivodeship and each powiat by unit type (`NAZWA_DOD` as published); block `simc`, SIMC (official
 variant) localities and their parts in Poland and each voivodeship, powiat and gmina by `RM` code as published.

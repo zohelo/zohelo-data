@@ -1,5 +1,5 @@
 {# gus_culture (register PLS-027): Gold registration, decision D34 (docs/source-registration.md). Block 'culture_institutions'
-   (models/gold/poc_build_gus_culture.sql); areas by name as printed (lower case), matched to the TERYT voivodeship names
+   (models/gold_stage/poc_build_gus_culture.sql); areas by name as printed (lower case), matched to the TERYT voivodeship names
    of dim_geography, 'polska' = Poland. #}
 {% macro poc_source__gus_culture() %}
     {{ return({'block_model': 'poc_build_gus_culture', 'blocks': [['culture_institutions', 'GUS culture and national heritage tables (annual)']]}) }}

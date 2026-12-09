@@ -37,7 +37,7 @@ archive_policy:
   prune: report   # a newer workbook could drop years an older one holds
 bronze: [bronze.policja_statistics_cells, bronze.policja_statistics_rejected_files]
 silver: [silver.policja_statistics_offences]
-gold: [gold.build_policja_statistics]
+gold: [gold_stage.build_policja_statistics]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   policja_statistics_offences: {rows: 4100}  # 2,736: 19 areas x 3 measures x 23 years (ogolem) and 25 years (wybrane_7) (Dev trial 43806377026)
   poc_build_policja_statistics: {rows: 3700}  # 2,448: Poland and 16 voivodeships (Dev trial 43806377026)

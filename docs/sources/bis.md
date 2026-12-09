@@ -13,7 +13,7 @@ Silver: `silver.bis_observations` (dimensions as JSON, area from REF_AREA or BOR
 attributes sent on rows without a period filled onto their observations, `NaN` as no value). Terms:
 BIS permitted use of statistics (cite the BIS; no additional charge to users; no warranty), licence row
 `bis_terms`. Weekly Thursday check. Restart unit: one selection.
-Gold (#2861): `gold.build_bis` — the series of macro `poc_bis_measures` (`warehouse/macros/sources/bis.sql`) (policy rate, broad-basket effective exchange rates,
+Gold (#2861): `gold_stage.build_bis` — the series of macro `poc_bis_measures` (`warehouse/macros/sources/bis.sql`) (policy rate, broad-basket effective exchange rates,
 residential property prices, credit as % of GDP, credit-to-GDP gap, debt service ratios), each its own measure,
 for the countries the BIS publishes and the euro area; additional source of KPI `reer` (next to the World Bank), draft KPIs
 `policy_rate`, `house_price_growth`, `real_house_price_growth`, `credit_to_gdp`, `debt_service_ratio`.

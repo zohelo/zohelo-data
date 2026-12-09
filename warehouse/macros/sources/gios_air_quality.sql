@@ -1,7 +1,7 @@
 {# gios_air_quality (register PL-ENV-010): Gold registration, decision D34 (docs/source-registration.md). Block
-   'air_daily' (models/gold/poc_build_gios_air_quality.sql): daily means of five pollutants for Poland and the
+   'air_daily' (models/gold_stage/poc_build_gios_air_quality.sql): daily means of five pollutants for Poland and the
    voivodeships (provisional API values); blocks 'air_verified_daily' and 'air_verified_monthly' (#3119): the verified
-   values of the yearly archive (models/gold/poc_gios_air_verified.sql). Areas: the station's voivodeship as the API
+   values of the yearly archive (models/gold_stage/poc_gios_air_verified.sql). Areas: the station's voivodeship as the API
    and the archive's station workbook print it (upper case), mapped by a static list to the
    two-digit TERC code of dim_geography, and 'POLSKA' = Poland. A name outside the list maps to _X (build_check
    rows_geography_unmatched) and fails the accepted_values test of silver.gios_air_stations first. #}

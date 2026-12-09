@@ -1,5 +1,5 @@
 {# GIOŚ groundwater quality monitoring (register PL-ENV-012, #2870): Gold registration, decision D34
-   (docs/source-registration.md). Block 'nitrate' (models/gold/poc_build_gios_groundwater.sql): monitoring points with
+   (docs/source-registration.md). Block 'nitrate' (models/gold_stage/poc_build_gios_groundwater.sql): monitoring points with
    nitrate results and those above 50 mg/l NO3, per year and monitoring kind, Poland and voivodeships. #}
 {% macro poc_source__gios_groundwater() %}
     {{ return({'block_model': 'poc_build_gios_groundwater', 'blocks': [

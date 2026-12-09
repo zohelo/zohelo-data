@@ -23,7 +23,7 @@ archive_policy:
   prune: report
 bronze: [bronze.knf_warnings_entries, bronze.knf_warnings_rejected_files]
 silver: [silver.knf_warnings_entries]
-gold: [gold.knf_warning, gold.build_knf_warnings]
+gold: [gold.knf_warning, gold_stage.build_knf_warnings]
 # Row ceilings (owner policy #822). Measured on one copy (Dev trial, see the PR): 668 entries per copy, 25 build rows
 # per copy. Silver and the build stage accumulate one copy per changed week: about 1.5 x one year of weekly copies
 # (668 x 52 x 1.5 = 52,000; 25 x 52 x 1.5 = 1,950); raise them with the measured count after a year. The entity table

@@ -47,7 +47,7 @@ archive_policy:
   prune: report
 bronze: [bronze.imgw_api_synop, bronze.imgw_api_meteo, bronze.imgw_api_rejected_files]
 silver: [silver.imgw_api_synop, silver.imgw_api_stations]
-gold: [gold.build_imgw_api]
+gold: [gold_stage.build_imgw_api]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822); the synop rows grow by about 500 a day (62 stations x 8 terms)
   imgw_api_synop: {rows: 300000}  # 62 stations a snapshot (Dev probe 43336937240); 8 snapshots a day: about 181,000 a year, so about 18 months, then incremental
   imgw_api_stations: {rows: 1200}  # 788 stations (Dev probe 43336937240)

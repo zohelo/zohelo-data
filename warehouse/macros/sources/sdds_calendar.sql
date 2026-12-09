@@ -1,5 +1,5 @@
 {# SDDS advance release calendar of Poland (registers TP-012 NBP, TP-013 Ministry of Finance): the Gold block of
-   models/gold/poc_build_sdds_calendar.sql. D34 registration (docs/source-registration.md). #}
+   models/gold_stage/poc_build_sdds_calendar.sql. D34 registration (docs/source-registration.md). #}
 {% macro poc_source__sdds_calendar() %}
     {{ return({
         'block_model': 'poc_build_sdds_calendar',

@@ -49,7 +49,7 @@ of stay is a placeholder, so Silver sets those (and the average values) to null 
 whole in Silver (`area_records` > 1), left out of Gold and listed by the warning test
 `tests/nfz_services_repeated_areas.sql`; nothing is chosen between.
 
-**Gold:** `gold.build_nfz_services`, block = catalog, frequency A (part-year tables stay in Silver). Each benefit is
+**Gold:** `gold_stage.build_nfz_services`, block = catalog, frequency A (part-year tables stay in Silver). Each benefit is
 its own measure, `nfz_services:<catalog>:<unit>:<product code>:<measure>` (no total over benefits exists). Built:
 hospitalisations and patients of every benefit for Poland, and every published measure for Poland and the 16
 branches (branch code n → voivodeship TERC 2n, `poc_geography__nfz_services()`) of the JGP groups N01 childbirth,

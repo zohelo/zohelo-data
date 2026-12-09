@@ -29,7 +29,7 @@ archive_policy:
   prune: report
 bronze: [bronze.rspo_institutions, bronze.rspo_rejected_files]
 silver: [silver.rspo_institutions]
-gold: [gold.build_rspo, gold.rspo_institution]
+gold: [gold_stage.build_rspo, gold.rspo_institution]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   rspo_institutions: {rows: 500000}  # 333,695: six lists 2020-2025 (Dev trial 45754116316)
   poc_build_rspo: {rows: 325000}  # 216,021: 17,248 totals + 135,700 by type + 30,415 by public status + 32,658 by class

@@ -15,7 +15,7 @@ month still missing.
 `silver.nfz_waiting_times_queues` (grain queue_id, the newest complete month: all 32 entities present, so a month cut
 short is never shown half), `silver.nfz_waiting_times_providers` (entity table, grain branch × provider code) and
 `silver.nfz_waiting_times_monthly` (counts per branch and Poland, case and month, accumulating one month per run).
-Missing counts stay null and are not summed. Gold block `waiting_lists` (`gold.build_nfz_waiting_times`, registered
+Missing counts stay null and are not summed. Gold block `waiting_lists` (`gold_stage.build_nfz_waiting_times`, registered
 in `warehouse/macros/sources/nfz_waiting_times.sql`), monthly, by NFZ branch (= voivodeship, NFZ code n = TERYT 2n)
 and Poland, per case: waiting lists listed in the snapshot month, persons awaiting at the end of the statistics month
 summed over the lists, and the number of lists summed. **These are zohelo calculations.** A list shown at several

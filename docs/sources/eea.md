@@ -9,7 +9,7 @@ lands the ZIP through the shared `bulk_file` pattern; the share link sends no La
 time and an unchanged ZIP is skipped. Entity: `govreg_ghg_inventory` (2026 ver. 2.1 in the trial: 692,640 rows, 33
 areas, 9 pollutants, 166 sectors). Bronze: `bronze.eea_ghg_inventory` (CSV columns lower-cased, text). Silver:
 `silver.eea_ghg_inventory` (grain country_code × format_name × pollutant_name × sector_code × year; value null when
-the source gives a notation key such as NO, NE, IE, NA, C, never 0). Gold: `gold.build_eea` — all greenhouse gases
+the source gives a notation key such as NO, NE, IE, NA, C, never 0). Gold: `gold_stage.build_eea` — all greenhouse gases
 in Gg (= kt) CO2 equivalent, totals with and without LULUCF and CRF sectors 1–5, EU27 members (ISO alpha-2); the
 EEA aggregate `EUA` is not mapped. KPI `ghg_emissions` (total without LULUCF, UNFCCC scope, so without
 international aviation, unlike Eurostat). Refresh full (D32). Terms: CC BY 4.0 under the EEA legal notice, licence

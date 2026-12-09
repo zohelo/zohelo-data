@@ -35,7 +35,7 @@ silver: [silver.wto_stats_services_trade]
 # The curated build_wto_stats (Poland as reporter, main items) is the KPI layer; every published value of
 # silver.wto_stats_services_trade goes to Gold by rule, written by gold.observations (warehouse/observations.py, D35),
 # not by dbt; the Silver table is one block (#3512).
-gold: [gold.build_wto_stats, gold.wto_stats_observations, gold.wto_stats_series, gold.wto_stats_measures,
+gold: [gold_stage.build_wto_stats, gold.wto_stats_observations, gold.wto_stats_series, gold.wto_stats_measures,
        gold.wto_stats_geography, gold.observations_rejected]
 # Per-block Gold (D35; rule in docs/sources/wto_stats.md "Gold by rule"): every reporter x partner x flow x EBOPS item
 # x year x value kind (reported, final, balanced), values and unit as published; reporters through the source's static

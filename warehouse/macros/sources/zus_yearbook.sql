@@ -1,5 +1,5 @@
 {# zus_yearbook (register PLS-010): Gold registration, decision D34 (docs/source-registration.md). Blocks 'payers_voiv'
-   and 'insured_voiv' (models/gold/poc_build_zus_yearbook.sql); areas by name as printed (lower case), matched to the
+   and 'insured_voiv' (models/gold_stage/poc_build_zus_yearbook.sql); areas by name as printed (lower case), matched to the
    TERYT voivodeship names of dim_geography, 'polska' = Poland. #}
 {% macro poc_source__zus_yearbook() %}
     {{ return({'block_model': 'poc_build_zus_yearbook', 'blocks': [

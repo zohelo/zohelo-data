@@ -1,5 +1,5 @@
 {# Work list of the Council of Ministers (register PLG-034, #491): Gold block drafts_published
-   (models/gold/poc_build_kprm_work_list.sql). D34 registration (docs/source-registration.md). #}
+   (models/gold_stage/poc_build_kprm_work_list.sql). D34 registration (docs/source-registration.md). #}
 {% macro poc_source__kprm_work_list() %}
     {{ return({
         'block_model': 'poc_build_kprm_work_list',

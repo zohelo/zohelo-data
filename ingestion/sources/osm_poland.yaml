@@ -27,7 +27,7 @@ archive_policy:
   prune: report
 bronze: [bronze.osm_poland_tag_counts, bronze.osm_poland_rejected_files]
 silver: [silver.osm_poland_tag_counts]
-gold: [gold.build_osm_poland]
+gold: [gold_stage.build_osm_poland]
 # Row ceilings (owner policy #822): about 1.5 x the Dev trials of one release (osm-poland-2026-11): Silver 32,418 rows
 # (46457861279); build stage 16,942 with the long-tail threshold of 100 objects (46468280333). Each release adds about
 # as many again: raise both with the next release.

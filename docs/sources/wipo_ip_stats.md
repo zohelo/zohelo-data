@@ -17,7 +17,7 @@ and is never used. Entity = one ZIP; version = its Last-Modified (the files on t
   (design counts in applications and registrations, measure x office x origin x Locarno class x year). Codes as
   published: ISO 3166-1 alpha-2 offices and origins, regional offices (EP, EM, EA, AP, OA, GC, BX), historical codes
   (CS, YU, DD, AN) and `**` (not stated). The files have no zero, missing or flagged cells. 2000-2022.
-- Gold block `gold.build_wipo_ip_stats` (`warehouse/macros/sources/wipo_ip_stats.sql`, blocks `patent_publications`,
+- Gold block `gold_stage.build_wipo_ip_stats` (`warehouse/macros/sources/wipo_ip_stats.sql`, blocks `patent_publications`,
   `patent_grants`, `design_applications`, `design_registrations`): each count by filing office (summed over applicant
   origins) and, as a separate measure, by applicant origin (summed over offices), per technology field or Locarno
   class; patents also as the total of the fields. Designs get no total: the design files hold only the offices that

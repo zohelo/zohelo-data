@@ -37,7 +37,7 @@ archive_policy:
   prune: report
 bronze: [bronze.un_sdg_observations, bronze.un_sdg_rejected_files]
 silver: [silver.un_sdg_observations]
-gold: [gold.build_un_sdg]
+gold: [gold_stage.build_un_sdg]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822); measured in Dev trial 45939006900 (27 Nov 2026), 1.5 x
   un_sdg_observations: {rows: 665000}  # 442,595: one row per ObservationID of the 27 EU countries, release 2026.Q3.G.01
   poc_build_un_sdg: {rows: 590000}  # 390,962 = Silver less 25,092 NaN, 1,191 censored and 25,350 multi-year rows

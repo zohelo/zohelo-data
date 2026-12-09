@@ -1,5 +1,5 @@
 {# internet_gov_broadband (register PL-ENV-034, #2963): Gold registration, decision D34 (docs/source-registration.md).
-   Block 'coverage' (models/gold/poc_build_internet_gov_broadband.sql). The report names voivodeships, not codes:
+   Block 'coverage' (models/gold_stage/poc_build_internet_gov_broadband.sql). The report names voivodeships, not codes:
    Silver maps the 16 printed names to their TERC codes through the static list below (complete; the Silver test
    tests/internet_gov_broadband_coverage_complete.sql fails when a name is not in it or a voivodeship is missing),
    so the geography map reads codes, never names. #}

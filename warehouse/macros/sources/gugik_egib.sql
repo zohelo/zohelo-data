@@ -1,5 +1,5 @@
 {# gugik_egib (register PL-ENV-006): Gold registration, decision D34 (docs/source-registration.md). Blocks 'parcels'
-   and 'buildings' (models/gold/poc_build_gugik_egib.sql): register counts of the KI EGiB aggregate WFS per powiat,
+   and 'buildings' (models/gold_stage/poc_build_gugik_egib.sql): register counts of the KI EGiB aggregate WFS per powiat,
    voivodeship and Poland at each snapshot date. Source codes: 'PL', the voivodeship's 2-digit and the powiat's
    4-digit TERYT code (the filter of the request), mapped by code to dim_geography. #}
 {% macro poc_source__gugik_egib() %}

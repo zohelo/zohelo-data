@@ -17,7 +17,7 @@ identifiers (the list gives none: no KRS, NIP, REGON, LEI or ISIN, so no join to
 
 Bronze `bronze.knf_espi_reports` (one row per report, text). Silver `silver.knf_espi_reports` (grain `report_id`;
 `tests/knf_espi_reports_complete.sql`: every day holds the count the list states). Gold `gold.filing_knf_espi`
-(one row per report) and `gold.build_knf_espi` (block `reports`: reports per month of receipt, Poland, total and by
+(one row per report) and `gold_stage.build_knf_espi` (block `reports`: reports per month of receipt, Poland, total and by
 form code, complete months only: a month counts once a report received after it is held, so a weekly read
 has covered its last day; measure `knf_espi:reports:reports`, unit `reports`). Terms: none stated for the
 OAM; licence `unresolved`, internal only. Refresh full (D32), weekly on Tuesday 05:20 UTC (O46).

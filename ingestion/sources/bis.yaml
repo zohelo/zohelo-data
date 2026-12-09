@@ -54,7 +54,7 @@ bronze: [bronze.bis_observations, bronze.bis_rejected_files]
 silver: [silver.bis_observations]
 # Full coverage (O43, D35, docs/gold-coverage.md, #2943): every series of silver.bis_observations by rule, written by
 # gold.observations (warehouse/observations.py), not by dbt; the block is the Silver table bis_observations.
-gold: [gold.build_bis, gold.bis_observations, gold.bis_series, gold.bis_measures, gold.bis_geography,
+gold: [gold_stage.build_bis, gold.bis_observations, gold.bis_series, gold.bis_measures, gold.bis_geography,
        gold.observations_rejected]
 # Per-block Gold (D35; keys in docs/gold-coverage.md, read by warehouse/observations.py):
 # #2943: every series by rule; the curated build_bis stays the KPI layer.

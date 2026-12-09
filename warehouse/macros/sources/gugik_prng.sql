@@ -1,5 +1,5 @@
 {# gugik_prng (register PL-ENV-002): Gold registration, decision D34 (docs/source-registration.md). Blocks 'miejscowosci'
-   and 'obiekty_fizjograficzne' (models/gold/poc_build_gugik_prng.sql); areas by TERYT code as the register publishes
+   and 'obiekty_fizjograficzne' (models/gold_stage/poc_build_gugik_prng.sql); areas by TERYT code as the register publishes
    them for gminas (7 digits) and their powiats (4) and voivodeships (2), matched to the TERC keys of dim_geography,
    'PL' = Poland. Static: read from geo only, so the map never waits for this source. #}
 {% macro poc_source__gugik_prng() %}

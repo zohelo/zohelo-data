@@ -66,7 +66,7 @@ silver: [silver.nbp_monetary_series]
 # The curated build_nbp_monetary (nine items) is the KPI layer; every published value of silver.nbp_monetary_series
 # goes to Gold by rule, written by gold.observations (warehouse/observations.py, D35), not by dbt; the block is the
 # Silver table (#3496).
-gold: [gold.build_nbp_monetary, gold.nbp_monetary_observations, gold.nbp_monetary_series, gold.nbp_monetary_measures,
+gold: [gold_stage.build_nbp_monetary, gold.nbp_monetary_observations, gold.nbp_monetary_series, gold.nbp_monetary_measures,
        gold.nbp_monetary_geography, gold.observations_rejected]
 # Per-block Gold (D35; rule in docs/sources/nbp_monetary.md "Gold by rule"): every item of every table of the eight
 # workbooks, monthly, Poland; values and units as published (PLN million, per cent); the published 'n/a' is no row.

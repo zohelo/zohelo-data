@@ -27,7 +27,7 @@ archive_policy:
   prune: report
 bronze: [bronze.xbrl_filings_filings, bronze.xbrl_filings_facts, bronze.xbrl_filings_rejected_files]
 silver: [silver.xbrl_filings_filings, silver.xbrl_filings_facts]
-gold: [gold.esef_filing, gold.esef_issuer, gold.esef_financial_fact, gold.build_xbrl_filings]
+gold: [gold.esef_filing, gold.esef_issuer, gold.esef_financial_fact, gold_stage.build_xbrl_filings]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   xbrl_filings_filings: {rows: 1300}  # 876 (Dev trial 43838478762)
   xbrl_filings_facts: {rows: 4500}  # 2,956 (Dev trial 43838478762)

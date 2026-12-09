@@ -38,7 +38,7 @@ bronze: [bronze.unesco_uis_observations, bronze.unesco_uis_rejected_files]
 silver: [silver.unesco_uis_observations]
 # Full coverage (O43, D35, docs/gold-coverage.md): every series of silver.unesco_uis_observations by rule, written by
 # gold.observations (warehouse/observations.py), not by dbt; the block is the Silver table unesco_uis_observations.
-gold: [gold.build_unesco_uis,
+gold: [gold_stage.build_unesco_uis,
        gold.unesco_uis_observations, gold.unesco_uis_series, gold.unesco_uis_measures, gold.unesco_uis_geography,
        gold.observations_rejected]
 # Per-block Gold (D35; keys in docs/gold-coverage.md, read by warehouse/observations.py):

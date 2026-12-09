@@ -33,7 +33,7 @@ bronze: [bronze.un_wpp_rows, bronze.un_wpp_rejected_files]
 silver: [silver.un_wpp_demographic_indicators, silver.un_wpp_population_age_groups]
 # Full coverage (O43, D35, docs/gold-coverage.md): every series of silver.un_wpp_demographic_indicators by rule, written by
 # gold.observations (warehouse/observations.py), not by dbt; the block is the Silver table un_wpp_demographic_indicators (the age-group table, sums Silver computes, is left out: docs/gold-coverage.md).
-gold: [gold.build_un_wpp, gold.un_wpp_observations, gold.un_wpp_series,
+gold: [gold_stage.build_un_wpp, gold.un_wpp_observations, gold.un_wpp_series,
        gold.un_wpp_measures, gold.un_wpp_geography, gold.observations_rejected]
 # Per-block Gold (D35; keys in docs/gold-coverage.md, read by warehouse/observations.py):
 # Every series by rule; locations mapped as the curated stage does; the curated build_un_wpp stays the

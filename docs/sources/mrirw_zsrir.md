@@ -14,7 +14,7 @@ file. Bronze `bronze.mrirw_zsrir_cells` (`ingestion/common/xlsx_cells.py`): one 
 without its monthly sheet (found by name) or that sheet's grid header is rejected into
 `bronze.mrirw_zsrir_rejected_files`. Silver `silver.mrirw_zsrir_prices`: monthly average purchase prices, Poland, one
 row per market × product × month, unit and currency as published, cells without a price kept with their text and no
-value. Gold block `gold.build_mrirw_zsrir` (`warehouse/macros/sources/mrirw_zsrir.sql`), draft KPIs
+value. Gold block `gold_stage.build_mrirw_zsrir` (`warehouse/macros/sources/mrirw_zsrir.sql`), draft KPIs
 `milk_purchase_price`, `pig_purchase_price`, `wheat_purchase_price`. Weekly check (Saturday). Licence: the portal and
 the workbooks state no terms of use: `unresolved`, internal only. Left out: the weekly tables, macroregion tables, the
 other bulletins (poultry, beef, eggs, oilseeds, fruit, vegetables, feed, sugar, mutton, tobacco, hops), the

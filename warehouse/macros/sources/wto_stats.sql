@@ -1,5 +1,5 @@
 {# wto_stats (register GL-020): Gold registration, decision D34 (docs/source-registration.md). Block 'batis'
-   (models/gold/poc_build_wto_stats.sql). #}
+   (models/gold_stage/poc_build_wto_stats.sql). #}
 {% macro poc_source__wto_stats() %}
     {{ return({'block_model': 'poc_build_wto_stats', 'blocks': [['batis', 'OECD-WTO BaTIS: trade in services by partner and EBOPS 2010 main item']]}) }}
 {% endmacro %}

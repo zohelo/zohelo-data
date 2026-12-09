@@ -27,7 +27,7 @@ archive_policy:
   prune: report
 bronze: [bronze.wody_polskie_apgw_attributes, bronze.wody_polskie_apgw_rejected_files]
 silver: [silver.wody_polskie_apgw_surface_water_bodies, silver.wody_polskie_apgw_groundwater_bodies, silver.wody_polskie_apgw_planning_units]
-gold: [gold.build_wody_polskie_apgw, gold.wody_polskie_apgw_surface_water_body, gold.wody_polskie_apgw_groundwater_body,
+gold: [gold_stage.build_wody_polskie_apgw, gold.wody_polskie_apgw_surface_water_body, gold.wody_polskie_apgw_groundwater_body,
        gold.wody_polskie_apgw_planning_unit]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822); measured in Dev trial 45931064709 (#3313), about 1.5 x
   wody_polskie_apgw_surface_water_bodies: {rows: 6400}  # 4,240 JCWP of the 2nd update

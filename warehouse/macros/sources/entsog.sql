@@ -1,5 +1,5 @@
 {# entsog (register PL-ENV-021): Gold registration, decision D34 (docs/source-registration.md). One block
-   'physical_flow' (models/gold/poc_build_entsog.sql): GAZ-SYSTEM daily physical flows by point group and the totals,
+   'physical_flow' (models/gold_stage/poc_build_entsog.sql): GAZ-SYSTEM daily physical flows by point group and the totals,
    Poland (operator PL-TSO-0002 → PL). #}
 {% macro poc_source__entsog() %}
     {{ return({'block_model': 'poc_build_entsog', 'blocks': [['physical_flow', 'ENTSOG TP physical gas flows, GAZ-SYSTEM (daily; monthly sums)']]}) }}

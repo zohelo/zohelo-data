@@ -13,7 +13,7 @@ year, series with its unit in the name, value without thousands separators): 126
 (Dev trial 43163356932). Each row cites its source agency. Terms: UNdata conditions of use (free reuse
 citing UNdata; commercial use not addressed), licence row `undata_terms` with `commercial_ok` false.
 Monthly check. Restart unit: one table.
-Gold (#2861): `gold.build_undata` — six series of four tables (GDP in current prices, GDP per capita, real GDP
+Gold (#2861): `gold_stage.build_undata` — six series of four tables (GDP in current prices, GDP per capita, real GDP
 growth; GERD; internet users; current health expenditure) for the EU27 members and World, values as published;
 additional source of KPIs `gdp_current_prices`, `gdp_per_capita`, `gdp_volume_growth` and `gerd_gdp`, draft KPIs
 `internet_users` and `health_expenditure_gdp`. Tables from UN WPP or ILO estimates are not built (their newest

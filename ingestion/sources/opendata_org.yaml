@@ -26,7 +26,7 @@ archive_policy:
   prune: report
 bronze: [bronze.opendata_records, bronze.opendata_rejected_files]
 silver: [silver.opendata_organizations, silver.opendata_people, silver.opendata_locations]
-gold: [gold.build_opendata_org]   # counts as entity-snapshot facts (EX-005); no entity copy of names, addresses or persons
+gold: [gold_stage.build_opendata_org]   # counts as entity-snapshot facts (EX-005); no entity copy of names, addresses or persons
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   poc_build_opendata_org: {rows: 5000}  # 3,260 (Dev trial 46564576852): 3 measures × countries × state or role breakdowns
 legacy_tables: [bronze.opendata_org_organizations, bronze.opendata_org_people, bronze.opendata_org_locations, silver.opendata_org_locations, silver.opendata_org_organizations, silver.opendata_org_people, gold.dim_opendata_location, gold.dim_opendata_organization, gold.dim_opendata_person]
