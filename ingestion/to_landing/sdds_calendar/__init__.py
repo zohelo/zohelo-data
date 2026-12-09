@@ -1,7 +1,8 @@
 """SDDS advance release calendar Landing activities (register TP-012 NBP, TP-013 Ministry of Finance).
 
 GUS, the SDDS national coordinator, links the year's calendar workbook from PAGE. The file name carries the calendar
-year and the update date (``sdds_kalendarz_upowszechniania_danych_w_2026_r_25_11_2026.xlsx``, Dev probe 45963679231),
+year and the update date (``sdds_kalendarz_upowszechniania_danych_w_2026_r_25_11_2026.xlsx``, Dev probe 45963679231;
+since 7 Dec 2026 without ``_r`` and with a short date, ``..._w_2026_0712.xlsx``, Dev probe 48401784923),
 so the link is read from the page on every run: entity ``calendar_<year>``, so a year keeps its files when the next
 year's workbook replaces it on the page. Two links of one year on the page, or none at all, fail inspect and extract
 (never a silent first pick). Version = download time (no Last-Modified or ETag); a copy lands only when its SHA-256
@@ -21,7 +22,7 @@ from urllib.parse import unquote
 
 SOURCE = "sdds_calendar"
 PAGE = "https://stat.gov.pl/banki-i-bazy-danych/sdds/kalendarz-upowszechniania-danych"
-FILE = re.compile(r"/sdds_kalendarz_upowszechniania_danych_w_(20\d\d)_r_[0-9_]*\.xlsx$")
+FILE = re.compile(r"/sdds_kalendarz_upowszechniania_danych_w_(20\d\d)(?:_r)?_[0-9_]*\.xlsx$")
 PAUSE = 2.0
 
 
