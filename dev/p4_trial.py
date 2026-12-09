@@ -215,17 +215,23 @@ def sample(cat) -> dict:
             "blocks_in_silver": len(silver),
             "blocks_same_version": len(same),
         }
-    declared = []
+    declared, skipped = [], {}
     for source in DECLARED:
         if len(declared) == 5:
             break
-        with contextlib.suppress(Exception):
+        try:
             silver = obs.silver_blocks(cat, source)
-            if sum(v["rows"] for v in silver.values()) <= 12_000_000:
-                prod = prod_silver(cat, source)
-                same = {b for b, v in silver.items() if prod.get(b) == v["silver_recipe"]}
-                out[source] = {"sample": sorted(silver), "extra": [], "same_version": same, "silver": silver}
-                declared.append(source)
+            rows = sum(v["rows"] for v in silver.values())
+            if rows > 12_000_000:
+                skipped[source] = f"{rows} Silver rows"
+                continue
+            prod = prod_silver(cat, source)
+            same = {b for b, v in silver.items() if prod.get(b) == v["silver_recipe"]}
+            out[source] = {"sample": sorted(silver), "extra": [], "same_version": same, "silver": silver}
+            declared.append(source)
+        except Exception as exc:
+            skipped[source] = f"{type(exc).__name__}: {str(exc)[:200]}"
+    log("declared sources skipped", skipped)
     return out
 
 
@@ -325,12 +331,16 @@ def compare_ab(con, a: dict, b: dict, blocks: list[str]) -> dict:
 def breakdown_checks(con, b: dict, blocks: list[str]) -> dict:
     s, bd = paths_of(b["series"], blocks), paths_of(b["breakdown"], blocks)
     sl, mb = paths_of(b["breakdown_slot"], blocks), paths_of(b["breakdown_member"], blocks)
-    if not (s and bd and sl is not None and mb is not None):
+    if not (s and bd):
         return {"missing": True}
     con.execute(f"create or replace temp table s as select * from {files(s)}")
     con.execute(f"create or replace temp table bd as select * from {files(bd)}")
-    con.execute(f"create or replace temp table sl as select * from {files(sl)}" if sl else "create or replace temp table sl as select 1 as slot where false")
-    con.execute(f"create or replace temp table mb as select * from {files(mb)}")
+    for short, paths, name in (("sl", sl, "breakdown_slot"), ("mb", mb, "breakdown_member")):
+        if paths:
+            con.execute(f"create or replace temp table {short} as select * from {files(paths)}")
+        else:
+            columns = ", ".join(f"cast(null as {kind}) as {column}" for column, kind in obs.TABLES[name]["columns"])
+            con.execute(f"create or replace temp table {short} as select {columns} where false")
     one = lambda q: con.execute(q).fetchone()  # noqa: E731
     out = {
         "series, breakdown, slot, member rows": one("select (select count(*) from s), (select count(*) from bd), (select count(*) from sl), (select count(*) from mb)"),
@@ -344,7 +354,8 @@ def breakdown_checks(con, b: dict, blocks: list[str]) -> dict:
         ),
         "max_slots_per_block": one("select coalesce(max(n), 0) from (select block_id, count(*) as n from sl group by 1)")[0],
         "member_label_share": one("select round(avg(case when label is not null then 1 else 0 end), 3) from mb")[0],
-        "slot_label_share": one("select round(avg(case when dimension_label is not null then 1 else 0 end), 3) from sl" if sl else "select null")[0],
+        "slot_label_share": one("select round(avg(case when dimension_label is not null then 1 else 0 end), 3) from sl")[0],
+        "blocks_without_slot_file": len([x for x in blocks if x in b["breakdown"] and x not in b["breakdown_slot"]]),
         "breakdown_sex_age (sex, age, combinations)": con.execute(
             "select sex_key in ('_Z', '_T', '_X') as sex_special, sex_key, age_key in ('_Z', '_T', '_X') as age_special, "
             "count(*) from bd group by sex_key, age_key order by 4 desc limit 12"
