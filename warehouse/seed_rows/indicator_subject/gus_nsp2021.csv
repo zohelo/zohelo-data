@@ -1,4 +1,5 @@
 source_system,measure_key_pattern,domain_key,evidence
+gus_nsp2021,,population.census,"source scope: National Census 2021, one theme"
 gus_nsp2021,gus_nsp2021:census_2021:pct_population:urban_share,population.census,"KPI urban_population_share (Urban population share, draft): subgroup population.census"
 gus_nsp2021,gus_nsp2021:housing_2021:m2_per_person:floor_area_per_person,housing.housing,"KPI floor_area_per_person (Useful floor area of dwellings per person, draft): subgroup housing.housing"
 gus_nsp2021,gus_nsp2021:housing_2021:persons_per_room:persons_per_room,housing.housing,"KPI persons_per_room (Persons per room, draft): subgroup housing.housing"

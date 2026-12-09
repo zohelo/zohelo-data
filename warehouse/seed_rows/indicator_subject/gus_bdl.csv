@@ -343,7 +343,7 @@ gus_bdl,gus_bdl:P1864:%,environment.condition,GUS BDL subject tree: K9 STAN I OC
 gus_bdl,gus_bdl:P1865:%,environment.condition,GUS BDL subject tree: K9 STAN I OCHRONA ŚRODOWISKA > G276 EFEKTY RZECZOWE INWESTYCJI OCHRONY ŚRODOWISKA I GOSPODARKI WODNEJ ODDANE W ROKU SPRAWOZDAWCZYM > P1865 Gospodarka odpadami - składowiska
 gus_bdl,gus_bdl:P1867:%,population.households,GUS BDL subject tree: K3 LUDNOŚĆ > G10 GOSPODARSTWA DOMOWE > P1867 Gospodarstwa domowe
 gus_bdl,gus_bdl:P1868:%,population.households,GUS BDL subject tree: K3 LUDNOŚĆ > G10 GOSPODARSTWA DOMOWE > P1868 Przeciętna liczba osób
-gus_bdl,gus_bdl:P1869:%,population.households,GUS BDL subject tree: K3 LUDNOŚĆ > G10 GOSPODARSTWA DOMOWE > P1869 Przeciętny miesięczny dochód rozporządzalny na 1 osobę
+gus_bdl,gus_bdl:P1869:%,labour.income_living,"GUS BDL subject tree: K3 LUDNOŚĆ > G10 GOSPODARSTWA DOMOWE > P1869 Przeciętny miesięczny dochód rozporządzalny na 1 osobę (the subgroup follows its KPI, labour.income_living)"
 gus_bdl,gus_bdl:P1869:zł,labour.income_living,"KPI disposable_income_pc (Disposable income per person, draft): subgroup labour.income_living"
 gus_bdl,gus_bdl:P1870:%,population.households,GUS BDL subject tree: K3 LUDNOŚĆ > G10 GOSPODARSTWA DOMOWE > P1870 Przeciętne miesięczne wydatki na 1 osobę
 gus_bdl,gus_bdl:P1871:%,environment.condition,"GUS BDL subject tree: K9 STAN I OCHRONA ŚRODOWISKA > G276 EFEKTY RZECZOWE INWESTYCJI OCHRONY ŚRODOWISKA I GOSPODARKI WODNEJ ODDANE W ROKU SPRAWOZDAWCZYM > P1871 Gospodarka ściekowa i ochrona wód, oczyszczalnie ścieków"
@@ -878,7 +878,7 @@ gus_bdl,gus_bdl:P2652:%,finance.local_government,GUS BDL subject tree: K27 FINAN
 gus_bdl,gus_bdl:P2653:%,finance.local_government,GUS BDL subject tree: K27 FINANSE PUBLICZNE > G569 DANE ARCHIWALNE > P2653 Wydatki budżetów gmin i miast na prawach powiatu - Wydatki na administrację samorządową
 gus_bdl,gus_bdl:P2654:%,finance.local_government,GUS BDL subject tree: K27 FINANSE PUBLICZNE > G199 DOCHODY BUDŻETÓW WOJEWÓDZTW > P2654 Dochody majątkowe (z ogółem)
 gus_bdl,gus_bdl:P2655:%,transport.modes,GUS BDL subject tree: K8 TRANSPORT I ŁĄCZNOŚĆ > G213 DROGI PUBLICZNE > P2655 Drogi publiczne ogółem
-gus_bdl,gus_bdl:P2656:%,labour.employment,GUS BDL subject tree: K4 RYNEK PRACY > G570 DANE ARCHIWALNE > P2656 Aktywność ekonomiczna ludności w wieku 15 lat i więcej według BAEL (dane średnioroczne) - Osoby dorosłe uczestniczące w kształceniu lub szkoleniu w wieku 25-64 lata
+gus_bdl,gus_bdl:P2656:%,education.skills,"GUS BDL subject tree: K4 RYNEK PRACY > G570 DANE ARCHIWALNE > P2656 Aktywność ekonomiczna ludności w wieku 15 lat i więcej według BAEL (dane średnioroczne) - Osoby dorosłe uczestniczące w kształceniu lub szkoleniu w wieku 25-64 lata (the subgroup follows its KPI, education.skills)"
 gus_bdl,gus_bdl:P2656:%:wartość liczbowa,education.skills,"KPI adult_learning (Adult participation in learning, draft): subgroup education.skills"
 gus_bdl,gus_bdl:P2657:%,business.agriculture,GUS BDL subject tree: K6 ROLNICTWO > G578 DANE ARCHIWALNE > P2657 Gospodarstwa rolne - powierzchnia gospodarstw rolnych ogółem
 gus_bdl,gus_bdl:P2658:%,business.agriculture,GUS BDL subject tree: K6 ROLNICTWO > G578 DANE ARCHIWALNE > P2658 Gospodarstwa rolne - standardowa Nadwyżka Bezpośrednia (SGM)
@@ -917,7 +917,7 @@ gus_bdl,gus_bdl:P2708:%,education.science,GUS BDL subject tree: K10 NAUKA I TECH
 gus_bdl,gus_bdl:P2709:%,education.science,GUS BDL subject tree: K10 NAUKA I TECHNIKA. SPOŁECZEŃSTWO INFORMACYJNE > G432 DZIAŁALNOŚĆ INNOWACYJNA > P2709 Udział przychodów netto ze sprzedaży produktów innowacyjnych w przedsiębiorstwach przemysłowych wg klas wielkości
 gus_bdl,gus_bdl:P2710:%,education.science,GUS BDL subject tree: K10 NAUKA I TECHNIKA. SPOŁECZEŃSTWO INFORMACYJNE > G432 DZIAŁALNOŚĆ INNOWACYJNA > P2710 Udział przychodów netto ze sprzedaży produktów innowacyjnych w przedsiębiorstwach przemysłowych wg form własności
 gus_bdl,gus_bdl:P2712:%,population.households,GUS BDL subject tree: K3 LUDNOŚĆ > G10 GOSPODARSTWA DOMOWE > P2712 Wskaźnik zasięgu ubóstwem po uwzględnieniu w dochodach transferów społecznych
-gus_bdl,gus_bdl:P2713:%,population.households,GUS BDL subject tree: K3 LUDNOŚĆ > G10 GOSPODARSTWA DOMOWE > P2713 Wskaźniki zasięgu ubóstwem - % osób w gosp. dom. o wydatkach poniżej granicy ubóstwa
+gus_bdl,gus_bdl:P2713:%,labour.income_living,"GUS BDL subject tree: K3 LUDNOŚĆ > G10 GOSPODARSTWA DOMOWE > P2713 Wskaźniki zasięgu ubóstwem - % osób w gosp. dom. o wydatkach poniżej granicy ubóstwa (the subgroup follows its KPI, labour.income_living)"
 gus_bdl,gus_bdl:P2713:%:granicy ubóstwa skrajnego,labour.income_living,"KPI extreme_poverty (Extreme poverty rate, draft): subgroup labour.income_living"
 gus_bdl,gus_bdl:P2716:%,transport.digital,GUS BDL subject tree: K10 NAUKA I TECHNIKA. SPOŁECZEŃSTWO INFORMACYJNE > G433 SPOŁECZEŃSTWO INFORMACYJNE > P2716 Wykorzystanie technologii informacyjno-komunikacyjnych w przedsiębiorstwach
 gus_bdl,gus_bdl:P2717:%,education.school,"GUS BDL subject tree: K20 SZKOLNICTWO > G367 SZKOŁY PONADGIMNAZJALNE I PONADPODSTAWOWE ORAZ POLICEALNE > P2717 Maturzyści i absolwenci liceów ogólnokształcących, którzy otrzymali świadectwo dojrzałości"

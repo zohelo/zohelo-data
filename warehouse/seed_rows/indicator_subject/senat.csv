@@ -1,3 +1,4 @@
 source_system,measure_key_pattern,domain_key,evidence
+senat,,state.government,"source scope: Senate activity, one theme"
 senat,senat:sitting_days:days:monthly,state.government,"KPI senate_sitting_days (Senate sitting days, draft): subgroup state.government"
 senat,senat:votes:votes:monthly,state.government,"KPI senate_votes (Votes in the Senate, draft): subgroup state.government"

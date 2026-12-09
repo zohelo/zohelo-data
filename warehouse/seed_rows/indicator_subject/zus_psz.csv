@@ -1,6 +1,8 @@
 source_system,measure_key_pattern,domain_key,evidence
 zus_psz,,labour.social_protection,"source scope: social insurance statistics, one theme"
 zus_psz,zus_psz:absence_voiv:days:sick_leave_days,labour.social_protection,"KPI sick_leave_days (Sick-leave days (ZUS), draft): subgroup labour.social_protection"
+zus_psz,zus_psz:foreign_insured:%,labour.employment,block: insured persons (as its KPI)
 zus_psz,zus_psz:foreign_insured:persons:foreign_insured,labour.employment,"KPI foreign_insured_persons (Foreign citizens in pension insurance (ZUS), draft): subgroup labour.employment"
+zus_psz,zus_psz:insured_pension:%,labour.employment,block: insured persons (as its KPI)
 zus_psz,zus_psz:insured_pension:persons:insured_pension,labour.employment,"KPI zus_insured_persons (Insured persons in pension insurance (ZUS), draft): subgroup labour.employment"
 zus_psz,zus_psz:pension_amount_dec:PLN:avg_pension,labour.social_protection,"KPI zus_pension_avg (Average old-age pension (ZUS), draft): subgroup labour.social_protection"
