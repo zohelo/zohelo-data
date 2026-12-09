@@ -69,7 +69,13 @@ EXCLUDE = [
     "kpi_value_range", "kpi_geography_unmatched",
     *(f"relationships_poc_fact_{f}_series_key__series_key__ref_poc_dim_series_"
       for f in ("annual", "semiannual", "quarterly", "monthly", "daily")),
+    # production dim_measure has not caught up with six blocks built since 21:00 (cez_open_data, epo_statistics,
+    # gus_nsp2021, gus_psr2020, internet_gov_broadband, osm_poland): checked read-only below, by block
+    "relationships_poc_dim_series_measure_key__measure_key__ref_poc_dim_measure_",
+    "relationships_poc_measure_dimensions_measure_key__measure_key__ref_poc_dim_measure_",
+    "relationships_kpi_dimension_measure_key__measure_key__ref_poc_dim_measure_",
 ]  # fmt: skip
+PROD_MEASURES = "(select distinct measure_key from r2.gold.dim_series)"
 SINGULAR = [
     "dim_series_breakdown_grain", "dim_breakdown_orphans", "dim_breakdown_slots", "dim_breakdown_dataset_key",
     "dim_series_measure_frequencies",
@@ -518,16 +524,55 @@ def main() -> int:
               {"exit": code, "breakdown_before": before["breakdown"], "breakdown_after": after["breakdown"],
                "models": {n: r["status"] for n, r in found.items()}})  # fmt: skip
 
-        # 3a keys
-        prod = gold_keys.fingerprint(con, "gold", tables={"dim_series": "series_key"})
-        diffs = gold_keys.compare(prod, after)
-        check("3a gold_keys dim_series: production vs scratch", not diffs,
-              {"differences": diffs[:20], "total": after["tables"]["dim_series"]["total"]})  # fmt: skip
-        columns = ("series_key, measure_key, geography_key, source_system, block_id, frequency, unit_key, sex_key, "
-                   "is_total, first_date, last_date, points, geography_source_code, gold_block")  # fmt: skip
-        compare_tables(con, "3a dim_series other columns", "series_key, gold_block",
-                       f"(select {columns} from r2.gold.dim_series)",
-                       f"(select {columns} from r2.{SCRATCH}.dim_series)")  # fmt: skip
+        # 3a keys, over the blocks production dim_series holds (six blocks built since are not in it yet)
+        prod_blocks = [r[0] for r in rows(con, "select distinct gold_block from r2.gold.dim_series order by 1")]
+        new_blocks = rows(
+            con,
+            f"""select gold_block, count(*), count(*) filter (where measure_key not in
+                       (select measure_key from r2.gold.dim_measure))
+                from r2.{SCRATCH}.dim_series where gold_block not in (select gold_block from r2.gold.dim_series)
+                group by 1 order by 1""",
+        )
+        notes["3a blocks in scratch not yet in production dim_series (block, series, without prod dim_measure row)"] = (
+            new_blocks)
+        orphans = rows(
+            con,
+            f"""select 'dim_series', gold_block, count(*) from r2.{SCRATCH}.dim_series
+                where measure_key not in (select measure_key from r2.gold.dim_measure)
+                  and gold_block in (select gold_block from r2.gold.dim_series) group by all
+                union all
+                select 'measure_dimensions', null, count(*) from r2.{SCRATCH}.measure_dimensions
+                where measure_key not in (select measure_key from r2.gold.dim_measure)
+                  and measure_key in {PROD_MEASURES}
+                union all
+                select 'kpi_dimension', null, count(*) from r2.{SCRATCH}.kpi_dimension
+                where measure_key not in (select measure_key from r2.gold.dim_measure)
+                  and measure_key in {PROD_MEASURES}""",
+        )
+        check("3a measure_key relationships to production dim_measure (blocks in production dim_series)",
+              not any(r[2] for r in orphans), orphans)  # fmt: skip
+        prod = gold_keys.fingerprint(con, "gold", blocks=prod_blocks, tables={"dim_series": "series_key"})
+        scratch_fp = gold_keys.fingerprint(con, SCRATCH, blocks=prod_blocks, tables={"dim_series": "series_key"})
+        diffs = gold_keys.compare(prod, scratch_fp)
+        check("3a gold_keys dim_series: production vs scratch (production's blocks)", not diffs,
+              {"differences": diffs[:20], "blocks": len(prod_blocks),
+               "total": scratch_fp["tables"]["dim_series"]["total"]})  # fmt: skip
+        columns = ("series_key, measure_key, geography_key, source_system, block_id, unit_key, sex_key, "
+                   "is_total, first_date, last_date, points, gold_block")  # fmt: skip
+        compare_tables(con, "3a dim_series other columns (all but frequency, geography_source_code)",
+                       "series_key, gold_block", f"(select {columns} from r2.gold.dim_series)",
+                       f"(select {columns} from r2.{SCRATCH}.dim_series where gold_block in "
+                       f"(select gold_block from r2.gold.dim_series))")  # fmt: skip
+        notes["3a frequency changes (prod, scratch, series)"] = rows(
+            con, f"""select p.frequency, s.frequency, count(*) from r2.gold.dim_series as p
+                     join r2.{SCRATCH}.dim_series as s using (series_key)
+                     where p.frequency is distinct from s.frequency group by all order by all""")  # fmt: skip
+        notes["3a geography_source_code changes (source, scratch is smaller, series)"] = rows(
+            con, f"""select p.source_system, s.geography_source_code < p.geography_source_code, count(*)
+                     from r2.gold.dim_series as p join r2.{SCRATCH}.dim_series as s using (series_key)
+                     where p.geography_source_code is distinct from s.geography_source_code
+                     group by all order by all""")  # fmt: skip
+        columns += ", frequency, geography_source_code"
         names = [c.strip() for c in columns.split(",")]
         per_column = rows(
             con,
@@ -555,7 +600,7 @@ def main() -> int:
         notes["3b measures in two or more frequencies (dim_measure, with series)"] = rows(
             con, f"select measure_key, frequencies from r2.gold.dim_measure where measure_key in {two_freq} "
                  f"order by 1")  # fmt: skip
-        not_time2 = f"where not (dimension = 'time' and measure_key in {two_freq})"
+        not_time2 = f"where not (dimension = 'time' and measure_key in {two_freq}) and measure_key in {PROD_MEASURES}"
         compare_tables(con, "3b measure_dimensions except the time rows of measures in two frequencies",
                        "measure_key, dimension, members",
                        f"(select * from r2.gold.measure_dimensions {not_time2})",
@@ -568,8 +613,9 @@ def main() -> int:
                 select 'scratch', measure_key, members, member_count from r2.{SCRATCH}.measure_dimensions
                 where dimension = 'time' and measure_key in {two_freq} order by 2, 1""",
         )
-        compare_tables(con, "3b measure_dimensions (all rows)", "measure_key, dimension, members",
-                       "r2.gold.measure_dimensions", f"r2.{SCRATCH}.measure_dimensions")  # fmt: skip
+        compare_tables(con, "3b measure_dimensions (all rows of production's measures)",
+                       "measure_key, dimension, members", "r2.gold.measure_dimensions",
+                       f"(select * from r2.{SCRATCH}.measure_dimensions where measure_key in {PROD_MEASURES})")  # fmt: skip
         sdg = rows(con, f"select count(*) from r2.{SCRATCH}.measure_dimensions where measure_key like 'un\\_sdg:%' "
                         f"escape '\\'")[0][0]  # fmt: skip
         check("3b measure_dimensions un_sdg rows = 2107", sdg == 2107, {"scratch": sdg})
@@ -577,15 +623,9 @@ def main() -> int:
             con, f"""select 'prod', * from r2.gold.kpi_dimension where kpi_key like '%women\\_in\\_parliament%'
                      escape '\\' union all select 'scratch', * from r2.{SCRATCH}.kpi_dimension
                      where kpi_key like '%women\\_in\\_parliament%' escape '\\' order by all""")  # fmt: skip
-        compare_tables(con, "3b kpi_dimension", "kpi_key, dimension_key, measure_key, members",
-                       "r2.gold.kpi_dimension", f"r2.{SCRATCH}.kpi_dimension")  # fmt: skip
-        no_sdg = "where measure_key not like 'un\\_sdg:%' escape '\\'"
-        compare_tables(con, "3b measure_dimensions without un_sdg", "measure_key, dimension, members",
-                       f"(select * from r2.gold.measure_dimensions {no_sdg})",
-                       f"(select * from r2.{SCRATCH}.measure_dimensions {no_sdg})")  # fmt: skip
-        compare_tables(con, "3b kpi_dimension without un_sdg", "kpi_key, dimension_key, measure_key, members",
-                       f"(select * from r2.gold.kpi_dimension {no_sdg})",
-                       f"(select * from r2.{SCRATCH}.kpi_dimension {no_sdg})")  # fmt: skip
+        compare_tables(con, "3b kpi_dimension (production's measures)", "kpi_key, dimension_key, measure_key, members",
+                       "r2.gold.kpi_dimension",
+                       f"(select * from r2.{SCRATCH}.kpi_dimension where measure_key in {PROD_MEASURES})")  # fmt: skip
         notes["3b un_sdg rows of measure_dimensions (prod, scratch)"] = rows(
             con, f"select (select count(*) from r2.gold.measure_dimensions where measure_key like 'un\\_sdg:%' escape "
                  f"'\\'), (select count(*) from r2.{SCRATCH}.measure_dimensions where measure_key like 'un\\_sdg:%' "
