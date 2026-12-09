@@ -2,10 +2,10 @@
 -- (`build`), with the columns of gold.dim_series plus the block's version. The breakdown is the key breakdown_sk of
 -- the block's combination dimension (`combinations`: gold_breakdown_combinations.sql, written as
 -- gold.<source>_breakdown; Gold redesign P3, #3649); series_key still holds the build stage's breakdown text, so no
--- series_key changes. sex_key is the combination's conformed sex key (gold_stage.map_sex; `_Z` without a sex slot,
--- `_T` its total or no pair of it, `_X` for a code without an exact row). Rows are ordered by breakdown_sk,
--- measure_key and geography_key, so the key
--- columns run-length encode (P3 PR 4 Dev trial: the smallest of the three layouts measured).
+-- series_key changes. sex_key is the combination's conformed sex key (gold_stage.map_sex; `_Z` without a sex slot
+-- or for a measure the block does not break down by sex, `_T` its total or no pair of it, `_X` for a code without an
+-- exact row; gold_breakdown_combinations.sql). Rows are ordered by breakdown_sk, measure_key and geography_key, so
+-- the key columns run-length encode (P3 PR 4 Dev trial 48340135381: the smallest of the three layouts measured).
 -- Grouped by the parts of series_key, with no text aggregate but the picks: at 165 M rows and 11 M series (Eurostat
 -- NAIO_10_FCP_*) a group by the series_key text with any_value() of the text columns spills for 17 minutes, this
 -- form takes under 2. The block's source and id are one per block; a series' frequency and unit are one kind, the

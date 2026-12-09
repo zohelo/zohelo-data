@@ -117,8 +117,10 @@ builder (P3):
    (`measure_sk, geography_sk, breakdown_sk, date_key` and `series_key × date_key`).
 2. Per source, written only from that source's files (D34): `gold.<source>_breakdown` (one row per combination:
    `breakdown_sk`, `source_system`, `dataset_key`, `slot_1_code`/`slot_1_label` … `slot_8_*`, the conformed keys
-   mapped so far, `is_total`; `_Z` where the dataset has no such dimension, `_T` for its total and for a
-   combination without a pair of a dimension the dataset has, `_X` for a code without an `exact` row);
+   mapped so far, `is_total`; `_Z` where the dataset has no such dimension (or, in a table holding several
+   indicators, the combination's measure is never broken down by it), `_T` for its total and for a combination
+   without a pair of a dimension its measure is broken down by elsewhere in the dataset, `_X` for a code without
+   an `exact` row);
    `<source>_breakdown_slot` (`dataset_key`, `slot`, `dimension_id`, `dimension_label`, `promoted_to`);
    `<source>_breakdown_member` (`member_sk`, code, label, total flag, `promoted_to` and the code's map row). The
    member bridge (`breakdown_sk`, `member_sk`) is deferred until a reader needs it. The 47 per-block (D35) sources
