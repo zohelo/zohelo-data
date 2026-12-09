@@ -71,6 +71,24 @@ CATALOG_TABLES = {
     "dim_licence": "licence",
     "freshness": "freshness",
 }
+# Contract files whose Gold table has more than the file: catalog/<name>.parquet keeps exactly these columns and only
+# the rows that are neither a special member nor inferred (gold.dim_source gained source_sk, is_special, is_inferred and
+# the rows _U and inferred sources in the Gold redesign P2, #3643; the file stays as it was).
+CATALOG_COLUMNS = {
+    "dim_source": (
+        "source_system",
+        "name_pl",
+        "name_en",
+        "publisher",
+        "family",
+        "block_kind",
+        "register_id",
+        "provider_type",
+        "licence_key",
+        "url",
+    ),
+}
+CATALOG_FLAGS = ("is_special", "is_inferred")
 # silver.prg_units unit_level → geo/<level>.geojson level; simplification tolerance in degrees (about 350–550 m).
 GEO = {"kraj": "country", "wojewodztwo": "voivodeship", "powiat": "powiat", "gmina": "gmina"}
 GEO_TOLERANCE = 0.005
@@ -530,6 +548,19 @@ def live_catalog_files(client, prefix: str) -> set[str]:
     return {name for name in CATALOG_TABLES if prefix + f"catalog/{name}.parquet" in keys}
 
 
+def catalog_table(name: str, table: pa.Table) -> pa.Table:
+    """The rows and columns of catalog/<name>.parquet from its Gold table; pure. For a CATALOG_COLUMNS file: the rows
+    whose CATALOG_FLAGS are not true (a table built before the flags has none, so every row), then exactly its
+    columns in that order (KeyError when the table lacks one). Every other file takes the table as it is."""
+    columns = CATALOG_COLUMNS.get(name)
+    if columns is None:
+        return table
+    for flag in CATALOG_FLAGS:
+        if flag in table.column_names:
+            table = table.filter(pc.invert(pc.fill_null(table.column(flag), False)))
+    return table.select(list(columns))
+
+
 def catalog_tables(client, prefix: str, namespace: str, tables: dict[tuple[str, str], pa.Table]) -> dict[str, Any]:
     """Write catalog/<name>.parquet for every CATALOG_TABLES entry whose Gold table exists. ``tables``: the tables
     read before the first write (preload); one that is not among them has no table and no live file yet."""
@@ -540,6 +571,7 @@ def catalog_tables(client, prefix: str, namespace: str, tables: dict[tuple[str, 
         if table is None:
             missing.append(name)
             continue
+        table = catalog_table(name, table)
         put(client, prefix + f"catalog/{name}.parquet", parquet(table), "application/vnd.apache.parquet")
         written[name] = table.num_rows
     return {"written": written, "missing": missing}

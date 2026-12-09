@@ -74,7 +74,7 @@ gold: [gold.frequency,  # seed warehouse/seeds/frequency.csv
        gold.coverage,   # coverage: not dbt, each source's bronze.verify writes its rows (ingestion/common/coverage.py)
        gold.dim_dataset,  # catalogue: one row per source block (from gold.coverage)
        gold.dimension, gold.dimension_alias, gold.dim_dimension,  # catalogue: axes
-       gold_stage.build_check, gold_stage.grain_check, gold_stage.build_public_finance, gold.bridge_kpi_measure, gold.dim_calendar, gold.dim_concept, gold.dim_frequency, gold.dim_geography, gold.dim_measure, gold.dim_observation_status, gold.dim_series, gold.dim_source, gold.dim_unit, gold.fact_annual, gold.fact_daily, gold.fact_monthly, gold.fact_semiannual, gold.fact_quarterly, gold_stage.map_geography, gold.measure_dimensions]  # Gold v1 (warehouse/models/gold, docs/model.md)
+       gold_stage.build_check, gold_stage.grain_check, gold_stage.build_public_finance, gold.bridge_kpi_measure, gold.dim_calendar, gold.dim_concept, gold.dim_frequency, gold.dim_geography, gold.dim_measure, gold.dim_observation_status, gold.dim_series, gold.dim_sex, gold.dim_source, gold.dim_unit, gold.fact_annual, gold.fact_daily, gold.fact_monthly, gold.fact_semiannual, gold.fact_quarterly, gold_stage.map_geography, gold.measure_dimensions]  # Gold v1 (warehouse/models/gold, docs/model.md)
 demo_namespaces: [demo_bronze, demo_silver, demo_gold]  # phase 2 demo warehouse (program plan §3.3); never in the public catalogue
 
 # Full-rebuild models (not incremental) and their row ceilings (owner policy #822: only tables
@@ -100,6 +100,7 @@ full_rebuild:   # model: {rows: ceiling}
   poc_dim_measure: {rows: 40000}
   poc_measure_catalog: {rows: 40000}  # one row per dim_measure row
   poc_dim_observation_status: {rows: 1000}
+  poc_dim_sex: {rows: 1000}  # seed sex (6 rows) and inferred keys of dim_series
   poc_dim_source: {rows: 1000}
   poc_dim_unit: {rows: 1000}
   poc_map_geography: {rows: 150000}

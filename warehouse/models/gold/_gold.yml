@@ -47,20 +47,74 @@ models:
     columns:
       - name: unit_key
         tests: [not_null, unique]
+      - name: unit_sk
+        description: Surrogate key, poc_sk('unit', [unit_key]) (macros/poc_keys.sql); never published.
+        tests: [not_null, unique]
+      - name: is_special
+        description: True for the special members _Z (not applicable) and _U (unknown).
+      - name: is_inferred
+        description: Always false; every unit code of the facts is a row.
   - name: poc_dim_frequency
     columns:
       - name: frequency
         tests: [not_null, unique]
+      - name: frequency_sk
+        description: Surrogate key, poc_sk('frequency', [frequency]) (macros/poc_keys.sql); never published.
+        tests: [not_null, unique]
+      - name: is_special
+        description: Always false (no special members).
+      - name: is_inferred
+        description: Always false (no inferred members).
   - name: poc_dim_source
+    description: >-
+      The platform's sources from seed source (source.csv), plus the special member _U (unknown) and an inferred row
+      for each source_system of an activated measure that source.csv does not list. catalog/dim_source.parquet takes
+      the seed's rows and the columns before source_sk only (warehouse/publish.py).
     columns:
       - name: source_system
         tests: [not_null, unique]
       - name: register_id
+        # the register id of a source.csv row; the special and inferred rows have none
+        tests:
+          - not_null:
+              config:
+                where: not is_special and not is_inferred
+          - unique:
+              config:
+                where: not is_special and not is_inferred
+      - name: source_sk
+        description: Surrogate key, poc_sk('source', [source_system]) (macros/poc_keys.sql); never published.
         tests: [not_null, unique]
+      - name: is_special
+        description: True for the special member _U (unknown source).
+      - name: is_inferred
+        description: True for a source_system of an activated measure that source.csv does not list (none expected).
   - name: poc_dim_observation_status
     columns:
       - name: observation_status_key
         tests: [not_null, unique]
+      - name: observation_status_sk
+        description: >-
+          Surrogate key, poc_sk('observation_status', [observation_status_key]) (macros/poc_keys.sql); never published.
+        tests: [not_null, unique]
+      - name: is_special
+        description: Always false (no special members).
+      - name: is_inferred
+        description: Always false (no inferred members).
+  - name: poc_dim_sex
+    description: >-
+      Sex (SDMX CL_SEX) from seed sex: F, M, _O (other) and the special members _T, _Z and _U (is_special), plus an
+      inferred row for each sex_key of dim_series that the seed does not list (none expected).
+    columns:
+      - name: sex_key
+        tests: [not_null, unique]
+      - name: sex_sk
+        description: Surrogate key, poc_sk('sex', [sex_key]) (macros/poc_keys.sql); never published.
+        tests: [not_null, unique]
+      - name: is_special
+        description: True for _T (total), _Z (not applicable) and _U (unknown).
+      - name: is_inferred
+        description: True for a sex_key of dim_series that seed sex does not list (names null).
   - name: bridge_kpi_measure
     description: >-
       KPI × activated measure with the units of the KPI layer (Gold redesign P1, #3609; D33): the target unit, the
@@ -173,6 +227,13 @@ models:
     columns:
       - name: concept_key
         tests: [not_null, unique]
+      - name: concept_sk
+        description: Surrogate key, poc_sk('concept', [concept_key]) (macros/poc_keys.sql); never published.
+        tests: [not_null, unique]
+      - name: is_special
+        description: Always false (no special members).
+      - name: is_inferred
+        description: Always false (no inferred members).
   - name: geo_unit
     description: >-
       One row per Polish administrative unit with a PRG boundary (country, voivodeships, powiats, gminas): PRG

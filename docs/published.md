@@ -109,7 +109,7 @@ One Parquet file per Gold catalogue table, with that table's columns.
 
 `warehouse/publish.py` `catalog_tables()` writes each file from its Gold table: dim_kpi ← `gold.kpi`, kpi_measure ←
 `gold.kpi_measure`, kpi_dimension ← `gold.kpi_dimension`, dim_domain ← `gold.domain`, dim_unit ← `gold.unit`,
-dim_source ← `gold.dim_source`, dim_licence ← `gold.licence`, freshness ← `gold.freshness`; a file whose table is
+dim_source ← `gold.dim_source` (its ten columns up to `url`, without the special `_U` row and inferred rows: `CATALOG_COLUMNS`), dim_licence ← `gold.licence`, freshness ← `gold.freshness`; a file whose table is
 not built yet is left out and reported as `missing` in the `gold.publish` annotation. A table whose file is already
 published is not "not built yet": when it cannot be read the run is deferred (v2 Rules below).
 
