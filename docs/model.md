@@ -126,8 +126,10 @@ builder (P3):
 4. `gold.dim_breakdown` is a view over the per-source tables, its list derived from the `gold:` declarations;
    it is what the facts relate to in Power BI and MetricFlow.
 5. Promotion to conformed: a mapping row per source code in `seed_rows/map_<dim>/<source>.csv` (D36: the folder
-   is read by a model of the same name, `gold_stage.map_<dim>`; the older `unit_map` keeps its name) with the
-   columns `source_system`, `source_code`, `<dim>_key`, `match_type` (`exact`, `broader`, `narrower` or `partial`:
+   is read by a model of the same name, `gold_stage.map_<dim>` in `models/gold_stage/seed_rows/`; the older
+   `unit_map` keeps its name) with the columns `source_system`, `source_dimension` (the breakdown's dimension id, so
+   a total such as BDL's "ogółem" maps only in the slot that is the dimension; GUS BDL, whose label positions have
+   no id, writes `<subgroup>:n<k>`), `source_code`, `<dim>_key`, `match_type` (`exact`, `broader`, `narrower` or `partial`:
    how the source code relates to the conformed member) and `evidence` (where the correspondence is stated: the
    producer's code list, an official correspondence table, or the reviewer's reading), plus a column on the
    source's combination dimension; the source code stays in its slot. Only `exact` rows put the conformed key on
@@ -161,22 +163,29 @@ breakdown dimensions. Both counts are taken at the start of P3 (`gold.eurostat_s
 |---|---|---|---|---|
 | geography | yes | yes | yes | no (an unmatched area stays `_X`) |
 | sex | yes | yes | yes | a `sex_key` of `dim_series` missing from seed `sex` |
+| age (P3) | yes | yes | yes | an `age_key` of `map_age` missing from seed `age` |
 | unit | no | yes | yes | no |
 | source | no | no | yes | an activated `source_system` missing from seed `source` |
 | indicator | no | yes | yes | no |
 | frequency, observation status, concept | no | no | no | no |
 
-A total over units or sources is never valid (D33), so those dimensions have no `_T`. A fact computes the key from its
-natural key and never joins the dimension for it (P4). `dim_indicator` carries `additivity` (`additive`,
-`semi_additive_time`, `non_additive`, `unknown`) from `seed_rows/indicator_additivity/` (longest pattern), else
-`non_additive` for a rate unit, else `unknown`.
+Sex and age also have `_X` (not mapped, P3 #3649): the source has the slot, but its code has no `exact` row in
+`map_<dim>`; `_Z` means the dataset has no such dimension and `_T` is the source's own total. A total over units or
+sources is never valid (D33), so those dimensions have no `_T`. A fact computes the key from its natural key and
+never joins the dimension for it (P4). `dim_indicator` carries `additivity` (`additive`, `semi_additive_time`,
+`non_additive`, `unknown`) from `seed_rows/indicator_additivity/` (longest pattern), else `non_additive` for a rate
+unit, else `unknown`.
 
 ### Open checks
 
 Taken before or at the start of the phase that needs them; none of them changes P0.
 
 - Reconcile this bus matrix with bus matrix v2 of design draft 2 (Claude Doc `ACogpKGt46vjsGZhZLNXxq`).
-- The share of source age codes that map `exact` to the conformed age dimension (sizes P3 only).
+- ~~The share of source age codes that map `exact` to the conformed age dimension (sizes P3 only).~~ Answered by
+  P3 PR 2 (#3652): `age` is an interval dimension with CL_AGE-style keys. Exact: GUS DBW 99.7 % of the series in the
+  age dimensions mapped, GUS BDL 51 % of the series in the 69 subgroup slots read as age (the rest are GUS's
+  economic age groups, kept as broader, narrower or partial rows), Eurostat 534 of the 577 age codes of ESTAT:AGE
+  (series counted by PR 4's run summary), dbt sources 65 to 100 % per source.
 - ~~The cross-namespace rename in the R2 Data Catalog (P2).~~ Answered by P2 (D52): a table moves by a rebuild into the
   new namespace, not a rename (`changed.py` fingerprints the schema, so a renamed table is rebuilt anyway); history kept
   only in a table (`poc_snapshot_history`) is read from the old copy on the first build.
@@ -203,7 +212,8 @@ tables and the `poc` namespace stay until the retire Task drops them.
 | `dim_calendar` | calendar 1900–2100 at day grain, ISO weeks, Polish statutory holidays and working days from 1990, period labels and period-start flags; `date_key` is the date (decision D19: no separate `dim_date`) |
 | `dim_geography`, `map_geography` (`gold_stage`) | geography keyed by area (`PL`, `TERC:<code>`, `NUTS:<code>`) with each source's codes as attributes and, for Polish units, the TERYT unit type, gmina type digit, ISO 3166-2 (voivodeships) and TERYT state date, the special members `_T`, `_Z`, `_U`, `_X` (`is_special`), `is_inferred` and the surrogate key `geography_sk` (`poc_sk`, `macros/poc_keys.sql`; never published); every source geography code → `geography_key` (TERYT and PRG codes included) |
 | `geo_unit`, `geo_neighbour` | from the PRG boundaries (`silver.prg_units`): per unit with a boundary (country, voivodeships, powiats, gminas) the PRG area (the country row includes sea waters, `area_includes_sea`), centroid and neighbour count; contiguity pairs of units of the same level, both directions, with the shared border in km (EPSG:2180) and `rook` / `queen` — the spatial weight matrices of the research kit are pivots of it. The geometry itself stays in Silver (published simplified as `geo/<level>.geojson`) |
-| `dim_unit`, `dim_frequency`, `dim_source`, `dim_observation_status`, `dim_sex` | conformed units, frequencies, sources, observation flags and sex (seed `sex`), each with its surrogate key `<dim>_sk` (`poc_sk`; never published), `is_special` and `is_inferred`; special members `_Z`, `_U` (unit), `_U` (source), `_T`, `_Z`, `_U` (sex), none for frequency and flags; inferred rows for a source of an activated measure missing from `source.csv` and a `sex_key` of `dim_series` missing from the seed (none expected); `catalog/dim_source.parquet` keeps the seed's rows and columns |
+| `dim_unit`, `dim_frequency`, `dim_source`, `dim_observation_status`, `dim_sex` | conformed units, frequencies, sources, observation flags and sex (seed `sex`), each with its surrogate key `<dim>_sk` (`poc_sk`; never published), `is_special` and `is_inferred`; special members `_Z`, `_U` (unit), `_U` (source), `_T`, `_Z`, `_U`, `_X` (sex), none for frequency and flags; inferred rows for a source of an activated measure missing from `source.csv` and a `sex_key` of `dim_series` missing from the seed (none expected); `catalog/dim_source.parquet` keeps the seed's rows and columns |
+| `dim_age`, `map_sex`, `map_age` (`gold_stage`) | age classes (seed `age`, P3, #3649): the half-open interval [`age_from`, `age_to`) in `age_unit` (`Y`, `M`, `D`; `age_to` empty = open-ended), the key derived from the bounds in the CL_AGE style (`Y15T64`, `Y_LT15`, `Y_GE65`, `Y15`; test), overlapping classes (a total over ages only through `_T`), `age_sk`, special members `_T`, `_Z`, `_U`, `_X`; the promotion maps of sex and age (rule 5 above; `seed_rows/map_sex/`, `map_age/`), read by P3's combination dimensions |
 | `dim_measure`, `measure_dimensions`, `dim_series` | measure catalogue, the dimensions each measure offers, one row per series (measure × geography × breakdown) |
 | `measure_catalog` | `dim_measure` with the bilingual names of `measure_name` (O47; null until a measure is named); the table zohelo-bi's catalogue reads. A leaf: no model reads it, so a names pull request rebuilds only this table and `measure_name` |
 | `fact_annual`, `fact_semiannual`, `fact_quarterly`, `fact_monthly`, `fact_daily` | observations per series and year / half-year / quarter / month / day (the curated KPI selections; full coverage of every loaded series goes to the per-block tables `<source>_observations`, `_series`, `_measures`, `_geography` of D35, [gold-coverage.md](gold-coverage.md)); with `dim_series` they carry the column `gold_block`, the Gold block model a row came from, and are replaced per block (D39) |

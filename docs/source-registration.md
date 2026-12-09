@@ -222,6 +222,17 @@ definition or unit. A measure without a row is `non_additive` when its conformed
 else `unknown` (a warning per source). A source that adds a KPI aggregated by `sum` (`kpi_v2_map` `aggregation`)
 declares its measures here: a sum KPI with a `non_additive` measure fails `tests/dim_indicator_sum_kpi_additivity.sql`.
 
+Two promotion maps (Gold redesign P3, #3649; docs/model.md "Source-specific dimensions", rule 5), `map_sex` and
+`map_age`: `source_system,source_dimension,source_code,<dim>_key,match_type,evidence`, in `<source_system>.csv` (the
+row names its source); `_shared.csv` is the header line only. A source with a sex or age breakdown adds one row per
+code of that breakdown: `source_dimension` is the breakdown's dimension id as the build writes it (Eurostat `age`, a
+DBW dimension id, a dbt build's key; GUS BDL `<subgroup>:n<k>`), `source_code` the code as written, `<dim>_key` a
+member of seed `sex` or `age` (an age class not yet in `seeds/age.csv` is added there, its key derived from its
+bounds: `tests/age_key_bounds.sql`), `match_type` `exact` only when the code means that member (bounds stated in
+the code or label), else `broader`, `narrower` or `partial`; a code with no conformed counterpart (durations,
+cohorts, class names without bounds) gets no row and becomes `_X`. Their readers are
+`warehouse/models/gold_stage/seed_rows/map_sex.sql` and `map_age.sql` (namespace `gold_stage`).
+
 How the rows reach Gold. The lists are no longer dbt seeds (dbt builds one table per CSV file and cannot union
 files it finds by name). `warehouse/models/gold/seed_rows/<list>.sql` is a dbt model named like the seed was, so
 `ref('kpi')` and `gold.kpi` are unchanged. It reads `seed_rows/<list>/*.csv` from the checkout with DuckDB
@@ -270,7 +281,7 @@ name under `seeds/` fails.
 wrong number of fields, a last line without a line break (what a union merge can leave behind). A list kept as
 rows per source, the same for each file, and: a file that is neither `_shared.csv` nor named after a declared
 source; more rows in `_shared.csv` than at the split (`SEED_ROWS_SHARED` in `ops/repo_check.py`); a row of
-`source`, `kpi_measure`, `kpi_v2_map`, `unit_map` or `indicator_additivity` in another source's file; a key on two rows across the
+`source`, `kpi_measure`, `kpi_v2_map`, `unit_map`, `indicator_additivity`, `map_sex` or `map_age` in another source's file; a key on two rows across the
 files; a header that differs from the other files (an optional trailing column of `SEED_ROWS_OPTIONAL`, such as
 `unit` `symbol_en`, may be left out; a `unit` file that has it needs it on every symbol ending in `.`); a folder without its model, or a model that does not read the
 folder or does not name it in its config meta; a seed CSV put back next to its folder.

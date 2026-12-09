@@ -1,0 +1,552 @@
+age_key,name_en,name_pl,age_from,age_to,age_unit,sort
+_T,all ages,ogółem,,,,1
+Y_LT1,less than 1 year,poniżej 1 roku,0,1,Y,2
+Y_LT2,less than 2 years,poniżej 2 lat,0,2,Y,3
+Y_LT3,less than 3 years,poniżej 3 lat,0,3,Y,4
+Y_LT4,less than 4 years,poniżej 4 lat,0,4,Y,5
+Y_LT5,less than 5 years,poniżej 5 lat,0,5,Y,6
+Y_LT6,less than 6 years,poniżej 6 lat,0,6,Y,7
+Y_LT10,less than 10 years,poniżej 10 lat,0,10,Y,8
+Y_LT11,less than 11 years,poniżej 11 lat,0,11,Y,9
+Y_LT13,less than 13 years,poniżej 13 lat,0,13,Y,10
+Y_LT14,less than 14 years,poniżej 14 lat,0,14,Y,11
+Y_LT15,less than 15 years,poniżej 15 lat,0,15,Y,12
+Y_LT16,less than 16 years,poniżej 16 lat,0,16,Y,13
+Y_LT17,less than 17 years,poniżej 17 lat,0,17,Y,14
+Y_LT18,less than 18 years,poniżej 18 lat,0,18,Y,15
+Y_LT20,less than 20 years,poniżej 20 lat,0,20,Y,16
+Y_LT25,less than 25 years,poniżej 25 lat,0,25,Y,17
+Y_LT30,less than 30 years,poniżej 30 lat,0,30,Y,18
+Y_LT35,less than 35 years,poniżej 35 lat,0,35,Y,19
+Y_LT36,less than 36 years,poniżej 36 lat,0,36,Y,20
+Y_LT40,less than 40 years,poniżej 40 lat,0,40,Y,21
+Y_LT41,less than 41 years,poniżej 41 lat,0,41,Y,22
+Y_LT45,less than 45 years,poniżej 45 lat,0,45,Y,23
+Y_LT46,less than 46 years,poniżej 46 lat,0,46,Y,24
+Y_LT55,less than 55 years,poniżej 55 lat,0,55,Y,25
+Y_LT60,less than 60 years,poniżej 60 lat,0,60,Y,26
+Y_LT65,less than 65 years,poniżej 65 lat,0,65,Y,27
+Y_LT70,less than 70 years,poniżej 70 lat,0,70,Y,28
+Y_LT75,less than 75 years,poniżej 75 lat,0,75,Y,29
+Y1,1 year,1 rok,1,2,Y,30
+Y1T2,1 to 2 years,1–2 lata,1,3,Y,31
+Y1T3,1 to 3 years,1–3 lata,1,4,Y,32
+Y1T4,1 to 4 years,1–4 lata,1,5,Y,33
+Y1T5,1 to 5 years,1–5 lat,1,6,Y,34
+Y1T9,1 to 9 years,1–9 lat,1,10,Y,35
+Y1T14,1 to 14 years,1–14 lat,1,15,Y,36
+Y1T15,1 to 15 years,1–15 lat,1,16,Y,37
+Y_GE1,1 year or over,1 rok i więcej,1,,Y,38
+Y2,2 years,2 lata,2,3,Y,39
+Y2T3,2 to 3 years,2–3 lata,2,4,Y,40
+Y2T4,2 to 4 years,2–4 lata,2,5,Y,41
+Y2T5,2 to 5 years,2–5 lat,2,6,Y,42
+Y_GE2,2 years or over,2 lata i więcej,2,,Y,43
+Y3,3 years,3 lata,3,4,Y,44
+Y3T4,3 to 4 years,3–4 lata,3,5,Y,45
+Y3T5,3 to 5 years,3–5 lat,3,6,Y,46
+Y3T6,3 to 6 years,3–6 lat,3,7,Y,47
+Y3T7,3 to 7 years,3–7 lat,3,8,Y,48
+Y3T9,3 to 9 years,3–9 lat,3,10,Y,49
+Y_GE3,3 years or over,3 lata i więcej,3,,Y,50
+Y4,4 years,4 lata,4,5,Y,51
+Y4T5,4 to 5 years,4–5 lat,4,6,Y,52
+Y4T6,4 to 6 years,4–6 lat,4,7,Y,53
+Y_GE4,4 years or over,4 lata i więcej,4,,Y,54
+Y5,5 years,5 lat,5,6,Y,55
+Y5T9,5 to 9 years,5–9 lat,5,10,Y,56
+Y5T10,5 to 10 years,5–10 lat,5,11,Y,57
+Y5T11,5 to 11 years,5–11 lat,5,12,Y,58
+Y5T12,5 to 12 years,5–12 lat,5,13,Y,59
+Y5T14,5 to 14 years,5–14 lat,5,15,Y,60
+Y5T29,5 to 29 years,5–29 lat,5,30,Y,61
+Y_GE5,5 years or over,5 lat i więcej,5,,Y,62
+Y6,6 years,6 lat,6,7,Y,63
+Y6T7,6 to 7 years,6–7 lat,6,8,Y,64
+Y6T9,6 to 9 years,6–9 lat,6,10,Y,65
+Y6T10,6 to 10 years,6–10 lat,6,11,Y,66
+Y6T11,6 to 11 years,6–11 lat,6,12,Y,67
+Y6T12,6 to 12 years,6–12 lat,6,13,Y,68
+Y7,7 years,7 lat,7,8,Y,69
+Y7T9,7 to 9 years,7–9 lat,7,10,Y,70
+Y7T12,7 to 12 years,7–12 lat,7,13,Y,71
+Y7T13,7 to 13 years,7–13 lat,7,14,Y,72
+Y7T14,7 to 14 years,7–14 lat,7,15,Y,73
+Y7T15,7 to 15 years,7–15 lat,7,16,Y,74
+Y8,8 years,8 lat,8,9,Y,75
+Y8T9,8 to 9 years,8–9 lat,8,10,Y,76
+Y9,9 years,9 lat,9,10,Y,77
+Y10,10 years,10 lat,10,11,Y,78
+Y10T11,10 to 11 years,10–11 lat,10,12,Y,79
+Y10T13,10 to 13 years,10–13 lat,10,14,Y,80
+Y10T14,10 to 14 years,10–14 lat,10,15,Y,81
+Y10T15,10 to 15 years,10–15 lat,10,16,Y,82
+Y10T19,10 to 19 years,10–19 lat,10,20,Y,83
+Y10T20,10 to 20 years,10–20 lat,10,21,Y,84
+Y10T29,10 to 29 years,10–29 lat,10,30,Y,85
+Y_GE10,10 years or over,10 lat i więcej,10,,Y,86
+Y11,11 years,11 lat,11,12,Y,87
+Y11T15,11 to 15 years,11–15 lat,11,16,Y,88
+Y12,12 years,12 lat,12,13,Y,89
+Y12T13,12 to 13 years,12–13 lat,12,14,Y,90
+Y12T15,12 to 15 years,12–15 lat,12,16,Y,91
+Y12T16,12 to 16 years,12–16 lat,12,17,Y,92
+Y12T17,12 to 17 years,12–17 lat,12,18,Y,93
+Y12T49,12 to 49 years,12–49 lat,12,50,Y,94
+Y_GE12,12 years or over,12 lat i więcej,12,,Y,95
+Y13,13 years,13 lat,13,14,Y,96
+Y13T15,13 to 15 years,13–15 lat,13,16,Y,97
+Y13T16,13 to 16 years,13–16 lat,13,17,Y,98
+Y13T18,13 to 18 years,13–18 lat,13,19,Y,99
+Y14,14 years,14 lat,14,15,Y,100
+Y14T15,14 to 15 years,14–15 lat,14,16,Y,101
+Y14T17,14 to 17 years,14–17 lat,14,18,Y,102
+Y15,15 years,15 lat,15,16,Y,103
+Y15T17,15 to 17 years,15–17 lat,15,18,Y,104
+Y15T18,15 to 18 years,15–18 lat,15,19,Y,105
+Y15T19,15 to 19 years,15–19 lat,15,20,Y,106
+Y15T20,15 to 20 years,15–20 lat,15,21,Y,107
+Y15T24,15 to 24 years,15–24 lata,15,25,Y,108
+Y15T29,15 to 29 years,15–29 lat,15,30,Y,109
+Y15T30,15 to 30 years,15–30 lat,15,31,Y,110
+Y15T34,15 to 34 years,15–34 lata,15,35,Y,111
+Y15T39,15 to 39 years,15–39 lat,15,40,Y,112
+Y15T44,15 to 44 years,15–44 lata,15,45,Y,113
+Y15T49,15 to 49 years,15–49 lat,15,50,Y,114
+Y15T59,15 to 59 years,15–59 lat,15,60,Y,115
+Y15T64,15 to 64 years,15–64 lata,15,65,Y,116
+Y15T69,15 to 69 years,15–69 lat,15,70,Y,117
+Y15T74,15 to 74 years,15–74 lata,15,75,Y,118
+Y15T89,15 to 89 years,15–89 lat,15,90,Y,119
+Y15T99,15 to 99 years,15–99 lat,15,100,Y,120
+Y_GE15,15 years or over,15 lat i więcej,15,,Y,121
+Y16,16 years,16 lat,16,17,Y,122
+Y16T17,16 to 17 years,16–17 lat,16,18,Y,123
+Y16T18,16 to 18 years,16–18 lat,16,19,Y,124
+Y16T19,16 to 19 years,16–19 lat,16,20,Y,125
+Y16T24,16 to 24 years,16–24 lata,16,25,Y,126
+Y16T29,16 to 29 years,16–29 lat,16,30,Y,127
+Y16T34,16 to 34 years,16–34 lata,16,35,Y,128
+Y16T44,16 to 44 years,16–44 lata,16,45,Y,129
+Y16T64,16 to 64 years,16–64 lata,16,65,Y,130
+Y16T74,16 to 74 years,16–74 lata,16,75,Y,131
+Y16T89,16 to 89 years,16–89 lat,16,90,Y,132
+Y_GE16,16 years or over,16 lat i więcej,16,,Y,133
+Y17,17 years,17 lat,17,18,Y,134
+Y17T18,17 to 18 years,17–18 lat,17,19,Y,135
+Y17T20,17 to 20 years,17–20 lat,17,21,Y,136
+Y17T21,17 to 21 years,17–21 lat,17,22,Y,137
+Y18,18 years,18 lat,18,19,Y,138
+Y18T19,18 to 19 years,18–19 lat,18,20,Y,139
+Y18T24,18 to 24 years,18–24 lata,18,25,Y,140
+Y18T29,18 to 29 years,18–29 lat,18,30,Y,141
+Y18T34,18 to 34 years,18–34 lata,18,35,Y,142
+Y18T39,18 to 39 years,18–39 lat,18,40,Y,143
+Y18T44,18 to 44 years,18–44 lata,18,45,Y,144
+Y18T49,18 to 49 years,18–49 lat,18,50,Y,145
+Y18T54,18 to 54 years,18–54 lata,18,55,Y,146
+Y18T59,18 to 59 years,18–59 lat,18,60,Y,147
+Y18T64,18 to 64 years,18–64 lata,18,65,Y,148
+Y18T69,18 to 69 years,18–69 lat,18,70,Y,149
+Y18T74,18 to 74 years,18–74 lata,18,75,Y,150
+Y_GE18,18 years or over,18 lat i więcej,18,,Y,151
+Y19,19 years,19 lat,19,20,Y,152
+Y19T24,19 to 24 years,19–24 lata,19,25,Y,153
+Y20,20 years,20 lat,20,21,Y,154
+Y20T22,20 to 22 years,20–22 lata,20,23,Y,155
+Y20T24,20 to 24 years,20–24 lata,20,25,Y,156
+Y20T29,20 to 29 years,20–29 lat,20,30,Y,157
+Y20T34,20 to 34 years,20–34 lata,20,35,Y,158
+Y20T39,20 to 39 years,20–39 lat,20,40,Y,159
+Y20T49,20 to 49 years,20–49 lat,20,50,Y,160
+Y20T59,20 to 59 years,20–59 lat,20,60,Y,161
+Y20T64,20 to 64 years,20–64 lata,20,65,Y,162
+Y20T69,20 to 69 years,20–69 lat,20,70,Y,163
+Y20T74,20 to 74 years,20–74 lata,20,75,Y,164
+Y20T89,20 to 89 years,20–89 lat,20,90,Y,165
+Y_GE20,20 years or over,20 lat i więcej,20,,Y,166
+Y21,21 years,21 lat,21,22,Y,167
+Y21T24,21 to 24 years,21–24 lata,21,25,Y,168
+Y_GE21,21 years or over,21 lat i więcej,21,,Y,169
+Y22,22 years,22 lata,22,23,Y,170
+Y22T24,22 to 24 years,22–24 lata,22,25,Y,171
+Y23,23 years,23 lata,23,24,Y,172
+Y23T24,23 to 24 years,23–24 lata,23,25,Y,173
+Y24,24 years,24 lata,24,25,Y,174
+Y25,25 years,25 lat,25,26,Y,175
+Y25T29,25 to 29 years,25–29 lat,25,30,Y,176
+Y25T34,25 to 34 years,25–34 lata,25,35,Y,177
+Y25T39,25 to 39 years,25–39 lat,25,40,Y,178
+Y25T44,25 to 44 years,25–44 lata,25,45,Y,179
+Y25T49,25 to 49 years,25–49 lat,25,50,Y,180
+Y25T54,25 to 54 years,25–54 lata,25,55,Y,181
+Y25T59,25 to 59 years,25–59 lat,25,60,Y,182
+Y25T64,25 to 64 years,25–64 lata,25,65,Y,183
+Y25T69,25 to 69 years,25–69 lat,25,70,Y,184
+Y25T74,25 to 74 years,25–74 lata,25,75,Y,185
+Y25T89,25 to 89 years,25–89 lat,25,90,Y,186
+Y_GE25,25 years or over,25 lat i więcej,25,,Y,187
+Y26,26 years,26 lat,26,27,Y,188
+Y27,27 years,27 lat,27,28,Y,189
+Y28,28 years,28 lat,28,29,Y,190
+Y29,29 years,29 lat,29,30,Y,191
+Y30,30 years,30 lat,30,31,Y,192
+Y30T34,30 to 34 years,30–34 lata,30,35,Y,193
+Y30T39,30 to 39 years,30–39 lat,30,40,Y,194
+Y30T44,30 to 44 years,30–44 lata,30,45,Y,195
+Y30T49,30 to 49 years,30–49 lat,30,50,Y,196
+Y30T54,30 to 54 years,30–54 lata,30,55,Y,197
+Y30T64,30 to 64 years,30–64 lata,30,65,Y,198
+Y30T69,30 to 69 years,30–69 lat,30,70,Y,199
+Y30T74,30 to 74 years,30–74 lata,30,75,Y,200
+Y_GE30,30 years or over,30 lat i więcej,30,,Y,201
+Y31,31 years,31 lat,31,32,Y,202
+Y32,32 years,32 lata,32,33,Y,203
+Y33,33 years,33 lata,33,34,Y,204
+Y34,34 years,34 lata,34,35,Y,205
+Y35,35 years,35 lat,35,36,Y,206
+Y35T39,35 to 39 years,35–39 lat,35,40,Y,207
+Y35T44,35 to 44 years,35–44 lata,35,45,Y,208
+Y35T49,35 to 49 years,35–49 lat,35,50,Y,209
+Y35T54,35 to 54 years,35–54 lata,35,55,Y,210
+Y35T64,35 to 64 years,35–64 lata,35,65,Y,211
+Y35T74,35 to 74 years,35–74 lata,35,75,Y,212
+Y_GE35,35 years or over,35 lat i więcej,35,,Y,213
+Y36,36 years,36 lat,36,37,Y,214
+Y36T55,36 to 55 years,36–55 lat,36,56,Y,215
+Y37,37 years,37 lat,37,38,Y,216
+Y38,38 years,38 lat,38,39,Y,217
+Y39,39 years,39 lat,39,40,Y,218
+Y40,40 years,40 lat,40,41,Y,219
+Y40T44,40 to 44 years,40–44 lata,40,45,Y,220
+Y40T49,40 to 49 years,40–49 lat,40,50,Y,221
+Y40T54,40 to 54 years,40–54 lata,40,55,Y,222
+Y40T59,40 to 59 years,40–59 lat,40,60,Y,223
+Y40T64,40 to 64 years,40–64 lata,40,65,Y,224
+Y_GE40,40 years or over,40 lat i więcej,40,,Y,225
+Y41,41 years,41 lat,41,42,Y,226
+Y41T50,41 to 50 years,41–50 lat,41,51,Y,227
+Y_GE41,41 years or over,41 lat i więcej,41,,Y,228
+Y42,42 years,42 lata,42,43,Y,229
+Y43,43 years,43 lata,43,44,Y,230
+Y44,44 years,44 lata,44,45,Y,231
+Y45,45 years,45 lat,45,46,Y,232
+Y45T49,45 to 49 years,45–49 lat,45,50,Y,233
+Y45T54,45 to 54 years,45–54 lata,45,55,Y,234
+Y45T59,45 to 59 years,45–59 lat,45,60,Y,235
+Y45T64,45 to 64 years,45–64 lata,45,65,Y,236
+Y45T74,45 to 74 years,45–74 lata,45,75,Y,237
+Y_GE45,45 years or over,45 lat i więcej,45,,Y,238
+Y46,46 years,46 lat,46,47,Y,239
+Y_GE46,46 years or over,46 lat i więcej,46,,Y,240
+Y47,47 years,47 lat,47,48,Y,241
+Y48,48 years,48 lat,48,49,Y,242
+Y_GE48,48 years or over,48 lat i więcej,48,,Y,243
+Y49,49 years,49 lat,49,50,Y,244
+Y_GE49,49 years or over,49 lat i więcej,49,,Y,245
+Y50,50 years,50 lat,50,51,Y,246
+Y50T54,50 to 54 years,50–54 lata,50,55,Y,247
+Y50T59,50 to 59 years,50–59 lat,50,60,Y,248
+Y50T64,50 to 64 years,50–64 lata,50,65,Y,249
+Y50T69,50 to 69 years,50–69 lat,50,70,Y,250
+Y50T74,50 to 74 years,50–74 lata,50,75,Y,251
+Y50T89,50 to 89 years,50–89 lat,50,90,Y,252
+Y_GE50,50 years or over,50 lat i więcej,50,,Y,253
+Y51,51 years,51 lat,51,52,Y,254
+Y_GE51,51 years or over,51 lat i więcej,51,,Y,255
+Y52,52 years,52 lata,52,53,Y,256
+Y53,53 years,53 lata,53,54,Y,257
+Y54,54 years,54 lata,54,55,Y,258
+Y55,55 years,55 lat,55,56,Y,259
+Y55T59,55 to 59 years,55–59 lat,55,60,Y,260
+Y55T64,55 to 64 years,55–64 lata,55,65,Y,261
+Y55T69,55 to 69 years,55–69 lat,55,70,Y,262
+Y55T74,55 to 74 years,55–74 lata,55,75,Y,263
+Y55T89,55 to 89 years,55–89 lat,55,90,Y,264
+Y_GE55,55 years or over,55 lat i więcej,55,,Y,265
+Y56,56 years,56 lat,56,57,Y,266
+Y_GE56,56 years or over,56 lat i więcej,56,,Y,267
+Y57,57 years,57 lat,57,58,Y,268
+Y58,58 years,58 lat,58,59,Y,269
+Y59,59 years,59 lat,59,60,Y,270
+Y60,60 years,60 lat,60,61,Y,271
+Y60T64,60 to 64 years,60–64 lata,60,65,Y,272
+Y60T69,60 to 69 years,60–69 lat,60,70,Y,273
+Y60T74,60 to 74 years,60–74 lata,60,75,Y,274
+Y60T79,60 to 79 years,60–79 lat,60,80,Y,275
+Y60T89,60 to 89 years,60–89 lat,60,90,Y,276
+Y_GE60,60 years or over,60 lat i więcej,60,,Y,277
+Y61,61 years,61 lat,61,62,Y,278
+Y61T74,61 to 74 years,61–74 lata,61,75,Y,279
+Y62,62 years,62 lata,62,63,Y,280
+Y63,63 years,63 lata,63,64,Y,281
+Y64,64 years,64 lata,64,65,Y,282
+Y65,65 years,65 lat,65,66,Y,283
+Y65T69,65 to 69 years,65–69 lat,65,70,Y,284
+Y65T74,65 to 74 years,65–74 lata,65,75,Y,285
+Y65T79,65 to 79 years,65–79 lat,65,80,Y,286
+Y65T84,65 to 84 years,65–84 lata,65,85,Y,287
+Y65T89,65 to 89 years,65–89 lat,65,90,Y,288
+Y65T99,65 to 99 years,65–99 lat,65,100,Y,289
+Y_GE65,65 years or over,65 lat i więcej,65,,Y,290
+Y66,66 years,66 lat,66,67,Y,291
+Y67,67 years,67 lat,67,68,Y,292
+Y68,68 years,68 lat,68,69,Y,293
+Y69,69 years,69 lat,69,70,Y,294
+Y70,70 years,70 lat,70,71,Y,295
+Y70T74,70 to 74 years,70–74 lata,70,75,Y,296
+Y70T79,70 to 79 years,70–79 lat,70,80,Y,297
+Y_GE70,70 years or over,70 lat i więcej,70,,Y,298
+Y71,71 years,71 lat,71,72,Y,299
+Y72,72 years,72 lata,72,73,Y,300
+Y73,73 years,73 lata,73,74,Y,301
+Y74,74 years,74 lata,74,75,Y,302
+Y75,75 years,75 lat,75,76,Y,303
+Y75T79,75 to 79 years,75–79 lat,75,80,Y,304
+Y75T84,75 to 84 years,75–84 lata,75,85,Y,305
+Y75T89,75 to 89 years,75–89 lat,75,90,Y,306
+Y_GE75,75 years or over,75 lat i więcej,75,,Y,307
+Y76,76 years,76 lat,76,77,Y,308
+Y77,77 years,77 lat,77,78,Y,309
+Y78,78 years,78 lat,78,79,Y,310
+Y79,79 years,79 lat,79,80,Y,311
+Y80,80 years,80 lat,80,81,Y,312
+Y80T84,80 to 84 years,80–84 lata,80,85,Y,313
+Y80T89,80 to 89 years,80–89 lat,80,90,Y,314
+Y_GE80,80 years or over,80 lat i więcej,80,,Y,315
+Y81,81 years,81 lat,81,82,Y,316
+Y82,82 years,82 lata,82,83,Y,317
+Y83,83 years,83 lata,83,84,Y,318
+Y84,84 years,84 lata,84,85,Y,319
+Y85,85 years,85 lat,85,86,Y,320
+Y85T89,85 to 89 years,85–89 lat,85,90,Y,321
+Y_GE85,85 years or over,85 lat i więcej,85,,Y,322
+Y86,86 years,86 lat,86,87,Y,323
+Y87,87 years,87 lat,87,88,Y,324
+Y88,88 years,88 lat,88,89,Y,325
+Y89,89 years,89 lat,89,90,Y,326
+Y90,90 years,90 lat,90,91,Y,327
+Y90T94,90 to 94 years,90–94 lata,90,95,Y,328
+Y_GE90,90 years or over,90 lat i więcej,90,,Y,329
+Y91,91 years,91 lat,91,92,Y,330
+Y_GE91,91 years or over,91 lat i więcej,91,,Y,331
+Y92,92 years,92 lata,92,93,Y,332
+Y93,93 years,93 lata,93,94,Y,333
+Y94,94 years,94 lata,94,95,Y,334
+Y95,95 years,95 lat,95,96,Y,335
+Y95T99,95 to 99 years,95–99 lat,95,100,Y,336
+Y_GE95,95 years or over,95 lat i więcej,95,,Y,337
+Y96,96 years,96 lat,96,97,Y,338
+Y97,97 years,97 lat,97,98,Y,339
+Y98,98 years,98 lat,98,99,Y,340
+Y99,99 years,99 lat,99,100,Y,341
+Y_GE99,99 years or over,99 lat i więcej,99,,Y,342
+Y100,100 years,100 lat,100,101,Y,343
+Y_GE100,100 years or over,100 lat i więcej,100,,Y,344
+Y101,101 years,101 lat,101,102,Y,345
+Y_GE101,101 years or over,101 lat i więcej,101,,Y,346
+Y102,102 years,102 lata,102,103,Y,347
+Y103,103 years,103 lata,103,104,Y,348
+Y104,104 years,104 lata,104,105,Y,349
+Y105,105 years,105 lat,105,106,Y,350
+Y106,106 years,106 lat,106,107,Y,351
+Y107,107 years,107 lat,107,108,Y,352
+Y108,108 years,108 lat,108,109,Y,353
+Y109,109 years,109 lat,109,110,Y,354
+Y110,110 years,110 lat,110,111,Y,355
+Y_GE110,110 years or over,110 lat i więcej,110,,Y,356
+M_LT1,less than 1 month,poniżej 1 miesiąca,0,1,M,357
+M_LT2,less than 2 months,poniżej 2 miesięcy,0,2,M,358
+M_LT3,less than 3 months,poniżej 3 miesięcy,0,3,M,359
+M_LT4,less than 4 months,poniżej 4 miesięcy,0,4,M,360
+M_LT6,less than 6 months,poniżej 6 miesięcy,0,6,M,361
+M_LT7,less than 7 months,poniżej 7 miesięcy,0,7,M,362
+M_LT12,less than 12 months,poniżej 12 miesięcy,0,12,M,363
+M1,1 month,1 miesiąc,1,2,M,364
+M1T2,1 to 2 months,1–2 miesiące,1,3,M,365
+M1T3,1 to 3 months,1–3 miesiące,1,4,M,366
+M1T6,1 to 6 months,1–6 miesięcy,1,7,M,367
+M1T12,1 to 12 months,1–12 miesięcy,1,13,M,368
+M_GE1,1 month or over,1 miesiąc i więcej,1,,M,369
+M2,2 months,2 miesiące,2,3,M,370
+M3,3 months,3 miesiące,3,4,M,371
+M3T4,3 to 4 months,3–4 miesiące,3,5,M,372
+M3T5,3 to 5 months,3–5 miesięcy,3,6,M,373
+M3T6,3 to 6 months,3–6 miesięcy,3,7,M,374
+M3T12,3 to 12 months,3–12 miesięcy,3,13,M,375
+M3T23,3 to 23 months,3–23 miesiące,3,24,M,376
+M_GE3,3 months or over,3 miesiące i więcej,3,,M,377
+M4,4 months,4 miesiące,4,5,M,378
+M4T6,4 to 6 months,4–6 miesięcy,4,7,M,379
+M5,5 months,5 miesięcy,5,6,M,380
+M5T6,5 to 6 months,5–6 miesięcy,5,7,M,381
+M6,6 months,6 miesięcy,6,7,M,382
+M6T9,6 to 9 months,6–9 miesięcy,6,10,M,383
+M6T11,6 to 11 months,6–11 miesięcy,6,12,M,384
+M6T12,6 to 12 months,6–12 miesięcy,6,13,M,385
+M_GE6,6 months or over,6 miesięcy i więcej,6,,M,386
+M7,7 months,7 miesięcy,7,8,M,387
+M7T9,7 to 9 months,7–9 miesięcy,7,10,M,388
+M7T12,7 to 12 months,7–12 miesięcy,7,13,M,389
+M8,8 months,8 miesięcy,8,9,M,390
+M9,9 months,9 miesięcy,9,10,M,391
+M10,10 months,10 miesięcy,10,11,M,392
+M_GE10,10 months or over,10 miesięcy i więcej,10,,M,393
+M11,11 months,11 miesięcy,11,12,M,394
+M12,12 months,12 miesięcy,12,13,M,395
+M12T17,12 to 17 months,12–17 miesięcy,12,18,M,396
+M12T23,12 to 23 months,12–23 miesiące,12,24,M,397
+M12T36,12 to 36 months,12–36 miesięcy,12,37,M,398
+M_GE12,12 months or over,12 miesięcy i więcej,12,,M,399
+M13,13 months,13 miesięcy,13,14,M,400
+M13T18,13 to 18 months,13–18 miesięcy,13,19,M,401
+M13T39,13 to 39 months,13–39 miesięcy,13,40,M,402
+M14,14 months,14 miesięcy,14,15,M,403
+M15,15 months,15 miesięcy,15,16,M,404
+M16,16 months,16 miesięcy,16,17,M,405
+M17,17 months,17 miesięcy,17,18,M,406
+M18,18 months,18 miesięcy,18,19,M,407
+M18T23,18 to 23 months,18–23 miesiące,18,24,M,408
+M19,19 months,19 miesięcy,19,20,M,409
+M19T24,19 to 24 months,19–24 miesiące,19,25,M,410
+M20,20 months,20 miesięcy,20,21,M,411
+M21,21 months,21 miesięcy,21,22,M,412
+M22,22 months,22 miesiące,22,23,M,413
+M23,23 months,23 miesiące,23,24,M,414
+M24,24 months,24 miesiące,24,25,M,415
+M24T35,24 to 35 months,24–35 miesięcy,24,36,M,416
+M24T47,24 to 47 months,24–47 miesięcy,24,48,M,417
+M24T59,24 to 59 months,24–59 miesięcy,24,60,M,418
+M_GE24,24 months or over,24 miesiące i więcej,24,,M,419
+M25,25 months,25 miesięcy,25,26,M,420
+M25T36,25 to 36 months,25–36 miesięcy,25,37,M,421
+M26,26 months,26 miesięcy,26,27,M,422
+M27,27 months,27 miesięcy,27,28,M,423
+M28,28 months,28 miesięcy,28,29,M,424
+M29,29 months,29 miesięcy,29,30,M,425
+M30,30 months,30 miesięcy,30,31,M,426
+M31,31 months,31 miesięcy,31,32,M,427
+M32,32 months,32 miesiące,32,33,M,428
+M33,33 months,33 miesiące,33,34,M,429
+M34,34 months,34 miesiące,34,35,M,430
+M35,35 months,35 miesięcy,35,36,M,431
+M36,36 months,36 miesięcy,36,37,M,432
+M_GE36,36 months or over,36 miesięcy i więcej,36,,M,433
+M37,37 months,37 miesięcy,37,38,M,434
+M38,38 months,38 miesięcy,38,39,M,435
+M39,39 months,39 miesięcy,39,40,M,436
+M40,40 months,40 miesięcy,40,41,M,437
+M41,41 months,41 miesięcy,41,42,M,438
+M42,42 months,42 miesiące,42,43,M,439
+M43,43 months,43 miesiące,43,44,M,440
+M44,44 months,44 miesiące,44,45,M,441
+M45,45 months,45 miesięcy,45,46,M,442
+M46,46 months,46 miesięcy,46,47,M,443
+M47,47 months,47 miesięcy,47,48,M,444
+M48,48 months,48 miesięcy,48,49,M,445
+M_GE48,48 months or over,48 miesięcy i więcej,48,,M,446
+M49,49 months,49 miesięcy,49,50,M,447
+M50,50 months,50 miesięcy,50,51,M,448
+M51,51 months,51 miesięcy,51,52,M,449
+M52,52 months,52 miesiące,52,53,M,450
+M53,53 months,53 miesiące,53,54,M,451
+M54,54 months,54 miesiące,54,55,M,452
+M55,55 months,55 miesięcy,55,56,M,453
+M56,56 months,56 miesięcy,56,57,M,454
+M57,57 months,57 miesięcy,57,58,M,455
+M58,58 months,58 miesięcy,58,59,M,456
+M59,59 months,59 miesięcy,59,60,M,457
+M60,60 months,60 miesięcy,60,61,M,458
+M_GE60,60 months or over,60 miesięcy i więcej,60,,M,459
+M61,61 months,61 miesięcy,61,62,M,460
+M62,62 months,62 miesiące,62,63,M,461
+M63,63 months,63 miesiące,63,64,M,462
+M64,64 months,64 miesiące,64,65,M,463
+M65,65 months,65 miesięcy,65,66,M,464
+M66,66 months,66 miesięcy,66,67,M,465
+M67,67 months,67 miesięcy,67,68,M,466
+M68,68 months,68 miesięcy,68,69,M,467
+M69,69 months,69 miesięcy,69,70,M,468
+M70,70 months,70 miesięcy,70,71,M,469
+M71,71 months,71 miesięcy,71,72,M,470
+M72,72 months,72 miesiące,72,73,M,471
+M73,73 months,73 miesiące,73,74,M,472
+M74,74 months,74 miesiące,74,75,M,473
+M75,75 months,75 miesięcy,75,76,M,474
+M76,76 months,76 miesięcy,76,77,M,475
+M77,77 months,77 miesięcy,77,78,M,476
+M78,78 months,78 miesięcy,78,79,M,477
+M79,79 months,79 miesięcy,79,80,M,478
+M80,80 months,80 miesięcy,80,81,M,479
+M81,81 months,81 miesięcy,81,82,M,480
+M82,82 months,82 miesiące,82,83,M,481
+M83,83 months,83 miesiące,83,84,M,482
+M84,84 months,84 miesiące,84,85,M,483
+M85,85 months,85 miesięcy,85,86,M,484
+M86,86 months,86 miesięcy,86,87,M,485
+M87,87 months,87 miesięcy,87,88,M,486
+M88,88 months,88 miesięcy,88,89,M,487
+M89,89 months,89 miesięcy,89,90,M,488
+M90,90 months,90 miesięcy,90,91,M,489
+M91,91 months,91 miesięcy,91,92,M,490
+M92,92 months,92 miesiące,92,93,M,491
+M93,93 months,93 miesiące,93,94,M,492
+M94,94 months,94 miesiące,94,95,M,493
+M95,95 months,95 miesięcy,95,96,M,494
+M96,96 months,96 miesięcy,96,97,M,495
+M97,97 months,97 miesięcy,97,98,M,496
+M98,98 months,98 miesięcy,98,99,M,497
+M99,99 months,99 miesięcy,99,100,M,498
+M100,100 months,100 miesięcy,100,101,M,499
+M101,101 months,101 miesięcy,101,102,M,500
+M102,102 months,102 miesiące,102,103,M,501
+M103,103 months,103 miesiące,103,104,M,502
+M104,104 months,104 miesiące,104,105,M,503
+M105,105 months,105 miesięcy,105,106,M,504
+M106,106 months,106 miesięcy,106,107,M,505
+M107,107 months,107 miesięcy,107,108,M,506
+M108,108 months,108 miesięcy,108,109,M,507
+M109,109 months,109 miesięcy,109,110,M,508
+M110,110 months,110 miesięcy,110,111,M,509
+M111,111 months,111 miesięcy,111,112,M,510
+M112,112 months,112 miesięcy,112,113,M,511
+M113,113 months,113 miesięcy,113,114,M,512
+M114,114 months,114 miesięcy,114,115,M,513
+M115,115 months,115 miesięcy,115,116,M,514
+M116,116 months,116 miesięcy,116,117,M,515
+M117,117 months,117 miesięcy,117,118,M,516
+M118,118 months,118 miesięcy,118,119,M,517
+M119,119 months,119 miesięcy,119,120,M,518
+D_LT1,less than 1 day,poniżej 1 dnia,0,1,D,519
+D_LT2,less than 2 days,poniżej 2 dni,0,2,D,520
+D_LT4,less than 4 days,poniżej 4 dni,0,4,D,521
+D_LT7,less than 7 days,poniżej 7 dni,0,7,D,522
+D_LT28,less than 28 days,poniżej 28 dni,0,28,D,523
+D1T3,1 to 3 days,1–3 dni,1,4,D,524
+D1T6,1 to 6 days,1–6 dni,1,7,D,525
+D1T7,1 to 7 days,1–7 dni,1,8,D,526
+D1T90,1 to 90 days,1–90 dni,1,91,D,527
+D2T3,2 to 3 days,2–3 dni,2,4,D,528
+D4T5,4 to 5 days,4–5 dni,4,6,D,529
+D4T6,4 to 6 days,4–6 dni,4,7,D,530
+D_GE4,4 days or over,4 dni i więcej,4,,D,531
+D6T9,6 to 9 days,6–9 dni,6,10,D,532
+D7T13,7 to 13 days,7–13 dni,7,14,D,533
+D7T27,7 to 27 days,7–27 dni,7,28,D,534
+D8T35,8 to 35 days,8–35 dni,8,36,D,535
+D10T19,10 to 19 days,10–19 dni,10,20,D,536
+D14T20,14 to 20 days,14–20 dni,14,21,D,537
+D14T29,14 to 29 days,14–29 dni,14,30,D,538
+D_GE14,14 days or over,14 dni i więcej,14,,D,539
+D_GE20,20 days or over,20 dni i więcej,20,,D,540
+D21T27,21 to 27 days,21–27 dni,21,28,D,541
+D21T29,21 to 29 days,21–29 dni,21,30,D,542
+D_GE21,21 days or over,21 dni i więcej,21,,D,543
+D28T60,28 to 60 days,28–60 dni,28,61,D,544
+D28T364,28 to 364 days,28–364 dni,28,365,D,545
+D91T180,91 to 180 days,91–180 dni,91,181,D,546
+D181T360,181 to 360 days,181–360 dni,181,361,D,547
+D_GE361,361 days or over,361 dni i więcej,361,,D,548
+_U,unknown,nieznany,,,,549
+_Z,not applicable,nie dotyczy,,,,550
+_X,not mapped,nie przypisano,,,,551

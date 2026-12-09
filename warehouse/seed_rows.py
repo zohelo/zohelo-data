@@ -3,7 +3,8 @@
 A list every source adds rows to (source, licence, kpi, kpi_measure, kpi_v2_map, unit, unit_map, unit_decimals)
 is a folder of CSV files with one header: ``_shared.csv`` holds the rows from before the split and takes no new
 ones; a source's rows are in ``<source_system>.csv``. Two pull requests that add rows therefore never edit the
-same file. The dbt model ``models/gold/seed_rows/<name>.sql`` reads the folder into ``gold.<name>``; Python reads
+same file. The dbt model ``models/gold/seed_rows/<name>.sql`` reads the folder into ``gold.<name>`` (the promotion
+maps ``map_<dim>``: ``models/gold_stage/seed_rows/`` into ``gold_stage``); Python reads
 it through ``rows()``, which also reads a plain dbt seed (``seeds/<name>.csv``), so a reader need not know which
 kind a list is. Reads files only: no R2, no dbt.
 """

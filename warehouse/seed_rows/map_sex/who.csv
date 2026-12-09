@@ -1,0 +1,4 @@
+source_system,source_dimension,source_code,sex_key,match_type,evidence
+who,sex,FEMALE,F,exact,who breakdown 'sex' code 'FEMALE'
+who,sex,MALE,M,exact,who breakdown 'sex' code 'MALE'
+who,sex,TOTAL,_T,exact,who breakdown 'sex' code 'TOTAL'

@@ -1,0 +1,6 @@
+source_system,source_dimension,source_code,age_key,match_type,evidence
+itu_datahub,age,Y0T14,Y_LT15,exact,itu_datahub breakdown 'age' code 'Y0T14' (under 15 years old)
+itu_datahub,age,Y15T24,Y15T24,exact,itu_datahub breakdown 'age' code 'Y15T24' (15 to 24 years old)
+itu_datahub,age,Y25T74,Y25T74,exact,itu_datahub breakdown 'age' code 'Y25T74' (25 to 74 years old)
+itu_datahub,age,Y_GE75,Y_GE75,exact,itu_datahub breakdown 'age' code 'Y_GE75' (75 years old and over)
+itu_datahub,age,_T,_T,exact,itu_datahub breakdown 'age' code '_T' (All age ranges or no breakdown by age)

@@ -1,0 +1,4 @@
+source_system,source_dimension,source_code,sex_key,match_type,evidence
+undp_hdr,sex,F,F,exact,undp_hdr breakdown 'sex' code 'F'
+undp_hdr,sex,M,M,exact,undp_hdr breakdown 'sex' code 'M'
+undp_hdr,sex,T,_T,exact,undp_hdr breakdown 'sex' code 'T'

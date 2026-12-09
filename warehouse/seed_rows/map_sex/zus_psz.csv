@@ -1,0 +1,4 @@
+source_system,source_dimension,source_code,sex_key,match_type,evidence
+zus_psz,sex,F,F,exact,zus_psz breakdown 'sex' code 'F' (kobiety)
+zus_psz,sex,M,M,exact,zus_psz breakdown 'sex' code 'M' (mężczyźni)
+zus_psz,sex,T,_T,exact,zus_psz breakdown 'sex' code 'T' (ogółem)

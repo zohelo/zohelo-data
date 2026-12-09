@@ -1,0 +1,3 @@
+source_system,source_dimension,source_code,sex_key,match_type,evidence
+cie_sio,sex,F,F,exact,cie_sio breakdown 'sex' code 'F' (w tym dziewczęta)
+cie_sio,sex,T,_T,exact,cie_sio breakdown 'sex' code 'T' (ogółem)
