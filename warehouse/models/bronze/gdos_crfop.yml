@@ -1,0 +1,20 @@
+version: 2
+sources:
+- name: gdos_crfop
+  description: >-
+    GDOŚ Central Register of Nature Protection Forms, CRFOP (register PL-ENV-017): the newest workbook of each form of
+    dane.gov.pl dataset 471, values as published text.
+  database: r2
+  schema: bronze
+  meta:
+    landing: 01_landing/gdos_crfop/
+    loaded_by: ingestion/to_bronze/gdos_crfop/
+    config: ingestion/sources/gdos_crfop.yaml
+  tables:
+  - name: gdos_crfop_rows
+    description: >-
+      One row per non-empty sheet row of the newest copy of each form's workbook (entity = form): sheet_row and every
+      published column as text; a row with fop_id opens a form, the rows after it without fop_id are its further legal
+      acts. Partitioned by entity.
+  - name: gdos_crfop_rejected_files
+    description: Files of gdos_crfop the Bronze decoder rejected, with the reason.
