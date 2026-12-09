@@ -12,7 +12,8 @@ Owner decisions O53 to O60 and the target model D50 ([decisions.md](decisions.md
 shape described under "Built" below, which stays in production until the migration at the end of this section
 retires it piece by piece. `ops/repo_check.py` (`gold shape`) already fails a new model of a retired shape:
 a `poc_metrics_*` model, a generic `fact_<frequency>` model, a copy of a table for another source, city or variant,
-and a Gold entity table without an official-identifier column; the models of 8 Dec are listed in
+a Gold entity table without an official-identifier column, and (P3) a Gold model that names
+`breakdown_json` or `breakdown_label_json`; the models of 8 Dec are listed in
 `ops/gold_shape.yaml` and only leave that list.
 
 **Shape.** Gold is a Kimball dimensional model (O53): one fact table per subject area and frequency

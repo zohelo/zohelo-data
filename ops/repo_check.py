@@ -1688,6 +1688,7 @@ NOT_ENTITY_FOLDERS = {"seed_rows", "topics"}
 # models/gold_stage keep it as the input of poc_series_key() and are not checked.
 BREAKDOWN_JSON = ("breakdown_json", "breakdown_label_json")
 BREAKDOWN_JSON_ALIAS = re.compile(r"\bas\s+[\"`]?(breakdown_json|breakdown_label_json)\b", re.IGNORECASE)
+BREAKDOWN_JSON_TOKEN = re.compile(r"\bbreakdown(_label)?_json\b", re.IGNORECASE)
 SQL_COMMENT = re.compile(r"--[^\n]*|/\*.*?\*/|\{#.*?#\}", re.DOTALL)
 ENTITY_SQL = Path("warehouse/entity")
 
@@ -1698,6 +1699,14 @@ def breakdown_json_alias(path: Path) -> bool:
     if not (ROOT / path).exists():
         return False
     return bool(BREAKDOWN_JSON_ALIAS.search(SQL_COMMENT.sub(" ", (ROOT / path).read_text(encoding="utf-8"))))
+
+
+def breakdown_json_reader(path: Path) -> bool:
+    """The SQL (comments removed) names breakdown_json or breakdown_label_json anywhere: as an output column, a
+    pass-through (`select s.breakdown_json`) or an input it reads. A models/gold model may not touch the JSON at all."""
+    if not (ROOT / path).exists():
+        return False
+    return bool(BREAKDOWN_JSON_TOKEN.search(SQL_COMMENT.sub(" ", (ROOT / path).read_text(encoding="utf-8"))))
 
 
 def breakdown_json_tables() -> set[str]:
@@ -1733,7 +1742,7 @@ def gold_shape_violations(files: list[Path], identifiers: list[str]) -> dict[str
         "breakdown_json_columns": breakdown_json_tables(),
     }
     for name, f in models.items():
-        if set(BREAKDOWN_JSON) & columns.get(name, set()) or breakdown_json_alias(f):
+        if set(BREAKDOWN_JSON) & columns.get(name, set()) or breakdown_json_reader(f):
             found["breakdown_json_columns"].add(name)
         alias = GOLD_ALIAS.search((ROOT / f).read_text(encoding="utf-8")) if (ROOT / f).exists() else None
         if name.startswith("poc_metrics_"):
@@ -1763,9 +1772,9 @@ def gold_shape(files: list[Path]) -> list[str]:
         "existing table with a source or area column instead",
         "entity_tables_without_identifier": "a Gold entity table without an official-identifier column in its "
         f"properties file (patterns in {GOLD_SHAPE})",
-        "breakdown_json_columns": "a breakdown_json or breakdown_label_json column in Gold (properties file, or "
-        "`as breakdown_json` in the SQL); use the combination dimension's breakdown_sk (P3, #3649); only the build "
-        "stages of models/gold_stage keep the JSON",
+        "breakdown_json_columns": "breakdown_json or breakdown_label_json in a Gold model (properties file, or "
+        "anywhere in the SQL: output, pass-through or input); use the combination dimension's breakdown_sk "
+        "(P3, #3649); only the build stages of models/gold_stage keep the JSON",
     }
     problems = []
     for rule, names in gold_shape_violations(files, spec["official_identifiers"]).items():
