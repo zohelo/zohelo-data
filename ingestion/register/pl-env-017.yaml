@@ -2,7 +2,8 @@ id: PL-ENV-017
 name: CRFOP and BDZP nature-protection spatial services
 short_name: GDOŚ nature protection
 provider: Generalna Dyrekcja Ochrony Środowiska (GDOŚ)
-status: approved
+source_system: gdos_crfop
+status: built
 family: G
 kpi: false
 geography: Poland
@@ -12,37 +13,36 @@ entities: [protected area, species site, habitat]
 granularity: Protected-area boundaries plus protected species/habitat spatial records.
 coverage: Current national services; CRFOP updates depend on regional/local authorities and archive depth is unknown.
 access:
-  endpoint: https://sdi.gdos.gov.pl/wfs
-  kind: api
-  interfaces: [WMS, WFS, SHP via WFS, GeoJSON via WFS, HTML]
-  auth: Public spatial services.
+  endpoint: https://api.dane.gov.pl/1.4/datasets/471/resources
+  kind: bulk_file
+  interfaces: [XLSX via dane.gov.pl, WMS, WFS, SHP via WFS, GeoJSON via WFS, HTML]
+  auth: Public; the dane.gov.pl API needs no key.
   cost: Free public access.
   limits: None published. GitHub runners got HTTP 403 for https://sdi.gdos.gov.pl/robots.txt (12 Nov and 26 Nov 2026), so
-    nothing else was requested from that host.
+    nothing else was requested from that host; the route reads only dane.gov.pl.
 licence:
-  status: unresolved
-  notes: 'Terms: not stated for the site the route reads. The WFS 2.0 capabilities of https://sdi.gdos.gov.pl/wfs (GetCapabilities,
-    ServiceIdentification), read in the owner''s browser on 30 Nov 2026 (#2873 comment 7276001283; not reopened by this
-    lane: the runner gets HTTP 403 and the session proxy refuses the host), say only Fees "brak" and AccessConstraints
-    "brak" (none). That states that access is unconstrained, not that reuse is allowed, so commercial reuse and modification
-    are not stated and the status is unresolved (internal; licence gate). The GDOŚ data page https://www.gov.pl/web/gdos/dostep-do-danych-geoprzestrzennych
-    (read 12 Nov 2026) names no licence; the gov.pl footer CC BY-SA 4.0 covers the page text only. Lead for the builder:
-    GDOŚ''s own dane.gov.pl records, dataset 175 (Natura 2000) and 485 (Geoserwis), are both CC0 1.0 (Dev probe 45851940348,
-    26 Nov 2026), but they cover those copies on dane.gov.pl, not the WFS; a route reading a reachable dane.gov.pl copy
-    would be open (as for PLS-017 and PLS-020). Limit to show with the data: the map data "nie stanowią jednak prawnego
-    ustalenia lokalizacji i przebiegu granicy form ochrony przyrody"; species records are generalised to a 1 km grid.
-    Attribution we give: "Źródło: Generalna Dyrekcja Ochrony Środowiska, Centralny Rejestr Form Ochrony Przyrody" with
-    the download date.'
+  status: open
+  notes: 'Terms (route built, #3662): dane.gov.pl dataset 471 "Centralny Rejestr Form Ochrony Przyrody", published by GDOŚ
+    (institution 23; https://dane.gov.pl/pl/dataset/471, read through https://api.dane.gov.pl/1.4/datasets/471 on 9 Dec 2026,
+    Dev probe 48404896571): license_name "CC0 1.0" (commercial reuse and modification allowed, no conditions). The CC0 record
+    covers the copies on dane.gov.pl the route reads, not the WFS: the WFS 2.0 capabilities of https://sdi.gdos.gov.pl/wfs,
+    read in the owner''s browser on 30 Nov 2026 (#2873 comment 7276001283), say only Fees "brak" and AccessConstraints "brak".
+    Licence row cc0_gdos_crfop. Limit to show with the data: the map data "nie stanowią jednak prawnego ustalenia lokalizacji
+    i przebiegu granicy form ochrony przyrody". Attribution we give: "Źródło: Generalna Dyrekcja Ochrony Środowiska, Centralny
+    Rejestr Form Ochrony Przyrody" with the download date.'
 updates: Source-dependent updates; authoritative legal acts, not map geometry, determine protected boundaries. No update
   dates are published for the layers.
 ingestion:
-  history: 'Documented route: the GDOŚ page gives one WFS GetFeature link per layer with outputFormat=shape-zip on https://sdi.gdos.gov.pl/wfs
-    (national parks, landscape parks, reserves, protected landscape areas, Natura 2000 SOO and OSO, nature and landscape
-    complexes, documentation sites, ecological sites, Ramsar areas, ecological corridors; nature monuments in 16 voivodeship
-    files), and WFS/WMS of the BDZP at https://bankdanych.gdos.gov.pl/backend/wfs. Not reachable from the platform: both
-    hosts answered 403 to a GitHub runner (Dev probe run 43203166665 (job 131131537831, branch test/src-cg-probe, 12 Nov
-    2026)); the refusal was not worked around, so sizes and counts are unknown.'
-  incremental: 'PROPOSAL: snapshot layers and compare IDs/geometries; change-data capture was not documented.'
+  history: 'Built route (#3662): GDOŚ''s CRFOP exports on dane.gov.pl, dataset 471 (CC0 1.0): one XLSX workbook per form,
+    exports of 30 Sep 2019, 13 May 2022, 9 Feb 2024 and 4 Feb 2026 (Dev probe 48405292337); the newest export of each of
+    the eight forms is landed (Natura 2000 sites, national and landscape parks, nature reserves, protected landscape areas,
+    documentation sites, nature-landscape complexes, ecological sites). Not in the export: nature monuments, Ramsar sites,
+    ecological corridors, geometries and the BDZP species records (only on the blocked GDOŚ services). Documented GDOŚ
+    route, not used: the WFS GetFeature shape-zip links on https://sdi.gdos.gov.pl/wfs and the BDZP WFS at
+    https://bankdanych.gdos.gov.pl/backend/wfs; both hosts answered 403 to a GitHub runner (Dev probe run 43203166665,
+    12 Nov 2026), not worked around.'
+  incremental: 'Snapshot per form: a new export is a new dane.gov.pl resource and replaces its form (changed_since_last on
+    the resource URL); no change-data capture.'
   identifiers: CRFOP object ID/code, INSPIRE ID where exposed, BDZP record ID and taxon/habitat code.
 modelling:
   notes: 'Keep legal form/status and effective dates; restrict sensitive occurrence precision as required. kpi false. If
@@ -62,14 +62,9 @@ research:
     item 8): manual drop, the owner runs the GetFeature (GeoJSON) URLs in a browser and uploads the files; Landing never
     contacts the host.'
   - 'Owner decision 30 Nov 2026 (register review): build from a MANUAL export. The site blocks GitHub runners, so the owner downloads the files in a browser and uploads them to the private R2 landing bucket under 01_landing/<source_system>/manual/<YYYY-MM-DD>/. Landing reads the newest manual drop and never contacts the host. Keep the most granular data offered (owner rule). Licence follows the producer''s page; if no reuse terms are stated, the status is unresolved and the source stays internal.'
-  - 'Owner question: GDOŚ publishes the CRFOP layers (reserves, national and landscape parks, protected landscape areas,
-    Natura 2000, monuments of nature) as shapefile downloads on sdi.gdos.gov.pl, which refuses GitHub runners with HTTP
-    403 (not worked around), and states no reuse terms for them; the two GDOŚ datasets on dane.gov.pl (175 Natura 2000
-    and 485 Geoserwis, both CC0 1.0) only link natura2000.gdos.gov.pl/datafiles, a host name that no longer resolves, and
-    geoserwis.gdos.gov.pl/mapy, which also answers 403. Natura 2000 and nationally designated areas reach
-    us through the EEA (GL-037) and protected area per gmina through GUS BDL. Do you want to write to GDOŚ asking for access
-    from GitHub-runner addresses (or a copy of the shapefiles on dane.gov.pl) and for the reuse terms, or do you accept
-    the EEA and GUS BDL data and leave CRFOP out?'
+  - 'Answered for the register attributes (#3662, 9 Dec 2026): GDOŚ''s own dataset 471 on dane.gov.pl (CC0 1.0) holds
+    XLSX exports of eight CRFOP forms stored on dane.gov.pl, so the route needs neither the blocked hosts nor a manual drop.
+    Still only on the blocked WFS (no route): geometries, nature monuments, Ramsar sites, ecological corridors and the BDZP.'
   - 'Dev probe run 45813307617 (job 139886485577, branch test/src-parked-probe, script dev/src_parked_probe.py, 26 Nov 2026):
     sdi.gdos.gov.pl robots.txt HTTP 403 again; the GDOŚ page https://www.gov.pl/web/gdos/dostep-do-danych-geoprzestrzennych
     lists the WFS shape-zip links (e.g. TYPENAME=GDOS:Rezerwaty) on that host only. dane.gov.pl dataset 175 ("Baza danych

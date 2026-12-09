@@ -1,0 +1,44 @@
+version: 2
+models:
+  - name: gdos_crfop_protected_areas
+    description: >-
+      GDOŚ Central Register of Nature Protection Forms, CRFOP (register PL-ENV-017; licence cc0_gdos_crfop, dane.gov.pl
+      dataset 471): the forms of nature protection of the newest export of each of the eight forms in the dataset
+      (export of 4 Feb 2026: Natura 2000 sites, national and landscape parks, nature reserves, protected landscape areas,
+      documentation sites, nature-landscape complexes, ecological sites; no nature monuments, no geometry), with the
+      number of legal acts and the newest act publication date. Map data are not a legal determination of the
+      boundaries (GDOŚ). Dev trial 48410499094: 11,362 forms, 31,593 Bronze rows (one per legal act), created
+      1932-06-01 to 2026-02-03; area published as 0.0000 on 96 forms is NULL (not stated). Grain: fop_id.
+    columns:
+      - name: fop_id
+        description: CRFOP id of the form as published.
+        tests: [not_null, unique]
+      - name: inspire_id
+        description: INSPIRE identifier of the form (namespace PL.ZIPOP.1393, e.g. PL.ZIPOP.1393.N2K.PLH240005.H).
+        tests: [not_null, unique]
+      - name: natura2000_site_code
+        description: >-
+          Natura 2000 site code (PLB, PLH or PLC + 6 digits); Natura 2000 sites only. Not unique: each of the 10 PLC
+          sites (both directives) is two forms.
+      - name: form_group
+        description: The dataset's workbook (Landing entity) the form comes from.
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [natura2000_sites, national_parks, landscape_parks, nature_reserves, protected_landscape_areas,
+                         documentation_sites, nature_landscape_complexes, ecological_sites]
+      - name: form_type
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [obszar natura 2000, park narodowy, park krajobrazowy, rezerwat przyrody,
+                         obszar chronionego krajobrazu, stanowisko dokumentacyjne, zespół przyrodniczo-krajobrazowy,
+                         użytek ekologiczny]
+      - name: natura2000_directive
+        tests: [{accepted_values: {arguments: {values: [Dyrektywa ptasia, Dyrektywa siedliskowa]}}}]
+      - name: legal_acts
+        tests: [not_null]
+      - name: raw_sha256
+        tests: [not_null]

@@ -1,0 +1,29 @@
+version: 2
+models:
+  - name: protected_area
+    description: >-
+      Gold entity table (register source, #3662): one row per form of nature protection in GDOŚ's Central Register of
+      Nature Protection Forms (CRFOP, register PL-ENV-017), newest dane.gov.pl export of each form (dataset 471):
+      Natura 2000 sites, national and landscape parks, nature reserves, protected landscape areas, documentation sites,
+      nature-landscape complexes and ecological sites (no nature monuments). Keyed by the INSPIRE identifier CRFOP
+      publishes; CRFOP id and Natura 2000 site code beside it. Name, type, creation date, area in hectares, supervising
+      body, form-specific attributes and the legal-act count as published (an area published as 0.0000 is NULL). No geography key: the export names no
+      administrative unit. Licence: CC0 1.0 (licence.csv cc0_gdos_crfop); map data are not a legal determination of the
+      boundaries (GDOŚ).
+    columns:
+      - name: crfop_inspire_id
+        description: INSPIRE identifier of the form as CRFOP publishes it (PL.ZIPOP.1393.<form>.<number>).
+        tests: [not_null, unique]
+      - name: crfop_fop_id
+        description: CRFOP's own id of the form.
+        tests: [not_null, unique]
+      - name: natura2000_site_code
+        description: >-
+          Natura 2000 site code (PLB, PLH or PLC + 6 digits); only on Natura 2000 sites; each of the 10 PLC sites (both
+          directives) is two rows.
+      - name: source_system
+        tests: [not_null]
+      - name: form_type
+        tests: [not_null]
+      - name: raw_sha256
+        tests: [not_null]

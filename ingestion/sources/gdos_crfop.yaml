@@ -1,0 +1,40 @@
+source_system: gdos_crfop
+description: "GDOŚ Central Register of Nature Protection Forms (CRFOP): the forms of nature protection of Poland (Natura 2000 sites, national and landscape parks, nature reserves, protected landscape areas, documentation sites, nature-landscape complexes, ecological sites) with their legal acts, from dane.gov.pl dataset 471"
+
+# Extraction strategy (docs/landing.md). Register PL-ENV-017, Task #3662. The GDOŚ hosts (sdi.gdos.gov.pl WFS,
+# bankdanych.gdos.gov.pl, geoserwis.gdos.gov.pl) refuse GitHub runners with HTTP 403; they are never requested and the
+# block is not worked around. The register's two leads on dane.gov.pl hold no file: dataset 175 (Natura 2000) links only
+# natura2000.gdos.gov.pl/datafiles (DNS fails) and dataset 485 (Geoserwis) only geoserwis.gdos.gov.pl/mapy (Dev probe
+# 48404896571, 9 Dec 2026). Bulk feature used: GDOŚ's own dataset 471 "Centralny Rejestr Form Ochrony Przyrody" on
+# dane.gov.pl (CC0 1.0): one XLSX workbook per form, stored on api.dane.gov.pl, exports of 30 Sep 2019, 13 May 2022,
+# 9 Feb 2024 and 4 Feb 2026 (newest: 8 forms, 43 kB to 1.3 MB; Dev probes 48405292337, 48406335213).
+# ingestion/to_landing/gdos_crfop/ reads the dataset's resource list from the portal's public API once per run and lands
+# the newest workbook of each form whose URL is not landed yet through the shared bulk_file pattern, 3 s apart. Entity =
+# form; version = Last-Modified; a new export is a new resource and replaces its form. Restart unit: one file. Nature
+# monuments (pomniki przyrody) and the geometries are not in the dataset (only on the blocked WFS).
+extraction:
+  initial: bulk
+  production: snapshot                  # each workbook is the whole register of one form at its export date
+  incremental_policy: changed_since_last  # a newest-export URL not landed yet
+  schedule: # UTC; irregular exports (2019, 2022, 2024, Feb 2026), no announced date; a monthly check on the 21st, one API
+    # request and no download when nothing is new
+    - {cron: "40 5 21 * *", run: "full dataflow: landing → bronze → silver → gold → portal"}
+
+landing: 01_landing/gdos_crfop/
+archive_policy:
+  move: true
+  retention: {keep_latest: 1, keep_days: 90}
+  prune: report
+bronze: [bronze.gdos_crfop_rows, bronze.gdos_crfop_rejected_files]
+silver: [silver.gdos_crfop_protected_areas]
+gold: [gold.protected_area]
+full_rebuild:   # model: {rows: ceiling} (owner policy #822); measured in the Dev trial of the final code (#3662)
+  gdos_crfop_protected_areas: {rows: 17000}  # 11,362 forms (exports of 4 Feb 2026; Dev trial 48410499094)
+  protected_area: {rows: 17000}  # one row per form = silver.gdos_crfop_protected_areas
+
+bronze_latest_only: true   # policy #822/#845: a Bronze load removes superseded versions of a form
+# Refresh policy for all layers (D32): eight workbooks of 3.1 MB in all, 31,593 Bronze rows, a new export every one to two
+# years and no changed-since filter; small, rebuilt in full.
+refresh: {mode: full, decided: "D32 + #3662"}
+
+activities: [landing.inspect, landing.extract, landing.verify, bronze.load, bronze.verify, landing.archive, archive.prune]
