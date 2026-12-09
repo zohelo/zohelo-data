@@ -1684,6 +1684,35 @@ NOT_ENTITY = re.compile(
     r"^(poc_|dim_|fact_|bridge_|map_|geo_)|_breakdown(_slot|_member|_bridge)?$"
 )  # P3 source dims (D50)
 NOT_ENTITY_FOLDERS = {"seed_rows", "topics"}
+# P3 (#3649): Gold holds no breakdown JSON; a combination dimension (`breakdown_sk`) replaces it. The build stages of
+# models/gold_stage keep it as the input of poc_series_key() and are not checked.
+BREAKDOWN_JSON = ("breakdown_json", "breakdown_label_json")
+BREAKDOWN_JSON_ALIAS = re.compile(r"\bas\s+[\"`]?(breakdown_json|breakdown_label_json)\b", re.IGNORECASE)
+SQL_COMMENT = re.compile(r"--[^\n]*|/\*.*?\*/|\{#.*?#\}", re.DOTALL)
+ENTITY_SQL = Path("warehouse/entity")
+
+
+def breakdown_json_alias(path: Path) -> bool:
+    """The SQL (comments removed) names a column breakdown_json or breakdown_label_json with `as`, anywhere in it
+    (also in a CTE: stricter than the final select list, and needs no parser for the Jinja)."""
+    if not (ROOT / path).exists():
+        return False
+    return bool(BREAKDOWN_JSON_ALIAS.search(SQL_COMMENT.sub(" ", (ROOT / path).read_text(encoding="utf-8"))))
+
+
+def breakdown_json_tables() -> set[str]:
+    """`observations.<table>` for every per-block table (warehouse/observations.py TABLES, D35) with a breakdown JSON
+    column: declared in its `columns`, or produced by its entity SQL warehouse/entity/<model>.sql."""
+    try:
+        from warehouse import observations
+    except ValueError:  # a bad `gold_observations:` declaration; reported by the check `configuration`
+        return set()
+    return {
+        f"observations.{table}"
+        for table, spec in observations.TABLES.items()
+        if any(name in BREAKDOWN_JSON for name, _ in spec["columns"])
+        or breakdown_json_alias(ENTITY_SQL / f"{spec['model']}.sql")
+    }
 
 
 def gold_shape_violations(files: list[Path], identifiers: list[str]) -> dict[str, set[str]]:
@@ -1701,8 +1730,11 @@ def gold_shape_violations(files: list[Path], identifiers: list[str]) -> dict[str
         "frequency_facts": set(),
         "per_source_copies": set(),
         "entity_tables_without_identifier": set(),
+        "breakdown_json_columns": breakdown_json_tables(),
     }
     for name, f in models.items():
+        if set(BREAKDOWN_JSON) & columns.get(name, set()) or breakdown_json_alias(f):
+            found["breakdown_json_columns"].add(name)
         alias = GOLD_ALIAS.search((ROOT / f).read_text(encoding="utf-8")) if (ROOT / f).exists() else None
         if name.startswith("poc_metrics_"):
             found["metrics_models"].add(name)
@@ -1731,12 +1763,20 @@ def gold_shape(files: list[Path]) -> list[str]:
         "existing table with a source or area column instead",
         "entity_tables_without_identifier": "a Gold entity table without an official-identifier column in its "
         f"properties file (patterns in {GOLD_SHAPE})",
+        "breakdown_json_columns": "a breakdown_json or breakdown_label_json column in Gold (properties file, or "
+        "`as breakdown_json` in the SQL); use the combination dimension's breakdown_sk (P3, #3649); only the build "
+        "stages of models/gold_stage keep the JSON",
     }
     problems = []
     for rule, names in gold_shape_violations(files, spec["official_identifiers"]).items():
         listed = set(grandfathered.get(rule) or [])
         for name in sorted(names - listed):
-            problems.append(f"{GOLD_MODELS}/{name}: {why[rule]}")
+            if name.startswith("observations."):
+                table = name.removeprefix("observations.")
+                where = f"warehouse/observations.py TABLES[{table!r}] ({ENTITY_SQL}/gold_{table}.sql)"
+            else:
+                where = f"{GOLD_MODELS}/{name}"
+            problems.append(f"{where}: {why[rule]}")
         for name in sorted(listed - names):  # the lists only shrink: a fixed or removed model leaves its list
             problems.append(f"{GOLD_SHAPE} grandfathered.{rule}: {name} no longer breaks the rule; remove it")
     return problems

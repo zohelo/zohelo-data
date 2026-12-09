@@ -19,8 +19,21 @@ difference and exits 1 when there is any; the namespaces may differ (a Dev trial
 script (GitHub API, token GITHUB_TOKEN), so a production comparison needs no local file; that artifact is kept 90 days
 (.github/workflows/ops.yml), and an expired one stops the run with a message.
 
-Args: ``[--namespace gold] [--out PATH] [--block MODEL ...] [--compare BASELINE]``. ``--block`` measures only those
-Gold blocks; a comparison then covers those blocks of the baseline and no table totals.
+Per-block sources (Gold redesign P3, #3649): ``--source <source> ...`` measures, instead of dim_series and the facts,
+the D35 tables of those sources (warehouse/observations.py, `table_ids`), per block (`block_id`) and in total:
+gold.<source>_series with `series_key` as the key, and with ``--observations`` also gold.<source>_observations with
+`series_key|date_key` (its `series` measure is not counted, NULL, to spare a second distinct aggregate). Each table is
+one scan with grouping sets, and the distinct counts hold every distinct key of the table in memory (DuckDB spills
+to disk): `_series` is cheap (Eurostat about 50 M rows); `_observations` of Eurostat is about 7,000 M rows, more than
+one Ops run can read, so measure the big three's observations with ``--block`` (tens of blocks per run) and the
+small sources' whole. The tables appear in the JSON as `<source>_series` / `<source>_observations`, so the same
+sources in a trial namespace compare with production (``--namespace zz_dev_... --compare run:<id>``). A comparison
+covers the tables the new measurement holds; a baseline table not measured now (another source, or the observations
+without ``--observations``) is skipped, a table measured now and not in the baseline is a difference.
+
+Args: ``[--namespace gold] [--out PATH] [--source SOURCE ... [--observations]] [--block BLOCK ...]
+[--compare BASELINE]``. ``--block`` measures only those blocks (`gold_block`, or with ``--source`` `block_id`, the
+same ids in every source given); a comparison then covers those blocks of the baseline and no table totals.
 """
 
 from __future__ import annotations
@@ -33,6 +46,7 @@ from pathlib import Path
 from typing import Any
 
 BLOCK = "gold_block"
+SOURCE_BLOCK = "block_id"  # the block column of the per-block tables (warehouse/observations.py TABLES)
 FACT_KEY = "series_key || '|' || cast(date_key as varchar)"
 # table -> the key whose hash is fingerprinted
 TABLES = {
@@ -46,14 +60,19 @@ TABLES = {
 # The first 64 bits of md5, signed: the expression of macros/poc_keys.sql (`poc_sk`, #3633 item 4).
 HASH = "cast(cast(cast('0x' || substr(md5({key}), 1, 16) as ubigint) as bit) as bigint)"
 MEASURES = ("rows", "series", "keys", "null_keys", "xor", "sum")
+# per-block table -> the key whose hash is fingerprinted (gold.<source>_<table>)
+SOURCE_TABLES = {"series": "series_key", "observations": FACT_KEY}
 
 
-def measure_sql(relation: str, key: str, blocks: list[str] | None = None) -> tuple[str, list[Any]]:
-    """The query of one table's fingerprint: a row per Gold block and one for the whole table (block NULL, whole 1)."""
-    where = f"where {BLOCK} in (select unnest(?))" if blocks else ""
+def measure_sql(
+    relation: str, key: str, blocks: list[str] | None = None, block: str = BLOCK, series: bool = True
+) -> tuple[str, list[Any]]:
+    """The query of one table's fingerprint: a row per block (column `block`) and one for the whole table (block
+    NULL, whole 1). With series=False the distinct series_key are not counted (NULL)."""
+    where = f"where {block} in (select unnest(?))" if blocks else ""
     sql = f"""
         with keyed as (
-            select {BLOCK} as block, series_key, {key} as k, {HASH.format(key=key)} as h
+            select {block} as block, series_key, {key} as k, {HASH.format(key=key)} as h
             from {relation}
             {where}
         )
@@ -61,7 +80,7 @@ def measure_sql(relation: str, key: str, blocks: list[str] | None = None) -> tup
             block,
             grouping(block) as whole,
             count(*) as rows,
-            count(distinct series_key) as series,
+            {"count(distinct series_key)" if series else "cast(null as bigint)"} as series,
             count(distinct k) as keys,
             count(*) filter (where k is null) as null_keys,
             bit_xor(h) as xor,
@@ -73,10 +92,12 @@ def measure_sql(relation: str, key: str, blocks: list[str] | None = None) -> tup
     return sql, [blocks] if blocks else []
 
 
-def measure(con, relation: str, key: str, blocks: list[str] | None = None) -> dict[str, Any]:
+def measure(
+    con, relation: str, key: str, blocks: list[str] | None = None, block: str = BLOCK, series: bool = True
+) -> dict[str, Any]:
     """{"total": {...}, "blocks": {block: {...}}} of one table; each entry holds MEASURES (xor and sum are None when
     every key is NULL, as for an empty table)."""
-    sql, params = measure_sql(relation, key, blocks)
+    sql, params = measure_sql(relation, key, blocks, block, series)
     out: dict[str, Any] = {"total": None, "blocks": {}}
     for block, whole, *values in con.execute(sql, params).fetchall():
         entry = {name: (int(v) if v is not None else None) for name, v in zip(MEASURES, values, strict=True)}
@@ -109,24 +130,51 @@ def connect():
     return con
 
 
-def fingerprint(con, namespace: str, database: str | None = "r2", blocks: list[str] | None = None) -> dict[str, Any]:
-    """The fingerprint of every table of TABLES in `namespace`; a table that does not exist is {"missing": true}."""
+def source_tables(sources: list[str], observations: bool = False) -> dict[str, str]:
+    """`<source>_<table>` -> key of the per-block tables measured for `sources`: `_series`, and `_observations`
+    when asked. The table names are those of warehouse/observations.py `table_ids` (D35)."""
+    from warehouse import observations as builder
+
+    unknown = sorted(set(sources) - set(builder.SOURCES))
+    if unknown:
+        raise SystemExit(f"--source: not a per-block source (warehouse/observations.py SOURCES): {unknown}")
+    wanted = {"series", "observations"} if observations else {"series"}
+    return {
+        builder.table_ids(source)[table][1]: key
+        for source in sources
+        for table, key in SOURCE_TABLES.items()
+        if table in wanted
+    }
+
+
+def fingerprint(
+    con,
+    namespace: str,
+    database: str | None = "r2",
+    blocks: list[str] | None = None,
+    tables: dict[str, str] | None = None,
+    block: str = BLOCK,
+) -> dict[str, Any]:
+    """The fingerprint of every table of `tables` (table -> key; default TABLES, dim_series and the facts) in
+    `namespace`, by the block column `block`; a table that does not exist is {"missing": true}. A table whose key
+    is FACT_KEY and whose block column is not gold_block (a per-block `_observations`) counts no series."""
     import duckdb
 
-    tables: dict[str, Any] = {}
-    for table, key in TABLES.items():
+    measured: dict[str, Any] = {}
+    for table, key in (tables or TABLES).items():
         relation = ".".join(part for part in (database, namespace, table) if part)
+        series = block == BLOCK or key != FACT_KEY
         try:
-            tables[table] = measure(con, relation, key, blocks)
+            measured[table] = measure(con, relation, key, blocks, block, series)
         except duckdb.CatalogException:
-            tables[table] = {"missing": True}
+            measured[table] = {"missing": True}
     return {
         "namespace": namespace,
         "measured_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "hash": HASH.format(key="<key>"),
-        "block_column": BLOCK,
+        "block_column": block,
         "blocks_selected": sorted(blocks) if blocks else None,
-        "tables": tables,
+        "tables": measured,
     }
 
 
@@ -136,11 +184,20 @@ def compare(baseline: dict[str, Any], current: dict[str, Any]) -> list[str]:
     selected = current.get("blocks_selected")
     if baseline.get("blocks_selected") and baseline["blocks_selected"] != selected:
         return [f"the baseline measured only blocks {baseline['blocks_selected']}; compare against a full baseline"]
+    columns = (baseline.get("block_column", BLOCK), current.get("block_column", BLOCK))
+    if columns[0] != columns[1]:
+        return [f"the baseline is by {columns[0]} and this measurement by {columns[1]}; compare like with like"]
     problems = []
+    tables = set(current["tables"])
+    if columns[1] == BLOCK:  # dim_series and the facts: every table of either side
+        tables |= set(baseline["tables"])
     if selected:
         seen = {b for entry in (baseline, current) for t in entry["tables"].values() for b in t.get("blocks") or {}}
         problems += [f"block {block}: in neither measurement" for block in selected if block not in seen]
-    for table in sorted(set(baseline["tables"]) | set(current["tables"])):
+    for table in sorted(tables):
+        if table not in baseline["tables"] and columns[1] != BLOCK:
+            problems.append(f"{table}: not in the baseline")
+            continue
         before, now = (
             baseline["tables"].get(table) or {"missing": True},
             current["tables"].get(table) or {"missing": True},
@@ -242,9 +299,22 @@ def main(argv: list[str] | None = None) -> int:
     from ingestion.common.report import annotate, step_summary
 
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
-    parser.add_argument("--namespace", default="gold", help="the namespace of dim_series and the facts")
+    parser.add_argument("--namespace", default="gold", help="the namespace of the tables measured")
     parser.add_argument("--out", default=None, help="the JSON output (default $OPS_OUTPUT_DIR/gold-keys.json)")
-    parser.add_argument("--block", nargs="+", default=None, help="measure only these Gold blocks (gold_block)")
+    parser.add_argument(
+        "--block", nargs="+", default=None, help="measure only these blocks (gold_block; with --source block_id)"
+    )
+    parser.add_argument(
+        "--source",
+        nargs="+",
+        default=None,
+        help="per-block sources (D35): measure gold.<source>_series (by block_id) instead of dim_series and the facts",
+    )
+    parser.add_argument(
+        "--observations",
+        action="store_true",
+        help="with --source: also gold.<source>_observations (about 7,000 M rows for Eurostat; use --block there)",
+    )
     parser.add_argument(
         "--compare",
         default=None,
@@ -252,11 +322,15 @@ def main(argv: list[str] | None = None) -> int:
         "exit 1 on any difference",
     )
     args = parser.parse_args(argv)
+    if args.observations and not args.source:
+        parser.error("--observations needs --source")
+    tables = source_tables(args.source, args.observations) if args.source else None
+    block = SOURCE_BLOCK if args.source else BLOCK
     baseline = load_baseline(args.compare) if args.compare else None
 
     con = connect()
     try:
-        result = fingerprint(con, args.namespace, blocks=args.block)
+        result = fingerprint(con, args.namespace, blocks=args.block, tables=tables, block=block)
     finally:
         con.close()
     out = Path(args.out or Path(os.environ.get("OPS_OUTPUT_DIR", ".")) / "gold-keys.json")

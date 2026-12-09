@@ -55,3 +55,9 @@ grandfathered:
     transit_stops_gtfs_gdansk, transit_stops_gtfs_krakow, transit_stops_gtfs_poznan, transit_stops_gtfs_wroclaw,
     uokik_decision, wody_polskie_apgw_planning_unit
   ]
+  # P3 (#3649): Gold models and per-block tables (warehouse/observations.py TABLES, as `observations.<table>`) with a
+  # breakdown_json or breakdown_label_json column; the source combination dimension (`breakdown_sk`) replaces them.
+  # Found by the properties-file columns and by `as breakdown_json` / `as breakdown_label_json` in the model's SQL
+  # (for a TABLES entry: its `columns` and warehouse/entity/gold_<table>.sql). models/gold_stage is exempt: the build
+  # stages keep the JSON as the input of poc_series_key().
+  breakdown_json_columns: [poc_dim_series, observations.series]
