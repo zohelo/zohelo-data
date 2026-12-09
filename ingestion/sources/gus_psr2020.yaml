@@ -51,7 +51,7 @@ silver: [silver.gus_psr2020_tables, silver.gus_psr2020_matrix]
 # The curated build_gus_psr2020 (gus_psr2020_tables: part 2, part 1 TABL. 1, the annex's voivodeship tables) is the KPI
 # layer; the national tables (silver.gus_psr2020_matrix: part 1 TABL. 2 to 12, the annex's national tables; #2922) go to
 # Gold by rule, written by gold.observations (warehouse/observations.py, D35), not by dbt; the block is the Silver table.
-gold: [gold.build_gus_psr2020, gold.gus_psr2020_observations, gold.gus_psr2020_series, gold.gus_psr2020_measures,
+gold: [gold_stage.build_gus_psr2020, gold.gus_psr2020_observations, gold.gus_psr2020_series, gold.gus_psr2020_measures,
        gold.gus_psr2020_geography, gold.observations_rejected]
 # Per-block Gold (D35; rule in docs/sources/gus_psr2020.md "Gold by rule"): every item of part 1 TABL. 2 to 12 and of
 # the annex's national tables (geography PL, no lookup).

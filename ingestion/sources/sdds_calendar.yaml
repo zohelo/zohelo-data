@@ -28,7 +28,7 @@ archive_policy:
   prune: report
 bronze: [bronze.sdds_calendar_cells, bronze.sdds_calendar_rejected_files]
 silver: [silver.sdds_calendar_releases]
-gold: [gold.sdds_release, gold.build_sdds_calendar]
+gold: [gold.sdds_release, gold_stage.build_sdds_calendar]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822); measured in the PR's Dev trial
   # Measured on the 2026 workbook of 25 Nov 2026 (see the PR's Dev trial): 189 Silver rows (all publishers), 106 NBP and
   # MF releases, 40 build rows (14 months x total, NBP, MF, NBP only to December 2026). Each calendar year

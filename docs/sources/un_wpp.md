@@ -15,7 +15,7 @@ generic CSV rows (one header row per file with `field_names`, data rows with `fi
 Silver: `silver.un_wpp_demographic_indicators`
 (555 locations × 1950-2101, 54 indicators typed) and `silver.un_wpp_population_age_groups` (broad age
 groups summed from the five-year groups, dependency ratios; the five-year rows stay in Bronze, above the
-~1M full-rebuild policy). Gold: `gold.build_un_wpp` for the EU27 members, the WPP group "European Union
+~1M full-rebuild policy). Gold: `gold_stage.build_un_wpp` for the EU27 members, the WPP group "European Union
 (EU: 27)" (LocID 1551, EU27_2020) and World; every indicator is an `:estimate` (to 2023) and a `:projection`
 (2024-2100, status forecast) measure; values, unit and scale as published (D33; population in thousands); latest revision only, no vintages; areas through
 `poc_geography__un_wpp()` (`warehouse/macros/sources/un_wpp.sql`, static codes); draft KPIs total_fertility_rate, life_expectancy,

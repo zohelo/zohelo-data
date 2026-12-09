@@ -1,4 +1,4 @@
-{# Sejm API (register PLG-024, #481): Gold blocks sitting_days, votings and prints (models/gold/poc_build_sejm.sql).
+{# Sejm API (register PLG-024, #481): Gold blocks sitting_days, votings and prints (models/gold_stage/poc_build_sejm.sql).
    D34 registration (docs/source-registration.md). #}
 {% macro poc_source__sejm() %}
     {{ return({

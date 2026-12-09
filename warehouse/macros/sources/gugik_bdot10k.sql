@@ -1,5 +1,5 @@
 {# gugik_bdot10k (register PL-ENV-003): Gold registration, decision D34 (docs/source-registration.md). Block
-   'powiat_packages' (models/gold/poc_build_gugik_bdot10k.sql); areas by the first two digits of the powiat TERYT code
+   'powiat_packages' (models/gold_stage/poc_build_gugik_bdot10k.sql); areas by the first two digits of the powiat TERYT code
    the package index gives (voivodeship TERC), matched to the TERC keys of dim_geography, 'PL' = Poland. Static: read
    from geo only, so the map never waits for this source. #}
 {% macro poc_source__gugik_bdot10k() %}

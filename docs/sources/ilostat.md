@@ -15,7 +15,7 @@ ref_area, source, indicator, sex, classif1 as series_key; obs_status and notes a
 `silver.ilostat_observations` (ref_area ISO alpha-3 or ILO aggregate X…, typed value, frequency from the
 entity). Silver is incremental per entity (D44, #2832): a build replaces only the indicator files with a new copy. Terms:
 CC BY 4.0 for releases from 3 May 2023, licence row `cc_by_4_0_ilo`. Restart unit: one indicator file.
-Gold (#2861): `gold.build_ilostat` — the five files for the EU27 members by sex, age bands 15+, 15-24, 25+ and
+Gold (#2861): `gold_stage.build_ilostat` — the five files for the EU27 members by sex, age bands 15+, 15-24, 25+ and
 15-64 as measures, the annual and the quarterly unemployment rate as separate measures; additional source of KPIs
 `unemployment_rate`, `youth_unemployment`, `employment_rate`, `activity_rate` and `neet_rate`. The survey
 (`source`) is not part of the series: the ILO publishes one survey per area, indicator and period.

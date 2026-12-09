@@ -46,7 +46,7 @@ archive_policy:
   prune: report
 bronze: [bronze.gunb_rwdz_records, bronze.gunb_rwdz_rejected_files]
 silver: [silver.gunb_rwdz_records]
-gold: [gold.build_gunb_rwdz]
+gold: [gold_stage.build_gunb_rwdz]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   poc_build_gunb_rwdz: {rows: 145000}  # 96,571 (Dev trial 43804193304)
 

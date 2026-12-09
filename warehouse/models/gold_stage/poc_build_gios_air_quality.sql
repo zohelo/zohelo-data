@@ -8,7 +8,7 @@
    all stations; a station with two sensors of one pollutant counts each sensor. Day = local date of the value as
    published. Status 'provisional'. The ozone value is a plain daily mean, not the 8-hour maximum of the EU limit.
    Blocks 'air_verified_daily' (D, Poland) and 'air_verified_monthly' (M, Poland and voivodeships): the verified
-   values of the yearly archive (#3119), aggregated by models/gold/poc_gios_air_verified.sql and read here through
+   values of the yearly archive (#3119), aggregated by models/gold_stage/poc_gios_air_verified.sql and read here through
    poc_optional_ref (zero rows until silver.gios_air_archive_values exists, so the provisional block never waits);
    their own measure_keys ('air_verified_*'), status 'ok' (GIOŚ verified them), never one series with the
    provisional values. #}

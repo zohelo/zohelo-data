@@ -1,5 +1,5 @@
 {# ceidg (register PLG-014, #3049): Gold registration, decision D34 (docs/source-registration.md). Block 'entries'
-   (models/gold/poc_build_ceidg.sql). #}
+   (models/gold_stage/poc_build_ceidg.sql). #}
 {% macro poc_source__ceidg() %}
     {{ return({'block_model': 'poc_build_ceidg', 'blocks': [['entries', 'CEIDG: entries of the business register by voivodeship and status']]}) }}
 {% endmacro %}

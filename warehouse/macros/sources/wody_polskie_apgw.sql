@@ -1,5 +1,5 @@
 {# Wody Polskie aPGW (register PL-ENV-013, #3313): Gold registration, decision D34 (docs/source-registration.md).
-   Block 'water_bodies' (models/gold/poc_build_wody_polskie_apgw.sql): surface and groundwater bodies of the river
+   Block 'water_bodies' (models/gold_stage/poc_build_wody_polskie_apgw.sql): surface and groundwater bodies of the river
    basin management plans and their published areas, Poland (by river basin district) and voivodeships. #}
 {% macro poc_source__wody_polskie_apgw() %}
     {{ return({'block_model': 'poc_build_wody_polskie_apgw', 'blocks': [

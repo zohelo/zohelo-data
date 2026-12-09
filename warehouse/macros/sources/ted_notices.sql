@@ -1,5 +1,5 @@
 {# ted_notices (register PLG-023): Gold registration, decision D34 (docs/source-registration.md). Block 'notices'
-   (models/gold/poc_build_ted_notices.sql): monthly counts of TED notices of Polish buyers. Areas: 'POL' (the
+   (models/gold_stage/poc_build_ted_notices.sql): monthly counts of TED notices of Polish buyers. Areas: 'POL' (the
    buyer country of every notice loaded) = Poland; the buyer's NUTS code (eForms BT-507) reduced to its NUTS 2
    region, and PL91/PL92 to 'PL9', matched to the voivodeships of poc_nuts_pl(), read through the helper CTE
    ted_notices_nuts_pl (poc_map_geography has no CTE named nuts_pl; poc_dim_geography's is local to it). #}

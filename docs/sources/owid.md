@@ -19,7 +19,7 @@ Bronze: `bronze.owid_values` (one row per CSV row × non-id column with a non-em
 header of each chart is declared and another header rejects the file), `bronze.owid_charts` (one row per column of
 metadata.json). Silver: `silver.owid_observations` (grain chart × OWID entity × year, every entity: countries,
 OWID's own areas, regions and income groups without a code, historical states) and `silver.owid_charts` (grain
-chart × column short name). An empty cell is no row, never a zero. Gold: `gold.build_owid`, one block and one
+chart × column short name). An empty cell is no row, never a zero. Gold: `gold_stage.build_owid`, one block and one
 annual measure per chart (`owid:<chart>:<unit>`), every country by ISO alpha-3, World (`OWID_WRL` → `WB:WLD`) and
 Kosovo (`OWID_KOS` → XKX); continents, income groups, OWID's historical states, Taiwan (`TWN`, an ISO code that
 `dim_geography` does not hold: trial `codes_not_mapped`) and every year before 1900 (Maddison from year 1, V-Dem from 1789; the conformed calendar starts in

@@ -1,5 +1,5 @@
 {# kowr_markets (register PLS-033): Gold registration, decision D34 (docs/source-registration.md). Block
-   'fob_export_prices' (models/gold/poc_build_kowr_markets.sql). Areas of the export ports: 'US' and 'FR' as ISO codes;
+   'fob_export_prices' (models/gold_stage/poc_build_kowr_markets.sql). Areas of the export ports: 'US' and 'FR' as ISO codes;
    'BLACK_SEA' has no area and stays unmatched ('_X'). The by-rule stages (warehouse/entity/gold_kowr_markets_build*.sql,
    gold.observations) also use 'PL' (the Polish commodity exchanges) and the member-state names of the EU table as
    printed (the Bronze guard's list, ingestion/to_bronze/kowr_markets): each name to its country by ISO code, the EU

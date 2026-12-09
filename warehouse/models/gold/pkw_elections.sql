@@ -1,7 +1,7 @@
 {{ config(alias='pkw_elections') }}
 {# Gold entity table: the elections of the PKW results (register PLG-029), one row per election and round, keyed by
    PKW's own site name (with the round for the President). The build stage dates each result by election_date
-   (models/gold/poc_build_pkw.sql), so this table names the election behind a date_key of the pkw blocks. #}
+   (models/gold_stage/poc_build_pkw.sql), so this table names the election behind a date_key of the pkw blocks. #}
 select
     election_key,
     election_type,

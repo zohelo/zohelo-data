@@ -1,5 +1,5 @@
 {# Decisions of the President of UOKiK (register PLG-020) and concentration decisions among them (PLG-021): Gold
-   blocks of models/gold/poc_build_uokik_decisions.sql. D34 registration (docs/source-registration.md). #}
+   blocks of models/gold_stage/poc_build_uokik_decisions.sql. D34 registration (docs/source-registration.md). #}
 {% macro poc_source__uokik_decisions() %}
     {{ return({
         'block_model': 'poc_build_uokik_decisions',

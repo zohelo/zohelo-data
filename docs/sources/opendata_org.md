@@ -13,7 +13,7 @@ Entity = one member file; Bronze keeps the records as published, Silver
 (`warehouse/entity/opendata_*.sql`) takes the main Senzing features per record type. A monthly
 run (owner, 25 Oct 2026) checks the bucket; a new snapshot (~21 GB) replaces all files.
 
-**Gold (EX-005).** `gold.build_opendata_org` (`poc_build_opendata_org`, registered in
+**Gold (EX-005).** `gold_stage.build_opendata_org` (`poc_build_opendata_org`, registered in
 `warehouse/macros/sources/opendata_org.sql`) counts the newest snapshot as an entity snapshot, like GLEIF:
 organizations, business contacts and locations (one measure each, `opendata_org:<block>`, frequency D, dated by
 the snapshot version) per country of the address (ADDR_COUNTRY by ISO alpha-2 or alpha-3; unmatched or missing

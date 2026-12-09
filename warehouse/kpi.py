@@ -1,10 +1,10 @@
 """KPI rows exported from the Gold facts and dimensions (Gold redesign P1, #3609, O55).
 
 The input of ``gold.publish`` since the ``gold.metrics_<kpi>`` tables were deleted (D51): the same rows and columns
-that ``poc_concept_metrics()`` (warehouse/macros/poc_metrics.sql) wrote into them, built in memory from the five facts,
-``dim_series``, ``dim_measure``, ``dim_geography``, ``dim_calendar`` and ``gold.bridge_kpi_measure``. Nothing is
-stored back in Gold. The value is normalised to the KPI's unit only here, by the one text of ``poc_rescale`` (D33);
-the facts keep values as published.
+that the macro ``poc_concept_metrics()`` (deleted in P2 of the Gold redesign) wrote into them, built in memory from the
+five facts, ``dim_series``, ``dim_measure``, ``dim_geography``, ``dim_calendar`` and ``gold.bridge_kpi_measure``.
+Nothing is stored back in Gold. The value is normalised to the KPI's unit only here, by the one text of
+``poc_rescale`` (D33); the facts keep values as published.
 
 A KPI is exported only when it is defined in the semantic layer (``defined()``: it has a file under
 semantic_models/kpi/).
@@ -42,7 +42,7 @@ FACT_FIELDS = (
     "observation_status_key",
     "source_system",
 )
-# The columns of the old metrics tables, in their order (poc_concept_metrics()).
+# The columns of the old metrics tables, in their order (the deleted macro poc_concept_metrics()).
 COLUMNS = (
     "concept_key",
     "source_system",

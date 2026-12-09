@@ -1,5 +1,5 @@
 {# gugik_orto (register PL-ENV-004): Gold registration, decision D34 (docs/source-registration.md). Block 'sheets'
-   (A, Poland and voivodeships) of models/gold/poc_build_gugik_orto.sql, orthophoto sheet editions by data year. Area
+   (A, Poland and voivodeships) of models/gold_stage/poc_build_gugik_orto.sql, orthophoto sheet editions by data year. Area
    codes of the build stage: 'PL' for Poland and the 2-digit TERYT voivodeship code of the PRG boundary that contains
    the sheet's footprint centroid (silver.prg_units, teryt_code), mapped here to the TERYT voivodeships of
    dim_geography (static: reads only `geo`). #}

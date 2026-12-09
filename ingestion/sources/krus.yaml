@@ -36,7 +36,7 @@ archive_policy:
   prune: report   # older versions may hold quarters a later file drops
 bronze: [bronze.krus_cells, bronze.krus_rejected_files]
 silver: [silver.krus_benefits]
-gold: [gold.build_public_finance]
+gold: [gold_stage.build_public_finance]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   krus_benefits: {rows: 900}  # 576 (Dev trial 43099813876), quarters and years since 2020
 

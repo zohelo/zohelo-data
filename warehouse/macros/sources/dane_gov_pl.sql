@@ -1,5 +1,5 @@
 {# dane.gov.pl open-data catalogue via data.europa.eu (register PLG-030, #3263): Gold block catalogue
-   (models/gold/poc_build_dane_gov_pl.sql). D34 registration (docs/source-registration.md). #}
+   (models/gold_stage/poc_build_dane_gov_pl.sql). D34 registration (docs/source-registration.md). #}
 {% macro poc_source__dane_gov_pl() %}
     {{ return({
         'block_model': 'poc_build_dane_gov_pl',

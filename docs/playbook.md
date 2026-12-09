@@ -115,10 +115,10 @@ stages are `.github/backlog/stages.yaml`.
   weekly 3 in 21 days, monthly 2 in 62 days (D11). Production dispatches from a session are
   refused; do not try.
 
-## 7. Gold (`gold-modeller`; `warehouse/models/gold/`, design in [model.md](model.md))
+## 7. Gold (`gold-modeller`; `warehouse/models/gold/`, staging in `warehouse/models/gold_stage/`, design in [model.md](model.md))
 
 A statistical source (`kpi: true`) enters Gold through one **build stage** model
-`poc_build_<source>.sql` (alias `build_<source>`) in the common observation shape; copy
+`warehouse/models/gold_stage/poc_build_<source>.sql` (alias `build_<source>`, namespace `gold_stage`) in the common observation shape; copy
 `poc_build_nbp.sql` (small) or `poc_build_wdi.sql` (geography). Columns, in this order:
 `source_system, block_id, block_name, measure_key, measure_name, measure_codes, unit_code,
 unit_name, geography_source_code, geography_key, frequency, date_key, period_label,

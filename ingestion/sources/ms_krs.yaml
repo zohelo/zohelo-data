@@ -27,7 +27,7 @@ archive_policy:
   prune: report
 bronze: [bronze.ms_krs_extracts, bronze.ms_krs_rejected_files]
 silver: [silver.ms_krs_entities]
-gold: [gold.krs_entity, gold.build_ms_krs]
+gold: [gold.krs_entity, gold_stage.build_ms_krs]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822); sized for the whole selection, which loads over ~10 runs
   ms_krs_entities: {rows: 48000}  # 1.5 x 31,892 selected numbers (Dev probe 43320344152)
   krs_entity: {rows: 48000}  # at most the same; numbers without a current extract are left out

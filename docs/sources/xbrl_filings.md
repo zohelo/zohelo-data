@@ -22,7 +22,7 @@ Bronze: `bronze.xbrl_filings_filings` (one row per filing, attributes as text, i
 different values keeps value null and the range, never a picked value). Gold: entity tables `gold.esef_issuer`
 (LEI, joins GLEIF), `gold.esef_filing` (`fxo_id`) and `gold.esef_financial_fact` (revenue and profit or loss of
 the reporting period per filing, currency as published), and the block `esef_reports` in
-`gold.build_xbrl_filings` (filings and issuers per year of period end, Poland, annual). The repository gives no
+`gold_stage.build_xbrl_filings` (filings and issuers per year of period end, Poland, annual). The repository gives no
 KRS, NIP or REGON and no region: none is invented. Language versions, refilings and a separate next to a
 consolidated report of one issuer and period are separate filings with the next sequence number and no version
 column, so every filing is kept and nothing is picked between them (`esef_issuer_period_values_differ` warns when

@@ -46,7 +46,7 @@ silver:
   - silver.gios_air_hourly
   - silver.gios_air_archive_values
   - silver.gios_air_archive_stations
-gold: [gold.build_gios_air_quality, gold.gios_air_verified]
+gold: [gold_stage.build_gios_air_quality, gold_stage.gios_air_verified]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   gios_air_stations: {rows: 450}  # 288 operating stations (Dev probes 43322192937, 43343164588)
   gios_air_sensors: {rows: 2850}  # 1,875 sensors of the 288 stations (Dev probe 43343164588)

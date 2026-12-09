@@ -1,5 +1,5 @@
 {# gus_exam_results (register PLS-025, #449): Gold registration, decision D34 (docs/source-registration.md). Block
-   'exam8' (models/gold/poc_build_gus_exam_results.sql); areas by name as printed (the build joins lower case),
+   'exam8' (models/gold_stage/poc_build_gus_exam_results.sql); areas by name as printed (the build joins lower case),
    matched to the TERYT voivodeship names of dim_geography, 'ogółem' = Poland. #}
 {% macro poc_source__gus_exam_results() %}
     {{ return({'block_model': 'poc_build_gus_exam_results', 'blocks': [['exam8', 'GUS: mean eighth-grade exam results (CKE/OKE)']]}) }}

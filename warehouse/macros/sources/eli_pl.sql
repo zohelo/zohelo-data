@@ -1,4 +1,4 @@
-{# ELI Poland (register PLG-026, #483): Gold block acts (models/gold/poc_build_eli_pl.sql). D34 registration
+{# ELI Poland (register PLG-026, #483): Gold block acts (models/gold_stage/poc_build_eli_pl.sql). D34 registration
    (docs/source-registration.md). #}
 {% macro poc_source__eli_pl() %}
     {{ return({

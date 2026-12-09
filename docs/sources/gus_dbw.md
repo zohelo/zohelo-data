@@ -44,7 +44,7 @@ rebuilds only changed blocks. Every DBW block is Polish, so the load order is on
     hold nothing else and stay rejected as empty (Dev trial 46741420444).
   Values are as published; a year to date is never differenced into months.
 - **Geography:** DBW has names, not codes. The source code is `<NAME> #<position id>`; it is looked up in
-  `gold.map_geography` whole first, then by the name (D46). The map's DBW rows are generated from
+  `gold_stage.map_geography` whole first, then by the name (D46). The map's DBW rows are generated from
   `dim_geography` (current TERC) and read no DBW table: POLSKA, the voivodeships (also `REGION <NAME>`), the NUTS
   macroregions and regions, the subregions, and the powiaty: `POWIAT <NAME>`, a city with powiat rights
   `POWIAT M. <NAME>` (the capital also `POWIAT M. ST. WARSZAWA`). A name is kept only where it is one unit. Ten

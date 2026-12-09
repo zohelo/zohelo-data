@@ -38,7 +38,7 @@ archive_policy:
   prune: report
 bronze: [bronze.nfz_contracts_agreements, bronze.nfz_contracts_rejected_files]
 silver: [silver.nfz_contracts_agreements, silver.nfz_contracts_providers]
-gold: [gold.build_nfz_contracts, gold.nfz_contracts_agreement, gold.nfz_contracts_provider]
+gold: [gold_stage.build_nfz_contracts, gold.nfz_contracts_agreement, gold.nfz_contracts_provider]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   nfz_contracts_agreements: {rows: 490000}  # 327,206 (Dev trial 43814206385)
   nfz_contracts_providers: {rows: 50000}  # 33,541 (Dev trial 43814206385)

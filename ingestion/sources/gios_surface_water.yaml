@@ -24,7 +24,7 @@ archive_policy:
   prune: report
 bronze: [bronze.gios_surface_water_features, bronze.gios_surface_water_rejected_files]
 silver: [silver.gios_surface_water_status]
-gold: [gold.build_gios_surface_water]
+gold: [gold_stage.build_gios_surface_water]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822); measured in Dev probe 45924431424 and the trial (PR body)
   gios_surface_water_status: {rows: 22400}  # 14,906 water body x assessment rows in 19 layers
   poc_build_gios_surface_water: {rows: 220}  # 145: 20 category x assessment totals, class counts and shares, 12 good

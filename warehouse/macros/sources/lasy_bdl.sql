@@ -1,5 +1,5 @@
 {# lasy_bdl (register PL-ENV-018): Gold registration, decision D34 (docs/source-registration.md). Block 'districts'
-   (models/gold/poc_build_lasy_bdl.sql): snapshot count and area of the State Forests' forest districts for Poland, the
+   (models/gold_stage/poc_build_lasy_bdl.sql): snapshot count and area of the State Forests' forest districts for Poland, the
    voivodeships and per regional directorate (RDLP). The WFS gives no territory attribute; the build places each
    district's point on its surface in a PRG gmina boundary (silver.prg_units), as build_pig_midas does. Source codes:
    'PL' and the voivodeship's 2-digit TERYT code. #}

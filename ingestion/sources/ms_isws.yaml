@@ -25,7 +25,7 @@ archive_policy:
   prune: report
 bronze: [bronze.ms_isws_cells, bronze.ms_isws_rejected_files]
 silver: [silver.ms_isws_tables]
-gold: [gold.build_ms_isws]
+gold: [gold_stage.build_ms_isws]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   ms_isws_tables: {rows: 750}  # 499 rows: caseload 315, adoptions 104, duration 45, notarial acts 35 (Dev trial 43804846162)
   poc_build_ms_isws: {rows: 750}  # 499 (Dev trial 43804846162)

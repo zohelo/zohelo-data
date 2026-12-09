@@ -1,5 +1,5 @@
 {# KNF supervised entities, route 1: ESMA registers, home member state Poland (register PLG-016, #2994): Gold blocks of
-   models/gold/poc_build_knf_entities.sql. D34 registration (docs/source-registration.md). #}
+   models/gold_stage/poc_build_knf_entities.sql. D34 registration (docs/source-registration.md). #}
 {% macro poc_source__knf_entities() %}
     {{ return({
         'block_model': 'poc_build_knf_entities',

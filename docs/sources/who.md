@@ -7,7 +7,7 @@ WHOSIS_000001) and `hale` (C64284D, WHOSIS_000002), every country, WHO region, i
 by sex: 25,872 rows (Dev trial 43159213097). This is the CC BY 4.0 route to the GHO indicators; the GHO OData
 API (GL-024) stays parked for its terms. Bronze: `bronze.who_observations` (CSV columns lower-cased, values as
 text). Silver: `silver.who_observations` (grain entity × geo_type × geo_code_m49 × year × sex, value with
-bounds). Gold: `gold.build_who` — both indicators for the EU27 members (M49, macro `poc_m49_eu27`) and World, sex
+bounds). Gold: `gold_stage.build_who` — both indicators for the EU27 members (M49, macro `poc_m49_eu27`) and World, sex
 as breakdown (KPI life_expectancy). Refresh full (D32). Terms: CC BY 4.0 with WHO's additional terms, licence
 row `cc_by_4_0_who`. Restart unit: one indicator file.
 

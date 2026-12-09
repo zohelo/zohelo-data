@@ -37,7 +37,7 @@ bronze: [bronze.faostat_observations, bronze.faostat_rejected_files]
 silver: [silver.faostat_observations]
 # Full coverage (O43, D35, docs/gold-coverage.md): every series of silver.faostat_observations by rule, written by
 # gold.observations (warehouse/observations.py), not by dbt; the block is the Silver table faostat_observations.
-gold: [gold.build_faostat, gold.faostat_observations, gold.faostat_series, gold.faostat_measures, gold.faostat_geography,
+gold: [gold_stage.build_faostat, gold.faostat_observations, gold.faostat_series, gold.faostat_measures, gold.faostat_geography,
        gold.observations_rejected]
 # Per-block Gold (D35; keys in docs/gold-coverage.md, read by warehouse/observations.py):
 # Every series by rule; the curated build_faostat stays the KPI layer.

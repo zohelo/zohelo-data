@@ -26,7 +26,7 @@ archive_policy:
   prune: report
 bronze: [bronze.pzh_epimeld_rows, bronze.pzh_epimeld_rejected_files]
 silver: [silver.pzh_epimeld_cases]
-gold: [gold.build_pzh_epimeld]
+gold: [gold_stage.build_pzh_epimeld]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   pzh_epimeld_cases: {rows: 52000}  # 34,269: 266 diseases, Poland 2005-2025, voivodeships 2006-2025 (Dev 45909237330)
   poc_build_pzh_epimeld: {rows: 103000}  # 68,376: cases and the non-null incidence of each Silver row (45909237330)

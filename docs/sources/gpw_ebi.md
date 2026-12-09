@@ -18,7 +18,7 @@ whose link still holds the title is rejected as an unknown layout.
 
 Bronze `bronze.gpw_ebi_reports` (one row per report, text). Silver `silver.gpw_ebi_reports` (grain `report_id`;
 `tests/gpw_ebi_reports_complete.sql`: every held day and report reaches Silver, none misfiled). Gold
-`gold.filing_gpw_ebi` (one row per report, ISIN as the security key) and `gold.build_gpw_ebi` (block `reports`:
+`gold.filing_gpw_ebi` (one row per report, ISIN as the security key) and `gold_stage.build_gpw_ebi` (block `reports`:
 reports per month of publication, Poland, total and by category, complete months only (a month counts once a report published after it is held),
 no row (never a 0) for a
 month without a report held; measure `gpw_ebi:reports:reports`, unit `reports`). Terms: none stated for the list;

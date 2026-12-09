@@ -26,7 +26,7 @@ archive_policy:
   prune: report
 bronze: [bronze.irena_stat_electricity, bronze.irena_stat_rejected_files]
 silver: [silver.irena_stat_electricity]
-gold: [gold.build_irena_stat]
+gold: [gold_stage.build_irena_stat]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822); measured in Dev trial 45868633684 (26 Nov 2026), 1.5 x
   irena_stat_electricity: {rows: 285000}  # 189,929: the cells with a value of release 2026 H2 (718,615 '..' cells not stored)
   poc_build_irena_stat: {rows: 285000}  # 189,929 = Silver, 9,466 of them of 16 codes without a Gold country (_X)

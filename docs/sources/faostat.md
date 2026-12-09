@@ -9,7 +9,7 @@ rows), 278–284 areas from 1961 (Dev trial 43159213097). Population (OA) is UN 
 data, onboarded as `un_wpp`) and not landed. Bronze: `bronze.faostat_observations` (one row per published row,
 values as text, DuckDB CSV reader). Silver: `silver.faostat_observations` (grain entity × area_code ×
 item_code × element_code × year × source_code); incremental per entity (D44, #2815): a build replaces only the
-domain file with a new copy. Gold: `gold.build_faostat` — GHG emissions all sectors without
+domain file with a new copy. Gold: `gold_stage.build_faostat` — GHG emissions all sectors without
 LULUCF (kt CO2eq, AR5, 1990–2024; KPI ghg_emissions) and land area (1000 ha as published, 1961–2024; KPI area,
 whose unit is km² — 1000 ha = 10 km², converted only in a consumer, never in Silver or Gold) for the EU27
 members (M49 codes, macro `poc_m49_eu27`), European Union (27) and World; flags E and I → estimated; projected

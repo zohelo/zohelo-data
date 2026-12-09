@@ -1,5 +1,5 @@
 {# UNCTAD geography codes (D34 registration, docs/source-registration.md). Reads the source's own Silver
-   data through poc_optional_ref, so models/gold/poc_map_geography.sql lists those models in its config meta
+   data through poc_optional_ref, so models/gold_stage/poc_map_geography.sql lists those models in its config meta
    `optional_parents` (ops/repo_check.py pairs the two). #}
 {% macro poc_geography__unctad() %}
 -- UNCTAD: economies by UNCTAD code (M49; France 250 in the FDI, merchandise and services tables, 251 only in port

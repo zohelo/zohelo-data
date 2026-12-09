@@ -28,7 +28,7 @@ archive_policy:
 bronze: [bronze.uprp_statistics_cells, bronze.uprp_statistics_rejected_files]
 silver: [silver.uprp_statistics_counts]
 gold:
-  - gold.build_uprp_statistics
+  - gold_stage.build_uprp_statistics
 full_rebuild:   # model: {rows: ceiling} (owner policy #822); measured in the PR's Dev trial
   uprp_statistics_counts: {rows: 800}  # 535: 48 table rows x 11 years (2015-2025), validations 9, less 2 cells
   poc_build_uprp_statistics: {rows: 800}  # 535, one per Silver row

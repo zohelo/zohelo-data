@@ -23,7 +23,7 @@ version, with a receipt after each part; nothing is written when every page is u
   voivodeship names as published (Polish, with the WFS's English labels), archive, inventory number, core store,
   geophysics, analyses and studies; the producer's literal `null` is NULL. `snapshot_date` = download date: the
   register state on that date.
-- Gold block `gold.build_pig_boreholes` (`warehouse/macros/sources/pig_boreholes.sql`): boreholes in CBDG
+- Gold block `gold_stage.build_pig_boreholes` (`warehouse/macros/sources/pig_boreholes.sql`): boreholes in CBDG
   (`pig_boreholes:boreholes:boreholes:cbdg`), total and by drilling purpose (`Cel_wiercenia` as published, `_U` where
   none), for Poland, the voivodeships and the powiats, at the download date (frequency D). A count of what the register
   holds on that date, not of boreholes drilled in a period (no measure by drilling year). A borehole is placed by its
@@ -36,7 +36,7 @@ version, with a receipt after each part; nothing is written when every page is u
   every Silver attribute as published except the borehole name (left out, as in the build stage) and the WFS's
   gmina, powiat and voivodeship names (areas come from the point). `gmina_key`, `powiat_key` and `voivodeship_key`
   are `TERC:<code>` keys by the build stage's rule (the point in a PRG gmina; a level without one agreeing code, and
-  every level of a point outside every gmina, is `_Z`), mapped through the `gugik_prg` rows of `gold.map_geography`.
+  every level of a point outside every gmina, is `_Z`), mapped through the `gugik_prg` rows of `gold_stage.map_geography`.
   This is the register's Gold coverage (docs/gold-coverage.md): every loaded borehole is in Gold; no observation is
   invented.
 - Schedule: monthly, the 24th at 04:15 UTC (O46; about 15 requests). Refresh full (D32): one layer, no changed-since.

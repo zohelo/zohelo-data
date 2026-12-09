@@ -28,7 +28,7 @@ bronze: [bronze.ids_observations, bronze.ids_metadata, bronze.ids_rejected_files
 silver: [silver.ids_observations, silver.ids_series]
 # Full coverage (O43, D35, docs/gold-coverage.md): every series of silver.ids_observations by rule, written by
 # gold.observations (warehouse/observations.py), not by dbt; the block is the Silver table ids_observations.
-gold: [gold.build_ids, gold.world_bank_ids_observations,
+gold: [gold_stage.build_ids, gold.world_bank_ids_observations,
        gold.world_bank_ids_series, gold.world_bank_ids_measures, gold.world_bank_ids_geography, gold.observations_rejected]
 # Per-block Gold (D35; keys in docs/gold-coverage.md, read by warehouse/observations.py):
 # Every series by rule; the curated build_world_bank_ids stays the KPI layer.

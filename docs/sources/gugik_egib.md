@@ -26,7 +26,7 @@ voivodeship 02 it gives 2,057,867 against 1,957,958 by `ID_DZIALKI`.
   `bronze.gugik_egib_rejected_files`. Every round is kept (accumulating).
 - Silver `silver.gugik_egib_counts`: snapshot date x feature type x scope (PL, voivodeship, powiat) x TERYT code,
   complete rounds only (a round still being read waits for its remaining parts).
-- Gold block models `gold.build_gugik_egib` (blocks `parcels`, `buildings`; `warehouse/macros/sources/gugik_egib.sql`),
+- Gold block models `gold_stage.build_gugik_egib` (blocks `parcels`, `buildings`; `warehouse/macros/sources/gugik_egib.sql`),
   frequency D, date = the round date: `register_count` per powiat, voivodeship and Poland (voivodeship and Poland are
   the sum of their powiats; a powiat answered with 0, i.e. its service supplied nothing that day, is no observation and
   the sums without it are flagged `definition_differs`); `service_total` (Poland, every record of the service);

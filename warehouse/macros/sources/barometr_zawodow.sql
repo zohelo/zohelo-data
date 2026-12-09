@@ -1,5 +1,5 @@
 {# barometr_zawodow (register PLS-030, #454): Gold registration, decision D34 (docs/source-registration.md). Block
-   'forecast' (models/gold/poc_build_barometr_zawodow.sql). The posters name voivodeships, not codes ("województwo
+   'forecast' (models/gold_stage/poc_build_barometr_zawodow.sql). The posters name voivodeships, not codes ("województwo
    małopolskie", in 2022 without diacritics: "województwo slaskie"): Silver maps the printed name, lower case,
    diacritics and every non-letter removed, to its TERC code through the static list below (complete; the Silver test
    tests/barometr_zawodow_forecasts_complete.sql fails when a name is not in it or an edition misses an area), so the

@@ -23,7 +23,7 @@ newest file plus 14 days).
 
 Silver `silver.gunb_rwdz_records`, the register's entity table: one row per register record (`record_id` =
 `numer_gunb`) of each file, with `source_lines` and, where the lines of one record disagree (a few records per file),
-the column left null and named in `conflicting_columns` (no line is picked). Gold `gold.build_gunb_rwdz`, block
+the column left null and named in `conflicting_columns` (no line is picked). Gold `gold_stage.build_gunb_rwdz`, block
 `permits`: measure `gunb_rwdz:permits:decisions` (unit `decisions`), register records by month of decision from 2020-01
 to the month before the oldest file version, Poland, 16 voivodeships (file) and powiats (`TERC` of the record), by
 `investment_kind` (`jednorodzinny`, `inny`, `_U`) and `_T`. Records without a TERYT code (155,516 of 2,875,574)

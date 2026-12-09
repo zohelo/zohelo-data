@@ -55,7 +55,7 @@ archive_policy:
   prune: report
 bronze: [bronze.gis_sanitary_cells, bronze.gis_sanitary_rejected_files]
 silver: [silver.gis_sanitary_food_samples]
-gold: [gold.build_gis_sanitary]
+gold: [gold_stage.build_gis_sanitary]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   gis_sanitary_food_samples: {rows: 310}  # 206 rows: 14 editions, 103 printed years x 2 origins (Dev trial, #442)
   poc_build_gis_sanitary: {rows: 84}  # 56 rows: 14 years x 4 measures (Dev trial, #442)

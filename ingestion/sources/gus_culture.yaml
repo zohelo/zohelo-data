@@ -22,7 +22,7 @@ archive_policy:
   prune: report
 bronze: [bronze.gus_culture_cells, bronze.gus_culture_rejected_files]
 silver: [silver.gus_culture_tables]
-gold: [gold.build_gus_culture]
+gold: [gold_stage.build_gus_culture]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   gus_culture_tables: {rows: 1000}  # 595 rows, 7 editions 2019-2025 x 85 (Dev trial 43298219762)
   poc_build_gus_culture: {rows: 1000}  # 595 (Dev trial 43298219762)

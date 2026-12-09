@@ -27,7 +27,7 @@ archive_policy:
   prune: report
 bronze: [bronze.gpw_ebi_reports, bronze.gpw_ebi_rejected_files]
 silver: [silver.gpw_ebi_reports]
-gold: [gold.build_gpw_ebi, gold.filing_gpw_ebi]
+gold: [gold_stage.build_gpw_ebi, gold.filing_gpw_ebi]
 # Row ceilings (owner policy #822; above: a warning, above twice: the build fails). Dev trials 43831909084 and
 # 45746949198 read the production history (1 January 2025 to 10 November 2026): 407 reports, 51 build rows (21 complete
 # months). Held days are kept, so the tables accumulate (about 220 reports and 30 build rows a year): 1.5 × the

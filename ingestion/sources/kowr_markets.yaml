@@ -29,7 +29,7 @@ silver: [silver.kowr_markets_fob_prices, silver.kowr_markets_eu_prices, silver.k
 # tables goes to Gold by rule, written by gold.observations (warehouse/observations.py, D35), not by dbt; each Silver
 # table is one block (rule in docs/sources/kowr_markets.md "Gold by rule").
 gold:
-  - gold.build_kowr_markets
+  - gold_stage.build_kowr_markets
   - gold.kowr_markets_observations
   - gold.kowr_markets_series
   - gold.kowr_markets_measures

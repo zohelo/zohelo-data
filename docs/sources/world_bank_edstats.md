@@ -9,7 +9,7 @@ World Bank API answer per subject (every economy, from 2000, one page) through t
 version = download time. Cycles 2000–2018 (source lastupdated 2024-06-25); PISA 2022 is not republished yet: the
 register asks the owner about a manual load. Bronze: `bronze.edstats_observations`. Silver: `silver.edstats_pisa`
 (grain entity × indicator × economy × year, sex from the indicator code; 3,777 values, 85 economies). Gold:
-`gold.build_world_bank_edstats` — one measure per subject with a sex breakdown, EU27 members; KPIs `pisa_reading`,
+`gold_stage.build_world_bank_edstats` — one measure per subject with a sex breakdown, EU27 members; KPIs `pisa_reading`,
 `pisa_mathematics`, `pisa_science` (draft, unit `pisa_score`). Refresh full (D32). Terms: CC BY 4.0 (World Bank Data
 Catalog 0038480), licence row `cc_by_4_0_world_bank_edstats`. Restart unit: one subject.
 

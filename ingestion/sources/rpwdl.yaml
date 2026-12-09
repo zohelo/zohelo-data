@@ -59,7 +59,7 @@ bronze: [bronze.rpwdl_providers, bronze.rpwdl_establishments, bronze.rpwdl_units
          bronze.rpwdl_practices, bronze.rpwdl_rejected_files]
 silver: [silver.rpwdl_providers, silver.rpwdl_establishments, silver.rpwdl_units, silver.rpwdl_cells,
          silver.rpwdl_practices]
-gold: [gold.build_rpwdl]  # counts only
+gold: [gold_stage.build_rpwdl]  # counts only
 full_rebuild:   # model: {rows: ceiling} (owner policy #822); one year measured in Dev trials 43796970764 and 43813074556
   # (16 Nov 2026, same rows); since #3139 every past year keeps its year-end state and the rows grow by one year each
   # January: the ceilings are 1.5 x two snapshot years (2026 and 2027); three years pass them, so raise them before

@@ -1,5 +1,5 @@
 {# world_bank_es (register GL-010): Gold registration, decision D34 (docs/source-registration.md). Block 'wb_es'
-   (models/gold/poc_build_world_bank_es.sql). #}
+   (models/gold_stage/poc_build_world_bank_es.sql). #}
 {% macro poc_source__world_bank_es() %}
     {{ return({'block_model': 'poc_build_world_bank_es', 'blocks': [['wb_es', 'World Bank Enterprise Surveys: all-firms indicators by economy (Data360 WB_ES)']]}) }}
 {% endmacro %}

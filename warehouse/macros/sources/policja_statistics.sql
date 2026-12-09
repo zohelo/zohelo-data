@@ -1,5 +1,5 @@
 {# policja_statistics (register PLG-033): Gold registration, decision D34 (docs/source-registration.md). Blocks = the
-   category workbooks (models/gold/poc_build_policja_statistics.sql). Areas by name as printed: 'Polska' = Poland,
+   category workbooks (models/gold_stage/poc_build_policja_statistics.sql). Areas by name as printed: 'Polska' = Poland,
    'woj. <name>' = the TERYT voivodeship of that name (lower case) in dim_geography; the build stage drops a trailing
    note in brackets before the lookup ('woj. mazowieckie (KWP z/s w Radomiu i KSP Warszawa)'). The two police areas
    that split Mazowieckie ('teren działania KSP Warszawa', 'teren działania KWP z/s w Radomiu') have no official area

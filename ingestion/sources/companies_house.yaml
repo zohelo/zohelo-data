@@ -46,7 +46,7 @@ archive_policy:
   prune: report
 bronze: [bronze.companies_house_companies, bronze.companies_house_rejected_files]
 silver: [silver.companies_house_poland_origin, silver.companies_house_snapshot_counts]
-gold: [gold.build_companies_house, gold.company_uk_poland_origin]
+gold: [gold_stage.build_companies_house, gold.company_uk_poland_origin]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   # Growth rule: 48 rows per monthly snapshot (measured, Dev trials of #1502) and the build keeps every snapshot, so
   # the ceiling is 1.5 x 48 x the 14 snapshots expected by the end of 2027 (Nov 2026 to Dec 2027) = 1,008, rounded

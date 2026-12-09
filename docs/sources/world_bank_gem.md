@@ -18,7 +18,7 @@ Bronze: `bronze.gem_observations` (one row per record with a value, number text 
 the first build's entities `series_<id>` (eight series, EU27 members): Silver reads a series × economy from its
 group's file whenever that file holds it and from the first build's file only until then, never mixed.
 
-Gold: `gold.build_world_bank_gem` (the KPI stage) keeps its eight series (CPI % y-o-y and index, core CPI, industrial
+Gold: `gold_stage.build_world_bank_gem` (the KPI stage) keeps its eight series (CPI % y-o-y and index, core CPI, industrial
 production, unemployment rate, retail sales volume, LCU per US$, real GDP), each at one frequency (monthly; real
 GDP quarterly), EU27 members; KPIs `cpi_annual_rate` and `unemployment_rate_monthly_sa` (draft). Every series,
 economy and frequency is in Gold by rule (`gold.world_bank_gem_observations`, `warehouse/entity/gold_world_bank_gem_build.sql`):

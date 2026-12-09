@@ -1,5 +1,5 @@
 {# pig_midas (register PL-ENV-015): Gold registration, decision D34 (docs/source-registration.md). Blocks 'deposits'
-   and 'mining_areas' (models/gold/poc_build_pig_midas.sql): snapshot counts of the MIDAS layers for Poland and the
+   and 'mining_areas' (models/gold_stage/poc_build_pig_midas.sql): snapshot counts of the MIDAS layers for Poland and the
    voivodeships. The WFS gives no territory attribute; the build places each contour's point on its surface in a PRG
    voivodeship boundary (silver.prg_units), as build_imgw_archive does for stations. Source codes: 'PL' and the
    voivodeship's 2-digit TERYT code. #}

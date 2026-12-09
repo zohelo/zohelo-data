@@ -234,7 +234,8 @@ jobs:
           name: ops-${{ needs.resolve.outputs.script }}-${{ github.run_id }}
           path: /tmp/ops-output
           if-no-files-found: ignore
-          retention-days: 7
+          # gold_keys: the baseline of a later --compare run:<id> (Gold redesign P2) is kept 90 days; others 7
+          retention-days: ${{ needs.resolve.outputs.script == 'gold_keys' && 90 || 7 }}
 
   # The two Ops tasks that write to the repository get contents: write, each in its own job:
   # branch_cleanup deletes leftover work branches (ops/branch_cleanup.py; owner approval 24 Oct 2026),

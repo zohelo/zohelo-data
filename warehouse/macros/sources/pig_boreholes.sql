@@ -1,5 +1,5 @@
 {# pig_boreholes (register PL-ENV-014): Gold registration, decision D34 (docs/source-registration.md). Block 'boreholes'
-   (models/gold/poc_build_pig_boreholes.sql): snapshot counts of the CBDG borehole register for Poland, the
+   (models/gold_stage/poc_build_pig_boreholes.sql): snapshot counts of the CBDG borehole register for Poland, the
    voivodeships and the powiats. The build places each borehole's point in a PRG gmina boundary (silver.prg_units), as
    build_pig_midas does, and takes the powiat and voivodeship from the gmina's TERYT code. Source codes: 'PL', the
    voivodeship's 2-digit and the powiat's 4-digit TERYT code (static: read from geo only). #}

@@ -1,4 +1,4 @@
-{# OpenStreetMap Poland (register CD-027): Gold blocks of models/gold/poc_build_osm_poland.sql, one per counted tag key
+{# OpenStreetMap Poland (register CD-027): Gold blocks of models/gold_stage/poc_build_osm_poland.sql, one per counted tag key
    (KEYS of ingestion/to_landing/osm_poland/extract.py). D34 registration (docs/source-registration.md). #}
 {% macro poc_source__osm_poland() %}
     {% set keys = ['amenity', 'building', 'craft', 'emergency', 'healthcare', 'highway', 'historic', 'landuse', 'leisure',

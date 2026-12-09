@@ -1,5 +1,5 @@
 {# wipo_ip_stats (register GL-032): Gold registration, decision D34 (docs/source-registration.md). Four blocks, one per
-   published count file (models/gold/poc_build_wipo_ip_stats.sql). #}
+   published count file (models/gold_stage/poc_build_wipo_ip_stats.sql). #}
 {% macro poc_source__wipo_ip_stats() %}
     {{ return({'block_model': 'poc_build_wipo_ip_stats', 'blocks': [
         ['patent_publications', 'WIPO patent publications by office, origin and technology field'],

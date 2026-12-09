@@ -24,7 +24,7 @@ archive_policy:
   prune: report
 bronze: [bronze.gus_strateg_records, bronze.gus_strateg_rejected_files]
 silver: [silver.gus_strateg_indicators, silver.gus_strateg_observations]
-gold: [gold.build_gus_strateg]
+gold: [gold_stage.build_gus_strateg]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   gus_strateg_indicators: {rows: 125}  # 83 indicator dimensions (Dev trials 45757803813, 45768290198, 26 Nov 2026)
   gus_strateg_observations: {rows: 31500}  # 20,869: 15,045 at level 0 and 5,824 at level 2, 2003-2025 (same trial)

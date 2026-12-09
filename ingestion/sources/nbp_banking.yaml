@@ -71,7 +71,7 @@ archive_policy:
   prune: report   # each version is the whole history; a revision of past periods replaces them
 bronze: [bronze.nbp_banking_cells, bronze.nbp_banking_rejected_files]
 silver: [silver.nbp_banking_capital_adequacy, silver.nbp_banking_credit_survey, silver.nbp_banking_sector]
-gold: [gold.build_nbp_banking]
+gold: [gold_stage.build_nbp_banking]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   nbp_banking_capital_adequacy: {rows: 1800}  # 1,194 measured (Dev trial 46555481004): 24 items x 50 quarters, 2014Q1..2026Q2, less confidential cells
   nbp_banking_credit_survey: {rows: 25400}  # 16,928 measured (the same trial): 2 statistics x 92 series x 92 surveys

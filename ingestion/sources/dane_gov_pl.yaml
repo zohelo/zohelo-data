@@ -32,7 +32,7 @@ archive_policy:
   prune: report
 bronze: [bronze.dane_gov_pl_datasets, bronze.dane_gov_pl_distributions, bronze.dane_gov_pl_rejected_files]
 silver: [silver.dane_gov_pl_datasets, silver.dane_gov_pl_dataset_categories, silver.dane_gov_pl_distribution_months]
-gold: [gold.open_data_datasets_pl, gold.build_dane_gov_pl]
+gold: [gold.open_data_datasets_pl, gold_stage.build_dane_gov_pl]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822); about 1.5 x the rows of Dev trial 45827739830
   dane_gov_pl_datasets: {rows: 15000}  # 9,970 measured
   dane_gov_pl_dataset_categories: {rows: 16800}  # 11,192 measured

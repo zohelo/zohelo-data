@@ -38,7 +38,7 @@ archive_policy:
   prune: report   # each version is the whole history; a revision of past periods replaces them
 bronze: [bronze.nbp_prices_cells, bronze.nbp_prices_rejected_files]
 silver: [silver.nbp_prices_core_inflation, silver.nbp_prices_inflation_expectations]
-gold: [gold.build_nbp_prices]
+gold: [gold_stage.build_nbp_prices]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   nbp_prices_core_inflation: {rows: 6400}  # 4,255 measured (Dev trial 46540630154): monthly 2001-01..2026-10, quarterly, annual
   nbp_prices_inflation_expectations: {rows: 800}  # 511 measured (the same trial): 7 measures x 73 surveys, 2008Q3..2026Q3

@@ -33,7 +33,7 @@ archive_policy:
   prune: report
 bronze: [bronze.prg_boundaries, bronze.prg_address_points, bronze.prg_rejected_files]
 silver: [silver.prg_units, silver.prg_address_points]
-gold: [gold.geo_unit, gold.geo_neighbour, gold.build_prg, gold.prg_address_counts]   # also gold.map_geography (PRG codes) and geo/<level>.geojson
+gold: [gold.geo_unit, gold.geo_neighbour, gold_stage.build_prg, gold_stage.prg_address_counts]   # also gold.map_geography (PRG codes) and geo/<level>.geojson
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   prg_units: {rows: 200000}  # 60,367
   poc_build_prg: {rows: 8700}  # 5,751: 2,875 unit areas (16 voivodeships, 380 powiats, 2,479 gminas) + 2,876 address counts (Dev trial 45827301180)

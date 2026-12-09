@@ -33,7 +33,7 @@ bronze: [bronze.findex_observations, bronze.findex_rejected_files]
 silver: [silver.findex_observations]
 # Full coverage (O43, D35, docs/gold-coverage.md): every series of silver.findex_observations by rule, written by
 # gold.observations (warehouse/observations.py), not by dbt; the block is the Silver table findex_observations.
-gold: [gold.build_findex, gold.world_bank_findex_observations, gold.world_bank_findex_series, gold.world_bank_findex_measures,
+gold: [gold_stage.build_findex, gold.world_bank_findex_observations, gold.world_bank_findex_series, gold.world_bank_findex_measures,
        gold.world_bank_findex_geography, gold.observations_rejected]
 # Per-block Gold (D35; keys in docs/gold-coverage.md, read by warehouse/observations.py):
 # Every series by rule (economy codes as WDI); the curated build_findex stays the KPI layer.

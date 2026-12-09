@@ -29,7 +29,7 @@ archive_policy:
   prune: report
 bronze: [bronze.ted_notices, bronze.ted_notices_rejected_files]
 silver: [silver.ted_notices]
-gold: [gold.build_ted_notices, gold.ted_notice]
+gold: [gold_stage.build_ted_notices, gold.ted_notice]
 # Ceilings about 1.5 x the rows measured in Dev trial 43344674034 (2025-01-02 to 2026-11-12). Growth: Silver and the
 # entity table about 115,000 notices a year, the build stage about 250 rows a month, so each ceiling
 # is reached in about 10 to 11 months (autumn 2027). Then, by D28/D32, measure again and raise the ceiling while

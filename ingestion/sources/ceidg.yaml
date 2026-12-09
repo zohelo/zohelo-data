@@ -25,7 +25,7 @@ archive_policy:
   prune: report
 bronze: [bronze.ceidg_counts, bronze.ceidg_rejected_files]
 silver: [silver.ceidg_entry_counts]
-gold: [gold.build_ceidg]
+gold: [gold_stage.build_ceidg]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822); both grow by 102 rows a monthly read
   ceidg_entry_counts: {rows: 2000}  # 102 a read (Dev trial 46425866207, 30 Nov 2026): about 18 months, then raise
   poc_build_ceidg: {rows: 2000}  # 102 a read (the same trial: no no_match answer, 0 duplicates by series_key x date_key)

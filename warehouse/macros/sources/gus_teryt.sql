@@ -1,5 +1,5 @@
 {# GUS TERYT (register PLS-007): Gold registration, decision D34 (docs/source-registration.md). Blocks 'terc' and 'simc'
-   (models/gold/poc_build_gus_teryt.sql, #1192): counts of register records per area. #}
+   (models/gold_stage/poc_build_gus_teryt.sql, #1192): counts of register records per area. #}
 {% macro poc_source__gus_teryt() %}
     {{ return({'block_model': 'poc_build_gus_teryt', 'blocks': [
         ['terc', 'GUS TERYT TERC, territorial units (official register)'],

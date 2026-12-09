@@ -32,7 +32,7 @@ archive_policy:
   prune: report
 bronze: [bronze.ulc_airports_rows, bronze.ulc_airports_rejected_files]
 silver: [silver.ulc_airports_traffic, silver.ulc_airports_airports]
-gold: [gold.build_ulc_airports]
+gold: [gold_stage.build_ulc_airports]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   ulc_airports_traffic: {rows: 3400}  # 2,228 rows, Q1 2008 - Q1 2026 (Dev trial 43831892099)
   ulc_airports_airports: {rows: 25}  # 15 airports

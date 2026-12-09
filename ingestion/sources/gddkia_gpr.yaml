@@ -28,7 +28,7 @@ silver: [silver.gddkia_gpr_sdrr]
 # The curated build_gddkia_gpr (length-weighted network means per voivodeship and Poland) is the KPI layer; every
 # published value of silver.gddkia_gpr_sdrr goes to Gold by rule, written by gold.observations
 # (warehouse/observations.py, D35), not by dbt; the Silver table is one block (#3515).
-gold: [gold.build_gddkia_gpr, gold.gddkia_gpr_observations,
+gold: [gold_stage.build_gddkia_gpr, gold.gddkia_gpr_observations,
        gold.gddkia_gpr_series, gold.gddkia_gpr_measures, gold.gddkia_gpr_geography, gold.observations_rejected]
 # Per-block Gold (D35; rule in docs/sources/gddkia_gpr.md "Gold by rule"): every measured section x vehicle class x
 # edition SDRR and each section's length, values and units as published; the area is the voivodeship the file states

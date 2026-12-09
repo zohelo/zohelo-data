@@ -35,7 +35,7 @@ silver: [silver.nfz_waiting_times_queues, silver.nfz_waiting_times_providers, si
 # gold.observations (warehouse/observations.py, D35), not by dbt; the Silver table is one block (rule in
 # docs/sources/nfz_waiting_times.md "Gold by rule").
 gold:
-  - gold.build_nfz_waiting_times
+  - gold_stage.build_nfz_waiting_times
   - gold.nfz_waiting_times_observations
   - gold.nfz_waiting_times_series
   - gold.nfz_waiting_times_measures

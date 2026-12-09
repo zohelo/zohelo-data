@@ -25,7 +25,7 @@ bronze: [bronze.unece_observations, bronze.unece_codes, bronze.unece_rejected_fi
 silver: [silver.unece_observations]
 # Full coverage (O43, D35, docs/gold-coverage.md, #2943): every series of silver.unece_observations by rule, written by
 # gold.observations (warehouse/observations.py), not by dbt; the block is the Silver table unece_observations.
-gold: [gold.build_unece, gold.unece_observations, gold.unece_series, gold.unece_measures, gold.unece_geography,
+gold: [gold_stage.build_unece, gold.unece_observations, gold.unece_series, gold.unece_measures, gold.unece_geography,
        gold.observations_rejected]
 # Per-block Gold (D35; keys in docs/gold-coverage.md, read by warehouse/observations.py):
 # #2943: every series by rule; the curated build_unece stays the KPI layer.

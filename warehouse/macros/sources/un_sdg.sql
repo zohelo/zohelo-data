@@ -1,5 +1,5 @@
 {# un_sdg (register GL-018): Gold registration, decision D34 (docs/source-registration.md). Block 'sdg_observations'
-   (models/gold/poc_build_un_sdg.sql). #}
+   (models/gold_stage/poc_build_un_sdg.sql). #}
 {% macro poc_source__un_sdg() %}
     {{ return({'block_model': 'poc_build_un_sdg', 'blocks': [['sdg_observations', 'UN Global SDG Indicators Database']]}) }}
 {% endmacro %}

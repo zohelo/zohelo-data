@@ -75,6 +75,12 @@ example as (
 - A block that emits other source_systems too (`poc_build_public_finance`: mf_public_debt, mf_treasury_debt,
   mf_state_budget, krus) is registered by one source, whose `activated` select lists every source's blocks, and
   names the others in its config meta `source_systems` (`warehouse/changed.py`).
+- The build stage itself is `warehouse/models/gold_stage/poc_build_<source>.sql` (alias `build_<source>`, tag
+  `gold_block`): dbt builds that folder into the namespace `gold_stage` (Gold redesign P2), so the source's `gold:`
+  lists it as `gold_stage.build_<source>`. A source's other staging models (`poc_src_*`, its own `*_check`) go there
+  too; `warehouse/models/gold/` keeps facts, dimensions and bridges (and, until P5 and P6 of the Gold redesign, entity
+  and catalogue tables), and `repo_check` (`gold namespaces`) fails a staging model there. The properties file stays
+  `warehouse/models/gold/_<source>.yml`.
 
 How the macros are found: dbt gives a macro every project macro by name in `context`;
 `poc_registered(prefix)` lists those starting with `poc_source__` or `poc_geography__`. `ref()` calls inside
@@ -96,7 +102,7 @@ it cannot follow macros found by name; a full parse takes about five seconds.
   `warehouse/semantic_models/kpi/` (D51), not a table.
 - **Lines of sources registered before D34** moved to the sources' own files one kind at a time, each move
   proved not to change the resolved lists, the compiled SQL or a build fingerprint. Moved (16 November): the
-  sources' Gold tables and row ceilings in `warehouse.yaml` (`gold.build_public_finance` stays, shared by
+  sources' Gold tables and row ceilings in `warehouse.yaml` (`gold_stage.build_public_finance` stays, shared by
   the MF family). Moved (25 November): their sections of `docs/sources.md`, one file each in `docs/sources/`
   (the NBP section gave `nbp_interest_rates` and `nbp_bop` their own files; the text is unchanged, headings one
   level up); `docs/sources.md` keeps the register status table and the route matrix of the first five sources.
@@ -233,7 +239,8 @@ could not follow). `python -m ops.repo_check` (`seed files`) names each such fil
 `python -m ops.repo_check` (`configuration`) fails when a source is declared in one place and missing in
 another: a `bronze:` table that is no dbt source table; a Silver model in no source's `silver:` list; a
 Gold model in no `gold` list or a listed table that no model builds; a full-rebuild model without a
-ceiling, or with two; a `poc_build_*` model that is not tagged or not registered, or registered twice; the shared
+ceiling, or with two; a `poc_build_*` model that is not tagged or not registered, or registered twice; (`gold
+namespaces`) a staging model under `warehouse/models/gold/` instead of `models/gold_stage/`; the shared
 block lists `poc_legacy_block_models()` or `poc_legacy_activated_blocks()` put back; a value-range file not named after a declared source,
 defining another macro than `poc_value_range__<source>`, or such a macro outside `macros/value_range/` or called by
 a model; a registration that names no model or no

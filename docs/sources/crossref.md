@@ -17,7 +17,7 @@ Bronze `bronze.crossref_facet_counts` (one row per facet value plus a `_total` r
 a works answer carrying work items is rejected) and `bronze.crossref_funders` (one row per funder; an answer with
 more funders than one page holds is rejected). Silver `silver.crossref_works_pl_counts` (entity × facet × value;
 `is_truncated` where Crossref cut a facet at 1,000 values) and `silver.crossref_funders` (one row per registry id).
-Gold `gold.build_crossref`, block `works_pl`, unit `works` as published: `crossref:works_pl:works` (every
+Gold `gold_stage.build_crossref`, block `works_pl`, unit `works` as published: `crossref:works_pl:works` (every
 publication year 1900 to the year of the copy) and per year from 2000 the breakdowns `:type`, `:publisher`
 (Crossref's publisher name) and `:funder` (registry id; the name as label for Polish funders). The year of the copy
 is `provisional`; later years (scheduled issues) and years before 1900 are not loaded. Draft KPI

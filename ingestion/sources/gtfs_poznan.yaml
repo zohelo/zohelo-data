@@ -28,7 +28,7 @@ archive_policy:
   prune: report
 bronze: [bronze.gtfs_poznan_records, bronze.gtfs_poznan_rejected_files]
 silver: [silver.gtfs_poznan_stops, silver.gtfs_poznan_routes, silver.gtfs_poznan_service_days]
-gold: [gold.build_gtfs_poznan, gold.transit_stops_gtfs_poznan, gold.transit_routes_gtfs_poznan]
+gold: [gold_stage.build_gtfs_poznan, gold.transit_stops_gtfs_poznan, gold.transit_routes_gtfs_poznan]
 # Row ceilings (owner policy #822): stops and routes about 1.5 x Dev run 43800738045; service_days and the Gold
 # block grow by two to three rows per service day, so their ceilings leave about three years of history.
 full_rebuild:

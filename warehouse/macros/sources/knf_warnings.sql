@@ -1,4 +1,4 @@
-{# KNF public warning list (register PLG-019): the Gold block of models/gold/poc_build_knf_warnings.sql. D34
+{# KNF public warning list (register PLG-019): the Gold block of models/gold_stage/poc_build_knf_warnings.sql. D34
    registration (docs/source-registration.md). #}
 {% macro poc_source__knf_warnings() %}
     {{ return({

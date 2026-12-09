@@ -1,5 +1,5 @@
 {# cckp_era5 (register GL-036, #2421): Gold registration, decision D34 (docs/source-registration.md). Block 'era5'
-   (models/gold/poc_build_cckp_era5.sql). #}
+   (models/gold_stage/poc_build_cckp_era5.sql). #}
 {% macro poc_source__cckp_era5() %}
     {{ return({'block_model': 'poc_build_cckp_era5', 'blocks': [['era5', 'World Bank CCKP: ERA5 0.25-degree air temperature and precipitation']]}) }}
 {% endmacro %}

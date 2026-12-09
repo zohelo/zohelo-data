@@ -1,5 +1,5 @@
 {# PKW election results (register PLG-029, #486): Gold registration, decision D34 (docs/source-registration.md).
-   Blocks = election types (models/gold/poc_build_pkw.sql). Geography from the static TERYT list of geo, never from
+   Blocks = election types (models/gold_stage/poc_build_pkw.sql). Geography from the static TERYT list of geo, never from
    the source's Silver table: voivodeship code WW, powiat WWPP, gmina WWPPGG (PKW prints no type digit: the gmina of
    types 1, 2, 3 or a Warsaw district, type 8; the town and rural parts of an urban-rural gmina, types 4 and 5,
    share the code and are not results areas), voivodeship names of the files without a code column, and the EP 2024

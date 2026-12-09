@@ -13,7 +13,7 @@ extracted CSV (the load annotation states rows read and kept); `bronze.wto_stats
 codes workbook (Dev trial 45935187389: 523,466 of 52,096,926 rows kept, 842 workbook cells). An unknown member, CSV header or workbook header rejects the file. Silver:
 `silver.wto_stats_services_trade` (grain reporter × partner × flow × item × year; reported, final and balanced values
 side by side, the final value's methodology code and label; labels from the workbook, which does not list the
-codes R_OECD, E3 and E4 that 3,215 rows carry). 2005-2025, release November2026. Gold: `gold.build_wto_stats`,
+codes R_OECD, E3 and E4 that 3,215 rows carry). 2005-2025, release November2026. Gold: `gold_stage.build_wto_stats`,
 block `batis`: Poland as reporter, every partner (breakdown; World `WL` is the total), total services and the twelve
 EBOPS main items, exports and imports, final and balanced values as separate measures, in millions of US dollars as
 published (`USD_MN` → `mln_usd`; 218,972 rows, 52 measures, 203 partners). Status: final values reported by the reporter (`R_*`) are `ok`, aggregated ones

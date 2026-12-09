@@ -26,7 +26,7 @@ archive_policy:
 # One file per ZIP in Bronze and in Silver, replaced whole (design #875).
 bronze: [bronze.imgw_archive_synop_daily, bronze.imgw_archive_rejected_files]
 silver: [silver.imgw_archive_synop_daily, silver.imgw_archive_synop_stations]
-gold: [gold.build_imgw_archive]
+gold: [gold_stage.build_imgw_archive]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   imgw_archive_synop_stations: {rows: 100}  # 68 station codes 1966-2026 (Dev trial 43831905694)
   poc_build_imgw_archive: {rows: 70000}  # 47,032: Poland daily 22,219 + Poland monthly 1,460 + voivodeships monthly 23,353 (Dev trial 43831905694)

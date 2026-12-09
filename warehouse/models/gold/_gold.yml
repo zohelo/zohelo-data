@@ -17,14 +17,21 @@ models:
     description: >-
       Geography keyed by area: one row per area with the codes each source uses as attributes
       (iso2, nuts_code, terc_code, bdl_unit_id, wb_code); Polish hierarchy country → makroregion →
-      województwo → region → podregion → powiat → gmina; special members _T, _Z, _X. Older Polish NUTS codes
-      (seed nuts_pl, D47) are areas of their own outside the hierarchy, linked by nuts_relation and
+      województwo → region → podregion → powiat → gmina; special members _T, _Z, _U, _X (is_special). Older Polish
+      NUTS codes (seed nuts_pl, D47) are areas of their own outside the hierarchy, linked by nuts_relation and
       nuts_related_keys only.
     columns:
       - name: geography_key
         tests: [not_null, unique]
       - name: level_name
         tests: [not_null]
+      - name: geography_sk
+        description: Surrogate key, poc_sk('geography', [geography_key]) (macros/poc_keys.sql); never published.
+        tests: [not_null, unique]
+      - name: is_special
+        description: True for the special members _T, _Z, _U and _X (level_name special).
+      - name: is_inferred
+        description: True for a row added for a key a fact holds and the dimension does not (none yet).
   - name: poc_map_geography
     description: Every source geography code → geography_key (unmatched → _X, matched = false).
     columns:

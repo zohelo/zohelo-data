@@ -42,7 +42,7 @@ archive_policy:
   prune: report   # each version is the whole history; a revision of past months replaces them
 bronze: [bronze.nbp_reserves_cells, bronze.nbp_reserves_rejected_files]
 silver: [silver.nbp_reserves_reserve_assets, silver.nbp_reserves_liquidity]
-gold: [gold.build_nbp_reserves]
+gold: [gold_stage.build_nbp_reserves]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   nbp_reserves_reserve_assets: {rows: 8000}  # 5,289 measured (Dev trial 46551478337): 5 components x 3 currencies x 346 months, 3 x 33 year ends
   nbp_reserves_liquidity: {rows: 140000}  # 93,456 measured (the same trial): 264 lines x 3 currencies x 118 months

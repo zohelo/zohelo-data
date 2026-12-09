@@ -49,7 +49,7 @@ archive_policy:
 bronze: [bronze.ure_prices_cells, bronze.ure_prices_rejected_files]
 silver: [silver.ure_prices_indicators]
 gold:
-  - gold.build_ure_prices
+  - gold_stage.build_ure_prices
 full_rebuild:   # model: {rows: ceiling} (owner policy #822); rows measured by dbt on the pages of Dev probe 45790234209
   ure_prices_indicators: {rows: 280}  # 181: 7852 19 years x 5 cells, 7853 14, 7859 14 x 4 + 4 x 4 (empty and dash cells kept)
   poc_build_ure_prices: {rows: 220}  # 145: 6 measures, rows with a value only

@@ -26,7 +26,7 @@ archive_policy:
 # One file per service's year in Bronze and in Silver, replaced whole (design #875).
 bronze: [bronze.gugik_nmt_sheets, bronze.gugik_nmt_rejected_files]
 silver: [silver.gugik_nmt_sheets]
-gold: [gold.build_gugik_nmt]
+gold: [gold_stage.build_gugik_nmt]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   poc_build_gugik_nmt: {rows: 5500}  # 3,658: 1,724 edition rows + 1,934 shares, 6 services, 17 areas, 2000-2026 (Dev trial 45873287115)
 

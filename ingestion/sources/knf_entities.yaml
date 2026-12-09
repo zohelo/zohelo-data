@@ -37,7 +37,7 @@ archive_policy:
   prune: report
 bronze: [bronze.knf_entities_esma_entries, bronze.knf_entities_rejected_files]
 silver: [silver.knf_entities_esma_entries]
-gold: [gold.knf_supervised_entity, gold.build_knf_entities]
+gold: [gold.knf_supervised_entity, gold_stage.build_knf_entities]
 # Ceilings about 1.5 x the rows of Dev trial 45814831335 (26 Nov 2026); the slice grows by a few dozen entries a year.
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   knf_entities_esma_entries: {rows: 950}  # 623 measured

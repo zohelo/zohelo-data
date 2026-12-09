@@ -32,7 +32,7 @@ bronze: [bronze.mf_public_debt_cells, bronze.mf_public_debt_rejected_files]
 silver: [silver.public_debt]
 # Full coverage (O43, D35, docs/gold-coverage.md): every series of silver.public_debt by rule, written by
 # gold.observations (warehouse/observations.py), not by dbt; the block is the Silver table public_debt.
-gold: [gold.build_public_finance, gold.mf_public_debt_observations, gold.mf_public_debt_series,
+gold: [gold_stage.build_public_finance, gold.mf_public_debt_observations, gold.mf_public_debt_series,
        gold.mf_public_debt_measures, gold.mf_public_debt_geography, gold.observations_rejected]
 # Per-block Gold (D35; keys in docs/gold-coverage.md, read by warehouse/observations.py):
 # Every sheet, block and item by rule; Poland's own accounts (geography PL, no lookup); the curated

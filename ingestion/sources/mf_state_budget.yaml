@@ -42,7 +42,7 @@ bronze: [bronze.mf_state_budget_cells, bronze.mf_state_budget_rejected_files]
 silver: [silver.budget_execution]
 # Full coverage (O43, D35, docs/gold-coverage.md): every series of silver.budget_execution by rule, written by
 # gold.observations (warehouse/observations.py), not by dbt; the block is the Silver table budget_execution.
-gold: [gold.build_public_finance, gold.mf_state_budget_observations, gold.mf_state_budget_series,
+gold: [gold_stage.build_public_finance, gold.mf_state_budget_observations, gold.mf_state_budget_series,
        gold.mf_state_budget_measures, gold.mf_state_budget_geography, gold.observations_rejected]
 # Per-block Gold (D35; keys in docs/gold-coverage.md, read by warehouse/observations.py):
 # Every line of table 1 by rule; Poland's own accounts (geography PL, no lookup); the curated

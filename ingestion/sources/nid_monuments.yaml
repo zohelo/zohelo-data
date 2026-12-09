@@ -28,7 +28,7 @@ archive_policy:
   prune: report
 bronze: [bronze.nid_monuments_items, bronze.nid_monuments_rejected_files]
 silver: [silver.nid_monuments_items, silver.nid_monuments_decisions]
-gold: [gold.build_nid_monuments, gold.nid_monument_register]
+gold: [gold_stage.build_nid_monuments, gold.nid_monument_register]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   nid_monuments_items: {rows: 121000}  # 80,657 items of 17 lists, 30.06.2026 (Dev trial 43803614937)
   nid_monuments_decisions: {rows: 126000}  # 83,606

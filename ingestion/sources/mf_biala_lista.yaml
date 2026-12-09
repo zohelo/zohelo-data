@@ -29,7 +29,7 @@ archive_policy:
   prune: report
 bronze: [bronze.biala_lista_records, bronze.biala_lista_rejected_files]
 silver: [silver.biala_lista_taxpayer_hashes, silver.biala_lista_masks]
-gold: [gold.build_mf_biala_lista]
+gold: [gold_stage.build_mf_biala_lista]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   # 4 rows per file, every series kept (#2797, Dev trial 46568782641): about a year of weekly files
   poc_build_mf_biala_lista: {rows: 220}

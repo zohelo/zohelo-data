@@ -29,7 +29,7 @@ archive_policy:
   prune: report   # each version is the whole series; a later file could drop managers that left the market
 bronze: [bronze.knf_pensions_cells, bronze.knf_pensions_rejected_files]
 silver: [silver.knf_pensions_ppk_net_assets]
-gold: [gold.build_knf_pensions]
+gold: [gold_stage.build_knf_pensions]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   knf_pensions_ppk_net_assets: {rows: 900}  # 594 measured (Dev trial 45763173227): 22 rows x 27 quarters, 2020 Q1 to 2026 Q3
   poc_build_knf_pensions: {rows: 800}  # 503 measured: the 594 Silver rows less 91 '-' cells

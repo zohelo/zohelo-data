@@ -27,7 +27,7 @@ archive_policy:
   prune: report
 bronze: [bronze.gios_groundwater_records, bronze.gios_groundwater_rejected_files]
 silver: [silver.gios_groundwater_results, silver.gios_groundwater_points]
-gold: [gold.build_gios_groundwater]
+gold: [gold_stage.build_gios_groundwater]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822); measured in Dev trial 45816380441 (2019-2024, 12 files)
   gios_groundwater_results: {rows: 620000}  # 412,078: 142,376 measured and 269,702 below the limit (19,686 n.o. not loaded)
   gios_groundwater_points: {rows: 6300}  # 4,187 point-years: 1,289 to 1,404 a year diagnostic, 362 to 390 operational

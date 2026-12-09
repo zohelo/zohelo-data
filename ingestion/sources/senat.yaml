@@ -43,7 +43,7 @@ bronze:
   - bronze.senat_clubs
   - bronze.senat_rejected_files
 silver: [silver.senat_sitting_days, silver.senat_votes, silver.senat_senators, silver.senat_senator_votes, silver.senat_clubs]
-gold: [gold.senate_sitting_days, gold.senate_votes, gold.build_senat]
+gold: [gold.senate_sitting_days, gold.senate_votes, gold_stage.build_senat]
 # Ceilings about 1.5x the counts of Dev trial 46530051154 (30 Nov 2026; all 7 list pages, all 107 sitting days, the
 # 400 newest of 1,977 vote pages): 70 sittings (69 finished), 107 sitting days, 1,977 votes, 103 senators, 99-100
 # senator rows per print page (39,608 on 399 pages, so about 196,000 for the term), 84 build rows (2 blocks x

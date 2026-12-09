@@ -27,7 +27,7 @@ archive_policy:
   prune: report
 bronze: [bronze.mz_health_bulletin_cells, bronze.mz_health_bulletin_rejected_files]
 silver: [silver.mz_health_bulletin_sheets, silver.mz_health_bulletin_tables]
-gold: [gold.build_mz_health_bulletin]
+gold: [gold_stage.build_mz_health_bulletin]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   mz_health_bulletin_sheets: {rows: 650}  # 415 rows (Dev trial 43796932230)
   mz_health_bulletin_tables: {rows: 6200}  # 4,097 rows (Dev trial 43796932230)

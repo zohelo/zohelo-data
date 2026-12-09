@@ -37,7 +37,7 @@ archive_policy:
   prune: report
 bronze: [bronze.prng_names, bronze.prng_rejected_files]
 silver: [silver.prng_objects, silver.prng_object_gminas]
-gold: [gold.build_gugik_prng, gold.prng_object]
+gold: [gold_stage.build_gugik_prng, gold.prng_object]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   prng_objects: {rows: 390000}  # 255,761 = 124,236 localities + 131,525 physiographic objects (Dev 43807487098)
   prng_object_gminas: {rows: 400000}  # 261,659 object × gmina rows (272,274 points less 10,615 repeated codes)

@@ -1,6 +1,6 @@
 {# cie_sio (register PLS-022, SIO archival education statistics of cie.gov.pl): Gold registration, decision D34
    (docs/source-registration.md), and the voivodeship list the Silver models use. Blocks 'teachers', 'schools',
-   'graduates' (models/gold/poc_build_cie_sio.sql). Areas: the two-digit GUS voivodeship id ("Id WojGUS") the
+   'graduates' (models/gold_stage/poc_build_cie_sio.sql). Areas: the two-digit GUS voivodeship id ("Id WojGUS") the
    workbooks print, 'PL' for the Poland rows; mapped to dim_geography's TERYT voivodeships ('TERC:<id>'). #}
 {% macro poc_source__cie_sio() %}
     {{ return({'block_model': 'poc_build_cie_sio', 'blocks': [

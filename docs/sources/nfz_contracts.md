@@ -24,7 +24,7 @@ dictionary with addresses and TERYT commune; the contract-product, service-type 
 JSON text, except the provider's identity (below). Silver `silver.nfz_contracts_agreements` (grain: agreement id,
 one per agreement and contract year; amount in PLN as published: null where NFZ gives none, 0.00 where it publishes
 0.00) and `silver.nfz_contracts_providers` (grain branch × NFZ provider code: first and last contract year, contract
-years, agreements). Gold block `agreements` (`gold.build_nfz_contracts`, registered in
+years, agreements). Gold block `agreements` (`gold_stage.build_nfz_contracts`, registered in
 `warehouse/macros/sources/nfz_contracts.sql`): annual counts of agreements and of provider codes and the sum of the
 published amounts, by NFZ branch (= voivodeship, branch codes 01–16 in the voivodeships' alphabetical order) and
 Poland, totals over the NFZ service types only (the breakdown by service type is left to the per-block Gold load,

@@ -29,7 +29,7 @@ archive_policy:
   prune: report
 bronze: [bronze.nfz_ra_monthly_provisions, bronze.nfz_pharmacy_refunds_rejected_files]
 silver: [silver.nfz_ra_monthly_provisions]
-gold: [gold.build_nfz_pharmacy_refunds]
+gold: [gold_stage.build_nfz_pharmacy_refunds]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   nfz_ra_monthly_provisions: {rows: 37000}  # measured 24,480 (255 x 96 months, Dev 45789409839)
   poc_build_nfz_pharmacy_refunds: {rows: 182000}  # measured 121,350 (24,270 ok rows x 5 measures, Dev 45789409839)

@@ -15,7 +15,7 @@ danych z informacji ze zdarzeń", one CSV of about 0.5 M records a year).
 - **Layouts:** 2016-2022 one workbook per table and level (voivodeship `1_2016.xlsx`, powiat `1_1_…`, gmina `1_2_…`;
   the voivodeship one is read); from 2023 one workbook per table with a row per gmina (TERYT WWPPGG), no totals.
 - **Silver** `silver.kgpsp_interventions_counts` (year × table × area × measure, header text read, never by
-  position); **Gold** `gold.build_kgpsp_interventions`, blocks `incidents` and `casualties`, Poland and voivodeships;
+  position); **Gold** `gold_stage.build_kgpsp_interventions`, blocks `incidents` and `casualties`, Poland and voivodeships;
   from 2023 the voivodeship and Poland values are sums of the published gmina rows, except where a city with districts
   is printed without all its TERYT codes, the city row and every district (Wrocław 0264: 6 codes, Łódź 1061: 6,
   Kraków 1261: 5, Warszawa 1465: 19, Poznań 3064: 6; macro `poc_kgpsp_interventions_incomplete_cities`, shared by the

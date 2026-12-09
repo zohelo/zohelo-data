@@ -18,7 +18,7 @@ lands only when its SHA-256 changed; restart unit one layer.
   OBJECTID; a deposit number has one contour per field and mineral), `silver.pig_midas_mining_areas` and
   `silver.pig_midas_mining_terrains` (layer x ID_konturu; register number, legal dates, decisions, legal area in m²).
   The archival layers are in the same tables (`layer` `*_archival` / `deposits_removed`).
-- Gold block `gold.build_pig_midas` (`warehouse/macros/sources/pig_midas.sql`): documented deposits (distinct deposit
+- Gold block `gold_stage.build_pig_midas` (`warehouse/macros/sources/pig_midas.sql`): documented deposits (distinct deposit
   numbers, total and by mineral as published) and current mining areas (contours, legal area in m²), Poland and
   voivodeships, at the download date (frequency D). The WFS has no territory attribute: a contour counts in the
   voivodeship of the PRG gmina (`silver.prg_units`) whose boundary holds the point on its surface; contours at sea
@@ -30,7 +30,7 @@ lands only when its SHA-256 changed; restart unit one layer.
   `gold.pig_midas_mining_terrain` (current and abolished, keyed by layer × `ID_konturu`). `gmina_key`, `powiat_key`
   and `voivodeship_key` are `TERC:<code>` keys by the rule of `gold.pig_borehole`: the point on the contour's surface
   in the PRG gmina boundary that covers it; a level without one agreeing code (a point on a border) and every level of
-  a point outside every gmina (at sea) is `_Z`. Mapped through the `gugik_prg` rows of `gold.map_geography`. The
+  a point outside every gmina (at sea) is `_Z`. Mapped through the `gugik_prg` rows of `gold_stage.map_geography`. The
   designating and abolishing authorities are offices (marshals of voivodeships, the minister; Dev trial
   46677825397), not persons; the geometry stays in Bronze.
 - Schedule: monthly, the 17th at 04:55 UTC (O46). Refresh full (D32).

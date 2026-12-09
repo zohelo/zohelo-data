@@ -1,5 +1,5 @@
 {# UNESCO UIS geography codes (D34 registration, docs/source-registration.md). Reads the source's own Silver
-   data through poc_optional_ref, so models/gold/poc_map_geography.sql lists those models in its config meta
+   data through poc_optional_ref, so models/gold_stage/poc_map_geography.sql lists those models in its config meta
    `optional_parents` (ops/repo_check.py pairs the two). #}
 {% macro poc_geography__unesco_uis() %}
 -- UNESCO UIS: countries by ISO 3166-1 alpha-3 (dim_geography.iso3); regional units ('SDG: ...', 'WB: ...') have no

@@ -58,7 +58,7 @@ bronze: [bronze.owid_values, bronze.owid_charts, bronze.owid_rejected_files]
 silver: [silver.owid_observations, silver.owid_charts]
 # Full coverage (O43, D35, docs/gold-coverage.md): every series of silver.owid_observations by rule, written by
 # gold.observations (warehouse/observations.py), not by dbt; the block is the Silver table owid_observations.
-gold: [gold.build_owid,
+gold: [gold_stage.build_owid,
        gold.owid_observations, gold.owid_series, gold.owid_measures, gold.owid_geography,
        gold.observations_rejected]
 # Per-block Gold (D35; keys in docs/gold-coverage.md, read by warehouse/observations.py):

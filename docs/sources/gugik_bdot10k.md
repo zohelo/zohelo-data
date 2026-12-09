@@ -20,7 +20,7 @@ powiat TERYT code; the file is `<package_id>_GML.zip`), powiat name, voivodeship
 index copy was read). The build fails on a TERYT that is not 4 digits, a date that is not a date, or a URL that does
 not name the same TERYT.
 
-Gold block `gold.build_gugik_bdot10k` (registered in `warehouse/macros/sources/gugik_bdot10k.sql`): each powiat package
+Gold block `gold_stage.build_gugik_bdot10k` (registered in `warehouse/macros/sources/gugik_bdot10k.sql`): each powiat package
 counts once in Poland and once in its voivodeship, by the year of its current edition; date = `snapshot_date`
 (frequency D). Measures `gugik_bdot10k:powiat_packages:packages:count` (breakdown `edition_year`, `_T` all years) and
 `…:packages:share` (% of the area's packages). A package re-issued later moves to the newer year, so the rows describe

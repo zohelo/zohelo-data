@@ -25,7 +25,7 @@ archive_policy:
 # One file per year in Bronze and in Silver, replaced whole (design #875).
 bronze: [bronze.gugik_orto_sheets, bronze.gugik_orto_rejected_files]
 silver: [silver.gugik_orto_sheets]
-gold: [gold.build_gugik_orto]
+gold: [gold_stage.build_gugik_orto]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   poc_build_gugik_orto: {rows: 2900}  # 1,920: 1,183 edition rows + 737 shares, 17 areas, 1957-2026 (Dev trial 45855059566)
 

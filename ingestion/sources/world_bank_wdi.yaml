@@ -31,7 +31,7 @@ silver: [silver.wdi_observations, silver.wdi_countries, silver.wdi_indicators]
 # (fact_annual).
 # Full coverage (O43, D35, docs/gold-coverage.md): every indicator and economy by rule, written by
 # gold.observations (warehouse/observations.py), not by dbt; the block is the Silver table wdi_observations.
-gold: [gold.build_wdi, gold.world_bank_wdi_observations, gold.world_bank_wdi_series, gold.world_bank_wdi_measures,
+gold: [gold_stage.build_wdi, gold.world_bank_wdi_observations, gold.world_bank_wdi_series, gold.world_bank_wdi_measures,
        gold.world_bank_wdi_geography, gold.observations_rejected]
 # Per-block Gold (D35; keys in docs/gold-coverage.md, read by warehouse/observations.py):
 # WDI: every series by rule; indicator names and units from silver.wdi_indicators.

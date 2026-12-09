@@ -1,4 +1,4 @@
--- nbp_monetary: each item the Gold build stage selects (warehouse/models/gold/poc_build_nbp_monetary.sql) is in
+-- nbp_monetary: each item the Gold build stage selects (warehouse/models/gold_stage/poc_build_nbp_monetary.sql) is in
 -- Silver under its sheet, table and published column number with the expected label and unit, and has a value in the
 -- newest month of its workbook. A renumbered or relabelled column fails here instead of dropping a measure or
 -- feeding another series into it. Returns each selected item that is not found.

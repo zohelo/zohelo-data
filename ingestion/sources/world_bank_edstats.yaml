@@ -43,7 +43,7 @@ bronze: [bronze.edstats_observations, bronze.edstats_rejected_files]
 silver: [silver.edstats_pisa]
 # Full coverage (O43, D35, docs/gold-coverage.md): every series of silver.edstats_pisa by rule, written by
 # gold.observations (warehouse/observations.py), not by dbt; the block is the Silver table edstats_pisa.
-gold: [gold.build_world_bank_edstats,
+gold: [gold_stage.build_world_bank_edstats,
        gold.world_bank_edstats_observations, gold.world_bank_edstats_series, gold.world_bank_edstats_measures, gold.world_bank_edstats_geography,
        gold.observations_rejected]
 # Per-block Gold (D35; keys in docs/gold-coverage.md, read by warehouse/observations.py):

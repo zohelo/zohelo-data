@@ -26,7 +26,7 @@ bronze: [bronze.icp_observations, bronze.icp_rejected_files]
 silver: [silver.icp_observations]
 # Full coverage (O43, D35, docs/gold-coverage.md): every series of silver.icp_observations by rule, written by
 # gold.observations (warehouse/observations.py), not by dbt; the block is the Silver table icp_observations.
-gold: [gold.build_icp, gold.world_bank_icp_observations, gold.world_bank_icp_series, gold.world_bank_icp_measures,
+gold: [gold_stage.build_icp, gold.world_bank_icp_observations, gold.world_bank_icp_series, gold.world_bank_icp_measures,
        gold.world_bank_icp_geography, gold.observations_rejected]
 # Per-block Gold (D35; keys in docs/gold-coverage.md, read by warehouse/observations.py):
 # Every series by rule (economy codes as WDI); the curated build_icp stays the KPI layer.

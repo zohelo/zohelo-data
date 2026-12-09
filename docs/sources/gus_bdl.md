@@ -99,7 +99,7 @@ zeros (P2179 97%, P2035 89%, P2017 84% of the values); a reader that wants no ze
 **GUS BDL geography by code.** A BDL unit id carries the TERYT code of its area, so Poland, a
 voivodeship, a powiat and a gmina are mapped by that code through the map's rows of the 7-digit
 TERYT codes (`gold_gus_bdl_map.sql`, run once per run; the build stage and the builder's check of
-a changed map read its result). The rows `gold.map_geography` holds for these ids are matched by
+a changed map read its result). The rows `gold_stage.map_geography` holds for these ids are matched by
 name and are not used here: they leave four in ten gmina ids unmatched and give some gminas the
 area of a namesake. A code TERYT no longer has stays unmatched; it is never matched by name.
 

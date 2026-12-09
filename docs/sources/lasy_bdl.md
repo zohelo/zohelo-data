@@ -22,7 +22,7 @@ byte for byte, and an answer without it fails the download.
   year, area, centroid and point). Names are organisational units, not persons. The area is that of the unit's
   territorial range (zasięg terytorialny), all land in it, not the forest area; planar EPSG:2180 areas differ from
   ellipsoidal areas by a fraction of a per cent.
-- Gold block `gold.build_lasy_bdl` (`warehouse/macros/sources/lasy_bdl.sql`): count of forest districts and the summed
+- Gold block `gold_stage.build_lasy_bdl` (`warehouse/macros/sources/lasy_bdl.sql`): count of forest districts and the summed
   area of their territorial ranges (m²) for Poland, the 16 voivodeships and each RDLP (breakdown `rdlp` under Poland),
   and the area of each district (breakdown `district`), at the download date (frequency D). This is the register
   state on that date. The WFS has no territory attribute: a district counts, with its whole area, in the voivodeship

@@ -50,7 +50,7 @@ archive_policy:
   prune: report   # each version is the whole year; a revision replaces it
 bronze: [bronze.nbp_monetary_policy_cells, bronze.nbp_monetary_policy_rejected_files]
 silver: [silver.nbp_monetary_policy_rates]
-gold: [gold.build_nbp_monetary_policy]
+gold: [gold_stage.build_nbp_monetary_policy]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   nbp_monetary_policy_rates: {rows: 800}  # 531 measured (Dev trial 46589584278): 9 items x 59 months, 2022-01..2026-11
   poc_build_nbp_monetary_policy: {rows: 800}  # 531 measured (the same trial): 9 measures, Poland, M

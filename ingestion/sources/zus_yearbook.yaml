@@ -25,7 +25,7 @@ archive_policy:
   prune: report
 bronze: [bronze.zus_yearbook_lines, bronze.zus_yearbook_rejected_files]
 silver: [silver.zus_yearbook_tables]
-gold: [gold.build_zus_yearbook]
+gold: [gold_stage.build_zus_yearbook]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   zus_yearbook_tables: {rows: 800}  # 510 rows: 2 tables x 17 areas x 15 years 2009-2023 (Dev trial 45708846339)
   poc_build_zus_yearbook: {rows: 800}  # 510 rows (Dev trial 45708846339)

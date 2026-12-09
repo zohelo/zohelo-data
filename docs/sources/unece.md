@@ -15,7 +15,7 @@ Country variable: M49 codes and aggregates such as E27 = EU-27); Silver is incre
 build replaces only the tables (whole or all their parts) with a new copy. Terms: UNECE copyright notice (free
 reuse incl. commercial, acknowledge UNECE), licence row `unece_terms`. Weekly Monday check. Restart
 unit: one table.
-Gold (#2861, #2885): `gold.build_unece` — nine of the 29 tables, the measures of macro `poc_unece_measures`
+Gold (#2861, #2885): `gold_stage.build_unece` — nine of the 29 tables, the measures of macro `poc_unece_measures`
 (`warehouse/macros/sources/unece.sql`): unemployment rate (annual, monthly), consumer and producer price indices
 (annual, quarterly), gross average monthly wages, industrial production, population and employment, exchange
 rates and PPPs (annual), total employment (quarterly), for the 56 countries, the EU-27 and the euro area; additional

@@ -2,7 +2,7 @@
    (docs/source-registration.md). Moved here from the lists of poc_blocks.sql when the second block was added (#3106).
    Block 'jednostki_administracyjne': the area of every administrative unit (silver.prg_units); block
    'punkty_adresowe': the number of address points per gmina, powiat, voivodeship and Poland
-   (models/gold/poc_prg_address_counts.sql). One build stage, models/gold/poc_build_prg.sql. #}
+   (models/gold_stage/poc_prg_address_counts.sql). One build stage, models/gold_stage/poc_build_prg.sql. #}
 {% macro poc_source__gugik_prg() %}
     {{ return({'block_model': 'poc_build_prg', 'blocks': [
         ['jednostki_administracyjne', 'PRG administrative units'],

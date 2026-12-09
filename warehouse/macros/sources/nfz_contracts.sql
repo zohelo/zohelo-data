@@ -1,5 +1,5 @@
 {# nfz_contracts (register PLS-014): Gold registration, decision D34 (docs/source-registration.md). Block 'agreements'
-   (models/gold/poc_build_nfz_contracts.sql). Areas: the 16 NFZ regional branches, one per voivodeship (branch codes
+   (models/gold_stage/poc_build_nfz_contracts.sql). Areas: the 16 NFZ regional branches, one per voivodeship (branch codes
    01-16 in the alphabetical order of the voivodeships, as the API documents them: 01 Dolnośląski ... 16
    Zachodniopomorski), a static list matched to the TERYT voivodeship keys of dim_geography, so the map never waits
    for the source; 'all_branches' = Poland (zohelo's sum over the branches). #}

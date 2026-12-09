@@ -1,5 +1,5 @@
 {# gddkia_gpr (register PL-ENV-022): Gold registration, decision D34 (docs/source-registration.md). Block 'sdrr'
-   (models/gold/poc_build_gddkia_gpr.sql). Areas: the files' "Nr woj." is the two-digit TERYT voivodeship code
+   (models/gold_stage/poc_build_gddkia_gpr.sql). Areas: the files' "Nr woj." is the two-digit TERYT voivodeship code
    (lpad in silver.gddkia_gpr_sdrr), matched to dim_geography's terc_code; 'PL' = Poland. A static list from geo, so the
    shared map reads no Silver table of this source (no poc_optional_ref needed). #}
 {% macro poc_source__gddkia_gpr() %}

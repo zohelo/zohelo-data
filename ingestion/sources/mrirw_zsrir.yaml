@@ -27,7 +27,7 @@ archive_policy:
   prune: report
 bronze: [bronze.mrirw_zsrir_cells, bronze.mrirw_zsrir_rejected_files]
 silver: [silver.mrirw_zsrir_prices]
-gold: [gold.build_mrirw_zsrir]
+gold: [gold_stage.build_mrirw_zsrir]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   # measured in Dev trial 45705794335 (issues of week 46/2026); growth about 160 rows a year
   mrirw_zsrir_prices: {rows: 4800}  # 3,208

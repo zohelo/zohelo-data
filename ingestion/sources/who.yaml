@@ -35,7 +35,7 @@ bronze: [bronze.who_observations, bronze.who_rejected_files]
 silver: [silver.who_observations]
 # Full coverage (O43, D35, docs/gold-coverage.md): every series and area of silver.who_observations by rule, written by
 # gold.observations (warehouse/observations.py), not by dbt; the block is the Silver table who_observations.
-gold: [gold.build_who,
+gold: [gold_stage.build_who,
        gold.who_observations, gold.who_series, gold.who_measures, gold.who_geography,
        gold.observations_rejected]
 # Per-block Gold (D35; keys in docs/gold-coverage.md, read by warehouse/observations.py):
