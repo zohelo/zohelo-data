@@ -19,51 +19,6 @@ AGEISH = (
 
 STEPS = [
     (
-        "dbw_dims",
-        """select id_elementu as dim, max(opis) as dim_label from r2.bronze.dbw_dictionary_items
-           where regexp_matches(lower(nazwa_kolumny), '^id_wymiar_[1-9]$')
-             and regexp_matches(lower(opis), 'wiek|płeć|wieku')
-           group by 1""",
-    ),
-    (
-        "dbw_pairs_raw",
-        """with e as (
-               select block_id,
-                      unnest(map_entries(json_transform(breakdown_json, '"MAP(VARCHAR, VARCHAR)"')), recursive := true)
-               from r2.gold.gus_dbw_series
-           )
-           select e.block_id, e.key as dim, e.value as pos, count(*) as series
-           from e semi join dbw_dims as d on e.key = d.dim
-           group by all""",
-    ),
-    (
-        "dbw_pos_labels",
-        """select id_elementu as pos, max(opis) as pos_label from r2.bronze.dbw_dictionary_items
-           where regexp_matches(lower(nazwa_kolumny), '^id_pozycja_[1-9]$')
-             and id_elementu in (select distinct pos from dbw_pairs_raw)
-           group by 1""",
-    ),
-    (
-        "dbw_pairs",
-        """select p.dim, d.dim_label, p.pos, l.pos_label, sum(p.series) as series, count(distinct p.block_id) as blocks
-           from dbw_pairs_raw as p left join dbw_dims as d on p.dim = d.dim
-           left join dbw_pos_labels as l on p.pos = l.pos
-           group by all order by 1, 3""",
-    ),
-    (
-        "dbw_multi_age",
-        """select block_id, list(distinct p.dim order by p.dim) as dims, list(distinct d.dim_label) as labels
-           from dbw_pairs_raw as p join dbw_dims as d on p.dim = d.dim
-           where regexp_matches(lower(d.dim_label), 'wiek')
-           group by 1 having count(distinct p.dim) > 1 order by 1""",
-    ),
-    (
-        "dbw_totals",
-        """select (select count(*) from r2.gold.gus_dbw_series) as series,
-                  (select sum(series) from dbw_pairs_raw as p join dbw_dims as d on p.dim = d.dim
-                   where regexp_matches(lower(d.dim_label), 'wiek')) as age_slot_series""",
-    ),
-    (
         "bdl_labels",
         """with c as (select block_id, breakdown_json, count(*) as series from r2.gold.gus_bdl_series group by all),
            p as (select block_id, series,
@@ -73,9 +28,10 @@ STEPS = [
     ),
     (
         "bdl_slots",
-        f"""with s as (select distinct block_id, k from bdl_labels where regexp_matches(lower(label), '{AGEISH}')),
+        f"""with s as (select distinct block_id, k from bdl_labels
+                     where regexp_matches(lower(label), '{AGEISH}') or lower(label) in ('kobiety', 'mężczyźni')),
            n as (select block_id, any_value(block_name) as block_name from r2.gold.coverage
-                 where source_system = 'gus_bdl' group by 1)
+                 where source = 'gus_bdl' group by 1)
            select l.block_id, n.block_name, l.k, l.label, l.series
            from bdl_labels as l semi join s on l.block_id = s.block_id and l.k = s.k
            left join n on l.block_id = n.block_id
