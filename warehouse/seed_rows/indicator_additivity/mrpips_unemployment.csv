@@ -1,0 +1,2 @@
+source_system,measure_key_pattern,additivity,evidence
+mrpips_unemployment,mrpips_unemployment:registered_unemployment:persons:unemployed_persons,semi_additive_time,"sum KPI registered_unemployed (Registered unemployed, persons): a stock: a count at a date or a period average, so areas and breakdowns add up but periods do not"

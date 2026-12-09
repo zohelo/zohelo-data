@@ -1,0 +1,4 @@
+source_system,measure_key_pattern,additivity,evidence
+gus_dbw,gus_dbw:1038_16_105_4:105,additive,"sum KPI gdp_current_prices (GDP, current prices, mln_pln): a flow: events or amounts of the period, so periods, areas and breakdowns add up"
+gus_dbw,gus_dbw:507_870_93_1:93,semi_additive_time,"sum KPI registered_unemployed (Registered unemployed, persons): a stock: a count at a date or a period average, so areas and breakdowns add up but periods do not"
+gus_dbw,gus_dbw:581_57_93_4:%,semi_additive_time,"sum KPI population (Population, persons): a stock: a count at a date or a period average, so areas and breakdowns add up but periods do not"

@@ -1,0 +1,4 @@
+source_system,measure_key_pattern,additivity,evidence
+kgpsp_interventions,kgpsp_interventions:incidents:incidents:AF,additive,"sum KPI fire_service_false_alarms (False alarms to the State Fire Service, incidents): a flow: events or amounts of the period, so periods, areas and breakdowns add up"
+kgpsp_interventions,kgpsp_interventions:incidents:incidents:MZ,additive,"sum KPI fire_service_local_hazards (Local hazards attended by the State Fire Service, incidents): a flow: events or amounts of the period, so periods, areas and breakdowns add up"
+kgpsp_interventions,kgpsp_interventions:incidents:incidents:P,additive,"sum KPI fire_service_fires (Fires attended by the State Fire Service, incidents): a flow: events or amounts of the period, so periods, areas and breakdowns add up"

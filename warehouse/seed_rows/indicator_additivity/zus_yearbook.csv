@@ -1,0 +1,2 @@
+source_system,measure_key_pattern,additivity,evidence
+zus_yearbook,zus_yearbook:payers_voiv:payers:payers,semi_additive_time,"sum KPI zus_contribution_payers (Contribution payers (ZUS), payers): a stock: a count at a date or a period average, so areas and breakdowns add up but periods do not"

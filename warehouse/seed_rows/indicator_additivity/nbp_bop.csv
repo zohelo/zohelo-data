@@ -1,0 +1,7 @@
+source_system,measure_key_pattern,additivity,evidence
+nbp_bop,nbp_bop:bop_q:EUR:balance_on_goods,additive,"sum KPI current_account_components (Current account components, mln_eur): a flow: events or amounts of the period, so periods, areas and breakdowns add up"
+nbp_bop,nbp_bop:bop_q:EUR:balance_on_primary_income,additive,"sum KPI current_account_components (Current account components, mln_eur): a flow: events or amounts of the period, so periods, areas and breakdowns add up"
+nbp_bop,nbp_bop:bop_q:EUR:balance_on_secondary_income,additive,"sum KPI current_account_components (Current account components, mln_eur): a flow: events or amounts of the period, so periods, areas and breakdowns add up"
+nbp_bop,nbp_bop:bop_q:EUR:balance_on_services,additive,"sum KPI current_account_components (Current account components, mln_eur): a flow: events or amounts of the period, so periods, areas and breakdowns add up"
+nbp_bop,nbp_bop:bop_q:EUR:current_account,additive,"sum KPI current_account_components (Current account components, mln_eur): a flow: events or amounts of the period, so periods, areas and breakdowns add up"
+nbp_bop,nbp_bop:bop_q:EUR:direct_investment_liabilities,additive,"sum KPI fdi_inflow (Foreign direct investment inflow, mln_eur): a flow: events or amounts of the period, so periods, areas and breakdowns add up"

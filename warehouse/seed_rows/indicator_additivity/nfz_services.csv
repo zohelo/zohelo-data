@@ -1,0 +1,5 @@
+source_system,measure_key_pattern,additivity,evidence
+nfz_services,nfz_services:1a:hospitalisations:5.51.01.0001048:hospitalisations,additive,"sum KPI stroke_unit_hospitalisations (Stroke treatment in a stroke unit over 7 days (JGP A48), hospitalisations): a flow: events or amounts of the period, so periods, areas and breakdowns add up"
+nfz_services,nfz_services:1a:hospitalisations:5.51.01.0008013:hospitalisations,additive,"sum KPI hip_replacements (Primary total hip replacements (JGP H13), hospitalisations): a flow: events or amounts of the period, so periods, areas and breakdowns add up"
+nfz_services,nfz_services:1a:hospitalisations:5.51.01.0008015:hospitalisations,additive,"sum KPI knee_replacements (Primary total knee replacements (JGP H15), hospitalisations): a flow: events or amounts of the period, so periods, areas and breakdowns add up"
+nfz_services,nfz_services:1a:hospitalisations:5.51.01.0013001:hospitalisations,additive,"sum KPI childbirth_hospitalisations (Childbirth hospitalisations (JGP N01), hospitalisations): a flow: events or amounts of the period, so periods, areas and breakdowns add up"

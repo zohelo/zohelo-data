@@ -1,0 +1,4 @@
+source_system,measure_key_pattern,additivity,evidence
+gus_culture,gus_culture:culture_institutions:persons:cinema_admissions,additive,"sum KPI cinema_admissions (Cinema admissions, persons): a flow: events or amounts of the period, so periods, areas and breakdowns add up"
+gus_culture,gus_culture:culture_institutions:persons:library_users,semi_additive_time,"sum KPI public_library_users (Public library users, persons): a stock: a count at a date or a period average, so areas and breakdowns add up but periods do not"
+gus_culture,gus_culture:culture_institutions:persons:museum_visitors,additive,"sum KPI museum_visitors (Museum visitors, persons): a flow: events or amounts of the period, so periods, areas and breakdowns add up"

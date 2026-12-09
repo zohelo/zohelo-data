@@ -1,0 +1,2 @@
+source_system,measure_key_pattern,additivity,evidence
+gus_psr2020,gus_psr2020:agricultural_census_2020:farms:farms,semi_additive_time,"sum KPI agricultural_holdings (Agricultural holdings, farms): a stock: a count at a date or a period average, so areas and breakdowns add up but periods do not"

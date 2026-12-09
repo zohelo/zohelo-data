@@ -1,0 +1,5 @@
+source_system,measure_key_pattern,additivity,evidence
+mz_health_bulletin,mz_health_bulletin:health_bulletin:beds:hospitals.beds.count,semi_additive_time,"sum KPI hospital_beds (Beds in general hospitals, beds): a stock: a count at a date or a period average, so areas and breakdowns add up but periods do not"
+mz_health_bulletin,mz_health_bulletin:health_bulletin:cases:hospital_activity.inpatients.count,additive,"sum KPI hospital_inpatients (Inpatients treated in general hospitals, inpatient_cases): a flow: events or amounts of the period, so periods, areas and breakdowns add up"
+mz_health_bulletin,mz_health_bulletin:health_bulletin:persons:employed.doctors.count,semi_additive_time,"sum KPI doctors_working (Doctors working in health care, persons): a stock: a count at a date or a period average, so areas and breakdowns add up but periods do not"
+mz_health_bulletin,mz_health_bulletin:health_bulletin:persons:employed.nurses.count,semi_additive_time,"sum KPI nurses_working (Nurses working in health care, persons): a stock: a count at a date or a period average, so areas and breakdowns add up but periods do not"

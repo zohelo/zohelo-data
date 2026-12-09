@@ -1,0 +1,2 @@
+source_system,measure_key_pattern,additivity,evidence
+mrpips_social_assistance,mrpips_social_assistance:social_assistance:persons:persons_granted,semi_additive_time,"sum KPI social_assistance_recipients (Social assistance recipients, persons): a stock: a count at a date or a period average, so areas and breakdowns add up but periods do not"

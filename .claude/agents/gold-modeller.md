@@ -76,6 +76,8 @@ define the measure); which source dimensions are breakdowns; frequency; how each
    `unit_map`), `kpi` (new KPIs `draft`, PL and EN name), `kpi_measure` (one row per KPI × source measure,
    priority), `kpi_v2_map` (one row per v2 key × source). A metric under `semantic_models/kpi/`
    (`python -m warehouse.semantic`; never a `poc_metrics_*` model, D51) before any KPI becomes `published`.
+   `indicator_additivity` (one row per measure pattern: `additive` flow, `semi_additive_time` stock, `non_additive`
+   or `unknown`, with evidence; required for the measures of a KPI aggregated by `sum`, docs/source-registration.md).
 4. The source YAML `gold:` (the build stage as `gold_stage.build_<source>`) and `full_rebuild:` ceiling, `warehouse/models/gold/_<source>.yml` description and
    tests (`warehouse.yaml` and `_gold.yml` only for models shared by several sources), `docs/gold-poc.md` activation table row. Leave the register `status` as it is: the orchestrator sets
    `gold` at Verify, after a scheduled production build shows the source in `build_check`.

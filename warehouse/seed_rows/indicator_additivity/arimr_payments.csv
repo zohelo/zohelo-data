@@ -1,0 +1,2 @@
+source_system,measure_key_pattern,additivity,evidence
+arimr_payments,arimr_payments:direct_payments:PLN:amount_paid,additive,"sum KPI direct_payments_paid (Direct payments paid to farmers (by campaign), mln_pln): a flow: events or amounts of the period, so periods, areas and breakdowns add up"

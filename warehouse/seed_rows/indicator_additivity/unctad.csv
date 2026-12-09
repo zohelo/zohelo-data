@@ -1,0 +1,3 @@
+source_system,measure_key_pattern,additivity,evidence
+unctad,unctad:US_FdiFlowsStock:08:1:USD_MN,additive,"sum KPI fdi_inflow (Foreign direct investment inflow, mln_usd): a flow: events or amounts of the period, so periods, areas and breakdowns add up"
+unctad,unctad:US_TradeMerchTotal:02:USD_MN,additive,"sum KPI exports_goods (Merchandise exports, mln_usd): a flow: events or amounts of the period, so periods, areas and breakdowns add up"

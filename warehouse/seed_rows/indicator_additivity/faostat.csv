@@ -1,0 +1,2 @@
+source_system,measure_key_pattern,additivity,evidence
+faostat,faostat:emissions_totals:kt:6829.723113.3050,additive,"sum KPI ghg_emissions (Greenhouse gas emissions, mt_co2e): a flow: events or amounts of the period, so periods, areas and breakdowns add up"
