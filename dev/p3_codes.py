@@ -95,6 +95,9 @@ def main() -> int:
             rows = con.execute("select count(*) from t").fetchone()[0]
             con.execute(f"copy t to '{OUT / (name + '.csv')}' (header, delimiter ',')")
             head = con.execute("select * from t limit 25").fetchall()
+            print(f"=== BEGIN {name}", flush=True)
+            print((OUT / (name + ".csv")).read_text(encoding="utf-8"), flush=True)
+            print(f"=== END {name}", flush=True)
             annotate("notice", f"p3 codes {name}", {"rows": rows, "head": head})
         except Exception as exc:  # report and continue with the next part
             annotate("warning", f"p3 codes {name}", f"{type(exc).__name__}: {str(exc)[:800]}")
