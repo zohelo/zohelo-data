@@ -16,7 +16,7 @@ holds is never rewritten (a rebuild after an interrupted run writes new keys), a
 with other bytes stops the run. ``<recipe>`` names what the file was made from: the block's Silver
 files (their names carry the Landing SHA-256 and the Silver model), the Gold SQL, and the mapping of
 the geography codes the block holds. A block is rebuilt only when its recipe changed: a new source
-version rebuilds that block, a changed rule rebuilds every block, a changed row of gold.map_geography
+version rebuilds that block, a changed rule rebuilds every block, a changed row of gold_stage.map_geography
 rebuilds the blocks that hold that code (gold.<source>_geography lists each block's codes), and a
 block that left Silver leaves Gold. What Gold holds is read from the tables' file lists; data is read
 only to find the blocks a changed geography map touches. The four tables are committed one after
@@ -288,7 +288,7 @@ SOURCES: dict[str, dict[str, Any]] = {
 
 
 def _area_map(source: str) -> dict[str, tuple]:
-    """The lookup of a source's rows of gold.map_geography (source_code -> geography_key)."""
+    """The lookup of a source's rows of gold_stage.map_geography (source_code -> geography_key)."""
     return {"geo_map": ("gold_stage", "map_geography", ("source_system", "source_code", "geography_key"), source)}
 
 
