@@ -1,0 +1,5 @@
+source_system,measure_key_pattern,domain_key,evidence
+world_bank_es,,business.enterprises,"source scope: World Bank Enterprise Surveys, one theme"
+world_bank_es,world_bank_es:wb_es:D:WB_ES_T_BUS2,business.enterprises,"KPI operating_licence_days (Days to obtain an operating licence, draft): subgroup business.enterprises"
+world_bank_es,world_bank_es:wb_es:PT_F:WB_ES_T_FIN16,business.finances,"KPI firms_finance_constraint (Firms seeing access to finance as a major constraint, draft): subgroup business.finances"
+world_bank_es,world_bank_es:wb_es:PT_F:WB_ES_T_GRAFT3,business.enterprises,"KPI firms_bribery_incidence (Bribery incidence (% of firms), draft): subgroup business.enterprises"

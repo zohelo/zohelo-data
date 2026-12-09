@@ -1,0 +1,4 @@
+source_system,measure_key_pattern,domain_key,evidence
+ulc_airports,,transport.modes,"source scope: airport traffic, one theme"
+ulc_airports,ulc_airports:airport_traffic:operations:passenger_operations,transport.modes,"KPI air_passenger_operations (Passenger flight operations, draft): subgroup transport.modes"
+ulc_airports,ulc_airports:airport_traffic:passengers:passengers,transport.modes,"KPI air_passengers (Air passengers handled, draft): subgroup transport.modes"

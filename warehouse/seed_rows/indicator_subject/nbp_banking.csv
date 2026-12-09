@@ -1,0 +1,8 @@
+source_system,measure_key_pattern,domain_key,evidence
+nbp_banking,,finance.money_banking,"source scope: banking sector, one theme"
+nbp_banking,nbp_banking:banking_sector:mln_pln:assets_f3e908c7,finance.money_banking,"KPI bank_total_assets (Total assets of the banking sector, draft): subgroup finance.money_banking"
+nbp_banking,nbp_banking:banking_sector:mln_pln:deposits_623b3876,finance.money_banking,"KPI bank_nonfinancial_deposits (Deposits of the non-financial sector in banks, draft): subgroup finance.money_banking"
+nbp_banking,nbp_banking:capital_adequacy:pct:cet1_ratio,finance.money_banking,"KPI bank_cet1_ratio (CET1 capital ratio of banks, draft): subgroup finance.money_banking"
+nbp_banking,nbp_banking:capital_adequacy:pct:total_capital_ratio,finance.money_banking,"KPI bank_total_capital_ratio (Total capital ratio of banks, draft): subgroup finance.money_banking"
+nbp_banking,nbp_banking:credit_survey:share:net_q8_housing_loans,finance.money_banking,"KPI credit_standards_housing_loans (Credit standards for housing loans (net percentage), draft): subgroup finance.money_banking"
+nbp_banking,nbp_banking:credit_survey:share:net_q8_other_consumer_loans,finance.money_banking,"KPI credit_standards_consumer_loans (Credit standards for consumer loans (net percentage), draft): subgroup finance.money_banking"

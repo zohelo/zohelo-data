@@ -1,0 +1,3 @@
+source_system,measure_key_pattern,domain_key,evidence
+gleif,,business.enterprises,"source scope: legal entity identifiers (LEI), one theme"
+gleif,gleif:lei2:entities:ISSUED,business.enterprises,"KPI lei_issued (Legal entities with an issued LEI, draft): subgroup business.enterprises"

@@ -1,0 +1,5 @@
+source_system,measure_key_pattern,domain_key,evidence
+kgpsp_interventions,,state.crime,"source scope: fire service interventions, one theme"
+kgpsp_interventions,kgpsp_interventions:incidents:incidents:AF,state.crime,"KPI fire_service_false_alarms (False alarms to the State Fire Service, draft): subgroup state.crime"
+kgpsp_interventions,kgpsp_interventions:incidents:incidents:MZ,state.crime,"KPI fire_service_local_hazards (Local hazards attended by the State Fire Service, draft): subgroup state.crime"
+kgpsp_interventions,kgpsp_interventions:incidents:incidents:P,state.crime,"KPI fire_service_fires (Fires attended by the State Fire Service, draft): subgroup state.crime"

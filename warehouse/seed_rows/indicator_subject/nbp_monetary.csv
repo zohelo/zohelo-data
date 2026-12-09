@@ -1,0 +1,10 @@
+source_system,measure_key_pattern,domain_key,evidence
+nbp_monetary,,finance.money_banking,"source scope: monetary statistics, one theme"
+nbp_monetary,nbp_monetary:monetary:mln_pln:currency_in_circulation,finance.money_banking,"KPI currency_in_circulation (Currency in circulation, draft): subgroup finance.money_banking"
+nbp_monetary,nbp_monetary:monetary:mln_pln:household_deposits,finance.money_banking,"KPI household_deposits (Deposits of households, draft): subgroup finance.money_banking"
+nbp_monetary,nbp_monetary:monetary:mln_pln:household_loans,finance.money_banking,"KPI household_loans (Loans to households, draft): subgroup finance.money_banking"
+nbp_monetary,nbp_monetary:monetary:mln_pln:m1,finance.money_banking,"KPI money_supply_m1 (Narrow money M1, draft): subgroup finance.money_banking"
+nbp_monetary,nbp_monetary:monetary:mln_pln:m3,finance.money_banking,"KPI money_supply_m3 (Broad money M3, draft): subgroup finance.money_banking"
+nbp_monetary,nbp_monetary:monetary:mln_pln:nfc_deposits,finance.money_banking,"KPI nfc_deposits (Deposits of non-financial corporations, draft): subgroup finance.money_banking"
+nbp_monetary,nbp_monetary:monetary:mln_pln:nfc_loans,finance.money_banking,"KPI nfc_loans (Loans to non-financial corporations, draft): subgroup finance.money_banking"
+nbp_monetary,nbp_monetary:monetary:pct:m3_growth_transactions,finance.capital_markets,"KPI m3_growth (Monetary aggregate M3, annual growth rate, draft): subgroup finance.capital_markets"

@@ -1,0 +1,5 @@
+source_system,measure_key_pattern,domain_key,evidence
+pkw,,state.elections,"source scope: election results, one theme"
+pkw,pkw:pe:pct:turnout,state.elections,"KPI voter_turnout (Voter turnout, draft): subgroup state.elections"
+pkw,pkw:sejm:pct:turnout,state.elections,"KPI voter_turnout (Voter turnout, draft): subgroup state.elections"
+pkw,pkw:sejmik:pct:turnout,state.elections,"KPI voter_turnout (Voter turnout, draft): subgroup state.elections"

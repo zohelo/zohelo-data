@@ -1,0 +1,3 @@
+source_system,measure_key_pattern,domain_key,evidence
+gunb_rwdz,,housing.land,"source scope: building permit register, one theme"
+gunb_rwdz,gunb_rwdz:permits:decisions,housing.land,"KPI building_permit_decisions (Building-permit decisions, draft): subgroup housing.land"

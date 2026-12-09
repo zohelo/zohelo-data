@@ -1,0 +1,7 @@
+source_system,measure_key_pattern,domain_key,evidence
+owid,owid:consumption_co2_per_capita:%,environment.climate,block: CO2 emissions
+owid,owid:consumption_co2_per_capita:t_co2_per_person,environment.climate,"KPI co2_consumption_per_capita (Consumption-based CO2 emissions per capita, draft): subgroup environment.climate"
+owid,owid:electoral_democracy_index:%,state.elections,block: democracy index
+owid,owid:electoral_democracy_index:index_0_1,state.elections,"KPI electoral_democracy_index (Electoral democracy index (V-Dem), draft): subgroup state.elections"
+owid,owid:gdp_per_capita_maddison:%,economy.national_accounts,block: GDP per capita
+owid,owid:gdp_per_capita_maddison:intl_usd_2011_per_person,economy.national_accounts.gdp,"KPI gdp_per_capita (GDP per capita, published): subgroup economy.national_accounts.gdp"

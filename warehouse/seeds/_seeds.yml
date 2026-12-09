@@ -1,6 +1,49 @@
 version: 2
 
 seeds:
+  - name: subject_area
+    description: >-
+      Subject areas of the bus matrix (Gold redesign P4, #3665 choice 2; docs/model.md "Bus matrix"): one row per
+      subject area, with its kind (statistical: a periodic snapshot per frequency, gold.fact_<subject_area>_<frequency>;
+      event and snapshot: the facts of P5), its fact type and names. seeds/domain.csv names the subject area of each
+      group and subgroup; ops/repo_check.py `gold shape` accepts a Gold fact model only under a name built from this
+      list. The frequencies of a subject come from its data, not from this seed.
+    config:
+      column_types:
+        subject_area: varchar
+        kind: varchar
+        fact_type: varchar
+        name_en: varchar
+        name_pl: varchar
+        sort: integer
+    columns:
+      - name: subject_area
+        tests: [not_null, unique]
+      - name: kind
+        tests: [not_null, {accepted_values: {arguments: {values: [statistical, event, snapshot]}}}]
+      - name: fact_type
+        tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: [periodic_snapshot, transaction, accumulating_snapshot, factless]}
+      - name: name_en
+        tests: [not_null]
+      - name: name_pl
+        tests: [not_null]
+  - name: domain
+    description: >-
+      The domain taxonomy (12 domains, their groups and subgroups; published as catalog.json `domains` and
+      catalog/dim_domain.parquet without subject_area). subject_area (Gold redesign P4, #3668): the subject area of
+      seeds/subject_area.csv of every group and subgroup (a subgroup has its group's; tests/domain_subject_area.sql),
+      empty on a domain row, which can span several subject areas.
+    config:
+      column_types:  # only the new column: the published columns keep the types inferred before #3668
+        subject_area: varchar
+    columns:
+      - name: domain_key
+        tests: [not_null, unique]
+      - name: subject_area
+        tests: [{relationships: {arguments: {to: ref('subject_area'), field: subject_area}}}]
   - name: age
     description: >-
       Age classes (Gold redesign P3, #3649; read by gold.dim_age): age_key, English and Polish name, the half-open

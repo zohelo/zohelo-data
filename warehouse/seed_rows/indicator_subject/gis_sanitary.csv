@@ -1,0 +1,3 @@
+source_system,measure_key_pattern,domain_key,evidence
+gis_sanitary,,health.public_health,"source scope: sanitary inspection of food samples, one theme"
+gis_sanitary,gis_sanitary:food_samples:pct:disqualified_share_total,health.public_health,"KPI food_samples_disqualified_share (Food samples not meeting health-quality requirements (share), draft): subgroup health.public_health"

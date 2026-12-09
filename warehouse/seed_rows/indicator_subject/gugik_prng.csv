@@ -1,0 +1,3 @@
+source_system,measure_key_pattern,domain_key,evidence
+gugik_prng,,housing.territory,"source scope: register of geographical names, one theme"
+gugik_prng,gugik_prng:miejscowosci:named_objects:count,housing.territory,"KPI localities (Localities (register of geographical names), draft): subgroup housing.territory"

@@ -1,0 +1,8 @@
+source_system,measure_key_pattern,domain_key,evidence
+world_bank_wgi,,state.government,"source scope: governance indicators, one theme"
+world_bank_wgi,world_bank_wgi:GOV_WGI_CC.EST,state.government,"KPI wgi_control_of_corruption (Control of corruption (WGI), draft): subgroup state.government"
+world_bank_wgi,world_bank_wgi:GOV_WGI_GE.EST,state.government,"KPI wgi_government_effectiveness (Government effectiveness (WGI), draft): subgroup state.government"
+world_bank_wgi,world_bank_wgi:GOV_WGI_PV.EST,state.government,"KPI wgi_political_stability (Political stability and absence of violence (WGI), draft): subgroup state.government"
+world_bank_wgi,world_bank_wgi:GOV_WGI_RL.EST,state.government,"KPI wgi_rule_of_law (Rule of law (WGI), draft): subgroup state.government"
+world_bank_wgi,world_bank_wgi:GOV_WGI_RQ.EST,state.government,"KPI wgi_regulatory_quality (Regulatory quality (WGI), draft): subgroup state.government"
+world_bank_wgi,world_bank_wgi:GOV_WGI_VA.EST,state.government,"KPI wgi_voice_accountability (Voice and accountability (WGI), draft): subgroup state.government"

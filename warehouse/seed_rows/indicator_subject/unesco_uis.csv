@@ -1,0 +1,3 @@
+source_system,measure_key_pattern,domain_key,evidence
+unesco_uis,unesco_uis:gerd_gdp:pct_gdp:EXPGDP.TOT,education.science,"KPI gerd_gdp (R&D expenditure (GERD), draft): subgroup education.science"
+unesco_uis,unesco_uis:tertiary_attainment:pct:EA.5T8.AG25T99,education.higher,"KPI tertiary_attainment (Tertiary educational attainment, draft): subgroup education.higher"

@@ -1,0 +1,4 @@
+source_system,measure_key_pattern,domain_key,evidence
+rpwdl,,health.system,"source scope: register of health care providers, one theme"
+rpwdl,rpwdl:register:entities:providers,health.system,"KPI healthcare_providers (Healthcare providers, draft): subgroup health.system"
+rpwdl,rpwdl:register:practices:practices,health.system,"KPI medical_practices (Professional medical practices, draft): subgroup health.system"

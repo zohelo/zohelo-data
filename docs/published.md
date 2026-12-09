@@ -64,7 +64,7 @@ strings in ISO 8601 UTC.
 | kpis[].dimensions[].levels | array | yes | levels of the dimension |
 | kpis[].loaded_at | string | yes | when the KPI's data was last loaded (ISO 8601 UTC) |
 | kpis[].status | string | yes | KPI status |
-| domains | array | yes | the taxonomy; each entry has the columns of `warehouse/seeds/domain.csv` |
+| domains | array | yes | the taxonomy; each entry has the columns of `warehouse/seeds/domain.csv` except the internal `subject_area` (`publish.py` `DOMAIN_COLUMNS`) |
 | units | array | yes | the units; each entry has the columns of `warehouse/seeds/unit.csv` (strings; `is_rate` boolean), including `base_unit_key` and `factor` (D33, additive since 12 Nov 2026: one unit is `factor` base units, an exact decimal as a string, e.g. `mln_usd` = `1000000` × `usd`) |
 | units[].symbol_en | string | optional | English symbol, only where `symbol` is a Polish word or abbreviation (`os.` → `persons`, `os./km²` → `persons/km²`); `zł` symbols → `PLN` (`zł/kWh` → `PLN/kWh`, `mln zł` → `million PLN`); left out for true symbols (`%`, `EUR`). English pages show it instead of `symbol`; `symbol` is unchanged. Additive since 27 Nov 2026 (#2556); also in v2 `units[]` |
 | sources | array | yes | one entry per source |
@@ -108,7 +108,7 @@ One Parquet file per Gold catalogue table, with that table's columns.
 | freshness | object | yes | `catalog/freshness.parquet`: load freshness per source and KPI |
 
 `warehouse/publish.py` `catalog_tables()` writes each file from its Gold table: dim_kpi ← `gold.kpi`, kpi_measure ←
-`gold.kpi_measure`, kpi_dimension ← `gold.kpi_dimension`, dim_domain ← `gold.domain`, dim_unit ← `gold.unit`,
+`gold.kpi_measure`, kpi_dimension ← `gold.kpi_dimension`, dim_domain ← `gold.domain` (without `subject_area`: `CATALOG_COLUMNS`), dim_unit ← `gold.unit`,
 dim_source ← `gold.dim_source` (its ten columns up to `url`, without the special `_U` row and inferred rows: `CATALOG_COLUMNS`), dim_licence ← `gold.licence`, freshness ← `gold.freshness`; a file whose table is
 not built yet is left out and reported as `missing` in the `gold.publish` annotation. A table whose file is already
 published is not "not built yet": when it cannot be read the run is deferred (v2 Rules below).

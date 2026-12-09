@@ -31,14 +31,22 @@ sources in a trial namespace compare with production (``--namespace zz_dev_... -
 covers the tables the new measurement holds; a baseline table not measured now (another source, or the observations
 without ``--observations``) is skipped, a table measured now and not in the baseline is a difference.
 
+Subject facts (Gold redesign P4, #3665): ``--subject-facts`` adds every subject fact that exists in the namespace
+(`fact_<subject_area>_<frequency>`, the names `repo_check` `gold shape` accepts: warehouse/seeds/subject_area.csv
+and ops/gold_shape.yaml `subject_fact_frequencies`), each by `gold_block` (`rule:<source>:<block>` or
+`curated:<block model>`) with the key `series_key|date_key`, beside dim_series and the five facts. A subject fact
+that does not exist is not listed, so the measurement holds the facts built so far.
+
 Args: ``[--namespace gold] [--out PATH] [--source SOURCE ... [--observations]] [--block BLOCK ...]
-[--compare BASELINE]``. ``--block`` measures only those blocks (`gold_block`, or with ``--source`` `block_id`, the
-same ids in every source given); a comparison then covers those blocks of the baseline and no table totals.
+[--subject-facts] [--compare BASELINE]``. ``--block`` measures only those blocks (`gold_block`, or with ``--source``
+`block_id`, the same ids in every source given); a comparison then covers those blocks of the baseline and no table
+totals.
 """
 
 from __future__ import annotations
 
 import argparse
+import csv
 from datetime import UTC, datetime
 import json
 import os
@@ -62,6 +70,34 @@ HASH = "cast(cast(cast('0x' || substr(md5({key}), 1, 16) as ubigint) as bit) as 
 MEASURES = ("rows", "series", "keys", "null_keys", "xor", "sum")
 # per-block table -> the key whose hash is fingerprinted (gold.<source>_<table>)
 SOURCE_TABLES = {"series": "series_key", "observations": FACT_KEY}
+ROOT = Path(__file__).resolve().parent.parent
+SUBJECT_AREAS = ROOT / "warehouse" / "seeds" / "subject_area.csv"
+GOLD_SHAPE = ROOT / "ops" / "gold_shape.yaml"
+
+
+def subject_fact_names() -> list[str]:
+    """Every subject fact name the target model allows (P4, #3665): fact_<subject_area>_<frequency word> for each
+    row of seeds/subject_area.csv and word of ops/gold_shape.yaml subject_fact_frequencies, and fact_<subject_area>
+    for an event or snapshot subject (the rule of ops/repo_check.py `gold shape`)."""
+    import yaml
+
+    words = yaml.safe_load(GOLD_SHAPE.read_text(encoding="utf-8"))["subject_fact_frequencies"].values()
+    with SUBJECT_AREAS.open(newline="", encoding="utf-8") as handle:
+        subjects = list(csv.DictReader(handle))
+    names = [f"fact_{s['subject_area']}_{word}" for s in subjects for word in words]
+    names += [f"fact_{s['subject_area']}" for s in subjects if s["kind"] != "statistical"]
+    return sorted(names)
+
+
+def subject_fact_tables(con, namespace: str, database: str = "r2") -> dict[str, str]:
+    """table -> key of the subject facts that exist in `namespace` (by gold_block, key series_key|date_key)."""
+    wanted = subject_fact_names()
+    found = con.execute(
+        "select table_name from information_schema.tables where table_catalog = ? and table_schema = ? "
+        "and table_name in (select unnest(?)) order by 1",
+        [database, namespace, wanted],
+    ).fetchall()
+    return {name: FACT_KEY for (name,) in found}
 
 
 def measure_sql(
@@ -316,6 +352,11 @@ def main(argv: list[str] | None = None) -> int:
         help="with --source: also gold.<source>_observations (about 7,000 M rows for Eurostat; use --block there)",
     )
     parser.add_argument(
+        "--subject-facts",
+        action="store_true",
+        help="also every subject fact fact_<subject_area>_<frequency> that exists, by gold_block (P4, #3665)",
+    )
+    parser.add_argument(
         "--compare",
         default=None,
         help="a baseline JSON file of an earlier run, or run:<id> (the ops-gold_keys-<id> artifact of that Ops run): "
@@ -324,12 +365,16 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.observations and not args.source:
         parser.error("--observations needs --source")
+    if args.subject_facts and args.source:
+        parser.error("--subject-facts measures by gold_block; it does not go with --source")
     tables = source_tables(args.source, args.observations) if args.source else None
     block = SOURCE_BLOCK if args.source else BLOCK
     baseline = load_baseline(args.compare) if args.compare else None
 
     con = connect()
     try:
+        if args.subject_facts:
+            tables = {**TABLES, **subject_fact_tables(con, args.namespace)}
         result = fingerprint(con, args.namespace, blocks=args.block, tables=tables, block=block)
     finally:
         con.close()

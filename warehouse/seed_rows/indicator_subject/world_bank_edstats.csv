@@ -1,0 +1,5 @@
+source_system,measure_key_pattern,domain_key,evidence
+world_bank_edstats,,education.exams,"source scope: learning outcomes (PISA), one theme"
+world_bank_edstats,world_bank_edstats:pisa_mathematics:score:LO.PISA.MAT,education.exams,"KPI pisa_mathematics (PISA mean score, mathematics, draft): subgroup education.exams"
+world_bank_edstats,world_bank_edstats:pisa_reading:score:LO.PISA.REA,education.exams,"KPI pisa_reading (PISA mean score, reading, draft): subgroup education.exams"
+world_bank_edstats,world_bank_edstats:pisa_science:score:LO.PISA.SCI,education.exams,"KPI pisa_science (PISA mean score, science, draft): subgroup education.exams"

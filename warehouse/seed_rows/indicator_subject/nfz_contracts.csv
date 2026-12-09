@@ -1,0 +1,5 @@
+source_system,measure_key_pattern,domain_key,evidence
+nfz_contracts,,health.system,"source scope: NFZ contracts, one theme"
+nfz_contracts,nfz_contracts:agreements:agreements:agreements,health.system,"KPI nfz_agreements (NFZ agreements with healthcare providers, draft): subgroup health.system"
+nfz_contracts,nfz_contracts:agreements:healthcare_providers:providers,health.system,"KPI nfz_contracted_providers (Healthcare providers with an NFZ agreement, draft): subgroup health.system"
+nfz_contracts,nfz_contracts:agreements:pln:contracted_amount,health.system,"KPI nfz_contracted_amount (Contracted amount of NFZ agreements, draft): subgroup health.system"

@@ -15,6 +15,11 @@
    'declared', the gold.indicator_additivity row of the measure's source with the longest matching pattern (ties:
    tests/indicator_additivity_pattern_ties.sql); else 'unit_rate', non_additive when the conformed unit is a rate
    (unit is_rate); else 'none', unknown.
+   domain_key, subject_area (Gold redesign P4, #3665 choice 1): the gold.indicator_subject row of the measure's
+   source with the longest matching pattern (ties: tests/indicator_subject_pattern_ties.sql) names the domain_key, a
+   group or subgroup of seed domain, whose subject_area is the measure's; a measure no row matches is '_U' in both
+   and stays out of every subject fact (tests/dim_indicator_subject_unassigned.sql warns). feed: 'curated', the
+   measures of the dbt build stages (hand keys); the per-block (rule-key) measures are gold.<source>_measures.
    Special members (is_special): '_Z' (not applicable) and '_U' (unknown); a total over indicators is never valid,
    so there is no '_T'. No inferred members (is_inferred false): every activated measure is a row. #}
 with measures as (
@@ -62,6 +67,20 @@ declared as (
     ) as d on true
 ),
 
+subjects as (
+    select
+        m.measure_key,
+        s.domain_key
+    from measures as m
+    left join lateral (
+        select arg_max(isub.domain_key, length(coalesce(isub.measure_key_pattern, ''))) as domain_key
+        from {{ ref('indicator_subject') }} as isub
+        where
+            isub.source_system = m.source_system
+            and m.measure_key like coalesce(nullif(isub.measure_key_pattern, ''), '%')
+    ) as s on true
+),
+
 resolved as (
     select
         m.*,
@@ -76,11 +95,15 @@ resolved as (
             when d.additivity is not null then 'declared'
             when cu.is_rate then 'unit_rate'
             else 'none'
-        end as additivity_basis
+        end as additivity_basis,
+        coalesce(sd.subject_area, '_U') as subject_area,
+        case when sd.subject_area is not null then s.domain_key else '_U' end as domain_key
     from measures as m
     inner join units as u on m.measure_key = u.measure_key
     inner join declared as d on m.measure_key = d.measure_key
+    inner join subjects as s on m.measure_key = s.measure_key
     left join {{ ref('unit') }} as cu on u.conformed_unit_key = cu.unit_key
+    left join {{ ref('domain') }} as sd on s.domain_key = sd.domain_key
 ),
 
 members as (
@@ -102,6 +125,9 @@ members as (
         r.last_date,
         r.additivity,
         r.additivity_basis,
+        r.domain_key,
+        r.subject_area,
+        'curated' as feed,
         false as is_special
     from resolved as r
     left join {{ ref('measure_name') }} as n on r.measure_key = n.measure_key
@@ -124,6 +150,9 @@ members as (
         null as last_date,
         'unknown' as additivity,
         'none' as additivity_basis,
+        s.measure_key as domain_key,
+        s.measure_key as subject_area,
+        s.measure_key as feed,
         true as is_special
     from (
         values
@@ -153,6 +182,9 @@ select
     cast(last_date as date) as last_date,
     additivity,
     additivity_basis,
+    domain_key,
+    subject_area,
+    feed,
     is_special,
     false as is_inferred
 from members

@@ -1,0 +1,5 @@
+source_system,measure_key_pattern,domain_key,evidence
+oecd,,economy.business_cycle,"source scope: OECD composite leading indicators, one theme"
+oecd,oecd:cli:IX:BCICP:AA,economy.business_cycle,"KPI business_confidence_oecd (Business confidence indicator (OECD), draft): subgroup economy.business_cycle"
+oecd,oecd:cli:IX:CCICP:AA,economy.business_cycle,"KPI consumer_confidence_oecd (Consumer confidence indicator (OECD), draft): subgroup economy.business_cycle"
+oecd,oecd:cli:IX:LI:AA,economy.business_cycle,"KPI cli_oecd (Composite leading indicator (OECD), draft): subgroup economy.business_cycle"

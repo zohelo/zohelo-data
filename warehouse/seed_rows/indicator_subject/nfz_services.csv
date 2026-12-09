@@ -1,0 +1,6 @@
+source_system,measure_key_pattern,domain_key,evidence
+nfz_services,,health.system,"source scope: NFZ health services, one theme"
+nfz_services,nfz_services:1a:hospitalisations:5.51.01.0001048:hospitalisations,health.system,"KPI stroke_unit_hospitalisations (Stroke treatment in a stroke unit over 7 days (JGP A48), draft): subgroup health.system"
+nfz_services,nfz_services:1a:hospitalisations:5.51.01.0008013:hospitalisations,health.system,"KPI hip_replacements (Primary total hip replacements (JGP H13), draft): subgroup health.system"
+nfz_services,nfz_services:1a:hospitalisations:5.51.01.0008015:hospitalisations,health.system,"KPI knee_replacements (Primary total knee replacements (JGP H15), draft): subgroup health.system"
+nfz_services,nfz_services:1a:hospitalisations:5.51.01.0013001:hospitalisations,health.system,"KPI childbirth_hospitalisations (Childbirth hospitalisations (JGP N01), draft): subgroup health.system"

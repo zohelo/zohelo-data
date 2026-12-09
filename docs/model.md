@@ -189,7 +189,11 @@ Sex and age also have `_X` (not mapped, P3 #3649): the source has the slot, but 
 sources is never valid (D33), so those dimensions have no `_T`. A fact computes the key from its natural key and
 never joins the dimension for it (P4). `dim_indicator` carries `additivity` (`additive`, `semi_additive_time`,
 `non_additive`, `unknown`) from `seed_rows/indicator_additivity/` (longest pattern), else `non_additive` for a rate
-unit, else `unknown`.
+unit, else `unknown`. P4 (#3665 choice 1): `dim_indicator` also carries `domain_key` and `subject_area` from
+`seed_rows/indicator_subject/` (longest pattern of the measure's source; a tie fails; no row: `_U`, in no subject
+fact) and `feed` (`curated`); `seeds/subject_area.csv` lists the subject areas, `seeds/domain.csv` names each
+group's, and `repo_check` `gold shape` accepts a Gold fact model only as `fact_<subject_area>_<frequency>` with
+`meta: {grain, fact_type}`.
 
 ### Open checks
 

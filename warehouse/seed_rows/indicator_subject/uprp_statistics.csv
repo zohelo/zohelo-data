@@ -1,0 +1,6 @@
+source_system,measure_key_pattern,domain_key,evidence
+uprp_statistics,,education.science,"source scope: patent office statistics, one theme"
+uprp_statistics,uprp_statistics:annual_reports:applications:industrial_designs_applications:total,education.science,"KPI industrial_design_applications (Industrial design applications filed with the national office, draft): subgroup education.science"
+uprp_statistics,uprp_statistics:annual_reports:applications:inventions_applications:total,education.science,"KPI patent_applications (Patent applications (inventions) filed with the national office, draft): subgroup education.science"
+uprp_statistics,uprp_statistics:annual_reports:applications:trademarks_applications:total,education.science,"KPI trademark_applications (Trademark applications filed with the national office, draft): subgroup education.science"
+uprp_statistics,uprp_statistics:annual_reports:rights:inventions_grants:total,education.science,"KPI patents_granted (Patents for inventions granted by the national office, draft): subgroup education.science"

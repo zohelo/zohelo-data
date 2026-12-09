@@ -1,0 +1,7 @@
+source_system,measure_key_pattern,domain_key,evidence
+nbp_prices,,economy.prices,"source scope: inflation measures, one theme"
+nbp_prices,nbp_prices:core_inflation:index_py_100:excl_administered_py_m,economy.prices.consumer_prices,"KPI core_inflation_net_administered (Core inflation net of administered prices, draft): subgroup economy.prices.consumer_prices"
+nbp_prices,nbp_prices:core_inflation:index_py_100:excl_food_energy_py_m,economy.prices.consumer_prices,"KPI core_inflation (Core inflation (excluding energy and food), draft): subgroup economy.prices.consumer_prices"
+nbp_prices,nbp_prices:core_inflation:index_py_100:excl_volatile_py_m,economy.prices.consumer_prices,"KPI core_inflation_net_volatile (Core inflation net of most volatile prices, draft): subgroup economy.prices.consumer_prices"
+nbp_prices,nbp_prices:core_inflation:index_py_100:trimmed_mean_15_py_m,economy.prices.consumer_prices,"KPI core_inflation_trimmed_mean (Core inflation, 15% trimmed mean, draft): subgroup economy.prices.consumer_prices"
+nbp_prices,nbp_prices:inflation_expectations:balance:balance,economy.prices.consumer_prices,"KPI inflation_expectations_firms (Inflation expectations of enterprises (balance), draft): subgroup economy.prices.consumer_prices"

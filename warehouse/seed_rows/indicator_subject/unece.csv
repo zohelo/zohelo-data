@@ -1,0 +1,18 @@
+source_system,measure_key_pattern,domain_key,evidence
+unece,unece:0_en_MECCIndProdY_r:%,business.industry_construction,block: industrial production
+unece,unece:0_en_MECCIndProdY_r:percent:c0000740,business.industry_construction,"KPI industrial_production (Industrial production, annual change, draft): subgroup business.industry_construction"
+unece,unece:0_en_MECCPriceInterestY_r:%,economy.prices,block: prices and interest rates
+unece,unece:0_en_MECCPriceInterestY_r:percent:c0000771,economy.prices.consumer_prices,"KPI cpi_annual_rate (Consumer price index (CPI), annual change, draft): subgroup economy.prices.consumer_prices"
+unece,unece:0_en_MECCPriceInterestY_r:percent:c0000773,economy.prices,"KPI ppi_annual_rate (Producer prices in industry, annual change, draft): subgroup economy.prices"
+unece,unece:10_en_MELFOverviewY_r:%,labour.employment,block: labour force
+unece,unece:10_en_MELFOverviewY_r:Thousands of persons:ME.47.c0000803,population.stock.population,"KPI population (Population, published): subgroup population.stock.population"
+unece,unece:1_en_MECCPriceInterestQ_r:%,economy.prices,block: prices and interest rates
+unece,unece:1_en_MECCPriceInterestQ_r:percent:c0000767,economy.prices.consumer_prices,"KPI cpi_annual_rate (Consumer price index (CPI), annual change, draft): subgroup economy.prices.consumer_prices"
+unece,unece:1_en_MECCPriceInterestQ_r:percent:c0000769,economy.prices,"KPI ppi_annual_rate (Producer prices in industry, annual change, draft): subgroup economy.prices"
+unece,unece:30_en_MECCExchPPPsNEWY_r:%,finance.fx_gold,block: exchange rates and PPPs
+unece,unece:30_en_MEEmpTotQ_r:%,labour.employment,block: employment
+unece,unece:40_en_MEUnRateY_r:%,labour.employment,block: unemployment rate
+unece,unece:40_en_MEUnRateY_r:percent,labour.employment.lfs,"KPI unemployment_rate (Unemployment rate (LFS), published): subgroup labour.employment.lfs"
+unece,unece:55_en_MEUnRateM_r:%,labour.employment,block: unemployment rate
+unece,unece:55_en_MEUnRateM_r:percent:c0000863,labour.employment.lfs,"KPI unemployment_rate_monthly_sa (Unemployment rate (LFS, monthly, seasonally adjusted), draft): subgroup labour.employment.lfs"
+unece,unece:60_en_MECCWagesY_r:%,labour.wages,block: wages

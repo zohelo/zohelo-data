@@ -1,0 +1,4 @@
+source_system,measure_key_pattern,domain_key,evidence
+mrpips_unemployment,,labour.employment,"source scope: registered unemployment, one theme"
+mrpips_unemployment,mrpips_unemployment:registered_unemployment:pct:unemployment_rate,labour.employment.registered_unemployment,"KPI registered_unemployment_rate (Registered unemployment rate, draft): subgroup labour.employment.registered_unemployment"
+mrpips_unemployment,mrpips_unemployment:registered_unemployment:persons:unemployed_persons,labour.employment.registered_unemployment,"KPI registered_unemployed (Registered unemployed, draft): subgroup labour.employment.registered_unemployment"

@@ -1,0 +1,5 @@
+source_system,measure_key_pattern,domain_key,evidence
+cez_registers,,health.pharma,"source scope: pharmacy and medicinal product registers, one theme"
+cez_registers,cez_registers:medicinal_products:medicinal_products:listed,health.pharma,"KPI medicinal_products_registered (Medicinal products in the register, draft): subgroup health.pharma"
+cez_registers,cez_registers:pharmacies:facilities:active_pharmacies,health.pharma,"KPI active_pharmacies (Active pharmacies, draft): subgroup health.pharma"
+cez_registers,cez_registers:wholesalers:facilities:active_wholesalers,health.pharma,"KPI active_pharmaceutical_wholesalers (Active pharmaceutical wholesalers, draft): subgroup health.pharma"

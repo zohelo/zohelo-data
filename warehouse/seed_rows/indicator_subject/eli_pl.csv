@@ -1,0 +1,3 @@
+source_system,measure_key_pattern,domain_key,evidence
+eli_pl,,state.government,"source scope: legal acts published (ELI), one theme"
+eli_pl,eli_pl:acts:acts:DU,state.government,"KPI legal_acts_published (Acts published in Dziennik Ustaw, draft): subgroup state.government"

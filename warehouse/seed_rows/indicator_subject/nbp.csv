@@ -1,0 +1,4 @@
+source_system,measure_key_pattern,domain_key,evidence
+nbp,,finance.fx_gold,"source scope: NBP exchange rates and gold price, one theme"
+nbp,nbp:fx:A:mid,finance.fx_gold.exchange_rates,"KPI fx_rate (Exchange rate to PLN, published): subgroup finance.fx_gold.exchange_rates"
+nbp,nbp:gold:price,finance.fx_gold,"KPI gold_price (Gold price, draft): subgroup finance.fx_gold"

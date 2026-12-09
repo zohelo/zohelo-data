@@ -1,0 +1,4 @@
+source_system,measure_key_pattern,domain_key,evidence
+radon,,education.higher,"source scope: higher education register, one theme"
+radon,radon:institutions:institutions,education.higher,"KPI higher_education_institutions (Institutions of higher education and science, draft): subgroup education.higher"
+radon,radon:study_programmes:study_programmes,education.higher,"KPI study_programmes (Study programmes, draft): subgroup education.higher"

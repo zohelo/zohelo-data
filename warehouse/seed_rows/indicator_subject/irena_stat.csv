@@ -1,0 +1,4 @@
+source_system,measure_key_pattern,domain_key,evidence
+irena_stat,,environment.energy,"source scope: renewable energy statistics, one theme"
+irena_stat,irena_stat:elecstat:GWh:generation.total_renewable,environment.energy,"KPI renewable_generation (Renewable electricity generation, draft): subgroup environment.energy"
+irena_stat,irena_stat:elecstat:MW:capacity.total_renewable,environment.energy,"KPI renewable_capacity (Installed renewable electricity capacity, draft): subgroup environment.energy"

@@ -1,0 +1,6 @@
+source_system,measure_key_pattern,domain_key,evidence
+entsog,,environment.energy,"source scope: gas transmission flows, one theme"
+entsog,entsog:physical_flow:kWh/d:entry,environment.energy,"KPI gas_entry_flow_daily (Natural gas entering the transmission system (physical flow, daily), draft): subgroup environment.energy"
+entsog,entsog:physical_flow:kWh/d:exit,environment.energy,"KPI gas_exit_flow_daily (Natural gas leaving the transmission system (physical flow, daily), draft): subgroup environment.energy"
+entsog,entsog:physical_flow_month_sum:kWh:entry,environment.energy,"KPI gas_entry_flow_monthly (Natural gas entering the transmission system (physical flow, monthly sum), draft): subgroup environment.energy"
+entsog,entsog:physical_flow_month_sum:kWh:exit,environment.energy,"KPI gas_exit_flow_monthly (Natural gas leaving the transmission system (physical flow, monthly sum), draft): subgroup environment.energy"

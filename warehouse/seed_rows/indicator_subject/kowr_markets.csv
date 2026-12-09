@@ -1,0 +1,3 @@
+source_system,measure_key_pattern,domain_key,evidence
+kowr_markets,,business.agriculture,"source scope: agricultural market prices, one theme"
+kowr_markets,kowr_markets:fob_export_prices:EUR_T:wheat.rouen,business.agriculture,"KPI wheat_export_price_fob (Milling wheat export price, FOB Rouen, draft): subgroup business.agriculture"

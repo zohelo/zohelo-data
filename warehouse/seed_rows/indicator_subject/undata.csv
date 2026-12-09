@@ -1,0 +1,7 @@
+source_system,measure_key_pattern,domain_key,evidence
+undata,undata:syb_230:US dollars:gdp_per_capita,economy.national_accounts.gdp,"KPI gdp_per_capita (GDP per capita, published): subgroup economy.national_accounts.gdp"
+undata,undata:syb_230:millions of US dollars:gdp_current,economy.national_accounts.gdp,"KPI gdp_current_prices (GDP, current prices, published): subgroup economy.national_accounts.gdp"
+undata,undata:syb_230:percent:gdp_growth,economy.national_accounts.gdp,"KPI gdp_volume_growth (GDP volume growth, published): subgroup economy.national_accounts.gdp"
+undata,undata:syb_285:percentage of GDP:gerd_gdp,education.science,"KPI gerd_gdp (R&D expenditure (GERD), draft): subgroup education.science"
+undata,undata:syb_314:percentage of individuals:internet_users,transport.digital,"KPI internet_users (Individuals using the internet, draft): subgroup transport.digital"
+undata,undata:syb_325:% of GDP:health_expenditure,health.system,"KPI health_expenditure_gdp (Current health expenditure, draft): subgroup health.system"

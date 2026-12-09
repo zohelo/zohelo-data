@@ -1,0 +1,3 @@
+source_system,measure_key_pattern,domain_key,evidence
+knf_pensions,,finance.insurance_pensions,"source scope: pension funds, one theme"
+knf_pensions,knf_pensions:ppk_net_assets:thousand_pln,finance.insurance_pensions,"KPI ppk_net_assets (Net assets of PPK funds, draft): subgroup finance.insurance_pensions"

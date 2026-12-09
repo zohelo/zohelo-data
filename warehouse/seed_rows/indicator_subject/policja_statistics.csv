@@ -1,0 +1,4 @@
+source_system,measure_key_pattern,domain_key,evidence
+policja_statistics,,state.crime,"source scope: police crime statistics, one theme"
+policja_statistics,policja_statistics:ogolem:offences:recorded,state.crime,"KPI recorded_offences (Offences recorded by the Police, draft): subgroup state.crime"
+policja_statistics,policja_statistics:ogolem:pct:detection_rate,state.crime,"KPI offence_detection_rate (Offence detection rate, draft): subgroup state.crime"

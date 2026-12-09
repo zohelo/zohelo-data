@@ -1,0 +1,6 @@
+source_system,measure_key_pattern,domain_key,evidence
+pse_reports,,environment.energy,"source scope: power system reports, one theme"
+pse_reports,pse_reports:his_wlk_cal:MW:demand:daily_mean,environment.energy,"KPI electricity_demand (Power demand of the national power system (daily mean of 15-minute values), draft): subgroup environment.energy"
+pse_reports,pse_reports:his_wlk_cal:MW:pv:daily_mean,environment.energy,"KPI pv_generation (Photovoltaic power generation (daily mean of 15-minute values), draft): subgroup environment.energy"
+pse_reports,pse_reports:his_wlk_cal:MW:wi:daily_mean,environment.energy,"KPI wind_generation (Wind power generation (daily mean of 15-minute values), draft): subgroup environment.energy"
+pse_reports,pse_reports:rce_pln:PLN/MWh:rce_pln:daily_mean,environment.energy,"KPI electricity_price_rce (Market energy price RCE (daily mean of 15-minute values), draft): subgroup environment.energy"

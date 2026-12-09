@@ -110,3 +110,21 @@ models:
               arguments: {values: [additive, semi_additive_time, non_additive, unknown]}
       - name: evidence
         tests: [not_null]
+  - name: indicator_subject
+    description: >-
+      Subject-area assignment of measures (Gold redesign P4, #3665 choice 1): source_system, a LIKE pattern on
+      measure_key (empty = every measure of the source; the longest matching pattern wins, test
+      indicator_subject_pattern_ties), the domain_key of seeds/domain.csv (a group or subgroup row with a
+      subject_area; test indicator_subject_domain) and the evidence for it. Read by gold.dim_indicator; the per-block
+      writer reads the same rows for gold.<source>_measures (P4 PR 4).
+    tests:
+      - unique:
+          arguments:
+            column_name: "source_system || '|' || coalesce(measure_key_pattern, '')"
+    columns:
+      - name: source_system
+        tests: [not_null, {relationships: {arguments: {to: ref('source'), field: source_key}}}]
+      - name: domain_key
+        tests: [not_null, {relationships: {arguments: {to: ref('domain'), field: domain_key}}}]
+      - name: evidence
+        tests: [not_null]

@@ -1,0 +1,11 @@
+source_system,measure_key_pattern,domain_key,evidence
+world_bank_gem,world_bank_gem:CORESA:%,economy.prices,block: core CPI
+world_bank_gem,world_bank_gem:CPTOTSAXN:%,economy.prices,block: CPI
+world_bank_gem,world_bank_gem:CPTOTSAXNZGY:%,economy.prices,block: CPI inflation
+world_bank_gem,world_bank_gem:CPTOTSAXNZGY:pct,economy.prices.consumer_prices,"KPI cpi_annual_rate (Consumer price index (CPI), annual change, draft): subgroup economy.prices.consumer_prices"
+world_bank_gem,world_bank_gem:DPANUSSPB:%,finance.fx_gold,block: exchange rate
+world_bank_gem,world_bank_gem:IPTOTSAKD:%,economy.business_cycle,block: industrial production
+world_bank_gem,world_bank_gem:NYGDPMKTPSAKD:%,economy.national_accounts,block: GDP
+world_bank_gem,world_bank_gem:RETSALESSA:%,economy.business_cycle,block: retail sales
+world_bank_gem,world_bank_gem:UNEMPSA_:%,labour.employment,block: unemployment
+world_bank_gem,world_bank_gem:UNEMPSA_:pct,labour.employment.lfs,"KPI unemployment_rate_monthly_sa (Unemployment rate (LFS, monthly, seasonally adjusted), draft): subgroup labour.employment.lfs"

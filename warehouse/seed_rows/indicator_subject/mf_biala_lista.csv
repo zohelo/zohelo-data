@@ -1,0 +1,3 @@
+source_system,measure_key_pattern,domain_key,evidence
+mf_biala_lista,,business.enterprises,"source scope: VAT taxpayer register, one theme"
+mf_biala_lista,mf_biala_lista:flat_file:entries,business.enterprises,"KPI vat_whitelist_entries (VAT white list entries, draft): subgroup business.enterprises"

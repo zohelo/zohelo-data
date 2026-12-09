@@ -1,0 +1,5 @@
+source_system,measure_key_pattern,domain_key,evidence
+pzh_epimeld,,health.public_health,"source scope: infectious disease reports, one theme"
+pzh_epimeld,pzh_epimeld:annual:per_100k:krztusiec_a37,health.public_health,"KPI pertussis_incidence (Pertussis incidence, draft): subgroup health.public_health"
+pzh_epimeld,pzh_epimeld:annual:per_100k:odra_b05,health.public_health,"KPI measles_incidence (Measles incidence, draft): subgroup health.public_health"
+pzh_epimeld,pzh_epimeld:annual:per_100k:ospawietrzna_b01,health.public_health,"KPI chickenpox_incidence (Chickenpox incidence, draft): subgroup health.public_health"

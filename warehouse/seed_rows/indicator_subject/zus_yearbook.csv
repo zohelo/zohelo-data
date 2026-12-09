@@ -1,0 +1,4 @@
+source_system,measure_key_pattern,domain_key,evidence
+zus_yearbook,,labour.employment,"source scope: insured persons and payers, one theme"
+zus_yearbook,zus_yearbook:insured_voiv:persons:insured:%,labour.employment,"KPI zus_insured_persons (Insured persons in pension insurance (ZUS), draft): subgroup labour.employment"
+zus_yearbook,zus_yearbook:payers_voiv:payers:payers,labour.employment,"KPI zus_contribution_payers (Contribution payers (ZUS), draft): subgroup labour.employment"

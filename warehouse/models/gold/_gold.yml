@@ -145,6 +145,11 @@ models:
       decided on: declared (indicator_additivity), unit_rate (a rate unit is non_additive) or none (unknown).
       tests/dim_indicator_rows.sql (activated measures + 2), dim_indicator_sum_kpi_additivity.sql (a sum KPI has no
       non_additive measure), dim_indicator_unknown_share.sql (warn), indicator_additivity_pattern_ties.sql.
+      P4 (#3665 choice 1, #3668): domain_key and subject_area from indicator_subject (longest pattern of the
+      measure's source; '_U' without a row), feed 'curated'; tests indicator_subject_pattern_ties.sql,
+      dim_indicator_kpi_subject.sql (all measures of one KPI in one subject area),
+      dim_indicator_published_kpi_subject.sql (no measure of a published KPI is '_U') and
+      dim_indicator_subject_unassigned.sql (warn: '_U' per source).
     columns:
       - name: indicator_sk
         description: Surrogate key, poc_sk('indicator', [measure_key]) (macros/poc_keys.sql); never published.
@@ -173,6 +178,25 @@ models:
           - not_null
           - accepted_values:
               arguments: {values: [additive, semi_additive_time, non_additive, unknown]}
+      - name: domain_key
+        description: >-
+          The group or subgroup of seed domain that the measure's indicator_subject row names; '_U' without a row
+          (and the special member's own code on _Z and _U).
+        tests: [not_null]
+      - name: subject_area
+        description: >-
+          The subject area of domain_key (seed subject_area): the subject fact gold.fact_<subject_area>_<frequency>
+          that holds the measure (P4); '_U' without an indicator_subject row (in no subject fact).
+        tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('subject_area'), field: subject_area}
+              config: {where: "subject_area not in ('_U', '_Z')"}
+      - name: feed
+        description: >-
+          curated: a measure of a dbt build stage (hand key); the per-block (rule-key) measures are the source's
+          gold.<source>_measures. The special members carry their own code.
+        tests: [not_null, {accepted_values: {arguments: {values: [curated, _Z, _U]}}}]
       - name: additivity_basis
         tests:
           - not_null

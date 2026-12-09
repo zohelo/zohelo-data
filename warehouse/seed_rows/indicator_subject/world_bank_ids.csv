@@ -1,0 +1,7 @@
+source_system,measure_key_pattern,domain_key,evidence
+world_bank_ids,,economy.trade_bop,"source scope: international debt statistics, one theme"
+world_bank_ids,world_bank_ids:DT.DOD.DECT.CD,economy.trade_bop,"KPI external_debt_stocks (External debt stocks, draft): subgroup economy.trade_bop"
+world_bank_ids,world_bank_ids:DT.DOD.DECT.GN.ZS,economy.trade_bop,"KPI external_debt_gni (External debt stocks, % of GNI, draft): subgroup economy.trade_bop"
+world_bank_ids,world_bank_ids:DT.TDS.DECT.CD,economy.trade_bop,"KPI external_debt_service (Debt service on external debt, draft): subgroup economy.trade_bop"
+world_bank_ids,world_bank_ids:DT.TDS.DECT.EX.ZS,economy.trade_bop,"KPI external_debt_service_exports (Debt service on external debt, % of exports, draft): subgroup economy.trade_bop"
+world_bank_ids,world_bank_ids:DT.TDS.DECT.GN.ZS,economy.trade_bop,"KPI external_debt_service_gni (Debt service on external debt, % of GNI, draft): subgroup economy.trade_bop"

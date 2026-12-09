@@ -1,0 +1,4 @@
+source_system,measure_key_pattern,domain_key,evidence
+nfz_waiting_times,,health.system,"source scope: waiting times, one theme"
+nfz_waiting_times,nfz_waiting_times:waiting_lists:persons:persons_awaiting:case1,health.system,"KPI waiting_list_persons (Persons awaiting healthcare on NFZ waiting lists, draft): subgroup health.system"
+nfz_waiting_times,nfz_waiting_times:waiting_lists:waiting_lists:waiting_lists:case1,health.system,"KPI waiting_lists (NFZ waiting lists, draft): subgroup health.system"

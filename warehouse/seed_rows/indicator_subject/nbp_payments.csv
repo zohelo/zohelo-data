@@ -1,0 +1,7 @@
+source_system,measure_key_pattern,domain_key,evidence
+nbp_payments,,finance.money_banking,"source scope: payment statistics, one theme"
+nbp_payments,nbp_payments:cards:number:atms_q__number_of_atms,finance.money_banking,"KPI atms_number (Number of ATMs, draft): subgroup finance.money_banking"
+nbp_payments,nbp_payments:cards:number:cards_q__total_number,finance.money_banking,"KPI payment_cards_in_issue (Payment cards in issue, draft): subgroup finance.money_banking"
+nbp_payments,nbp_payments:cards:number:transactions_number_q__total,finance.money_banking,"KPI card_transactions_number (Number of payment card transactions, draft): subgroup finance.money_banking"
+nbp_payments,nbp_payments:cards:pln:transactions_value_q__total,finance.money_banking,"KPI card_transactions_value (Value of payment card transactions, draft): subgroup finance.money_banking"
+nbp_payments,nbp_payments:cash:mln_pln:circulation_total_value,finance.money_banking,"KPI banknotes_coins_in_circulation (Banknotes and coins in circulation (NBP issue statistics), draft): subgroup finance.money_banking"

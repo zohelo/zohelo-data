@@ -1,0 +1,4 @@
+source_system,measure_key_pattern,domain_key,evidence
+wipo_ip_stats,,education.science,"source scope: intellectual property statistics, one theme"
+wipo_ip_stats,wipo_ip_stats:patent_grants:grants:by_office,education.science,"KPI patent_grants_filing_office (Patents granted by the office (WIPO technology statistics), draft): subgroup education.science"
+wipo_ip_stats,wipo_ip_stats:patent_grants:grants:by_origin,education.science,"KPI patent_grants_applicant_origin (Patents granted to residents of the country at all offices (WIPO), draft): subgroup education.science"

@@ -1,0 +1,5 @@
+source_system,measure_key_pattern,domain_key,evidence
+gus_exam_results,,education.exams,"source scope: exam results, one theme"
+gus_exam_results,gus_exam_results:exam8:pct_max_points:english,education.exams,"KPI exam8_english (Eighth-grade exam mean result, English, draft): subgroup education.exams"
+gus_exam_results,gus_exam_results:exam8:pct_max_points:mathematics,education.exams,"KPI exam8_mathematics (Eighth-grade exam mean result, mathematics, draft): subgroup education.exams"
+gus_exam_results,gus_exam_results:exam8:pct_max_points:polish,education.exams,"KPI exam8_polish (Eighth-grade exam mean result, Polish, draft): subgroup education.exams"

@@ -228,6 +228,17 @@ definition or unit. A measure without a row is `non_additive` when its conformed
 else `unknown` (a warning per source). A source that adds a KPI aggregated by `sum` (`kpi_v2_map` `aggregation`)
 declares its measures here: a sum KPI with a `non_additive` measure fails `tests/dim_indicator_sum_kpi_additivity.sql`.
 
+An eleventh list, `indicator_subject` (Gold redesign P4, #3665), puts a source's measures into a subject area of the
+bus matrix: `source_system,measure_key_pattern,domain_key,evidence`, in `<source_system>.csv` (the row names its
+source); `_shared.csv` is the header line only. `measure_key_pattern` works as in `indicator_additivity` (longest
+pattern of the measure's source wins; `tests/indicator_subject_pattern_ties.sql` fails on a tie, even between rows
+of the same domain); `domain_key` is a group or subgroup of `seeds/domain.csv`, whose `subject_area` (a row of
+`seeds/subject_area.csv`) is the measure's. Write the rows of a KPI's measures with the KPI's `subgroup_key`
+(`tests/dim_indicator_kpi_subject.sql`: all measures of one KPI in one subject area; a measure of a published KPI
+without a subject fails `tests/dim_indicator_published_kpi_subject.sql`), then a row per block or dataset prefix from
+the source's own theme tree; `evidence` names the KPI or the source's theme. A measure without a row is `_U`: it
+stays in `gold.<source>_observations` or the build stage and in no subject fact (a warning per source).
+
 Two promotion maps (Gold redesign P3, #3649; docs/model.md "Source-specific dimensions", rule 5), `map_sex` and
 `map_age`: `source_system,source_dimension,source_code,<dim>_key,match_type,evidence`, in `<source_system>.csv` (the
 row names its source); `_shared.csv` is the header line only. A source with a sex or age breakdown adds one row per

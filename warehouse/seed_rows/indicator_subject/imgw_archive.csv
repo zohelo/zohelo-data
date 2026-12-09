@@ -1,0 +1,4 @@
+source_system,measure_key_pattern,domain_key,evidence
+imgw_archive,,environment.climate,"source scope: meteorological observations, one theme"
+imgw_archive,imgw_archive:synop_monthly:degC:STD,environment.climate,"KPI air_temperature (Air temperature, draft): subgroup environment.climate"
+imgw_archive,imgw_archive:synop_monthly:mm:SMDB,environment.climate,"KPI precipitation (Precipitation, draft): subgroup environment.climate"
