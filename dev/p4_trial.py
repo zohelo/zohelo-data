@@ -127,6 +127,10 @@ def connect(memory: str = "8GB"):
     con.execute(f"SET memory_limit = '{memory}'; SET preserve_insertion_order = false")
     con.execute(f"SET temp_directory = '{TMP / 'duck'}'")
     con.execute("INSTALL httpfs; LOAD httpfs")
+    # R2 cuts a GET short now and then ("Transferred a partial file", trial 48315931439): DuckDB retries it first
+    for setting in ("http_retries = 8", "http_retry_wait_ms = 2000", "http_retry_backoff = 2"):
+        with contextlib.suppress(duckdb.Error):
+            con.execute(f"SET {setting}")
     endpoint = req("STORAGE_ENDPOINT_URL").replace("https://", "").rstrip("/")
     con.execute(
         "CREATE SECRET r2 (TYPE s3, KEY_ID ?, SECRET ?, ENDPOINT ?, REGION 'auto', URL_STYLE 'path')",
@@ -1062,11 +1066,16 @@ def main() -> int:  # noqa: C901 - one trial, step by step
         for source, blocks in diff_blocks.items():
             if not blocks:
                 continue
-            a2 = states(cat, source, OLD_TABLES, NS2)
-            det[source]["A vs A2 (main twice)"] = compare_ab(con, a_states[source], a2, blocks, sex_detail=False)
-            det[source]["B' run"] = summary_brief(run_new(source, blocks, NS2)[0])
-            b3 = states(cat, source, (*OLD_TABLES, *NEW_TABLES), NS2)
-            det[source]["B vs B' (branch twice)"] = compare_ab(con, b_states[source], b3, blocks, sex_detail=False)
+            try:  # a failed determinism check is reported, not the end of the trial
+                a2 = states(cat, source, OLD_TABLES, NS2)
+                det[source]["A vs A2 (main twice)"] = compare_ab(con, a_states[source], a2, blocks, sex_detail=False)
+                det[source]["B' run"] = summary_brief(run_new(source, blocks, NS2)[0])
+                b3 = states(cat, source, (*OLD_TABLES, *NEW_TABLES), NS2)
+                det[source]["B vs B' (branch twice)"] = compare_ab(
+                    con, b_states[source], b3, blocks, sex_detail=False
+                )
+            except Exception as exc:
+                det.setdefault(source, {})["error"] = f"{type(exc).__name__}: {str(exc)[:400]}"
         log("p4 determinism (A vs A2, B vs B')", det)
         note(
             "p4 2b A vs B columns",
