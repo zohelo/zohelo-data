@@ -18,13 +18,15 @@
 --                  and `=` escaped by a backslash; '' for a series without breakdown (the "none" row)
 --   breakdown_sk   poc_sk('breakdown', [source_system, dataset_key, canonical]) (macros/poc_keys.sql); dataset_key
 --                  = `<source_system>:<block_id>`
---   sex_key, age_key   the conformed key: `_Z` when the block has no slot of that dimension; `_T` for a
---                  combination without a pair of a dimension the block has (the source's total over it, as a GUS BDL
---                  row whose labels stop above that level); else the key of the slot's code
+--   sex_key, age_key   the conformed key: `_Z` when the block has no slot of that dimension, or the combination
+--                  has no pair of it and none of its measures is broken down by it (a dbt table holding several
+--                  indicators: UNESCO UIS EXPGDP.TOT beside the indicators by sex); `_T` for a combination without
+--                  a pair of it whose measure the block breaks down by it in other combinations (the source's total
+--                  over it, as a GUS BDL row whose labels stop above that level); else the key of the slot's code
 --                  when its map row is `exact`, `_X` when it is not (no row, another match type, two slots that
 --                  disagree, or a qualifier pair in the combination, which leaves a total `_T`); `<dim>_match` says
---                  which (exact, broader, narrower, partial, unmapped, conflict; absent: no pair in the combination;
---                  none: no slot in the block)
+--                  which (exact, broader, narrower, partial, unmapped, conflict; absent: the total without a pair;
+--                  none: `_Z`)
 --   is_total       every row of the combination is a total series
 -- warehouse/observations.py rejects the block when two breakdowns give one breakdown_sk (the key must be as fine
 -- as the breakdown that series_key holds), a pair has no code or no dimension id, a dimension id repeats in one
@@ -157,6 +159,42 @@ conformed_keys as (
     left join qualified as q on c.combo_id = q.combo_id and c.promoted_to = q.promoted_to
 ),
 
+absent as (  -- combinations without a pair of a promoted dimension the block has
+    select
+        c.combo_id,
+        c.breakdown_json,
+        d.promoted_to
+    from combos as c
+    cross join (select distinct promoted_to from promoted_dimensions) as d
+    anti join conformed_keys as f on c.combo_id = f.combo_id and d.promoted_to = f.promoted_to
+),
+
+absent_measures as (  -- the measures such a combination stands in (few rows: most blocks have none)
+    select distinct
+        a.combo_id,
+        a.promoted_to,
+        b.measure_key
+    from build as b
+    inner join absent as a on b.breakdown_json = a.breakdown_json
+),
+
+measures_with_dimension as (  -- of those measures, the ones that also stand in a combination with a pair of it
+    select distinct
+        m.promoted_to,
+        m.measure_key
+    from (select distinct promoted_to, measure_key from absent_measures) as m
+    inner join build as b on m.measure_key = b.measure_key
+    anti join absent as a on b.breakdown_json = a.breakdown_json and m.promoted_to = a.promoted_to
+),
+
+absent_totals as (  -- the source's total over the dimension: the combination of a measure broken down by it
+    select distinct
+        a.combo_id,
+        a.promoted_to
+    from absent_measures as a
+    inner join measures_with_dimension as m on a.promoted_to = m.promoted_to and a.measure_key = m.measure_key
+),
+
 pair_lists as (
     select
         p.combo_id,
@@ -201,27 +239,16 @@ select
             ) as bit
         ) as bigint
     ) as breakdown_sk,
-    -- a combination without a pair of a dimension the block has is the source's total over it
-    case
-        when sx.conformed_key is not null then sx.conformed_key
-        when exists (select 1 from promoted_dimensions as d where d.promoted_to = 'sex') then '_T'
-        else '_Z'
-    end as sex_key,
-    case
-        when sx.match_type is not null then sx.match_type
-        when exists (select 1 from promoted_dimensions as d where d.promoted_to = 'sex') then 'absent'
-        else 'none'
-    end as sex_match,
-    case
-        when ag.conformed_key is not null then ag.conformed_key
-        when exists (select 1 from promoted_dimensions as d where d.promoted_to = 'age') then '_T'
-        else '_Z'
-    end as age_key,
-    case
-        when ag.match_type is not null then ag.match_type
-        when exists (select 1 from promoted_dimensions as d where d.promoted_to = 'age') then 'absent'
-        else 'none'
-    end as age_match,
+    -- a combination without a pair of a promoted dimension: the source's total over it when its measure is broken
+    -- down by that dimension in other combinations of the block, else the dimension does not apply to it (`_Z`)
+    case when sx.conformed_key is not null then sx.conformed_key when ts.combo_id is not null then '_T' else '_Z' end
+        as sex_key,
+    case when sx.match_type is not null then sx.match_type when ts.combo_id is not null then 'absent' else 'none' end
+        as sex_match,
+    case when ag.conformed_key is not null then ag.conformed_key when ta.combo_id is not null then '_T' else '_Z' end
+        as age_key,
+    case when ag.match_type is not null then ag.match_type when ta.combo_id is not null then 'absent' else 'none' end
+        as age_match,
     c.is_total,
     coalesce(l.bad_pairs, 0) as bad_pairs,
     coalesce(l.repeated_dimensions, 0) as repeated_dimensions,
@@ -231,3 +258,5 @@ cross join block as b
 left join pair_lists as l on c.combo_id = l.combo_id
 left join conformed_keys as sx on c.combo_id = sx.combo_id and sx.promoted_to = 'sex'
 left join conformed_keys as ag on c.combo_id = ag.combo_id and ag.promoted_to = 'age'
+left join absent_totals as ts on c.combo_id = ts.combo_id and ts.promoted_to = 'sex'
+left join absent_totals as ta on c.combo_id = ta.combo_id and ta.promoted_to = 'age'

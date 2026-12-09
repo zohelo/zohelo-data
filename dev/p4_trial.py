@@ -101,6 +101,27 @@ def minutes() -> float:
     return round((time.monotonic() - STARTED) / 60, 1)
 
 
+class Retrying:
+    """A DuckDB connection whose queries are tried again on a transient R2 read error (a partial transfer stopped the
+    trial 48315931439)."""
+
+    def __init__(self, con):
+        self.con = con
+
+    def execute(self, *args):
+        for attempt in range(5):
+            try:
+                return self.con.execute(*args)
+            except (duckdb.IOException, duckdb.HTTPException):
+                if attempt == 4:
+                    raise
+                time.sleep(20 * (attempt + 1))
+        return None
+
+    def __getattr__(self, name):
+        return getattr(self.con, name)
+
+
 def connect(memory: str = "8GB"):
     con = duckdb.connect()
     con.execute(f"SET memory_limit = '{memory}'; SET preserve_insertion_order = false")
@@ -111,7 +132,7 @@ def connect(memory: str = "8GB"):
         "CREATE SECRET r2 (TYPE s3, KEY_ID ?, SECRET ?, ENDPOINT ?, REGION 'auto', URL_STYLE 'path')",
         [req("STORAGE_WRITE_ACCESS_KEY"), req("STORAGE_WRITE_SECRET_KEY"), endpoint],
     )
-    return con
+    return Retrying(con)
 
 
 def files(paths: list[str]) -> str:
@@ -131,8 +152,15 @@ def cleanup(cat, client, ns: str = NS) -> dict:
                 cat.drop_table((NS, name))
                 gone["tables"] += 1
         time.sleep(5)
-    with contextlib.suppress(Exception):
-        cat.drop_namespace(NS)
+    for _ in range(6):  # a namespace emptied a moment ago can refuse the drop: wait and try again
+        with contextlib.suppress(Exception):
+            cat.drop_namespace(NS)
+        if (NS,) not in cat.list_namespaces():
+            break
+        for name in [t[1] for t in cat.list_tables(NS)]:
+            with contextlib.suppress(Exception):
+                cat.drop_table((NS, name))
+        time.sleep(10)
     for page in client.get_paginator("list_objects_v2").paginate(Bucket=bucket, Prefix=NS + "/"):
         keys = [{"Key": o["Key"]} for o in page.get("Contents", [])]
         if keys:

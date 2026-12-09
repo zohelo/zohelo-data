@@ -117,14 +117,20 @@ builder (P3):
    (`measure_sk, geography_sk, breakdown_sk, date_key` and `series_key × date_key`).
 2. Per source, written only from that source's files (D34): `gold.<source>_breakdown` (one row per combination:
    `breakdown_sk`, `source_system`, `dataset_key`, `slot_1_code`/`slot_1_label` … `slot_8_*`, the conformed keys
-   mapped so far with `_T`/`_Z` where absent, `is_total`); `<source>_breakdown_slot` (`dataset_key`, `slot`,
-   `dimension_id`, `dimension_label`); `<source>_breakdown_member` (`member_sk`, code, labels, total flag,
-   `promoted_to`); `<source>_breakdown_bridge` (`breakdown_sk`, `member_sk`). D35 sources write them per block in
-   `observations.py`, as `_series` today; small sources from their build model.
+   mapped so far, `is_total`; `_Z` where the dataset has no such dimension, `_T` for its total and for a
+   combination without a pair of a dimension the dataset has, `_X` for a code without an `exact` row);
+   `<source>_breakdown_slot` (`dataset_key`, `slot`, `dimension_id`, `dimension_label`, `promoted_to`);
+   `<source>_breakdown_member` (`member_sk`, code, label, total flag, `promoted_to` and the code's map row). The
+   member bridge (`breakdown_sk`, `member_sk`) is deferred until a reader needs it. The 47 per-block (D35) sources
+   write them per block in `observations.py` (P3 PR 4, #3655), from the block's combinations only: `_breakdown`
+   ordered by the slot codes, and `_series` ordered by `breakdown_sk, measure_key, geography_key` so the key
+   run-length encodes. No table, view or model unions `_breakdown` rows across datasets; readers filter
+   `block_id`. The dbt sources get one shared `gold.dim_breakdown` and its companions (P3 PR 3).
 3. Slots follow the dataset's own dimension order: BDL n1–n5 (label as code), DBW its positional dimensions, NBP
    one slot (rate type). `repo_check` fails a dataset with more than eight breakdown dimensions.
-4. `gold.dim_breakdown` is a view over the per-source tables, its list derived from the `gold:` declarations;
-   it is what the facts relate to in Power BI and MetricFlow.
+4. Withdrawn (architect decision on the start-of-P3 probe, #3649; for D53): `gold.dim_breakdown` is not a view
+   over the per-source tables. Eurostat holds 168.9 M combinations across 8,178 datasets (largest 11.1 M), so the
+   combination dimension stays per dataset; `gold.dim_breakdown` covers the dbt sources only.
 5. Promotion to conformed: a mapping row per source code in `seed_rows/map_<dim>/<source>.csv` (D36: the folder
    is read by a model of the same name, `gold_stage.map_<dim>` in `models/gold_stage/seed_rows/`; the older
    `unit_map` keeps its name) with the columns `source_system`, `source_dimension` (the breakdown's dimension id, so
