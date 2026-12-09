@@ -38,7 +38,7 @@ with block as (
     from build
 ),
 
-combos as (  -- grouped by the breakdown text alone: an any_value() of text here costs ten times the grouping
+combos as materialized (  -- grouped by the breakdown text alone: an any_value() of text here costs ten times the grouping
     select
         breakdown_json,
         bool_and(is_total) as is_total,

@@ -73,4 +73,4 @@ from series as s
 cross join block as bl
 inner join kinds as k on s.kind = k.kind
 left join combinations as c on s.breakdown_json = c.breakdown_json
-order by c.breakdown_sk, s.measure_key, s.geography_key
+order by c.breakdown_sk, s.measure_key, s.geography_key, s.series_key

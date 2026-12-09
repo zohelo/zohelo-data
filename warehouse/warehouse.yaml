@@ -127,7 +127,7 @@ full_rebuild:   # model: {rows: ceiling}
   unit: {rows: 3000}
   unit_map: {rows: 30000}
   unit_decimals: {rows: 3000}
-  map_sex: {rows: 30000}  # 1,012 rows on 9 Dec 2026 (P3, #3649); grows with the sources by review, not with data
+  map_sex: {rows: 30000}  # 1,014 rows on 9 Dec 2026 (P3, #3649); grows with the sources by review, not with data
   map_age: {rows: 30000}  # 2,306 rows on 9 Dec 2026
   indicator_additivity: {rows: 30000}  # 90 rows on 9 Dec (the measures of the sum KPIs); P4 adds the rest per source
   measure_name: {rows: 100000}  # one row per named measure (gold.dim_measure: about 20,000 on 27 Nov)
