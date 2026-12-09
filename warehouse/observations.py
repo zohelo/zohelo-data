@@ -239,6 +239,7 @@ TABLES["breakdown_slot"] = {
     "labels": True,  # reads `breakdown_labels`, the source's names of dimensions and codes
     # a block without breakdown dimensions has no slot and no member: no file (an empty file names no block_id)
     "may_be_empty": True,
+    "relations": ("promotion",),  # the maps name the promoted dimensions (combinations keep only codes)
     "unique_key": ("slot",),
     "not_null": ("slot", "dimension_id"),
     "reject_if": f"slot > {SLOTS}",
@@ -258,7 +259,7 @@ TABLES["breakdown_member"] = {
     "input": "combinations",
     "labels": True,
     "may_be_empty": True,
-    "relations": ("qualifier",),
+    "relations": ("promotion", "qualifier"),
     "unique_key": ("dimension_id", "code"),
     "not_null": ("member_sk", "dimension_id", "code", "is_total"),
     "columns": [

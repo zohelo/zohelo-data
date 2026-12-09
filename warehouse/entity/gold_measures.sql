@@ -23,7 +23,8 @@ select
     count(distinct geography_key) as areas,
     count(*) filter (where geography_key = '_X') as points_geography_unmatched,
     count(*) filter (where is_total) as points_total_series,
-    any_value(source_version) as source_version,
-    any_value(raw_sha256) as raw_sha256
+    -- the newest version of the measure's files (a measure can span files: GUS DBW has one per year)
+    max(source_version) as source_version,
+    arg_max(raw_sha256, (coalesce(source_version, ''), raw_sha256)) as raw_sha256
 from build
 group by measure_key

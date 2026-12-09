@@ -7,6 +7,8 @@
 --                   dimensions); GUS BDL's codes are its labels
 --   is_total        the code stands in a total combination, or its exact map row says `_T`
 --   promoted_to     the conformed dimension of the slot (sex, age), when gold_stage.map_<dim> lists the dimension
+--                   (`promotion`: the source's rows of both maps, scoped to the block where the source names
+--                   `<block>:<dimension>`)
 --   conformed_key, match_type   the code's row of that map as it stands (every match type: kept for browsing; only
 --                   `exact` puts the key on gold.<source>_breakdown); a qualifier pair the block holds (Eurostat
 --                   agedef=REACH) makes an exact row of the dimension it qualifies `partial` here, except a total
@@ -21,12 +23,35 @@ with members as (
         p.dimension_id,
         p.code,
         any_value(p.label) as label,
-        bool_or(c.is_total) as in_total,
-        any_value(p.promoted_to) as promoted_to,
-        any_value(p.conformed_key) as conformed_key,
-        any_value(p.match_type) as match_type
+        bool_or(c.is_total) as in_total
     from combinations as c, unnest(c.pairs) as u (p)
     group by p.dimension_id, p.code
+),
+
+promoted_dimensions as (
+    select distinct
+        promoted_to,
+        map_block,
+        dimension_id
+    from promotion
+),
+
+promoted as (  -- a member of a promoted dimension, with its map row if it has one
+    select
+        m.dimension_id,
+        m.code,
+        d.promoted_to,
+        r.conformed_key,
+        r.match_type
+    from members as m
+    inner join promoted_dimensions as d
+        on m.dimension_id = d.dimension_id and (d.map_block is null or d.map_block = m.block_id)
+    left join promotion as r
+        on
+            d.promoted_to = r.promoted_to
+            and d.dimension_id = r.dimension_id
+            and d.map_block is not distinct from r.map_block
+            and m.code = r.code
 ),
 
 qualifiers as (  -- the dimensions a qualifier pair of the block makes inexact
@@ -64,14 +89,15 @@ select
     m.dimension_id,
     m.code,
     coalesce(m.label, n.label) as label,
-    m.in_total or coalesce(m.match_type = 'exact' and m.conformed_key = '_T', false) as is_total,
-    m.promoted_to,
-    m.conformed_key,
+    m.in_total or coalesce(p.match_type = 'exact' and p.conformed_key = '_T', false) as is_total,
+    p.promoted_to,
+    p.conformed_key,
     case
-        when m.match_type = 'exact' and m.conformed_key <> '_T' and q.match_type is not null then q.match_type
-        else m.match_type
+        when p.match_type = 'exact' and p.conformed_key <> '_T' and q.match_type is not null then q.match_type
+        else p.match_type
     end as match_type
 from members as m
+left join promoted as p on m.dimension_id = p.dimension_id and m.code = p.code
 left join names as n on m.code = n.code and (n.dimension_id is null or m.dimension_id = n.dimension_id)
-left join qualifiers as q on m.promoted_to = q.promoted_to
+left join qualifiers as q on p.promoted_to = q.promoted_to
 order by m.slot, m.code

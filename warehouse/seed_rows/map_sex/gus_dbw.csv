@@ -15,3 +15,9 @@ gus_dbw,915,6690442,F,exact,"GUS DBW dimension 915 'Płeć ofiar przemocy', posi
 gus_dbw,Płeć,Kobiety,F,exact,gus_dbw breakdown 'Płeć' code 'Kobiety'
 gus_dbw,Płeć,Mężczyźni,M,exact,gus_dbw breakdown 'Płeć' code 'Mężczyźni'
 gus_dbw,Płeć,Ogółem,_T,exact,gus_dbw breakdown 'Płeć' code 'Ogółem'
+gus_dbw,339,6648208,M,exact,"GUS DBW dimension 339 'Kobiety, mężczyźni', position 'Mężczyźni'"
+gus_dbw,339,6690442,F,exact,"GUS DBW dimension 339 'Kobiety, mężczyźni', position 'Kobiety'"
+gus_dbw,1210,6648208,M,exact,"GUS DBW dimension 1210 'Płeć podejrzanego', position 'Mężczyźni'"
+gus_dbw,1210,6690442,F,exact,"GUS DBW dimension 1210 'Płeć podejrzanego', position 'Kobiety'"
+gus_dbw,1211,6648208,M,exact,"GUS DBW dimension 1211 'Płeć pokrzywdzonego', position 'Mężczyźni'"
+gus_dbw,1211,6690442,F,exact,"GUS DBW dimension 1211 'Płeć pokrzywdzonego', position 'Kobiety'"
