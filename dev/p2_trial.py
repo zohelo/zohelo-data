@@ -65,14 +65,15 @@ def main() -> int:
             problems.append(f"dbt run exit {run.returncode}: {(run.stdout + run.stderr)[-1500:]}")
         con = connect()
         tables = {}
-        for model, table in MODELS.items():
+        for table in MODELS.values():
             if run.returncode:
                 break
             new, old = f"r2.{STAGE}.{table}", f"r2.gold.{table}"
             counts = con.execute(f"select (select count(*) from {new}), (select count(*) from {old})").fetchone()
-            only_new = con.execute(f"select count(*) from (select * from {new} except all select * from {old})")
-            only_old = con.execute(f"select count(*) from (select * from {old} except all select * from {new})")
-            tables[table] = {"rows": list(counts), "only_new": only_new.fetchone()[0], "only_old": only_old.fetchone()[0]}
+            diff = "select count(*) from (select * from {} except all select * from {})"
+            only_new = con.execute(diff.format(new, old)).fetchone()[0]
+            only_old = con.execute(diff.format(old, new)).fetchone()[0]
+            tables[table] = {"rows": list(counts), "only_new": only_new, "only_old": only_old}
             if tables[table]["only_new"] or tables[table]["only_old"] or counts[0] != counts[1]:
                 problems.append(f"{table}: {tables[table]}")
         report["tables"] = tables
@@ -95,7 +96,8 @@ def main() -> int:
                     f"select {sel} from r2.gold.dim_geography)"
                 ).fetchone()[0],
                 "only_old": con.execute(
-                    f"select count(*) from (select {sel} from r2.gold.dim_geography except all select {sel} from geo_new)"
+                    f"select count(*) from (select {sel} from r2.gold.dim_geography "
+                    f"except all select {sel} from geo_new)"
                 ).fetchone()[0],
                 "sk_distinct": con.execute("select count(distinct geography_sk) from geo_new").fetchone()[0],
                 "sk_null": con.execute("select count(*) from geo_new where geography_sk is null").fetchone()[0],
@@ -106,7 +108,7 @@ def main() -> int:
             report["dim_geography"] = geo
             if geo["only_new"] != ["_U"] or geo["only_old"] or geo["sk_null"] or geo["sk_distinct"] != geo["rows_new"]:
                 problems.append(f"dim_geography: {geo}")
-    except Exception as exc:  # noqa: BLE001 - reported, then the namespace is dropped
+    except Exception as exc:
         problems.append(f"{type(exc).__name__}: {str(exc)[-1500:]}")
     finally:
         report["dropped"] = drop(cat)
