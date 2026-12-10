@@ -4,16 +4,19 @@ metrics:
     label: "Gold price"
     description: "Price of one gram of gold of 1000 fineness in zloty, published by Narodowy Bank Polski on each working day. Values as published, of ONE source, ONE unit and ONE geography level; daily; average over the chosen areas and periods."
     type: simple
-    type_params: {measure: value_avg_d}
+    type_params: {measure: value_avg_external_financial_daily}
     filter: |
       {{ Dimension('measure__kpi_keys') }} like '%|gold_price|%'
       and {{ Dimension('series__is_total') }}
-      and {{ Dimension('observation_d__geography_key') }} <> '_X'
+      and {{ Dimension('observation_external_financial_daily__geography_key') }} <> '_X'
+      and {{ Dimension('observation_external_financial_daily__gold_block') }} like 'curated:%'
     config:
       meta:
         kpi_key: gold_price
         unit_key: pln_per_gram
         frequency: D
         status: draft
-        required_dimensions: [observation_d__source_system, measure, measure__unit, geography__geography_level]
+        subject_area: external_financial
+        fact: fact_external_financial_daily
+        required_dimensions: [observation_external_financial_daily__source_system, measure, measure__unit, geography__geography_level]
         normalisation: gold.bridge_kpi_measure.ratio

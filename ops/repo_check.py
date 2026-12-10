@@ -327,6 +327,8 @@ def sql_code_cases() -> list[str]:
 
 
 INCREMENTAL = re.compile(r"materialized\s*=\s*['\"]incremental['\"]")
+# A model dbt never writes (Gold redesign P4, #3665 choice 8): no rows to bound, so no full_rebuild ceiling.
+EXTERNAL = re.compile(r"materialized\s*=\s*['\"]gold_external['\"]")
 POLICY_ROWS = 1_000_000  # owner policy #822: only tables below ~1M rows are rebuilt in full
 EXCEPTION = re.compile(r"^#\d+$")
 
@@ -335,14 +337,18 @@ def full_rebuild(files: list[Path]) -> list[str]:
     """Every dbt model, SQL or Python, that is not incremental (the project default is a full-rebuild table)
     has a row ceiling under `full_rebuild`, in its source's ingestion/sources/<source>.yaml or, for a shared
     model, in warehouse/warehouse.yaml (warehouse/declared.py), and in one place only; a ceiling above 1M rows
-    names the issue that makes it incremental or records the owner's exception (#868)."""
+    names the issue that makes it incremental or records the owner's exception (#868). A model materialized
+    gold_external (a subject fact, written per block outside dbt) needs none."""
     from warehouse import declared as declarations
 
     declared = declarations.full_rebuild()
     models = {
         f.stem: INCREMENTAL.search((ROOT / f).read_text()) is not None
         for f in files
-        if f.parts[:2] == ("warehouse", "models") and f.suffix in (".sql", ".py") and (ROOT / f).exists()
+        if f.parts[:2] == ("warehouse", "models")
+        and f.suffix in (".sql", ".py")
+        and (ROOT / f).exists()
+        and not EXTERNAL.search((ROOT / f).read_text())
     }
     problems = [
         f"full_rebuild: model {name} is not incremental and has no row ceiling (its source's "
@@ -422,7 +428,8 @@ def gold_list(files: list[Path]) -> list[str]:
     """The declared Gold list (warehouse.yaml `gold` plus each source's `gold:`, warehouse/declared.py) holds every
     Gold model (by alias, as `gold.<alias>` under models/gold and `gold_stage.<alias>` under models/gold_stage) and
     seed of the dbt project plus the tables dbt does not build (NOT_DBT_GOLD), and nothing else
-    (ops/retire_tables.py retires unlisted Gold tables)."""
+    (ops/retire_tables.py retires unlisted Gold tables). A model materialized gold_external (a subject fact: the
+    per-block writers write it, dbt never does; ops/tracker.py keeps every subject fact current) need not be listed."""
     from warehouse import declared
 
     built = set()
@@ -430,7 +437,7 @@ def gold_list(files: list[Path]) -> list[str]:
         if not (ROOT / f).exists():
             continue
         namespace = gold_namespace(f)
-        if namespace and f.suffix in (".sql", ".py"):
+        if namespace and f.suffix in (".sql", ".py") and not EXTERNAL.search((ROOT / f).read_text()):
             alias = GOLD_ALIAS.search((ROOT / f).read_text())
             built.add(f"{namespace}." + (alias.group(1) if alias else f.stem))
         elif f.parent == Path("warehouse/seeds") and f.suffix == ".csv":
@@ -1680,8 +1687,12 @@ def _schema_problems(value: object, schema: dict, where: str) -> list[str]:
 
 def semantic_models() -> list[str]:
     """No semantic model reads a metrics table (gold.metrics_<kpi>, poc_metrics_*): the tables were deleted in P1 of
-    the Gold redesign (#3609, D51) and KPIs are metrics on the facts (O55); then the KPI metric rules (kpi_metrics)."""
-    semantic = yaml.safe_load((ROOT / "warehouse" / "semantic_models" / "gold.yml").read_text(encoding="utf-8"))
+    the Gold redesign (#3609, D51) and KPIs are metrics on the facts (O55); then the KPI metric rules (kpi_metrics).
+    The semantic models are those of semantic_models/*.yml (gold.yml: the subject facts, generated; dimensions.yml)."""
+    semantic: dict[str, list] = {"semantic_models": []}
+    for path in sorted((ROOT / "warehouse" / "semantic_models").glob("*.yml")):
+        spec = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        semantic["semantic_models"] += spec.get("semantic_models") or []
     problems = [
         f"semantic models: {entry.get('name')} reads a metrics table ({entry.get('model')}); KPIs are metrics on "
         "the facts under semantic_models/kpi/ (O55, D51)"

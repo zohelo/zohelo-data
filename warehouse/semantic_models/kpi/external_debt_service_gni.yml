@@ -4,16 +4,19 @@ metrics:
     label: "Debt service on external debt, % of GNI"
     description: "Total debt service as a share of gross national income. World Bank International Debt Statistics: low- and middle-income economies and their groups only (no Poland or EU member state). Values as published, of ONE source, ONE unit and ONE geography level; annual; average over the chosen areas and periods."
     type: simple
-    type_params: {measure: value_avg_a}
+    type_params: {measure: value_avg_external_financial_annual}
     filter: |
       {{ Dimension('measure__kpi_keys') }} like '%|external_debt_service_gni|%'
       and {{ Dimension('series__is_total') }}
-      and {{ Dimension('observation_a__geography_key') }} <> '_X'
+      and {{ Dimension('observation_external_financial_annual__geography_key') }} <> '_X'
+      and {{ Dimension('observation_external_financial_annual__gold_block') }} like 'curated:%'
     config:
       meta:
         kpi_key: external_debt_service_gni
         unit_key: pct_gni
         frequency: A
         status: draft
-        required_dimensions: [observation_a__source_system, measure, measure__unit, geography__geography_level]
+        subject_area: external_financial
+        fact: fact_external_financial_annual
+        required_dimensions: [observation_external_financial_annual__source_system, measure, measure__unit, geography__geography_level]
         normalisation: gold.bridge_kpi_measure.ratio

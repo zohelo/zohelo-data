@@ -4,16 +4,19 @@ metrics:
     label: "Composite leading indicator (OECD)"
     description: "OECD composite leading indicator (CLI), amplitude adjusted, long-term average = 100: anticipates turning points of economic activity six to nine months ahead. Published for 22 economies and aggregates, not for Poland or the EU. Values as published, of ONE source, ONE unit and ONE geography level; monthly; average over the chosen areas and periods."
     type: simple
-    type_params: {measure: value_avg_m}
+    type_params: {measure: value_avg_enterprises_monthly}
     filter: |
       {{ Dimension('measure__kpi_keys') }} like '%|cli_oecd|%'
       and {{ Dimension('series__is_total') }}
-      and {{ Dimension('observation_m__geography_key') }} <> '_X'
+      and {{ Dimension('observation_enterprises_monthly__geography_key') }} <> '_X'
+      and {{ Dimension('observation_enterprises_monthly__gold_block') }} like 'curated:%'
     config:
       meta:
         kpi_key: cli_oecd
         unit_key: index_lta_100
         frequency: M
         status: draft
-        required_dimensions: [observation_m__source_system, measure, measure__unit, geography__geography_level]
+        subject_area: enterprises
+        fact: fact_enterprises_monthly
+        required_dimensions: [observation_enterprises_monthly__source_system, measure, measure__unit, geography__geography_level]
         normalisation: gold.bridge_kpi_measure.ratio

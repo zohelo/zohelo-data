@@ -4,16 +4,19 @@ metrics:
     label: "Days to obtain an operating licence"
     description: "Days to obtain an operating license, survey estimate for the survey year, as the World Bank Enterprise Surveys publish it (indicator WB_ES_T_BUS2, via World Bank Data360). Values as published, of ONE source, ONE unit and ONE geography level; annual; average over the chosen areas and periods."
     type: simple
-    type_params: {measure: value_avg_a}
+    type_params: {measure: value_avg_enterprises_annual}
     filter: |
       {{ Dimension('measure__kpi_keys') }} like '%|operating_licence_days|%'
       and {{ Dimension('series__is_total') }}
-      and {{ Dimension('observation_a__geography_key') }} <> '_X'
+      and {{ Dimension('observation_enterprises_annual__geography_key') }} <> '_X'
+      and {{ Dimension('observation_enterprises_annual__gold_block') }} like 'curated:%'
     config:
       meta:
         kpi_key: operating_licence_days
         unit_key: days
         frequency: A
         status: draft
-        required_dimensions: [observation_a__source_system, measure, measure__unit, geography__geography_level]
+        subject_area: enterprises
+        fact: fact_enterprises_annual
+        required_dimensions: [observation_enterprises_annual__source_system, measure, measure__unit, geography__geography_level]
         normalisation: gold.bridge_kpi_measure.ratio

@@ -4,16 +4,19 @@ metrics:
     label: "Gender pay gap (unadjusted)"
     description: "Difference between average gross hourly earnings of men and women as a percentage of men's earnings, NACE B-S except O. Values as published, of ONE source, ONE unit and ONE geography level; annual; average over the chosen areas and periods."
     type: simple
-    type_params: {measure: value_avg_a}
+    type_params: {measure: value_avg_labour_market_annual}
     filter: |
       {{ Dimension('measure__kpi_keys') }} like '%|gender_pay_gap|%'
       and {{ Dimension('series__is_total') }}
-      and {{ Dimension('observation_a__geography_key') }} <> '_X'
+      and {{ Dimension('observation_labour_market_annual__geography_key') }} <> '_X'
+      and {{ Dimension('observation_labour_market_annual__gold_block') }} like 'curated:%'
     config:
       meta:
         kpi_key: gender_pay_gap
         unit_key: pct
         frequency: A
         status: draft
-        required_dimensions: [observation_a__source_system, measure, measure__unit, geography__geography_level]
+        subject_area: labour_market
+        fact: fact_labour_market_annual
+        required_dimensions: [observation_labour_market_annual__source_system, measure, measure__unit, geography__geography_level]
         normalisation: gold.bridge_kpi_measure.ratio

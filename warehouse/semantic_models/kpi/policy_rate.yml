@@ -4,16 +4,19 @@ metrics:
     label: "Central bank policy rate"
     description: "Policy interest rate of the central bank at the end of the month, per cent per year, as compiled by the Bank for International Settlements (BIS). Values as published, of ONE source, ONE unit and ONE geography level; monthly; average over the chosen areas and periods."
     type: simple
-    type_params: {measure: value_avg_m}
+    type_params: {measure: value_avg_external_financial_monthly}
     filter: |
       {{ Dimension('measure__kpi_keys') }} like '%|policy_rate|%'
       and {{ Dimension('series__is_total') }}
-      and {{ Dimension('observation_m__geography_key') }} <> '_X'
+      and {{ Dimension('observation_external_financial_monthly__geography_key') }} <> '_X'
+      and {{ Dimension('observation_external_financial_monthly__gold_block') }} like 'curated:%'
     config:
       meta:
         kpi_key: policy_rate
         unit_key: pct
         frequency: M
         status: draft
-        required_dimensions: [observation_m__source_system, measure, measure__unit, geography__geography_level]
+        subject_area: external_financial
+        fact: fact_external_financial_monthly
+        required_dimensions: [observation_external_financial_monthly__source_system, measure, measure__unit, geography__geography_level]
         normalisation: gold.bridge_kpi_measure.ratio

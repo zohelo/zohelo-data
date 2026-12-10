@@ -4,16 +4,19 @@ metrics:
     label: "Scholarly works with an author affiliated with an institution in Poland"
     description: "Works indexed by OpenAlex (articles, books, chapters, preprints, datasets and other scholarly works) with at least one authorship affiliated with an institution whose country is Poland (OpenAlex filter institutions.country_code:PL), by publication year. A work with several Polish institutions is counted once. Counts for past years keep changing as OpenAlex adds and merges works; the current year is incomplete (provisional). Values as published, of ONE source, ONE unit and ONE geography level; annual; average over the chosen areas and periods."
     type: simple
-    type_params: {measure: value_avg_a}
+    type_params: {measure: value_avg_education_annual}
     filter: |
       {{ Dimension('measure__kpi_keys') }} like '%|scholarly_works_pl_institution|%'
       and {{ Dimension('series__is_total') }}
-      and {{ Dimension('observation_a__geography_key') }} <> '_X'
+      and {{ Dimension('observation_education_annual__geography_key') }} <> '_X'
+      and {{ Dimension('observation_education_annual__gold_block') }} like 'curated:%'
     config:
       meta:
         kpi_key: scholarly_works_pl_institution
         unit_key: works
         frequency: A
         status: draft
-        required_dimensions: [observation_a__source_system, measure, measure__unit, geography__geography_level]
+        subject_area: education
+        fact: fact_education_annual
+        required_dimensions: [observation_education_annual__source_system, measure, measure__unit, geography__geography_level]
         normalisation: gold.bridge_kpi_measure.ratio

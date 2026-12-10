@@ -4,16 +4,19 @@ metrics:
     label: "Debt service ratio of the private non-financial sector"
     description: "Interest payments and amortisations of households and non-financial corporations as a percentage of their income (BIS). Values as published, of ONE source, ONE unit and ONE geography level; quarterly; average over the chosen areas and periods."
     type: simple
-    type_params: {measure: value_avg_q}
+    type_params: {measure: value_avg_external_financial_quarterly}
     filter: |
       {{ Dimension('measure__kpi_keys') }} like '%|debt_service_ratio|%'
       and {{ Dimension('series__is_total') }}
-      and {{ Dimension('observation_q__geography_key') }} <> '_X'
+      and {{ Dimension('observation_external_financial_quarterly__geography_key') }} <> '_X'
+      and {{ Dimension('observation_external_financial_quarterly__gold_block') }} like 'curated:%'
     config:
       meta:
         kpi_key: debt_service_ratio
         unit_key: pct
         frequency: Q
         status: draft
-        required_dimensions: [observation_q__source_system, measure, measure__unit, geography__geography_level]
+        subject_area: external_financial
+        fact: fact_external_financial_quarterly
+        required_dimensions: [observation_external_financial_quarterly__source_system, measure, measure__unit, geography__geography_level]
         normalisation: gold.bridge_kpi_measure.ratio

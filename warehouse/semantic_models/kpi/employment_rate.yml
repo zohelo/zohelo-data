@@ -4,33 +4,39 @@ metrics:
     label: "Employment rate"
     description: "Employed people as a percentage of the population of the same age, Labour Force Survey. Values as published, of ONE source, ONE unit and ONE geography level; annual; average over the chosen areas and periods."
     type: simple
-    type_params: {measure: value_avg_a}
+    type_params: {measure: value_avg_labour_market_annual}
     filter: |
       {{ Dimension('measure__kpi_keys') }} like '%|employment_rate|%'
       and {{ Dimension('series__is_total') }}
-      and {{ Dimension('observation_a__geography_key') }} <> '_X'
+      and {{ Dimension('observation_labour_market_annual__geography_key') }} <> '_X'
+      and {{ Dimension('observation_labour_market_annual__gold_block') }} like 'curated:%'
     config:
       meta:
         kpi_key: employment_rate
         unit_key: pct_population
         frequency: A
         status: draft
-        required_dimensions: [observation_a__source_system, measure, measure__unit, geography__geography_level]
+        subject_area: labour_market
+        fact: fact_labour_market_annual
+        required_dimensions: [observation_labour_market_annual__source_system, measure, measure__unit, geography__geography_level]
         normalisation: gold.bridge_kpi_measure.ratio
   - name: employment_rate_q
     label: "Employment rate (quarterly)"
     description: "Employed people as a percentage of the population of the same age, Labour Force Survey. Values as published, of ONE source, ONE unit and ONE geography level; quarterly; average over the chosen areas and periods."
     type: simple
-    type_params: {measure: value_avg_q}
+    type_params: {measure: value_avg_labour_market_quarterly}
     filter: |
       {{ Dimension('measure__kpi_keys') }} like '%|employment_rate|%'
       and {{ Dimension('series__is_total') }}
-      and {{ Dimension('observation_q__geography_key') }} <> '_X'
+      and {{ Dimension('observation_labour_market_quarterly__geography_key') }} <> '_X'
+      and {{ Dimension('observation_labour_market_quarterly__gold_block') }} like 'curated:%'
     config:
       meta:
         kpi_key: employment_rate
         unit_key: pct_population
         frequency: Q
         status: draft
-        required_dimensions: [observation_q__source_system, measure, measure__unit, geography__geography_level]
+        subject_area: labour_market
+        fact: fact_labour_market_quarterly
+        required_dimensions: [observation_labour_market_quarterly__source_system, measure, measure__unit, geography__geography_level]
         normalisation: gold.bridge_kpi_measure.ratio

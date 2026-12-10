@@ -4,16 +4,19 @@ metrics:
     label: "Study programmes"
     description: "Study programmes in operation in POL-on, by level of study and voivodeship of the leading institution; latest snapshot only, no history yet (#2990). Values as published, of ONE source, ONE unit and ONE geography level; daily; average over the chosen areas and periods."
     type: simple
-    type_params: {measure: value_avg_d}
+    type_params: {measure: value_avg_education_daily}
     filter: |
       {{ Dimension('measure__kpi_keys') }} like '%|study_programmes|%'
       and {{ Dimension('series__is_total') }}
-      and {{ Dimension('observation_d__geography_key') }} <> '_X'
+      and {{ Dimension('observation_education_daily__geography_key') }} <> '_X'
+      and {{ Dimension('observation_education_daily__gold_block') }} like 'curated:%'
     config:
       meta:
         kpi_key: study_programmes
         unit_key: study_programmes
         frequency: D
         status: draft
-        required_dimensions: [observation_d__source_system, measure, measure__unit, geography__geography_level]
+        subject_area: education
+        fact: fact_education_daily
+        required_dimensions: [observation_education_daily__source_system, measure, measure__unit, geography__geography_level]
         normalisation: gold.bridge_kpi_measure.ratio

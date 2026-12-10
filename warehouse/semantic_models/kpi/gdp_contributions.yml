@@ -2,18 +2,21 @@
 metrics:
   - name: gdp_contributions
     label: "Contributions to GDP growth"
-    description: "Contribution of household and government consumption, gross capital formation, exports and imports to real GDP growth on the same quarter a year earlier, in percentage points. Values as published, of ONE source, ONE unit and ONE geography level; quarterly; sum over the chosen areas and periods."
+    description: "Contribution of household and government consumption, gross capital formation, exports and imports to real GDP growth on the same quarter a year earlier, in percentage points. Values as published, of ONE source, ONE unit and ONE geography level; quarterly; average over the chosen areas and periods."
     type: simple
-    type_params: {measure: value_sum_q}
+    type_params: {measure: value_avg_national_accounts_quarterly}
     filter: |
       {{ Dimension('measure__kpi_keys') }} like '%|gdp_contributions|%'
       and {{ Dimension('series__is_total') }}
-      and {{ Dimension('observation_q__geography_key') }} <> '_X'
+      and {{ Dimension('observation_national_accounts_quarterly__geography_key') }} <> '_X'
+      and {{ Dimension('observation_national_accounts_quarterly__gold_block') }} like 'curated:%'
     config:
       meta:
         kpi_key: gdp_contributions
         unit_key: pct_points
         frequency: Q
         status: draft
-        required_dimensions: [observation_q__source_system, measure, measure__unit, geography__geography_level]
+        subject_area: national_accounts
+        fact: fact_national_accounts_quarterly
+        required_dimensions: [observation_national_accounts_quarterly__source_system, measure, measure__unit, geography__geography_level]
         normalisation: gold.bridge_kpi_measure.ratio

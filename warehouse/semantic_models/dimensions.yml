@@ -1,0 +1,65 @@
+# MetricFlow semantic layer of Gold (docs/model.md; Gold redesign P1, #3609, O55): the semantic models of the
+# dimensions and the KPI bridge. The subject facts' semantic models are generated into semantic_models/gold.yml and the
+# KPI metrics into semantic_models/kpi/ (`python -m warehouse.semantic`); a metric returns values as published, and the
+# normalisation to the KPI's unit is gold.bridge_kpi_measure.ratio (decision B of #3609, D33). ops/repo_check.py
+# `semantic models` keeps the entities and dimensions the KPI metrics need.
+semantic_models:
+  - name: series
+    description: The series dimension (gold.dim_series); KPIs read total series only (is_total).
+    model: ref('poc_dim_series')
+    entities:
+      - {name: series, type: primary, expr: series_key}
+      - {name: breakdown, type: foreign, expr: breakdown_sk}
+    dimensions:
+      - {name: is_total, type: categorical}
+      - {name: sex_key, type: categorical}
+
+  - name: breakdown
+    description: >-
+      The source combination dimension of the dbt sources (gold.dim_breakdown, Gold redesign P3 PR 3, #3659): one row
+      per distinct breakdown of a dataset (dataset_key: the block, or the part of it the source declares, un_sdg's
+      measure), its codes in eight slots (named per dataset by gold.dim_breakdown_slot)
+      and the conformed sex and age keys promoted so far (exact map rows only; _Z, _T, _X otherwise). The per-block
+      sources' gold.<source>_breakdown tables are not in the semantic layer.
+    model: ref('poc_dim_breakdown')
+    entities:
+      - {name: breakdown, type: primary, expr: breakdown_sk}
+    dimensions:
+      - {name: dataset_key, type: categorical}
+      - {name: breakdown_sex_key, type: categorical, expr: sex_key}
+      - {name: age_key, type: categorical}
+      - {name: breakdown_is_total, type: categorical, expr: is_total}
+
+  - name: measure
+    description: >-
+      The measure dimension (gold.dim_measure): the published unit and kpi_keys, the KPIs whose patterns match the
+      measure ('|a|b|'), the filter of every KPI metric.
+    model: ref('poc_dim_measure')
+    entities:
+      - {name: measure, type: primary, expr: measure_key}
+    dimensions:
+      - {name: unit, type: categorical, expr: unit_key}
+      - {name: dataset_key, type: categorical}
+      - {name: kpi_keys, type: categorical}
+
+  - name: geography
+    description: The geography dimension (gold.dim_geography).
+    model: ref('poc_dim_geography')
+    entities:
+      - {name: geography, type: primary, expr: geography_key}
+    dimensions:
+      - {name: geography_level, type: categorical, expr: level_name}
+      - {name: geography_name, type: categorical, expr: name}
+      - {name: country_key, type: categorical}
+
+  - name: kpi_measure
+    description: >-
+      The KPI normalisation table (gold.bridge_kpi_measure): target unit and pure-scale ratio per KPI and measure
+      (D33). A published KPI value is the fact value times ratio where ratio is set; not joined from the facts here.
+    model: ref('bridge_kpi_measure')
+    entities:
+      - {name: kpi_measure, type: primary, expr: "kpi_key || '|' || measure_key"}
+    dimensions:
+      - {name: kpi_key, type: categorical}
+      - {name: target_unit_key, type: categorical}
+      - {name: kpi_unit, type: categorical, expr: unit}

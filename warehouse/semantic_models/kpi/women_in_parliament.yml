@@ -4,16 +4,19 @@ metrics:
     label: "Seats held by women in the national parliament"
     description: "Proportion of seats held by women in the national parliament (single or lower chamber), per cent of all seats, as the UN Global SDG Indicators Database publishes it (series SG_GEN_PARL, indicator 5.5.1, from the Inter-Parliamentary Union's Parline database). The state at a date early in the year (IPU), not an average over the year. Values as published, of ONE source, ONE unit and ONE geography level; annual; average over the chosen areas and periods."
     type: simple
-    type_params: {measure: value_avg_a}
+    type_params: {measure: value_avg_governance_annual}
     filter: |
       {{ Dimension('measure__kpi_keys') }} like '%|women_in_parliament|%'
       and {{ Dimension('series__is_total') }}
-      and {{ Dimension('observation_a__geography_key') }} <> '_X'
+      and {{ Dimension('observation_governance_annual__geography_key') }} <> '_X'
+      and {{ Dimension('observation_governance_annual__gold_block') }} like 'curated:%'
     config:
       meta:
         kpi_key: women_in_parliament
         unit_key: pct
         frequency: A
         status: draft
-        required_dimensions: [observation_a__source_system, measure, measure__unit, geography__geography_level]
+        subject_area: governance
+        fact: fact_governance_annual
+        required_dimensions: [observation_governance_annual__source_system, measure, measure__unit, geography__geography_level]
         normalisation: gold.bridge_kpi_measure.ratio

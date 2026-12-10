@@ -4,33 +4,39 @@ metrics:
     label: "Wind power generation (daily mean of 15-minute values)"
     description: "Daily mean of the actual generation of wind farms in the national power system that PSE publishes for each 15-minute period after the day, in MW (mean power); a day is shown only when every period has a value. Values as published, of ONE source, ONE unit and ONE geography level; daily; average over the chosen areas and periods."
     type: simple
-    type_params: {measure: value_avg_d}
+    type_params: {measure: value_avg_energy_environment_daily}
     filter: |
       {{ Dimension('measure__kpi_keys') }} like '%|wind_generation|%'
       and {{ Dimension('series__is_total') }}
-      and {{ Dimension('observation_d__geography_key') }} <> '_X'
+      and {{ Dimension('observation_energy_environment_daily__geography_key') }} <> '_X'
+      and {{ Dimension('observation_energy_environment_daily__gold_block') }} like 'curated:%'
     config:
       meta:
         kpi_key: wind_generation
         unit_key: mw
         frequency: D
         status: draft
-        required_dimensions: [observation_d__source_system, measure, measure__unit, geography__geography_level]
+        subject_area: energy_environment
+        fact: fact_energy_environment_daily
+        required_dimensions: [observation_energy_environment_daily__source_system, measure, measure__unit, geography__geography_level]
         normalisation: gold.bridge_kpi_measure.ratio
   - name: wind_generation_m
     label: "Wind power generation (daily mean of 15-minute values) (monthly)"
     description: "Daily mean of the actual generation of wind farms in the national power system that PSE publishes for each 15-minute period after the day, in MW (mean power); a day is shown only when every period has a value. Values as published, of ONE source, ONE unit and ONE geography level; monthly; average over the chosen areas and periods."
     type: simple
-    type_params: {measure: value_avg_m}
+    type_params: {measure: value_avg_energy_environment_monthly}
     filter: |
       {{ Dimension('measure__kpi_keys') }} like '%|wind_generation|%'
       and {{ Dimension('series__is_total') }}
-      and {{ Dimension('observation_m__geography_key') }} <> '_X'
+      and {{ Dimension('observation_energy_environment_monthly__geography_key') }} <> '_X'
+      and {{ Dimension('observation_energy_environment_monthly__gold_block') }} like 'curated:%'
     config:
       meta:
         kpi_key: wind_generation
         unit_key: mw
         frequency: M
         status: draft
-        required_dimensions: [observation_m__source_system, measure, measure__unit, geography__geography_level]
+        subject_area: energy_environment
+        fact: fact_energy_environment_monthly
+        required_dimensions: [observation_energy_environment_monthly__source_system, measure, measure__unit, geography__geography_level]
         normalisation: gold.bridge_kpi_measure.ratio

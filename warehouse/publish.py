@@ -1023,6 +1023,11 @@ def preload(cat, client, prefix: str, namespace: str, measures, licensed: set[st
     read_kpi = kpi.read(cat, namespace, exported) if exported else {"inputs": None, "lost": [], "orphans": 0}
     result: dict[str, Any] = {"v2_only": v2_only}
     result["kpi"] = {k: v for k, v in read_kpi.items() if k != "inputs"} | {"concepts": len(exported)}
+    gaps = {k: read_kpi.get(k) for k in ("unassigned", "absent_facts", "unmodelled_facts") if read_kpi.get(k)}
+    if gaps:  # measures or facts the KPI rows silently lack; not a defer (a writer adds facts block by block)
+        from ingestion.common.report import annotate
+
+        annotate("warning", "gold.publish: KPI measures without subject-fact rows, or facts without a model", gaps)
     if read_kpi["lost"]:
         return result | {"tables": tables, "lost": {name: ["KPI inputs"] for name in read_kpi["lost"]}}
     if exported:

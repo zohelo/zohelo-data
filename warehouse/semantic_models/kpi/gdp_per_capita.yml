@@ -4,16 +4,19 @@ metrics:
     label: "GDP per capita"
     description: "Gross domestic product divided by the population: Eurostat in euro per inhabitant, the World Bank and the UN in US dollars, at current prices; Our World in Data (Maddison Project Database) in international dollars at 2011 prices. Values as published, of ONE source, ONE unit and ONE geography level; annual; average over the chosen areas and periods."
     type: simple
-    type_params: {measure: value_avg_a}
+    type_params: {measure: value_avg_national_accounts_annual}
     filter: |
       {{ Dimension('measure__kpi_keys') }} like '%|gdp_per_capita|%'
       and {{ Dimension('series__is_total') }}
-      and {{ Dimension('observation_a__geography_key') }} <> '_X'
+      and {{ Dimension('observation_national_accounts_annual__geography_key') }} <> '_X'
+      and {{ Dimension('observation_national_accounts_annual__gold_block') }} like 'curated:%'
     config:
       meta:
         kpi_key: gdp_per_capita
         unit_key: ncu_per_person
         frequency: A
         status: published
-        required_dimensions: [observation_a__source_system, measure, measure__unit, geography__geography_level]
+        subject_area: national_accounts
+        fact: fact_national_accounts_annual
+        required_dimensions: [observation_national_accounts_annual__source_system, measure, measure__unit, geography__geography_level]
         normalisation: gold.bridge_kpi_measure.ratio
