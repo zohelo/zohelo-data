@@ -237,7 +237,7 @@ with base as (
         gb.measure_key,
         geo.geography_key,
         make_date(y, 1, 1) as date_key,
-        round(4 + (y % 7) * 0.3 + length(geo.geography_key) * 0.1, 1) as value
+        cast(round(4 + (y % 7) * 0.3 + length(geo.geography_key) * 0.1, 1) as double) as value
     from (values
         ('rule:eurostat:LFSA_URGAN', 'eurostat', 'LFSA_URGAN', 'eurostat:LFSA_URGAN:PC:Y15-74@A'),
         ('curated:poc_build_bdl', 'gus_bdl', 'P1944', 'bdl_unemployment_rate')
