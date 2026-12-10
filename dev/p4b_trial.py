@@ -113,7 +113,7 @@ def per_block(con) -> None:
 
     local = duckdb.connect()
     subj = con.execute(f"select * from r2.{SCRATCH}.indicator_subject").to_arrow_table()
-    dom = con.execute(f"select domain_key, subject_area from r2.{SCRATCH}.domain").to_arrow_table()
+    dom = con.execute("select domain_key, subject_area from r2.gold.domain").to_arrow_table()
     local.register("subj_a", subj)
     local.register("dom_a", dom)
     local.execute("create table subj as select * from subj_a")
