@@ -1930,16 +1930,19 @@ def gold_shape_violations(
     rule; ``spec`` is ops/gold_shape.yaml (the D55 lists)."""
     spec = spec or {}
     frequencies = frequencies or {}
-    models = {f.stem: f for f in files if f.suffix == ".sql" and f.parent.is_relative_to(GOLD_MODELS)}
+    models = {f.stem: f for f in files if f.suffix in (".sql", ".py") and f.parent.is_relative_to(GOLD_MODELS)}
     sources = {f.stem for f in files if f.parent == Path("ingestion/sources") and f.suffix == ".yaml"}
     columns: dict[str, set[str]] = {}
     metas: dict[str, dict] = {}
+    yaml_aliases: dict[str, str] = {}  # an alias set under `config:` in the properties file
     for f in files:
         if f.suffix == ".yml" and f.parent.is_relative_to(GOLD_MODELS) and (ROOT / f).exists():
             for model in (yaml.safe_load((ROOT / f).read_text(encoding="utf-8")) or {}).get("models") or []:
                 columns.setdefault(model["name"], set()).update(c["name"] for c in model.get("columns") or [])
                 meta = {**(model.get("meta") or {}), **((model.get("config") or {}).get("meta") or {})}
                 metas.setdefault(model["name"], {}).update(meta)
+                if (model.get("config") or {}).get("alias"):
+                    yaml_aliases[model["name"]] = str(model["config"]["alias"])
     subjects = {row["subject_area"]: row for row in read_csv(SUBJECT_AREAS)}
     parts: dict[str, dict[str, dict[str, str]]] = {}
     for row in read_csv(FACT_PARTS):
@@ -1957,20 +1960,23 @@ def gold_shape_violations(
         "untyped": per_block_names(family, subjects, frequencies),
         "table_type": set(),
         "gold_lists": set(),
+        # dbt seeds build into gold too: a code list is no fact, dimension or bridge, so a new one is a decision
+        "seeds": {f.stem for f in files if f.parent == Path("warehouse/seeds") and f.suffix == ".csv"},
     }
     details = details if details is not None else {}
     tables: dict[str, str] = {}  # table name -> model
     for name, f in models.items():
         if set(BREAKDOWN_JSON) & columns.get(name, set()) or breakdown_json_reader(f):
             found["breakdown_json_columns"].add(name)
-        alias = GOLD_ALIAS.search((ROOT / f).read_text(encoding="utf-8")) if (ROOT / f).exists() else None
-        tables[alias.group(1) if alias else name] = name
+        found_alias = GOLD_ALIAS.search((ROOT / f).read_text(encoding="utf-8")) if (ROOT / f).exists() else None
+        alias = yaml_aliases.get(name) or (found_alias.group(1) if found_alias else None)
+        tables[alias or name] = name
         if name.startswith("poc_metrics_"):
             found["metrics_models"].add(name)
-        if FREQUENCY_FACT.match(name) or (alias and FREQUENCY_FACT.match(alias.group(1))):
+        if FREQUENCY_FACT.match(name) or (alias and FREQUENCY_FACT.match(alias)):
             found["frequency_facts"].add(name)
-        elif FACT_MODEL.match(name) or (alias and FACT_MODEL.match(alias.group(1))):
-            table = alias.group(1) if alias and FACT_MODEL.match(alias.group(1)) else name
+        elif FACT_MODEL.match(name) or (alias and FACT_MODEL.match(alias)):
+            table = alias if alias and FACT_MODEL.match(alias) else name
             meta, cols = metas.get(name, {}), columns.get(name, set())
             why = subject_fact_problem(table, meta, cols, subjects, frequencies, parts)
             if why:
@@ -1985,7 +1991,7 @@ def gold_shape_violations(
         if entity and not any(official.fullmatch(column) for column in columns.get(name, ())):
             found["entity_tables_without_identifier"].add(name)
         # D55: the table (alias, else file name) is of one type, and the file name drops the retired prefix poc_
-        kind = table_type(alias.group(1) if alias else name, conformed, sources)
+        kind = table_type(alias or name, conformed, sources)
         if kind is None or name.startswith("poc_"):
             found["untyped"].add(name)
         elif kind != "fact" and metas.get(name, {}).get("table_type") != kind:  # facts: rule subject_facts
@@ -2043,6 +2049,8 @@ def gold_shape(files: list[Path]) -> list[str]:
         f'fixed family (D55, #3674; docs/model.md "Gold structure and naming", lists in {GOLD_SHAPE}); a source '
         "whose data fits no type stays in Silver, waiting for modelling",
         "table_type": "a Gold model that does not declare the table type its name has (D55, #3674)",
+        "seeds": "a new dbt seed (it builds into gold, and a code list is none of the four types): keep the list in "
+        "an existing seed or seed_rows/ folder, or list it here with an orchestrator decision (D55, #3674)",
         "gold_lists": "a gold.* table in a source's `gold:` list of none of the four types, the source's per-block "
         f"family or a models/gold model (D55, #3674; lists in {GOLD_SHAPE})",
     }
@@ -2062,6 +2070,8 @@ def gold_shape(files: list[Path]) -> list[str]:
                 where = f"warehouse/observations.py TABLES[{table!r}] ({ENTITY_SQL}/gold_{table}.sql)"
             elif rule == "gold_lists":
                 where = f"gold.{name}"
+            elif rule == "seeds":
+                where = f"warehouse/seeds/{name}.csv"
             else:
                 where = f"{GOLD_MODELS}/{name}"
             detail = f": {details[name]}" if name in details else ""
@@ -2069,7 +2079,7 @@ def gold_shape(files: list[Path]) -> list[str]:
         for name in sorted(listed - names):  # the lists only shrink: a fixed or removed model leaves its list
             problems.append(f"{GOLD_SHAPE} grandfathered.{rule}: {name} no longer breaks the rule; remove it")
         targets = grandfathered.get(rule)
-        if rule in ("untyped", "gold_lists") and listed:  # D55: each grandfathered table names its target and phase
+        if rule in ("untyped", "gold_lists", "seeds") and listed:  # D55: each names its target and phase
             if not isinstance(targets, dict):
                 problems.append(f"{GOLD_SHAPE} grandfathered.{rule}: a mapping of name to its target and phase")
             else:
@@ -2079,6 +2089,13 @@ def gold_shape(files: list[Path]) -> list[str]:
                     if not re.search(r"\(P[4-6]\b", str(target or ""))
                 ]
     base = base_gold_shape()
+    if base is None and os.environ.get("GITHUB_BASE_REF"):  # in a pull request's check the base must be readable
+        problems.append(
+            f"{GOLD_SHAPE}: the base branch's copy could not be read (merge-base with origin/"
+            f"{os.environ['GITHUB_BASE_REF']}), so the grandfathered lists cannot be compared; fetch the base"
+        )
+    elif base is None:
+        print(f"note: {GOLD_SHAPE} base branch not found; the lists-only-shrink comparison is skipped", file=sys.stderr)
     for rule, names in ((base or {}).get("grandfathered") or {}).items():
         if rule in grandfathered:  # a list the base branch has does not grow (a new list starts on its branch)
             problems += [

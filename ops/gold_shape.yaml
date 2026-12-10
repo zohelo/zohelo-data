@@ -203,3 +203,25 @@ grandfathered:
   gold_lists:
     observations_rejected: "gold_stage, the per-block writer's rejected blocks (P6)"
     dbw_area: "seed of gus_dbw, to meta or dim_gus_dbw_area (P6)"
+  # D55 (#3674 review): dbt seeds build into gold and are code lists, none of the four types; on 10 Dec 2026:
+  # name -> target (phase). A new seed fails (keep a list in seed_rows/ or an existing seed, or decide it here).
+  seeds:
+    age: "input of dim_age, to gold_stage (P6)"
+    dbw_area: "seed of gus_dbw, to meta or dim_gus_dbw_area (P6)"
+    dimension: "catalogue, to meta (P6)"
+    dimension_alias: "catalogue, to meta (P6)"
+    domain: "input of dim_indicator subject areas, to gold_stage (P6)"
+    fact_part: "D55 list of fact splits, to meta (P6)"
+    frequency: "input of dim_frequency, to gold_stage (P6)"
+    geography_v2: "input of the v2 published geography, to gold_stage (P6)"
+    kpi_member: "semantic layer list, to meta (P6)"
+    news_outlet: "topics, to meta (P6)"
+    nuts_pl: "input of dim_geography, to gold_stage (P6)"
+    release_calendar: "catalogue, to meta (P6)"
+    release_kpi: "catalogue, to meta (P6)"
+    sex: "input of dim_sex, to gold_stage (P6)"
+    subject_area: "D55 list of subject areas, to meta (P6)"
+    topic: "topics, to meta (P6)"
+    topic_keyword: "topics, to meta (P6)"
+    topic_kpi: "topics, to meta (P6)"
+    topic_signal: "topics, to meta (P6)"
