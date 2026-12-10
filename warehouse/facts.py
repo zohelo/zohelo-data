@@ -73,6 +73,7 @@ INDICATOR_COLUMNS = ("measure_key", "indicator_sk", "source_sk", "subject_area",
 NOT_NULL = ob.TABLES["observations"]["not_null"]
 REJECT_IF = "ends_with(measure_key, '@' || frequency)"  # a hand key never ends `@<frequency>` (rule keys always do)
 KEPT_ROWS = "frequency in (select frequency from fact_frequency)"  # fact_frequency_rows: the rows a fact can take
+UNPLACED_FREQUENCIES = {"X"}  # GUS periods the calendar cannot place: left out and counted, as the old facts did
 BIG_ROWS = 20_000_000  # blocks with more build rows are built alone, with the full memory limit
 SERIAL_ROWS_PER_MINUTE = 2_000_000  # a block built alone starts only when its estimate fits the time left
 READ_THREADS = 8  # blocks whose source systems are read at once (planning)
@@ -359,6 +360,11 @@ def work(item: dict[str, Any], paths: dict[str, str], dataset: str, memory: str,
         else:
             inputs = ob.fetch(client, {"build": item["paths"]}, work_dir)["build"]
         inputs, out["no_fact_frequency"] = fact_frequency_rows(inputs, paths["fact_frequency"], work_dir, memory)
+        unexpected = sorted(set(out["no_fact_frequency"]) - UNPLACED_FREQUENCIES)
+        if unexpected:  # only GUS's unplaced periods may stay out of the facts; anything else is a build fault
+            counts = {f: out["no_fact_frequency"][f] for f in unexpected}
+            out.update(status="rejected", error=f"rows of a frequency without a fact word: {counts}")
+            return out
         recipe = f"{item['recipe']}.0"
         if inputs is None:  # no row of a frequency with a fact (e.g. only GUS's unplaced periods, X)
             out.update(status="ok", fact_uris={}, fact_rows={}, unassigned=0, recipe=recipe)
@@ -521,8 +527,11 @@ def run(argv=None) -> dict[str, Any]:
                     unassigned_detail.extend([result["model"], *r] for r in result.get("unassigned_by", []))
 
         removable = max(ob.MIN_REMOVABLE, int(p["held"] * ob.MAX_REMOVE_SHARE))
-        removal_refused = len(p["gone"]) if len(p["gone"]) > removable else 0
-        leaving = ([] if removal_refused else p["gone"]) + p["emptied"]
+        # an unregistered block and one whose build table is now empty both leave the facts, within one cap (an empty
+        # dbt table is more often a build fault than a source that emptied)
+        candidates = p["gone"] + p["emptied"]
+        removal_refused = len(candidates) if len(candidates) > removable else 0
+        leaving = [] if removal_refused else candidates
         if leaving:
             commit(removed=leaving)
         clean = multiprocessing.get_context("spawn")
@@ -590,7 +599,7 @@ def run(argv=None) -> dict[str, Any]:
         "rows_without_fact_frequency": dict(sorted(no_fact_frequency.items())),
         "waiting": p["waiting"][:10],
         "empty": p["empty"][:10],
-        "removed": 0 if removal_refused else len(p["gone"]),
+        "removed": 0 if removal_refused else len(p["gone"]) + len(p["emptied"]),
         "removal_refused": removal_refused,
         "emptied": len(p["emptied"]),
         "rejected": len(rejected),
