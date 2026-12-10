@@ -234,10 +234,20 @@ source); `_shared.csv` is the header line only. `measure_key_pattern` works as i
 pattern of the measure's source wins; `tests/indicator_subject_pattern_ties.sql` fails on a tie, even between rows
 of the same domain); `domain_key` is a group or subgroup of `seeds/domain.csv`, whose `subject_area` (a row of
 `seeds/subject_area.csv`) is the measure's. Write the rows of a KPI's measures with the KPI's `subgroup_key`
-(`tests/dim_indicator_kpi_subject.sql`: all measures of one KPI in one subject area; a measure of a published KPI
-without a subject fails `tests/dim_indicator_published_kpi_subject.sql`), then a row per block or dataset prefix from
-the source's own theme tree; `evidence` names the KPI or the source's theme. A measure without a row is `_U`: it
-stays in `gold.<source>_observations` or the build stage and in no subject fact (a warning per source).
+(`tests/dim_indicator_kpi_subject.sql`: all measures of one KPI in one subject area;
+`tests/dim_indicator_kpi_subgroup_subject.sql`: that subject area is the one of the KPI's `subgroup_key`, so a
+source-wide row cannot carry a KPI into the source's subject; a measure of a published KPI without a subject fails
+`tests/dim_indicator_published_kpi_subject.sql`), then a row per block or dataset prefix from the source's own theme
+tree; `evidence` names the KPI or the source's theme. A measure without a row is `_U`: it stays in
+`gold.<source>_observations` or the build stage and in no subject fact (a warning per source).
+
+`measure_key_pattern` is a SQL LIKE pattern in every list that has it (`indicator_subject`, `indicator_additivity`,
+`kpi_measure`, `unit_map`, the value bounds), read without an escape character: `%` matches any run of characters
+and `_` matches any one character, and measure keys are full of underscores. `eurostat:EI_LM_%` therefore also matches
+`eurostat:EI_LMHR_M:…` (the `_` after `LM` matches the `H`). Because the longest matching pattern wins, such a
+wildcard overlap with a longer pattern decides the measure's row without a tie: check that a new shorter pattern
+does not catch measures meant for another row (the tie tests catch only patterns of equal length), and write the
+pattern down to the code that separates the measures.
 
 Two promotion maps (Gold redesign P3, #3649; docs/model.md "Source-specific dimensions", rule 5), `map_sex` and
 `map_age`: `source_system,source_dimension,source_code,<dim>_key,match_type,evidence`, in `<source_system>.csv` (the
