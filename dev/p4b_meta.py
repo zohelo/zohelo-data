@@ -29,6 +29,14 @@ def main() -> int:
                 "order by 1, 2 limit 200",
             ),
             (
+                "bronze dimensions",
+                "select series_dimensions, count(*), min(series_key), max(series_key), "
+                "list(distinct split_part(series_key, ',', 1))[1:20], "
+                "list(distinct split_part(series_key, ',', 2))[1:20], "
+                "list(distinct split_part(series_key, ',', 3))[1:20] "
+                "from r2.bronze.eurostat_observations where dataset_id in ('PRESERVE', 'preserve') group by 1",
+            ),
+            (
                 "gold measures",
                 "select * from r2.gold.eurostat_measures where block_id ilike 'preserve'",
             ),
