@@ -45,6 +45,7 @@ import pyarrow.compute as pc
 
 PROJECT = Path(__file__).resolve().parent
 FEED = "curated:"  # gold_block prefix of the curated feed's blocks in the subject facts (warehouse/facts.py)
+FACT_MODELS = Path(__file__).resolve().parent / "models" / "gold" / "facts"
 BRIDGE = "bridge_kpi_measure"
 INDICATOR = "dim_indicator"  # the subject area of each curated measure
 DIMS = ("dim_series", "dim_breakdown", "dim_breakdown_slot", "dim_measure", "dim_geography", "dim_calendar")
@@ -148,6 +149,34 @@ def fact_names(wanted: list[tuple[str, list[str] | None]], listed: set[str]) -> 
         if code in words
     }
     return sorted(names & listed)
+
+
+def absent_facts(wanted: list[tuple[str, list[str] | None]], listed: set[str]) -> list[str]:
+    """The subject facts of the wanted measures' known frequencies (statistical subject areas only) that the namespace
+    does not hold: their rows are not read. Not waited for (a per-block writer creates a fact with its first block,
+    and dim_indicator.frequencies counts the rule feed's frequencies too), but reported; pure."""
+    from warehouse import observations
+
+    words = observations.fact_frequencies()
+    statistical = set(observations.statistical_subjects())
+    names = {
+        f"fact_{subject}_{words[code]}"
+        for subject, codes in wanted
+        if subject in statistical and codes is not None
+        for code in codes
+        if code in words
+    }
+    return sorted(names - listed)
+
+
+def unmodelled_facts(listed: set[str]) -> list[str]:
+    """Subject facts in the namespace without a dbt model under models/gold/facts/ (no tests, no semantic model, no
+    KPI metric at that frequency; `python -m warehouse.semantic --fact <name>` adds one); pure apart from the file
+    listing."""
+    from warehouse import observations
+
+    models = {path.stem for path in FACT_MODELS.glob("fact_*.sql")}
+    return sorted((set(observations.fact_names()) & listed) - models)
 
 
 def input_scans(namespace: str, keys: list[str], facts: dict[str, int | None]) -> dict[tuple[str, str], dict[str, Any]]:
@@ -260,7 +289,8 @@ def read(cat, namespace: str, concepts: set[str], waits=None) -> dict[str, Any]:
 
     Returns ``inputs`` (table name → Arrow; None when lost), ``lost`` (the tables still missing after the waits, or
     the reason the reads never agreed), ``orphans`` and ``snapshots`` (the ids the dbt tables were read at),
-    ``facts`` (the number of subject facts read), ``unassigned`` (wanted measures whose subject area has no fact) and
+    ``facts`` (the number of subject facts read), ``unassigned`` (the wanted measures whose subject area has no fact),
+    ``absent_facts`` and ``unmodelled_facts`` (see those functions) and
     ``attempts``. Every table feeds live files, so every one is waited for."""
     from warehouse.publish import BUILD_WAIT_SECONDS, read_tables
 
@@ -279,7 +309,8 @@ def read(cat, namespace: str, concepts: set[str], waits=None) -> dict[str, Any]:
             return {"inputs": None, "lost": sorted(".".join(k) for k in missing), "orphans": 0, "attempts": attempt}
         keys = measure_keys(tables[bridge_key], concepts)
         subjects = subject_areas(tables[indicator_key], keys)
-        facts = fact_names(list(subjects.values()), {name for _ns, name in cat.list_tables(namespace)})
+        listed = {name for _ns, name in cat.list_tables(namespace)}
+        facts = fact_names(list(subjects.values()), listed)
         scans = input_scans(namespace, keys, snapshots(cat, namespace, facts))
         read_in, missing, _ = read_tables(cat, list(scans), set(scans), waits=waits, scans=scans)
         if missing:
@@ -296,7 +327,9 @@ def read(cat, namespace: str, concepts: set[str], waits=None) -> dict[str, Any]:
                 "orphans": 0,
                 "snapshots": after,
                 "facts": len(facts),
-                "unassigned": sum(1 for subject, _codes in subjects.values() if subject not in held),
+                "unassigned": sorted(key for key, (subject, _codes) in subjects.items() if subject not in held),
+                "absent_facts": absent_facts(list(subjects.values()), listed),
+                "unmodelled_facts": unmodelled_facts(listed),
                 "attempts": attempt,
             }
         reason = [n for n in TABLES if before[n] != after[n]]

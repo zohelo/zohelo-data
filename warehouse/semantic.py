@@ -311,15 +311,16 @@ def pattern_additivity(source: str, pattern: str, declared: list[dict]) -> set[s
 
 def aggregation(kpi_key: str, maps: list[dict], patterns: list[dict], declared: list[dict]) -> str:
     """sum, stock or avg: sum or stock only for a KPI meant to be summed (every kpi_v2_map row says sum, or a Gold v1
-    sum) whose every kpi_measure pattern allows it; stock when one of them is semi_additive_time."""
+    sum) whose every kpi_measure pattern allows it with one additivity: sum when additive, stock when
+    semi_additive_time."""
     meant = kpi_key in SUMS or (maps and all((row.get("aggregation") or "") == "sum" for row in maps))
     if not meant or not patterns:
         return "avg"
     found: set[str] = set()
     for row in patterns:
         found |= pattern_additivity(row["source_system"], row["measure_key_pattern"], declared)
-    if not found <= ALLOWS_SUM:
-        return "avg"
+    if not found <= ALLOWS_SUM or len(found) > 1:
+        return "avg"  # a flow and a stock in one KPI: neither a sum nor a last period is right for both
     return "stock" if "semi_additive_time" in found else "sum"
 
 
