@@ -66,7 +66,11 @@ def run_prev(source: str, blocks: list[str], ns: str) -> tuple[dict, list[dict]]
     proc = subprocess.run([*cmd, "--only", *blocks], env=env, capture_output=True, text=True)
     lines = [ln for ln in proc.stdout.splitlines() if ln.startswith("{") and '"operation"' in ln]
     if not lines:
-        raise RuntimeError(f"run A {source} printed no result (exit {proc.returncode}): {proc.stderr[-2000:]}")
+        t.log(
+            f"run A {source} stderr",
+            {"exit": proc.returncode, "stderr": proc.stderr[-6000:], "stdout": proc.stdout[-2000:]},
+        )
+        raise RuntimeError(f"run A {source} printed no result (exit {proc.returncode}): {proc.stderr[-300:]}")
     return json.loads(lines[-1]), (json.loads(dump.read_text()) if dump.exists() else [])
 
 
@@ -85,6 +89,8 @@ def fingerprints(con, paths: list[str], cols: list[str]) -> dict[str, tuple]:
 
 def compare(con, source: str, blocks: list[str], a: dict, b: dict) -> dict:
     out: dict = {"blocks": len(blocks)}
+    if not blocks:
+        return out | {"error": "no block built by both runs"}
     ra, rb = t.rows_paths(a, blocks), t.rows_paths(b, blocks)
     measured = {}
     for side, paths in (("A", ra), ("B", rb)):
@@ -179,7 +185,8 @@ def psr_checks(con, b: dict, silver_rows: int) -> dict:
     return out
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    only = set(sys.argv[1:] if argv is None else argv)  # optional: the sources to run (default: all)
     tmp = Path("/mnt/p4wtrial")
     try:
         subprocess.run(["sudo", "mkdir", "-p", str(tmp)], check=True)
@@ -197,6 +204,8 @@ def main() -> int:
         plan_ = t.sample(cat)
         silver = obs.silver_blocks(cat, PSR)
         plan_[PSR] = {"sample": sorted(silver), "silver": silver, "blocks_in_silver": len(silver)}
+        if only:
+            plan_ = {s: v for s, v in plan_.items() if s in only}
         t.note(
             "dataset 1 sample",
             {
@@ -283,6 +292,8 @@ def main() -> int:
                 for s, v in compared.items()
             },
         )
+        if PSR not in plan_:
+            return 1 if [s for s, v in compared.items() if v.get("error")] else 0
         try:
             psr = psr_checks(con, b_states[PSR], sum(v["rows"] for v in silver.values()))
         except Exception as exc:
