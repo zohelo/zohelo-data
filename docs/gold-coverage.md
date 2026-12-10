@@ -121,8 +121,8 @@ Each table is partitioned by `block_id` and holds exactly one Parquet file per b
 sources (design #875). `<recipe>` names what the file was made from (decision 4); `<content>` is a
 digest of the file's own bytes. **A Gold file is never replaced:** an upload writes a new key or finds
 the same bytes under the key and keeps them; other bytes under an existing key stop the run, because a
-table may point to that object. The tables are committed one after the other (the subject facts first, `_measures` last)
-and a block counts as built only when all of them hold one recipe, so a run that stops between the commits
+table may point to that object. The tables are committed separately (the subject facts and the other tables side by side,
+`_measures` last) and a block counts as built only when all of them hold one recipe, so a run that stops between the commits
 rebuilds the block next time under new keys or the same bytes. A superseded file stays as an
 unreferenced object until Ops `orphan_files` removes it.
 
