@@ -33,10 +33,11 @@ changed: a new source version rebuilds that block, a changed rule rebuilds every
 gold_stage.map_geography rebuilds the blocks that hold that code (gold.<source>_geography lists each block's codes),
 a changed row of gold_stage.map_sex or map_age the blocks that hold that code (gold.<source>_breakdown_member), and a
 block that left Silver leaves Gold. What Gold holds is read from the tables' file lists; data is read
-only to find the blocks a changed map touches. The tables are committed separately
-(the subject facts and the other tables side by side, _measures last); a block counts as built only when all of them
-hold the same recipe, so a run that stops between the commits rebuilds the block next time. A gold.<source>_series table written before P3
-keeps its JSON columns (LEGACY_COLUMNS, null in the files written since) until P3 PR 5 drops them.
+only to find the blocks a changed map touches. The tables are committed separately (the subject facts
+and the other tables side by side, _measures last); a block counts as built only when all of them hold
+the same recipe, so a run that stops between the commits rebuilds the block next time. A
+gold.<source>_series table written before P3 keeps its JSON columns (LEGACY_COLUMNS, null in the files
+written since) until P3 PR 5 drops them.
 
 Limits of a run (decision D35; these replace the #822 row ceilings, which are for dbt models): the
 time budget; a block estimated to need more than the time left waits for a run with enough; at most
