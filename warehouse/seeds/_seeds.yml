@@ -7,7 +7,10 @@ seeds:
       subject area, with its kind (statistical: a periodic snapshot per frequency, gold.fact_<subject_area>_<frequency>;
       event and snapshot: the facts of P5), its fact type and names. seeds/domain.csv names the subject area of each
       group and subgroup; ops/repo_check.py `gold shape` accepts a Gold fact model only under a name built from this
-      list. The frequencies of a subject come from its data, not from this seed.
+      list. The frequencies of a subject come from its data, not from this seed. Row order matters: the statistical
+      subject areas, in file order, are part of the per-block model digest (warehouse/observations.py model_digest,
+      statistical_subjects(), not sorted), so adding, removing or reordering a statistical row rewrites every block
+      of every per-block source; event and snapshot rows do not. Never reorder the file to tidy it.
     config:
       column_types:
         subject_area: varchar
@@ -29,6 +32,35 @@ seeds:
       - name: name_en
         tests: [not_null]
       - name: name_pl
+        tests: [not_null]
+  - name: fact_part
+    description: >-
+      The approved splits of a subject area into more than one fact (D55, #3674; docs/model.md "Gold structure and
+      naming"): one row per part, the fact gold.fact_<subject_area>_<part>[_<frequency>]. reason is why the subject
+      area splits: grain (a different grain), fact_type (a different fact type; the part's model declares its own),
+      size (one table would exceed what one runner can write or read; the Dev trial's numbers in grain) or licence (a
+      licence that cannot be filtered by row). grain is the part's declared grain in words; decided the date of the
+      decision. ops/repo_check.py `gold shape` accepts a fact part only from this list. A code list, not a fact.
+    config:
+      column_types:
+        subject_area: varchar
+        part: varchar
+        reason: varchar
+        grain: varchar
+        decided: date
+    tests:
+      - unique:
+          column_name: "subject_area || '|' || part"
+    columns:
+      - name: subject_area
+        tests: [not_null, {relationships: {arguments: {to: ref('subject_area'), field: subject_area}}}]
+      - name: part
+        tests: [not_null]
+      - name: reason
+        tests: [not_null, {accepted_values: {arguments: {values: [grain, fact_type, size, licence]}}}]
+      - name: grain
+        tests: [not_null]
+      - name: decided
         tests: [not_null]
   - name: domain
     description: >-

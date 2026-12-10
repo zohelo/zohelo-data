@@ -1,0 +1,4 @@
+subject_area,part,reason,grain,decided
+parliament_voting,member,grain,one member's vote in one voting,2026-12-10
+parliament_voting,sitting,fact_type,one chamber's sitting day (factless),2026-12-10
+regulatory_filing,item,grain,one reported value of one filing,2026-12-10
