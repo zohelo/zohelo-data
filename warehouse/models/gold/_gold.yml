@@ -212,6 +212,8 @@ models:
       KPI × activated measure with the units of the KPI layer (Gold redesign P1, #3609; D33): the target unit, the
       source unit from unit_map.csv and the pure-scale ratio between them. Facts keep values as published; a KPI
       value is value × ratio where ratio is set. One row per KPI and measure (best-priority pattern).
+    config:
+      meta: {table_type: bridge}  # D55 (#3674): one of the four Gold table types
     tests:
       - unique:
           column_name: "kpi_key || '|' || measure_key"
