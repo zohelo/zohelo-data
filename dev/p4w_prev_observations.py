@@ -160,7 +160,7 @@ FACT_COLUMNS: list[tuple[str, str]] = [
     ("raw_sha256", "VARCHAR"),
 ]
 FACT_SORT = ("breakdown_sk", "measure_key", "geography_key", "series_key", "date_key")
-SUBJECT_AREAS = Path(__file__).parent / "seeds" / "subject_area.csv"
+SUBJECT_AREAS = Path(__file__).parent.parent / "warehouse" / "seeds" / "subject_area.csv"
 GOLD_SHAPE = Path(__file__).parent.parent / "ops" / "gold_shape.yaml"
 ASSIGNMENT = "gold_measure_assignment"  # the subject area and additivity of each measure (prepared before measures)
 ASSIGNMENT_DIGEST = "zohelo.assignment_digest"  # on gold.<source>_measures, as MAP_DIGEST on _geography
