@@ -15,8 +15,10 @@ The projection is the per-block writer's, with three inputs of the curated feed:
 (the curated, hand-key measures: indicator_sk, source_sk and the subject area dbt decides from seed_rows/
 indicator_subject), `combinations` is gold_curated_combinations.sql (breakdown_sk as dbt's poc_breakdown_sk(), over
 poc_breakdown_dataset_key(): the registrations' `breakdown_dataset` expressions), and gold_block is the curated block.
-A row whose measure has no statistical subject area (dim_indicator '_U', an event or snapshot subject) or whose
-frequency has no fact word goes to no fact: it is counted (`unassigned_rows`) and stays in the five frequency facts
+A build row of a frequency without a fact word (ops/gold_shape.yaml; GUS BDL and DBW keep periods the calendar cannot
+place as frequency X, without a date_key) is left out before the projection, as the five frequency facts leave it out,
+and counted (`rows_without_fact_frequency`). A row whose measure has no statistical subject area (dim_indicator '_U',
+an event or snapshot subject) goes to no fact: it is counted (`unassigned_rows`) and stays in the five frequency facts
 until they retire (P4 PR 7). A hand key never ends `@<frequency>` (a rule key always does), so a curated row never
 shares a series_key with a rule row.
 
@@ -70,6 +72,7 @@ INDICATOR = ("gold", "dim_indicator")
 INDICATOR_COLUMNS = ("measure_key", "indicator_sk", "source_sk", "subject_area", "source_system", "feed", "is_special")
 NOT_NULL = ob.TABLES["observations"]["not_null"]
 REJECT_IF = "ends_with(measure_key, '@' || frequency)"  # a hand key never ends `@<frequency>` (rule keys always do)
+KEPT_ROWS = "frequency in (select frequency from fact_frequency)"  # fact_frequency_rows: the rows a fact can take
 BIG_ROWS = 20_000_000  # blocks with more build rows are built alone, with the full memory limit
 SERIAL_ROWS_PER_MINUTE = 2_000_000  # a block built alone starts only when its estimate fits the time left
 READ_THREADS = 8  # blocks whose source systems are read at once (planning)
@@ -135,6 +138,7 @@ def code_digest(dataset: str) -> str:
             [
                 dataset,
                 RULE_BLOCK,
+                KEPT_ROWS,
                 NOT_NULL,
                 REJECT_IF,
                 ob.FACT_COLUMNS,
@@ -305,6 +309,44 @@ def plan(cat, namespace: str, only: set[str] | None, lookup_dir: Path) -> dict[s
     }
 
 
+def fact_frequency_rows(
+    inputs: list[str], frequencies: str, work_dir: Path, memory: str
+) -> tuple[str | list[str] | None, dict[str, int]]:
+    """The block's build rows of a frequency that has a fact word (ops/gold_shape.yaml), as one local file, and the
+    other rows counted by frequency: they go to no fact, as the five frequency facts never held them (GUS BDL and DBW
+    keep periods the calendar cannot place as frequency X without a date_key). None when no row is left."""
+    from warehouse import entity
+
+    files = ", ".join("'" + str(p).replace("'", "") + "'" for p in inputs)
+    words = str(frequencies).replace("'", "")
+    target = work_dir / "build.parquet"
+    con = entity._connect(memory, str(work_dir))
+    try:
+        others = dict(
+            con.execute(
+                f"select coalesce(frequency, 'null'), count(*) from read_parquet([{files}]) "
+                f"where frequency is null or frequency not in (select frequency from read_parquet('{words}')) "
+                "group by 1"
+            ).fetchall()
+        )
+        kept = con.execute(
+            f"select count(*) from read_parquet([{files}]) "
+            f"where frequency in (select frequency from read_parquet('{words}'))"
+        ).fetchone()[0]
+        if kept and others:
+            con.execute(
+                f"COPY (select * from read_parquet([{files}]) "
+                f"where frequency in (select frequency from read_parquet('{words}'))) "
+                f"TO '{str(target).replace(chr(39), '')}' "
+                f"(FORMAT PARQUET, COMPRESSION ZSTD, ROW_GROUP_SIZE {ob.ROW_GROUP})"
+            )
+    finally:
+        con.close()
+    if not kept:
+        return None, others
+    return (str(target) if others else inputs), others
+
+
 def work(item: dict[str, Any], paths: dict[str, str], dataset: str, memory: str, tmp_root: str, prefix: str) -> dict:
     """One curated block: its build files read once, the combination keys, the fact projection with its checks, the
     split into one sorted file per subject fact (grain both ways), and the uploads. Runs in a worker process."""
@@ -320,6 +362,11 @@ def work(item: dict[str, Any], paths: dict[str, str], dataset: str, memory: str,
             inputs = ob.scan_local(item["scan"], work_dir)
         else:
             inputs = ob.fetch(client, {"build": item["paths"]}, work_dir)["build"]
+        inputs, out["no_fact_frequency"] = fact_frequency_rows(inputs, paths["fact_frequency"], work_dir, memory)
+        recipe = f"{item['recipe']}.0"
+        if inputs is None:  # no row of a frequency with a fact (e.g. only GUS's unplaced periods, X)
+            out.update(status="ok", fact_uris={}, fact_rows={}, unassigned=0, recipe=recipe)
+            return out
         replace = {ob.DATASET_MARK: dataset} if dataset != ob.DATASET_MARK else {}
         try:
             combinations = work_dir / "combinations.parquet"
@@ -424,6 +471,7 @@ def run(argv=None) -> dict[str, Any]:
     rows_by_fact: dict[str, int] = {}
     unassigned: dict[str, int] = {}
     unassigned_detail: list[list] = []
+    no_fact_frequency: dict[str, int] = {}  # build rows of a frequency without a fact word (GUS's unplaced X)
     try:
         p = plan(cat, namespace, only, lookup_dir)
         held = {name: set(blocks) for name, blocks in p["held_by_fact"].items()}  # kept current by commit()
@@ -462,6 +510,8 @@ def run(argv=None) -> dict[str, Any]:
             pending = []
 
         def account(result: dict[str, Any]) -> None:
+            for frequency, rows in result.get("no_fact_frequency", {}).items():
+                no_fact_frequency[frequency] = no_fact_frequency.get(frequency, 0) + rows
             if result["status"] == "failed":
                 failed.append({"model": result["model"], "error": result["error"][:300]})
             elif result["status"] == "rejected":
@@ -541,6 +591,7 @@ def run(argv=None) -> dict[str, Any]:
         "unassigned_rows": sum(unassigned.values()),
         "unassigned_by_block": dict(sorted(unassigned.items(), key=lambda kv: -kv[1])[:10]),
         "unassigned_detail": unassigned_detail[:12],
+        "rows_without_fact_frequency": dict(sorted(no_fact_frequency.items())),
         "waiting": p["waiting"][:10],
         "empty": p["empty"][:10],
         "removed": 0 if removal_refused else len(p["gone"]),
