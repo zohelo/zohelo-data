@@ -635,21 +635,27 @@ def ensure_fact(cat, table_id: tuple[str, str]):
     try:
         table = bf.retry(lambda: cat.load_table(table_id), "fact")
     except NoSuchTableError:
-        table = bf.retry(lambda: bf.ensure_table(cat, table_id, FACT_COLUMNS, FACT_PARTITION), "create fact")
-        if "schema.name-mapping.default" not in table.properties:
-
-            def name_mapping():
-                current = cat.load_table(table_id)
-                with current.transaction() as tx:
-                    tx.set_properties(
-                        **{"schema.name-mapping.default": current.schema().name_mapping.model_dump_json()}
-                    )
-                return cat.load_table(table_id)
-
-            table = bf.retry(name_mapping, "fact name mapping")
+        table = create_retried(cat, table_id, FACT_COLUMNS, FACT_PARTITION, "fact")
         et.configure(table_id)
         return table
     return evolve(table, table_id, FACT_COLUMNS, (), "fact")
+
+
+def create_retried(cat, table_id: tuple[str, str], columns, partition, name: str):
+    """bf.ensure_table retried on a refused write request (TooManyRequestsError, HTTP 429): it loads the table first, so
+    a retry after a creation whose next request was refused finds the table; the name mapping it may then lack is set
+    here (Dev runs 48489582446 for a fact, 48547071329 for a block table)."""
+    table = bf.retry(lambda: bf.ensure_table(cat, table_id, columns, partition), f"create {name}")
+    if "schema.name-mapping.default" not in table.properties:
+
+        def name_mapping():
+            current = cat.load_table(table_id)
+            with current.transaction() as tx:
+                tx.set_properties(**{"schema.name-mapping.default": current.schema().name_mapping.model_dump_json()})
+            return cat.load_table(table_id)
+
+        table = bf.retry(name_mapping, f"{name} name mapping")
+    return table
 
 
 def export_assignment(source: str, directory: Path) -> tuple[dict[str, str], str]:
@@ -868,7 +874,7 @@ def ensure_table(cat, name: str, table_id: tuple[str, str]):
     try:
         table = bf.retry(lambda: cat.load_table(table_id), name)
     except NoSuchTableError:
-        return bf.ensure_table(cat, table_id, TABLES[name]["columns"], ENTITY)
+        return create_retried(cat, table_id, TABLES[name]["columns"], ENTITY, name)
     return evolve(table, table_id, TABLES[name]["columns"], LEGACY_COLUMNS.get(name, ()), name)
 
 
