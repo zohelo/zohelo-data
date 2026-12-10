@@ -1961,7 +1961,7 @@ def gold_shape_violations(
         "table_type": set(),
         "gold_lists": set(),
         # dbt seeds build into gold too: a code list is no fact, dimension or bridge, so a new one is a decision
-        "seeds": {f.stem for f in files if f.parent == Path("warehouse/seeds") and f.suffix == ".csv"},
+        "seeds": {f.stem for f in files if f.parent.is_relative_to(Path("warehouse/seeds")) and f.suffix == ".csv"},
     }
     details = details if details is not None else {}
     tables: dict[str, str] = {}  # table name -> model
@@ -1969,7 +1969,7 @@ def gold_shape_violations(
         if set(BREAKDOWN_JSON) & columns.get(name, set()) or breakdown_json_reader(f):
             found["breakdown_json_columns"].add(name)
         found_alias = GOLD_ALIAS.search((ROOT / f).read_text(encoding="utf-8")) if (ROOT / f).exists() else None
-        alias = yaml_aliases.get(name) or (found_alias.group(1) if found_alias else None)
+        alias = (found_alias.group(1) if found_alias else None) or yaml_aliases.get(name)  # config() wins, as in dbt
         tables[alias or name] = name
         if name.startswith("poc_metrics_"):
             found["metrics_models"].add(name)

@@ -86,7 +86,7 @@ The tables of 10 Dec that fit no type are under `grandfathered.untyped` and `gol
 phase; a name that is not on the base branch's list fails, so the lists only shrink (in a pull request's check a base
 that cannot be read fails too). Seeds (`warehouse/seeds/`, code lists that build into `gold`) are listed under
 `grandfathered.seeds` with their target (`meta` or `gold_stage`, P6); a new seed fails. A model's table name is its
-`alias` (properties-file `config` first, then the SQL), else its file name; Python models count as models. Still to build: the check that every `<source>_observations`
+`alias` (the SQL's `config()` first, then the properties file, as dbt resolves it), else its file name; Python models count as models. Still to build: the check that every `<source>_observations`
 holds 0 rows after P4's catch-up (`observations.py`, `ops/gold_keys.py`).
 
 | Grandfathered today | Target | Phase |
