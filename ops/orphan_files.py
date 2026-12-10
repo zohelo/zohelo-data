@@ -18,6 +18,7 @@ from datetime import UTC, datetime, timedelta
 import json
 import os
 from pathlib import Path
+import time
 import traceback
 from urllib.parse import urlsplit
 
@@ -30,6 +31,9 @@ LAYERS = ("02_bronze/", "03_silver/", "04_gold/", "__r2_data_catalog/")
 
 MIN_DELETE_AGE_HOURS = 24
 MAX_ORPHAN_SHARE = 0.5  # refuse --delete when orphans exceed this share of a prefix's bytes
+TABLE_ATTEMPTS = 4  # reads of one table while it is being written (table_files)
+RECHECK_SECONDS = 30  # before the tables the catalogue called missing are checked again
+SKIP_CAP = 3  # tables or namespaces outside scratch that may go missing during one scan
 
 
 def namespaces(cat, parent: tuple = ()) -> list[tuple]:
@@ -41,17 +45,21 @@ def namespaces(cat, parent: tuple = ()) -> list[tuple]:
     return found
 
 
-def referenced_files(cat) -> tuple[set[str], dict[str, str]]:
-    """Object keys of every data file referenced by any snapshot of any table, and each
-    table's folder (bucket key prefix) → table name."""
-    keys: set[str] = set()
-    folders: dict[str, str] = {}
-    for namespace in namespaces(cat):
-        # Catalog reads are retried: the scan takes ~45 min and the catalog closes idle
-        # connections, which once failed the approved --delete run before it deleted (#865).
-        for identifier in retry(lambda namespace=namespace: cat.list_tables(namespace), f"list {namespace}"):
-            table = retry(lambda identifier=identifier: cat.load_table(identifier), f"load {identifier}")
-            folders[urlsplit(table.location()).path.strip("/")] = ".".join(identifier)
+def table_files(cat, identifier) -> tuple[str, set[str]] | None:
+    """A table's folder and the object keys of every data file any of its snapshots references; None when the
+    catalogue answers that the table does not exist (an answer R2 also gives for a missing or expired credential,
+    portal/publish_index.py, so referenced_files checks every such table again before anything is deleted). A table
+    being written while it is read (a commit or a snapshot expiry removes a manifest between the load and the read)
+    is loaded and read again; one that still cannot be read stops the run."""
+    from pyiceberg.exceptions import NoSuchNamespaceError, NoSuchTableError
+
+    for attempt in range(TABLE_ATTEMPTS):
+        try:
+            table = retry(lambda: cat.load_table(identifier), f"load {identifier}")
+        except (NoSuchTableError, NoSuchNamespaceError):
+            return None
+        try:
+            keys: set[str] = set()
             # Manifests read directly: table.inspect.all_files() decodes column bounds and
             # fails on bounds truncated inside a UTF-8 character (Polish names, pyiceberg 0.12).
             seen: set[str] = set()
@@ -62,7 +70,83 @@ def referenced_files(cat) -> tuple[set[str], dict[str, str]]:
                     seen.add(manifest.manifest_path)
                     for entry in manifest.fetch_manifest_entry(table.io, discard_deleted=False):
                         keys.add(urlsplit(entry.data_file.file_path).path.lstrip("/"))
-    return keys, folders
+            return urlsplit(table.location()).path.strip("/"), keys
+        except OSError:
+            if attempt == TABLE_ATTEMPTS - 1:
+                raise
+            print(json.dumps({"status": "table_reread", "table": ".".join(identifier), "attempt": attempt + 1}))
+            time.sleep(30 * (attempt + 1))
+    raise RuntimeError(f"{identifier}: not read")  # not reached: the last attempt returns or raises
+
+
+def listed_tables(cat) -> tuple[set[tuple], set[tuple]]:
+    """Every table of every namespace, and the namespaces the catalogue answered do not exist."""
+    from pyiceberg.exceptions import NoSuchNamespaceError
+
+    tables: set[tuple] = set()
+    missing: set[tuple] = set()
+    for namespace in namespaces(cat):
+        # Catalog reads are retried: the scan takes ~45 min and the catalog closes idle
+        # connections, which once failed the approved --delete run before it deleted (#865).
+        try:
+            tables |= {tuple(i) for i in retry(lambda n=namespace: cat.list_tables(n), f"list {namespace}")}
+        except NoSuchNamespaceError:
+            missing.add(tuple(namespace))
+    return tables, missing
+
+
+def scratch(name: tuple) -> bool:
+    """A Dev trial's scratch namespace or a dbt swap's temporary table, which are dropped while a scan runs."""
+    return name[0].startswith("zz_dev_") or name[-1].endswith(("__dbt_tmp", "__dbt_backup"))
+
+
+def referenced_files(cat) -> tuple[set[str], dict[str, str], list[str]]:
+    """Object keys of every data file referenced by any snapshot of any table, each table's folder (bucket key
+    prefix) → table name, and the tables and namespaces that were dropped while the scan ran.
+    A table or namespace the catalogue calls missing is checked again after a wait against a fresh listing of every
+    namespace; that listing also catches a table renamed during the scan (it is read under its new name). More than
+    SKIP_CAP such names outside the scratch ones, or one that the fresh listing still holds but cannot be read, stops
+    the run before anything is deleted: a 404 may be a failed credential, and skipping a live table would make its
+    files look orphaned."""
+    keys: set[str] = set()
+    folders: dict[str, str] = {}
+    seen: set[tuple] = set()
+    skipped: set[tuple] = set()
+
+    def scan(identifier: tuple) -> bool:
+        found = table_files(cat, identifier)
+        if found is None:
+            return False
+        folders[found[0]] = ".".join(identifier)
+        keys.update(found[1])
+        seen.add(identifier)
+        return True
+
+    first, missing_first = listed_tables(cat)
+    for namespace in sorted(missing_first):  # its tables, if it still exists, are in the fresh listing below
+        print(json.dumps({"status": "skipped_missing", "name": ".".join(namespace)}), flush=True)
+    for identifier in sorted(first):
+        if not scan(identifier):
+            skipped.add(identifier)
+            print(json.dumps({"status": "skipped_missing", "name": ".".join(identifier)}), flush=True)
+    time.sleep(RECHECK_SECONDS)
+    again, missing_again = listed_tables(cat)
+    live_missing = sorted(".".join(n) for n in missing_again if not scratch(n))
+    if live_missing:  # a namespace that answers 404 twice may hold live tables (a credential failure looks the same)
+        raise RuntimeError(f"namespaces {live_missing} cannot be listed; nothing is deleted")
+    for identifier in sorted(again - seen):  # skipped ones still listed, and tables created or renamed meanwhile
+        if not scan(identifier):
+            if scratch(identifier):  # a dbt swap's temporary table dropped after the listing
+                skipped.add(identifier)
+                continue
+            raise RuntimeError(f"{'.'.join(identifier)} is listed but cannot be loaded; nothing is deleted")
+    gone = sorted(".".join(n) for n in skipped - again - seen if not scratch(n))
+    if len(gone) > SKIP_CAP:
+        raise RuntimeError(
+            f"{len(gone)} tables or namespaces went missing during the scan ({gone[:5]} ...); a 404 "
+            "may be a failed credential: nothing is deleted"
+        )
+    return keys, folders, sorted(".".join(n) for n in (skipped - seen) | missing_again)
 
 
 def main(argv=None) -> int:
@@ -75,7 +159,7 @@ def main(argv=None) -> int:
     if args.delete and args.min_age_hours < MIN_DELETE_AGE_HOURS:
         parser.error(f"--delete needs --min-age-hours >= {MIN_DELETE_AGE_HOURS}")
     client, bucket = s3(), req("STORAGE_LAKEHOUSE_BUCKET_NAME")
-    keys, folders = referenced_files(catalog())
+    keys, folders, skipped = referenced_files(catalog())
     cutoff = datetime.now(UTC) - timedelta(hours=args.min_age_hours)
 
     orphans, young = [], 0
@@ -128,6 +212,7 @@ def main(argv=None) -> int:
         by_folder[folder][1] += orphan["bytes"]
     result = {
         "referenced_files": len(keys),
+        "skipped_missing": skipped,
         "orphans": len(orphans),
         "orphan_gb": round(sum(o["bytes"] for o in orphans) / 1e9, 3),
         "skipped_younger_than_min_age": young,
