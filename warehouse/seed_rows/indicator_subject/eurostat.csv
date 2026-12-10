@@ -442,38 +442,44 @@ eurostat,eurostat:TIN00196:%,business.tourism,"Eurostat table of contents: Indus
 eurostat,eurostat:TIPSBD%,finance.money_banking,Eurostat dataset prefix: 4 of 4 activated datasets with it are in subject area external_financial (e.g. TIPSBD10: MIP scoreboard code family TIPSBD (not in the table of contents))
 eurostat,eurostat:TIPSBP%,economy.trade_bop,Eurostat dataset prefix: 32 of 32 activated datasets with it are in subject area external_financial (e.g. TIPSBP10: MIP scoreboard code family TIPSBP (not in the table of contents))
 eurostat,eurostat:TIPSCP%,economy.prices,Eurostat dataset prefix: 1 of 1 activated datasets with it are in subject area prices (e.g. TIPSCP10: table of contents: Economy and finance / Prices / Harmonised index of consumer prices (HICP) / Harmonised index of consumer prices (HICP) - ECOICOP ver.2)
-eurostat,eurostat:TIPSEN%,economy.national_accounts,Eurostat dataset prefix: 1 of 1 activated datasets with it are in subject area national_accounts (e.g. TIPSEN10: table of contents: Economy and finance / National accounts (ESA 2010) / Annual national accounts / GDP and components)
+eurostat,eurostat:TIPSEN%,economy.trade_bop,Aligned with the MIPS_SA subject of the same MIP indicator (TIPSEN10 → economy.trade_bop; #3665 follow-up of #3671)
 eurostat,eurostat:TIPSER%,finance.fx_gold,Eurostat dataset prefix: 5 of 5 activated datasets with it are in subject area external_financial (e.g. TIPSER10: MIP scoreboard code family TIPSER (not in the table of contents))
 eurostat,eurostat:TIPSEX%,economy.national_accounts,Eurostat dataset prefix: 5 of 5 activated datasets with it are in subject area national_accounts (e.g. TIPSEX10: family stem TIPSEX: 1 of 1 datasets in the TOC are national_accounts)
+eurostat,eurostat:TIPSEX10:%,economy.trade_bop,Aligned with the MIPS_SA subject of the same MIP indicator (TIPSEX10 → economy.trade_bop; #3665 follow-up of #3671)
+eurostat,eurostat:TIPSEX11:%,economy.trade_bop,Aligned with the MIPS_SA subject of the same MIP indicator (TIPSEX11 → economy.trade_bop; #3665 follow-up of #3671)
+eurostat,eurostat:TIPSEX13:%,economy.trade_bop,Aligned with the MIPS_SA subject of the same MIP indicator (TIPSEX13 → economy.trade_bop; #3665 follow-up of #3671)
 eurostat,eurostat:TIPSFS%,finance.money_banking,Eurostat dataset prefix: 11 of 11 activated datasets with it are in subject area external_financial (e.g. TIPSFS10: MIP scoreboard code family TIPSFS (not in the table of contents))
 eurostat,eurostat:TIPSGO%,finance.public_finance,Eurostat dataset prefix: 3 of 3 activated datasets with it are in subject area public_finance (e.g. TIPSGO10: MIP scoreboard code family TIPSGO (not in the table of contents))
 eurostat,eurostat:TIPSHO10:%,housing.housing,Eurostat table of contents: Cross cutting topics / Cross cutting topics / Housing / Economy and finance / Prices / Housing price and sales statistics
-eurostat,eurostat:TIPSHO20:%,economy.prices,Eurostat MIP scoreboard code family TIPSHO (not in the table of contents)
+eurostat,eurostat:TIPSHO20:%,housing.housing,Aligned with the MIPS_SA subject of the same MIP indicator (TIPSHO20 → housing.housing; #3665 follow-up of #3671)
 eurostat,eurostat:TIPSHO30:%,housing.housing,Eurostat table of contents: Cross cutting topics / Cross cutting topics / Housing / Economy and finance / Prices / Housing price and sales statistics
 eurostat,eurostat:TIPSHO40:%,housing.housing,Eurostat table of contents: Cross cutting topics / Cross cutting topics / Housing / Economy and finance / Prices / Housing price and sales statistics
 eurostat,eurostat:TIPSHO41:%,economy.national_accounts,Eurostat table of contents: Economy and finance / National accounts (ESA 2010) / Quarterly national accounts / GDP and components
-eurostat,eurostat:TIPSHO50:%,economy.national_accounts,Eurostat table of contents: Economy and finance / National accounts (ESA 2010) / Annual national accounts / Population and employment in national accounts
-eurostat,eurostat:TIPSHO60:%,economy.prices,Eurostat table of contents: Economy and finance / Prices / Real estate prices / Residential real estate / Residential real estate
+eurostat,eurostat:TIPSHO50:%,housing.land,Aligned with the MIPS_SA subject of the same MIP indicator (TIPSHO50 → housing.land; #3665 follow-up of #3671)
+eurostat,eurostat:TIPSHO60:%,housing.housing,Aligned with the MIPS_SA subject of the same MIP indicator (TIPSHO60 → housing.housing; #3665 follow-up of #3671)
 eurostat,eurostat:TIPSII%,economy.trade_bop,Eurostat dataset prefix: 20 of 20 activated datasets with it are in subject area external_financial (e.g. TIPSII10: MIP scoreboard code family TIPSII (not in the table of contents))
 eurostat,eurostat:TIPSII10:PC_GDP,economy.trade_bop,"KPI niip_gdp (Net international investment position, draft): subgroup economy.trade_bop"
 eurostat,eurostat:TIPSLC%,labour.income_living,Eurostat dataset prefix: 4 of 4 activated datasets with it are in subject area living_conditions (e.g. TIPSLC10: family stem TIPSLC: 1 of 1 datasets in the TOC are living_conditions)
 eurostat,eurostat:TIPSLM100:%,labour.employment,Eurostat table of contents: Population and social conditions / Labour market / Employment and unemployment (Labour force survey) / LFS main indicators / Employment and labour force - LFS adjusted series
-eurostat,eurostat:TIPSLM10:%,economy.national_accounts,Eurostat table of contents: Economy and finance / National accounts (ESA 2010) / Annual national accounts / Labour and capital productivity / Labour and capital productivity for total economy by industry
+eurostat,eurostat:TIPSLM10:%,labour.wages,Aligned with the MIPS_SA subject of the same MIP indicator (TIPSLM10 → labour.wages; #3665 follow-up of #3671)
 eurostat,eurostat:TIPSLM13:%,economy.national_accounts,Eurostat table of contents: Economy and finance / National accounts (ESA 2010) / Annual national accounts / GDP and components
 eurostat,eurostat:TIPSLM14:%,economy.national_accounts,Eurostat table of contents: Economy and finance / National accounts (ESA 2010) / Quarterly national accounts / GDP and components
 eurostat,eurostat:TIPSLM15:%,labour.employment,Eurostat MIP scoreboard code family TIPSLM (not in the table of contents)
 eurostat,eurostat:TIPSLM16:%,labour.employment,Eurostat MIP scoreboard code family TIPSLM (not in the table of contents)
-eurostat,eurostat:TIPSLM20:%,economy.national_accounts,Eurostat table of contents: Economy and finance / National accounts (ESA 2010) / Annual national accounts / Labour and capital productivity / Labour and capital productivity for total economy by industry
-eurostat,eurostat:TIPSLM40:%,economy.national_accounts,Eurostat table of contents: Economy and finance / National accounts (ESA 2010) / Quarterly national accounts / Labour productivity and capital formation
+eurostat,eurostat:TIPSLM20:%,labour.wages,Aligned with the MIPS_SA subject of the same MIP indicator (TIPSLM20 → labour.wages; #3665 follow-up of #3671)
+eurostat,eurostat:TIPSLM40:%,labour.wages,"Aligned with the MIPS_SA subject of the same MIP indicator (TIPSLM40 (unit labour cost, as TIPSLM10/20) → labour.wages; #3665 follow-up of #3671)"
 eurostat,eurostat:TIPSLM50:%,labour.employment,Eurostat MIP scoreboard code family TIPSLM (not in the table of contents)
 eurostat,eurostat:TIPSLM60:%,labour.employment,Eurostat MIP scoreboard code family TIPSLM (not in the table of contents)
-eurostat,eurostat:TIPSLM70:%,society.time_use,Eurostat table of contents: Cross cutting topics / Cross cutting topics / Quality of life / Productive or other main activity / Quantity of employment / Employment and unemployment
+eurostat,eurostat:TIPSLM70:%,labour.employment,Aligned with the MIPS_SA subject of the same MIP indicator (TIPSLM70 → labour.employment; #3665 follow-up of #3671)
 eurostat,eurostat:TIPSLM80:%,labour.employment,Eurostat MIP scoreboard code family TIPSLM (not in the table of contents)
 eurostat,eurostat:TIPSLM90:%,labour.employment,Eurostat MIP scoreboard code family TIPSLM (not in the table of contents)
 eurostat,eurostat:TIPSNA%,economy.national_accounts,Eurostat dataset prefix: 12 of 12 activated datasets with it are in subject area national_accounts (e.g. TIPSNA10: table of contents: Economy and finance / National accounts (ESA 2010) / Annual national accounts / GDP and components)
+eurostat,eurostat:TIPSNA30:%,economy.trade_bop,Aligned with the MIPS_SA subject of the same MIP indicator (TIPSNA30 → economy.trade_bop; #3665 follow-up of #3671)
+eurostat,eurostat:TIPSNA60:%,labour.employment,Aligned with the MIPS_SA subject of the same MIP indicator (TIPSNA60 → labour.employment; #3665 follow-up of #3671)
+eurostat,eurostat:TIPSNA70:%,labour.employment,Aligned with the MIPS_SA subject of the same MIP indicator (TIPSNA70 → labour.employment; #3665 follow-up of #3671)
 eurostat,eurostat:TIPSNF%,economy.national_accounts,Eurostat dataset prefix: 2 of 2 activated datasets with it are in subject area national_accounts (e.g. TIPSNF10: MIP scoreboard code family TIPSNF (not in the table of contents))
-eurostat,eurostat:TIPSPC%,economy.national_accounts,Eurostat dataset prefix: 12 of 12 activated datasets with it are in subject area national_accounts (e.g. TIPSPC10: table of contents: Economy and finance / National accounts (ESA 2010) / Annual national accounts / GDP and components)
-eurostat,eurostat:TIPSPD%,economy.national_accounts,Eurostat dataset prefix: 14 of 14 activated datasets with it are in subject area national_accounts (e.g. TIPSPD10: table of contents: Economy and finance / National accounts (ESA 2010) / Annual national accounts / GDP and components)
+eurostat,eurostat:TIPSPC%,finance.money_banking,Aligned with the MIPS_SA subject of the same MIP indicator (TIPSPC* → finance.money_banking; #3665 follow-up of #3671)
+eurostat,eurostat:TIPSPD%,finance.money_banking,Aligned with the MIPS_SA subject of the same MIP indicator (TIPSPD* → finance.money_banking; #3665 follow-up of #3671)
 eurostat,eurostat:TIPSST%,education.science,Eurostat dataset prefix: 1 of 1 activated datasets with it are in subject area education (e.g. TIPSST10: MIP scoreboard code family TIPSST (not in the table of contents))
 eurostat,eurostat:TIPSUN%,labour.employment,Eurostat dataset prefix: 3 of 3 activated datasets with it are in subject area labour_market (e.g. TIPSUN10: MIP scoreboard code family TIPSUN (not in the table of contents))
 eurostat,eurostat:TOUR%,business.tourism,"Eurostat dataset prefix: 134 of 134 activated datasets with it are in subject area enterprises (e.g. TOUR_CAP_NAT: table of contents: Industry, trade and services / Tourism / Tourism industries - annual data / Capacity of tourist accommodation establishments)"

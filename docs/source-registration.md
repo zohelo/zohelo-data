@@ -21,7 +21,7 @@ code lists every source adds rows to followed on 13 November (D36, below).
 | `docs/sources.md` | `docs/sources/<source>.md` (the same section, as its own file) | – |
 | the value-range test: a row of `bounds` (`warehouse/tests/kpi_value_range.sql` since D51) | `warehouse/macros/value_range/<source>.sql`: `poc_value_range__<source>()` with the bounds | the test finds the macros by name (below, "Value ranges") |
 | `warehouse/seeds/source.csv`, `licence.csv`, `kpi.csv`, `kpi_measure.csv`, `kpi_v2_map.csv`, `unit.csv`, `unit_map.csv`, `unit_decimals.csv` | `warehouse/seed_rows/<list>/<source>.csv` (the list's header, then the source's rows; D36, below) | the model `warehouse/models/gold/seed_rows/<list>.sql` reads every CSV file of the folder; Python reads `warehouse/seed_rows.py` `rows()` |
-| `warehouse/observations.py`, `SOURCES`: the per-block Gold entry of a source whose Silver is dbt tables | `gold_observations:` in `ingestion/sources/<source>.yaml` (tables and build stages, `geo_map`, lookups; [gold-coverage.md](gold-coverage.md)) | `observations.py` reads every source's YAML (`declared_entry()`) |
+| `warehouse/observations.py`, `SOURCES`: the per-block Gold entry of a source whose Silver is dbt tables | `gold_observations:` in `ingestion/sources/<source>.yaml` (tables and build stages, `geo_map`, lookups, `breakdown_dataset`; [gold-coverage.md](gold-coverage.md)) | `observations.py` reads every source's YAML (`declared_entry()`) |
 | `docs/gold-coverage.md`, decision 5: a per-block source's measure-key bullet and its cells bullet | a section "Gold by rule" in `docs/sources/<source>.md` | – |
 | `ingestion/register.yaml`: the source's entry in one list of every entry | `ingestion/register/<id lower>.yaml` (the entry as its own file; D42) | readers use `ingestion/common/register.py` `entries()` |
 | `warehouse/seeds/_seeds.yml`: the properties (description, `column_types`, tests) of a dbt seed that one source owns | `warehouse/seeds/_<source_system>.yml` (`version: 2`, `seeds:`); the CSV is its own file `warehouse/seeds/<seed>.csv` and the table is in the source's `gold:` | dbt reads every YAML file under `seeds/`; `repo_check` (`seed files`, below) |
@@ -70,6 +70,10 @@ example as (
   breakdown dimensions. Its value equals or starts with `<source_system>:<block_id>:`
   (`tests/dim_breakdown_dataset_key.sql`); un_sdg declares `'measure_key'`. Without it the dataset is
   `<source_system>:<block_id>`. `block_id`, the build stage, `dim_measure` and coverage are unchanged by it.
+  A per-block (D35) source declares the same under `gold_observations:` in its `ingestion/sources/<source>.yaml`
+  (`breakdown_dataset: "<expression>"`, [gold-coverage.md](gold-coverage.md) section 2; gus_psr2020 declares its
+  table): `warehouse/observations.py` puts it in place of the block's key in the combination dimension, the series
+  and the fact rows; the expression must be constant within a series, or the block is rejected.
 - `poc_geography__<source>()` is optional (a source without areas maps to `_Z` in its build stage). It
   holds CTE text: one CTE named `<source_system>` with `source_system, source_code, geography_key`, helper
   CTEs named `<source_system>_<x>`. It is placed right after `geo`, so it may read `geo` and any `ref()`,
