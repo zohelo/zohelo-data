@@ -38,6 +38,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import traceback
 
@@ -141,20 +142,27 @@ def files(paths: list[str]) -> str:
 
 
 def cleanup(cat, client, ns: str) -> dict:
+    """Drop every table of the scratch namespace, the namespace and its objects. The catalogue limits write requests
+    (TooManyRequestsError on drop_table, Dev run 48485744057): one drop at a time, paced, retried until none is left."""
     bucket = req("STORAGE_LAKEHOUSE_BUCKET_NAME")
-    gone = {"tables": 0, "objects": 0}
-    for _ in range(3):
-        listed = [t[1] for t in cat.list_tables(ns)] if (ns,) in cat.list_namespaces() else []
+    gone = {"tables": 0, "objects": 0, "errors": {}}
+    for attempt in range(15):
+        listed = cat.list_tables(ns) if (ns,) in cat.list_namespaces() else []
         if not listed:
             break
-        for name in listed:
-            with contextlib.suppress(Exception):
-                cat.drop_table((ns, name))
+        for table_id in listed:
+            try:
+                cat.drop_table(table_id)
                 gone["tables"] += 1
-        time.sleep(5)
+            except Exception as exc:
+                key = type(exc).__name__
+                gone["errors"][key] = gone["errors"].get(key, 0) + 1
+            time.sleep(0.5)
+        time.sleep(min(10 * (attempt + 1), 60))
     for _ in range(6):
         with contextlib.suppress(Exception):
-            cat.drop_namespace(ns)
+            if (ns,) in cat.list_namespaces():
+                cat.drop_namespace(ns)
         if (ns,) not in cat.list_namespaces():
             break
         time.sleep(10)
@@ -168,12 +176,14 @@ def cleanup(cat, client, ns: str) -> dict:
         for p in client.get_paginator("list_objects_v2").paginate(Bucket=bucket, Prefix=ns + "/")
     )
     gone["namespace_left"] = (ns,) in cat.list_namespaces()
+    gone["tables_left"] = len(cat.list_tables(ns)) if gone["namespace_left"] else 0
     return gone
 
 
 # ---- catalogue requests and commit retries ----
 
 COUNTS: dict[str, int] = {}
+LOCK = threading.Lock()
 RETRIES = {"pyiceberg": 0}
 
 
@@ -184,10 +194,16 @@ def instrument() -> list[dict]:
     base = req("STORAGE_LAKEHOUSE_CATALOG_URL").rstrip("/")
     original = requests.Session.request
 
+    local = threading.local()
+
     def request(self, method, url, *args, **kwargs):
         if str(url).startswith(base):
             kind = "commit" if method.upper() == "POST" and "/tables/" in str(url) else f"{method.upper()}"
-            COUNTS[kind] = COUNTS.get(kind, 0) + 1
+            with LOCK:
+                COUNTS[kind] = COUNTS.get(kind, 0) + 1
+            mine = getattr(local, "counts", None)
+            if mine is not None:
+                mine[kind] = mine.get(kind, 0) + 1
         return original(self, method, url, *args, **kwargs)
 
     requests.Session.request = request
@@ -195,19 +211,21 @@ def instrument() -> list[dict]:
     replace = et.replace
 
     def counted(cat, table_id, entity_column, wanted, stats_columns, operation, chunk_size=et.CHUNK):
-        before = dict(COUNTS)
+        local.counts = {}  # the requests of this thread's call (commits run side by side, COMMIT_THREADS)
         started = time.monotonic()
-        out = replace(cat, table_id, entity_column, wanted, stats_columns, operation, chunk_size)
-        calls.append(
-            {
-                "table": table_id[1],
-                "entities": len(wanted),
-                "seconds": round(time.monotonic() - started, 2),
-                "requests": {
-                    k: COUNTS.get(k, 0) - before.get(k, 0) for k in COUNTS if COUNTS.get(k, 0) != before.get(k, 0)
-                },
-            }
-        )
+        try:
+            out = replace(cat, table_id, entity_column, wanted, stats_columns, operation, chunk_size)
+        finally:
+            mine, local.counts = local.counts, None
+        with LOCK:
+            calls.append(
+                {
+                    "table": table_id[1],
+                    "entities": len(wanted),
+                    "seconds": round(time.monotonic() - started, 2),
+                    "requests": mine,
+                }
+            )
         return out
 
     et.replace = counted
@@ -399,7 +417,7 @@ def b_checks(con, source: str, blocks: list[str], b: dict) -> dict:
     if not rows or not meas:
         return {"missing": True}
     con.execute(f"create or replace temp table m as select * from {files(meas)}")
-    one = lambda q: con.execute(q).fetchone()  # noqa: E731
+    one = lambda q, params=None: con.execute(q, params).fetchone() if params else con.execute(q).fetchone()  # noqa: E731
     out = {
         "measures (rows, null new columns)": one(
             "select count(*), count(*) filter (where indicator_sk is null or source_sk is null or unit_sk is null or "
@@ -765,8 +783,28 @@ def production_sizes(cat) -> dict:
     return out
 
 
-def projections(plan_: dict, a_built: dict, b_built: dict, a_states: dict, b_states: dict, sizes: dict) -> dict:
+def projections(
+    plan_: dict, a_built: dict, b_built: dict, a_states: dict, b_states: dict, sizes: dict, a_out: dict, b_out: dict
+) -> dict:
     out: dict = {}
+    phases = ("read", "sql", "write")
+    out["worker seconds (read+sql+write) A, B, B/A; commit seconds A, B; run minutes A, B"] = {
+        s: [
+            sum((a_out[s].get("worker_seconds") or {}).get(k, 0) for k in phases),
+            sum((b_out[s].get("worker_seconds") or {}).get(k, 0) for k in phases),
+            round(
+                sum((b_out[s].get("worker_seconds") or {}).get(k, 0) for k in phases)
+                / max(sum((a_out[s].get("worker_seconds") or {}).get(k, 0) for k in phases), 1),
+                3,
+            ),
+            a_out[s].get("commit_seconds"),
+            b_out[s].get("commit_seconds"),
+            a_out[s].get("minutes"),
+            b_out[s].get("minutes"),
+        ]
+        for s in plan_
+        if s in a_out and s in b_out
+    }
     for source in plan_:
         a = {r["block"]: r for r in a_built.get(source, [])}
         b = {r["block"]: r for r in b_built.get(source, [])}
@@ -809,9 +847,8 @@ def projections(plan_: dict, a_built: dict, b_built: dict, a_states: dict, b_sta
     for source, entry in sizes.items():
         base = entry["observations"] + entry["measures"]
         today += base
-        ratio = out.get(source, {}).get(
-            "observations+measures bytes (A) vs observations+facts+measures (B), ratio"
-        ) or (pooled_ratio if source not in BIG else 1.0)
+        measured = out.get(source, {}).get("observations+measures bytes (A) vs observations+facts+measures (B), ratio")
+        ratio = (measured[2] if measured and measured[2] else None) or (pooled_ratio if source not in BIG else 1.0)
         growth += base * (ratio - 1)
     out["storage"] = {
         "production observations+measures bytes (all per-block sources)": today,
@@ -893,7 +930,8 @@ def main() -> int:
             },
         )
         a_out, a_built, b_out, b_built = {}, {}, {}, {}
-        for source, item in plan_.items():
+        calls_before_b = len(calls)  # run A is a subprocess: only run B's replace calls are counted here
+        for source, item in plan_.items():  # A then B per source, so both see the same conditions
             try:
                 a_out[source], a_built[source] = run_old(source, item["sample"], NA)
             except Exception as exc:
@@ -902,8 +940,6 @@ def main() -> int:
                 f"run A {source} ({minutes()} min)",
                 brief(a_out[source]) if "error" not in a_out[source] else a_out[source],
             )
-        calls_before_b = len(calls)
-        for source, item in plan_.items():
             commits_before = len(calls)
             try:
                 b_out[source], b_built[source] = run_new(source, item["sample"], NB)
@@ -921,7 +957,19 @@ def main() -> int:
             "p4w 2 runs",
             {
                 s: {
-                    "A": {k: a_out[s].get(k) for k in ("result", "built", "rejected", "failed", "rows", "minutes")},
+                    "A": {
+                        k: a_out[s].get(k)
+                        for k in (
+                            "result",
+                            "built",
+                            "rejected",
+                            "failed",
+                            "rows",
+                            "minutes",
+                            "commit_seconds",
+                            "worker_seconds",
+                        )
+                    },
                     "B": {
                         k: b_out[s].get(k)
                         for k in (
@@ -932,6 +980,8 @@ def main() -> int:
                             "rows",
                             "rows_in_facts",
                             "minutes",
+                            "commit_seconds",
+                            "worker_seconds",
                             "rejected_blocks",
                             "failed_blocks",
                         )
@@ -1056,9 +1106,13 @@ def main() -> int:
             },
         )
         lay = layouts(connect(), plan_, b_states, a_states) if minutes() < 290 else {"skipped": minutes()}
+        log("layouts", lay)
         sizes = production_sizes(cat)
-        proj = projections(plan_, a_built, b_built, a_states, b_states, sizes)
         log("production sizes", sizes)
+        try:
+            proj = projections(plan_, a_built, b_built, a_states, b_states, sizes, a_out, b_out)
+        except Exception as exc:
+            proj = {"error": f"{type(exc).__name__}: {str(exc)[:400]}", "trace": traceback.format_exc()[-1200:]}
         note("p4w 7 layouts and projections", {"layouts": lay, **proj})
         result = {"ok": True}
     except Exception as exc:

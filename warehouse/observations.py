@@ -109,6 +109,7 @@ SERIAL_BYTES_PER_MINUTE = 6_000_000
 # Storage requests of one block sent at once (downloads of its files, uploads of its four Gold files). With
 # 3 workers at most 12 requests are open at once.
 IO_THREADS = 4
+COMMIT_THREADS = 4  # tables committed side by side (the subject facts and the per-block tables before measures)
 MAP_DIGEST = "zohelo.geography_map_digest"  # on gold.<source>_geography: the map its rows were last checked against
 # A DBW file id is <indicator>_<cross-section>_<presentation>_<periodicity>[_<year>]_pl; 570 yearly files
 # are named <indicator>_<cross-section>_<presentation>_<year>_282_pl instead (282 is the period "rok").
@@ -1400,31 +1401,55 @@ def fetch(client, files: dict[str, list[str]], directory: Path) -> dict[str, lis
 
 def split_rows(work_dir: Path, memory: str) -> dict[str, int]:
     """The block's fact rows (rows.parquet, gold_observations.sql) checked and split: the grain both ways (series_key
-    one to one with indicator_sk, geography_sk, breakdown_sk, so with series_key × date_key unique, checked by the
-    projection, the key columns are unique too; a block that breaks it is rejected), then one file per table the
-    rows go to (`fact_table`: a subject fact, or `observations`), each with that table's columns and sorted by
-    FACT_SORT. Returns table -> rows."""
+    one to one with (indicator_sk, geography_sk, breakdown_sk): as many distinct pairs of the two as of each, so with
+    series_key × date_key unique, checked by the projection, the key columns are unique too; a block that breaks it is
+    rejected), then one file per table the rows go to (`fact_table`: a subject fact, or `observations`), each with
+    that table's columns and sorted by FACT_SORT. A column that holds one value in the whole block (source_system,
+    block_id, gold_block, source_sk always; often the version, the file digest, the unit) is written as that value
+    after the sort instead of being carried through it: the same rows in the same order, and a sort of wide rows
+    that spills to disk less. Returns table -> rows."""
     from warehouse import entity
 
     rows = str(work_dir / "rows.parquet").replace("'", "''")
     con = entity._connect(memory, str(work_dir))
     try:
-        series, keys = con.execute(
-            "select count(distinct series_key), count(distinct (indicator_sk, geography_sk, breakdown_sk)) "
-            f"from read_parquet('{rows}')"
+        pairs, series, keys = con.execute(
+            "select count(*), count(distinct series_key), count(distinct (indicator_sk, geography_sk, breakdown_sk)) "
+            "from (select distinct series_key, indicator_sk, geography_sk, breakdown_sk "
+            f"from read_parquet('{rows}'))"
         ).fetchone()
-        if series != keys:
+        if not pairs == series == keys:
             raise entity.EntityModelError(
-                f"grain both ways: {series} series_key for {keys} (indicator_sk, geography_sk, breakdown_sk)"
+                f"grain both ways: {series} series_key and {keys} (indicator_sk, geography_sk, breakdown_sk) "
+                f"in {pairs} distinct pairs"
             )
         counts = dict(con.execute(f"select fact_table, count(*) from read_parquet('{rows}') group by 1").fetchall())
+        kinds = dict(FACT_COLUMNS) | dict(TABLES["observations"]["columns"])
+        candidates = [c for c, kind in kinds.items() if c not in FACT_SORT and kind in ("VARCHAR", "BIGINT")]
+        checks = ", ".join(
+            f"min({c}) is not distinct from max({c}) and count({c}) in (0, count(*)), min({c})" for c in candidates
+        )
+        found = con.execute(f"select {checks} from read_parquet('{rows}')").fetchone()
+        constant = {}
+        for i, column in enumerate(candidates):
+            if found[2 * i]:
+                value = found[2 * i + 1]
+                if value is None:
+                    literal = "null"
+                elif kinds[column] == "BIGINT":
+                    literal = str(int(value))
+                else:
+                    literal = "'" + str(value).replace("'", "''") + "'"
+                constant[column] = f"cast({literal} as {kinds[column]}) as {column}"
         options = f"FORMAT PARQUET, COMPRESSION ZSTD, ROW_GROUP_SIZE {ROW_GROUP}"
         for target in sorted(counts):
-            columns = TABLES["observations"]["columns"] if target == "observations" else FACT_COLUMNS
+            columns = [c for c, _ in (TABLES["observations"]["columns"] if target == "observations" else FACT_COLUMNS)]
+            carried = [c for c in columns if c not in constant]
             path = str(work_dir / f"{target}.parquet").replace("'", "''")
             con.execute(
-                f"COPY (SELECT {', '.join(c for c, _ in columns)} FROM read_parquet('{rows}') "
-                f"WHERE fact_table = '{target}' ORDER BY {', '.join(FACT_SORT)}) TO '{path}' ({options})"
+                f"COPY (SELECT {', '.join(constant.get(c, c) for c in columns)} FROM ("
+                f"SELECT {', '.join(carried)} FROM read_parquet('{rows}') "
+                f"WHERE fact_table = '{target}' ORDER BY {', '.join(FACT_SORT)})) TO '{path}' ({options})"
             )
     finally:
         con.close()
@@ -1721,8 +1746,13 @@ def run(argv=None) -> dict[str, Any]:
             commit_started = time.monotonic()
             bad = [r for r in pending if r["status"] == "rejected"]
             ok = [r for r in pending if r["status"] == "ok"]
-            # the subject facts first: each takes the blocks whose rows it gets, and gives up (an empty list) the blocks
-            # it held whose rows now go elsewhere or that left Silver; its partition is rule:<source>:<block>
+            # the subject facts and the tables other than measures first, side by side (COMMIT_THREADS: each commit is
+            # mostly the writer's own manifest I/O, and commits to different tables never conflict); measures last, as
+            # a block counts as built only when every table holds its recipe and measures (never empty) holds it only
+            # after every other table was committed. A subject fact takes the blocks whose rows it gets and gives up
+            # (an empty list) the blocks it held whose rows now go elsewhere or that left Silver; its partition is
+            # rule:<source>:<block>.
+            commits: list[tuple[tuple[str, str], str, dict[str, list[str]]]] = []
             for name in sorted({n for r in ok for n in r["fact_uris"]} | set(fact_held)):
                 wanted = {r["block"]: [r["fact_uris"][name]] for r in ok if name in r["fact_uris"]}
                 wanted.update(
@@ -1733,24 +1763,23 @@ def run(argv=None) -> dict[str, Any]:
                     continue
                 if name not in fact_ensured:
                     fact_ensured[name] = ensure_fact(cat, (namespace, name))
-                et.replace(
-                    cat,
-                    (namespace, name),
-                    FACT_PARTITION,
-                    {gold_block(source, b): uris for b, uris in wanted.items()},
-                    [FACT_PARTITION],
-                    f"{source}-gold-observations",
+                commits.append(
+                    ((namespace, name), FACT_PARTITION, {gold_block(source, b): u for b, u in wanted.items()})
                 )
                 fact_held[name] = (fact_held.get(name, set()) | {b for b, u in wanted.items() if u}) - {
                     b for b, u in wanted.items() if not u
                 }
-            # then the tables that may be empty, measures last: a block counts as built only when every table holds
-            # its recipe, and measures (never empty) holds it only after every other table was committed
-            for name in sorted(TABLES, key=lambda n: (not TABLES[n].get("may_be_empty"), n == "measures")):
+            last = []
+            for name in TABLES:
                 wanted = {r["block"]: [u for u in [r["uris"][name]] if u] for r in ok}
                 wanted.update({block: [] for block in removed or []})
                 if wanted:
-                    et.replace(cat, ids[name], ENTITY, wanted, [ENTITY], f"{source}-gold-observations")
+                    (last if name == "measures" else commits).append((ids[name], ENTITY, wanted))
+            operation = f"{source}-gold-observations"
+            with ThreadPoolExecutor(max_workers=COMMIT_THREADS) as pool:
+                list(pool.map(lambda c: et.replace(cat, c[0], c[1], c[2], [c[1]], operation), commits))
+            for table_id, column, wanted in last:
+                et.replace(cat, table_id, column, wanted, [column], operation)
             bf.record_rejections(
                 cat,
                 rejected_id,
