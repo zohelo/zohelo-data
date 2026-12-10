@@ -111,12 +111,64 @@ REGION_KEYS = ("TERC:", "BDL:", "NUTS:")
 PROBE_FILES = 200  # Silver files per query when the geography codes of waiting blocks are read
 PROBE_SHARE = 0.1  # of the run's time budget; blocks not read in that time are ordered as group 2
 
-# Columns of the three Gold tables, in the order their models select them.
+# Subject facts (Gold redesign P4, #3665 choices 3 and 4): gold.fact_<subject_area>_<frequency>, one Iceberg table per
+# statistical subject area of seeds/subject_area.csv and frequency word of ops/gold_shape.yaml subject_fact_frequencies,
+# shared by every source and feed and partitioned by gold_block (rule:<source>:<block> here; curated:<block model> for
+# the curated feed), so each feed replaces only its own blocks. The block's fact rows (gold_observations.sql) are split
+# by the subject area of their measure (gold_measures.sql, gold_measure_assignment.sql): a measure with a subject area
+# and a frequency word goes to its fact, any other stays in gold.<source>_observations; a row lives in one table.
+FACT_PARTITION = "gold_block"
+FACT_PREFIX = "rule"  # gold_block = rule:<source>:<block>
+FACT_COLUMNS: list[tuple[str, str]] = [
+    ("date_key", "DATE"),
+    ("value", "DOUBLE"),
+    ("unit_key", "VARCHAR"),
+    ("observation_status_key", "VARCHAR"),
+    ("series_key", "VARCHAR"),
+    ("measure_key", "VARCHAR"),
+    ("geography_key", "VARCHAR"),
+    ("indicator_sk", "BIGINT"),
+    ("geography_sk", "BIGINT"),
+    ("breakdown_sk", "BIGINT"),
+    ("source_sk", "BIGINT"),
+    ("unit_sk", "BIGINT"),
+    ("source_system", "VARCHAR"),
+    ("block_id", "VARCHAR"),
+    ("gold_block", "VARCHAR"),
+    ("frequency", "VARCHAR"),
+    ("period_label", "VARCHAR"),
+    ("source_version", "VARCHAR"),
+    ("raw_sha256", "VARCHAR"),
+]
+FACT_SORT = ("breakdown_sk", "measure_key", "geography_key", "series_key", "date_key")
+SUBJECT_AREAS = Path(__file__).parent / "seeds" / "subject_area.csv"
+GOLD_SHAPE = Path(__file__).parent.parent / "ops" / "gold_shape.yaml"
+ASSIGNMENT = "gold_measure_assignment"  # the subject area and additivity of each measure (prepared before measures)
+ASSIGNMENT_DIGEST = "zohelo.assignment_digest"  # on gold.<source>_measures, as MAP_DIGEST on _geography
+# Columns of the Gold tables, in the order their models select them. A table written before a column was added keeps
+# its columns and gets the new ones appended (ensure_table), so `observations` keeps its first twelve columns in place.
 TABLES: dict[str, dict[str, Any]] = {
     "observations": {
         "model": "gold_observations",
+        # split from the block's fact rows (gold_observations.sql): only the rows no subject fact takes, so a block
+        # whose every measure has a subject area holds no file here
+        "split": True,
+        "may_be_empty": True,
+        "relations": ("combinations", "measures", "subject_areas", "fact_frequency"),
         "unique_key": ("series_key", "date_key"),
-        "not_null": ("series_key", "measure_key", "geography_key", "date_key", "frequency", "value"),
+        "not_null": (
+            "series_key",
+            "measure_key",
+            "geography_key",
+            "date_key",
+            "frequency",
+            "value",
+            "breakdown_sk",
+            "fact_table",
+        ),
+        # a rule key ends `@<frequency>` and a curated hand key never does, so the two feeds of one dataset never share
+        # a series_key in a subject fact (cross-feed collision rule; tests/dim_measure_hand_key_feed.sql)
+        "reject_if": "not ends_with(measure_key, '@' || frequency)",
         "columns": [
             ("series_key", "VARCHAR"),
             ("measure_key", "VARCHAR"),
@@ -130,6 +182,14 @@ TABLES: dict[str, dict[str, Any]] = {
             ("period_label", "VARCHAR"),
             ("source_version", "VARCHAR"),
             ("raw_sha256", "VARCHAR"),
+            # P4 (#3665): the fact columns the table did not have, appended
+            ("unit_key", "VARCHAR"),
+            ("indicator_sk", "BIGINT"),
+            ("geography_sk", "BIGINT"),
+            ("breakdown_sk", "BIGINT"),
+            ("source_sk", "BIGINT"),
+            ("unit_sk", "BIGINT"),
+            ("gold_block", "VARCHAR"),
         ],
     },
     "series": {
@@ -160,8 +220,23 @@ TABLES: dict[str, dict[str, Any]] = {
     },
     "measures": {
         "model": "gold_measures",
+        "prepare": {"assignment": ASSIGNMENT},  # the subject area and additivity of each measure
+        "relations": ("subject_rows", "domains", "additivity_rows", "unit_rows", "units"),
         "unique_key": ("measure_key",),
-        "not_null": ("measure_key", "unit_key", "frequency"),
+        "not_null": (
+            "measure_key",
+            "unit_key",
+            "frequency",
+            "indicator_sk",
+            "source_sk",
+            "unit_sk",
+            "additivity",
+            "additivity_basis",
+            "domain_key",
+            "subject_area",
+        ),
+        # two pattern rows of the same, longest length (the rule of the dbt tests *_pattern_ties for curated measures)
+        "reject_if": "subject_area = '!tie' or additivity = '!tie'",
         "columns": [
             ("measure_key", "VARCHAR"),
             ("dataset_key", "VARCHAR"),
@@ -182,6 +257,14 @@ TABLES: dict[str, dict[str, Any]] = {
             ("points_total_series", "BIGINT"),
             ("source_version", "VARCHAR"),
             ("raw_sha256", "VARCHAR"),
+            # P4 (#3665 choice 5): the indicator dimension's columns, as gold.dim_indicator; appended
+            ("indicator_sk", "BIGINT"),
+            ("source_sk", "BIGINT"),
+            ("unit_sk", "BIGINT"),
+            ("additivity", "VARCHAR"),
+            ("additivity_basis", "VARCHAR"),
+            ("domain_key", "VARCHAR"),
+            ("subject_area", "VARCHAR"),
         ],
     },
 }
@@ -465,6 +548,159 @@ def table_ids(source: str, namespace: str = "gold") -> dict[str, tuple[str, str]
     return {name: (namespace, f"{source}_{name}") for name in TABLES}
 
 
+def fact_frequencies() -> dict[str, str]:
+    """Frequency code -> the word of a subject fact's name (ops/gold_shape.yaml subject_fact_frequencies, the names
+    ops/repo_check.py `gold shape` accepts)."""
+    import yaml
+
+    return {
+        str(k): str(v)
+        for k, v in yaml.safe_load(GOLD_SHAPE.read_text(encoding="utf-8"))["subject_fact_frequencies"].items()
+    }
+
+
+def statistical_subjects() -> list[str]:
+    """The subject areas a per-block measure can go to: the statistical (periodic snapshot) rows of
+    seeds/subject_area.csv."""
+    import csv
+
+    with SUBJECT_AREAS.open(encoding="utf-8", newline="") as handle:
+        return [r["subject_area"] for r in csv.DictReader(handle) if r["kind"] == "statistical"]
+
+
+def fact_names() -> list[str]:
+    """Every subject fact a block can write to: fact_<subject_area>_<frequency word>."""
+    return [f"fact_{subject}_{word}" for subject in statistical_subjects() for word in fact_frequencies().values()]
+
+
+def gold_block(source: str, block: str) -> str:
+    """The partition of a block in a subject fact (choice 3): rule:<source>:<block>."""
+    return f"{FACT_PREFIX}:{source}:{block}"
+
+
+def fact_state(table, source: str) -> dict[str, dict[str, Any]]:
+    """Block -> its files in a subject fact (the partitions rule:<source>:<block>), from the file list only."""
+    prefix = gold_block(source, "")
+    if table is None:
+        return {}
+    return {k.removeprefix(prefix): v for k, v in et.state(table, FACT_PARTITION).items() if k and k.startswith(prefix)}
+
+
+def fact_tables(cat, namespace: str) -> dict[str, Any]:
+    """The subject facts that exist in the namespace: name -> table (one listing of the namespace)."""
+    names = set(fact_names())
+    listed = (
+        bf.retry(lambda: cat.list_tables(namespace), "list_tables") if (namespace,) in cat.list_namespaces() else []
+    )
+    return {
+        name: bf.retry(lambda n=name: cat.load_table((namespace, n)), "load_table")
+        for _, name in listed
+        if name in names
+    }
+
+
+def ensure_fact(cat, table_id: tuple[str, str]):
+    """A subject fact, created when absent (columns FACT_COLUMNS, partition gold_block, compaction off as every block
+    table); a table with other columns stops the run (appended columns are accepted, as ensure_table does)."""
+    from pyiceberg.exceptions import NoSuchTableError
+
+    try:
+        table = bf.retry(lambda: cat.load_table(table_id), "fact")
+    except NoSuchTableError:
+        table = bf.ensure_table(cat, table_id, FACT_COLUMNS, FACT_PARTITION)
+        et.configure(table_id)
+        return table
+    return evolve(table, table_id, FACT_COLUMNS, (), "fact")
+
+
+def export_assignment(source: str, directory: Path) -> tuple[dict[str, str], str]:
+    """The source's rows of the lists that decide a measure's subject area and additivity (gold_measure_assignment.sql)
+    and the routing lists (statistical subject areas, fact frequency words), as local Parquet files read by the
+    block's measures and fact rows; and their digest (a rejection holds for these lists only). Read from the
+    repository (warehouse/seed_rows.py), the same files the dbt build reads into gold.indicator_subject etc."""
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+
+    from warehouse import seed_rows
+
+    def own(name: str, columns: tuple[str, ...]) -> list[tuple]:
+        return sorted(
+            tuple(r.get(c) or "" for c in columns) for r in seed_rows.rows(name) if r.get("source_system") == source
+        )
+
+    tables = {
+        "subject_rows": (
+            ("measure_key_pattern", "domain_key"),
+            own("indicator_subject", ("measure_key_pattern", "domain_key")),
+        ),
+        "domains": (
+            ("domain_key", "subject_area"),
+            sorted((r["domain_key"], r.get("subject_area") or "") for r in seed_rows.rows("domain")),
+        ),
+        "additivity_rows": (
+            ("measure_key_pattern", "additivity"),
+            own("indicator_additivity", ("measure_key_pattern", "additivity")),
+        ),
+        "unit_rows": (
+            ("unit_code", "measure_key_pattern", "unit_key"),
+            own("unit_map", ("unit_code", "measure_key_pattern", "unit_key")),
+        ),
+        "units": (
+            ("unit_key", "is_rate"),
+            sorted((r["unit_key"], r.get("is_rate") or "") for r in seed_rows.rows("unit")),
+        ),
+        "subject_areas": (("subject_area",), [(s,) for s in statistical_subjects()]),
+        "fact_frequency": (("frequency", "word"), sorted(fact_frequencies().items())),
+    }
+    paths = {}
+    for name, (columns, rows) in tables.items():
+        paths[name] = str(directory / f"{name}.parquet")
+        data = {c: pa.array([r[i] for r in rows], pa.string()) for i, c in enumerate(columns)}
+        pq.write_table(pa.table(data), paths[name])
+    text = json.dumps({name: rows for name, (_, rows) in sorted(tables.items())})
+    return paths, sha256(text.encode()).hexdigest()[:16]
+
+
+ASSIGNED = ("domain_key", "subject_area", "additivity", "additivity_basis")
+
+
+def assignment_pairs_digest(rows: list[tuple]) -> str:
+    """Digest of a block's measures and what the lists assign them (measure_key and ASSIGNED: the rows of
+    gold.<source>_measures that assignment_remapped compares with the lists)."""
+    return sha256(json.dumps(sorted([v or "" for v in r] for r in rows)).encode()).hexdigest()[:8]
+
+
+def assignment_remapped(table, paths: dict[str, str], digest: str, memory: str = "2GB") -> set[str]:
+    """Blocks holding a measure whose subject area, domain or additivity differs from what the lists say now
+    (gold.<source>_measures against gold_measure_assignment.sql over the same measures). The table's rows are read
+    only when the lists changed since they were last checked (table property ASSIGNMENT_DIGEST); a table written
+    before the columns existed holds them as null, so each of its blocks differs."""
+    if table is None or table.properties.get(ASSIGNMENT_DIGEST) == digest or table.current_snapshot() is None:
+        return set()
+    held_columns = {f.name for f in table.schema().fields}
+    fields = ("block_id", "measure_key", "unit_key", *ASSIGNED)
+    if not set(fields) <= held_columns:
+        return set(et.state(table, ENTITY))
+    import duckdb
+
+    held = table.scan(selected_fields=fields).to_arrow()
+    con = duckdb.connect()
+    try:
+        con.execute(f"SET memory_limit = '{memory}'")
+        con.register("held", held)
+        for name, path in paths.items():
+            con.execute(f"CREATE VIEW {name} AS SELECT * FROM read_parquet('{path.replace(chr(39), '')}')")
+        con.execute("CREATE VIEW build AS SELECT measure_key, unit_key AS unit_code FROM held")
+        sql = (MODELS / f"{ASSIGNMENT}.sql").read_text(encoding="utf-8")
+        on = " or ".join(f"h.{c} is distinct from a.{c}" for c in ASSIGNED)
+        rows = con.execute(
+            f"with a as ({sql}) select distinct h.block_id from held as h left join a using (measure_key) where {on}"
+        ).fetchall()
+    finally:
+        con.close()
+    return {r[0] for r in rows}
+
+
 def export_lookups(cat, source: str, directory: Path) -> tuple[dict[str, str], dict[str, str]]:
     """The source's lookup tables as local Parquet files (read once per run), and its geography map
     (source code -> geography_key)."""
@@ -586,26 +822,31 @@ def promotion_remapped(table, promotion: dict[str, Any]) -> tuple[set[str], str]
 
 
 def ensure_table(cat, name: str, table_id: tuple[str, str]):
-    """The block table ``name`` (TABLES), created when absent. A table written before a column was added keeps its
-    LEGACY_COLUMNS and gets the new columns appended (optional, read as null from its older files); any other
-    difference from TABLES stops the run."""
+    """The block table ``name`` (TABLES), created when absent; an older table is evolved (``evolve``)."""
     from pyiceberg.exceptions import NoSuchTableError
 
-    columns, legacy = TABLES[name]["columns"], LEGACY_COLUMNS.get(name, ())
     try:
         table = bf.retry(lambda: cat.load_table(table_id), name)
     except NoSuchTableError:
-        return bf.ensure_table(cat, table_id, columns, ENTITY)
+        return bf.ensure_table(cat, table_id, TABLES[name]["columns"], ENTITY)
+    return evolve(table, table_id, TABLES[name]["columns"], LEGACY_COLUMNS.get(name, ()), name)
+
+
+def evolve(table, table_id: tuple[str, str], columns: list[tuple[str, str]], legacy: tuple[str, ...], name: str):
+    """Legacy tolerance: a table written before columns were added holds the columns of its time, which are the first
+    columns of ``columns`` in order (and its ``legacy`` columns, which new files no longer write); the missing ones are
+    appended, optional, so its older files read them as null. Any other difference stops the run."""
     held = [f.name for f in table.schema().fields]
-    missing = [(column, kind) for column, kind in columns if column not in held]
-    if missing and legacy and set(held) - {c for c, _ in columns} <= set(legacy):
+    kept = [c for c in held if c not in legacy]
+    wanted = [c for c, _ in columns]
+    if kept != wanted and kept == wanted[: len(kept)]:
         with table.update_schema() as update:
-            for column, kind in missing:
+            for column, kind in columns[len(kept) :]:
                 update.add_column(column, bf.TYPES[kind])
-        table = bf.retry(lambda: cat.load_table(table_id), name)
-        held = [f.name for f in table.schema().fields]
-    if [c for c in held if c not in legacy] != [c for c, _ in columns]:
-        raise RuntimeError(f"{'.'.join(table_id)} schema differs from warehouse/observations.py TABLES[{name!r}]")
+        table = bf.retry(lambda: table.refresh(), name)
+        kept = [c for c in (f.name for f in table.schema().fields) if c not in legacy]
+    if kept != wanted:
+        raise RuntimeError(f"{'.'.join(table_id)} schema differs from warehouse/observations.py ({name})")
     return table
 
 
@@ -803,9 +1044,17 @@ def model_digest(source: str) -> str:
     spec = SOURCES[source]
     stages = sorted(set(build_stages(source).values()))
     rules = (spec.get("map_model"), *spec.get("map_views", {}).values(), *spec.get("prepare", {}).values(), *stages)
-    projections = (COMBINATIONS["model"], spec.get("breakdown_labels", LABELS), *(t["model"] for t in TABLES.values()))
+    projections = (
+        COMBINATIONS["model"],
+        spec.get("breakdown_labels", LABELS),
+        ASSIGNMENT,
+        *(t["model"] for t in TABLES.values()),
+    )
     for model in (*(m for m in rules if m), *projections):
         digest.update((MODELS / f"{model}.sql").read_bytes())
+    # the subject facts' frequency words, columns and order (P4, #3665); a subject area enters a block through its
+    # measures' domain (the assignment pairs of the recipe), so the list of subject areas is not code here
+    digest.update(json.dumps([sorted(fact_frequencies().items()), FACT_COLUMNS, FACT_SORT]).encode())
     return digest.hexdigest()[:12]
 
 
@@ -958,11 +1207,12 @@ def matches(only: set[str] | None, block: str) -> bool:
 
 
 def blocks_in_gold(cat, source: str, namespace: str = "gold") -> int:
-    """Blocks the source's observations table holds; 0 when the table does not exist. Reads metadata only."""
+    """Blocks the source's measures table holds (every built block has measures; its rows may all be in subject
+    facts, P4); 0 when the table does not exist. Reads metadata only."""
     from pyiceberg.exceptions import NoSuchTableError
 
     try:
-        table = bf.retry(lambda: cat.load_table(table_ids(source, namespace)["observations"]), "observations")
+        table = bf.retry(lambda: cat.load_table(table_ids(source, namespace)["measures"]), "measures")
     except NoSuchTableError:
         return 0
     return len(et.state(table, ENTITY))
@@ -1014,9 +1264,12 @@ def plan(
     only: set[str] | None,
     create: bool = True,
     promotion: dict[str, Any] | None = None,
+    assignment: dict[str, Any] | None = None,
 ) -> dict:
     """What each block needs, from the tables' file lists: build (new Silver files, new rule, a changed
-    mapping of one of its geography or promoted breakdown codes), or removal (the block left Silver).
+    mapping of one of its geography or promoted breakdown codes, a changed subject area or additivity of one of its
+    measures), or removal (the block left Silver). The subject facts the source's blocks are in count as tables of
+    the block (P4). ``assignment``: {"paths", "digest"} of export_assignment.
     ``create=False`` (checks): reads only, never creates a table; a table that does not exist yet holds no block."""
     from pyiceberg.exceptions import NoSuchTableError
 
@@ -1041,7 +1294,16 @@ def plan(
         remapped, map_digest = remapped_blocks(tables["geography"], geo_map, SOURCES[source].get("map_code"))
     promotion = promotion or {"digest": "", "rows": {}, "dimensions": {}, "qualifiers": {}, "scoped": False}
     promoted, promotion_digest = promotion_remapped(tables["breakdown_member"], promotion)
-    maps_digest = f"{map_digest}.{promotion_digest}"  # a rejection holds for these maps only
+    assignment = assignment or {"paths": {}, "digest": ""}
+    assigned = (
+        assignment_remapped(tables["measures"], assignment["paths"], assignment["digest"])
+        if assignment["paths"]
+        else set()
+    )
+    maps_digest = f"{map_digest}.{promotion_digest}.{assignment['digest']}"  # a rejection holds for these maps only
+    # the subject facts that exist, and the source's blocks in each (rule:<source>:<block>)
+    facts = fact_tables(cat, namespace)
+    fact_states = {name: fact_state(table, source) for name, table in facts.items()}
     refused = bf.retry(lambda: bf.rejected_hashes(cat, rejected_id), "rejected")
     todo, rejected, complete = [], [], []
     for block, item in sorted(blocks.items()):
@@ -1050,19 +1312,20 @@ def plan(
             rejected.append(block)
             continue
         held = [{recipe_of_file(p) for p in states[name].get(block, {}).get("paths", [])} for name in ids]
-        # a table that may be empty and holds no file of the block counts as holding the recipe (observations, last
-        # committed, holds the block only after every other table was committed)
+        # a table that may be empty and holds no file of the block counts as holding the recipe (they are committed
+        # first, and measures, never empty, last: a block counts as built only when measures holds its recipe)
         held = [h for name, h in zip(ids, held, strict=True) if h or not TABLES[name].get("may_be_empty")]
+        held += [{recipe_of_file(p) for p in state[block]["paths"]} for state in fact_states.values() if block in state]
         current = len(held[0]) == 1 and all(h == held[0] for h in held) and next(iter(held[0])).startswith(recipe + ".")
-        if current and block not in remapped and block not in promoted:
+        if current and block not in remapped and block not in promoted and block not in assigned:
             complete.append(block)
         else:
             todo.append({"block": block, "recipe": recipe, **item})
-    held_blocks = set().union(*(set(state) for state in states.values()))
+    held_blocks = set().union(*(set(state) for state in [*states.values(), *fact_states.values()]))
     # a block leaves Gold only when it left Silver; a rejected new version keeps the version Gold holds
     gone = sorted(b for b in held_blocks if b not in listed and matches(only, b))
-    # for the coverage annotation: a block is in Gold when the observations table holds it
-    series_held = {b: states["series"].get(b, {}).get("rows", 0) for b in states["observations"]}
+    # for the coverage annotation: a block is in Gold when the measures table (committed last) holds it
+    series_held = {b: states["series"].get(b, {}).get("rows", 0) for b in states["measures"]}
     return {
         "blocks": len(blocks),
         "series_held": series_held,
@@ -1074,6 +1337,10 @@ def plan(
         "held": len(held_blocks),
         "remapped": len(remapped & set(blocks)),
         "remapped_promotion": len(promoted & set(blocks)),
+        "remapped_assignment": len(assigned & set(blocks)),
+        "assignment_digest": assignment["digest"],
+        "facts": facts,
+        "fact_held": {name: set(state) for name, state in fact_states.items()},
         "map_digest": map_digest,
         "promotion_digest": promotion_digest,
         "maps_digest": maps_digest,
@@ -1117,6 +1384,39 @@ def fetch(client, files: dict[str, list[str]], directory: Path) -> dict[str, lis
     for job, path in zip(jobs, local, strict=True):
         out[job[0]].append(path)
     return out
+
+
+def split_rows(work_dir: Path, memory: str) -> dict[str, int]:
+    """The block's fact rows (rows.parquet, gold_observations.sql) checked and split: the grain both ways (series_key
+    one to one with indicator_sk, geography_sk, breakdown_sk, so with series_key × date_key unique, checked by the
+    projection, the key columns are unique too; a block that breaks it is rejected), then one file per table the
+    rows go to (`fact_table`: a subject fact, or `observations`), each with that table's columns and sorted by
+    FACT_SORT. Returns table -> rows."""
+    from warehouse import entity
+
+    rows = str(work_dir / "rows.parquet").replace("'", "''")
+    con = entity._connect(memory, str(work_dir))
+    try:
+        series, keys = con.execute(
+            "select count(distinct series_key), count(distinct (indicator_sk, geography_sk, breakdown_sk)) "
+            f"from read_parquet('{rows}')"
+        ).fetchone()
+        if series != keys:
+            raise entity.EntityModelError(
+                f"grain both ways: {series} series_key for {keys} (indicator_sk, geography_sk, breakdown_sk)"
+            )
+        counts = dict(con.execute(f"select fact_table, count(*) from read_parquet('{rows}') group by 1").fetchall())
+        options = f"FORMAT PARQUET, COMPRESSION ZSTD, ROW_GROUP_SIZE {ROW_GROUP}"
+        for target in sorted(counts):
+            columns = TABLES["observations"]["columns"] if target == "observations" else FACT_COLUMNS
+            path = str(work_dir / f"{target}.parquet").replace("'", "''")
+            con.execute(
+                f"COPY (SELECT {', '.join(c for c, _ in columns)} FROM read_parquet('{rows}') "
+                f"WHERE fact_table = '{target}' ORDER BY {', '.join(FACT_SORT)}) TO '{path}' ({options})"
+            )
+    finally:
+        con.close()
+    return counts
 
 
 def work(source: str, item: dict[str, Any], lookups: dict[str, str], memory: str, tmp_root: str, prefix: str) -> dict:
@@ -1200,18 +1500,24 @@ def work(source: str, item: dict[str, Any], lookups: dict[str, str], memory: str
             phases["breakdown"] = time.monotonic() - step_started
             relations = {"build": str(build), "combinations": str(combinations), **lookups}
             reports = {}
-            for name, table in TABLES.items():
+            # the block's fact rows last: they read its measures (the subject area routes each row)
+            order = [n for n in TABLES if not TABLES[n].get("split")] + [n for n in TABLES if TABLES[n].get("split")]
+            for name in order:
+                table = TABLES[name]
                 step_started = time.monotonic()
                 source_view = table.get("input", "build")
                 views = {r: relations[r] for r in table.get("relations", ())}
+                prepare = dict(table.get("prepare", {}))
                 if table.get("labels"):  # the source's names of its breakdowns, from its lookups and `with` files
                     views.update({**lookups, **extra})
+                    prepare["breakdown_labels"] = spec.get("breakdown_labels", LABELS)
+                target = work_dir / ("rows.parquet" if table.get("split") else f"{name}.parquet")
                 reports[name] = entity.apply(
                     table["model"],
                     relations[source_view],
-                    work_dir / f"{name}.parquet",
+                    target,
                     not_null=table["not_null"],
-                    same_rows=name == "observations",
+                    same_rows=bool(table.get("split")),
                     unique_key=table["unique_key"],
                     reject_if=table.get("reject_if", ""),
                     lookups=views,
@@ -1219,17 +1525,22 @@ def work(source: str, item: dict[str, Any], lookups: dict[str, str], memory: str
                     temp_directory=str(work_dir),
                     source_view=source_view,
                     row_group_size=ROW_GROUP,
-                    prepare={"breakdown_labels": spec.get("breakdown_labels", LABELS)} if table.get("labels") else None,
+                    prepare=prepare or None,
                 )
+                relations[name] = str(target)
                 if source_view == "combinations":
                     phases["breakdown"] += time.monotonic() - step_started
                 out.setdefault("projection_seconds", {})[name] = round(time.monotonic() - step_started, 2)
+            step_started = time.monotonic()
+            facts = split_rows(work_dir, memory)  # grain both ways, then one sorted file per table
+            phases["split"] = time.monotonic() - step_started
         except entity.EntityModelError as exc:  # verdict on the block under this recipe
             phases["sql"] = time.monotonic() - started - phases["read"]
             out.update(status="rejected", error=str(exc)[:1000])
             return out
         phases["sql"] = time.monotonic() - started - phases["read"]
-        quoted = {name: str(work_dir / f"{name}.parquet").replace("'", "''") for name in (*TABLES, "combinations")}
+        names = [n for n in TABLES if not TABLES[n].get("split")]
+        quoted = {name: str(work_dir / f"{name}.parquet").replace("'", "''") for name in (*names, "combinations")}
         con = entity._connect(memory, str(work_dir))
         try:
             pairs = con.execute(
@@ -1244,6 +1555,9 @@ def work(source: str, item: dict[str, Any], lookups: dict[str, str], memory: str
                 f"select c.age_match, c.sex_match, count(*) from read_parquet('{quoted['series']}') as s "
                 f"inner join read_parquet('{quoted['combinations']}') as c using (breakdown_sk) group by all"
             ).fetchall()
+            assigned = con.execute(
+                f"select measure_key, {', '.join(ASSIGNED)} from read_parquet('{quoted['measures']}')"
+            ).fetchall()
         finally:
             con.close()
         for dimension, index in (("age", 0), ("sex", 1)):
@@ -1252,7 +1566,10 @@ def work(source: str, item: dict[str, Any], lookups: dict[str, str], memory: str
                 counted[row[index]] = counted.get(row[index], 0) + row[2]
             out[f"series_by_{dimension}_match"] = counted
         out["combinations"] = reports["breakdown"]["rows"]
-        recipe = f"{item['recipe']}.{geography_digest(pairs)}.{promotion_pairs_digest(members)}"
+        recipe = (
+            f"{item['recipe']}.{geography_digest(pairs)}.{promotion_pairs_digest(members)}"
+            f".{assignment_pairs_digest(assigned)}"
+        )
 
         def put(name: str) -> str:
             path = work_dir / f"{name}.parquet"
@@ -1262,17 +1579,24 @@ def work(source: str, item: dict[str, Any], lookups: dict[str, str], memory: str
 
         # the files at once: each is a check, an upload and a verification, and no table points to any of
         # them until the run commits, so the order of the uploads does not matter. A table that may be empty gets no
-        # file for a block without rows (its partition value comes from the rows): the block holds none there.
-        written = [name for name in TABLES if reports[name]["rows"] or not TABLES[name].get("may_be_empty")]
+        # file for a block without rows (its partition value comes from the rows): the block holds none there. The
+        # observations file is the split's (rows no subject fact takes); each subject fact gets its own file.
+        rows_of = {name: reports[name]["rows"] for name in names} | {"observations": facts.pop("observations", 0)}
+        written = [name for name in TABLES if rows_of[name] or not TABLES[name].get("may_be_empty")]
+        written += [name for name in facts]
         with ThreadPoolExecutor(max_workers=IO_THREADS) as pool:
-            out["uris"] = {name: None for name in TABLES} | dict(zip(written, pool.map(put, written), strict=True))
+            uris = dict(zip(written, pool.map(put, written), strict=True))
+        out["uris"] = {name: uris.get(name) for name in TABLES}
+        out["fact_uris"] = {name: uris[name] for name in facts}
+        out["fact_rows"] = facts
         phases["write"] = time.monotonic() - started - phases["read"] - phases["sql"]
         out.update(
             status="ok",
             rows=reports["observations"]["rows"],
+            rows_in_facts=sum(facts.values()),
             series=reports["series"]["rows"],
             measures=reports["measures"]["rows"],
-            bytes=sum(r["bytes"] for r in reports.values()),
+            bytes=sum((work_dir / f"{name}.parquet").stat().st_size for name in written),
         )
         return out
     finally:
@@ -1323,8 +1647,20 @@ def run(argv=None) -> dict[str, Any]:
         lookups, geo_map = export_lookups(cat, source, lookup_dir)
         promotion_paths, promotion = export_promotion(cat, source, lookup_dir)
         lookups.update(promotion_paths)
+        assignment_paths, assignment_digest = export_assignment(source, lookup_dir)
+        lookups.update(assignment_paths)
         only = {b.upper() for b in args.only} if args.only else None
-        p = plan(cat, source, model_digest(source), geo_map, namespace, rejected_id, only, promotion=promotion)
+        p = plan(
+            cat,
+            source,
+            model_digest(source),
+            geo_map,
+            namespace,
+            rejected_id,
+            only,
+            promotion=promotion,
+            assignment={"paths": assignment_paths, "digest": assignment_digest},
+        )
         ids = p["ids"]
         for table_id in ids.values():
             et.configure(table_id)
@@ -1339,7 +1675,19 @@ def run(argv=None) -> dict[str, Any]:
             )
         group_names = SOURCES[source].get("groups", GROUPS)
         todo = sorted(p["todo"], key=lambda c: (groups[c["block"]], c["rows"]))
-        totals = {"built": 0, "rows": 0, "series": 0, "measures": 0, "combinations": 0, "bytes": 0, "silver_rows": 0}
+        totals = {
+            "built": 0,
+            "rows": 0,
+            "rows_in_facts": 0,
+            "series": 0,
+            "measures": 0,
+            "combinations": 0,
+            "bytes": 0,
+            "silver_rows": 0,
+        }
+        rows_by_fact: dict[str, int] = {}  # rows of the built blocks per subject fact (P4)
+        fact_held = {name: set(blocks) for name, blocks in p["fact_held"].items()}  # kept current by commit()
+        fact_ensured: dict[str, Any] = {}
         # series of the built blocks by the age and sex match of their breakdown (P3, #3649 condition 7)
         matches_by = {"age": {}, "sex": {}}
         built: list[dict[str, Any]] = []
@@ -1360,9 +1708,34 @@ def run(argv=None) -> dict[str, Any]:
             nonlocal pending, last_commit, commit_seconds
             commit_started = time.monotonic()
             bad = [r for r in pending if r["status"] == "rejected"]
-            # observations last: a block counts as built only when every table holds its recipe
-            for name in (*(n for n in TABLES if n != "observations"), "observations"):
-                wanted = {r["block"]: [u for u in [r["uris"][name]] if u] for r in pending if r["status"] == "ok"}
+            ok = [r for r in pending if r["status"] == "ok"]
+            # the subject facts first: each takes the blocks whose rows it gets, and gives up (an empty list) the blocks
+            # it held whose rows now go elsewhere or that left Silver; its partition is rule:<source>:<block>
+            for name in sorted({n for r in ok for n in r["fact_uris"]} | set(fact_held)):
+                wanted = {r["block"]: [r["fact_uris"][name]] for r in ok if name in r["fact_uris"]}
+                wanted.update(
+                    {r["block"]: [] for r in ok if name not in r["fact_uris"] and r["block"] in fact_held.get(name, ())}
+                )
+                wanted.update({b: [] for b in removed or [] if b in fact_held.get(name, ())})
+                if not wanted:
+                    continue
+                if name not in fact_ensured:
+                    fact_ensured[name] = ensure_fact(cat, (namespace, name))
+                et.replace(
+                    cat,
+                    (namespace, name),
+                    FACT_PARTITION,
+                    {gold_block(source, b): uris for b, uris in wanted.items()},
+                    [FACT_PARTITION],
+                    f"{source}-gold-observations",
+                )
+                fact_held[name] = (fact_held.get(name, set()) | {b for b, u in wanted.items() if u}) - {
+                    b for b, u in wanted.items() if not u
+                }
+            # then the tables that may be empty, measures last: a block counts as built only when every table holds
+            # its recipe, and measures (never empty) holds it only after every other table was committed
+            for name in sorted(TABLES, key=lambda n: (not TABLES[n].get("may_be_empty"), n == "measures")):
+                wanted = {r["block"]: [u for u in [r["uris"][name]] if u] for r in ok}
                 wanted.update({block: [] for block in removed or []})
                 if wanted:
                     et.replace(cat, ids[name], ENTITY, wanted, [ENTITY], f"{source}-gold-observations")
@@ -1395,8 +1768,10 @@ def run(argv=None) -> dict[str, Any]:
             if result["status"] == "ok":
                 totals["built"] += 1
                 built_by_group[groups[result["block"]] if result["block"] in decided else len(GROUPS)] += 1
-                for key in ("rows", "series", "measures", "combinations", "bytes", "silver_rows"):
+                for key in ("rows", "rows_in_facts", "series", "measures", "combinations", "bytes", "silver_rows"):
                     totals[key] += result[key]
+                for name, rows in result.get("fact_rows", {}).items():
+                    rows_by_fact[name] = rows_by_fact.get(name, 0) + rows
                 for dimension, counted in matches_by.items():
                     for match, series in result.get(f"series_by_{dimension}_match", {}).items():
                         counted[match] = counted.get(match, 0) + series
@@ -1471,6 +1846,8 @@ def run(argv=None) -> dict[str, Any]:
                 tx.set_properties({MAP_DIGEST: p["map_digest"]})
             with p["tables"]["breakdown_member"].refresh().transaction() as tx:
                 tx.set_properties({PROMOTION_DIGEST: p["promotion_digest"]})
+            with p["tables"]["measures"].refresh().transaction() as tx:
+                tx.set_properties({ASSIGNMENT_DIGEST: p["assignment_digest"]})
     finally:
         shutil.rmtree(lookup_dir, ignore_errors=True)
     minutes = (time.monotonic() - started) / 60
@@ -1492,6 +1869,8 @@ def run(argv=None) -> dict[str, Any]:
         "built_by_group": dict(zip((*group_names, NOT_READ), built_by_group, strict=True)),
         "remapped_geography": p["remapped"],
         "remapped_promotion": p["remapped_promotion"],
+        "remapped_assignment": p["remapped_assignment"],
+        "rows_by_fact": dict(sorted(rows_by_fact.items())),
         "remaining": left,
         **totals,
         "removed": 0 if removal_refused else len(p["gone"]),
@@ -1550,10 +1929,22 @@ def completeness(source: str) -> dict[str, Any]:
     with tempfile.TemporaryDirectory() as directory:
         _, geo_map = export_lookups(cat, source, Path(directory))
         _, promotion = export_promotion(cat, source, Path(directory))
-    try:
-        p = plan(cat, source, model_digest(source), geo_map, "gold", REJECTED, None, create=False, promotion=promotion)
-    except NoSuchTableError as exc:
-        return {"source": source, "error": f"table missing: {exc}"}
+        paths, digest = export_assignment(source, Path(directory))
+        try:
+            p = plan(
+                cat,
+                source,
+                model_digest(source),
+                geo_map,
+                "gold",
+                REJECTED,
+                None,
+                create=False,
+                promotion=promotion,
+                assignment={"paths": paths, "digest": digest},
+            )
+        except NoSuchTableError as exc:
+            return {"source": source, "error": f"table missing: {exc}"}
     return {
         "source": source,
         "blocks_in_silver": p["blocks"],
@@ -1561,6 +1952,7 @@ def completeness(source: str) -> dict[str, Any]:
         "to_build": len(p["todo"]),
         "remapped_geography": p["remapped"],
         "remapped_promotion": p["remapped_promotion"],
+        "remapped_assignment": p["remapped_assignment"],
         "rejected": len(p["rejected"]),
         "rejected_sample": p["rejected"][:10],
         "to_remove": len(p["gone"]),
