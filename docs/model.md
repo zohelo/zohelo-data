@@ -12,9 +12,9 @@ Owner decisions O53 to O60 and the target model D50 ([decisions.md](decisions.md
 shape described under "Built" below, which stays in production until the migration at the end of this section
 retires it piece by piece. `ops/repo_check.py` (`gold shape`) already fails a new model of a retired shape:
 a `poc_metrics_*` model, a generic `fact_<frequency>` model, a copy of a table for another source, city or variant,
-a Gold entity table without an official-identifier column, and (P3) a Gold model that names
-`breakdown_json` or `breakdown_label_json`; the models of 8 Dec are listed in
-`ops/gold_shape.yaml` and only leave that list.
+a Gold entity table without an official-identifier column, (P3) a Gold model that names
+`breakdown_json` or `breakdown_label_json`, and (D55) a Gold table of none of the four table types below; the
+models of 8 Dec (D55: 10 Dec) are listed in `ops/gold_shape.yaml` and only leave that list.
 
 **Shape.** Gold is a Kimball dimensional model (O53): one fact table per subject area and frequency
 (`fact_<subject>_<frequency>`, O54), each with one declared grain and one fact type, and shared (conformed)
@@ -24,6 +24,85 @@ replaces them (O55). Published files are exported from the facts and dimensions.
 facts, dimensions and bridges; staging (`build_*`, `src_*`, the checks) goes to `gold_stage`, the catalogue tables
 later to `meta` (O57). Inmon's properties hold throughout: subject-oriented, integrated, time-variant,
 non-volatile; there is no normalised layer between Silver and Gold (O60).
+
+### Gold structure and naming (D55, 10 Dec 2026)
+
+Owner-approved spec #3674. Every table in the namespace `gold` is one of four types, named by its convention and
+declared in its properties file; a source whose data fits none of them waits in Silver. There are no other Gold
+tables.
+
+| Type | What it is | Name | Built by |
+|---|---|---|---|
+| Fact | measurements or events at one declared grain | `fact_<subject>_<frequency>` (statistical), `fact_<subject>` (event, snapshot), `fact_<subject>_<part>[_<frequency>]` (an approved split) | per-block writer (`observations.py`) or dbt |
+| Conformed dimension | one list shared by several sources or subject areas | `dim_<name>`, name from `conformed_dimensions` in `ops/gold_shape.yaml` | dbt |
+| Source-specific dimension | a code list, breakdown or entity only one source has (Eurostat `indic_*`, BDL n1–n5, NBP rate type, CEZ pharmacies, monuments); expected, not an exception (O56) | `dim_<source>_<name>`; per-block sources the fixed family `<source>_series`, `_measures`, `_geography`, `_breakdown`, `_breakdown_slot`, `_breakdown_member` | dbt; the per-block writer for the family |
+| Bridge | many-to-many between a fact or dimension and a dimension (KPI ↔ measure, notice ↔ CPV, geography neighbours) | `bridge_<from>_<to>` | dbt |
+
+Transitional, not a type (owner change, 10 Dec): `<source>_observations`, the per-block rows of measures without a
+statistical subject area (O56). Since #3671 every measure has one; once P4's writer has moved the rows into the
+subject facts these tables must be empty, and the name leaves the spec, the writer and the guard.
+
+Not in `gold`: build stages, checks and `src_*` (`gold_stage`); catalogue tables and code lists (`meta`, O57, P6).
+Every Gold model declares `meta: {table_type: fact | conformed_dimension | source_dimension | bridge}`; a fact also
+`grain` and `fact_type` (below, "Grain and fact type"); a dimension its `<dim>_sk` and the special members `_T`, `_Z`,
+`_U` (`_X` where codes are matched). A source-specific code becomes conformed by a mapping row
+(`seed_rows/map_<dim>/`), never by copying the column; the source code stays on its own dimension.
+
+**Split rule.** One fact per subject area and frequency (O54). A subject area splits only for a different grain
+(`fact_parliament_voting_member`), a different fact type (`fact_parliament_voting_sitting`, factless), size (one
+table would exceed what one runner writes or reads, measured in a Dev trial; e.g. a Eurostat-only part) or a
+licence that cannot be filtered by row. Each split is a row of `seeds/fact_part.csv` (`subject_area, part, reason,
+grain, decided`); the part is a noun of that seed. Facts of one subject area share all their conformed dimensions.
+
+**Naming.** Lower snake case, English, singular nouns; `<source>` is the `source_system`, `<subject>` a row of
+`seeds/subject_area.csv`; frequency words `annual, semiannual, quarterly, monthly, weekly, daily, hourly`. Keys:
+`<dim>_sk` (BIGINT, `poc_sk`), natural key `<dim>_key`, dates `date_key`, role-playing `<role>_<dim>_sk`
+(`partner_geography_sk`, `publication_date_key`); degenerate ids keep the issuer's name (`notice_number`, `eli_id`).
+No city, variant or source copies of one table. The prefix `poc_` is retired; the `poc_*` models are renamed in P6.
+A new subject area or conformed dimension is an orchestrator decision recorded in [decisions.md](decisions.md) and
+the bus matrix; the owner is told, not asked, unless it changes a published file.
+
+**Onboarding a source.** For each Silver table, in this order:
+
+1. Statistical series (a value per indicator, area and period): measures in `dim_indicator` / `<source>_measures`
+   with a subject area (`seed_rows/indicator_subject/<source>.csv`), conformed breakdowns mapped
+   (`seed_rows/map_<dim>/<source>.csv`), the rest in the combination dimension (at most eight breakdown dimensions
+   per dataset, else a finer `breakdown_dataset`); rows land in `fact_<subject>_<frequency>`.
+2. Events (votes, notices, filings, decisions): rows of the event fact of that process; a new process is first a
+   new `subject_area.csv` row (kind event).
+3. Registers and entities: attributes of `dim_organisation`, `dim_person`, `dim_document` or `dim_geography` keyed
+   by the official identifier, or `dim_<source>_<entity>` declaring its official identifier.
+4. Fits none: the table stays in Silver, listed as "waiting for modelling" in the tracker with the reason, and the
+   Gold thread models it (e.g. `gus_psr2020`). It never gets a side table in `gold`.
+
+**Enforcement** (`repo_check` `gold shape`, lists in `ops/gold_shape.yaml`): every `models/gold/**.sql` model, by
+its alias or file name, matches a type and declares it (rules `untyped`, `table_type`; facts `subject_facts`: subject
+in `subject_area.csv`, part in `fact_part.csv`, `grain`, `fact_type` the subject's or, for a fact-type split, another);
+its file name does not start with `poc_`; `dim_<source>_*` names an `ingestion/sources/<source>.yaml`; the
+per-block writer's tables (`observations.py` `TABLES`) are of the fixed family and its subject facts
+`fact_<statistical subject>_<frequency>`; every `gold.*` entry of a source's `gold:` list is of a type, the
+source's own per-block family or a `models/gold` model (rule `gold_lists`); `fact_part.csv` rows name a subject area.
+The tables of 10 Dec that fit no type are under `grandfathered.untyped` and `gold_lists`, each with its target and
+phase; a name that is not on the base branch's list fails, so the lists only shrink. Seeds (`warehouse/seeds/`,
+code lists bound for `meta`) are outside the rule. Still to build: the check that every `<source>_observations`
+holds 0 rows after P4's catch-up (`observations.py`, `ops/gold_keys.py`).
+
+| Grandfathered today | Target | Phase |
+|---|---|---|
+| `poc_fact_annual … _daily` | subject facts | P4 PR 7 |
+| `parliament_sejm_votings`, `senate_votes`, `parliament_sejm_sitting_days`, `senate_sitting_days` | `fact_parliament_voting`, `_voting_member`, `_voting_sitting` | P5 |
+| `parliament_sejm_mps` | `dim_person` | P5 |
+| `legal_acts`, `government_drafts`, `parliament_sejm_prints` | `fact_legislation_act`, `dim_document` | P5 |
+| `ted_notice`, `uzp_bzp_notice` | `fact_procurement_notice` | P5 |
+| `filing_gpw_ebi`, `filing_knf_espi`, `esef_filing`, `esef_financial_fact` | `fact_regulatory_filing`, `_item` | P5 |
+| `krs_entity`, `knf_supervised_entity`, `esef_issuer`, `company_uk_poland_origin`, `institution_openalex`, `radon_institution`, `rspo_institution` | `dim_organisation` (roles as attributes) | P5 |
+| `uokik_decision`, `knf_warning`, `pkw_elections`, `sdds_release` | event facts (new subject rows) or `meta` | P5 |
+| `transit_stops_gtfs_<city>`, `transit_routes_gtfs_<city>` (8) | `dim_transit_stop`, `dim_transit_route` | P5 |
+| `cez_*`, `nfz_contracts_*`, `nid_monument_register`, `pig_*`, `wody_polskie_*`, `gddkia_mop_rest_area`, `poc_dim_protected_area`, `radon_study_programme`, `open_data_datasets_pl` | `dim_<source>_<entity>` | P5 |
+| `geo_unit`, `teryt_locality`, `prng_object`, `geo_unit_wikidata`, `geo_neighbour` | `dim_geography` attributes, `bridge_geography_neighbour` | P6 |
+| `poc_dim_*` | `dim_*` renamed (`poc_dim_measure` into `dim_indicator`; frequency, observation status, concept, series and the dbt sources' breakdown tables by architect decision) | P6 |
+| `poc_measure_*`, `dim_dataset`, `dim_dimension`, `kpi_dimension`, the code lists of `models/gold/seed_rows/`; `gold.observations_rejected`, `gold.dbw_area` in `gold:` lists | `meta` (or `gold_stage`) | P6 |
+| `topic_matches`, `topic_daily`, `topic_rank`, `topic_quality` (O32) | by architect decision | P6 |
 
 ### Bus matrix
 
@@ -55,7 +134,7 @@ are on every statistical fact.
 | Fact table | Fact type | Declared grain (one row per) |
 |---|---|---|
 | `fact_<statistical subject>_<frequency>` (the first ten rows) | periodic snapshot | indicator × geography × period × the conformed members it carries × source breakdown (`breakdown_sk`) × source; additive only where `dim_indicator` says so; `series_key` × `date_key` stays unique |
-| `fact_parliament_voting` | transaction | one voting of one sitting (counts by vote); `fact_parliament_vote` one member × one voting; sitting days are a factless fact `fact_parliament_sitting` (chamber × day) |
+| `fact_parliament_voting` | transaction | one voting of one sitting (counts by vote); `fact_parliament_voting_member` one member × one voting; sitting days are a factless fact `fact_parliament_voting_sitting` (chamber × day) |
 | `fact_legislation_act` | accumulating snapshot | one legislative procedure, with milestone dates as calendar roles (draft, print, vote, publication, entry into force) |
 | `fact_procurement_notice` | transaction | one published notice (TED publication number, BZP notice number) |
 | `fact_regulatory_filing` | transaction | one filing (ESPI/EBI report, ESEF filing); `fact_regulatory_filing_item` one reported value of one filing |
@@ -171,8 +250,8 @@ breakdown dimensions. Both counts are taken at the start of P3 (`gold.eurostat_s
 | P2 | Namespaces and keys: staging to `gold_stage`; `<dim>_sk` hash keys and `_T`/`_Z`/`_U`/inferred members on the existing dimensions; `dim_indicator` completed from `dim_measure` (concept, unit, frequency, additivity), so the facts of P4 can key and sum by it | `gold` holds only facts, dimensions and bridges; every `series_key` unchanged (compared before and after); every activated measure has one `dim_indicator` row with its additivity. Built 9 Dec 2026 (#3633, D52); done when the 138 old `gold` copies of the staging tables are dropped (owner go-ahead). |
 | P3 | Conformed dimensions in the build order above; source-specific combination dimensions (above) replacing `breakdown_json` | no `breakdown_json` column in Gold; promotion maps for sex and age for the sources that have them |
 | P4 | Subject-area facts per frequency, fed from the build stages and the D35 per-block tables, in this order: `fact_labour_market_<frequency>`, then `fact_prices_<frequency>`, then the other subject areas of the bus matrix; `fact_<frequency>` retired | the bus matrix rows exist with declared grain and passing grain tests; `frequency_facts` empty |
-| P5 | Event facts (`fact_parliament_voting`/`_vote`/`_sitting`, `fact_legislation_act`, `fact_procurement_notice`, `fact_regulatory_filing`) and `fact_organisation_snapshot`; entity tables become `dim_organisation` (keyed KRS, then REGON, then NIP; LEI abroad), `dim_person`, `dim_document` (SCD2); `bridge_organisation_identifier` (only the links the registers themselves state, with a conflict table for identifiers two registers link differently) and `bridge_organisation_role`; `dim_transport_stop` and `dim_transport_route` across cities (union of the GTFS feeds); per-source and per-city copies merged | `per_source_copies` and `entity_tables_without_identifier` empty |
-| P6 | Catalogue tables to `meta`; published contract and readers checked against the new shape (`dim_indicator` already exists from P2) | `ops/gold_shape.yaml` grandfathered lists all empty; `gold` namespace matches the bus matrix |
+| P5 | Event facts (`fact_parliament_voting`/`_voting_member`/`_voting_sitting`, `fact_legislation_act`, `fact_procurement_notice`, `fact_regulatory_filing`) and `fact_organisation_snapshot`; entity tables become `dim_organisation` (keyed KRS, then REGON, then NIP; LEI abroad), `dim_person`, `dim_document` (SCD2); `bridge_organisation_identifier` (only the links the registers themselves state, with a conflict table for identifiers two registers link differently) and `bridge_organisation_role`; `dim_transit_stop` and `dim_transit_route` across cities (union of the GTFS feeds); per-source and per-city copies merged | `per_source_copies` and `entity_tables_without_identifier` empty |
+| P6 | Catalogue tables to `meta`; `poc_*` models renamed (D55); published contract and readers checked against the new shape (`dim_indicator` already exists from P2) | `ops/gold_shape.yaml` grandfathered lists all empty (`untyped` and `gold_lists` included); `gold` namespace matches the bus matrix |
 
 ### Keys and special members (P2, D52)
 
