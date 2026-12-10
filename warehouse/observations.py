@@ -614,13 +614,27 @@ def fact_tables(cat, namespace: str) -> dict[str, Any]:
 
 def ensure_fact(cat, table_id: tuple[str, str]):
     """A subject fact, created when absent (columns FACT_COLUMNS, partition gold_block, compaction off as every block
-    table); a table with other columns stops the run (appended columns are accepted, as ensure_table does)."""
+    table); a table with other columns stops the run (appended columns are accepted, as ensure_table does).
+    The creation is retried when the catalogue answers that it limits write requests (TooManyRequestsError, HTTP 429:
+    the first run creates many facts between commits, Dev run 48489582446): ensure_table loads the table first, so a
+    retry after a creation whose next request was refused finds the table and only sets the name mapping it lacks."""
     from pyiceberg.exceptions import NoSuchTableError
 
     try:
         table = bf.retry(lambda: cat.load_table(table_id), "fact")
     except NoSuchTableError:
-        table = bf.ensure_table(cat, table_id, FACT_COLUMNS, FACT_PARTITION)
+        table = bf.retry(lambda: bf.ensure_table(cat, table_id, FACT_COLUMNS, FACT_PARTITION), "create fact")
+        if "schema.name-mapping.default" not in table.properties:
+
+            def name_mapping():
+                current = cat.load_table(table_id)
+                with current.transaction() as tx:
+                    tx.set_properties(
+                        **{"schema.name-mapping.default": current.schema().name_mapping.model_dump_json()}
+                    )
+                return cat.load_table(table_id)
+
+            table = bf.retry(name_mapping, "fact name mapping")
         et.configure(table_id)
         return table
     return evolve(table, table_id, FACT_COLUMNS, (), "fact")

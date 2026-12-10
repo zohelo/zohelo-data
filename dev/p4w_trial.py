@@ -836,11 +836,8 @@ def projections(
         }
     # storage: the per-block sources' observations + measures in production, scaled by the sample ratio of each big
     # source (the declared sources' pooled ratio for the others)
-    pooled = [
-        v["observations+measures bytes (A) vs observations+facts+measures (B), ratio"]
-        for s, v in out.items()
-        if s not in BIG
-    ]
+    key = "observations+measures bytes (A) vs observations+facts+measures (B), ratio"
+    pooled = [v[key] for s, v in out.items() if s in plan_ and s not in BIG and key in v]
     pooled_ratio = sum(x[1] for x in pooled) / max(sum(x[0] for x in pooled), 1) if pooled else 1.0
     growth = 0.0
     today = 0
