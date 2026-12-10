@@ -322,22 +322,18 @@ def fact_frequency_rows(
     target = work_dir / "build.parquet"
     con = entity._connect(memory, str(work_dir))
     try:
+        con.execute(f"create view fact_frequency as select * from read_parquet('{words}')")
+        con.execute(f"create view build as select * from read_parquet([{files}])")
         others = dict(
             con.execute(
-                f"select coalesce(frequency, 'null'), count(*) from read_parquet([{files}]) "
-                f"where frequency is null or frequency not in (select frequency from read_parquet('{words}')) "
+                f"select coalesce(frequency, 'null'), count(*) from build where not coalesce({KEPT_ROWS}, false) "
                 "group by 1"
             ).fetchall()
         )
-        kept = con.execute(
-            f"select count(*) from read_parquet([{files}]) "
-            f"where frequency in (select frequency from read_parquet('{words}'))"
-        ).fetchone()[0]
+        kept = con.execute(f"select count(*) from build where {KEPT_ROWS}").fetchone()[0]
         if kept and others:
             con.execute(
-                f"COPY (select * from read_parquet([{files}]) "
-                f"where frequency in (select frequency from read_parquet('{words}'))) "
-                f"TO '{str(target).replace(chr(39), '')}' "
+                f"COPY (select * from build where {KEPT_ROWS}) TO '{str(target).replace(chr(39), '')}' "
                 f"(FORMAT PARQUET, COMPRESSION ZSTD, ROW_GROUP_SIZE {ob.ROW_GROUP})"
             )
     finally:
