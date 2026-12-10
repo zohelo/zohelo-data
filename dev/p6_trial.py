@@ -378,13 +378,26 @@ def fact_snapshots(cat, names: list[str]) -> dict[str, int | None]:
     return out
 
 
+NO_CREATE_SCHEMA = WH / "macros" / "zz_p6_trial_no_create_schema.sql"
+
+
 def external_build(cat) -> dict:
+    """dbt build of the fact models with the catalogue attached READ_ONLY. dbt runs CREATE SCHEMA IF NOT EXISTS for
+    the schemas of the selected nodes, which a read-only attach refuses even for an existing namespace; a dev-only
+    override of duckdb__create_schema (copied in for this build, removed after) makes it a no-op."""
     from warehouse import semantic
 
     names = semantic.facts()
     before = fact_snapshots(cat, names)
+    NO_CREATE_SCHEMA.write_text(
+        "{% macro duckdb__create_schema(relation) -%}{# p6 trial: read-only attach, no DDL #}{%- endmacro %}\n"
+    )
+    (WH / "target" / "run_results.json").unlink(missing_ok=True)
     t0 = time.time()
-    code, _ = dbt(["build", "--select", "path:models/gold/facts"], read_only_profiles())
+    try:
+        code, _ = dbt(["build", "--select", "path:models/gold/facts"], read_only_profiles())
+    finally:
+        NO_CREATE_SCHEMA.unlink(missing_ok=True)
     seconds = round(time.time() - t0)
     after = fact_snapshots(cat, names)
     results = (
@@ -415,7 +428,30 @@ def external_build(cat) -> dict:
         "not_ok": bad[:15],
         "slowest": sorted(slow, reverse=True)[:8],
         "snapshots_unchanged": before == after,
-        "changed_snapshots": [n for n in names if before[n] != after[n]],
+        "changed_snapshots": {n: snapshot_note(cat, n, before[n]) for n in names if before[n] != after[n]},
+    }
+
+
+def snapshot_note(cat, name: str, before: int | None) -> dict:
+    """Who wrote a fact during the build: the snapshots after ``before`` (a per-block writer's commit names its
+    partitions; dbt, attached read-only, cannot commit)."""
+    table = cat.load_table(("gold", name))
+    newer = [s for s in table.metadata.snapshots if before is None or s.snapshot_id != before]
+    newer = [
+        s for s in newer if s.timestamp_ms >= (table.metadata.snapshot_by_id(before).timestamp_ms if before else 0)
+    ]
+    return {
+        "snapshots_after": len(newer) - (1 if before else 0),
+        "summaries": [
+            {
+                k: v
+                for k, v in (s.summary.additional_properties if s.summary else {}).items()
+                if k in ("added-data-files", "deleted-data-files", "changed-partition-count")
+            }
+            | {"operation": str(s.summary.operation) if s.summary else None}
+            for s in newer
+            if s.snapshot_id != before
+        ][:3],
     }
 
 

@@ -37,7 +37,7 @@ import duckdb
 import pyarrow as pa
 import pyarrow.compute as pc
 
-PROJECT = Path(__file__).resolve().parent
+PROJECT = Path(__file__).resolve().parent.parent / "warehouse"  # the copy lives in dev/
 FACTS = ("fact_annual", "fact_semiannual", "fact_quarterly", "fact_monthly", "fact_daily")
 BRIDGE = "bridge_kpi_measure"
 DIMS = ("dim_series", "dim_breakdown", "dim_breakdown_slot", "dim_measure", "dim_geography", "dim_calendar")
