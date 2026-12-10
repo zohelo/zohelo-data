@@ -260,12 +260,9 @@ def main() -> int:
               {"activated_measures_prod": prod_measures, "rows": counts[0], "distinct": counts[1],
                "special": counts[2], "null_subject": counts[3], "unassigned": counts[4],
                "missing": missing})  # fmt: skip
-        old_cols = [
-            r[0] for r in rows(
-                con, "select column_name from information_schema.columns where table_catalog = 'r2' and "
-                     "table_schema = 'gold' and table_name = 'dim_indicator' order by ordinal_position")
-        ]  # fmt: skip
-        cols = ", ".join(old_cols)
+        old_cols = [r[0] for r in rows(con, "describe r2.gold.dim_indicator")]
+        print("production dim_indicator columns:", old_cols, flush=True)
+        cols = ", ".join(f'"{c}"' for c in old_cols)
         left = rows(con, f"select count(*) from (select {cols} from r2.gold.dim_indicator except all "
                          f"select {cols} from r2.{SCRATCH}.dim_indicator)")[0][0]  # fmt: skip
         right = rows(con, f"select count(*) from (select {cols} from r2.{SCRATCH}.dim_indicator except all "
