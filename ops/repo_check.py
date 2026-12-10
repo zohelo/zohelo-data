@@ -1901,9 +1901,7 @@ def table_type(table: str, conformed: set[str], sources: set[str]) -> str | None
     return "bridge" if BRIDGE.fullmatch(table) else None
 
 
-def per_block_names(
-    family: set[str], subjects: dict[str, dict[str, str]], frequencies: dict[str, str]
-) -> set[str]:
+def per_block_names(family: set[str], subjects: dict[str, dict[str, str]], frequencies: dict[str, str]) -> set[str]:
     """`observations.<table>` for every table the per-block writer (warehouse/observations.py, D35) writes that is not
     of the fixed family (ops/gold_shape.yaml per_block_tables and transitional_per_block_tables, written as
     gold.<source>_<table>) and every subject fact it can write that is not fact_<statistical subject>_<frequency>."""
