@@ -18,6 +18,7 @@ from datetime import UTC, datetime, timedelta
 import json
 import os
 from pathlib import Path
+import time
 import traceback
 from urllib.parse import urlsplit
 
@@ -30,6 +31,7 @@ LAYERS = ("02_bronze/", "03_silver/", "04_gold/", "__r2_data_catalog/")
 
 MIN_DELETE_AGE_HOURS = 24
 MAX_ORPHAN_SHARE = 0.5  # refuse --delete when orphans exceed this share of a prefix's bytes
+TABLE_ATTEMPTS = 4  # reads of one table while it is being written (table_files)
 
 
 def namespaces(cat, parent: tuple = ()) -> list[tuple]:
@@ -41,17 +43,20 @@ def namespaces(cat, parent: tuple = ()) -> list[tuple]:
     return found
 
 
-def referenced_files(cat) -> tuple[set[str], dict[str, str]]:
-    """Object keys of every data file referenced by any snapshot of any table, and each
-    table's folder (bucket key prefix) → table name."""
-    keys: set[str] = set()
-    folders: dict[str, str] = {}
-    for namespace in namespaces(cat):
-        # Catalog reads are retried: the scan takes ~45 min and the catalog closes idle
-        # connections, which once failed the approved --delete run before it deleted (#865).
-        for identifier in retry(lambda namespace=namespace: cat.list_tables(namespace), f"list {namespace}"):
-            table = retry(lambda identifier=identifier: cat.load_table(identifier), f"load {identifier}")
-            folders[urlsplit(table.location()).path.strip("/")] = ".".join(identifier)
+def table_files(cat, identifier) -> tuple[str, set[str]] | None:
+    """A table's folder and the object keys of every data file any of its snapshots references; None when the table
+    was dropped while the scan ran. A table being written while it is read (a commit or a snapshot expiry removes a
+    manifest between the load and the read) is loaded and read again; one that still cannot be read stops the run,
+    as skipping it would make its live files look orphaned."""
+    from pyiceberg.exceptions import NoSuchNamespaceError, NoSuchTableError
+
+    for attempt in range(TABLE_ATTEMPTS):
+        try:
+            table = retry(lambda: cat.load_table(identifier), f"load {identifier}")
+        except (NoSuchTableError, NoSuchNamespaceError):
+            return None
+        try:
+            keys: set[str] = set()
             # Manifests read directly: table.inspect.all_files() decodes column bounds and
             # fails on bounds truncated inside a UTF-8 character (Polish names, pyiceberg 0.12).
             seen: set[str] = set()
@@ -62,6 +67,35 @@ def referenced_files(cat) -> tuple[set[str], dict[str, str]]:
                     seen.add(manifest.manifest_path)
                     for entry in manifest.fetch_manifest_entry(table.io, discard_deleted=False):
                         keys.add(urlsplit(entry.data_file.file_path).path.lstrip("/"))
+            return urlsplit(table.location()).path.strip("/"), keys
+        except OSError:
+            if attempt == TABLE_ATTEMPTS - 1:
+                raise
+            print(json.dumps({"status": "table_reread", "table": ".".join(identifier), "attempt": attempt + 1}))
+            time.sleep(30 * (attempt + 1))
+    return None
+
+
+def referenced_files(cat) -> tuple[set[str], dict[str, str]]:
+    """Object keys of every data file referenced by any snapshot of any table, and each
+    table's folder (bucket key prefix) → table name. A namespace or table dropped while the scan runs is
+    skipped (its files are no longer referenced)."""
+    from pyiceberg.exceptions import NoSuchNamespaceError
+
+    keys: set[str] = set()
+    folders: dict[str, str] = {}
+    for namespace in namespaces(cat):
+        # Catalog reads are retried: the scan takes ~45 min and the catalog closes idle
+        # connections, which once failed the approved --delete run before it deleted (#865).
+        try:
+            identifiers = retry(lambda namespace=namespace: cat.list_tables(namespace), f"list {namespace}")
+        except NoSuchNamespaceError:  # dropped while the scan ran (a Dev trial's scratch namespace)
+            continue
+        for identifier in identifiers:
+            found = table_files(cat, identifier)
+            if found is not None:
+                folders[found[0]] = ".".join(identifier)
+                keys |= found[1]
     return keys, folders
 
 
