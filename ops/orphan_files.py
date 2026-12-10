@@ -131,10 +131,16 @@ def referenced_files(cat) -> tuple[set[str], dict[str, str], list[str]]:
             print(json.dumps({"status": "skipped_missing", "name": ".".join(identifier)}), flush=True)
     time.sleep(RECHECK_SECONDS)
     again, missing_again = listed_tables(cat)
+    live_missing = sorted(".".join(n) for n in missing_again if not scratch(n))
+    if live_missing:  # a namespace that answers 404 twice may hold live tables (a credential failure looks the same)
+        raise RuntimeError(f"namespaces {live_missing} cannot be listed; nothing is deleted")
     for identifier in sorted(again - seen):  # skipped ones still listed, and tables created or renamed meanwhile
         if not scan(identifier):
+            if scratch(identifier):  # a dbt swap's temporary table dropped after the listing
+                skipped.add(identifier)
+                continue
             raise RuntimeError(f"{'.'.join(identifier)} is listed but cannot be loaded; nothing is deleted")
-    gone = sorted(".".join(n) for n in (skipped - again - seen) | missing_again if not scratch(n))
+    gone = sorted(".".join(n) for n in skipped - again - seen if not scratch(n))
     if len(gone) > SKIP_CAP:
         raise RuntimeError(
             f"{len(gone)} tables or namespaces went missing during the scan ({gone[:5]} ...); a 404 "
