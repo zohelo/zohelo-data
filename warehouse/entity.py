@@ -63,14 +63,20 @@ def apply(
     source_view: str = "bronze",
     row_group_size: int = 1_000_000,
     prepare: dict[str, str] | None = None,
+    replace: dict[str, str] | None = None,
 ) -> dict[str, Any]:
     """Run warehouse/entity/<model>.sql over one input file, or the files of one entity (local paths or
     s3:// URIs), read as the relation ``source_view``. The writer holds one row group per thread in
     memory: wide rows need a smaller ``row_group_size``. ``prepare`` (table name -> model) runs
     other models first, in order, and keeps each result as a table the model can read: a small lookup
     made from the input is then known to be small when the model's joins are planned. A lookup is one
-    Parquet file or a list of them (the files of the entity in another table)."""
+    Parquet file or a list of them (the files of the entity in another table). ``replace`` (text -> text) is
+    applied to the model's SQL before it runs (not to the ``prepare`` steps); each text must occur in it."""
     sql = (MODELS / f"{model}.sql").read_text(encoding="utf-8")
+    for old, new in (replace or {}).items():
+        if old not in sql:
+            raise EntityRunError(f"{model}: no {old!r} to replace")
+        sql = sql.replace(old, new)
     output = Path(output)
     if output.exists():
         raise EntityModelError(f"{output} must be a fresh path")

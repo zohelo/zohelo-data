@@ -56,9 +56,13 @@ gold: [gold_stage.build_gus_psr2020, gold.gus_psr2020_observations, gold.gus_psr
        gold.gus_psr2020_breakdown, gold.gus_psr2020_breakdown_slot, gold.gus_psr2020_breakdown_member,
        gold.observations_rejected]
 # Per-block Gold (D35; rule in docs/sources/gus_psr2020.md "Gold by rule"): every item of part 1 TABL. 2 to 12 and of
-# the annex's national tables (geography PL, no lookup).
+# the annex's national tables (geography PL, no lookup). breakdown_dataset (docs/model.md "Source-specific dimensions on
+# subject facts", rule 1): the combination dimension's dataset is the table (`gus_psr2020:gus_psr2020_matrix:<table>`,
+# the table part of measure_key `gus_psr2020:gus_psr2020_matrix:<unit>:<table>:<item path>@A`): the block holds 14
+# breakdown dimensions (its first load was rejected, limit 8), each table at most eight.
 gold_observations:
   tables: {gus_psr2020_matrix: gold_gus_psr2020_build}
+  breakdown_dataset: "source_system || ':' || block_id || ':' || split_part(measure_key, ':', 4)"
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   gus_psr2020_tables: {rows: 4300}  # 2,856 rows, censuses 2010 and 2020 (with annex Tabl. 31; Dev trial 46567537937)
   poc_build_gus_psr2020: {rows: 4300}  # 2,856 (Dev trial 46567537937)

@@ -45,7 +45,8 @@ MAX_REMOVE_SHARE of the blocks held may be removed in one run, so a partial Silv
 Gold (above it nothing is removed and the run fails).
 
 The grain is checked on every block before it is accepted: one row per series_key × date_key, and one breakdown_sk
-per breakdown text of the block (gold_breakdown_combinations.sql), so the combination key is as fine as series_key.
+per breakdown text of each dataset of the block (gold_breakdown_combinations.sql; the dataset is the block, or a finer
+part of it the source declares, DATASET_MARK), so the combination key is as fine as series_key.
 measure_key begins with the source and the block, so a duplicate can only occur inside one block
 and the per-block check covers the whole table. A block that breaks the grain or yields no rows is
 rejected (gold.observations_rejected, keyed by its recipe and the geography map) and never loaded in
@@ -336,8 +337,8 @@ TABLES["breakdown_slot"] = {
     # a block without breakdown dimensions has no slot and no member: no file (an empty file names no block_id)
     "may_be_empty": True,
     "relations": ("promotion",),  # the maps name the promoted dimensions (combinations keep only codes)
-    "unique_key": ("slot",),
-    "not_null": ("slot", "dimension_id"),
+    "unique_key": ("dataset_key", "slot"),
+    "not_null": ("dataset_key", "slot", "dimension_id"),
     "reject_if": f"slot > {SLOTS}",
     "columns": [
         ("source_system", "VARCHAR"),
@@ -356,8 +357,8 @@ TABLES["breakdown_member"] = {
     "labels": True,
     "may_be_empty": True,
     "relations": ("promotion", "qualifier"),
-    "unique_key": ("dimension_id", "code"),
-    "not_null": ("member_sk", "dimension_id", "code", "is_total"),
+    "unique_key": ("dataset_key", "dimension_id", "code"),
+    "not_null": ("member_sk", "dataset_key", "dimension_id", "code", "is_total"),
     "columns": [
         ("member_sk", "BIGINT"),
         ("source_system", "VARCHAR"),
@@ -373,16 +374,24 @@ TABLES["breakdown_member"] = {
         ("match_type", "VARCHAR"),
     ],
 }
-# The block's combinations: the input of gold_series.sql and of the three tables above, made from the build stage.
-# One row per breakdown text, so a repeated breakdown_sk is two breakdowns that one key cannot tell apart (the key must
-# be as fine as series_key); with a pair without code or dimension id, a dimension id twice in one breakdown, or more
-# than SLOTS dimensions, the block is rejected.
+# The block's combinations: the input of gold_series.sql, gold_observations.sql and of the three tables above, made
+# from the build stage. One row per dataset and breakdown text, so a repeated breakdown_sk is two breakdowns that one
+# key cannot tell apart (the key must be as fine as series_key); with a pair without code or dimension id, a dimension
+# id twice in one breakdown, more than SLOTS dimensions in a dataset, or a dataset key outside the block, the block is
+# rejected.
 COMBINATIONS = {
     "model": "gold_breakdown_combinations",
     "unique_key": ("breakdown_sk",),
-    "not_null": ("breakdown_sk", "canonical", "sex_key", "age_key", "is_total"),
-    "reject_if": f"bad_pairs > 0 or repeated_dimensions > 0 or slots > {SLOTS}",
+    "not_null": ("breakdown_sk", "dataset_key", "canonical", "sex_key", "age_key", "is_total"),
+    "reject_if": f"bad_pairs > 0 or repeated_dimensions > 0 or slots > {SLOTS} or bad_dataset",
 }
+# The dataset of the combination dimension (docs/model.md "Source-specific dimensions on subject facts", rule 1): the
+# block, or a finer part of it a source declares (SOURCES `breakdown_dataset`: an expression over the build stage's
+# columns, constant within a series, whose value starts with `<source_system>:<block_id>:`; checked per combination,
+# bad_dataset). The models that read it hold the marked default; work() puts the declared expression in its place, or,
+# for a source that declares none, the block's key as a literal (one value per block: no text built per row).
+DATASET_MARK = "/* breakdown_dataset */ source_system || ':' || block_id"
+DATASET_MODELS = (COMBINATIONS["model"], "gold_series", "gold_observations")
 LABELS = "gold_breakdown_labels"  # a source without a code list of its breakdowns (SOURCES `breakdown_labels`)
 # Columns a table written before P3 holds and new files do not: kept until every block is rewritten (P3 PR 5 drops
 # them); a file without them reads them as null.
@@ -417,7 +426,7 @@ def dbw_block(entity: str) -> str:
 # from this lookup instead of the geography codes of its Silver files, so nothing is read for it; `groups`
 # names the three groups), `breakdown_labels` (a model over the lookups, the `with` files and `combinations` that
 # names the block's breakdown dimensions and codes: kind, dimension_id, code, label; default LABELS, none),
-# `map_scope: block` (the promotion maps name a dimension `<block>:<dimension>`).
+# `map_scope: block` (the promotion maps name a dimension `<block>:<dimension>`), `breakdown_dataset` (DATASET_MARK).
 SOURCES: dict[str, dict[str, Any]] = {
     "eurostat": {
         "silver": ("silver", "eurostat_observations"),
@@ -510,14 +519,15 @@ def _area_map(source: str) -> dict[str, tuple]:
 # is rebuilt when dbt rebuilt the table. A source's first table has the build stage gold_<source>_build.sql (run.py
 # and ops/repo_check.py know the source by it); a further table of another shape has gold_<source>_build_<x>.sql.
 # No `geography_column`: with a handful of blocks the load order needs no read.
-DECLARED_KEYS = {"tables", "geo_map", "lookups", "map_model", "map_views"}
+DECLARED_KEYS = {"tables", "geo_map", "lookups", "map_model", "map_views", "breakdown_dataset"}
 
 
 def declared_entry(source: str, spec: dict[str, Any]) -> dict[str, Any]:
     """The builder's entry of a source from its `gold_observations:` declaration:
     ``tables`` (Silver table = block id -> build stage), ``geo_map`` (true: the source's rows of
     gold_stage.map_geography decide the areas, as lookup ``geo_map``), ``lookups`` (name -> [namespace, table,
-    [columns]]), and ``map_model`` / ``map_views`` as above."""
+    [columns]]), ``map_model`` / ``map_views`` as above, and ``breakdown_dataset`` (a dataset of the combination
+    dimension finer than the block, DATASET_MARK)."""
     unknown = set(spec) - DECLARED_KEYS
     if unknown or not spec.get("tables"):
         raise ValueError(f"{source}: gold_observations needs `tables` and takes only {sorted(DECLARED_KEYS)}")
@@ -536,6 +546,8 @@ def declared_entry(source: str, spec: dict[str, Any]) -> dict[str, Any]:
         entry["map_model"] = str(spec["map_model"])
     if spec.get("map_views"):
         entry["map_views"] = dict(spec["map_views"])
+    if spec.get("breakdown_dataset"):
+        entry["breakdown_dataset"] = " ".join(str(spec["breakdown_dataset"]).split())
     return entry
 
 
@@ -828,21 +840,22 @@ def promotion_remapped(table, promotion: dict[str, Any]) -> tuple[set[str], str]
     digest = promotion["digest"]
     if table is None or table.properties.get(PROMOTION_DIGEST) == digest or table.current_snapshot() is None:
         return set(), digest
-    fields = ("block_id", "dimension_id", "code", "promoted_to", "conformed_key", "match_type")
+    fields = ("block_id", "dataset_key", "dimension_id", "code", "promoted_to", "conformed_key", "match_type")
     held = table.scan(selected_fields=fields).to_arrow()
     members = list(zip(*(held.column(f).to_pylist() for f in fields), strict=True))
-    qualified: dict[str, dict[str, str]] = {}  # block -> promoted dimension -> match type its qualifier pair sets
-    for block, dimension, code, *_ in members:
+    # (block, dataset) -> promoted dimension -> match type its qualifier pair sets (a qualifier holds in its dataset)
+    qualified: dict[tuple[str, str], dict[str, str]] = {}
+    for block, dataset, dimension, code, *_ in members:
         if (dimension, code) in promotion["qualifiers"]:
             to, match = promotion["qualifiers"][(dimension, code)]
-            qualified.setdefault(block, {})[to] = match
+            qualified.setdefault((block, dataset), {})[to] = match
     changed = set()
-    for block, dimension, code, *now in members:
+    for block, dataset, dimension, code, *now in members:
         scope = block if promotion["scoped"] else None
         to = promotion["dimensions"].get((scope, dimension))
         key, match = promotion["rows"].get((scope, dimension, code), (None, None, None))[1:] if to else (None, None)
-        if match == "exact" and key != "_T" and to in qualified.get(block, {}):
-            match = qualified[block][to]
+        if match == "exact" and key != "_T" and to in qualified.get((block, dataset), {}):
+            match = qualified[(block, dataset)][to]
         if [to, key, match] != now:
             changed.add(block)
     return changed, digest
@@ -1079,6 +1092,8 @@ def model_digest(source: str) -> str:
     )
     for model in (*(m for m in rules if m), *projections):
         digest.update((MODELS / f"{model}.sql").read_bytes())
+    if spec.get("breakdown_dataset"):  # the source's dataset expression is part of its rule
+        digest.update(spec["breakdown_dataset"].encode())
     # the subject facts' frequency words, columns and order (P4, #3665); a subject area enters a block through its
     # measures' domain (the assignment pairs of the recipe), so the list of subject areas is not code here
     digest.update(json.dumps([sorted(fact_frequencies().items()), FACT_COLUMNS, FACT_SORT]).encode())
@@ -1470,6 +1485,29 @@ def split_rows(work_dir: Path, memory: str) -> dict[str, int]:
     return counts
 
 
+def dataset_replacement(source: str, build: Path, memory: str, work_dir: Path) -> dict[str, str]:
+    """What the models of DATASET_MODELS read in place of DATASET_MARK for this block: the source's declared
+    expression, or the block's key `<source_system>:<block_id>` as a literal when the build stage holds one of each
+    (as it does: measure_key begins with the source and the block); else nothing (the marked default stays)."""
+    from warehouse import entity
+
+    declared = SOURCES[source].get("breakdown_dataset")
+    if declared:
+        return {DATASET_MARK: f"({declared})"}
+    path = str(build).replace("'", "''")
+    con = entity._connect(memory, str(work_dir))
+    try:
+        found = con.execute(
+            "select min(source_system), max(source_system), min(block_id), max(block_id), "
+            f"count(*) filter (where source_system is null or block_id is null) from read_parquet('{path}')"
+        ).fetchone()
+    finally:
+        con.close()
+    if found[0] is None or found[2] is None or found[0] != found[1] or found[2] != found[3] or found[4]:
+        return {}
+    return {DATASET_MARK: "'" + f"{found[0]}:{found[2]}".replace("'", "''") + "'"}
+
+
 def work(source: str, item: dict[str, Any], lookups: dict[str, str], memory: str, tmp_root: str, prefix: str) -> dict:
     """One block: build stage, the projections with their checks, upload. Runs in a worker process."""
     import duckdb
@@ -1533,6 +1571,7 @@ def work(source: str, item: dict[str, Any], lookups: dict[str, str], memory: str
             if built["rows"] == 0:
                 raise entity.EntityModelError("no row with a value and a period the calendar can place")
             step_started = time.monotonic()
+            dataset = dataset_replacement(source, build, memory, work_dir)  # the combination dimension's dataset
             combinations = work_dir / "combinations.parquet"  # the block's breakdowns (P3, #3649); not uploaded
             entity.apply(
                 COMBINATIONS["model"],
@@ -1547,6 +1586,7 @@ def work(source: str, item: dict[str, Any], lookups: dict[str, str], memory: str
                 temp_directory=str(work_dir),
                 source_view="build",
                 row_group_size=ROW_GROUP,
+                replace=dataset,
             )
             phases["breakdown"] = time.monotonic() - step_started
             relations = {"build": str(build), "combinations": str(combinations), **lookups}
@@ -1577,6 +1617,7 @@ def work(source: str, item: dict[str, Any], lookups: dict[str, str], memory: str
                     source_view=source_view,
                     row_group_size=ROW_GROUP,
                     prepare=prepare or None,
+                    replace=dataset if table["model"] in DATASET_MODELS else None,
                 )
                 relations[name] = str(target)
                 if source_view == "combinations":

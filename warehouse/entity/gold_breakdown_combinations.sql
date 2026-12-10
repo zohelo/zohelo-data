@@ -1,6 +1,12 @@
 -- Source combination dimension of ONE block, step 1 (Gold redesign P3, #3649; docs/model.md "Source-specific
--- dimensions on subject facts"): one row per distinct breakdown of the block's build stage (`build`), the input of
--- gold_series.sql and of the three tables gold_breakdown.sql, gold_breakdown_slot.sql and gold_breakdown_member.sql.
+-- dimensions on subject facts"): one row per distinct breakdown of each dataset of the block's build stage (`build`),
+-- the input of gold_series.sql, gold_observations.sql and of the three tables gold_breakdown.sql,
+-- gold_breakdown_slot.sql and gold_breakdown_member.sql. The dataset (rule 1) is the block, `<source_system>:<block_id>`,
+-- or the finer part of it the source declares (`breakdown_dataset` under gold_observations in its
+-- ingestion/sources/<source>.yaml: an expression over the build stage's columns, constant within a series, whose value
+-- starts with `<source_system>:<block_id>:`); warehouse/observations.py puts it in place of the marked expression
+-- (`/* breakdown_dataset */`, here and in gold_series.sql and gold_observations.sql; for a source that declares none,
+-- the block's key as a literal). Slots, the conformed keys' absent rule and the checks below are per dataset.
 -- Kept by warehouse/observations.py as a local file of the block; never uploaded. Relations:
 --   build       the block's build stage (the common observation shape)
 --   promotion   the source's rows of gold_stage.map_sex and map_age (promoted_to sex | age, map_block: the
@@ -9,28 +15,30 @@
 --   qualifier   pairs that make an exact promotion of another dimension inexact in the combinations that hold
 --               them (Eurostat agedef=REACH: an age reached during the year, not completed age; #3649)
 -- Columns:
---   pairs          the breakdown's (dimension id, code) pairs ordered by slot (1 to 8: the block's dimensions
+--   dataset_key    the breakdown's dataset (above)
+--   pairs          the breakdown's (dimension id, code) pairs ordered by slot (1 to 8: the dataset's dimensions
 --                  ordered by their first position, then by id), each with the label the build stage gives
 --                  (breakdown_label_json; null when it gives none). Only what differs per combination is kept, so
 --                  the largest datasets fit the worker (Eurostat NAIO_10_FCP_*: 11 M combinations); the slot and
 --                  member tables join the maps again for the promotion of a dimension and a code
 --   canonical      the pairs sorted by dimension id (then code), written `dim=code`, joined by `;`, with `\`, `;`
 --                  and `=` escaped by a backslash; '' for a series without breakdown (the "none" row)
---   breakdown_sk   poc_sk('breakdown', [source_system, dataset_key, canonical]) (macros/poc_keys.sql); dataset_key
---                  = `<source_system>:<block_id>`
---   sex_key, age_key   the conformed key: `_Z` when the block has no slot of that dimension, or the combination
+--   breakdown_sk   poc_sk('breakdown', [source_system, dataset_key, canonical]) (macros/poc_keys.sql)
+--   sex_key, age_key   the conformed key: `_Z` when the dataset has no slot of that dimension, or the combination
 --                  has no pair of it and none of its measures is broken down by it (a dbt table holding several
 --                  indicators: UNESCO UIS EXPGDP.TOT beside the indicators by sex); `_T` for a combination without
---                  a pair of it whose measure the block breaks down by it in other combinations (the source's total
+--                  a pair of it whose measure the dataset breaks down by it in other combinations (the source's total
 --                  over it, as a GUS BDL row whose labels stop above that level); else the key of the slot's code
 --                  when its map row is `exact`, `_X` when it is not (no row, another match type, two slots that
 --                  disagree, or a qualifier pair in the combination, which leaves a total `_T`); `<dim>_match` says
 --                  which (exact, broader, narrower, partial, unmapped, conflict; absent: the total without a pair;
 --                  none: `_Z`)
 --   is_total       every row of the combination is a total series
+--   slots          the breakdown dimensions of the dataset
+--   bad_dataset    the dataset key is null or neither the block's key nor `<source_system>:<block_id>:...`
 -- warehouse/observations.py rejects the block when two breakdowns give one breakdown_sk (the key must be as fine
 -- as the breakdown that series_key holds), a pair has no code or no dimension id, a dimension id repeats in one
--- breakdown, or the block has more than eight breakdown dimensions.
+-- breakdown, a dataset has more than eight breakdown dimensions, or a dataset key is bad.
 with block as (
     select
         any_value(source_system) as source_system,
@@ -38,13 +46,14 @@ with block as (
     from build
 ),
 
-combos as materialized (  -- grouped by the breakdown text alone: an any_value() of text here costs ten times the grouping
+combos as materialized (  -- grouped by the keys alone: an any_value() of text here costs ten times the grouping
     select
+        (/* breakdown_dataset */ source_system || ':' || block_id) as dataset_key,
         breakdown_json,
         bool_and(is_total) as is_total,
         row_number() over () as combo_id  -- a small key for the steps below, so the breakdown text is joined once
     from build
-    group by breakdown_json
+    group by dataset_key, breakdown_json
 ),
 
 label_texts as (  -- breakdown_label_json, where the build stage gives one (GUS BDL)
@@ -59,6 +68,7 @@ label_texts as (  -- breakdown_label_json, where the build stage gives one (GUS 
 pairs as (
     select
         c.combo_id,
+        c.dataset_key,
         e.key as dimension_id,
         e.value ->> '$' as code,
         row_number() over (partition by c.combo_id order by e.id) as position
@@ -76,24 +86,33 @@ labels as (
     group by c.combo_id, e.key
 ),
 
-slots as (  -- the block's dimensions in the order they first stand, then by id
+slots as (  -- each dataset's dimensions in the order they first stand, then by id
     select
+        dataset_key,
         dimension_id,
-        row_number() over (order by min(position), dimension_id) as slot
+        row_number() over (partition by dataset_key order by min(position), dimension_id) as slot
     from pairs
-    group by dimension_id
+    group by dataset_key, dimension_id
 ),
 
-promoted_dimensions as (  -- the block's dimensions that a map promotes
+slot_counts as (
+    select
+        dataset_key,
+        count(*) as slots
+    from slots
+    group by dataset_key
+),
+
+promoted_dimensions as (  -- each dataset's dimensions that a map promotes
     select distinct
+        s.dataset_key,
         d.promoted_to,
         d.map_block,
         d.dimension_id
     from promotion as d
     cross join block as b
-    where
-        (d.map_block is null or d.map_block = b.block_id)
-        and d.dimension_id in (select s.dimension_id from slots as s)
+    inner join slots as s on d.dimension_id = s.dimension_id
+    where d.map_block is null or d.map_block = b.block_id
 ),
 
 promoted as (  -- a pair of a promoted dimension, with its map row if it has one
@@ -105,7 +124,7 @@ promoted as (  -- a pair of a promoted dimension, with its map row if it has one
         m.conformed_key,
         m.match_type
     from pairs as p
-    inner join promoted_dimensions as d on p.dimension_id = d.dimension_id
+    inner join promoted_dimensions as d on p.dataset_key = d.dataset_key and p.dimension_id = d.dimension_id
     left join promotion as m
         on
             d.promoted_to = m.promoted_to
@@ -159,32 +178,49 @@ conformed_keys as (
     left join qualified as q on c.combo_id = q.combo_id and c.promoted_to = q.promoted_to
 ),
 
-absent as (  -- combinations without a pair of a promoted dimension the block has
+absent as (  -- combinations without a pair of a promoted dimension their dataset has
     select
         c.combo_id,
+        c.dataset_key,
         c.breakdown_json,
         d.promoted_to
     from combos as c
-    cross join (select distinct promoted_to from promoted_dimensions) as d
+    inner join (select distinct dataset_key, promoted_to from promoted_dimensions) as d
+        on c.dataset_key = d.dataset_key
     anti join conformed_keys as f on c.combo_id = f.combo_id and d.promoted_to = f.promoted_to
 ),
 
 absent_measures as (  -- the measures such a combination stands in (few rows: most blocks have none)
     select distinct
         a.combo_id,
+        a.dataset_key,
         a.promoted_to,
         b.measure_key
-    from build as b
-    inner join absent as a on b.breakdown_json = a.breakdown_json
+    from (
+        select
+            (/* breakdown_dataset */ source_system || ':' || block_id) as dataset_key,
+            breakdown_json,
+            measure_key
+        from build
+    ) as b
+    inner join absent as a on b.dataset_key = a.dataset_key and b.breakdown_json = a.breakdown_json
 ),
 
 measures_with_dimension as (  -- of those measures, the ones that also stand in a combination with a pair of it
     select distinct
+        m.dataset_key,
         m.promoted_to,
         m.measure_key
-    from (select distinct promoted_to, measure_key from absent_measures) as m
-    inner join build as b on m.measure_key = b.measure_key
-    anti join absent as a on b.breakdown_json = a.breakdown_json and m.promoted_to = a.promoted_to
+    from (select distinct dataset_key, promoted_to, measure_key from absent_measures) as m
+    inner join (
+        select
+            (/* breakdown_dataset */ source_system || ':' || block_id) as dataset_key,
+            breakdown_json,
+            measure_key
+        from build
+    ) as b on m.dataset_key = b.dataset_key and m.measure_key = b.measure_key
+    anti join absent as a
+        on b.dataset_key = a.dataset_key and b.breakdown_json = a.breakdown_json and m.promoted_to = a.promoted_to
 ),
 
 absent_totals as (  -- the source's total over the dimension: the combination of a measure broken down by it
@@ -192,7 +228,8 @@ absent_totals as (  -- the source's total over the dimension: the combination of
         a.combo_id,
         a.promoted_to
     from absent_measures as a
-    inner join measures_with_dimension as m on a.promoted_to = m.promoted_to and a.measure_key = m.measure_key
+    inner join measures_with_dimension as m
+        on a.dataset_key = m.dataset_key and a.promoted_to = m.promoted_to and a.measure_key = m.measure_key
 ),
 
 pair_lists as (
@@ -212,7 +249,7 @@ pair_lists as (
         count(*) filter (where p.code is null or coalesce(p.dimension_id, '') = '') as bad_pairs,
         count(*) - count(distinct p.dimension_id) as repeated_dimensions
     from pairs as p
-    inner join slots as s on p.dimension_id = s.dimension_id
+    inner join slots as s on p.dataset_key = s.dataset_key and p.dimension_id = s.dimension_id
     left join labels as l on p.combo_id = l.combo_id and p.dimension_id = l.dimension_id
     group by p.combo_id
 )
@@ -220,7 +257,7 @@ pair_lists as (
 select
     b.source_system,
     b.block_id,
-    b.source_system || ':' || b.block_id as dataset_key,
+    c.dataset_key,
     c.breakdown_json,
     coalesce(l.pairs, []) as pairs,
     coalesce(l.canonical, '') as canonical,
@@ -230,8 +267,7 @@ select
                 '0x'
                 || substr(
                     md5(
-                        'breakdown|' || b.source_system || '|' || b.source_system || ':' || b.block_id || '|'
-                        || coalesce(l.canonical, '')
+                        'breakdown|' || b.source_system || '|' || c.dataset_key || '|' || coalesce(l.canonical, '')
                     ),
                     1,
                     16
@@ -252,10 +288,16 @@ select
     c.is_total,
     coalesce(l.bad_pairs, 0) as bad_pairs,
     coalesce(l.repeated_dimensions, 0) as repeated_dimensions,
-    (select count(*) from slots) as slots
+    coalesce(n.slots, 0) as slots,
+    coalesce(
+        c.dataset_key <> b.source_system || ':' || b.block_id
+        and not starts_with(c.dataset_key, b.source_system || ':' || b.block_id || ':'),
+        true
+    ) as bad_dataset
 from combos as c
 cross join block as b
 left join pair_lists as l on c.combo_id = l.combo_id
+left join slot_counts as n on c.dataset_key = n.dataset_key
 left join conformed_keys as sx on c.combo_id = sx.combo_id and sx.promoted_to = 'sex'
 left join conformed_keys as ag on c.combo_id = ag.combo_id and ag.promoted_to = 'age'
 left join absent_totals as ts on c.combo_id = ts.combo_id and ts.promoted_to = 'sex'

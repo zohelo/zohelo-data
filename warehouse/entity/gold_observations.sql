@@ -9,8 +9,10 @@
 -- source_sk of source_system as the block's measures compute them (gold_measures.sql, the same formula), geography_sk
 -- of geography_key (an unmatched area `_X` with its source code, D50 rule 6, so two unmatched codes never share a key)
 -- and unit_sk of the unit code as published (D33), each hashed once per distinct value of the block rather than per
--- row, breakdown_sk of the block's combination (`combinations`: gold_breakdown_combinations.sql). gold_block = rule:<source>:<block>: a fact's partition,
--- so the per-block feed and the curated feed of one dataset never replace each other.
+-- row, breakdown_sk of the block's combination (`combinations`: gold_breakdown_combinations.sql, by the row's dataset,
+-- the marked expression warehouse/observations.py puts in place, and breakdown text). gold_block =
+-- rule:<source>:<block>: a fact's partition, so the per-block feed and the curated feed of one dataset never replace
+-- each other.
 -- Routing: a measure whose subject area (`measures`: gold_measures.sql) is a statistical subject of
 -- seeds/subject_area.csv and whose frequency has a fact word (`fact_frequency`: ops/gold_shape.yaml
 -- subject_fact_frequencies) goes to fact_<subject_area>_<word>; any other row ('_U', or a frequency without a fact)
@@ -74,8 +76,8 @@ select
     b.source_version,
     b.raw_sha256,
     coalesce('fact_' || s.subject_area || '_' || f.word, 'observations') as fact_table
-from build as b
-left join combinations as c on b.breakdown_json = c.breakdown_json
+from (select *, (/* breakdown_dataset */ source_system || ':' || block_id) as dataset_key from build) as b
+left join combinations as c on b.dataset_key = c.dataset_key and b.breakdown_json = c.breakdown_json
 left join measures as m on b.measure_key = m.measure_key
 left join geographies as g
     on

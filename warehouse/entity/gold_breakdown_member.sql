@@ -1,6 +1,7 @@
 -- Gold members of the source combination dimension of ONE block (Gold redesign P3, #3649; docs/model.md
--- "Source-specific dimensions on subject facts", rule 2): one row per code of a slot of gold.<source>_breakdown,
--- from `combinations` (gold_breakdown_combinations.sql), with
+-- "Source-specific dimensions on subject facts", rule 2): one row per code of a slot of gold.<source>_breakdown, per
+-- dataset of the block (the block, or the finer part of it the source declares), from `combinations`
+-- (gold_breakdown_combinations.sql), with
 --   member_sk       poc_sk('breakdown_member', [source_system, dataset_key, dimension_id, code])
 --   label           the build stage's label (breakdown_label_json), else the source's code list (`breakdown_labels`:
 --                   Eurostat's code lists by dimension, GUS DBW's dictionary by position id, which is unique across
@@ -10,14 +11,14 @@
 --                   (`promotion`: the source's rows of both maps, scoped to the block where the source names
 --                   `<block>:<dimension>`)
 --   conformed_key, match_type   the code's row of that map as it stands (every match type: kept for browsing; only
---                   `exact` puts the key on gold.<source>_breakdown); a qualifier pair the block holds (Eurostat
+--                   `exact` puts the key on gold.<source>_breakdown); a qualifier pair the dataset holds (Eurostat
 --                   agedef=REACH) makes an exact row of the dimension it qualifies `partial` here, except a total
 -- warehouse/observations.py compares these rows with the maps, so a changed map row rebuilds only the blocks that
 -- hold its code.
 with members as (
     select
         any_value(c.source_system) as source_system,
-        any_value(c.dataset_key) as dataset_key,
+        c.dataset_key,
         any_value(c.block_id) as block_id,
         any_value(p.slot) as slot,
         p.dimension_id,
@@ -25,7 +26,7 @@ with members as (
         any_value(p.label) as label,
         bool_or(c.is_total) as in_total
     from combinations as c, unnest(c.pairs) as u (p)
-    group by p.dimension_id, p.code
+    group by c.dataset_key, p.dimension_id, p.code
 ),
 
 promoted_dimensions as (
@@ -38,6 +39,7 @@ promoted_dimensions as (
 
 promoted as (  -- a member of a promoted dimension, with its map row if it has one
     select
+        m.dataset_key,
         m.dimension_id,
         m.code,
         d.promoted_to,
@@ -54,8 +56,9 @@ promoted as (  -- a member of a promoted dimension, with its map row if it has o
             and m.code = r.code
 ),
 
-qualifiers as (  -- the dimensions a qualifier pair of the block makes inexact
+qualifiers as (  -- the dimensions a qualifier pair of the dataset makes inexact
     select distinct
+        m.dataset_key,
         q.promoted_to,
         q.match_type
     from members as m
@@ -97,7 +100,7 @@ select
         else p.match_type
     end as match_type
 from members as m
-left join promoted as p on m.dimension_id = p.dimension_id and m.code = p.code
+left join promoted as p on m.dataset_key = p.dataset_key and m.dimension_id = p.dimension_id and m.code = p.code
 left join names as n on m.code = n.code and (n.dimension_id is null or m.dimension_id = n.dimension_id)
-left join qualifiers as q on p.promoted_to = q.promoted_to
-order by m.slot, m.code
+left join qualifiers as q on p.dataset_key = q.dataset_key and p.promoted_to = q.promoted_to
+order by m.dataset_key, m.slot, m.code
