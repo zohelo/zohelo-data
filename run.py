@@ -11,7 +11,7 @@ implemented and authorized:
   implemented  ingestion/to_landing/<source>/__init__.py (landing.inspect/extract/verify), or the
                shared pattern named by extraction.kind (bulk_file: ingestion/to_landing/patterns/)
                ingestion/to_bronze/<source>/__init__.py (bronze.*, landing.archive)
-               PLATFORM_ACTIVITIES below (silver_gold.build, gold.publish, serving.refresh_index), and
+               PLATFORM_ACTIVITIES below (silver_gold.build, gold.facts, gold.publish, serving.refresh_index), and
                gold.observations of source platform: the Pipeline runs it once per source (observation_sources)
                warehouse/entity/gold_<source>_build.sql (gold.observations: the source's per-block Gold
                build stage, run by warehouse/observations.py; docs/gold-coverage.md, D35)
@@ -49,6 +49,7 @@ ORDER = (
     "landing.archive",
     "archive.prune",
     "silver_gold.build",
+    "gold.facts",
     "gold.publish",
     "serving.refresh_index",
     "gold.observations",
@@ -59,6 +60,7 @@ WRITES = {
     "landing.archive",
     "archive.prune",
     "silver_gold.build",
+    "gold.facts",
     "gold.publish",
     "gold.observations",
 }
@@ -86,10 +88,18 @@ RUNS = {
         "landing.archive",
         "archive.prune",
     ],
-    # Platform: the changed-only model build of every source whose inputs changed since the last build, the
-    # published files, then the portal index; the weekly run (O46) also continues every source's per-block Gold load.
-    MODELS_RUN: ["silver_gold.build", "gold.publish", "serving.refresh_index"],
-    MODELS_AND_OBSERVATIONS_RUN: ["silver_gold.build", "gold.publish", "serving.refresh_index", "gold.observations"],
+    # Platform: the changed-only model build of every source whose inputs changed since the last build, the curated
+    # feed of the subject facts (gold.facts, P4 #3665), the published files, then the portal index; the weekly run
+    # (O46) also continues every source's per-block Gold load.
+    MODELS_RUN: ["silver_gold.build", "gold.facts", "gold.publish", "serving.refresh_index"],
+    MODELS_AND_OBSERVATIONS_RUN: [
+        "silver_gold.build",
+        "gold.facts",
+        "gold.publish",
+        "serving.refresh_index",
+        "gold.observations",
+    ],
+    "gold: facts": ["gold.facts"],
     "gold: publish": ["gold.publish"],
     "gold: observations": ["gold.observations"],
     "serving: refresh portal index": ["serving.refresh_index"],
@@ -128,6 +138,15 @@ def _observations(source: str, p: Params) -> int:
     return observations.activity(source, p.budget_minutes - 15, p.filter)
 
 
+def _facts(p: Params) -> int:
+    """gold.facts: the curated feed of the subject facts (warehouse/facts.py, P4 #3665 choice 7), after the model
+    build and before gold.publish. The filter names block models (globs; empty or `*` = every registered block whose
+    recipe changed). The budget leaves 15 minutes of the job for the last commits and the annotation."""
+    from warehouse import facts
+
+    return facts.activity(p.budget_minutes - 15, p.filter)
+
+
 def _build(p: Params) -> int:
     from warehouse import build
 
@@ -153,6 +172,7 @@ def observation_sources(config: dict) -> list[str]:
 # Activities of source `platform` only; a data source's run never contains them.
 PLATFORM_ACTIVITIES = {
     "silver_gold.build": _build,
+    "gold.facts": _facts,
     "gold.publish": _publish,
     "serving.refresh_index": _refresh_index,
 }
