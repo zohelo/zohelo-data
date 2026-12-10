@@ -27,6 +27,7 @@ from collections import defaultdict
 from collections.abc import Iterable
 from datetime import UTC, datetime, timedelta
 import fnmatch
+import functools
 from importlib import import_module
 import json
 import os
@@ -259,6 +260,16 @@ def issue_marks(found: list[dict[str, Any]]) -> str:
     return " ".join(marks)
 
 
+@functools.cache
+def subject_facts() -> frozenset[str]:
+    """The subject facts gold.fact_<subject_area>_<frequency> (Gold redesign P4, #3665): the per-block writer
+    (warehouse/observations.py) writes them before their dbt models are declared (P4 PR 6), so a subject fact is current
+    without a `gold:` entry, never a leftover to ops/retire_tables.py."""
+    from ops.gold_keys import subject_fact_names
+
+    return frozenset(subject_fact_names())
+
+
 def classify(
     name: str,
     registry: dict[str, dict[str, Any]],
@@ -281,6 +292,8 @@ def classify(
         return "leftover", None
     if name in shared_gold:
         return "current", "platform"
+    if namespace == "gold" and name.split(".", 1)[1] in subject_facts():
+        return "current", "platform"  # written by gold.observations (warehouse/observations.py, P4 #3665)
     for source, config in registry.items():  # declared tables first: legacy globs may be broad
         if name in (config.get(layer) or []):
             built = layer == "bronze" and "bronze.load" in (config.get("activities") or [])

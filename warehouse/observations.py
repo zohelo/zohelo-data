@@ -12,6 +12,17 @@ file per block in each table, as Silver does (design #875):
   04_gold/<source>/<table>/<block>/<recipe>.<content>.parquet   gold.<source>_observations | _series |
                                                                   _measures | _geography | _breakdown |
                                                                   _breakdown_slot | _breakdown_member
+  04_gold/<source>/<fact>/<block>/<recipe>.<content>.parquet    gold.fact_<subject_area>_<frequency>
+
+Subject facts (Gold redesign P4, #3665, choice 4): the block's rows take the fact projection (FACT_COLUMNS: the
+natural keys, the surrogate keys poc_sk computes in dbt, gold_block = rule:<source>:<block>), sorted by FACT_SORT.
+The rows of a measure whose subject area is statistical (seeds/subject_area.csv; the domain of its longest
+seed_rows/indicator_subject pattern) and whose frequency has a fact (ops/gold_shape.yaml) go to
+gold.fact_<subject_area>_<frequency>, partition gold_block; the others stay in gold.<source>_observations. The block's
+_measures row says why (domain_key, subject_area, additivity and its basis, as dim_indicator decides them), and the
+pairs measure -> those four values enter the recipe, so a changed list rebuilds the blocks it touches (and moves their
+rows between facts: a block's partition is emptied in a fact that no longer holds it). Tables written before P4 are
+evolved (columns appended, null in older files).
 
 ``<content>`` is a digest of the file's own bytes, so an upload never replaces an object: a key a table
 holds is never rewritten (a rebuild after an interrupted run writes new keys), and an existing key
@@ -23,7 +34,8 @@ gold_stage.map_geography rebuilds the blocks that hold that code (gold.<source>_
 a changed row of gold_stage.map_sex or map_age the blocks that hold that code (gold.<source>_breakdown_member), and a
 block that left Silver leaves Gold. What Gold holds is read from the tables' file lists; data is read
 only to find the blocks a changed map touches. The tables are committed one after
-the other (observations last); a block counts as built only when all of them hold the same recipe, so
+the other (the subject facts first, _measures last); a block counts as built only when all of them hold the same
+recipe, so
 a run that stops between the commits rebuilds the block next time. A gold.<source>_series table written before P3
 keeps its JSON columns (LEGACY_COLUMNS, null in the files written since) until P3 PR 5 drops them.
 
