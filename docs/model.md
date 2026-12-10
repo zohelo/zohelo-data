@@ -112,10 +112,14 @@ builder (P3):
 
 1. `breakdown_sk` = hash of `source_system | dataset_key | canonical`, where `canonical` is the breakdown pairs
    sorted by dimension id, written `dim=code`, joined by `;`; a dataset without breakdowns has its own "none"
-   row. The dataset is the block (`dataset_key` = `<source_system>:<block_id>`) or a part of it the source declares
-   in its registration (`'breakdown_dataset'` in `macros/sources/<source>.sql`, an expression whose value starts with
-   `<source_system>:<block_id>:`; un_sdg declares its measure, because its one block holds 40 dimension ids and each
-   measure at most eight; #3649, for D53). `block_id`, the build stage, `dim_measure.dataset_key` and coverage stay
+   row. The dataset is the block (`dataset_key` = `<source_system>:<block_id>`) or a part of it the source declares,
+   an expression over the common observation columns, constant within a series, whose value starts with
+   `<source_system>:<block_id>:`: a dbt source in its registration (`'breakdown_dataset'` in
+   `macros/sources/<source>.sql`; un_sdg declares its measure, because its one block holds 40 dimension ids and each
+   measure at most eight; #3649, for D53), a per-block (D35) source under `gold_observations:` in its
+   `ingestion/sources/<source>.yaml` (`breakdown_dataset`; gus_psr2020 declares its table, because its one block holds
+   14 dimension ids and each table at most eight; #3672). The per-block builder rejects a block whose dataset key is
+   outside the block or whose series falls in two datasets. `block_id`, the build stage, `dim_measure.dataset_key` and coverage stay
    per block. `series_key` is still built by `poc_series_key()` from the same pairs (the JSON text lives only inside that
    expression); a test rebuilds `series_key` from the dimension and compares, and grain is checked both ways
    (`measure_sk, geography_sk, breakdown_sk, date_key` and `series_key × date_key`).
@@ -128,14 +132,15 @@ builder (P3):
    `<source>_breakdown_slot` (`dataset_key`, `slot`, `dimension_id`, `dimension_label`, `promoted_to`);
    `<source>_breakdown_member` (`member_sk`, code, label, total flag, `promoted_to` and the code's map row). The
    member bridge (`breakdown_sk`, `member_sk`) is deferred until a reader needs it. The 47 per-block (D35) sources
-   write them per block in `observations.py` (P3 PR 4, #3655), from the block's combinations only: `_breakdown`
+   write them per block in `observations.py` (P3 PR 4, #3655), from the block's combinations only (per dataset of the
+   block, rule 1; `_breakdown_slot` and `_breakdown_member` keyed by `dataset_key` with the slot or the code): `_breakdown`
    ordered by the slot codes, and `_series` ordered by `breakdown_sk, measure_key, geography_key` and then the rest of `series_key` (its geography part and breakdown text) so the key
    run-length encodes. No table, view or model unions `_breakdown` rows across datasets; readers filter
    `block_id`. The dbt sources get one shared `gold.dim_breakdown` and its companions (P3 PR 3).
 3. Slots follow the dataset's own dimension order (the dataset of rule 1, so a declared part numbers its own
    slots): BDL n1–n5 (label as code), DBW its positional dimensions, NBP one slot (rate type). A dataset with more
-   than eight breakdown dimensions fails: the per-block build rejects the block, and the dbt sources fail
-   `tests/dim_breakdown_slots.sql`. A source whose block exceeds eight declares a finer dataset (rule 1); if a
+   than eight breakdown dimensions fails: the per-block build rejects the block (the limit holds per declared
+   dataset), and the dbt sources fail `tests/dim_breakdown_slots.sql`. A source whose block exceeds eight declares a finer dataset (rule 1); if a
    declared part exceeds eight, the deferred member bridge is built, the slot columns are not widened (#3649).
 4. Withdrawn (architect decision on the start-of-P3 probe, #3649; for D53): `gold.dim_breakdown` is not a view
    over the per-source tables. Eurostat holds 168.9 M combinations across 8,178 datasets (largest 11.1 M), so the

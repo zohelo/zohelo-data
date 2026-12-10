@@ -115,6 +115,13 @@ labelled with the row's label. `sex_code` is `M` or `F` for the sex columns of
 TABL. 9 and `T` for its total and age-only columns (series `sex_key` `_T`); the other tables have no sex breakdown
 (`_Z`). Geography Poland (`PL`).
 
+**Breakdown dataset.** The block holds 14 breakdown dimensions, more than the eight slots of
+`gold.gus_psr2020_breakdown` (its first load was rejected), so the source declares the table as the dataset of its
+combination dimension (`breakdown_dataset` in `ingestion/sources/gus_psr2020.yaml`; docs/model.md "Source-specific
+dimensions on subject facts", rule 1): `dataset_key` = `gus_psr2020:gus_psr2020_matrix:<table>`, slots numbered per
+table, and a breakdown printed in two tables has one `breakdown_sk` per table. `block_id`, `measure_key` and
+`series_key` are unchanged by it.
+
 **Cells that are not plain observed values.** A cell with a GUS symbol and no number ('.' no data, '#' confidential,
 'x' not applicable: 2 confidential cells today) is not loaded, nor an empty cell (no Silver row), nor a row Silver marks
 `ambiguous`; nothing is 0-filled. '-' (magnitude zero) loads as 0 with status `ok`, except in TABL. 2, where it marks a

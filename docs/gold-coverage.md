@@ -84,7 +84,16 @@ gold_observations:
     indicators: [silver, wgi_indicators, [indicator_code, indicator_name, unit_of_measure]]
   map_model: gold_undata_map                             # optional: codes mapped by rule (UNdata, WHO; section 5)
   map_views: {iso3166_numeric: gold_iso3166_numeric}
+  breakdown_dataset: "source_system || ':' || block_id || ':' || split_part(measure_key, ':', 4)"  # optional, below
 ```
+
+`breakdown_dataset` (optional; docs/model.md "Source-specific dimensions on subject facts", rule 1) names the dataset
+of the block's combination dimension when it is finer than the block: a SQL expression over the build stage's
+columns, constant within a series, whose value starts with `<source_system>:<block_id>:` (gus_psr2020: the table,
+because its one block holds 14 breakdown dimensions and each table at most eight). Combinations, slots (at most eight
+per dataset) and members are then per dataset; a value outside the block, or a series whose rows fall in two
+datasets, rejects the block. The expression is part of the source's rule (a change rebuilds its blocks). Without it
+the dataset is the block.
 
 `warehouse/observations.py` turns it into the builder's entry (`tables` of `SOURCES`); Eurostat, GUS BDL and GUS
 DBW keep their entries in that file because they carry code (block functions, a code rewrite). `repo_check` fails
@@ -113,8 +122,8 @@ alone (WDI: about 9 M rows); a larger table gets an entity column and per-entity
 | `gold.<source>_measures` | one measure | as the activated rows of `gold.dim_measure`, plus `unit_name`, unmatched-geography and total-series point counts, and (P4) `indicator_sk, source_sk, unit_sk`, `additivity` with `additivity_basis` (as `dim_indicator` decides: declared in `seed_rows/indicator_additivity`, `unit_rate`, else `unknown`), `domain_key` and `subject_area` (longest `seed_rows/indicator_subject` pattern of the source; `_U` none), which route its rows; the pairs measure → these four values enter the block's recipe |
 | `gold.<source>_geography` | block × source geography code | the area the code was mapped to (`_X` unmatched, `_Z` none) and its points |
 | `gold.<source>_breakdown` | one breakdown combination of the block | `breakdown_sk` (`poc_sk('breakdown', [source_system, dataset_key, canonical])`, canonical = the pairs sorted by dimension id, `dim=code` joined by `;`, `\`, `;` and `=` escaped), `slot_1_code`/`_label` … `slot_8_*` in the dataset's dimension order (labels only where the build stage gives them: GUS BDL and the sources with `breakdown_label_json`), `sex_key`/`sex_sk`, `age_key`/`age_sk` (`exact` map rows only; `_Z` the block has no such slot or no measure using the combination is broken down by it (keys are per combination, not per series), `_T` the source's total, also for a combination without a pair of a dimension its measure is broken down by in other combinations, `_X` not mapped), `is_total`; rows ordered by the slot codes; never unioned across blocks (readers filter `block_id`) |
-| `gold.<source>_breakdown_slot` | block × slot | the dimension id, its name where the source has one (GUS DBW), the conformed dimension it is promoted to |
-| `gold.<source>_breakdown_member` | block × dimension × code | `member_sk`, the label (build stage, Eurostat code lists, DBW dictionary), `is_total`, `promoted_to`, and the code's row of `map_sex`/`map_age` as it stands (`conformed_key`, `match_type`, every match type) |
+| `gold.<source>_breakdown_slot` | block × dataset × slot (the dataset is the block unless the source declares `breakdown_dataset`) | the dimension id, its name where the source has one (GUS DBW), the conformed dimension it is promoted to |
+| `gold.<source>_breakdown_member` | block × dataset × dimension × code | `member_sk`, the label (build stage, Eurostat code lists, DBW dictionary), `is_total`, `promoted_to`, and the code's row of `map_sex`/`map_age` as it stands (`conformed_key`, `match_type`, every match type) |
 
 Each table is partitioned by `block_id` and holds exactly one Parquet file per block
 (`04_gold/<source>/<table>/<block>/<recipe>.<content>.parquet`), the layout Silver uses for the big
