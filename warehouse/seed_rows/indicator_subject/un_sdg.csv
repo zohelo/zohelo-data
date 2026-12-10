@@ -23,3 +23,126 @@ un_sdg,un_sdg:sdg_observations:%:TM_%,economy.trade_bop,block: UN SDG series cod
 un_sdg,un_sdg:sdg_observations:%:TX_%,economy.trade_bop,block: UN SDG series code family TX (exports)
 un_sdg,un_sdg:sdg_observations:%:VC_%,state.crime,block: UN SDG series code family VC (violence and crime)
 un_sdg,un_sdg:sdg_observations:PERCENT:SG_GEN_PARL,state.government,"KPI women_in_parliament (Seats held by women in the national parliament, draft): subgroup state.government"
+un_sdg,un_sdg:sdg_observations:%:DP_DOD_DLD2_CR_CG_Z1,finance.public_finance,"UN SDG series DP_DOD_DLD2_CR_CG_Z1 (SDG 17.13.1): Gross public sector debt, Central Government, as a proportion of GDP (%)"
+un_sdg,un_sdg:sdg_observations:%:DT_DOD_DECT_GN_ZS,economy.trade_bop,UN SDG series DT_DOD_DECT_GN_ZS (SDG 17.13.1): External debt stocks as a proportion of GNI (%)
+un_sdg,un_sdg:sdg_observations:%:FC_ACC_SSID,finance.money_banking,UN SDG series FC_ACC_SSID (SDG 9.3.2): Proportion of small-scale industries with a loan or line of credit (%)
+un_sdg,un_sdg:sdg_observations:%:FM_LBL_BMNY_IR_ZS,finance.money_banking,UN SDG series FM_LBL_BMNY_IR_ZS (SDG 17.13.1): Broad money to total reserves ratio
+un_sdg,un_sdg:sdg_observations:%:FM_LBL_BMNY_ZG,finance.money_banking,UN SDG series FM_LBL_BMNY_ZG (SDG 17.13.1): Annual broad money growth (%)
+un_sdg,un_sdg:sdg_observations:%:FP_CPI_TOTL_ZG,economy.prices.consumer_prices,"UN SDG series FP_CPI_TOTL_ZG (SDG 17.13.1): Annual inflation, consumer prices (%)"
+un_sdg,un_sdg:sdg_observations:%:GF_COM_PPPI,economy.investment,"UN SDG series GF_COM_PPPI (SDG 17.17.1): Amount of United States dollars committed to public-private partnerships for infrastructure, million USD no..."
+un_sdg,un_sdg:sdg_observations:%:GF_COM_PPPI_KD,economy.investment,"UN SDG series GF_COM_PPPI_KD (SDG 17.17.1): Amount of United States dollars committed to public-private partnerships for infrastructure, million USD real"
+un_sdg,un_sdg:sdg_observations:%:GF_FRN_FDI,economy.trade_bop,UN SDG series GF_FRN_FDI (SDG 17.3.1): Foreign direct investment (FDI) inflows (millions of United States dollars)
+un_sdg,un_sdg:sdg_observations:%:GF_XPD_GBPC,finance.public_finance,UN SDG series GF_XPD_GBPC (SDG 16.6.1): Primary government expenditures as a proportion of original approved budget (%)
+un_sdg,un_sdg:sdg_observations:%:GR_G14_GDP,finance.public_finance,UN SDG series GR_G14_GDP (SDG 17.1.1): Total government revenue (budgetary central government) as a proportion of GDP (%)
+un_sdg,un_sdg:sdg_observations:%:GR_G14_XDC,finance.public_finance,"UN SDG series GR_G14_XDC (SDG 17.1.1): Total government revenue, in local currency"
+un_sdg,un_sdg:sdg_observations:%:IC_FRM_BRIB,state.crime,UN SDG series IC_FRM_BRIB (SDG 16.5.2): Bribery incidence (% of firms experiencing at least one bribe payment request)
+un_sdg,un_sdg:sdg_observations:%:IC_GEN_MGTL,labour.employment,UN SDG series IC_GEN_MGTL (SDG 5.5.2): Proportion of women in managerial positions - 13th ICLS (%)
+un_sdg,un_sdg:sdg_observations:%:IC_GEN_MGTL_19ICLS,labour.employment,UN SDG series IC_GEN_MGTL_19ICLS (SDG 5.5.2): Proportion of women in managerial positions - 19th ICLS (%)
+un_sdg,un_sdg:sdg_observations:%:IC_GEN_MGTN,labour.employment,UN SDG series IC_GEN_MGTN (SDG 5.5.2): Proportion of women in senior and middle management positions - 13th ICLS (%)
+un_sdg,un_sdg:sdg_observations:%:IC_GEN_MGTN_19ICLS,labour.employment,UN SDG series IC_GEN_MGTN_19ICLS (SDG 5.5.2): Proportion of women in senior and middle management positions - 19th ICLS (%)
+un_sdg,un_sdg:sdg_observations:%:IQ_SPI_PIL4,state.administration,UN SDG series IQ_SPI_PIL4 (SDG 17.18.1): Data Sources performance index (Statistical Performance Indicators Pillar 4) (Index)
+un_sdg,un_sdg:sdg_observations:%:IQ_SPI_PIL5,state.administration,UN SDG series IQ_SPI_PIL5 (SDG 17.18.1): Data Infrastructure performance index (Statistical Performance Indicators Pillar 5) (Index)
+un_sdg,un_sdg:sdg_observations:%:IU_COR_BRIB,state.crime,"UN SDG series IU_COR_BRIB (SDG 16.5.1): Prevalence rate of bribery, by sex (%)"
+un_sdg,un_sdg:sdg_observations:%:IU_DMK_ICRS,state.government,UN SDG series IU_DMK_ICRS (SDG 16.7.2): Proportion of population who believe decision-making is inclusive and responsive (%)
+un_sdg,un_sdg:sdg_observations:%:IU_DMK_INCL,state.government,UN SDG series IU_DMK_INCL (SDG 16.7.2): Proportion of population who believe decision-making is inclusive (%)
+un_sdg,un_sdg:sdg_observations:%:IU_DMK_RESP,state.government,UN SDG series IU_DMK_RESP (SDG 16.7.2): Proportion of population who believe decision-making is responsive (%)
+un_sdg,un_sdg:sdg_observations:%:NE_CON_GOVT_KD_ZG,economy.national_accounts,UN SDG series NE_CON_GOVT_KD_ZG (SDG 17.13.1): Annual growth of the general government final consumption expenditure (%)
+un_sdg,un_sdg:sdg_observations:%:NE_CON_PRVT_KD_ZG,economy.national_accounts,UN SDG series NE_CON_PRVT_KD_ZG (SDG 17.13.1): Annual growth of households and NPISHs final consumption expenditure (%)
+un_sdg,un_sdg:sdg_observations:%:NE_EXP_GNFS_KD_ZG,economy.national_accounts,UN SDG series NE_EXP_GNFS_KD_ZG (SDG 17.13.1): Annual growth of exports of goods and services (%)
+un_sdg,un_sdg:sdg_observations:%:NE_GDI_TOTL_KD_ZG,economy.investment,UN SDG series NE_GDI_TOTL_KD_ZG (SDG 17.13.1): Annual growth of the gross capital formation (%)
+un_sdg,un_sdg:sdg_observations:%:NE_IMP_GNFS_KD_ZG,economy.national_accounts,UN SDG series NE_IMP_GNFS_KD_ZG (SDG 17.13.1): Annual growth of imports of goods and services (%)
+un_sdg,un_sdg:sdg_observations:%:PA_NUS_ATLS,finance.fx_gold,UN SDG series PA_NUS_ATLS (SDG 17.13.1): DEC alternative conversion factor (in local currency unit per United States dollar)
+un_sdg,un_sdg:sdg_observations:%:PD_AGR_LSFP,business.agriculture,"UN SDG series PD_AGR_LSFP (SDG 2.3.1): Productivity of large-scale food producers (agricultural output per labour day, PPP) (constant 2017 interna..."
+un_sdg,un_sdg:sdg_observations:%:PD_AGR_SSFP,business.agriculture,"UN SDG series PD_AGR_SSFP (SDG 2.3.1): Productivity of small-scale food producers (agricultural output per labour day, PPP) (constant 2017 interna..."
+un_sdg,un_sdg:sdg_observations:%:SD_MDP_MUHC,labour.income_living,UN SDG series SD_MDP_MUHC (SDG 1.2.2): Proportion of population living in multidimensional poverty (%)
+un_sdg,un_sdg:sdg_observations:%:SD_XPD_ESED,finance.public_finance,"UN SDG series SD_XPD_ESED (SDG 1.a.2): Proportion of total government spending on essential services, education [UIS methodology] (%)"
+un_sdg,un_sdg:sdg_observations:%:SG_CPA_OFDI,economy.trade_bop,"UN SDG series SG_CPA_OFDI (SDG 17.5.1): Number of countries with an outward investment promotion scheme which can benefit developing countries, inc..."
+un_sdg,un_sdg:sdg_observations:%:SG_CPA_SDEVP,state.government,UN SDG series SG_CPA_SDEVP (SDG 17.14.1): Mechanisms in place to enhance policy coherence for sustainable development (%)
+un_sdg,un_sdg:sdg_observations:%:SG_DMK_JDC,state.justice,UN SDG series SG_DMK_JDC (SDG 16.7.1): Proportions of positions in the judiciary compared to national distributions (ratio)
+un_sdg,un_sdg:sdg_observations:%:SG_DMK_JDC_CNS,state.justice,"UN SDG series SG_DMK_JDC_CNS (SDG 16.7.1): Proportions of positions in the judiciary compared to national distributions, Constitutional Court (ratio)"
+un_sdg,un_sdg:sdg_observations:%:SG_DMK_JDC_HGR,state.justice,"UN SDG series SG_DMK_JDC_HGR (SDG 16.7.1): Proportions of positions in the judiciary compared to national distributions, Higher Courts (ratio)"
+un_sdg,un_sdg:sdg_observations:%:SG_DMK_JDC_LWR,state.justice,"UN SDG series SG_DMK_JDC_LWR (SDG 16.7.1): Proportions of positions in the judiciary compared to national distributions, Lower Courts (ratio)"
+un_sdg,un_sdg:sdg_observations:%:SG_DMK_PARLCC_JC,state.government,"UN SDG series SG_DMK_PARLCC_JC (SDG 16.7.1): Number of chairs of permanent committees, by age sex and focus of the committee, Joint Committees"
+un_sdg,un_sdg:sdg_observations:%:SG_DMK_PARLCC_LC,state.government,"UN SDG series SG_DMK_PARLCC_LC (SDG 16.7.1): Number of chairs of permanent committees, by age sex and focus of the committee, Lower Chamber or Unicameral"
+un_sdg,un_sdg:sdg_observations:%:SG_DMK_PARLCC_UC,state.government,"UN SDG series SG_DMK_PARLCC_UC (SDG 16.7.1): Number of chairs of permanent committees, by age sex and focus of the committee, Upper Chamber"
+un_sdg,un_sdg:sdg_observations:%:SG_DMK_PARLMP_LC,state.government,UN SDG series SG_DMK_PARLMP_LC (SDG 16.7.1): Ratio for female members of parliaments (Ratio of the proportion of women in parliament in the proportion o...
+un_sdg,un_sdg:sdg_observations:%:SG_DMK_PARLMP_UC,state.government,UN SDG series SG_DMK_PARLMP_UC (SDG 16.7.1): Ratio for female members of parliaments (Ratio of the proportion of women in parliament in the proportion o...
+un_sdg,un_sdg:sdg_observations:%:SG_DMK_PARLSP_LC,state.government,"UN SDG series SG_DMK_PARLSP_LC (SDG 16.7.1): Number of speakers in parliament, by age and sex , Lower Chamber or Unicameral"
+un_sdg,un_sdg:sdg_observations:%:SG_DMK_PARLSP_UC,state.government,"UN SDG series SG_DMK_PARLSP_UC (SDG 16.7.1): Number of speakers in parliament, by age and sex, Upper Chamber"
+un_sdg,un_sdg:sdg_observations:%:SG_DMK_PARLYTHN_LC,state.government,"UN SDG series SG_DMK_PARLYTHN_LC (SDG 16.7.1): Number of youth in parliament, Lower Chamber or Unicameral (Number)"
+un_sdg,un_sdg:sdg_observations:%:SG_DMK_PARLYTHN_UC,state.government,"UN SDG series SG_DMK_PARLYTHN_UC (SDG 16.7.1): Number of youth in parliament, Upper Chamber (Number)"
+un_sdg,un_sdg:sdg_observations:%:SG_DMK_PARLYTHP_LC,state.government,"UN SDG series SG_DMK_PARLYTHP_LC (SDG 16.7.1): Proportion of youth in parliament, Lower Chamber or Unicameral (%)"
+un_sdg,un_sdg:sdg_observations:%:SG_DMK_PARLYTHP_UC,state.government,"UN SDG series SG_DMK_PARLYTHP_UC (SDG 16.7.1): Proportion of youth in parliament, Upper Chamber (%)"
+un_sdg,un_sdg:sdg_observations:%:SG_DMK_PARLYTHR_LC,state.government,UN SDG series SG_DMK_PARLYTHR_LC (SDG 16.7.1): Ratio of young members in parliament (Ratio of the proportion of young members in parliament in the proport...
+un_sdg,un_sdg:sdg_observations:%:SG_DMK_PARLYTHR_UC,state.government,UN SDG series SG_DMK_PARLYTHR_UC (SDG 16.7.1): Ratio of young members in parliament (Ratio of the proportion of young members in parliament in the proport...
+un_sdg,un_sdg:sdg_observations:%:SG_DMK_PSRVC,state.administration,UN SDG series SG_DMK_PSRVC (SDG 16.7.1): Proportions of positions in the public service compared to national distributions (ratio)
+un_sdg,un_sdg:sdg_observations:%:SG_DSR_LGRGSR,state.administration,UN SDG series SG_DSR_LGRGSR (SDG 1.5.3;11.b.1;13.1.2): Score of adoption and implementation of national DRR strategies in line with the Sendai Framework
+un_sdg,un_sdg:sdg_observations:%:SG_DSR_SILN,state.administration,UN SDG series SG_DSR_SILN (SDG 1.5.4;11.b.2;13.1.3): Number of local governments that adopt and implement local DRR strategies in line with national strategies...
+un_sdg,un_sdg:sdg_observations:%:SG_DSR_SILS,state.administration,UN SDG series SG_DSR_SILS (SDG 1.5.4;11.b.2;13.1.3): Proportion of local governments that adopt and implement local disaster risk reduction strategies in line w...
+un_sdg,un_sdg:sdg_observations:%:SG_GEN_EQPWNN,state.administration,UN SDG series SG_GEN_EQPWNN (SDG 5.c.1): Countries with systems to track and make public allocations for gender equality and women's empowerment (0...
+un_sdg,un_sdg:sdg_observations:%:SG_GEN_LOCGELS,state.government,UN SDG series SG_GEN_LOCGELS (SDG 5.5.1): Proportion of elected seats held by women in deliberative bodies of local government (%)
+un_sdg,un_sdg:sdg_observations:%:SG_GEN_PARLN,state.government,UN SDG series SG_GEN_PARLN (SDG 5.5.1): Number of seats held by women in national parliaments (number)
+un_sdg,un_sdg:sdg_observations:%:SG_GEN_PARLNT,state.government,UN SDG series SG_GEN_PARLNT (SDG 5.5.1): Current number of seats in national parliaments (number)
+un_sdg,un_sdg:sdg_observations:%:SG_GOV_LOGV,state.administration,UN SDG series SG_GOV_LOGV (SDG 1.5.4;11.b.2;13.1.3): Number of local governments (number)
+un_sdg,un_sdg:sdg_observations:%:SG_INF_ACCSS,state.administration,"UN SDG series SG_INF_ACCSS (SDG 16.10.2): Countries that adopt and implement constitutional, statutory and/or policy guarantees for public access to..."
+un_sdg,un_sdg:sdg_observations:%:SG_INT_MBRDEV,state.government,"UN SDG series SG_INT_MBRDEV (SDG 10.6.1;16.8.1): Proportion of members of developing countries in international organizations, by organization (%)"
+un_sdg,un_sdg:sdg_observations:%:SG_INT_VRTDEV,state.government,"UN SDG series SG_INT_VRTDEV (SDG 10.6.1;16.8.1): Proportion of voting rights of developing countries in international organizations, by organization (%)"
+un_sdg,un_sdg:sdg_observations:%:SG_LGL_GENEQEMP,state.justice,"UN SDG series SG_LGL_GENEQEMP (SDG 5.1.1): Legal frameworks that promote, enforce and monitor gender equality (percentage of achievement, 0 - 100) --..."
+un_sdg,un_sdg:sdg_observations:%:SG_LGL_GENEQLFP,state.justice,"UN SDG series SG_LGL_GENEQLFP (SDG 5.1.1): Legal frameworks that promote, enforce and monitor gender equality (percentage of achievement, 0 - 100) --..."
+un_sdg,un_sdg:sdg_observations:%:SG_LGL_GENEQMAR,state.justice,"UN SDG series SG_LGL_GENEQMAR (SDG 5.1.1): Legal frameworks that promote, enforce and monitor gender equality (percentage of achievement, 0 - 100) --..."
+un_sdg,un_sdg:sdg_observations:%:SG_LGL_GENEQVAW,state.justice,"UN SDG series SG_LGL_GENEQVAW (SDG 5.1.1): Legal frameworks that promote, enforce and monitor gender equality (percentage of achievement, 0 - 100) --..."
+un_sdg,un_sdg:sdg_observations:%:SG_LGL_LNDFEMOD,state.justice,UN SDG series SG_LGL_LNDFEMOD (SDG 5.a.2): Degree to which the legal framework (including customary law) guarantees women’s equal rights to land owner...
+un_sdg,un_sdg:sdg_observations:%:SG_NHR_CMPLNC,state.justice,UN SDG series SG_NHR_CMPLNC (SDG 16.a.1): Countries with National Human Rights Institutions in compliance with the Paris Principles (0 = No status; 1...
+un_sdg,un_sdg:sdg_observations:%:SG_NHR_IMPL,state.justice,UN SDG series SG_NHR_IMPL (SDG 16.a.1): Proportion of countries with independent National Human Rights Institutions in compliance with the Paris Pr...
+un_sdg,un_sdg:sdg_observations:%:SG_PLN_MSTKSDG_P,finance.public_finance,UN SDG series SG_PLN_MSTKSDG_P (SDG 17.16.1): Number of countries reporting progress in multi-stakeholder development effectiveness monitoring frameworks...
+un_sdg,un_sdg:sdg_observations:%:SG_PLN_PRPOLRES,finance.public_finance,UN SDG series SG_PLN_PRPOLRES (SDG 17.15.1): Extent of use of country-owned results frameworks and planning tools by providers of development cooperatio...
+un_sdg,un_sdg:sdg_observations:%:SG_PLN_PRVNDI,finance.public_finance,UN SDG series SG_PLN_PRVNDI (SDG 17.15.1): Proportion of project objectives of new development interventions drawn from country-led result frameworks...
+un_sdg,un_sdg:sdg_observations:%:SG_PLN_PRVRICTRY,finance.public_finance,UN SDG series SG_PLN_PRVRICTRY (SDG 17.15.1): Proportion of results indicators drawn from country-led results frameworks - data by provider (%)
+un_sdg,un_sdg:sdg_observations:%:SG_PLN_PRVRIMON,finance.public_finance,UN SDG series SG_PLN_PRVRIMON (SDG 17.15.1): Proportion of results indicators which will be monitored using government sources and monitoring systems -...
+un_sdg,un_sdg:sdg_observations:%:SG_REG_BRTH,population.vital,UN SDG series SG_REG_BRTH (SDG 16.9.1): Proportion of children under 5 years of age whose births have been registered with a civil authority (% of...
+un_sdg,un_sdg:sdg_observations:%:SG_REG_BRTH90N,population.vital,UN SDG series SG_REG_BRTH90N (SDG 17.19.2): Countries with birth registration data that are at least 90 percent complete (1 = YES; 0 = NO)
+un_sdg,un_sdg:sdg_observations:%:SG_REG_CENSUSN,population.census,UN SDG series SG_REG_CENSUSN (SDG 17.19.2): Countries that have conducted at least one population and housing census in the last 10 years (1 = YES; 0 =...
+un_sdg,un_sdg:sdg_observations:%:SG_REG_DETH75N,population.vital,UN SDG series SG_REG_DETH75N (SDG 17.19.2): Countries with death registration data that are at least 75 percent complete (1 = YES; 0 = NO)
+un_sdg,un_sdg:sdg_observations:%:SG_SCP_CNTRY,environment.waste,UN SDG series SG_SCP_CNTRY (SDG 12.1.1): Countries with sustainable consumption and production (SCP) national action plans or SCP mainstreamed as a...
+un_sdg,un_sdg:sdg_observations:%:SG_SCP_POLINS,environment.waste,UN SDG series SG_SCP_POLINS (SDG 12.1.1): Countries with policy instrument for sustainable consumption and production (1 = YES; 0 = NO)
+un_sdg,un_sdg:sdg_observations:%:SG_SCP_PROCN,state.procurement,UN SDG series SG_SCP_PROCN (SDG 12.7.1): Number of countries implementing sustainable public procurement policies and action plans
+un_sdg,un_sdg:sdg_observations:%:SG_SCP_PROCN_HS,state.procurement,UN SDG series SG_SCP_PROCN_HS (SDG 12.7.1): Number of countries implementing sustainable public procurement policies and action plans at higher subnati...
+un_sdg,un_sdg:sdg_observations:%:SG_SCP_PROCN_LS,state.procurement,UN SDG series SG_SCP_PROCN_LS (SDG 12.7.1): Number of countries implementing sustainable public procurement policies and action plans at lower subnatio...
+un_sdg,un_sdg:sdg_observations:%:SG_SCP_TOTLN,environment.waste,"UN SDG series SG_SCP_TOTLN (SDG 12.1.1): Number of policies, instruments and mechanism in place for sustainable consumption and production (Number)"
+un_sdg,un_sdg:sdg_observations:%:SG_STT_CAPTY,state.administration,UN SDG series SG_STT_CAPTY (SDG 17.19.1): Dollar value of all resources made available to strengthen statistical capacity in developing countries (cu...
+un_sdg,un_sdg:sdg_observations:%:SG_STT_FPOS,state.administration,UN SDG series SG_STT_FPOS (SDG 17.18.2): Countries with national statistical legislation exists that complies with the Fundamental Principles of Off...
+un_sdg,un_sdg:sdg_observations:%:SG_STT_NSDSFDDNR,state.administration,UN SDG series SG_STT_NSDSFDDNR (SDG 17.18.3): Countries with national statistical plans with funding from donors (1 = YES; 0 = NO)
+un_sdg,un_sdg:sdg_observations:%:SG_STT_NSDSFDGVT,state.administration,UN SDG series SG_STT_NSDSFDGVT (SDG 17.18.3): Countries with national statistical plans with funding from Government (1 = YES; 0 = NO)
+un_sdg,un_sdg:sdg_observations:%:SG_STT_NSDSFDOTHR,state.administration,UN SDG series SG_STT_NSDSFDOTHR (SDG 17.18.3): Countries with national statistical plans with funding from others (1 = YES; 0 = NO)
+un_sdg,un_sdg:sdg_observations:%:SG_STT_NSDSFND,state.administration,UN SDG series SG_STT_NSDSFND (SDG 17.18.3): Countries with national statistical plans that are fully funded (1 = YES; 0 = NO)
+un_sdg,un_sdg:sdg_observations:%:SG_STT_NSDSIMPL,state.administration,UN SDG series SG_STT_NSDSIMPL (SDG 17.18.3): Countries with national statistical plans that are under implementation (1 = YES; 0 = NO)
+un_sdg,un_sdg:sdg_observations:%:SG_STT_ODIN,state.administration,UN SDG series SG_STT_ODIN (SDG 17.18.1): Open Data Inventory (ODIN) Coverage Index
+un_sdg,un_sdg:sdg_observations:%:SG_URB_CSPART,housing.land,UN SDG series SG_URB_CSPART (SDG 11.3.2): Proportion of cities with a direct participation structure of civil society in urban planning and managemen...
+un_sdg,un_sdg:sdg_observations:%:SG_XPD_EDUC,finance.public_finance,"UN SDG series SG_XPD_EDUC (SDG 1.a.2): Proportion of total government spending on essential services, education (%)"
+un_sdg,un_sdg:sdg_observations:%:SG_XPD_ESSRV,finance.public_finance,UN SDG series SG_XPD_ESSRV (SDG 1.a.2): Proportion of total government spending on essential services (%)
+un_sdg,un_sdg:sdg_observations:%:SG_XPD_HLTH,finance.public_finance,"UN SDG series SG_XPD_HLTH (SDG 1.a.2): Proportion of total government spending on essential services, health (%)"
+un_sdg,un_sdg:sdg_observations:%:SG_XPD_PR,finance.public_finance,UN SDG series SG_XPD_PR (SDG 1.b.1): Proportion of government spending which benefits the poorest 20 percent (%)
+un_sdg,un_sdg:sdg_observations:%:SG_XPD_PROT,finance.public_finance,"UN SDG series SG_XPD_PROT (SDG 1.a.2): Proportion of total government spending on essential services, social protection (%)"
+un_sdg,un_sdg:sdg_observations:%:SG_XPD_PR_EDUC,finance.public_finance,UN SDG series SG_XPD_PR_EDUC (SDG 1.b.1): Proportion of government spending on education which benefits the poorest 20 percent (%)
+un_sdg,un_sdg:sdg_observations:%:SG_XPD_PR_HLTH,finance.public_finance,UN SDG series SG_XPD_PR_HLTH (SDG 1.b.1): Proportion of government spending on health which benefits the poorest 20 percent (%)
+un_sdg,un_sdg:sdg_observations:%:SG_XPD_PR_SOC,finance.public_finance,UN SDG series SG_XPD_PR_SOC (SDG 1.b.1): Proportion of government spending on social transfers which benefits the poorest 20 percent (%)
+un_sdg,un_sdg:sdg_observations:%:SM_DTH_MIGR,population.migration,UN SDG series SM_DTH_MIGR (SDG 10.7.3): Total deaths and disappearances recorded during migration (number)
+un_sdg,un_sdg:sdg_observations:%:SN_STA_OVWGT,health.status,UN SDG series SN_STA_OVWGT (SDG 2.2.2): Proportion of children moderately or severely overweight (%)
+un_sdg,un_sdg:sdg_observations:%:SN_STA_OVWGTN,health.status,UN SDG series SN_STA_OVWGTN (SDG 2.2.2): Children moderately or severely overweight (thousands)
+un_sdg,un_sdg:sdg_observations:%:SP_ACS_BSRVH2O,housing.municipal,"UN SDG series SP_ACS_BSRVH2O (SDG 1.4.1): Proportion of population using basic drinking water services, by location (%)"
+un_sdg,un_sdg:sdg_observations:%:SP_ACS_BSRVSAN,housing.municipal,"UN SDG series SP_ACS_BSRVSAN (SDG 1.4.1): Proportion of population using basic sanitation services, by location (%)"
+un_sdg,un_sdg:sdg_observations:%:SP_DYN_ADKL,population.vital,"UN SDG series SP_DYN_ADKL (SDG 3.7.2): Adolescent birth rate (per 1,000 women aged 15-19 and 10-14 years)"
+un_sdg,un_sdg:sdg_observations:%:SP_DYN_MRBF15,population.households,UN SDG series SP_DYN_MRBF15 (SDG 5.3.1): Proportion of women aged 20-24 years who were married or in a union before age 15 (%)
+un_sdg,un_sdg:sdg_observations:%:SP_DYN_MRBF18,population.households,UN SDG series SP_DYN_MRBF18 (SDG 5.3.1): Proportion of women aged 20-24 years who were married or in a union before age 18 (%)
+un_sdg,un_sdg:sdg_observations:%:SP_GNP_WNOWNS,business.agriculture,"UN SDG series SP_GNP_WNOWNS (SDG 5.a.1): Share of women among owners or rights-bearers of agricultural land, by type of tenure (%)"
+un_sdg,un_sdg:sdg_observations:%:SP_LGL_LNDAGSEC,business.agriculture,"UN SDG series SP_LGL_LNDAGSEC (SDG 5.a.1): Proportion of total agricultural population with ownership or secure rights over agricultural land, by sex (%)"
+un_sdg,un_sdg:sdg_observations:%:SP_LGL_LNDDOC,housing.land,UN SDG series SP_LGL_LNDDOC (SDG 1.4.2): Proportion of people with legally recognized documentation of their rights to land out of total adult popul...
+un_sdg,un_sdg:sdg_observations:%:SP_LGL_LNDSEC,housing.land,"UN SDG series SP_LGL_LNDSEC (SDG 1.4.2): Proportion of people who perceive their rights to land as secure out of total adult population, by sex (%)"
+un_sdg,un_sdg:sdg_observations:%:SP_LGL_LNDSTR,housing.land,"UN SDG series SP_LGL_LNDSTR (SDG 1.4.2): Proportion of people with secure tenure rights to land out of total adult population, by sex (%)"
+un_sdg,un_sdg:sdg_observations:%:SP_PSR_OSATIS_GOV,state.administration,UN SDG series SP_PSR_OSATIS_GOV (SDG 16.6.2): Proportion of population who say that overall they are satisfied with the quality of government services (%)
+un_sdg,un_sdg:sdg_observations:%:SP_PSR_OSATIS_HLTH,health.system,UN SDG series SP_PSR_OSATIS_HLTH (SDG 16.6.2): Proportion of population who say that overall they are satisfied with the quality of healthcare services (%)
+un_sdg,un_sdg:sdg_observations:%:SP_PSR_OSATIS_PRM,education.school,UN SDG series SP_PSR_OSATIS_PRM (SDG 16.6.2): Proportion of population who say that overall they are satisfied with the quality of primary education serv...
+un_sdg,un_sdg:sdg_observations:%:SP_PSR_OSATIS_SEC,education.school,UN SDG series SP_PSR_OSATIS_SEC (SDG 16.6.2): Proportion of population who say that overall they are satisfied with the quality of secondary education se...
+un_sdg,un_sdg:sdg_observations:%:SP_PSR_SATIS_GOV,state.administration,"UN SDG series SP_PSR_SATIS_GOV (SDG 16.6.2): Proportion of population satisfied with their last experience of public services, government services (%)"
+un_sdg,un_sdg:sdg_observations:%:SP_TRN_PUBL,transport.public_transport,UN SDG series SP_TRN_PUBL (SDG 11.2.1): Proportion of population that has convenient access to public transport (%)
+un_sdg,un_sdg:sdg_observations:%:TG_VAL_TOTL_GD_ZS,economy.trade_bop,UN SDG series TG_VAL_TOTL_GD_ZS (SDG 17.13.1): Merchandise trade as a proportion of GDP (%)

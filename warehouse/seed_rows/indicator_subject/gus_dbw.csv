@@ -4920,3 +4920,14 @@ gus_dbw,gus_dbw:999_156_94_4:%,housing.housing,"GUS DBW indicator tree: Społecz
 gus_dbw,gus_dbw:99_166_93_4:%,business.tourism,"GUS DBW indicator tree: Społeczeństwo > Turystyka, sport i wypoczynek > Turystyka > Ratownictwo górskie, indicator 99"
 gus_dbw,gus_dbw:9_391_93_4:%,population.stock,"GUS DBW indicator tree: Społeczeństwo > Demografia > Ludność > Ludność i współczynniki demograficzne, indicator 9"
 gus_dbw,gus_dbw:9_429_93_4:%,population.stock,"GUS DBW indicator tree: Społeczeństwo > Demografia > Ludność > Ludność i współczynniki demograficzne, indicator 9"
+gus_dbw,gus_dbw:1012_630_93_4:%,labour.social_protection,"GUS DBW indicator 1012 not in GUS's tree; by name: Pracujący w zakładach stacjonarnych pomocy społecznej, u których zdiagnozowano COVID-19"
+gus_dbw,gus_dbw:1012_630_98_4:%,labour.social_protection,"GUS DBW indicator 1012 not in GUS's tree; by name: Pracujący w zakładach stacjonarnych pomocy społecznej, u których zdiagnozowano COVID-19"
+gus_dbw,gus_dbw:1136_1007_212_4:%,business.agriculture,GUS DBW indicator 1136 not in GUS's tree; by name: Liczba niestandardowych urządzeń do zabiegów ochrony roślin
+gus_dbw,gus_dbw:1602_1325_360_4:%,population.vital,GUS DBW indicator 1602 not in GUS's tree; by name: Współczynnik nadmiarowych zgonów
+gus_dbw,gus_dbw:1602_1325_361_4:%,population.vital,GUS DBW indicator 1602 not in GUS's tree; by name: Współczynnik nadmiarowych zgonów
+gus_dbw,gus_dbw:1602_1325_362_4:%,population.vital,GUS DBW indicator 1602 not in GUS's tree; by name: Współczynnik nadmiarowych zgonów
+gus_dbw,gus_dbw:1602_1326_360_4:%,population.vital,GUS DBW indicator 1602 not in GUS's tree; by name: Współczynnik nadmiarowych zgonów
+gus_dbw,gus_dbw:1602_1326_361_4:%,population.vital,GUS DBW indicator 1602 not in GUS's tree; by name: Współczynnik nadmiarowych zgonów
+gus_dbw,gus_dbw:1602_1326_362_4:%,population.vital,GUS DBW indicator 1602 not in GUS's tree; by name: Współczynnik nadmiarowych zgonów
+gus_dbw,gus_dbw:235_912_94_4:%,business.industry_construction,GUS DBW indicator 235 not in GUS's tree; by name: Remonty statków
+gus_dbw,gus_dbw:240_912_94_4:%,business.industry_construction,GUS DBW indicator 240 not in GUS's tree; by name: Portfel zamówień na remonty statków

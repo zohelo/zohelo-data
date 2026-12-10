@@ -984,6 +984,7 @@ def published_contract() -> list[str]:
         for node in tree.body
         if isinstance(node, ast.Assign) and any(getattr(t, "id", None) == "SKIP" for t in node.targets)
     )
+    problems += domain_columns_problems(tree)
     catalog = json.loads((fixtures / "catalog" / "catalog.json").read_text(encoding="utf-8"))
     for kpi in catalog.get("kpis") or []:
         key = kpi.get("kpi_key")
@@ -1004,6 +1005,37 @@ def published_contract() -> list[str]:
     }
     problems += [f"v2: {p}" for p in published_v2_problems(v2)]
     return problems
+
+
+DOMAIN_SEED = Path("warehouse/seeds/domain.csv")
+# Columns of seeds/domain.csv that stay out of the published domain files (catalog.json `domains`,
+# catalog/dim_domain.parquet): internal Gold columns (P4, #3665: the subject area of a group or subgroup).
+DOMAIN_INTERNAL_COLUMNS = ("subject_area",)
+
+
+def domain_columns_problems(publish_tree: ast.Module) -> list[str]:
+    """The header of seeds/domain.csv is publish.DOMAIN_COLUMNS followed by DOMAIN_INTERNAL_COLUMNS, so a new column
+    of the seed is classified as published (DOMAIN_COLUMNS) or internal before it lands (#3669 contract review, note
+    2: otherwise the allowlist leaves it out of catalog.json and dim_domain silently). publish_tree: warehouse/
+    publish.py parsed (it imports duckdb, so DOMAIN_COLUMNS is read with ast)."""
+    published = next(
+        (
+            tuple(ast.literal_eval(node.value))
+            for node in publish_tree.body
+            if isinstance(node, ast.Assign) and any(getattr(t, "id", None) == "DOMAIN_COLUMNS" for t in node.targets)
+        ),
+        None,
+    )
+    if published is None:
+        return ["warehouse/publish.py: no DOMAIN_COLUMNS (the published columns of seeds/domain.csv)"]
+    header = tuple((ROOT / DOMAIN_SEED).read_text(encoding="utf-8").splitlines()[0].split(","))
+    expected = published + DOMAIN_INTERNAL_COLUMNS
+    if header != expected:
+        return [
+            f"{DOMAIN_SEED}: header {', '.join(header)} is not publish.DOMAIN_COLUMNS + DOMAIN_INTERNAL_COLUMNS of "
+            f"ops/repo_check.py ({', '.join(expected)}); classify a new column as published or internal"
+        ]
+    return []
 
 
 PERIOD_FORMATS = {"M": r"[0-9]{4}-(0[1-9]|1[0-2])", "Q": r"[0-9]{4}-Q[1-4]", "A": r"[0-9]{4}"}
@@ -1716,7 +1748,6 @@ ENTITY_SQL = Path("warehouse/entity")
 # P4 (#3665): a Gold fact model is a subject fact named from seeds/subject_area.csv (ops/gold_shape.yaml).
 SUBJECT_AREAS = Path("warehouse/seeds/subject_area.csv")
 FACT_MODEL = re.compile(r"^(poc_)?fact_")
-FACT_TYPES = ("periodic_snapshot", "transaction", "accumulating_snapshot", "factless")
 
 
 def breakdown_json_alias(path: Path) -> bool:

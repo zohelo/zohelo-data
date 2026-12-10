@@ -148,6 +148,7 @@ models:
       P4 (#3665 choice 1, #3668): domain_key and subject_area from indicator_subject (longest pattern of the
       measure's source; '_U' without a row), feed 'curated'; tests indicator_subject_pattern_ties.sql,
       dim_indicator_kpi_subject.sql (all measures of one KPI in one subject area),
+      dim_indicator_kpi_subgroup_subject.sql (that subject area is the one of the KPI's subgroup_key, #3670),
       dim_indicator_published_kpi_subject.sql (no measure of a published KPI is '_U') and
       dim_indicator_subject_unassigned.sql (warn: '_U' per source).
     columns:
