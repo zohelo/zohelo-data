@@ -428,7 +428,8 @@ def gold_list(files: list[Path]) -> list[str]:
     """The declared Gold list (warehouse.yaml `gold` plus each source's `gold:`, warehouse/declared.py) holds every
     Gold model (by alias, as `gold.<alias>` under models/gold and `gold_stage.<alias>` under models/gold_stage) and
     seed of the dbt project plus the tables dbt does not build (NOT_DBT_GOLD), and nothing else
-    (ops/retire_tables.py retires unlisted Gold tables)."""
+    (ops/retire_tables.py retires unlisted Gold tables). A model materialized gold_external (a subject fact: the
+    per-block writers write it, dbt never does; ops/tracker.py keeps every subject fact current) need not be listed."""
     from warehouse import declared
 
     built = set()
@@ -436,7 +437,7 @@ def gold_list(files: list[Path]) -> list[str]:
         if not (ROOT / f).exists():
             continue
         namespace = gold_namespace(f)
-        if namespace and f.suffix in (".sql", ".py"):
+        if namespace and f.suffix in (".sql", ".py") and not EXTERNAL.search((ROOT / f).read_text()):
             alias = GOLD_ALIAS.search((ROOT / f).read_text())
             built.add(f"{namespace}." + (alias.group(1) if alias else f.stem))
         elif f.parent == Path("warehouse/seeds") and f.suffix == ".csv":
