@@ -32,7 +32,7 @@ def drop(cat, client, ns: str) -> dict:
                 print(json.dumps({"drop": ".".join(t), "error": key}), flush=True)
             time.sleep(0.5)
         time.sleep(10 * (attempt + 1))
-    for attempt in range(6):
+    for _ in range(6):
         try:
             if (ns,) in cat.list_namespaces():
                 cat.drop_namespace(ns)
