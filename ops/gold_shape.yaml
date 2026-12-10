@@ -1,4 +1,5 @@
-# Gold shape guard (#3604, docs/model.md "Target model (8 Dec 2026)"; read by ops/repo_check.py `gold shape`).
+# Gold shape guard (#3604, docs/model.md "Target model (8 Dec 2026)" and "Gold structure and naming" (D55, #3674); read
+# by ops/repo_check.py `gold shape`).
 # A Gold model (warehouse/models/gold/**.sql) of a shape the target model retires fails the check unless it is
 # listed under `grandfathered`. The lists are the models on main on 8 Dec 2026; they only shrink, as the migration
 # (P1 to P6) removes or reshapes them. Never add a name to them: build the model in the target shape instead.
@@ -39,6 +40,28 @@ official_identifiers:
 # subject_facts; ops/gold_keys.py --subject-facts measures the same names per gold_block).
 subject_fact_frequencies: {A: annual, S: semiannual, Q: quarterly, M: monthly, W: weekly, D: daily, H: hourly}
 
+# D55 (#3674, docs/model.md "Gold structure and naming"): every Gold table is one of four types, named by its pattern.
+# A model of warehouse/models/gold/ (by its alias, else its file name; the file name may not start with the retired
+# prefix poc_) and every gold.* entry of a source's `gold:` list is
+#   fact_<subject>[_<part>][_<frequency>]  subject a row of warehouse/seeds/subject_area.csv, part a row of
+#                                          warehouse/seeds/fact_part.csv for that subject (rule subject_facts);
+#   dim_<name>                             name one of conformed_dimensions below;
+#   dim_<source>_<name>                    source an ingestion/sources/<source_system>.yaml;
+#   bridge_<from>_<to>;
+# and declares `meta: {table_type: fact | conformed_dimension | source_dimension | bridge}` in its properties file.
+# A model or `gold:` entry of none of these fails unless it is grandfathered under `untyped` or `gold_lists`.
+# A new conformed dimension is an orchestrator decision (docs/decisions.md and the bus matrix) before it is listed
+# here; NACE/PKD, ISCED, ISCO, ICD, COICOP, COFOG/ESA and seasonal adjustment + price base get their names then.
+conformed_dimensions: [
+  age, calendar, document, geography, indicator, organisation, person, sex, source, transit_route, transit_stop, unit
+]
+# The fixed family of tables the per-block writer (warehouse/observations.py TABLES) writes per source, as
+# gold.<source_system>_<table>; its subject facts are fact_<statistical subject>_<frequency>. `observations` (source
+# detail) is transitional (owner change of 10 Dec 2026): once P4's writer has emptied every <source>_observations it
+# leaves this list, the writer and the guard, and Gold has four types.
+per_block_tables: [series, measures, geography, breakdown, breakdown_slot, breakdown_member]
+transitional_per_block_tables: [observations]
+
 grandfathered:
   # The 179 KPI metrics tables were deleted in P1 (#3609, D51; KPIs are semantic-layer measures, O55); the rule stays.
   metrics_models: []
@@ -72,3 +95,133 @@ grandfathered:
   breakdown_json_columns: []
   # P4 (#3665): Gold fact models that are not subject facts (name, grain meta, fact type). Empty: none on 9 Dec 2026.
   subject_facts: []
+  # D55 (#3674): Gold models of none of the four types or with the retired prefix poc_ (file name), and per-block
+  # tables outside the fixed family (`observations.<table>`, none), on 10 Dec 2026: name -> target (phase), as in
+  # docs/model.md "Gold structure and naming". The rule `untyped`; a table leaves when it reaches its target.
+  untyped:
+    poc_fact_annual: "subject facts fact_<subject>_annual (P4 PR 7)"
+    poc_fact_semiannual: "subject facts fact_<subject>_semiannual (P4 PR 7)"
+    poc_fact_quarterly: "subject facts fact_<subject>_quarterly (P4 PR 7)"
+    poc_fact_monthly: "subject facts fact_<subject>_monthly (P4 PR 7)"
+    poc_fact_daily: "subject facts fact_<subject>_daily (P4 PR 7)"
+    parliament_sejm_votings: "fact_parliament_voting, fact_parliament_voting_member (P5)"
+    senate_votes: "fact_parliament_voting, fact_parliament_voting_member (P5)"
+    parliament_sejm_sitting_days: "fact_parliament_voting_sitting (P5)"
+    senate_sitting_days: "fact_parliament_voting_sitting (P5)"
+    parliament_sejm_mps: "dim_person (P5)"
+    legal_acts: "fact_legislation_act, dim_document (P5)"
+    government_drafts: "fact_legislation_act, dim_document (P5)"
+    parliament_sejm_prints: "fact_legislation_act, dim_document (P5)"
+    ted_notice: "fact_procurement_notice (P5)"
+    uzp_bzp_notice: "fact_procurement_notice (P5)"
+    filing_gpw_ebi: "fact_regulatory_filing (P5)"
+    filing_knf_espi: "fact_regulatory_filing (P5)"
+    esef_filing: "fact_regulatory_filing (P5)"
+    esef_financial_fact: "fact_regulatory_filing_item (P5)"
+    krs_entity: "dim_organisation (P5)"
+    knf_supervised_entity: "dim_organisation, supervision role as an attribute (P5)"
+    esef_issuer: "dim_organisation, issuer role as an attribute (P5)"
+    company_uk_poland_origin: "dim_organisation (P5)"
+    institution_openalex: "dim_organisation (P5)"
+    radon_institution: "dim_organisation (P5)"
+    rspo_institution: "dim_organisation (P5)"
+    uokik_decision: "event fact of a new subject_area.csv row, or meta (P5)"
+    knf_warning: "event fact of a new subject_area.csv row, or meta (P5)"
+    pkw_elections: "event fact of a new subject_area.csv row, or meta (P5)"
+    sdds_release: "event fact of a new subject_area.csv row, or meta (P5)"
+    transit_stops_gtfs_gdansk: "dim_transit_stop (P5)"
+    transit_stops_gtfs_krakow: "dim_transit_stop (P5)"
+    transit_stops_gtfs_poznan: "dim_transit_stop (P5)"
+    transit_stops_gtfs_wroclaw: "dim_transit_stop (P5)"
+    transit_routes_gtfs_gdansk: "dim_transit_route (P5)"
+    transit_routes_gtfs_krakow: "dim_transit_route (P5)"
+    transit_routes_gtfs_poznan: "dim_transit_route (P5)"
+    transit_routes_gtfs_wroclaw: "dim_transit_route (P5)"
+    geo_unit: "dim_geography attributes (P6)"
+    teryt_locality: "dim_geography attributes (P6)"
+    prng_object: "dim_geography attributes (P6)"
+    geo_unit_wikidata: "dim_geography attributes (P6)"
+    geo_neighbour: "bridge_geography_neighbour (P6)"
+    cez_medicinal_product: "dim_cez_registers_medicinal_product (P5)"
+    cez_pharmacy: "dim_cez_registers_pharmacy (P5)"
+    cez_wholesaler: "dim_cez_registers_wholesaler (P5)"
+    nfz_contracts_agreement: "dim_nfz_contracts_agreement (P5)"
+    nfz_contracts_provider: "dim_nfz_contracts_provider (P5)"
+    nid_monument_register: "dim_nid_monuments_monument (P5)"
+    pig_borehole: "dim_pig_boreholes_borehole (P5)"
+    pig_midas_deposit: "dim_pig_midas_deposit (P5)"
+    pig_midas_mining_area: "dim_pig_midas_mining_area (P5)"
+    pig_midas_mining_terrain: "dim_pig_midas_mining_terrain (P5)"
+    wody_polskie_apgw_groundwater_body: "dim_wody_polskie_apgw_groundwater_body (P5)"
+    wody_polskie_apgw_planning_unit: "dim_wody_polskie_apgw_planning_unit (P5)"
+    wody_polskie_apgw_surface_water_body: "dim_wody_polskie_apgw_surface_water_body (P5)"
+    gddkia_mop_rest_area: "dim_gddkia_mop_rest_area (P5)"
+    poc_dim_protected_area: "dim_gdos_crfop_protected_area (P5)"
+    radon_study_programme: "dim_radon_study_programme (P5)"
+    open_data_datasets_pl: "dim_dane_gov_pl_dataset (P5)"
+    poc_dim_age: "dim_age, file renamed (P6)"
+    poc_dim_calendar: "dim_calendar, file renamed (P6)"
+    poc_dim_geography: "dim_geography, file renamed (P6)"
+    poc_dim_indicator: "dim_indicator, file renamed (P6)"
+    poc_dim_sex: "dim_sex, file renamed (P6)"
+    poc_dim_source: "dim_source, file renamed (P6)"
+    poc_dim_unit: "dim_unit, file renamed (P6)"
+    poc_dim_measure: "dim_indicator, retired (P6)"
+    poc_dim_series: "retired or a listed dimension, architect decision (P6)"
+    poc_dim_concept: "dim_concept once listed as conformed, architect decision (P6)"
+    poc_dim_frequency: "dim_frequency once listed as conformed, architect decision (P6)"
+    poc_dim_observation_status: "dim_observation_status once listed as conformed, architect decision (P6)"
+    poc_dim_breakdown: "dim_breakdown of the dbt sources, name by architect decision (P6)"
+    poc_dim_breakdown_slot: "dim_breakdown_slot of the dbt sources, name by architect decision (P6)"
+    poc_dim_breakdown_member: "dim_breakdown_member of the dbt sources, name by architect decision (P6)"
+    poc_measure_catalog: "meta catalogue (P6)"
+    poc_measure_dimensions: "meta catalogue (P6)"
+    dim_dataset: "meta catalogue (P6)"
+    dim_dimension: "meta catalogue (P6)"
+    kpi_dimension: "meta catalogue (P6)"
+    # code lists kept as rows per source (models/gold/seed_rows/, D36)
+    indicator_additivity: "meta code list (P6)"
+    indicator_subject: "meta code list (P6)"
+    kpi: "meta code list (P6)"
+    kpi_measure: "meta code list (P6)"
+    kpi_v2_map: "meta code list (P6)"
+    licence: "meta code list (P6)"
+    measure_name: "meta code list (P6)"
+    source: "meta code list (P6)"
+    unit: "meta code list (P6)"
+    unit_decimals: "meta code list (P6)"
+    unit_map: "meta code list (P6)"
+    # topics (O32, docs/topics.md); not in #3674 section 6
+    topic_matches: "bridge or fact of a topics subject area, or meta, architect decision (P6)"
+    topic_daily: "fact of a topics subject area, or meta, architect decision (P6)"
+    topic_rank: "fact of a topics subject area, or meta, architect decision (P6)"
+    topic_quality: "meta, architect decision (P6)"
+  # D55: Gold models of a type whose properties file does not declare `meta: {table_type: ...}`.
+  table_type: []
+  # D55: gold.* entries of a source's `gold:` list (ingestion/sources/<source>.yaml) that are of no type, not the
+  # source's per-block family and not a models/gold model, on 10 Dec 2026: name -> target (phase).
+  gold_lists:
+    observations_rejected: "gold_stage, the per-block writer's rejected blocks (P6)"
+    dbw_area: "seed of gus_dbw, to meta or dim_gus_dbw_area (P6)"
+  # D55 (#3674 review): dbt seeds build into gold and are code lists, none of the four types; on 10 Dec 2026:
+  # name -> target (phase). A new seed fails (keep a list in seed_rows/ or an existing seed, or decide it here).
+  seeds:
+    age: "input of dim_age, to gold_stage (P6)"
+    dbw_area: "seed of gus_dbw, to meta or dim_gus_dbw_area (P6)"
+    dimension: "catalogue, to meta (P6)"
+    dimension_alias: "catalogue, to meta (P6)"
+    domain: "input of dim_indicator subject areas, to gold_stage (P6)"
+    fact_part: "D55 list of fact splits, to meta (P6)"
+    frequency: "input of dim_frequency, to gold_stage (P6)"
+    geography_v2: "input of the v2 published geography, to gold_stage (P6)"
+    kpi_member: "semantic layer list, to meta (P6)"
+    news_outlet: "topics, to meta (P6)"
+    nuts_pl: "input of dim_geography, to gold_stage (P6)"
+    release_calendar: "catalogue, to meta (P6)"
+    release_kpi: "catalogue, to meta (P6)"
+    sex: "input of dim_sex, to gold_stage (P6)"
+    subject_area: "D55 list of subject areas, to meta (P6)"
+    topic: "topics, to meta (P6)"
+    topic_keyword: "topics, to meta (P6)"
+    topic_kpi: "topics, to meta (P6)"
+    topic_signal: "topics, to meta (P6)"

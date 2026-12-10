@@ -88,6 +88,13 @@ the owner); else the API after testing it for a full load. Record the
 decision and the production load (`snapshot`/`delta`, incremental policy, schedule)
 in `ingestion/sources/<source>.yaml`. Landing layout and rules: docs/landing.md.
 
+## Gold onboarding (owner approval 10 December 2026, #3674, D55)
+
+A new source's Gold goes only into the agreed table types of docs/model.md "Gold structure and naming": facts of a
+subject area, conformed dimensions, source-specific dimensions and bridges. A Silver table that fits none of them
+stays in Silver and is listed as waiting for modelling in the tracker with the reason; the Gold thread models it.
+Never add a side table to `gold` for it; `repo_check` `gold shape` fails one.
+
 ## Data safety
 
 - Keep credentials private; bounded retries and timeouts; resumable checkpoints; one

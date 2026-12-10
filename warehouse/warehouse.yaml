@@ -59,6 +59,7 @@ gold: [gold.frequency,  # seed warehouse/seeds/frequency.csv
        gold.nuts_pl,  # seed warehouse/seeds/nuts_pl.csv: every Polish NUTS code of Eurostat (D47), read by dim_geography
        gold.domain,  # seed warehouse/seeds/domain.csv (subject_area per group, Gold redesign P4, #3668)
        gold.subject_area,  # seed warehouse/seeds/subject_area.csv: the bus-matrix subject areas (P4, #3665)
+       gold.fact_part,  # seed warehouse/seeds/fact_part.csv: approved splits of a subject area into facts (D55, #3674)
        gold.kpi_dimension,  # catalogue: dimensions per KPI and measure
        gold.kpi, gold.kpi_measure, gold.unit, gold.unit_map,  # code lists kept as rows per source: warehouse/seed_rows/<name>/ (D36; units D33)
        gold.sex,  # seed warehouse/seeds/sex.csv (SDMX CL_SEX)

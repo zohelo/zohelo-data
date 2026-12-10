@@ -1748,6 +1748,10 @@ ENTITY_SQL = Path("warehouse/entity")
 # P4 (#3665): a Gold fact model is a subject fact named from seeds/subject_area.csv (ops/gold_shape.yaml).
 SUBJECT_AREAS = Path("warehouse/seeds/subject_area.csv")
 FACT_MODEL = re.compile(r"^(poc_)?fact_")
+# D55 (#3674): the approved splits of a subject area into several facts, and why a subject area may split.
+FACT_PARTS = Path("warehouse/seeds/fact_part.csv")
+FACT_PART_REASONS = ("grain", "fact_type", "size", "licence")
+FACT_TYPES = ("periodic_snapshot", "transaction", "accumulating_snapshot", "factless")
 
 
 def breakdown_json_alias(path: Path) -> bool:
@@ -1781,32 +1785,137 @@ def breakdown_json_tables() -> set[str]:
     }
 
 
+def fact_name(
+    table: str, subjects: dict[str, dict[str, str]], parts: dict[str, dict[str, dict[str, str]]], words: list[str]
+) -> tuple[str, str, str] | None:
+    """(subject, part, frequency word) of a fact table name fact_<subject>[_<part>][_<frequency>] (D55, #3674), or
+    None; pure. subject is a row of seeds/subject_area.csv, part ("" for none) a row of seeds/fact_part.csv for that
+    subject, frequency ("" for none) one of ``words``; a statistical subject needs its frequency."""
+    rest = table.removeprefix("poc_").removeprefix("fact_")
+    for subject in sorted(subjects, key=len, reverse=True):
+        if rest != subject and not rest.startswith(subject + "_"):
+            continue
+        tail = rest[len(subject) + 1 :]
+        word = next((w for w in words if tail == w or tail.endswith("_" + w)), "")
+        part = tail[: len(tail) - len(word)].removesuffix("_") if word else tail
+        if part and part not in parts.get(subject, {}):
+            continue
+        if not word and subjects[subject]["kind"] == "statistical":
+            continue
+        return subject, part, word
+    return None
+
+
 def subject_fact_problem(
-    table: str, meta: dict, columns: set[str], subjects: dict[str, dict[str, str]], frequencies: dict[str, str]
+    table: str,
+    meta: dict,
+    columns: set[str],
+    subjects: dict[str, dict[str, str]],
+    frequencies: dict[str, str],
+    parts: dict[str, dict[str, dict[str, str]]] | None = None,
 ) -> str | None:
     """Why a Gold fact model (table: its name without poc_, or its alias) is not a subject fact of the target model
-    (P4, #3665), or None; pure. The name is fact_<subject_area>_<frequency> with subject_area a row of
-    seeds/subject_area.csv and frequency a word of ops/gold_shape.yaml `subject_fact_frequencies` (an event or
-    snapshot subject may also be fact_<subject_area> alone); its properties declare meta grain (a non-empty list of
-    column names, each a column of its properties file when that lists columns) and fact_type, the subject's."""
-    rest = table.removeprefix("poc_").removeprefix("fact_")
-    words = "|".join(sorted(map(re.escape, frequencies.values()), key=len, reverse=True))
-    match = re.fullmatch(rf"([a-z0-9_]+?)(?:_({words}))?", rest)
-    subject = match and subjects.get(match.group(1))
-    if not subject or (match.group(2) is None and subject["kind"] == "statistical"):
+    (P4, #3665; parts D55, #3674), or None; pure. The name is fact_<subject_area>[_<part>]_<frequency> (fact_name)
+    with subject_area a row of seeds/subject_area.csv, part a row of seeds/fact_part.csv for it and frequency a word
+    of ops/gold_shape.yaml `subject_fact_frequencies` (an event or snapshot subject may leave the frequency out); its
+    properties declare meta table_type fact, grain (a non-empty list of column names, each a column of its
+    properties file when that lists columns) and fact_type, the subject's (a part split for its fact type, reason
+    fact_type, declares another one)."""
+    parts = parts or {}
+    words = sorted(frequencies.values(), key=len, reverse=True)
+    named = fact_name(table, subjects, parts, words)
+    if not named:
+        rest = table.removeprefix("poc_").removeprefix("fact_")
         return (
-            f"fact_{rest} is not fact_<subject_area>_<frequency> (subject areas of {SUBJECT_AREAS}, frequencies "
-            f"{', '.join(frequencies.values())} of {GOLD_SHAPE} subject_fact_frequencies)"
+            f"fact_{rest} is not fact_<subject_area>[_<part>]_<frequency> (subject areas of {SUBJECT_AREAS}, parts of "
+            f"{FACT_PARTS}, frequencies {', '.join(frequencies.values())} of {GOLD_SHAPE} subject_fact_frequencies)"
         )
+    subject, part, _ = named
+    if meta.get("table_type") != "fact":
+        return f"meta table_type {meta.get('table_type')!r} is not 'fact' in its properties file"
     grain = meta.get("grain")
     if not isinstance(grain, list) or not grain or not all(isinstance(c, str) and c for c in grain):
         return "no meta grain (a non-empty list of the columns of one row) in its properties file"
     missing = sorted(set(grain) - columns) if columns else []
     if missing:
         return f"meta grain names {missing}, not columns of its properties file"
-    if meta.get("fact_type") != subject["fact_type"]:
-        return f"meta fact_type {meta.get('fact_type')!r} is not {subject['fact_type']!r} ({SUBJECT_AREAS})"
+    expected = subjects[subject]["fact_type"]
+    if part and parts[subject][part]["reason"] == "fact_type":
+        if meta.get("fact_type") not in FACT_TYPES or meta.get("fact_type") == expected:
+            return (
+                f"meta fact_type {meta.get('fact_type')!r}: part {part} is split for its fact type ({FACT_PARTS}), "
+                f"so it is one of {', '.join(FACT_TYPES)} other than the subject's {expected!r}"
+            )
+    elif meta.get("fact_type") != expected:
+        return f"meta fact_type {meta.get('fact_type')!r} is not {expected!r} ({SUBJECT_AREAS})"
     return None
+
+
+def read_csv(path: Path) -> list[dict[str, str]]:
+    """The rows of a CSV file of the repository; none when it does not exist."""
+    if not (ROOT / path).exists():
+        return []
+    with open(ROOT / path, newline="", encoding="utf-8") as handle:
+        return list(csv.DictReader(handle))
+
+
+def fact_part_problems(subjects: dict[str, dict[str, str]], words: list[str]) -> list[str]:
+    """seeds/fact_part.csv (D55, #3674): each row names a subject area of seeds/subject_area.csv, a part that is a
+    lower snake-case noun (no frequency word, so a name splits one way), a reason of FACT_PART_REASONS, its grain and
+    when it was decided; (subject_area, part) is unique."""
+    problems, seen = [], set()
+    for number, row in enumerate(read_csv(FACT_PARTS), 2):
+        subject, part = row.get("subject_area") or "", row.get("part") or ""
+        where = f"{FACT_PARTS}:{number}"
+        if subject not in subjects:
+            problems.append(f"{where}: subject_area {subject!r} is not a row of {SUBJECT_AREAS}")
+        if not re.fullmatch(r"[a-z][a-z0-9]*(_[a-z0-9]+)*", part) or any(
+            part == w or part.endswith("_" + w) for w in words
+        ):
+            problems.append(f"{where}: part {part!r} is not a lower snake-case noun without a frequency word")
+        if row.get("reason") not in FACT_PART_REASONS:
+            problems.append(f"{where}: reason {row.get('reason')!r} is not one of {', '.join(FACT_PART_REASONS)}")
+        if not (row.get("grain") or "").strip() or not (row.get("decided") or "").strip():
+            problems.append(f"{where}: grain and decided are required")
+        if (subject, part) in seen:
+            problems.append(f"{where}: {subject} {part} is listed twice")
+        seen.add((subject, part))
+    return problems
+
+
+BRIDGE = re.compile(r"bridge_[a-z0-9]+(_[a-z0-9]+)+")
+
+
+def table_type(table: str, conformed: set[str], sources: set[str]) -> str | None:
+    """The D55 table type a Gold table name has (#3674, docs/model.md "Gold structure and naming"), or None; pure.
+    A fact_* name is a fact here; whether it is a valid subject fact is the rule subject_facts."""
+    if table.startswith("fact_"):
+        return "fact"
+    if table.startswith("dim_"):
+        name = table.removeprefix("dim_")
+        if name in conformed:
+            return "conformed_dimension"
+        if any(name.startswith(source + "_") and len(name) > len(source) + 1 for source in sources):
+            return "source_dimension"
+        return None
+    return "bridge" if BRIDGE.fullmatch(table) else None
+
+
+def per_block_names(family: set[str], subjects: dict[str, dict[str, str]], frequencies: dict[str, str]) -> set[str]:
+    """`observations.<table>` for every table the per-block writer (warehouse/observations.py, D35) writes that is not
+    of the fixed family (ops/gold_shape.yaml per_block_tables and transitional_per_block_tables, written as
+    gold.<source>_<table>) and every subject fact it can write that is not fact_<statistical subject>_<frequency>."""
+    try:
+        from warehouse import observations
+    except ValueError:  # a bad `gold_observations:` declaration; reported by the check `configuration`
+        return set()
+    words = sorted(frequencies.values(), key=len, reverse=True)
+    bad = {f"observations.{table}" for table in observations.TABLES if table not in family}
+    for fact in observations.fact_names():
+        named = fact_name(fact, subjects, {}, words)
+        if not named or subjects[named[0]]["kind"] != "statistical" or not named[2]:
+            bad.add(f"observations.{fact}")
+    return bad
 
 
 def gold_shape_violations(
@@ -1814,23 +1923,32 @@ def gold_shape_violations(
     identifiers: list[str],
     frequencies: dict[str, str] | None = None,
     details: dict[str, str] | None = None,
+    spec: dict | None = None,
 ) -> dict[str, set[str]]:
-    """Gold models against the target model of #3604 (docs/model.md "Target model"), by rule. ``details`` (when
-    given) receives, per model of the rule subject_facts, why it is not a subject fact."""
-    models = {f.stem: f for f in files if f.suffix == ".sql" and f.parent.is_relative_to(GOLD_MODELS)}
+    """Gold models against the target model of #3604 (docs/model.md "Target model") and the table types of D55
+    (#3674, "Gold structure and naming"), by rule. ``details`` (when given) receives, per name, why it breaks its
+    rule; ``spec`` is ops/gold_shape.yaml (the D55 lists)."""
+    spec = spec or {}
+    frequencies = frequencies or {}
+    models = {f.stem: f for f in files if f.suffix in (".sql", ".py") and f.parent.is_relative_to(GOLD_MODELS)}
     sources = {f.stem for f in files if f.parent == Path("ingestion/sources") and f.suffix == ".yaml"}
     columns: dict[str, set[str]] = {}
     metas: dict[str, dict] = {}
+    yaml_aliases: dict[str, str] = {}  # an alias set under `config:` in the properties file
     for f in files:
         if f.suffix == ".yml" and f.parent.is_relative_to(GOLD_MODELS) and (ROOT / f).exists():
             for model in (yaml.safe_load((ROOT / f).read_text(encoding="utf-8")) or {}).get("models") or []:
                 columns.setdefault(model["name"], set()).update(c["name"] for c in model.get("columns") or [])
                 meta = {**(model.get("meta") or {}), **((model.get("config") or {}).get("meta") or {})}
                 metas.setdefault(model["name"], {}).update(meta)
-    subjects = {}
-    if (ROOT / SUBJECT_AREAS).exists():
-        with open(ROOT / SUBJECT_AREAS, newline="", encoding="utf-8") as handle:
-            subjects = {row["subject_area"]: row for row in csv.DictReader(handle)}
+                if (model.get("config") or {}).get("alias"):
+                    yaml_aliases[model["name"]] = str(model["config"]["alias"])
+    subjects = {row["subject_area"]: row for row in read_csv(SUBJECT_AREAS)}
+    parts: dict[str, dict[str, dict[str, str]]] = {}
+    for row in read_csv(FACT_PARTS):
+        parts.setdefault(row.get("subject_area") or "", {})[row.get("part") or ""] = row
+    conformed = set(spec.get("conformed_dimensions") or [])
+    family = set(spec.get("per_block_tables") or []) | set(spec.get("transitional_per_block_tables") or [])
     official = re.compile("|".join(f"(?:{pattern})" for pattern in identifiers) or r"(?!)")
     found: dict[str, set[str]] = {
         "metrics_models": set(),
@@ -1839,20 +1957,28 @@ def gold_shape_violations(
         "entity_tables_without_identifier": set(),
         "breakdown_json_columns": breakdown_json_tables(),
         "subject_facts": set(),
+        "untyped": per_block_names(family, subjects, frequencies),
+        "table_type": set(),
+        "gold_lists": set(),
+        # dbt seeds build into gold too: a code list is no fact, dimension or bridge, so a new one is a decision
+        "seeds": {f.stem for f in files if f.parent.is_relative_to(Path("warehouse/seeds")) and f.suffix == ".csv"},
     }
     details = details if details is not None else {}
+    tables: dict[str, str] = {}  # table name -> model
     for name, f in models.items():
         if set(BREAKDOWN_JSON) & columns.get(name, set()) or breakdown_json_reader(f):
             found["breakdown_json_columns"].add(name)
-        alias = GOLD_ALIAS.search((ROOT / f).read_text(encoding="utf-8")) if (ROOT / f).exists() else None
+        found_alias = GOLD_ALIAS.search((ROOT / f).read_text(encoding="utf-8")) if (ROOT / f).exists() else None
+        alias = (found_alias.group(1) if found_alias else None) or yaml_aliases.get(name)  # config() wins, as in dbt
+        tables[alias or name] = name
         if name.startswith("poc_metrics_"):
             found["metrics_models"].add(name)
-        if FREQUENCY_FACT.match(name) or (alias and FREQUENCY_FACT.match(alias.group(1))):
+        if FREQUENCY_FACT.match(name) or (alias and FREQUENCY_FACT.match(alias)):
             found["frequency_facts"].add(name)
-        elif FACT_MODEL.match(name) or (alias and FACT_MODEL.match(alias.group(1))):
-            table = alias.group(1) if alias and FACT_MODEL.match(alias.group(1)) else name
+        elif FACT_MODEL.match(name) or (alias and FACT_MODEL.match(alias)):
+            table = alias if alias and FACT_MODEL.match(alias) else name
             meta, cols = metas.get(name, {}), columns.get(name, set())
-            why = subject_fact_problem(table, meta, cols, subjects, frequencies or {})
+            why = subject_fact_problem(table, meta, cols, subjects, frequencies, parts)
             if why:
                 found["subject_facts"].add(name)
                 details[name] = why
@@ -1864,12 +1990,46 @@ def gold_shape_violations(
         entity = not NOT_ENTITY.search(name) and not NOT_ENTITY_FOLDERS & set(f.parts)
         if entity and not any(official.fullmatch(column) for column in columns.get(name, ())):
             found["entity_tables_without_identifier"].add(name)
+        # D55: the table (alias, else file name) is of one type, and the file name drops the retired prefix poc_
+        kind = table_type(alias or name, conformed, sources)
+        if kind is None or name.startswith("poc_"):
+            found["untyped"].add(name)
+        elif kind != "fact" and metas.get(name, {}).get("table_type") != kind:  # facts: rule subject_facts
+            found["table_type"].add(name)
+            details[name] = f"declare meta table_type {kind!r}, not {metas.get(name, {}).get('table_type')!r}"
+    # D55: a source's `gold:` list names gold.* tables of a type, its own per-block family or a models/gold model
+    # (whose name the rules above check)
+    from warehouse import declared
+
+    words = sorted(frequencies.values(), key=len, reverse=True)
+    for source, config in sorted(declared.sources().items()):
+        for entry in config.get("gold") or []:
+            table = str(entry).removeprefix("gold.")
+            if table == str(entry) or table in tables or table in {f"{source}_{t}" for t in family}:
+                continue
+            kind = table_type(table, conformed, sources)
+            if kind == "fact" and not fact_name(table, subjects, parts, words):
+                kind = None
+            if kind is None:
+                found["gold_lists"].add(table)
+                details.setdefault(table, f"in `gold:` of ingestion/sources/{source}.yaml")
     return found
 
 
+def base_gold_shape() -> dict | None:
+    """ops/gold_shape.yaml at the merge base with the pull request's base branch (changed_paths), or None."""
+    base = f"origin/{os.environ.get('GITHUB_BASE_REF') or 'main'}"
+    merge_base = git("merge-base", base, "HEAD")
+    if merge_base.returncode:
+        return None
+    shown = git("show", f"{merge_base.stdout.strip()}:{GOLD_SHAPE.as_posix()}")
+    return (yaml.safe_load(shown.stdout) or {}) if shown.returncode == 0 else None
+
+
 def gold_shape(files: list[Path]) -> list[str]:
-    """No new Gold model of a shape the target model retires (#3604); the models of 8 Dec are listed in
-    ops/gold_shape.yaml and pass."""
+    """No new Gold model of a shape the target model retires (#3604) and none outside the four table types of D55
+    (#3674); the models of 8 Dec (D55: 10 Dec) are listed in ops/gold_shape.yaml and pass. The lists only shrink:
+    a name on none of the base branch's lists fails."""
     spec = yaml.safe_load((ROOT / GOLD_SHAPE).read_text(encoding="utf-8"))
     grandfathered = spec["grandfathered"]
     why = {
@@ -1884,24 +2044,65 @@ def gold_shape(files: list[Path]) -> list[str]:
         "(P3, #3649); only the build stages of models/gold_stage keep the JSON",
         "subject_facts": 'a Gold fact model that is not a subject fact (P4, #3665; O54, docs/model.md "Grain and '
         'fact type")',
+        "untyped": "a Gold table of none of the four types (fact_<subject>[_<part>][_<frequency>], dim_<conformed>, "
+        "dim_<source>_<name>, bridge_<from>_<to>; the prefix poc_ is retired) or a per-block table outside the "
+        f'fixed family (D55, #3674; docs/model.md "Gold structure and naming", lists in {GOLD_SHAPE}); a source '
+        "whose data fits no type stays in Silver, waiting for modelling",
+        "table_type": "a Gold model that does not declare the table type its name has (D55, #3674)",
+        "seeds": "a new dbt seed (it builds into gold, and a code list is none of the four types): keep the list in "
+        "an existing seed or seed_rows/ folder, or list it here with an orchestrator decision (D55, #3674)",
+        "gold_lists": "a gold.* table in a source's `gold:` list of none of the four types, the source's per-block "
+        f"family or a models/gold model (D55, #3674; lists in {GOLD_SHAPE})",
     }
     problems = []
     details: dict[str, str] = {}
-    violations = gold_shape_violations(
-        files, spec["official_identifiers"], spec.get("subject_fact_frequencies"), details
-    )
+    frequencies = spec.get("subject_fact_frequencies") or {}
+    subjects = {row["subject_area"]: row for row in read_csv(SUBJECT_AREAS)}
+    problems += fact_part_problems(subjects, sorted(frequencies.values(), key=len, reverse=True))
+    violations = gold_shape_violations(files, spec["official_identifiers"], frequencies, details, spec)
     for rule, names in violations.items():
         listed = set(grandfathered.get(rule) or [])
         for name in sorted(names - listed):
-            if name.startswith("observations."):
+            if name.startswith("observations.fact_"):
+                where = f"warehouse/observations.py fact_names() {name.removeprefix('observations.')}"
+            elif name.startswith("observations."):
                 table = name.removeprefix("observations.")
                 where = f"warehouse/observations.py TABLES[{table!r}] ({ENTITY_SQL}/gold_{table}.sql)"
+            elif rule == "gold_lists":
+                where = f"gold.{name}"
+            elif rule == "seeds":
+                where = f"warehouse/seeds/{name}.csv"
             else:
                 where = f"{GOLD_MODELS}/{name}"
             detail = f": {details[name]}" if name in details else ""
             problems.append(f"{where}: {why[rule]}{detail}")
         for name in sorted(listed - names):  # the lists only shrink: a fixed or removed model leaves its list
             problems.append(f"{GOLD_SHAPE} grandfathered.{rule}: {name} no longer breaks the rule; remove it")
+        targets = grandfathered.get(rule)
+        if rule in ("untyped", "gold_lists", "seeds") and listed:  # D55: each names its target and phase
+            if not isinstance(targets, dict):
+                problems.append(f"{GOLD_SHAPE} grandfathered.{rule}: a mapping of name to its target and phase")
+            else:
+                problems += [
+                    f"{GOLD_SHAPE} grandfathered.{rule}: {name} names no target and phase (P4 to P6)"
+                    for name, target in sorted(targets.items())
+                    if not re.search(r"\(P[4-6]\b", str(target or ""))
+                ]
+    base = base_gold_shape()
+    if base is None and os.environ.get("GITHUB_BASE_REF"):  # in a pull request's check the base must be readable
+        problems.append(
+            f"{GOLD_SHAPE}: the base branch's copy could not be read (merge-base with origin/"
+            f"{os.environ['GITHUB_BASE_REF']}), so the grandfathered lists cannot be compared; fetch the base"
+        )
+    elif base is None:
+        print(f"note: {GOLD_SHAPE} base branch not found; the lists-only-shrink comparison is skipped", file=sys.stderr)
+    for rule, names in ((base or {}).get("grandfathered") or {}).items():
+        if rule in grandfathered:  # a list the base branch has does not grow (a new list starts on its branch)
+            problems += [
+                f"{GOLD_SHAPE} grandfathered.{rule}: {name} is not on the base branch's list; the lists only shrink: "
+                "build the table in the target shape instead"
+                for name in sorted(set(grandfathered.get(rule) or []) - set(names or []))
+            ]
     return problems
 
 
