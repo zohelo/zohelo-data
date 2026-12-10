@@ -4,50 +4,59 @@ metrics:
     label: "Consumer price index (CPI), annual change"
     description: "Change in the prices of consumer goods and services against the same period a year earlier, national CPI of Statistics Poland (GUS); EU comparison is the HICP. Values as published, of ONE source, ONE unit and ONE geography level; monthly; average over the chosen areas and periods."
     type: simple
-    type_params: {measure: value_avg_m}
+    type_params: {measure: value_avg_prices_monthly}
     filter: |
       {{ Dimension('measure__kpi_keys') }} like '%|cpi_annual_rate|%'
       and {{ Dimension('series__is_total') }}
-      and {{ Dimension('observation_m__geography_key') }} <> '_X'
+      and {{ Dimension('observation_prices_monthly__geography_key') }} <> '_X'
+      and {{ Dimension('observation_prices_monthly__gold_block') }} like 'curated:%'
     config:
       meta:
         kpi_key: cpi_annual_rate
         unit_key: pct
         frequency: M
         status: draft
-        required_dimensions: [observation_m__source_system, measure, measure__unit, geography__geography_level]
+        subject_area: prices
+        fact: fact_prices_monthly
+        required_dimensions: [observation_prices_monthly__source_system, measure, measure__unit, geography__geography_level]
         normalisation: gold.bridge_kpi_measure.ratio
   - name: cpi_annual_rate_q
     label: "Consumer price index (CPI), annual change (quarterly)"
     description: "Change in the prices of consumer goods and services against the same period a year earlier, national CPI of Statistics Poland (GUS); EU comparison is the HICP. Values as published, of ONE source, ONE unit and ONE geography level; quarterly; average over the chosen areas and periods."
     type: simple
-    type_params: {measure: value_avg_q}
+    type_params: {measure: value_avg_prices_quarterly}
     filter: |
       {{ Dimension('measure__kpi_keys') }} like '%|cpi_annual_rate|%'
       and {{ Dimension('series__is_total') }}
-      and {{ Dimension('observation_q__geography_key') }} <> '_X'
+      and {{ Dimension('observation_prices_quarterly__geography_key') }} <> '_X'
+      and {{ Dimension('observation_prices_quarterly__gold_block') }} like 'curated:%'
     config:
       meta:
         kpi_key: cpi_annual_rate
         unit_key: pct
         frequency: Q
         status: draft
-        required_dimensions: [observation_q__source_system, measure, measure__unit, geography__geography_level]
+        subject_area: prices
+        fact: fact_prices_quarterly
+        required_dimensions: [observation_prices_quarterly__source_system, measure, measure__unit, geography__geography_level]
         normalisation: gold.bridge_kpi_measure.ratio
   - name: cpi_annual_rate_a
     label: "Consumer price index (CPI), annual change (annual)"
     description: "Change in the prices of consumer goods and services against the same period a year earlier, national CPI of Statistics Poland (GUS); EU comparison is the HICP. Values as published, of ONE source, ONE unit and ONE geography level; annual; average over the chosen areas and periods."
     type: simple
-    type_params: {measure: value_avg_a}
+    type_params: {measure: value_avg_prices_annual}
     filter: |
       {{ Dimension('measure__kpi_keys') }} like '%|cpi_annual_rate|%'
       and {{ Dimension('series__is_total') }}
-      and {{ Dimension('observation_a__geography_key') }} <> '_X'
+      and {{ Dimension('observation_prices_annual__geography_key') }} <> '_X'
+      and {{ Dimension('observation_prices_annual__gold_block') }} like 'curated:%'
     config:
       meta:
         kpi_key: cpi_annual_rate
         unit_key: pct
         frequency: A
         status: draft
-        required_dimensions: [observation_a__source_system, measure, measure__unit, geography__geography_level]
+        subject_area: prices
+        fact: fact_prices_annual
+        required_dimensions: [observation_prices_annual__source_system, measure, measure__unit, geography__geography_level]
         normalisation: gold.bridge_kpi_measure.ratio

@@ -60,6 +60,10 @@ without a word, and a stalled Gold block must never be passed on as an empty one
 
 Table compaction also makes a new snapshot, so a compacted input causes a rebuild:
 conservative, never a missed change.
+
+A model materialized ``gold_external`` (a subject fact, Gold redesign P4 #3665: written per block by
+warehouse/observations.py and warehouse/facts.py, never by dbt) is never selected and never recorded; its table's
+snapshot is what its children compare with their own build ("input changed").
 """
 
 from __future__ import annotations
@@ -96,7 +100,10 @@ REGISTRATION = "macros/source_registration.sql"
 # list's files, as a seed is with its CSV: dbt's checksum of the model covers its SQL only.
 SEED_ROWS = seed_rows.META
 SOURCE_MACRO_PREFIX = "poc_"  # a macro of another name there could replace a dbt macro for every model
-EXTERNAL_MODELS: frozenset[str] = frozenset()  # models built outside the scheduled build (none since #875)
+# Models dbt never writes (Gold redesign P4, #3665 choice 8): materialized gold_external (macros/materializations/), the
+# subject facts that warehouse/observations.py and warehouse/facts.py write per block. Never selected and never
+# recorded; a model that reads one is rebuilt when the table's snapshot is newer than its own build (input changed).
+EXTERNAL = "gold_external"
 # A Bronze commit stamped just before a build started may become visible only after dbt
 # read that table; the recorded start is moved back by this margin (an extra rebuild at worst).
 START_MARGIN_MS = 10 * 60 * 1000
@@ -437,6 +444,7 @@ def models(meta: dict[str, Any]) -> dict[str, dict[str, Any]]:
         config = node.get("config", {})
         incremental = config.get("materialized") == "incremental"
         per_block = incremental and config.get("incremental_strategy") == BLOCK_STRATEGY
+        external = config.get("materialized") == EXTERNAL
         out[uid] = {
             "name": node["name"],
             "namespace": relation(node)[0],
@@ -447,6 +455,7 @@ def models(meta: dict[str, Any]) -> dict[str, dict[str, Any]]:
             "fingerprint": hashlib.sha256((core if per_block else code).encode()).hexdigest()[:32],
             "incremental": incremental,
             "per_block": per_block,
+            "external": external,
             "block": uid in blocks,
             "optional": set(node.get("config", {}).get("meta", {}).get(OPTIONAL_PARENTS) or []),
         }
@@ -570,7 +579,7 @@ def plan(cat, meta: dict[str, Any]) -> dict[str, Any]:
                 return False
             upstream = [p for p in model["parents"] if p in graph and stale(p)]
             reason = None
-            if model["name"] in EXTERNAL_MODELS:
+            if model["external"]:
                 reason = None
             elif own is None:
                 reason = "table missing"
@@ -693,7 +702,7 @@ def record(
     recorded, failed = 0, []
     for name in built:
         model = graph.get(name)
-        if model is None or name in EXTERNAL_MODELS or name in untrusted:
+        if model is None or model["external"] or name in untrusted:
             continue
         try:
             table = cat.load_table((model["namespace"], model["table"]))

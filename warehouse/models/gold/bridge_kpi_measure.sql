@@ -6,7 +6,9 @@
    target unit: kpi_measure.csv unit_key of that row, else the KPI's unit. source unit: the unit_map.csv row of
    the measure's unit code with the longest matching measure_key_pattern (empty = every measure). ratio is
    set only when both units are known and share a base; `unit` is the target when ratio is set, else the
-   published unit code (the label rule of D33). The same rule as poc_measure_units(), which it replaces in P1. #}
+   published unit code (the label rule of D33). The same rule as poc_measure_units(), which it replaces in P1.
+   indicator_sk (Gold redesign P4, #3665 choice 9): poc_sk of the measure, the key of gold.dim_indicator and of the
+   subject facts' rows (computed, never joined), so the bridge joins a fact by key. #}
 with patterns as (
     select
         km.kpi_key,
@@ -63,6 +65,7 @@ units as (
 select
     kpi_key,
     measure_key,
+    {{ poc_sk('indicator', ['measure_key']) }} as indicator_sk,
     source_system,
     definition,
     measure_key_pattern,

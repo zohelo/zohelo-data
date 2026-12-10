@@ -4,16 +4,19 @@ metrics:
     label: "Patent applications (inventions) filed with the national office"
     description: "Applications for patents for inventions filed with the national patent office in the year, national and international (PCT) procedure, domestic and foreign applicants; for Poland the Patent Office of the Republic of Poland (UPRP annual report). Values as published, of ONE source, ONE unit and ONE geography level; annual; sum over the chosen areas and periods."
     type: simple
-    type_params: {measure: value_sum_a}
+    type_params: {measure: value_sum_education_annual}
     filter: |
       {{ Dimension('measure__kpi_keys') }} like '%|patent_applications|%'
       and {{ Dimension('series__is_total') }}
-      and {{ Dimension('observation_a__geography_key') }} <> '_X'
+      and {{ Dimension('observation_education_annual__geography_key') }} <> '_X'
+      and {{ Dimension('observation_education_annual__gold_block') }} like 'curated:%'
     config:
       meta:
         kpi_key: patent_applications
         unit_key: applications
         frequency: A
         status: draft
-        required_dimensions: [observation_a__source_system, measure, measure__unit, geography__geography_level]
+        subject_area: education
+        fact: fact_education_annual
+        required_dimensions: [observation_education_annual__source_system, measure, measure__unit, geography__geography_level]
         normalisation: gold.bridge_kpi_measure.ratio

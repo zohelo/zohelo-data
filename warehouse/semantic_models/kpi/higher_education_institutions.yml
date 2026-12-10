@@ -4,16 +4,19 @@ metrics:
     label: "Institutions of higher education and science"
     description: "Operating institutions of the higher education and science system in POL-on (universities, research institutes, PAN institutes and other institutions), by kind and voivodeship; latest snapshot only, no history yet (#2990). Values as published, of ONE source, ONE unit and ONE geography level; daily; average over the chosen areas and periods."
     type: simple
-    type_params: {measure: value_avg_d}
+    type_params: {measure: value_avg_education_daily}
     filter: |
       {{ Dimension('measure__kpi_keys') }} like '%|higher_education_institutions|%'
       and {{ Dimension('series__is_total') }}
-      and {{ Dimension('observation_d__geography_key') }} <> '_X'
+      and {{ Dimension('observation_education_daily__geography_key') }} <> '_X'
+      and {{ Dimension('observation_education_daily__gold_block') }} like 'curated:%'
     config:
       meta:
         kpi_key: higher_education_institutions
         unit_key: institutions
         frequency: D
         status: draft
-        required_dimensions: [observation_d__source_system, measure, measure__unit, geography__geography_level]
+        subject_area: education
+        fact: fact_education_daily
+        required_dimensions: [observation_education_daily__source_system, measure, measure__unit, geography__geography_level]
         normalisation: gold.bridge_kpi_measure.ratio

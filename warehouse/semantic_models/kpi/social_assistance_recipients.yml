@@ -2,18 +2,21 @@
 metrics:
   - name: social_assistance_recipients
     label: "Social assistance recipients"
-    description: "Persons granted a social assistance benefit by decision of a municipal social assistance centre in the year (commissioned and own tasks), MRPiPS-03 report. Values as published, of ONE source, ONE unit and ONE geography level; annual; sum over the chosen areas and periods."
+    description: "Persons granted a social assistance benefit by decision of a municipal social assistance centre in the year (commissioned and own tasks), MRPiPS-03 report. Values as published, of ONE source, ONE unit and ONE geography level; annual; sum over the chosen areas, the last period within each time grain."
     type: simple
-    type_params: {measure: value_sum_a}
+    type_params: {measure: value_stock_living_conditions_annual}
     filter: |
       {{ Dimension('measure__kpi_keys') }} like '%|social_assistance_recipients|%'
       and {{ Dimension('series__is_total') }}
-      and {{ Dimension('observation_a__geography_key') }} <> '_X'
+      and {{ Dimension('observation_living_conditions_annual__geography_key') }} <> '_X'
+      and {{ Dimension('observation_living_conditions_annual__gold_block') }} like 'curated:%'
     config:
       meta:
         kpi_key: social_assistance_recipients
         unit_key: persons
         frequency: A
         status: draft
-        required_dimensions: [observation_a__source_system, measure, measure__unit, geography__geography_level]
+        subject_area: living_conditions
+        fact: fact_living_conditions_annual
+        required_dimensions: [observation_living_conditions_annual__source_system, measure, measure__unit, geography__geography_level]
         normalisation: gold.bridge_kpi_measure.ratio

@@ -4,16 +4,19 @@ metrics:
     label: "Price level index of GDP (world = 100)"
     description: "Ratio of the GDP purchasing power parity to the market exchange rate, world = 100 (World Bank International Comparison Program). Values as published, of ONE source, ONE unit and ONE geography level; annual; average over the chosen areas and periods."
     type: simple
-    type_params: {measure: value_avg_a}
+    type_params: {measure: value_avg_prices_annual}
     filter: |
       {{ Dimension('measure__kpi_keys') }} like '%|price_level_index|%'
       and {{ Dimension('series__is_total') }}
-      and {{ Dimension('observation_a__geography_key') }} <> '_X'
+      and {{ Dimension('observation_prices_annual__geography_key') }} <> '_X'
+      and {{ Dimension('observation_prices_annual__gold_block') }} like 'curated:%'
     config:
       meta:
         kpi_key: price_level_index
         unit_key: index_world_100
         frequency: A
         status: draft
-        required_dimensions: [observation_a__source_system, measure, measure__unit, geography__geography_level]
+        subject_area: prices
+        fact: fact_prices_annual
+        required_dimensions: [observation_prices_annual__source_system, measure, measure__unit, geography__geography_level]
         normalisation: gold.bridge_kpi_measure.ratio

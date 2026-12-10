@@ -1,56 +1,150 @@
-"""KPI metric files of the semantic layer (Gold redesign P1, #3609, O55).
+"""The generated files of the semantic layer and of the subject-fact models (Gold redesign P1, #3609, O55; P4 PR 6,
+#3665 choices 6 and 8).
 
-A KPI is a set of MetricFlow metrics in ``warehouse/semantic_models/kpi/<kpi_key>.yml`` over the fact semantic
-models of ``semantic_models/gold.yml``: values as published, of total series, filtered to the measures whose
+Subject facts. Each Iceberg table ``gold.fact_<subject_area>_<frequency>`` that the per-block writers fill
+(warehouse/observations.py: feed ``rule:``; warehouse/facts.py: feed ``curated:``) is one dbt model
+``models/gold/facts/fact_<subject_area>_<frequency>.sql`` with the no-op materialization ``gold_external``
+(macros/materializations/gold_external.sql): dbt checks the table and its columns and never writes it, and
+warehouse/changed.py never selects it. The model files are the list of the facts that exist; their properties
+(``models/gold/facts/_facts.yml``: meta table_type, grain and fact_type, the columns of observations.FACT_COLUMNS with
+their types, the grain test on the curated blocks) and the semantic models (``semantic_models/gold.yml``, one per
+fact) are generated from that list. A model whose table does not exist fails the node, so a fact gets its file only
+once the table exists in production (``--fact``).
+
+KPIs. A KPI is a set of MetricFlow metrics in ``semantic_models/kpi/<kpi_key>.yml`` over the semantic model of the
+fact of its subject area (the subject area of its ``subgroup_key`` in seeds/domain.csv; the dbt test
+dim_indicator_kpi_subgroup_subject holds every measure of the KPI there) for each of its frequencies whose fact
+exists: values as published, of total series of the curated feed, filtered to the measures whose
 ``gold.dim_measure.kpi_keys`` name the KPI. Normalisation to the KPI's unit is ``gold.bridge_kpi_measure.ratio``,
 applied by the export and BI models, not by a metric (decision B of #3609). A KPI is *defined* when its file exists.
 
-The files are generated, never hand-edited: the facts are replaced in P4 and every file is then regenerated.
+Aggregation (choice 6): a KPI meant to be summed (every kpi_v2_map row of it says sum, or one of the Gold v1 sums)
+is summed only when every measure of it allows it: each of its kpi_measure patterns is covered by declared
+seed_rows/indicator_additivity rows of its source (the longest pattern wins, as in gold.dim_indicator) that say
+``additive`` or ``semi_additive_time``, and no longer pattern of that source that may reach its measures says
+otherwise. All additive: the measure ``value_sum``; with a stock (semi_additive_time): ``value_stock``, a sum over
+areas that takes the last period within a time grain (MetricFlow non_additive_dimension). Anything else (an
+undeclared measure is ``unknown``, or ``non_additive`` for a rate unit): ``value_avg``.
 
-    python -m warehouse.semantic              rewrite every existing file from the seeds
-    python -m warehouse.semantic KPI [KPI…]   also create the files of these KPIs
-    python -m warehouse.semantic --check      exit 1 when a committed file differs from the generated text
+The files are generated, never hand-edited:
 
-Inputs: the ``kpi`` rows (name, definition, frequency_default, status, unit_key) and the ``kpi_v2_map`` rows
-(frequency, frequency_available, aggregation) of the KPI.
+    python -m warehouse.semantic                      rewrite every existing file from the seeds and the fact models
+    python -m warehouse.semantic KPI [KPI…]           also create the files of these KPIs
+    python -m warehouse.semantic --fact NAME [NAME…]  also create the models of these subject facts
+    python -m warehouse.semantic --check              exit 1 when a committed file differs from the generated text
+
+Inputs: the ``kpi`` rows (name, definition, frequency_default, status, unit_key, subgroup_key), the ``kpi_v2_map``
+rows (frequency, frequency_available, aggregation), the ``kpi_measure`` and ``indicator_additivity`` rows, seeds
+domain.csv and subject_area.csv, ops/gold_shape.yaml subject_fact_frequencies.
 """
 
 from __future__ import annotations
 
 import argparse
+import csv
 from pathlib import Path
+import re
 import sys
 
 from warehouse import seed_rows
 
-KPI_DIR = Path(__file__).resolve().parent / "semantic_models" / "kpi"
-# Frequency code → suffix of the fact semantic model (fact_annual → observation_a, value_sum_a, …).
-FACTS = {"A": "a", "S": "s", "Q": "q", "M": "m", "D": "d"}
-WORDS = {"A": "annual", "S": "half-yearly", "Q": "quarterly", "M": "monthly", "D": "daily"}
-# KPIs whose metric was a sum before P1 (semantic_models/gold.yml of Gold v1), kept as sums.
+PROJECT = Path(__file__).resolve().parent
+KPI_DIR = PROJECT / "semantic_models" / "kpi"
+GOLD_YML = PROJECT / "semantic_models" / "gold.yml"
+FACT_DIR = PROJECT / "models" / "gold" / "facts"
+FACT_PROPERTIES = FACT_DIR / "_facts.yml"
+FACT_FILE = re.compile(r"^fact_[a-z0-9_]+$")
+# The KPI metrics of a frequency: the code's word in a fact name (ops/gold_shape.yaml) and in a metric label.
+WORDS = {
+    "A": "annual",
+    "S": "half-yearly",
+    "Q": "quarterly",
+    "M": "monthly",
+    "W": "weekly",
+    "D": "daily",
+    "H": "hourly",
+}
+# KPIs whose metric was a sum before P1 (semantic_models/gold.yml of Gold v1), meant to be sums.
 SUMS = {"population", "gdp_current_prices"}
+ALLOWS_SUM = {"additive", "semi_additive_time"}
+FEED = "curated:"  # the KPI metrics read the curated feed's blocks (the hand keys of gold.dim_measure)
+# The tests of each subject fact run on its curated blocks: the per-block writers check the grain of every block before
+# they accept it, and a hand key never shares a series_key with a rule key (it never ends `@<frequency>`). A range
+# rather than LIKE, so the scan can skip the rule blocks' files by their gold_block bounds (one block per file).
+TEST_WHERE = "gold_block >= 'curated:' and gold_block < 'curated;'"
 HEADER = "# Generated by `python -m warehouse.semantic` (Gold redesign P1, #3609); do not edit by hand.\n"
+FACT_HEADER = "# Generated by `python -m warehouse.semantic` (Gold redesign P4 PR 6, #3665); do not edit by hand.\n"
+COLUMN_DESCRIPTIONS = {
+    "date_key": "First day of the period (dim_calendar).",
+    "value": "The value as published (D33), in unit_key.",
+    "unit_key": "The unit code as published.",
+    "observation_status_key": "Observation status (dim_observation_status).",
+    "series_key": "The series (poc_series_key(): measure, geography, breakdown); with date_key the grain.",
+    "measure_key": "The source measure: a hand key (curated feed) or a rule key ending @<frequency> (rule feed).",
+    "geography_key": "The area (dim_geography; `_X` an unmatched source code).",
+    "indicator_sk": "poc_sk('indicator', [measure_key]): dim_indicator (curated) or gold.<source>_measures (rule).",
+    "geography_sk": "poc_sk('geography', …): dim_geography; an `_X` area hashes its source code too (D50 rule 6).",
+    "breakdown_sk": "The source combination: gold.dim_breakdown (curated) or gold.<source>_breakdown (rule).",
+    "source_sk": "poc_sk('source', [source_system]): dim_source.",
+    "unit_sk": "poc_sk('unit', [unit_key]): dim_unit.",
+    "source_system": "The source.",
+    "block_id": "The block of the source (a dataset, subgroup or table).",
+    "gold_block": "The partition: rule:<source>:<block> or curated:<build stage model>; a feed replaces its own.",
+    "frequency": "The frequency code of the fact.",
+    "period_label": "The period as the source names it.",
+    "source_version": "The source version the row was built from.",
+    "raw_sha256": "SHA-256 of the Landing file the row comes from.",
+}
 
 
-def frequencies(kpi: dict, maps: list[dict]) -> list[str]:
-    """The KPI's frequency_default first, then every other frequency its kpi_v2_map rows name that has a fact."""
-    found = []
-    for code in [kpi["frequency_default"]] + [
-        part.strip()
-        for row in maps
-        for field in ("frequency", "frequency_available")
-        for part in (row.get(field) or "").split(";")
-    ]:
-        if code in FACTS and code not in found:
-            found.append(code)
-    return found
+# ---- the subject facts ----
 
 
-def aggregation(kpi_key: str, maps: list[dict]) -> str:
-    """sum when every kpi_v2_map row of the KPI says sum (or for the Gold v1 sums), else avg."""
-    if kpi_key in SUMS or (maps and all((row.get("aggregation") or "") == "sum" for row in maps)):
-        return "sum"
-    return "avg"
+def fact_frequencies() -> dict[str, str]:
+    """Frequency code -> the word of a subject fact's name (ops/gold_shape.yaml, as the writers name them)."""
+    from warehouse import observations
+
+    return observations.fact_frequencies()
+
+
+def subject_areas() -> dict[str, dict[str, str]]:
+    """The rows of seeds/subject_area.csv by subject area."""
+    with (PROJECT / "seeds" / "subject_area.csv").open(encoding="utf-8", newline="") as handle:
+        return {row["subject_area"]: row for row in csv.DictReader(handle)}
+
+
+def fact_parts(name: str) -> tuple[str, str]:
+    """(subject area, frequency code) of a subject fact name fact_<statistical subject>_<frequency word>."""
+    words = {word: code for code, word in fact_frequencies().items()}
+    for subject, row in sorted(subject_areas().items(), key=lambda item: -len(item[0])):
+        word = name.removeprefix(f"fact_{subject}_")
+        if row["kind"] == "statistical" and word != name and word in words:
+            return subject, words[word]
+    raise ValueError(f"{name} is not fact_<statistical subject area>_<frequency word> (seeds/subject_area.csv)")
+
+
+def facts() -> list[str]:
+    """The subject facts that have a model: the stems of models/gold/facts/fact_*.sql."""
+    return sorted(path.stem for path in FACT_DIR.glob("fact_*.sql"))
+
+
+def fact_sql(name: str) -> str:
+    """The model file of one subject fact."""
+    from warehouse import observations
+
+    subject, code = fact_parts(name)
+    columns = ",\n".join(f"    {column}" for column, _ in observations.FACT_COLUMNS)
+    return (
+        "{{ config(materialized='gold_external') }}\n"
+        f"{{# The {fact_frequencies()[code]} subject fact of {subject} (Gold redesign P4, #3665 choices 3, 4 and 8): "
+        "an Iceberg table of\n"
+        "   per-block files that only warehouse/observations.py (rule:) and warehouse/facts.py (curated:) write. dbt "
+        "never\n"
+        "   writes it: the gold_external materialization checks the table and its columns; this body is what "
+        "`dbt show` and\n"
+        "   lineage read. Generated by `python -m warehouse.semantic --fact`; properties in _facts.yml. #}\n"
+        f"select\n{columns}\nfrom {{{{ this }}}}\n"
+    )
 
 
 def quoted(text: str) -> str:
@@ -58,44 +152,251 @@ def quoted(text: str) -> str:
     return '"' + " ".join(str(text).split()).replace("\\", "\\\\").replace('"', '\\"') + '"'
 
 
-def render(kpi: dict, maps: list[dict]) -> str:
-    """The metric file of one KPI."""
+def fact_properties(names: list[str]) -> str:
+    """models/gold/facts/_facts.yml: one entry per subject fact."""
+    from warehouse import observations
+
+    subjects = subject_areas()
+    lines = [FACT_HEADER.rstrip(), "version: 2", "models:"]
+    for name in names:
+        subject, code = fact_parts(name)
+        word = fact_frequencies()[code]
+        description = (
+            f"{subjects[subject]['name_en']}, {word}: the subject fact (periodic snapshot) of {subject}, one row per "
+            "series and period (series_key, date_key), values and units as published (D33). Per-block files written "
+            "only by warehouse/observations.py (gold_block rule:<source>:<block>) and warehouse/facts.py "
+            "(curated:<build stage model>); dbt checks the table and never writes it (gold_external). Sources are "
+            "drilled across, never summed together: a sum or average is meaningful only for ONE source, ONE unit "
+            "and ONE geography level, and only where dim_indicator.additivity allows it."
+        )
+        lines += [
+            f"  - name: {name}",
+            f"    description: {quoted(description)}",
+            "    config:",
+            "      materialized: gold_external",
+            "      meta:",
+            "        table_type: fact",
+            "        grain: [series_key, date_key]",
+            f"        fact_type: {subjects[subject]['fact_type']}",
+            f"        subject_area: {subject}",
+            f"        frequency: {code}",
+            "    data_tests:",
+            "      - gold_grain:",
+            "          arguments: {columns: [series_key, date_key]}",
+            f"          config: {{where: {quoted(TEST_WHERE)}}}",
+            "    columns:",
+        ]
+        for column, kind in observations.FACT_COLUMNS:
+            lines += [
+                f"      - name: {column}",
+                f"        description: {quoted(COLUMN_DESCRIPTIONS[column])}",
+                f"        data_type: {kind.lower()}",
+            ]
+            if column in ("date_key", "series_key", "measure_key", "indicator_sk", "gold_block"):
+                lines.append(f"        data_tests: [{{not_null: {{config: {{where: {quoted(TEST_WHERE)}}}}}}}]")
+            if column == "frequency":
+                lines.append(
+                    f"        data_tests: [{{accepted_values: {{arguments: {{values: [{code}]}}, "
+                    f"config: {{where: {quoted(TEST_WHERE)}}}}}}}]"
+                )
+    return "\n".join(lines) + "\n"
+
+
+def fact_semantic(names: list[str]) -> str:
+    """semantic_models/gold.yml: one semantic model per subject fact."""
+    subjects = subject_areas()
+    lines = [
+        FACT_HEADER.rstrip(),
+        '# The subject facts of Gold (docs/model.md "Bus matrix"; Gold redesign P4, #3665 choice 8), one semantic '
+        "model each, over",
+        "# the dimension semantic models of semantic_models/dimensions.yml. KPIs are metrics under "
+        "semantic_models/kpi/. Values are",
+        "# as published (D33): a sum or average is meaningful only for ONE source, ONE unit and ONE geography level. "
+        "value_sum adds",
+        "# over areas and periods, value_stock over areas taking the last period of a time grain "
+        "(dim_indicator.additivity).",
+        "semantic_models:",
+    ]
+    for i, name in enumerate(names):
+        subject, code = fact_parts(name)
+        suffix = name.removeprefix("fact_")
+        word = fact_frequencies()[code]
+        if i:
+            lines.append("")
+        lines += [
+            f"  - name: {name}",
+            "    description: >-",
+            f"      {subjects[subject]['name_en']}, {word} (gold.{name}): one row per series and period, values and "
+            "units as",
+            "      published (D33), feeds rule: and curated: in gold_block. A sum or average is meaningful only for "
+            "ONE source, ONE",
+            "      unit and ONE geography level.",
+            f"    model: ref('{name}')",
+            "    defaults: {agg_time_dimension: period_start}",
+            "    entities:",
+            f"      - {{name: observation_{suffix}, type: primary, expr: \"series_key || '|' || date_key\"}}",
+            "      - {name: series, type: foreign, expr: series_key}",
+            "      - {name: measure, type: foreign, expr: measure_key}",
+            "      - {name: geography, type: foreign, expr: geography_key}",
+            "      - {name: breakdown, type: foreign, expr: breakdown_sk}",
+            "    dimensions:",
+            "      - {name: period_start, type: time, expr: date_key, type_params: {time_granularity: day}}",
+            "      - {name: source_system, type: categorical}",
+            "      - {name: geography_key, type: categorical}",
+            "      - {name: observation_status_key, type: categorical}",
+            "      - {name: unit_key, type: categorical}",
+            "      - {name: gold_block, type: categorical}",
+            "    measures:",
+            f"      - {{name: value_sum_{suffix}, agg: sum, expr: value}}",
+            f"      - name: value_stock_{suffix}",
+            "        agg: sum",
+            "        expr: value",
+            "        non_additive_dimension: {name: period_start, window_choice: max}",
+            f"      - {{name: value_avg_{suffix}, agg: average, expr: value}}",
+            f"      - {{name: points_{suffix}, agg: count, expr: value}}",
+        ]
+    return "\n".join(lines) + "\n"
+
+
+# ---- additivity of a KPI's measures (choice 6), from the seeds ----
+
+
+def like_regex(pattern: str) -> re.Pattern[str]:
+    """A LIKE pattern as a regular expression (`%` any text, `_` any character)."""
+    return re.compile("".join(".*" if c == "%" else "." if c == "_" else re.escape(c) for c in pattern), re.S)
+
+
+def like_covers(outer: str, inner: str) -> bool:
+    """True when every measure key the LIKE pattern ``inner`` matches is matched by ``outer`` (conservative: False when
+    that cannot be told simply). '' matches every measure (indicator_additivity's empty pattern)."""
+    if outer in ("", "%") or outer == inner:
+        return True
+    if "%" not in inner:  # a single key (an `_` in it is the key's own underscore)
+        return bool(like_regex(outer).fullmatch(inner))
+    if outer.endswith("%") and "%" not in outer[:-1]:
+        head = outer[:-1]
+        prefix = inner.split("%", 1)[0]
+        return len(prefix) >= len(head) and all(o == "_" or o == c for o, c in zip(head, prefix, strict=False))
+    return False
+
+
+def like_meets(first: str, second: str) -> bool:
+    """True when some measure key may match both LIKE patterns (conservative: True when that cannot be ruled out)."""
+    if first in ("", "%") or second in ("", "%"):
+        return True
+    if "%" not in first:
+        return bool(like_regex(second).fullmatch(first))
+    if "%" not in second:
+        return bool(like_regex(first).fullmatch(second))
+    a, b = first.split("%", 1)[0], second.split("%", 1)[0]
+    return all(x == y or "_" in (x, y) for x, y in zip(a, b, strict=False))
+
+
+def pattern_additivity(source: str, pattern: str, declared: list[dict]) -> set[str]:
+    """The additivity values the measures of one kpi_measure pattern may get from the declared rows of its source:
+    the longest declared pattern that covers it, and every longer one that may reach some of its measures; 'unknown'
+    when no declared pattern covers it (gold.dim_indicator then says non_additive or unknown)."""
+    rows = [r for r in declared if r["source_system"] == source]
+    covering = [r for r in rows if like_covers(r["measure_key_pattern"] or "", pattern)]
+    if not covering:
+        return {"unknown"}
+    best = max(covering, key=lambda r: len(r["measure_key_pattern"] or ""))
+    found = {best["additivity"]}
+    for row in rows:
+        other = row["measure_key_pattern"] or ""
+        if len(other) > len(best["measure_key_pattern"] or "") and like_meets(other, pattern):
+            found.add(row["additivity"])
+    return found
+
+
+def aggregation(kpi_key: str, maps: list[dict], patterns: list[dict], declared: list[dict]) -> str:
+    """sum, stock or avg: sum or stock only for a KPI meant to be summed (every kpi_v2_map row says sum, or a Gold v1
+    sum) whose every kpi_measure pattern allows it; stock when one of them is semi_additive_time."""
+    meant = kpi_key in SUMS or (maps and all((row.get("aggregation") or "") == "sum" for row in maps))
+    if not meant or not patterns:
+        return "avg"
+    found: set[str] = set()
+    for row in patterns:
+        found |= pattern_additivity(row["source_system"], row["measure_key_pattern"], declared)
+    if not found <= ALLOWS_SUM:
+        return "avg"
+    return "stock" if "semi_additive_time" in found else "sum"
+
+
+# ---- the KPI metric files ----
+
+
+def frequencies(kpi: dict, maps: list[dict], available: set[str]) -> list[str]:
+    """The KPI's frequency_default first, then every other frequency its kpi_v2_map rows name, each only when the
+    subject fact of that frequency exists (``available``: frequency codes)."""
+    found = []
+    for code in [kpi["frequency_default"]] + [
+        part.strip()
+        for row in maps
+        for field in ("frequency", "frequency_available")
+        for part in (row.get(field) or "").split(";")
+    ]:
+        if code in available and code not in found:
+            found.append(code)
+    return found
+
+
+AGG_WORDS = {
+    "sum": "sum over the chosen areas and periods",
+    "stock": "sum over the chosen areas, the last period within each time grain",
+    "avg": "average over the chosen areas and periods",
+}
+
+
+def render(kpi: dict, maps: list[dict], subject: str, available: set[str], agg: str) -> str:
+    """The metric file of one KPI over the facts of its subject area."""
     key = kpi["kpi_key"]
-    codes = frequencies(kpi, maps)
-    if not codes:
-        raise ValueError(f"{key}: frequency_default {kpi['frequency_default']!r} has no fact")
-    agg = aggregation(key, maps)
+    codes = frequencies(kpi, maps, available)
+    if not codes or codes[0] != kpi["frequency_default"]:
+        raise ValueError(
+            f"{key}: no subject fact fact_{subject}_<{kpi['frequency_default']}> for its frequency_default "
+            f"(models/gold/facts/; `python -m warehouse.semantic --fact` once the table exists)"
+        )
+    words = fact_frequencies()
     lines = [HEADER.rstrip(), "metrics:"]
     for i, code in enumerate(codes):
-        f = FACTS[code]
-        name = key if i == 0 else f"{key}_{f}"
+        suffix = f"{subject}_{words[code]}"
+        name = key if i == 0 else f"{key}_{code.lower()}"
         label = kpi["name_en"] if i == 0 else f"{kpi['name_en']} ({WORDS[code]})"
         description = (
             f"{kpi.get('definition_en') or kpi['name_en']} Values as published, of ONE source, ONE unit and ONE "
-            f"geography level; {WORDS[code]}; {'sum' if agg == 'sum' else 'average'} over the chosen areas and "
-            "periods."
+            f"geography level; {WORDS[code]}; {AGG_WORDS[agg]}."
         )
         lines += [
             f"  - name: {name}",
             f"    label: {quoted(label)}",
             f"    description: {quoted(description)}",
             "    type: simple",
-            f"    type_params: {{measure: value_{agg}_{f}}}",
+            f"    type_params: {{measure: value_{agg}_{suffix}}}",
             "    filter: |",
             f"      {{{{ Dimension('measure__kpi_keys') }}}} like '%|{key}|%'",
             "      and {{ Dimension('series__is_total') }}",
-            f"      and {{{{ Dimension('observation_{f}__geography_key') }}}} <> '_X'",
+            f"      and {{{{ Dimension('observation_{suffix}__geography_key') }}}} <> '_X'",
+            f"      and {{{{ Dimension('observation_{suffix}__gold_block') }}}} like '{FEED}%'",
             "    config:",
             "      meta:",
             f"        kpi_key: {key}",
             f"        unit_key: {kpi['unit_key']}",
             f"        frequency: {code}",
             f"        status: {kpi['status']}",
-            f"        required_dimensions: [observation_{f}__source_system, measure, measure__unit,"
+            f"        subject_area: {subject}",
+            f"        fact: fact_{suffix}",
+            f"        required_dimensions: [observation_{suffix}__source_system, measure, measure__unit,"
             " geography__geography_level]",
             "        normalisation: gold.bridge_kpi_measure.ratio",
         ]
     return "\n".join(lines) + "\n"
+
+
+def kpi_subjects() -> dict[str, str]:
+    """KPI -> the subject area of its subgroup_key (seeds/domain.csv; '' when it has none)."""
+    domains = {row["domain_key"]: row.get("subject_area") or "" for row in seed_rows.rows("domain")}
+    return {row["kpi_key"]: domains.get(row.get("subgroup_key") or "", "") for row in seed_rows.rows("kpi")}
 
 
 def generated(keys: set[str]) -> dict[str, str]:
@@ -104,10 +405,26 @@ def generated(keys: set[str]) -> dict[str, str]:
     maps: dict[str, list[dict]] = {}
     for row in seed_rows.rows("kpi_v2_map"):
         maps.setdefault(row["concept_key"], []).append(row)
+    patterns: dict[str, list[dict]] = {}
+    for row in seed_rows.rows("kpi_measure"):
+        patterns.setdefault(row["kpi_key"], []).append(row)
+    declared = seed_rows.rows("indicator_additivity")
     unknown = sorted(keys - set(kpis))
     if unknown:
         raise ValueError(f"no kpi row for {', '.join(unknown)}")
-    return {key: render(kpis[key], maps.get(key, [])) for key in sorted(keys)}
+    subjects = kpi_subjects()
+    held: dict[str, set[str]] = {}
+    for name in facts():
+        subject, code = fact_parts(name)
+        held.setdefault(subject, set()).add(code)
+    out = {}
+    for key in sorted(keys):
+        subject = subjects[key]
+        if not subject:
+            raise ValueError(f"{key}: subgroup_key {kpis[key].get('subgroup_key')!r} has no subject area (domain.csv)")
+        agg = aggregation(key, maps.get(key, []), patterns.get(key, []), declared)
+        out[key] = render(kpis[key], maps.get(key, []), subject, held.get(subject, set()), agg)
+    return out
 
 
 def defined() -> set[str]:
@@ -115,9 +432,20 @@ def defined() -> set[str]:
     return {path.stem for path in KPI_DIR.glob("*.yml")}
 
 
+def generated_facts(names: list[str]) -> dict[Path, str]:
+    """The generated fact files: each model, its properties and the semantic models."""
+    out = {FACT_DIR / f"{name}.sql": fact_sql(name) for name in names}
+    out[FACT_PROPERTIES] = fact_properties(names)
+    out[GOLD_YML] = fact_semantic(names)
+    return out
+
+
 def problems() -> list[str]:
-    """Committed metric files that differ from the generated text, and metric names used twice."""
+    """Committed files that differ from the generated text, and metric names used twice."""
     found = []
+    for path, text in generated_facts(facts()).items():
+        if not path.exists() or path.read_text(encoding="utf-8") != text:
+            found.append(f"{path.relative_to(PROJECT)} differs from `python -m warehouse.semantic`; regenerate it")
     texts = generated(defined())
     for key, text in texts.items():
         if (KPI_DIR / f"{key}.yml").read_text(encoding="utf-8") != text:
@@ -136,6 +464,7 @@ def problems() -> list[str]:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("kpis", nargs="*", help="KPI keys whose files are created as well")
+    parser.add_argument("--fact", nargs="+", default=[], help="subject facts whose models are created as well")
     parser.add_argument("--check", action="store_true", help="only compare; exit 1 on a difference")
     args = parser.parse_args(argv)
     if args.check:
@@ -143,6 +472,13 @@ def main(argv: list[str] | None = None) -> int:
         for problem in found:
             print(problem)
         return 1 if found else 0
+    for name in args.fact:
+        if not FACT_FILE.match(name):
+            raise ValueError(f"{name} is not a subject fact name")
+        fact_parts(name)
+    FACT_DIR.mkdir(parents=True, exist_ok=True)
+    for path, text in generated_facts(sorted(set(facts()) | set(args.fact))).items():
+        path.write_text(text, encoding="utf-8")
     KPI_DIR.mkdir(parents=True, exist_ok=True)
     for key, text in generated(defined() | set(args.kpis)).items():
         (KPI_DIR / f"{key}.yml").write_text(text, encoding="utf-8")

@@ -4,16 +4,19 @@ metrics:
     label: "Gini coefficient of disposable income"
     description: "Inequality of equivalised disposable income, 0 = full equality, 100 = full inequality. Values as published, of ONE source, ONE unit and ONE geography level; annual; average over the chosen areas and periods."
     type: simple
-    type_params: {measure: value_avg_a}
+    type_params: {measure: value_avg_living_conditions_annual}
     filter: |
       {{ Dimension('measure__kpi_keys') }} like '%|gini|%'
       and {{ Dimension('series__is_total') }}
-      and {{ Dimension('observation_a__geography_key') }} <> '_X'
+      and {{ Dimension('observation_living_conditions_annual__geography_key') }} <> '_X'
+      and {{ Dimension('observation_living_conditions_annual__gold_block') }} like 'curated:%'
     config:
       meta:
         kpi_key: gini
         unit_key: gini_0_100
         frequency: A
         status: draft
-        required_dimensions: [observation_a__source_system, measure, measure__unit, geography__geography_level]
+        subject_area: living_conditions
+        fact: fact_living_conditions_annual
+        required_dimensions: [observation_living_conditions_annual__source_system, measure, measure__unit, geography__geography_level]
         normalisation: gold.bridge_kpi_measure.ratio

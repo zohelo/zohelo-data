@@ -4,16 +4,19 @@ metrics:
     label: "GDP per capita in PPS (EU27 = 100)"
     description: "Gross domestic product per inhabitant in purchasing power standards, as a percentage of the EU27 average; countries and NUTS 2 regions. Values as published, of ONE source, ONE unit and ONE geography level; annual; average over the chosen areas and periods."
     type: simple
-    type_params: {measure: value_avg_a}
+    type_params: {measure: value_avg_national_accounts_annual}
     filter: |
       {{ Dimension('measure__kpi_keys') }} like '%|gdp_per_capita_pps|%'
       and {{ Dimension('series__is_total') }}
-      and {{ Dimension('observation_a__geography_key') }} <> '_X'
+      and {{ Dimension('observation_national_accounts_annual__geography_key') }} <> '_X'
+      and {{ Dimension('observation_national_accounts_annual__gold_block') }} like 'curated:%'
     config:
       meta:
         kpi_key: gdp_per_capita_pps
         unit_key: index_eu27_100
         frequency: A
         status: draft
-        required_dimensions: [observation_a__source_system, measure, measure__unit, geography__geography_level]
+        subject_area: national_accounts
+        fact: fact_national_accounts_annual
+        required_dimensions: [observation_national_accounts_annual__source_system, measure, measure__unit, geography__geography_level]
         normalisation: gold.bridge_kpi_measure.ratio

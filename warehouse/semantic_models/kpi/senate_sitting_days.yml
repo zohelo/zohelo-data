@@ -4,16 +4,19 @@ metrics:
     label: "Senate sitting days"
     description: "Days on which the Senate of the Republic of Poland sat, per month, counted from the sittings list of the current term (term XI from November 2023), finished sittings only, dated by the sitting day (Senate, www.senat.gov.pl). Months without a sitting have no value. Values as published, of ONE source, ONE unit and ONE geography level; monthly; average over the chosen areas and periods."
     type: simple
-    type_params: {measure: value_avg_m}
+    type_params: {measure: value_avg_governance_monthly}
     filter: |
       {{ Dimension('measure__kpi_keys') }} like '%|senate_sitting_days|%'
       and {{ Dimension('series__is_total') }}
-      and {{ Dimension('observation_m__geography_key') }} <> '_X'
+      and {{ Dimension('observation_governance_monthly__geography_key') }} <> '_X'
+      and {{ Dimension('observation_governance_monthly__gold_block') }} like 'curated:%'
     config:
       meta:
         kpi_key: senate_sitting_days
         unit_key: days
         frequency: M
         status: draft
-        required_dimensions: [observation_m__source_system, measure, measure__unit, geography__geography_level]
+        subject_area: governance
+        fact: fact_governance_monthly
+        required_dimensions: [observation_governance_monthly__source_system, measure, measure__unit, geography__geography_level]
         normalisation: gold.bridge_kpi_measure.ratio

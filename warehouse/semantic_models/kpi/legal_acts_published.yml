@@ -4,16 +4,19 @@ metrics:
     label: "Acts published in Dziennik Ustaw"
     description: "Acts published per month in Dziennik Ustaw, the official journal of generally binding law (laws, regulations, announcements of consolidated texts, international agreements and other acts), by the date of publication, from the ELI API of the Chancellery of the Sejm; journal years in which the API leaves more than 1% of acts without a publication date are not shown. Months without a publication have no value. Values as published, of ONE source, ONE unit and ONE geography level; monthly; average over the chosen areas and periods."
     type: simple
-    type_params: {measure: value_avg_m}
+    type_params: {measure: value_avg_governance_monthly}
     filter: |
       {{ Dimension('measure__kpi_keys') }} like '%|legal_acts_published|%'
       and {{ Dimension('series__is_total') }}
-      and {{ Dimension('observation_m__geography_key') }} <> '_X'
+      and {{ Dimension('observation_governance_monthly__geography_key') }} <> '_X'
+      and {{ Dimension('observation_governance_monthly__gold_block') }} like 'curated:%'
     config:
       meta:
         kpi_key: legal_acts_published
         unit_key: acts
         frequency: M
         status: draft
-        required_dimensions: [observation_m__source_system, measure, measure__unit, geography__geography_level]
+        subject_area: governance
+        fact: fact_governance_monthly
+        required_dimensions: [observation_governance_monthly__source_system, measure, measure__unit, geography__geography_level]
         normalisation: gold.bridge_kpi_measure.ratio

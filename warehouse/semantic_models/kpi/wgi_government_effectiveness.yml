@@ -4,16 +4,19 @@ metrics:
     label: "Government effectiveness (WGI)"
     description: "Perceptions of the quality of public services, the civil service and policy formulation and implementation; World Bank governance estimate, about -2.5 to 2.5, higher is better. Values as published, of ONE source, ONE unit and ONE geography level; annual; average over the chosen areas and periods."
     type: simple
-    type_params: {measure: value_avg_a}
+    type_params: {measure: value_avg_governance_annual}
     filter: |
       {{ Dimension('measure__kpi_keys') }} like '%|wgi_government_effectiveness|%'
       and {{ Dimension('series__is_total') }}
-      and {{ Dimension('observation_a__geography_key') }} <> '_X'
+      and {{ Dimension('observation_governance_annual__geography_key') }} <> '_X'
+      and {{ Dimension('observation_governance_annual__gold_block') }} like 'curated:%'
     config:
       meta:
         kpi_key: wgi_government_effectiveness
         unit_key: wgi_estimate
         frequency: A
         status: draft
-        required_dimensions: [observation_a__source_system, measure, measure__unit, geography__geography_level]
+        subject_area: governance
+        fact: fact_governance_annual
+        required_dimensions: [observation_governance_annual__source_system, measure, measure__unit, geography__geography_level]
         normalisation: gold.bridge_kpi_measure.ratio

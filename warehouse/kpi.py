@@ -2,18 +2,25 @@
 
 The input of ``gold.publish`` since the ``gold.metrics_<kpi>`` tables were deleted (D51): the same rows and columns
 that the macro ``poc_concept_metrics()`` (deleted in P2 of the Gold redesign) wrote into them, built in memory from the
-five facts, ``dim_series``, ``dim_breakdown`` with ``dim_breakdown_slot``, ``dim_measure``, ``dim_geography``,
+subject facts, ``dim_series``, ``dim_breakdown`` with ``dim_breakdown_slot``, ``dim_measure``, ``dim_geography``,
 ``dim_calendar`` and ``gold.bridge_kpi_measure``. Nothing is stored back in Gold. The value is normalised to the
 KPI's unit only here, by the one text of ``poc_rescale`` (D33); the facts keep values as published.
+
+The facts read (Gold redesign P4 PR 6, #3665 choice 9): the subject facts ``gold.fact_<subject_area>_<frequency>`` of
+the subject areas ``gold.dim_indicator`` gives the wanted measures, their ``curated:`` blocks only (the curated feed,
+warehouse/facts.py, holds the hand-key measures the KPIs name; the rule feed's blocks are other measures). Those are
+the rows the five frequency facts held (P4 PR 5 trial), so the output is unchanged. A wanted measure whose subject
+area is not statistical has no fact and no rows; it is counted (``unassigned``).
 
 A KPI is exported only when it is defined in the semantic layer (``defined()``: it has a file under
 semantic_models/kpi/).
 
-Two guards keep a concurrent build from going unnoticed (a build swaps blocks in the facts and ``dim_series``
-separately, where one metrics table was one consistent snapshot): the snapshot ids of the tables read are taken
-before and after the scans, and a fact row whose series has no ``dim_series`` row (an orphan) is never dropped by
-the join. Either one means read again after the next wait, and when the waits are used up the inputs are lost
-(``gold.publish`` then defers, as for a missing table).
+Two guards keep a concurrent build from going unnoticed (a build swaps ``dim_series`` and the curated feed then
+replaces blocks in the facts, where one metrics table was one consistent snapshot): the snapshot ids of the dbt tables
+read are taken before and after the scans, and a fact row whose series has no ``dim_series`` row (an orphan) is never
+dropped by the join. Either one means read again after the next wait, and when the waits are used up the inputs are
+lost (``gold.publish`` then defers, as for a missing table). Each subject fact is read at the snapshot it had when its
+read began (the per-block writers commit other blocks into the same tables at any time, which the KPI rows never hold).
 
 The column ``breakdown_json`` of the rows is assembled here (Gold redesign P3 PR 3, #3659): Gold holds no breakdown
 JSON since P3, a series has the key of its source combination (``dim_series.breakdown_sk``), and the combination's
@@ -36,11 +43,12 @@ import pyarrow as pa
 import pyarrow.compute as pc
 
 PROJECT = Path(__file__).resolve().parent
-FACTS = ("fact_annual", "fact_semiannual", "fact_quarterly", "fact_monthly", "fact_daily")
+FEED = "curated:"  # gold_block prefix of the curated feed's blocks in the subject facts (warehouse/facts.py)
 BRIDGE = "bridge_kpi_measure"
+INDICATOR = "dim_indicator"  # the subject area of each curated measure
 DIMS = ("dim_series", "dim_breakdown", "dim_breakdown_slot", "dim_measure", "dim_geography", "dim_calendar")
 SLOTS = 8  # the slot columns of gold.dim_breakdown (slot_1_code … slot_8_code)
-TABLES = (BRIDGE, *FACTS, *DIMS)
+TABLES = (BRIDGE, INDICATOR, *DIMS)  # the dbt tables read, compared by snapshot id before and after the reads
 FACT_FIELDS = (
     "series_key",
     "measure_key",
@@ -96,18 +104,52 @@ def rescale_sql(value: str, ratio: str) -> str:
     return str(jinja2.Environment().from_string(match.group(0)).module.poc_rescale(value, ratio)).strip()
 
 
+FACT_SCHEMA = pa.schema(
+    [
+        ("series_key", pa.string()),
+        ("measure_key", pa.string()),
+        ("geography_key", pa.string()),
+        ("date_key", pa.date32()),
+        ("frequency", pa.string()),
+        ("value", pa.float64()),
+        ("observation_status_key", pa.string()),
+        ("source_system", pa.string()),
+    ]
+)  # FACT_FIELDS of a subject fact (warehouse/observations.py FACT_COLUMNS), for a read without any fact
+
+
 def measure_keys(bridge: pa.Table, concepts: set[str]) -> list[str]:
     """The measures of the wanted KPIs, from the bridge."""
     rows = bridge.select(["kpi_key", "measure_key"]).to_pylist()
     return sorted({r["measure_key"] for r in rows if r["kpi_key"] in concepts})
 
 
-def input_scans(namespace: str, keys: list[str]) -> dict[tuple[str, str], dict[str, Any]]:
-    """(namespace, table) → pyiceberg scan arguments of the facts and dimensions rows() reads, given the measures."""
-    from pyiceberg.expressions import In
+def subject_areas(indicator: pa.Table, keys: list[str]) -> dict[str, str]:
+    """measure_key → subject area of each wanted measure (gold.dim_indicator; '_U' when it has no row)."""
+    found = {r["measure_key"]: r["subject_area"] for r in indicator.select(["measure_key", "subject_area"]).to_pylist()}
+    return {key: found.get(key) or "_U" for key in keys}
+
+
+def fact_names(subjects: set[str], listed: set[str]) -> list[str]:
+    """The subject facts of these subject areas that exist (``listed``: the namespace's table names); pure."""
+    from warehouse import observations
+
+    words = observations.fact_frequencies().values()
+    return sorted({f"fact_{subject}_{word}" for subject in subjects for word in words} & listed)
+
+
+def input_scans(namespace: str, keys: list[str], facts: dict[str, int | None]) -> dict[tuple[str, str], dict[str, Any]]:
+    """(namespace, table) → pyiceberg scan arguments of the facts and dimensions rows() reads, given the measures and
+    the subject facts to read (name → the snapshot id to read it at; None: the current one)."""
+    from pyiceberg.expressions import And, In, StartsWith
 
     scans: dict[tuple[str, str], dict[str, Any]] = {
-        (namespace, fact): {"row_filter": In("measure_key", keys), "selected_fields": FACT_FIELDS} for fact in FACTS
+        (namespace, fact): {
+            "row_filter": And(In("measure_key", keys), StartsWith("gold_block", FEED)),
+            "selected_fields": FACT_FIELDS,
+            **({"snapshot_id": snapshot} if snapshot is not None else {}),
+        }
+        for fact, snapshot in facts.items()
     }
     scans[(namespace, "dim_series")] = {
         "row_filter": In("measure_key", keys),
@@ -128,12 +170,12 @@ def input_scans(namespace: str, keys: list[str]) -> dict[tuple[str, str], dict[s
     return scans
 
 
-def snapshots(cat, namespace: str) -> dict[str, int | None]:
-    """The current snapshot id of each table read (None when it is missing)."""
+def snapshots(cat, namespace: str, names=TABLES) -> dict[str, int | None]:
+    """The current snapshot id of each table (None when it is missing or has none)."""
     from pyiceberg.exceptions import NoSuchTableError
 
     ids: dict[str, int | None] = {}
-    for name in TABLES:
+    for name in names:
         try:
             ids[name] = cat.load_table((namespace, name)).metadata.current_snapshot_id
         except NoSuchTableError:
@@ -163,11 +205,11 @@ BREAKDOWN_TEXT = f"""
 
 
 def connect(inputs: dict[str, pa.Table]) -> duckdb.DuckDBPyConnection:
-    """A DuckDB connection with the inputs registered: facts (the five facts in one), bridge and the dimensions, and
-    the view ``breakdown_text`` (breakdown_sk → breakdown_json, BREAKDOWN_TEXT)."""
+    """A DuckDB connection with the inputs registered: facts (the subject facts read, in one), bridge and the
+    dimensions, and the view ``breakdown_text`` (breakdown_sk → breakdown_json, BREAKDOWN_TEXT)."""
     con = duckdb.connect()
-    facts = [inputs[f].select(list(FACT_FIELDS)) for f in FACTS]
-    con.register("facts", pa.concat_tables(facts, promote_options="permissive"))
+    facts = [inputs[name].select(list(FACT_FIELDS)) for name in sorted(inputs) if name.startswith("fact_")]
+    con.register("facts", pa.concat_tables(facts, promote_options="permissive") if facts else FACT_SCHEMA.empty_table())
     con.register("bridge", inputs[BRIDGE])
     for name in DIMS:
         con.register(name, inputs[name])
@@ -205,31 +247,46 @@ def read(cat, namespace: str, concepts: set[str], waits=None) -> dict[str, Any]:
     """The inputs of rows() for the wanted KPIs, read through publish.read_tables.
 
     Returns ``inputs`` (table name → Arrow; None when lost), ``lost`` (the tables still missing after the waits, or
-    the reason the reads never agreed), ``orphans`` and ``snapshots`` (the ids the inputs were read at), and
+    the reason the reads never agreed), ``orphans`` and ``snapshots`` (the ids the dbt tables were read at),
+    ``facts`` (the number of subject facts read), ``unassigned`` (wanted measures whose subject area has no fact) and
     ``attempts``. Every table feeds live files, so every one is waited for."""
     from warehouse.publish import BUILD_WAIT_SECONDS, read_tables
 
     waits = BUILD_WAIT_SECONDS if waits is None else waits
-    bridge_key = (namespace, BRIDGE)
+    bridge_key, indicator_key = (namespace, BRIDGE), (namespace, INDICATOR)
+    first = [bridge_key, indicator_key]
+    first_scans = {indicator_key: {"selected_fields": ("measure_key", "subject_area")}}
     reason: list[str] = []
     found = 0
     for attempt, wait in enumerate((None, *waits), start=1):
         if wait is not None:
             time.sleep(wait)
         before = snapshots(cat, namespace)
-        tables, missing, _ = read_tables(cat, [bridge_key], {bridge_key}, waits=waits, never_empty={bridge_key})
+        tables, missing, _ = read_tables(cat, first, set(first), waits=waits, scans=first_scans, never_empty=set(first))
         if missing:
-            return {"inputs": None, "lost": [f"{namespace}.{BRIDGE}"], "orphans": 0, "attempts": attempt}
+            return {"inputs": None, "lost": sorted(".".join(k) for k in missing), "orphans": 0, "attempts": attempt}
         keys = measure_keys(tables[bridge_key], concepts)
-        scans = input_scans(namespace, keys)
+        subjects = subject_areas(tables[indicator_key], keys)
+        facts = fact_names(set(subjects.values()), {name for _ns, name in cat.list_tables(namespace)})
+        scans = input_scans(namespace, keys, snapshots(cat, namespace, facts))
         read_in, missing, _ = read_tables(cat, list(scans), set(scans), waits=waits, scans=scans)
         if missing:
             return {"inputs": None, "lost": sorted(".".join(k) for k in missing), "orphans": 0, "attempts": attempt}
-        inputs = {BRIDGE: tables[bridge_key], **{name: t for (_ns, name), t in read_in.items()}}
+        inputs = {BRIDGE: tables[bridge_key], INDICATOR: tables[indicator_key]}
+        inputs |= {name: t for (_ns, name), t in read_in.items()}
         after = snapshots(cat, namespace)
         found = orphans(inputs)
         if before == after and not found:
-            return {"inputs": inputs, "lost": [], "orphans": 0, "snapshots": after, "attempts": attempt}
+            held = {subject for subject in subjects.values() if fact_names({subject}, set(facts))}
+            return {
+                "inputs": inputs,
+                "lost": [],
+                "orphans": 0,
+                "snapshots": after,
+                "facts": len(facts),
+                "unassigned": sum(1 for subject in subjects.values() if subject not in held),
+                "attempts": attempt,
+            }
         reason = [n for n in TABLES if before[n] != after[n]]
     lost = [f"{namespace}.{n} changed during the read" for n in reason] or [f"{found} rows without a dimension row"]
     return {"inputs": None, "lost": lost, "orphans": found, "attempts": len(waits) + 1}

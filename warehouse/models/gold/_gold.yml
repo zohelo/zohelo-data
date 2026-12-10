@@ -222,6 +222,11 @@ models:
         tests: [not_null, {relationships: {arguments: {to: ref('kpi'), field: kpi_key}}}]
       - name: measure_key
         tests: [not_null, {relationships: {arguments: {to: ref('poc_dim_measure'), field: measure_key}}}]
+      - name: indicator_sk
+        description: >-
+          poc_sk('indicator', [measure_key]): the key of gold.dim_indicator and of the subject facts' rows (Gold
+          redesign P4, #3665 choice 9).
+        tests: [not_null, {relationships: {arguments: {to: ref('poc_dim_indicator'), field: indicator_sk}}}]
       - name: source_system
         tests: [not_null]
   - name: poc_dim_measure
