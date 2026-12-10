@@ -37,6 +37,22 @@ def main() -> int:
                 "from r2.bronze.eurostat_observations where dataset_id in ('PRESERVE', 'preserve') group by 1",
             ),
             (
+                "acs code list",
+                "select codelist_id, code, name_en, dataset_count from r2.silver.eurostat_codes "
+                "where upper(codelist_id) = 'ACS' order by 2",
+            ),
+            (
+                "datasets with dimension acs",
+                "select d.dataset_id, f.name_en from r2.silver.eurostat_dimensions as d "
+                "left join r2.silver.eurostat_dataflows as f using (dataset_id) "
+                "where lower(d.dimension_id) = 'acs' order by 1 limit 50",
+            ),
+            (
+                "bronze acs codes",
+                "select split_part(series_key, ',', 4), count(*) from r2.bronze.eurostat_observations "
+                "where dataset_id in ('PRESERVE', 'preserve') group by 1 order by 1",
+            ),
+            (
                 "gold measures",
                 "select * from r2.gold.eurostat_measures where block_id ilike 'preserve'",
             ),
