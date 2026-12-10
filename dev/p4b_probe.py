@@ -44,10 +44,10 @@ def main() -> int:
     local.execute(f"create table subj as select * from read_csv('{ROWS}/indicator_subject/*.csv', {csv})")
     local.execute(f"create table dom as select * from read_csv('{SEEDS}/domain.csv', {csv})")
     local.execute(f"create table kpi as select * from read_csv('{ROWS}/kpi/*.csv', {csv})")
-    notes["indicator_subject rows"] = local.execute("select count(*) from subj").fetchone()[0]
+    notes["indicator_subject rows"] = local.execute("select count(*) from subj").fetchall()[0][0]
     con = gold_keys.connect()
     try:
-        cur = con.execute(
+        cur = con.sql(
             "select 'curated' as feed, source_system, block_id, measure_key, kpi_keys, measure_name, "
             "cast(null as varchar) as codes, cast(null as varchar) as block_name, series "
             "from r2.gold.dim_measure where activated"
@@ -58,7 +58,7 @@ def main() -> int:
         for source in sorted(observations.SOURCES):
             table = observations.table_ids(source)["measures"][1]
             try:
-                arrow = con.execute(
+                arrow = con.sql(
                     "select 'per_block' as feed, source_system, block_id, measure_key, "
                     "cast(null as varchar) as kpi_keys, measure_name, "
                     f"measure_codes as codes, block_name, series from r2.gold.{table}"
