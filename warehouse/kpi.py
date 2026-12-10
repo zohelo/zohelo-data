@@ -9,8 +9,9 @@ KPI's unit only here, by the one text of ``poc_rescale`` (D33); the facts keep v
 The facts read (Gold redesign P4 PR 6, #3665 choice 9): the subject facts ``gold.fact_<subject_area>_<frequency>`` of
 the subject areas ``gold.dim_indicator`` gives the wanted measures, their ``curated:`` blocks only (the curated feed,
 warehouse/facts.py, holds the hand-key measures the KPIs name; the rule feed's blocks are other measures). Those are
-the rows the five frequency facts held (P4 PR 5 trial), so the output is unchanged. A wanted measure whose subject
-area is not statistical has no fact and no rows; it is counted (``unassigned``).
+the rows the five frequency facts held (P4 PR 5 trial), so the output is unchanged. Only the facts of the measures'
+frequencies (``dim_indicator.frequencies``) are read. A wanted measure whose subject area is not statistical has no
+fact and no rows; it is counted (``unassigned``).
 
 A KPI is exported only when it is defined in the semantic layer (``defined()``: it has a file under
 semantic_models/kpi/).
@@ -124,18 +125,29 @@ def measure_keys(bridge: pa.Table, concepts: set[str]) -> list[str]:
     return sorted({r["measure_key"] for r in rows if r["kpi_key"] in concepts})
 
 
-def subject_areas(indicator: pa.Table, keys: list[str]) -> dict[str, str]:
-    """measure_key → subject area of each wanted measure (gold.dim_indicator; '_U' when it has no row)."""
-    found = {r["measure_key"]: r["subject_area"] for r in indicator.select(["measure_key", "subject_area"]).to_pylist()}
-    return {key: found.get(key) or "_U" for key in keys}
+def subject_areas(indicator: pa.Table, keys: list[str]) -> dict[str, tuple[str, list[str] | None]]:
+    """measure_key → (subject area, frequency codes) of each wanted measure, from gold.dim_indicator (subject_area,
+    frequencies '|A|Q|'); ('_U', None) when it has no row, None codes when its frequencies are unknown."""
+    found = {
+        r["measure_key"]: (r["subject_area"] or "_U", [c for c in (r["frequencies"] or "").split("|") if c] or None)
+        for r in indicator.select(["measure_key", "subject_area", "frequencies"]).to_pylist()
+    }
+    return {key: found.get(key, ("_U", None)) for key in keys}
 
 
-def fact_names(subjects: set[str], listed: set[str]) -> list[str]:
-    """The subject facts of these subject areas that exist (``listed``: the namespace's table names); pure."""
+def fact_names(wanted: list[tuple[str, list[str] | None]], listed: set[str]) -> list[str]:
+    """The subject facts that hold the wanted (subject area, frequency codes) pairs and exist (``listed``: the
+    namespace's table names): the fact of each code, every frequency's fact where the codes are unknown; pure."""
     from warehouse import observations
 
-    words = observations.fact_frequencies().values()
-    return sorted({f"fact_{subject}_{word}" for subject in subjects for word in words} & listed)
+    words = observations.fact_frequencies()
+    names = {
+        f"fact_{subject}_{words[code]}"
+        for subject, codes in wanted
+        for code in (codes if codes is not None else words)
+        if code in words
+    }
+    return sorted(names & listed)
 
 
 def input_scans(namespace: str, keys: list[str], facts: dict[str, int | None]) -> dict[tuple[str, str], dict[str, Any]]:
@@ -255,7 +267,7 @@ def read(cat, namespace: str, concepts: set[str], waits=None) -> dict[str, Any]:
     waits = BUILD_WAIT_SECONDS if waits is None else waits
     bridge_key, indicator_key = (namespace, BRIDGE), (namespace, INDICATOR)
     first = [bridge_key, indicator_key]
-    first_scans = {indicator_key: {"selected_fields": ("measure_key", "subject_area")}}
+    first_scans = {indicator_key: {"selected_fields": ("measure_key", "subject_area", "frequencies")}}
     reason: list[str] = []
     found = 0
     for attempt, wait in enumerate((None, *waits), start=1):
@@ -267,7 +279,7 @@ def read(cat, namespace: str, concepts: set[str], waits=None) -> dict[str, Any]:
             return {"inputs": None, "lost": sorted(".".join(k) for k in missing), "orphans": 0, "attempts": attempt}
         keys = measure_keys(tables[bridge_key], concepts)
         subjects = subject_areas(tables[indicator_key], keys)
-        facts = fact_names(set(subjects.values()), {name for _ns, name in cat.list_tables(namespace)})
+        facts = fact_names(list(subjects.values()), {name for _ns, name in cat.list_tables(namespace)})
         scans = input_scans(namespace, keys, snapshots(cat, namespace, facts))
         read_in, missing, _ = read_tables(cat, list(scans), set(scans), waits=waits, scans=scans)
         if missing:
@@ -277,14 +289,14 @@ def read(cat, namespace: str, concepts: set[str], waits=None) -> dict[str, Any]:
         after = snapshots(cat, namespace)
         found = orphans(inputs)
         if before == after and not found:
-            held = {subject for subject in subjects.values() if fact_names({subject}, set(facts))}
+            held = {subject for subject, codes in subjects.values() if fact_names([(subject, codes)], set(facts))}
             return {
                 "inputs": inputs,
                 "lost": [],
                 "orphans": 0,
                 "snapshots": after,
                 "facts": len(facts),
-                "unassigned": sum(1 for subject in subjects.values() if subject not in held),
+                "unassigned": sum(1 for subject, _codes in subjects.values() if subject not in held),
                 "attempts": attempt,
             }
         reason = [n for n in TABLES if before[n] != after[n]]

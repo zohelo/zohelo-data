@@ -1135,6 +1135,35 @@ semantic_models:
       - {name: value_avg_prices_quarterly, agg: average, expr: value}
       - {name: points_prices_quarterly, agg: count, expr: value}
 
+  - name: fact_prices_semiannual
+    description: >-
+      Prices, semiannual (gold.fact_prices_semiannual): one row per series and period, values and units as
+      published (D33), feeds rule: and curated: in gold_block. A sum or average is meaningful only for ONE source, ONE
+      unit and ONE geography level.
+    model: ref('fact_prices_semiannual')
+    defaults: {agg_time_dimension: period_start}
+    entities:
+      - {name: observation_prices_semiannual, type: primary, expr: "series_key || '|' || date_key"}
+      - {name: series, type: foreign, expr: series_key}
+      - {name: measure, type: foreign, expr: measure_key}
+      - {name: geography, type: foreign, expr: geography_key}
+      - {name: breakdown, type: foreign, expr: breakdown_sk}
+    dimensions:
+      - {name: period_start, type: time, expr: date_key, type_params: {time_granularity: day}}
+      - {name: source_system, type: categorical}
+      - {name: geography_key, type: categorical}
+      - {name: observation_status_key, type: categorical}
+      - {name: unit_key, type: categorical}
+      - {name: gold_block, type: categorical}
+    measures:
+      - {name: value_sum_prices_semiannual, agg: sum, expr: value}
+      - name: value_stock_prices_semiannual
+        agg: sum
+        expr: value
+        non_additive_dimension: {name: period_start, window_choice: max}
+      - {name: value_avg_prices_semiannual, agg: average, expr: value}
+      - {name: points_prices_semiannual, agg: count, expr: value}
+
   - name: fact_public_finance_annual
     description: >-
       Public finance, annual (gold.fact_public_finance_annual): one row per series and period, values and units as

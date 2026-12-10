@@ -250,11 +250,32 @@ def same(client, key_a: str, key_b: str) -> tuple[bool, str]:
             return False, "not JSON"
         if da == db:
             return True, "json"
-        if isinstance(da, dict) and isinstance(db, dict):
-            keys = sorted(k for k in set(da) | set(db) if da.get(k) != db.get(k))
-            return False, f"keys differ: {keys[:8]}"
-        return False, "json differs"
+        paths = json_diff(da, db, "$")
+        return False, f"{len(paths)} paths differ: {paths[:4]}"
+    if key_a.endswith(".ics"):
+        la = [x for x in a.decode().splitlines() if not x.startswith("DTSTAMP:")]
+        lb = [x for x in b.decode().splitlines() if not x.startswith("DTSTAMP:")]
+        if la == lb:
+            return True, "ics without DTSTAMP"
+        return False, f"ics lines differ: {sorted(set(la) ^ set(lb))[:4]}"
     return False, f"bytes {len(a)} vs {len(b)}"
+
+
+def json_diff(a, b, path: str) -> list[str]:
+    """The paths where two JSON documents differ, with both values (short)."""
+    if isinstance(a, dict) and isinstance(b, dict):
+        out = []
+        for k in sorted(set(a) | set(b)):
+            out += json_diff(a.get(k), b.get(k), f"{path}.{k}")
+        return out
+    if isinstance(a, list) and isinstance(b, list) and len(a) == len(b):
+        out = []
+        for i, (x, y) in enumerate(zip(a, b, strict=True)):
+            out += json_diff(x, y, f"{path}[{i}]")
+        return out
+    if a == b:
+        return []
+    return [f"{path}: {json.dumps(a, default=str)[:80]} vs {json.dumps(b, default=str)[:80]}"]
 
 
 def compare_prefixes(client, first: str, second: str, apart: tuple[str, ...]) -> dict:
@@ -476,6 +497,7 @@ def plan_check(cat) -> dict:
         "externals_selected": sorted(set(externals) & set(plan["select"])),
         "selected": len(plan["select"]),
         "why": kinds,
+        "not_code_changed": {n: r for n, r in plan["reasons"].items() if not r.startswith("code changed")},
         "full_refresh": plan["full_refresh"],
         "waiting": plan["waiting"],
         "stalled": plan["stalled"],

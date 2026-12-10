@@ -3043,6 +3043,84 @@ models:
       - name: raw_sha256
         description: "SHA-256 of the Landing file the row comes from."
         data_type: varchar
+  - name: fact_prices_semiannual
+    description: "Prices, semiannual: the subject fact (periodic snapshot) of prices, one row per series and period (series_key, date_key), values and units as published (D33). Per-block files written only by warehouse/observations.py (gold_block rule:<source>:<block>) and warehouse/facts.py (curated:<build stage model>); dbt checks the table and never writes it (gold_external). Sources are drilled across, never summed together: a sum or average is meaningful only for ONE source, ONE unit and ONE geography level, and only where dim_indicator.additivity allows it."
+    config:
+      materialized: gold_external
+      meta:
+        table_type: fact
+        grain: [series_key, date_key]
+        fact_type: periodic_snapshot
+        subject_area: prices
+        frequency: S
+    data_tests:
+      - gold_grain:
+          arguments: {columns: [series_key, date_key]}
+          config: {where: "gold_block >= 'curated:' and gold_block < 'curated;'"}
+    columns:
+      - name: date_key
+        description: "First day of the period (dim_calendar)."
+        data_type: date
+        data_tests: [{not_null: {config: {where: "gold_block >= 'curated:' and gold_block < 'curated;'"}}}]
+      - name: value
+        description: "The value as published (D33), in unit_key."
+        data_type: double
+      - name: unit_key
+        description: "The unit code as published."
+        data_type: varchar
+      - name: observation_status_key
+        description: "Observation status (dim_observation_status)."
+        data_type: varchar
+      - name: series_key
+        description: "The series (poc_series_key(): measure, geography, breakdown); with date_key the grain."
+        data_type: varchar
+        data_tests: [{not_null: {config: {where: "gold_block >= 'curated:' and gold_block < 'curated;'"}}}]
+      - name: measure_key
+        description: "The source measure: a hand key (curated feed) or a rule key ending @<frequency> (rule feed)."
+        data_type: varchar
+        data_tests: [{not_null: {config: {where: "gold_block >= 'curated:' and gold_block < 'curated;'"}}}]
+      - name: geography_key
+        description: "The area (dim_geography; `_X` an unmatched source code)."
+        data_type: varchar
+      - name: indicator_sk
+        description: "poc_sk('indicator', [measure_key]): dim_indicator (curated) or gold.<source>_measures (rule)."
+        data_type: bigint
+        data_tests: [{not_null: {config: {where: "gold_block >= 'curated:' and gold_block < 'curated;'"}}}]
+      - name: geography_sk
+        description: "poc_sk('geography', …): dim_geography; an `_X` area hashes its source code too (D50 rule 6)."
+        data_type: bigint
+      - name: breakdown_sk
+        description: "The source combination: gold.dim_breakdown (curated) or gold.<source>_breakdown (rule)."
+        data_type: bigint
+      - name: source_sk
+        description: "poc_sk('source', [source_system]): dim_source."
+        data_type: bigint
+      - name: unit_sk
+        description: "poc_sk('unit', [unit_key]): dim_unit."
+        data_type: bigint
+      - name: source_system
+        description: "The source."
+        data_type: varchar
+      - name: block_id
+        description: "The block of the source (a dataset, subgroup or table)."
+        data_type: varchar
+      - name: gold_block
+        description: "The partition: rule:<source>:<block> or curated:<build stage model>; a feed replaces its own."
+        data_type: varchar
+        data_tests: [{not_null: {config: {where: "gold_block >= 'curated:' and gold_block < 'curated;'"}}}]
+      - name: frequency
+        description: "The frequency code of the fact."
+        data_type: varchar
+        data_tests: [{accepted_values: {arguments: {values: [S]}, config: {where: "gold_block >= 'curated:' and gold_block < 'curated;'"}}}]
+      - name: period_label
+        description: "The period as the source names it."
+        data_type: varchar
+      - name: source_version
+        description: "The source version the row was built from."
+        data_type: varchar
+      - name: raw_sha256
+        description: "SHA-256 of the Landing file the row comes from."
+        data_type: varchar
   - name: fact_public_finance_annual
     description: "Public finance, annual: the subject fact (periodic snapshot) of public_finance, one row per series and period (series_key, date_key), values and units as published (D33). Per-block files written only by warehouse/observations.py (gold_block rule:<source>:<block>) and warehouse/facts.py (curated:<build stage model>); dbt checks the table and never writes it (gold_external). Sources are drilled across, never summed together: a sum or average is meaningful only for ONE source, ONE unit and ONE geography level, and only where dim_indicator.additivity allows it."
     config:
