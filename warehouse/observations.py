@@ -178,6 +178,10 @@ TABLES: dict[str, dict[str, Any]] = {
             "frequency",
             "value",
             "breakdown_sk",
+            "indicator_sk",
+            "geography_sk",
+            "source_sk",
+            "unit_sk",
             "fact_table",
         ),
         # a rule key ends `@<frequency>` and a curated hand key never does, so the two feeds of one dataset never share
@@ -644,8 +648,17 @@ def ensure_fact(cat, table_id: tuple[str, str]):
 def create_retried(cat, table_id: tuple[str, str], columns, partition, name: str):
     """bf.ensure_table retried on a refused write request (TooManyRequestsError, HTTP 429): it loads the table first, so
     a retry after a creation whose next request was refused finds the table; the name mapping it may then lack is set
-    here (Dev runs 48489582446 for a fact, 48547071329 for a block table)."""
-    table = bf.retry(lambda: bf.ensure_table(cat, table_id, columns, partition), f"create {name}")
+    here (Dev runs 48489582446 for a fact, 48547071329 for a block table). A table another writer created between our
+    load and our create (TableAlreadyExistsError, HTTP 409) is loaded and used as created by us."""
+    from pyiceberg.exceptions import TableAlreadyExistsError
+
+    def create():
+        try:
+            return bf.ensure_table(cat, table_id, columns, partition)
+        except TableAlreadyExistsError:
+            return bf.ensure_table(cat, table_id, columns, partition)  # loads the other writer's table
+
+    table = bf.retry(create, f"create {name}")
     if "schema.name-mapping.default" not in table.properties:
 
         def name_mapping():
@@ -1100,9 +1113,11 @@ def model_digest(source: str) -> str:
         digest.update((MODELS / f"{model}.sql").read_bytes())
     if spec.get("breakdown_dataset"):  # the source's dataset expression is part of its rule
         digest.update(spec["breakdown_dataset"].encode())
-    # the subject facts' frequency words, columns and order (P4, #3665); a subject area enters a block through its
-    # measures' domain (the assignment pairs of the recipe), so the list of subject areas is not code here
-    digest.update(json.dumps([sorted(fact_frequencies().items()), FACT_COLUMNS, FACT_SORT]).encode())
+    # the subject facts' frequency words, columns and order (P4, #3665), and which subject areas are statistical (a
+    # row goes to a subject fact only for those; a measure's own subject enters through the assignment pairs)
+    digest.update(
+        json.dumps([sorted(fact_frequencies().items()), FACT_COLUMNS, FACT_SORT, statistical_subjects()]).encode()
+    )
     return digest.hexdigest()[:12]
 
 
@@ -1944,12 +1959,18 @@ def run(argv=None) -> dict[str, Any]:
                 commit()
         left = len(todo) - totals["built"] - len(rejected_now)
         if left == 0 and not removal_refused and only is None:  # every block is checked against this map
-            with p["tables"]["geography"].refresh().transaction() as tx:
-                tx.set_properties({MAP_DIGEST: p["map_digest"]})
-            with p["tables"]["breakdown_member"].refresh().transaction() as tx:
-                tx.set_properties({PROMOTION_DIGEST: p["promotion_digest"]})
-            with p["tables"]["measures"].refresh().transaction() as tx:
-                tx.set_properties({ASSIGNMENT_DIGEST: p["assignment_digest"]})
+            # property commits are idempotent, so a refused request (429) or a dropped connection is retried
+            for name, key, value in (
+                ("geography", MAP_DIGEST, p["map_digest"]),
+                ("breakdown_member", PROMOTION_DIGEST, p["promotion_digest"]),
+                ("measures", ASSIGNMENT_DIGEST, p["assignment_digest"]),
+            ):
+
+                def set_digest(name=name, key=key, value=value):
+                    with p["tables"][name].refresh().transaction() as tx:
+                        tx.set_properties({key: value})
+
+                bf.retry(set_digest, f"{name} digest")
     finally:
         shutil.rmtree(lookup_dir, ignore_errors=True)
     minutes = (time.monotonic() - started) / 60
