@@ -1,0 +1,3 @@
+source_system,measure_key_pattern,domain_key,evidence
+mf_public_debt,,finance.public_finance,"source scope: public debt, one theme"
+mf_public_debt,mf_public_debt:debt_gdp:PC_GDP:GG%,finance.public_finance,"KPI gg_debt_gdp (General government debt, draft): subgroup finance.public_finance"

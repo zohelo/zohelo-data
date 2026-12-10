@@ -1,0 +1,6 @@
+source_system,measure_key_pattern,domain_key,evidence
+ure_prices,,environment.energy,"source scope: energy prices, one theme"
+ure_prices,ure_prices:energy_prices:pln_per_kwh:electricity_households.annual,environment.energy,"KPI electricity_price_households (Average electricity price for households, draft): subgroup environment.energy"
+ure_prices,ure_prices:energy_prices:pln_per_mwh:electricity_competitive_market.annual,environment.energy,"KPI electricity_price_competitive_annual (Average electricity sale price on the competitive market (yearly), draft): subgroup environment.energy"
+ure_prices,ure_prices:energy_prices:pln_per_mwh:electricity_competitive_market.quarterly,environment.energy,"KPI electricity_price_competitive_quarterly (Average electricity sale price on the competitive market (quarterly), draft): subgroup environment.energy"
+ure_prices,ure_prices:energy_prices:pln_per_mwh:gas_import_eu_efta.quarterly,environment.energy,"KPI gas_import_price_eu_efta (Average purchase price of natural gas imported from EU or EFTA states, draft): subgroup environment.energy"

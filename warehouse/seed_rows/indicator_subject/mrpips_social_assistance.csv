@@ -1,0 +1,3 @@
+source_system,measure_key_pattern,domain_key,evidence
+mrpips_social_assistance,,labour.social_protection,"source scope: social assistance, one theme"
+mrpips_social_assistance,mrpips_social_assistance:social_assistance:persons:persons_granted,labour.social_protection,"KPI social_assistance_recipients (Social assistance recipients, draft): subgroup labour.social_protection"

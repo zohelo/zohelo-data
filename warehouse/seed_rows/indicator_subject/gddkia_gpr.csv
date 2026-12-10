@@ -1,0 +1,3 @@
+source_system,measure_key_pattern,domain_key,evidence
+gddkia_gpr,,transport.modes,"source scope: national road network, one theme"
+gddkia_gpr,gddkia_gpr:sdrr:veh_per_day:dk:motor_vehicles,transport.modes,"KPI average_daily_traffic_national_roads (Average daily traffic on national roads, draft): subgroup transport.modes"

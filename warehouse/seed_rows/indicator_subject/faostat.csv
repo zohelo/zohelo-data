@@ -1,0 +1,5 @@
+source_system,measure_key_pattern,domain_key,evidence
+faostat,faostat:emissions_totals:%,environment.climate,block: emissions
+faostat,faostat:emissions_totals:kt:6829.723113.3050,environment.climate,"KPI ghg_emissions (Greenhouse gas emissions, draft): subgroup environment.climate"
+faostat,faostat:land_use:%,housing.territory,block: land use (as its KPI)
+faostat,faostat:land_use:1000 ha:6601.5110._Z,housing.territory,"KPI area (Area, draft): subgroup housing.territory"

@@ -1,0 +1,5 @@
+source_system,measure_key_pattern,domain_key,evidence
+knf_banking,,finance.money_banking,"source scope: banking sector statistics, one theme"
+knf_banking,knf_banking:banking_sector:pln:nonfin_deposits,finance.money_banking,"KPI bank_nonfinancial_deposits (Deposits of the non-financial sector in banks, draft): subgroup finance.money_banking"
+knf_banking,knf_banking:banking_sector:pln:total_assets,finance.money_banking,"KPI bank_total_assets (Total assets of the banking sector, draft): subgroup finance.money_banking"
+knf_banking,knf_banking:banking_sector:share:total_capital_ratio,finance.money_banking,"KPI bank_total_capital_ratio (Total capital ratio of banks, draft): subgroup finance.money_banking"

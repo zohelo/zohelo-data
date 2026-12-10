@@ -1,0 +1,4 @@
+source_system,measure_key_pattern,domain_key,evidence
+cez_care_reports,,health.system,"source scope: health care reports of CeZ, one theme"
+cez_care_reports,cez_care_reports:mz06:number:school_nurses_all_c09,health.public_health,"KPI pupils_school_nurse_active_care (Pupils under active care of school nurses, draft): subgroup health.public_health"
+cez_care_reports,cez_care_reports:mz11:number:phc_declarations_c02,health.system,"KPI phc_declared_persons (Persons declared to a primary health care doctor, draft): subgroup health.system"

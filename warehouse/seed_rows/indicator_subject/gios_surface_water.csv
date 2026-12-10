@@ -1,0 +1,3 @@
+source_system,measure_key_pattern,domain_key,evidence
+gios_surface_water,,environment.condition,"source scope: surface water status, one theme"
+gios_surface_water,gios_surface_water:status:%:all.overall_status.good,environment.condition,"KPI surface_water_good_status_share (Surface water bodies in good status, draft): subgroup environment.condition"

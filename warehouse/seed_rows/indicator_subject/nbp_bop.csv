@@ -1,0 +1,10 @@
+source_system,measure_key_pattern,domain_key,evidence
+nbp_bop,,economy.trade_bop,"source scope: balance of payments, one theme"
+nbp_bop,nbp_bop:bop_q:EUR:balance_on_goods,economy.trade_bop,"KPI current_account_components (Current account components, draft): subgroup economy.trade_bop"
+nbp_bop,nbp_bop:bop_q:EUR:balance_on_primary_income,economy.trade_bop,"KPI current_account_components (Current account components, draft): subgroup economy.trade_bop"
+nbp_bop,nbp_bop:bop_q:EUR:balance_on_secondary_income,economy.trade_bop,"KPI current_account_components (Current account components, draft): subgroup economy.trade_bop"
+nbp_bop,nbp_bop:bop_q:EUR:balance_on_services,economy.trade_bop,"KPI current_account_components (Current account components, draft): subgroup economy.trade_bop"
+nbp_bop,nbp_bop:bop_q:EUR:current_account,economy.trade_bop,"KPI current_account_components (Current account components, draft): subgroup economy.trade_bop"
+nbp_bop,nbp_bop:bop_q:EUR:direct_investment_liabilities,economy.trade_bop,"KPI fdi_inflow (Foreign direct investment inflow, draft): subgroup economy.trade_bop"
+nbp_bop,nbp_bop:services:PLN:credit:S,economy.trade_bop,"KPI exports_services (Services exports, draft): subgroup economy.trade_bop"
+nbp_bop,nbp_bop:services:PLN:debit:S,economy.trade_bop,"KPI imports_services (Services imports, draft): subgroup economy.trade_bop"

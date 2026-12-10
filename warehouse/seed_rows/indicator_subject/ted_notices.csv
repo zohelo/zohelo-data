@@ -1,0 +1,3 @@
+source_system,measure_key_pattern,domain_key,evidence
+ted_notices,,state.procurement,"source scope: public procurement notices, one theme"
+ted_notices,ted_notices:notices:notices,state.procurement,"KPI procurement_notices (Public procurement notices in TED, draft): subgroup state.procurement"

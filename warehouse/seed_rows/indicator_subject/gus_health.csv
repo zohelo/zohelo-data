@@ -1,0 +1,5 @@
+source_system,measure_key_pattern,domain_key,evidence
+gus_health,,health.system,"source scope: health care resources, one theme"
+gus_health,gus_health:health_care_resources:beds:beds,health.system,"KPI hospital_beds (Beds in general hospitals, draft): subgroup health.system"
+gus_health,gus_health:health_care_resources:persons:doctors,health.system,"KPI doctors_working (Doctors working in health care, draft): subgroup health.system"
+gus_health,gus_health:health_care_resources:persons:nurses,health.system,"KPI nurses_working (Nurses working in health care, draft): subgroup health.system"

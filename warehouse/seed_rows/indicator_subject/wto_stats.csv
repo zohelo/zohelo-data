@@ -1,0 +1,4 @@
+source_system,measure_key_pattern,domain_key,evidence
+wto_stats,,economy.trade_bop,"source scope: trade in services, one theme"
+wto_stats,wto_stats:batis:USD_MN:M.S.final,economy.trade_bop,"KPI imports_services (Services imports, draft): subgroup economy.trade_bop"
+wto_stats,wto_stats:batis:USD_MN:X.S.final,economy.trade_bop,"KPI exports_services (Services exports, draft): subgroup economy.trade_bop"

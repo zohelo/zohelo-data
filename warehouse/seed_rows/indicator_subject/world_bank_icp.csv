@@ -1,0 +1,3 @@
+source_system,measure_key_pattern,domain_key,evidence
+world_bank_icp,world_bank_icp:1000000:PCAP.PP,economy.national_accounts.gdp,"KPI gdp_per_capita_pps (GDP per capita in PPS (EU27 = 100), draft): subgroup economy.national_accounts.gdp"
+world_bank_icp,world_bank_icp:1000000:PX.WL,economy.prices,"KPI price_level_index (Price level index of GDP (world = 100), draft): subgroup economy.prices"

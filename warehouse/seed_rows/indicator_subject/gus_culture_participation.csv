@@ -1,0 +1,4 @@
+source_system,measure_key_pattern,domain_key,evidence
+gus_culture_participation,,society.culture,"source scope: participation in culture, one theme"
+gus_culture_participation,gus_culture_participation:participation:pct_population:museum_visiting,society.culture,"KPI museum_visiting_share (People visiting museums, draft): subgroup society.culture"
+gus_culture_participation,gus_culture_participation:participation:pct_population:theatre_attendance,society.culture,"KPI theatre_attendance_share (People attending the theatre, draft): subgroup society.culture"

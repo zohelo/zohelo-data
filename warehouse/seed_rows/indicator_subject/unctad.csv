@@ -1,0 +1,5 @@
+source_system,measure_key_pattern,domain_key,evidence
+unctad,,economy.trade_bop,"source scope: trade and investment, one theme"
+unctad,unctad:US_FdiFlowsStock:08:1:USD_MN,economy.trade_bop,"KPI fdi_inflow (Foreign direct investment inflow, draft): subgroup economy.trade_bop"
+unctad,unctad:US_TradeMerchTotal:02:USD_MN,economy.trade_bop,"KPI exports_goods (Merchandise exports, draft): subgroup economy.trade_bop"
+unctad,unctad:US_TradeServCatTotal:02:S:USD_MN,economy.trade_bop,"KPI exports_services (Services exports, draft): subgroup economy.trade_bop"

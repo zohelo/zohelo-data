@@ -1,0 +1,5 @@
+source_system,measure_key_pattern,domain_key,evidence
+gus_tourism,,business.tourism,"source scope: tourist accommodation, one theme"
+gus_tourism,gus_tourism:accommodation:bed_places:bed_places,business.tourism,"KPI tourist_bed_places (Bed places in tourist accommodation, draft): subgroup business.tourism"
+gus_tourism,gus_tourism:accommodation:overnight_stays:overnight_stays,business.tourism,"KPI tourist_overnight_stays (Overnight stays in tourist accommodation, draft): subgroup business.tourism"
+gus_tourism,gus_tourism:accommodation:persons:tourists,business.tourism,"KPI tourists_accommodated (Tourists accommodated, draft): subgroup business.tourism"

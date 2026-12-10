@@ -71,10 +71,15 @@ CATALOG_TABLES = {
     "dim_licence": "licence",
     "freshness": "freshness",
 }
+# The published columns of domain.csv (catalog/dim_domain.parquet and catalog.json `domains`, contract v1 and v2):
+# the seed gained subject_area (Gold redesign P4, #3668), which is internal and stays out of the published files.
+DOMAIN_COLUMNS = ("domain_key", "level", "parent_key", "name_en", "name_pl", "csa_code", "sort")
 # Contract files whose Gold table has more than the file: catalog/<name>.parquet keeps exactly these columns and only
 # the rows that are neither a special member nor inferred (gold.dim_source gained source_sk, is_special, is_inferred and
-# the rows _U and inferred sources in the Gold redesign P2, #3643; the file stays as it was).
+# the rows _U and inferred sources in the Gold redesign P2, #3643; the file stays as it was; gold.domain gained
+# subject_area, #3668).
 CATALOG_COLUMNS = {
+    "dim_domain": DOMAIN_COLUMNS,
     "dim_source": (
         "source_system",
         "name_pl",
@@ -616,7 +621,10 @@ def kpi_entry(
 
 def catalog_json(entries: list[dict[str, Any]], generated_at: str) -> dict[str, Any]:
     """catalog/catalog.json from the KPI entries and the seeds domain, unit, source, licence; pure (no R2)."""
-    domains = [{**d, "parent_key": d["parent_key"] or None, "sort": int(d["sort"])} for d in seed("domain")]
+    domains = [
+        {**{k: d[k] for k in DOMAIN_COLUMNS}, "parent_key": d["parent_key"] or None, "sort": int(d["sort"])}
+        for d in seed("domain")
+    ]
     # symbol_en (#2556, optional): only where `symbol` is a Polish word; left out when empty or not in the row's file.
     units = [
         {**{k: v for k, v in u.items() if k != "symbol_en" or v}, "is_rate": u["is_rate"] == "true"}

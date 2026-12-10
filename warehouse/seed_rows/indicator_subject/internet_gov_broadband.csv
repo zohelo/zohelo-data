@@ -1,0 +1,6 @@
+source_system,measure_key_pattern,domain_key,evidence
+internet_gov_broadband,,transport.telecom,"source scope: broadband coverage, one theme"
+internet_gov_broadband,internet_gov_broadband:coverage:address_points:covered,transport.telecom,"KPI broadband_coverage_points (Address points within fixed broadband coverage, draft): subgroup transport.telecom"
+internet_gov_broadband,internet_gov_broadband:coverage:address_points:covered_1000plus,transport.telecom,"KPI broadband_gigabit_points (Address points with fixed broadband of at least 1 Gb/s, draft): subgroup transport.telecom"
+internet_gov_broadband,internet_gov_broadband:coverage:address_points:covered_100plus,transport.telecom,"KPI broadband_100mbps_points (Address points with fixed broadband of at least 100 Mb/s, draft): subgroup transport.telecom"
+internet_gov_broadband,internet_gov_broadband:coverage:pct:no_coverage_share,transport.telecom,"KPI broadband_no_coverage_share (Address points without fixed broadband coverage (share), draft): subgroup transport.telecom"

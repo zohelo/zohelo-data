@@ -1325,6 +1325,7 @@ SEED_KEYS = {
     "frequency": ["frequency_key"],
     "geography_v2": ["geography_key"],
     "indicator_additivity": ["source_system", "measure_key_pattern"],
+    "indicator_subject": ["source_system", "measure_key_pattern"],
     "kpi": ["kpi_key"],
     "kpi_measure": ["kpi_key", "source_system", "measure_key_pattern"],
     "kpi_v2_map": ["v2_key", "source_key"],
@@ -1335,6 +1336,7 @@ SEED_KEYS = {
     "news_outlet": ["outlet_key"],
     "sex": ["sex_key"],
     "source": ["source_key"],
+    "subject_area": ["subject_area"],
     "topic": ["topic_key"],
     "unit": ["unit_key"],
     "unit_decimals": ["unit_key"],
@@ -1348,6 +1350,7 @@ SEED_ROW_OWNER = {
     "source": "source_key",
     "kpi_measure": "source_system",
     "indicator_additivity": "source_system",
+    "indicator_subject": "source_system",
     "kpi_v2_map": "source_key",
     "unit_map": "source_system",
     "map_age": "source_system",
@@ -1710,6 +1713,10 @@ BREAKDOWN_JSON_ALIAS = re.compile(r"\bas\s+[\"`]?(breakdown_json|breakdown_label
 BREAKDOWN_JSON_TOKEN = re.compile(r"\bbreakdown(_label)?_json\b", re.IGNORECASE)
 SQL_COMMENT = re.compile(r"--[^\n]*|/\*.*?\*/|\{#.*?#\}", re.DOTALL)
 ENTITY_SQL = Path("warehouse/entity")
+# P4 (#3665): a Gold fact model is a subject fact named from seeds/subject_area.csv (ops/gold_shape.yaml).
+SUBJECT_AREAS = Path("warehouse/seeds/subject_area.csv")
+FACT_MODEL = re.compile(r"^(poc_)?fact_")
+FACT_TYPES = ("periodic_snapshot", "transaction", "accumulating_snapshot", "factless")
 
 
 def breakdown_json_alias(path: Path) -> bool:
@@ -1743,15 +1750,56 @@ def breakdown_json_tables() -> set[str]:
     }
 
 
-def gold_shape_violations(files: list[Path], identifiers: list[str]) -> dict[str, set[str]]:
-    """Gold models against the target model of #3604 (docs/model.md "Target model"), by rule."""
+def subject_fact_problem(
+    table: str, meta: dict, columns: set[str], subjects: dict[str, dict[str, str]], frequencies: dict[str, str]
+) -> str | None:
+    """Why a Gold fact model (table: its name without poc_, or its alias) is not a subject fact of the target model
+    (P4, #3665), or None; pure. The name is fact_<subject_area>_<frequency> with subject_area a row of
+    seeds/subject_area.csv and frequency a word of ops/gold_shape.yaml `subject_fact_frequencies` (an event or
+    snapshot subject may also be fact_<subject_area> alone); its properties declare meta grain (a non-empty list of
+    column names, each a column of its properties file when that lists columns) and fact_type, the subject's."""
+    rest = table.removeprefix("poc_").removeprefix("fact_")
+    words = "|".join(sorted(map(re.escape, frequencies.values()), key=len, reverse=True))
+    match = re.fullmatch(rf"([a-z0-9_]+?)(?:_({words}))?", rest)
+    subject = match and subjects.get(match.group(1))
+    if not subject or (match.group(2) is None and subject["kind"] == "statistical"):
+        return (
+            f"fact_{rest} is not fact_<subject_area>_<frequency> (subject areas of {SUBJECT_AREAS}, frequencies "
+            f"{', '.join(frequencies.values())} of {GOLD_SHAPE} subject_fact_frequencies)"
+        )
+    grain = meta.get("grain")
+    if not isinstance(grain, list) or not grain or not all(isinstance(c, str) and c for c in grain):
+        return "no meta grain (a non-empty list of the columns of one row) in its properties file"
+    missing = sorted(set(grain) - columns) if columns else []
+    if missing:
+        return f"meta grain names {missing}, not columns of its properties file"
+    if meta.get("fact_type") != subject["fact_type"]:
+        return f"meta fact_type {meta.get('fact_type')!r} is not {subject['fact_type']!r} ({SUBJECT_AREAS})"
+    return None
+
+
+def gold_shape_violations(
+    files: list[Path],
+    identifiers: list[str],
+    frequencies: dict[str, str] | None = None,
+    details: dict[str, str] | None = None,
+) -> dict[str, set[str]]:
+    """Gold models against the target model of #3604 (docs/model.md "Target model"), by rule. ``details`` (when
+    given) receives, per model of the rule subject_facts, why it is not a subject fact."""
     models = {f.stem: f for f in files if f.suffix == ".sql" and f.parent.is_relative_to(GOLD_MODELS)}
     sources = {f.stem for f in files if f.parent == Path("ingestion/sources") and f.suffix == ".yaml"}
     columns: dict[str, set[str]] = {}
+    metas: dict[str, dict] = {}
     for f in files:
         if f.suffix == ".yml" and f.parent.is_relative_to(GOLD_MODELS) and (ROOT / f).exists():
             for model in (yaml.safe_load((ROOT / f).read_text(encoding="utf-8")) or {}).get("models") or []:
                 columns.setdefault(model["name"], set()).update(c["name"] for c in model.get("columns") or [])
+                meta = {**(model.get("meta") or {}), **((model.get("config") or {}).get("meta") or {})}
+                metas.setdefault(model["name"], {}).update(meta)
+    subjects = {}
+    if (ROOT / SUBJECT_AREAS).exists():
+        with open(ROOT / SUBJECT_AREAS, newline="", encoding="utf-8") as handle:
+            subjects = {row["subject_area"]: row for row in csv.DictReader(handle)}
     official = re.compile("|".join(f"(?:{pattern})" for pattern in identifiers) or r"(?!)")
     found: dict[str, set[str]] = {
         "metrics_models": set(),
@@ -1759,7 +1807,9 @@ def gold_shape_violations(files: list[Path], identifiers: list[str]) -> dict[str
         "per_source_copies": set(),
         "entity_tables_without_identifier": set(),
         "breakdown_json_columns": breakdown_json_tables(),
+        "subject_facts": set(),
     }
+    details = details if details is not None else {}
     for name, f in models.items():
         if set(BREAKDOWN_JSON) & columns.get(name, set()) or breakdown_json_reader(f):
             found["breakdown_json_columns"].add(name)
@@ -1768,6 +1818,13 @@ def gold_shape_violations(files: list[Path], identifiers: list[str]) -> dict[str
             found["metrics_models"].add(name)
         if FREQUENCY_FACT.match(name) or (alias and FREQUENCY_FACT.match(alias.group(1))):
             found["frequency_facts"].add(name)
+        elif FACT_MODEL.match(name) or (alias and FACT_MODEL.match(alias.group(1))):
+            table = alias.group(1) if alias and FACT_MODEL.match(alias.group(1)) else name
+            meta, cols = metas.get(name, {}), columns.get(name, set())
+            why = subject_fact_problem(table, meta, cols, subjects, frequencies or {})
+            if why:
+                found["subject_facts"].add(name)
+                details[name] = why
         if not name.startswith(("poc_build_", "poc_metrics_")):
             for source in sources:
                 stem = name.removesuffix(f"_{source}")
@@ -1794,9 +1851,15 @@ def gold_shape(files: list[Path]) -> list[str]:
         "breakdown_json_columns": "breakdown_json or breakdown_label_json in a Gold model (properties file, or "
         "anywhere in the SQL: output, pass-through or input); use the combination dimension's breakdown_sk "
         "(P3, #3649); only the build stages of models/gold_stage keep the JSON",
+        "subject_facts": 'a Gold fact model that is not a subject fact (P4, #3665; O54, docs/model.md "Grain and '
+        'fact type")',
     }
     problems = []
-    for rule, names in gold_shape_violations(files, spec["official_identifiers"]).items():
+    details: dict[str, str] = {}
+    violations = gold_shape_violations(
+        files, spec["official_identifiers"], spec.get("subject_fact_frequencies"), details
+    )
+    for rule, names in violations.items():
         listed = set(grandfathered.get(rule) or [])
         for name in sorted(names - listed):
             if name.startswith("observations."):
@@ -1804,7 +1867,8 @@ def gold_shape(files: list[Path]) -> list[str]:
                 where = f"warehouse/observations.py TABLES[{table!r}] ({ENTITY_SQL}/gold_{table}.sql)"
             else:
                 where = f"{GOLD_MODELS}/{name}"
-            problems.append(f"{where}: {why[rule]}")
+            detail = f": {details[name]}" if name in details else ""
+            problems.append(f"{where}: {why[rule]}{detail}")
         for name in sorted(listed - names):  # the lists only shrink: a fixed or removed model leaves its list
             problems.append(f"{GOLD_SHAPE} grandfathered.{rule}: {name} no longer breaks the rule; remove it")
     return problems

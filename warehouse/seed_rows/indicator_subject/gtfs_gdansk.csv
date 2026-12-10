@@ -1,0 +1,3 @@
+source_system,measure_key_pattern,domain_key,evidence
+gtfs_gdansk,,transport.public_transport,"source scope: public transport timetable, one theme"
+gtfs_gdansk,gtfs_gdansk:scheduled_trips:trips,transport.public_transport,"KPI scheduled_transit_trips (Scheduled public transport trips per day, draft): subgroup transport.public_transport"

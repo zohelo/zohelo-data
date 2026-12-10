@@ -1,0 +1,3 @@
+source_system,measure_key_pattern,domain_key,evidence
+eea,,environment.climate,"source scope: EEA greenhouse gas inventory, one theme"
+eea,eea:govreg_ghg_inventory:gg_co2e:Sectors/Totals_excl,environment.climate,"KPI ghg_emissions (Greenhouse gas emissions, draft): subgroup environment.climate"

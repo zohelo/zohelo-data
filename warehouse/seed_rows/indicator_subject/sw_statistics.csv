@@ -1,0 +1,4 @@
+source_system,measure_key_pattern,domain_key,evidence
+sw_statistics,,state.justice,"source scope: prison service statistics, one theme"
+sw_statistics,sw_statistics:t1_population:persons:total,state.justice,"KPI prison_population (Persons held in prisons and remand centres, draft): subgroup state.justice"
+sw_statistics,sw_statistics:t4_capacity:pct:occupancy_residential,state.justice,"KPI prison_occupancy_rate (Prison occupancy rate, draft): subgroup state.justice"

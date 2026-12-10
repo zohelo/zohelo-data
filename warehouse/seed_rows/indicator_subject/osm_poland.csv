@@ -1,0 +1,2 @@
+source_system,measure_key_pattern,domain_key,evidence
+osm_poland,,housing.territory,"source scope: OpenStreetMap object counts by tag and voivodeship (territory and infrastructure), one theme"

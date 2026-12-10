@@ -1,0 +1,6 @@
+source_system,measure_key_pattern,domain_key,evidence
+mf_jst_budgets,,finance.local_government,"source scope: local government budgets, one theme"
+mf_jst_budgets,mf_jst_budgets:jst_budget:pln:expenditure_executed,finance.local_government,"KPI local_gov_expenditure (Local-government expenditure (year to date), draft): subgroup finance.local_government"
+mf_jst_budgets,mf_jst_budgets:jst_budget:pln:liabilities_total,finance.local_government,"KPI local_gov_debt (Local-government liabilities, draft): subgroup finance.local_government"
+mf_jst_budgets,mf_jst_budgets:jst_budget:pln:result_executed,finance.local_government,"KPI local_gov_balance (Local-government budget result (year to date), draft): subgroup finance.local_government"
+mf_jst_budgets,mf_jst_budgets:jst_budget:pln:revenue_executed,finance.local_government,"KPI local_gov_revenue (Local-government revenue (year to date), draft): subgroup finance.local_government"

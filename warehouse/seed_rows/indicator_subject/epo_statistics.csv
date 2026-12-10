@@ -1,0 +1,4 @@
+source_system,measure_key_pattern,domain_key,evidence
+epo_statistics,,education.science,"source scope: European patent statistics, one theme"
+epo_statistics,epo_statistics:by_country:applications:applications,education.science,"KPI european_patent_applications (European patent applications by country of residence of the applicant, draft): subgroup education.science"
+epo_statistics,epo_statistics:by_country:patents:grants,education.science,"KPI european_patents_granted (European patents granted by country of residence of the patentee, draft): subgroup education.science"

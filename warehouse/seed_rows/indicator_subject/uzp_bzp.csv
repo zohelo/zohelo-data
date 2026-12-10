@@ -1,0 +1,4 @@
+source_system,measure_key_pattern,domain_key,evidence
+uzp_bzp,,state.procurement,"source scope: public procurement notices, one theme"
+uzp_bzp,uzp_bzp:notices:PLN:contract_value,state.procurement,"KPI bzp_contract_value (Value of contracts in BZP result notices, draft): subgroup state.procurement"
+uzp_bzp,uzp_bzp:notices:notices,state.procurement,"KPI bzp_notices (Public procurement notices in BZP, draft): subgroup state.procurement"

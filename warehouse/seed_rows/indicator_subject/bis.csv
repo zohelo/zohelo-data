@@ -1,0 +1,13 @@
+source_system,measure_key_pattern,domain_key,evidence
+bis,bis:cbpol:%,finance.money_banking,block: central bank policy rates
+bis,bis:cbpol:368,finance.capital_markets,"KPI policy_rate (Central bank policy rate, draft): subgroup finance.capital_markets"
+bis,bis:credit_gap:%,finance.money_banking,block: credit-to-GDP gaps
+bis,bis:dsr:%,finance.money_banking,block: debt service ratios
+bis,bis:dsr:367:P,finance.money_banking,"KPI debt_service_ratio (Debt service ratio of the private non-financial sector, draft): subgroup finance.money_banking"
+bis,bis:eer:%,finance.fx_gold,block: effective exchange rates
+bis,bis:eer:882:R.B,finance.fx_gold,"KPI reer (Real effective exchange rate, draft): subgroup finance.fx_gold"
+bis,bis:spp:%,housing.housing,block: residential property prices
+bis,bis:spp:771:N,housing.housing,"KPI house_price_growth (Residential property prices, annual change, draft): subgroup housing.housing"
+bis,bis:spp:771:R,housing.housing,"KPI real_house_price_growth (Real residential property prices, annual change, draft): subgroup housing.housing"
+bis,bis:tc:%,finance.money_banking,block: total credit
+bis,bis:tc:770:P.A.M,finance.money_banking,"KPI credit_to_gdp (Credit to the private non-financial sector, draft): subgroup finance.money_banking"

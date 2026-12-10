@@ -1,0 +1,5 @@
+source_system,measure_key_pattern,domain_key,evidence
+gus_culture,,society.culture,"source scope: culture institutions, one theme"
+gus_culture,gus_culture:culture_institutions:persons:cinema_admissions,society.culture,"KPI cinema_admissions (Cinema admissions, draft): subgroup society.culture"
+gus_culture,gus_culture:culture_institutions:persons:library_users,society.culture,"KPI public_library_users (Public library users, draft): subgroup society.culture"
+gus_culture,gus_culture:culture_institutions:persons:museum_visitors,society.culture,"KPI museum_visitors (Museum visitors, draft): subgroup society.culture"

@@ -1,0 +1,7 @@
+source_system,measure_key_pattern,domain_key,evidence
+cez_open_data,,health.system,"source scope: CeZ open health data, one theme"
+cez_open_data,cez_open_data:covid:pct_population:full_share,health.public_health,"KPI covid_fully_vaccinated_share (Residents fully vaccinated against COVID-19, draft): subgroup health.public_health"
+cez_open_data,cez_open_data:covid:persons:covid_cases,health.public_health,"KPI covid_new_cases (COVID-19 cases reported, draft): subgroup health.public_health"
+cez_open_data,cez_open_data:covid:persons:covid_deaths,health.public_health,"KPI covid_deaths (COVID-19 deaths reported, draft): subgroup health.public_health"
+cez_open_data,cez_open_data:prescriptions:prescriptions:rx_voivodeship,health.pharma,"KPI pharmacist_prescriptions (Pharmaceutical prescriptions issued in pharmacies, draft): subgroup health.pharma"
+cez_open_data,cez_open_data:vaccinations:persons:covid_persons,health.public_health,"KPI pharmacy_covid_vaccinated_persons (Persons vaccinated against COVID-19 in pharmacies, draft): subgroup health.public_health"

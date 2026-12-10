@@ -1,0 +1,3 @@
+source_system,measure_key_pattern,domain_key,evidence
+nbp_monetary_policy,,finance.money_banking,"source scope: monetary policy rates, one theme"
+nbp_monetary_policy,nbp_monetary_policy:monetary_policy_rates:pct:reserve_ratio_deposits,finance.money_banking,"KPI reserve_requirement_ratio (Reserve requirement ratio, draft): subgroup finance.money_banking"

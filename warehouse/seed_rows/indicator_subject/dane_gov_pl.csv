@@ -1,0 +1,4 @@
+source_system,measure_key_pattern,domain_key,evidence
+dane_gov_pl,,state.administration,"source scope: open data portal catalogue, one theme"
+dane_gov_pl,dane_gov_pl:catalogue:datasets:total:monthly,state.administration,"KPI open_data_datasets_modified (Open-data datasets on dane.gov.pl by month of last modification, draft): subgroup state.administration"
+dane_gov_pl,dane_gov_pl:catalogue:distributions:total:monthly,state.administration,"KPI open_data_distributions_modified (Open-data resources on dane.gov.pl by month of last modification, draft): subgroup state.administration"

@@ -1,0 +1,5 @@
+source_system,measure_key_pattern,domain_key,evidence
+ms_isws,,state.justice,"source scope: court statistics, one theme"
+ms_isws,ms_isws:caseload:cases:incoming,state.justice,"KPI court_cases_received (Cases received by the common courts, draft): subgroup state.justice"
+ms_isws,ms_isws:caseload:cases:resolved,state.justice,"KPI court_cases_resolved (Cases resolved by the common courts, draft): subgroup state.justice"
+ms_isws,ms_isws:duration:months:avg_duration,state.justice,"KPI court_case_duration (Average duration of court proceedings, draft): subgroup state.justice"

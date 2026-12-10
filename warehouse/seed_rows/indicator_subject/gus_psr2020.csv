@@ -1,0 +1,4 @@
+source_system,measure_key_pattern,domain_key,evidence
+gus_psr2020,,business.agriculture,"source scope: Agricultural Census 2020, one theme"
+gus_psr2020,gus_psr2020:agricultural_census_2020:farms:farms,business.agriculture,"KPI agricultural_holdings (Agricultural holdings, draft): subgroup business.agriculture"
+gus_psr2020,gus_psr2020:agricultural_census_2020:ha_per_holding:average_agricultural_land,business.agriculture,"KPI average_farm_area (Average agricultural land per holding, draft): subgroup business.agriculture"

@@ -32,6 +32,13 @@ official_identifiers:
   - 'ror_id'
   - 'orcid'
 
+# P4 (#3665, O54): a Gold model named or aliased fact_* that is not a grandfathered generic fact is a subject fact:
+# fact_<subject_area>_<frequency>, subject_area a row of warehouse/seeds/subject_area.csv and frequency one of these
+# words (an event or snapshot subject of that seed may also be fact_<subject_area> alone). Its properties file
+# declares `meta: {grain: [<columns of one row>], fact_type: <the subject's fact_type in that seed>}` (rule
+# subject_facts; ops/gold_keys.py --subject-facts measures the same names per gold_block).
+subject_fact_frequencies: {A: annual, S: semiannual, Q: quarterly, M: monthly, W: weekly, D: daily, H: hourly}
+
 grandfathered:
   # The 179 KPI metrics tables were deleted in P1 (#3609, D51; KPIs are semantic-layer measures, O55); the rule stays.
   metrics_models: []
@@ -63,3 +70,5 @@ grandfathered:
   # exempt: the build stages keep the JSON as the input of poc_series_key().
   # Empty since P3 PR 3 (#3659): dim_series has breakdown_sk, measure_dimensions reads gold.dim_breakdown.
   breakdown_json_columns: []
+  # P4 (#3665): Gold fact models that are not subject facts (name, grain meta, fact type). Empty: none on 9 Dec 2026.
+  subject_facts: []

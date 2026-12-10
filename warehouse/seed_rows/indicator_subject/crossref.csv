@@ -1,0 +1,3 @@
+source_system,measure_key_pattern,domain_key,evidence
+crossref,,education.science,"source scope: scholarly works, one theme"
+crossref,crossref:works_pl:works,education.science,"KPI scholarly_works_pl_affiliation (Works with affiliation text naming Poland or Polska (lower bound; can match foreign addresses), draft): subgroup education.science"

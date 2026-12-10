@@ -1,0 +1,13 @@
+source_system,measure_key_pattern,domain_key,evidence
+ecb,ecb:BSI:%,finance.money_banking,block: monetary aggregates
+ecb,ecb:BSI:M30:I:A,finance.capital_markets,"KPI m3_growth (Monetary aggregate M3, annual growth rate, draft): subgroup finance.capital_markets"
+ecb,ecb:EST:%,finance.money_banking,block: euro short-term rate
+ecb,ecb:EXR:%,finance.fx_gold,block: exchange rates
+ecb,ecb:EXR:M:PLN:EUR,finance.fx_gold.exchange_rates,"KPI fx_rate (Exchange rate to PLN, published): subgroup finance.fx_gold.exchange_rates"
+ecb,ecb:FM:%,finance.money_banking,block: key interest rates
+ecb,ecb:FM:DFR,finance.capital_markets,"KPI ecb_deposit_rate (ECB deposit facility rate, draft): subgroup finance.capital_markets"
+ecb,ecb:HICP:%,economy.prices,block: HICP
+ecb,ecb:HICP:000000:ANR,economy.prices.consumer_prices,"KPI inflation (Inflation, consumer prices, published): subgroup economy.prices.consumer_prices"
+ecb,ecb:ICP:%,economy.prices,block: HICP
+ecb,ecb:IRS:%,finance.money_banking,block: long-term interest rates
+ecb,ecb:IRS:L40,finance.capital_markets,"KPI bond_yield_10y (10-year government bond yield, draft): subgroup finance.capital_markets"

@@ -1,0 +1,3 @@
+source_system,measure_key_pattern,domain_key,evidence
+gddkia_mop,,transport.modes,"source scope: rest areas of national roads, one theme"
+gddkia_mop,gddkia_mop:rest_areas:facilities,transport.modes,"KPI road_rest_areas (Rest areas on national roads, draft): subgroup transport.modes"

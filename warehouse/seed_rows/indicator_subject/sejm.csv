@@ -1,0 +1,5 @@
+source_system,measure_key_pattern,domain_key,evidence
+sejm,,state.government,"source scope: parliament activity, one theme"
+sejm,sejm:prints:prints:monthly,state.government,"KPI sejm_prints (Sejm prints, draft): subgroup state.government"
+sejm,sejm:sitting_days:days:monthly,state.government,"KPI sejm_sitting_days (Sejm sitting days, draft): subgroup state.government"
+sejm,sejm:votings:votings:monthly,state.government,"KPI sejm_votings (Votings in the Sejm, draft): subgroup state.government"

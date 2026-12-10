@@ -1,0 +1,6 @@
+source_system,measure_key_pattern,domain_key,evidence
+mz_health_bulletin,,health.system,"source scope: health statistics bulletin, one theme"
+mz_health_bulletin,mz_health_bulletin:health_bulletin:beds:hospitals.beds.count,health.system,"KPI hospital_beds (Beds in general hospitals, draft): subgroup health.system"
+mz_health_bulletin,mz_health_bulletin:health_bulletin:cases:hospital_activity.inpatients.count,health.system,"KPI hospital_inpatients (Inpatients treated in general hospitals, draft): subgroup health.system"
+mz_health_bulletin,mz_health_bulletin:health_bulletin:persons:employed.doctors.count,health.system,"KPI doctors_working (Doctors working in health care, draft): subgroup health.system"
+mz_health_bulletin,mz_health_bulletin:health_bulletin:persons:employed.nurses.count,health.system,"KPI nurses_working (Nurses working in health care, draft): subgroup health.system"

@@ -1,0 +1,4 @@
+source_system,measure_key_pattern,domain_key,evidence
+gugik_prg,,housing.territory,"source scope: state register of borders and addresses, one theme"
+gugik_prg,gugik_prg:jednostki_administracyjne:ha:area,housing.territory,"KPI area (Area, draft): subgroup housing.territory"
+gugik_prg,gugik_prg:punkty_adresowe:address_points,housing.land,"KPI address_points (Address points, draft): subgroup housing.land"

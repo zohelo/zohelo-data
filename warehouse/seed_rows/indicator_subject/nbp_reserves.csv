@@ -1,0 +1,5 @@
+source_system,measure_key_pattern,domain_key,evidence
+nbp_reserves,,economy.trade_bop,"source scope: official reserve assets, one theme"
+nbp_reserves,nbp_reserves:reserve_assets:mln_eur:total_m,economy.trade_bop,"KPI official_reserve_assets (Official reserve assets, draft): subgroup economy.trade_bop"
+nbp_reserves,nbp_reserves:reserves_liquidity:mln_eur:ii_1_total,economy.trade_bop,"KPI reserves_predetermined_drains (Predetermined short-term net drains on foreign currency assets (loans, securities and deposits), draft): subgroup economy.trade_bop"
+nbp_reserves,nbp_reserves:reserves_liquidity:mln_troy_oz:i_a_4_volume,economy.trade_bop,"KPI monetary_gold_volume (Monetary gold held by the central bank, draft): subgroup economy.trade_bop"

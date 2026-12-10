@@ -1,0 +1,5 @@
+source_system,measure_key_pattern,domain_key,evidence
+mrirw_zsrir,,business.agriculture,"source scope: agricultural purchase prices, one theme"
+mrirw_zsrir,mrirw_zsrir:purchase_prices:PLN_100KG:milk.raw_milk,business.agriculture,"KPI milk_purchase_price (Raw milk purchase price, draft): subgroup business.agriculture"
+mrirw_zsrir,mrirw_zsrir:purchase_prices:PLN_KG_LW:pork.live_pigs,business.agriculture,"KPI pig_purchase_price (Pig purchase price (live weight), draft): subgroup business.agriculture"
+mrirw_zsrir,mrirw_zsrir:purchase_prices:PLN_T:cereals.wheat_consumption,business.agriculture,"KPI wheat_purchase_price (Consumption wheat purchase price, draft): subgroup business.agriculture"

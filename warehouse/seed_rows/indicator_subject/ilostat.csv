@@ -1,0 +1,9 @@
+source_system,measure_key_pattern,domain_key,evidence
+ilostat,,labour.employment,"source scope: ILO labour force statistics, one theme"
+ilostat,ilostat:eap_dwap_sex_age_rt_a:PC:AGE_YTHADULT_Y15-64,labour.employment.lfs,"KPI activity_rate (Activity rate (LFS), draft): subgroup labour.employment.lfs"
+ilostat,ilostat:eip_neet_sex_rt_a:PC,labour.employment.lfs,"KPI neet_rate (Young people not in employment or education (NEET), draft): subgroup labour.employment.lfs"
+ilostat,ilostat:emp_dwap_sex_age_rt_a:PC:AGE_YTHADULT_Y15-64,labour.employment.lfs,"KPI employment_rate (Employment rate, draft): subgroup labour.employment.lfs"
+ilostat,ilostat:une_deap_sex_age_rt_a:PC:AGE_YTHADULT_Y15-24,labour.employment.lfs,"KPI youth_unemployment (Youth unemployment rate, draft): subgroup labour.employment.lfs"
+ilostat,ilostat:une_deap_sex_age_rt_a:PC:AGE_YTHADULT_YGE15,labour.employment.lfs,"KPI unemployment_rate (Unemployment rate (LFS), published): subgroup labour.employment.lfs"
+ilostat,ilostat:une_deap_sex_age_rt_q:PC:AGE_YTHADULT_Y15-24,labour.employment.lfs,"KPI youth_unemployment (Youth unemployment rate, draft): subgroup labour.employment.lfs"
+ilostat,ilostat:une_deap_sex_age_rt_q:PC:AGE_YTHADULT_YGE15,labour.employment.lfs,"KPI unemployment_rate (Unemployment rate (LFS), published): subgroup labour.employment.lfs"

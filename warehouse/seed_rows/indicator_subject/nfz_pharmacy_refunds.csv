@@ -1,0 +1,5 @@
+source_system,measure_key_pattern,domain_key,evidence
+nfz_pharmacy_refunds,,health.pharma,"source scope: pharmacy refunds, one theme"
+nfz_pharmacy_refunds,nfz_pharmacy_refunds:monthly_provisions:PLN:contribution_of_patient,health.pharma,"KPI nfz_pharmacy_patient_payment (Patient payment for reimbursed medicines, draft): subgroup health.pharma"
+nfz_pharmacy_refunds,nfz_pharmacy_refunds:monthly_provisions:PLN:refund,health.pharma,"KPI nfz_pharmacy_refund (NFZ reimbursement of medicines dispensed by pharmacies, draft): subgroup health.pharma"
+nfz_pharmacy_refunds,nfz_pharmacy_refunds:monthly_provisions:packages:quantity,health.pharma,"KPI nfz_reimbursed_packages (Reimbursed medicine packages dispensed, draft): subgroup health.pharma"

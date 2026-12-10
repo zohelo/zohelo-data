@@ -1,0 +1,4 @@
+source_system,measure_key_pattern,domain_key,evidence
+gus_teryt,,housing.territory,"source scope: territorial division register, one theme"
+gus_teryt,gus_teryt:simc:localities:count,housing.territory,"KPI teryt_localities (Localities (TERYT register), draft): subgroup housing.territory"
+gus_teryt,gus_teryt:terc:territorial_units:count,housing.territory,"KPI teryt_territorial_units (Territorial units (TERYT register), draft): subgroup housing.territory"

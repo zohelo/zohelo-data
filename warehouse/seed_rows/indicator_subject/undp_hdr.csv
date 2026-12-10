@@ -1,0 +1,4 @@
+source_system,measure_key_pattern,domain_key,evidence
+undp_hdr,,society.time_use,"source scope: human development indices, one theme"
+undp_hdr,undp_hdr:composite_indices:index:hdi,society.time_use.human_development,"KPI hdi (Human Development Index (HDI), draft): subgroup society.time_use.human_development"
+undp_hdr,undp_hdr:composite_indices:years:le,population.vital,"KPI life_expectancy (Life expectancy at birth, draft): subgroup population.vital"

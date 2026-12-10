@@ -1,0 +1,3 @@
+source_system,measure_key_pattern,domain_key,evidence
+ceidg,,business.enterprises,"source scope: register of sole traders (counts), one theme"
+ceidg,ceidg:entries:entries:AKTYWNY,business.enterprises,"KPI ceidg_active_entries (Active entries in the CEIDG business register, draft): subgroup business.enterprises"
