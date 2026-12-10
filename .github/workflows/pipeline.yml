@@ -37,6 +37,7 @@ on:
           - "full dataflow: landing → bronze → silver → gold → portal"
           - "silver/gold: build models"
           - "silver/gold: build models, then gold observations"
+          - "gold: facts"
           - "gold: publish"
           - "gold: observations"
           - "serving: refresh portal index"
@@ -381,12 +382,41 @@ jobs:
           activity: silver_gold.build
           filter: ${{ inputs.filter }}
 
-  gold-publish:
+  gold-facts:
+    # The curated feed of the subject facts (warehouse/facts.py, P4 #3665 choice 7): every registered build stage
+    # the model build just wrote, as one block curated:<block model> of gold.fact_<subject_area>_<frequency>. Skipped
+    # with the build (covered, cancelled); a rejected or failed block fails this job, and gold.publish does not run
+    # after it. In a build run the filter is the dbt selector, not block models; run `gold: facts` takes block models.
     needs: [plan, build-queue, silver-gold-build]
+    if: "${{ !cancelled() && !failure() && needs.build-queue.outputs.decision != 'covered' && needs.silver-gold-build.result != 'cancelled' && contains(fromJSON(needs.plan.outputs.activities), 'gold.facts') }}"
+    name: gold.facts
+    # One curated writer at a time; `queue: max` keeps every waiting job, so no run's facts are dropped (#2932).
+    concurrency:
+      group: zohelo-pipeline-facts
+      cancel-in-progress: false
+      queue: max
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+          # The newest main, not the run's start commit: the projection SQL is part of every block's recipe (#2201).
+          ref: main
+      - uses: ./.github/actions/activity
+        with:
+          source: ${{ inputs.source }}
+          activity: gold.facts
+          filter: "${{ inputs.run == 'gold: facts' && inputs.filter || '' }}"
+          budget-minutes: "130"
+
+  gold-publish:
+    needs: [plan, build-queue, silver-gold-build, gold-facts]
     # Not in a run whose model build another run does (covered), and not after a build that a newer queued build
     # replaced (result cancelled): that run would publish while the other build rewrites the tables, and the
-    # other run publishes after its own build (#2834; the condition of #2877 was lost in a merge, #2932).
-    if: "${{ !cancelled() && !failure() && needs.build-queue.outputs.decision != 'covered' && needs.silver-gold-build.result != 'cancelled' && contains(fromJSON(needs.plan.outputs.activities), 'gold.publish') }}"
+    # other run publishes after its own build (#2834; the condition of #2877 was lost in a merge, #2932). Not after
+    # a failed curated feed (gold-facts): publish waits for a run whose facts are accepted.
+    if: "${{ !cancelled() && !failure() && needs.build-queue.outputs.decision != 'covered' && needs.silver-gold-build.result != 'cancelled' && needs.gold-facts.result != 'cancelled' && contains(fromJSON(needs.plan.outputs.activities), 'gold.publish') }}"
     name: gold.publish
     # warehouse/publish.py is the only writer of 06_published/v1/ (docs/published.md): one at a time; a newer
     # queued publish replaces an older queued one (cancelled by design, not an alert).
@@ -441,7 +471,7 @@ jobs:
     # a filter, so each only continues a load already started. A job that reaches its budget ends green with a
     # warning and the next run continues. The index is a need for the order only: its failure (R2 throttling, #2947)
     # does not hold back a week of loads (O46); a failed build or publish does.
-    needs: [plan, build-queue, silver-gold-build, gold-publish, serving-refresh-index]
+    needs: [plan, build-queue, silver-gold-build, gold-facts, gold-publish, serving-refresh-index]
     if: >-
       ${{ !cancelled() && needs.plan.result == 'success' && needs.build-queue.result != 'failure'
       && needs.silver-gold-build.result != 'failure' && needs.gold-publish.result != 'failure'
@@ -479,8 +509,8 @@ jobs:
     # e-mail. Cancelled counts: a job killed from outside (exit 143) ends as cancelled.
     needs: [scheduler, plan, landing-inspect, landing-extract, landing-verify, bronze-load, bronze-load-continue,
             bronze-verify,
-            landing-archive, archive-prune, build-queue, silver-gold-build, gold-publish, gold-observations,
-            serving-refresh-index]
+            landing-archive, archive-prune, build-queue, silver-gold-build, gold-facts, gold-publish,
+            gold-observations, serving-refresh-index]
     # A failed or cancelled model build is an alert (#878 review, #2950): build-queue keeps builds from being
     # replaced in their queue, so a cancelled build was lost, and the runs it covered have already ended green.
     if: >-
@@ -500,6 +530,7 @@ jobs:
       needs.landing-archive.result == 'cancelled' ||
       needs.archive-prune.result == 'cancelled' ||
       needs.build-queue.result == 'cancelled' ||
+      needs.gold-facts.result == 'cancelled' ||
       needs.gold-observations.result == 'cancelled' ||
       needs.serving-refresh-index.result == 'cancelled')
     name: notify
