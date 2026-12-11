@@ -11,7 +11,7 @@ the subject areas ``gold.dim_indicator`` gives the wanted measures, their ``cura
 warehouse/facts.py, holds the hand-key measures the KPIs name; the rule feed's blocks are other measures). Those are
 the rows the five frequency facts held (P4 PR 5 trial), so the output is unchanged. Only the facts of the measures'
 frequencies (``dim_indicator.frequencies``) are read. A wanted measure whose subject area is not statistical has no
-fact and no rows; it is counted (``unassigned``).
+fact and no rows; it is listed (``unassigned``), and gold.publish names it in a warning.
 
 A KPI is exported only when it is defined in the semantic layer (``defined()``: it has a file under
 semantic_models/kpi/).
@@ -291,7 +291,8 @@ def read(cat, namespace: str, concepts: set[str], waits=None) -> dict[str, Any]:
     the reason the reads never agreed), ``orphans`` and ``snapshots`` (the ids the dbt tables were read at),
     ``facts`` (the number of subject facts read), ``unassigned`` (the wanted measures whose subject area has no fact),
     ``absent_facts`` and ``unmodelled_facts`` (see those functions) and
-    ``attempts``. Every table feeds live files, so every one is waited for."""
+    ``attempts``. Every table feeds live files, so every one is waited for, except a subject fact that does not exist
+    (``absent_facts``: its rows are left out and gold.publish warns)."""
     from warehouse.publish import BUILD_WAIT_SECONDS, read_tables
 
     waits = BUILD_WAIT_SECONDS if waits is None else waits
