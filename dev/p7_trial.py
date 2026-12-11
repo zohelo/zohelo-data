@@ -235,7 +235,7 @@ def compile_tests(waiting: list[str]) -> dict[str, str]:
 
 def run_sql(con, sql: str) -> tuple[pa.Table, float]:
     t0 = time.time()
-    table = con.sql(sql).to_arrow_table()
+    table = con.execute(sql).to_arrow_table()
     return table, round(time.time() - t0, 1)
 
 
@@ -276,6 +276,7 @@ def tests_check(waiting: list[str]) -> dict:
                     "any_value(value_min), any_value(value_max) from new group by all order by 4 desc limit 10"
                 ).fetchall()
             out[name] = entry
+            note(f"p7 test {name}", entry)
         # the basis: the old facts' rows against the build stages' (the rows facts.py writes as curated: blocks)
         cols = (
             "series_key, measure_key, geography_key, cast(date_key as date) as date_key, frequency, "
@@ -283,8 +284,8 @@ def tests_check(waiting: list[str]) -> dict:
         )
         old_union = " union all ".join(f'select {cols} from "r2"."gold"."{t}"' for t in OLD_FACTS)
         t0 = time.time()
-        con.execute(f"create temp table old_rows as {old_union}")
-        con.execute(f"create temp table new_rows as {sqls['zz_p7_basis']}")
+        con.execute(f"create temp table old_rows as {old_union}").fetchall()
+        con.execute(f"create temp table new_rows as {sqls['zz_p7_basis']}").fetchall()
         counts = con.execute(
             "select (select count(*) from old_rows), (select count(*) from new_rows), "
             "(select count(*) from (select * from old_rows except all select * from new_rows)), "
@@ -310,6 +311,7 @@ def tests_check(waiting: list[str]) -> dict:
             "old_keys_missing_new": keys,
             "seconds": round(time.time() - t0, 1),
         }
+        note("p7 basis old facts vs build stages", out["basis"])
         # the X rows
         x, _ = run_sql(con, sqls["zz_p7_x_rows"])
         con.register("x_rows", x)
