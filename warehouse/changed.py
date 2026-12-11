@@ -24,24 +24,24 @@ incrementally, except when its own code changed, it has no build properties or n
 listed in ``full_refresh`` and the build passes it as the dbt var ``full_refresh_models``
 (the model's config turns that into a full refresh of that model only).
 
-Per-block incremental models (#3204 PR B, D39; incremental_strategy ``gold_blocks``, macros/poc_incremental.sql): the
-five facts and poc_dim_series replace only the Gold blocks listed in ``changed_blocks`` (the blocks rebuilt in this
-run, and those changed after the model's last build) and delete the rows of blocks no longer registered. Their
-fingerprint leaves out the block list and the per-source macro files (the "core"), so a new source is a block
-change, not "code changed"; the block list they were built with is the property ``zohelo.build_blocks``, and a
-different list ("blocks changed") rebuilds them incrementally. Once more than half of an incremental table's counted
-rows (per-block or not, e.g. the Silver models of strategy ``silver_units``, D44) are
-position deletes ("position deletes"), it is rebuilt in full. Compaction is off (#875), so every replacement adds a
-data file and delete files, and a small block replaced every run never reaches that share: the live data and delete
-files after their last full build are the property ``zohelo.base_files``, and once more than FILE_GROWTH_LIMIT files
-were added since ("file growth"), the table is rebuilt in full too. A failed run or test does not clear the
-properties of an incremental table (it is the same table, unlike a swapped one): the next plan sees "input changed"
-for the blocks newer than its last recorded build and replaces each of them again (``since``).
+Per-block incremental models (#3204 PR B, D39; incremental_strategy ``gold_blocks``, macros/poc_incremental.sql):
+poc_dim_series and poc_dim_breakdown, _slot, _member (the five frequency facts until P4 PR 7, #3665) replace only the
+Gold blocks listed in ``changed_blocks`` (the blocks rebuilt in this run, and those changed after the model's last
+build) and delete the rows of blocks no longer registered. Their fingerprint leaves out the block list and the
+per-source macro files (the "core"), so a new source is a block change, not "code changed"; the block list they were
+built with is the property ``zohelo.build_blocks``, and a different list ("blocks changed") rebuilds them
+incrementally. Once more than half of an incremental table's counted rows (per-block or not, e.g. the Silver models of
+strategy ``silver_units``, D44) are position deletes ("position deletes"), it is rebuilt in full. Compaction is off
+(#875), so every replacement adds a data file and delete files, and a small block replaced every run never reaches that
+share: the live data and delete files after their last full build are the property ``zohelo.base_files``, and once more
+than FILE_GROWTH_LIMIT files were added since ("file growth"), the table is rebuilt in full too. A failed run or test
+does not clear the properties of an incremental table (it is the same table, unlike a swapped one): the next plan sees
+"input changed" for the blocks newer than its last recorded build and replaces each of them again (``since``).
 
 A model whose source table does not exist yet (a new source before its first Bronze load), directly or
 through other models, is left out and listed under ``waiting``. A Gold block (a model tagged ``gold_block``,
 listed by ``poc_block_models()``, macros/source_registration.sql) stops that: it waits itself, but the models that
-union the blocks (facts and dimensions) are planned as usual and read only the blocks whose table
+union the blocks (the dimensions and checks) are planned as usual and read only the blocks whose table
 exists (``poc_observations()``), so a new source's block contributes zero rows until its first run instead
 of holding back the whole Gold layer. Those blocks are listed again under ``empty_blocks``, but only when
 their own table does not exist either. A model also does not wait for a parent it declares optional (config
@@ -82,6 +82,7 @@ from warehouse import seed_rows
 
 PROJECT = Path(__file__).resolve().parent
 BLOCK_TAG = "gold_block"  # a Gold block: its children read it only when its table exists
+OBSERVATIONS_MACRO = "poc_observations"  # macros/poc_blocks.sql: reads a waiting block (no table) as zero rows
 OPTIONAL_PARENTS = "optional_parents"  # config meta: parents (model names) a model reads only when they exist
 BUILT_FROM = "zohelo.built_from_ms"
 FINGERPRINT = "zohelo.build_fingerprint"
@@ -110,8 +111,8 @@ START_MARGIN_MS = 10 * 60 * 1000
 # Rebuild reasons after which an incremental model's rows cannot be trusted to follow its code, or (position deletes)
 # its table should be rewritten.
 FULL_REFRESH_REASONS = ("no build properties", "code changed", "table missing", "position deletes", "file growth")
-# Per-block incremental models (#3204 PR B, D39, macros/poc_incremental.sql): the facts and poc_dim_series replace
-# only the Gold blocks the plan lists in ``changed_blocks``.
+# Per-block incremental models (#3204 PR B, D39, macros/poc_incremental.sql): poc_dim_series and the breakdown
+# dimensions replace only the Gold blocks the plan lists in ``changed_blocks``.
 BLOCK_STRATEGY = "gold_blocks"  # their incremental_strategy
 BUILD_BLOCKS = "zohelo.build_blocks"  # property: digest of the block models such a model was built with
 # Position deletes pile up when blocks are replaced wholesale. In the snapshot summary total-records still counts
@@ -652,16 +653,87 @@ def waiting_tests(meta: dict[str, Any], waiting: Iterable[str]) -> dict[str, str
 
     dbt selects a test as soon as one of its parents is selected (eager indirect selection), so a test that joins
     a waiting model to a shared one (a relationships test to a reference table, a singular test over several
-    sources) would run when the shared model is rebuilt, against a table that does not exist yet (#2948)."""
+    sources) would run when the shared model is rebuilt, against a table that does not exist yet (#2948).
+
+    A waiting Gold block (tag BLOCK_TAG) does not hold back a test that reads the blocks through
+    ``poc_observations()`` (OBSERVATIONS_MACRO among its macros) and does not ref the block itself: that macro reads
+    a block without a table as zero rows (the plan's ``empty_blocks``, the dbt var ``waiting_blocks``), exactly as
+    for the models that union the blocks, which a waiting block does not hold back either (plan()). Otherwise the
+    Gold gates that read every block (tests/fact_grain.sql, kpi_value_range.sql, fact_keys.sql, …; P4 PR 7, #3691)
+    would be left out of every build while any one new source waits for its first load. Any other waiting parent,
+    or a block the test refs by name, still holds it back. Cases: WAITING_TESTS_CASES (ops/repo_check.py)."""
     names = set(waiting)
     held = {
-        uid for uid, node in meta["nodes"].items() if node.get("resource_type") == "model" and node["name"] in names
-    }
-    return {
-        uid: node["name"]
+        uid: BLOCK_TAG in node.get("tags", [])
         for uid, node in meta["nodes"].items()
-        if node.get("resource_type") == "test" and held & set(node.get("depends_on", {}).get("nodes", []))
+        if node.get("resource_type") == "model" and node["name"] in names
     }
+    out = {}
+    for uid, node in meta["nodes"].items():
+        if node.get("resource_type") != "test":
+            continue
+        depends = node.get("depends_on", {})
+        reads = held.keys() & set(depends.get("nodes", []))
+        if any(m.rsplit(".", 1)[-1] == OBSERVATIONS_MACRO for m in depends.get("macros", [])):
+            code = node.get("raw_code") or ""
+            reads = {
+                p
+                for p in reads
+                if not held[p] or re.search(r"\bref\(\s*['\"]" + re.escape(meta["nodes"][p]["name"]) + "['\"]", code)
+            }
+        if reads:
+            out[uid] = node["name"]
+    return out
+
+
+def _case_meta(models: dict[str, bool], tests: dict[str, tuple[list[str], bool, str]]) -> dict[str, Any]:
+    """A minimal manifest for WAITING_TESTS_CASES: model name → is a Gold block; test name → (the models it
+    depends on, whether it calls poc_observations(), its raw code)."""
+    nodes: dict[str, Any] = {
+        f"model.p.{name}": {"resource_type": "model", "name": name, "tags": [BLOCK_TAG] if block else []}
+        for name, block in models.items()
+    }
+    for name, (parents, observations, code) in tests.items():
+        nodes[f"test.p.{name}"] = {
+            "resource_type": "test",
+            "name": name,
+            "raw_code": code,
+            "depends_on": {
+                "nodes": [f"model.p.{p}" for p in parents],
+                "macros": [f"macro.p.{OBSERVATIONS_MACRO}"] if observations else [],
+            },
+        }
+    return {"nodes": nodes}
+
+
+_CASE = _case_meta(
+    {"poc_build_a": True, "poc_build_b": True, "silver_new": False, "poc_dim_series": False},
+    {
+        # every block through poc_observations(), and a shared dimension: runs while a block waits
+        "fact_grain": (["poc_build_a", "poc_build_b", "poc_dim_series"], True, "from ({{ poc_observations() }})"),
+        # a block read directly (a column test of the block, a singular test that refs it): held back
+        "not_null_poc_build_b_value": (["poc_build_b"], False, "{{ test_not_null(**_dbt_generic_test_kwargs) }}"),
+        "b_complete": (["poc_build_b", "poc_build_a"], True, "{{ poc_observations() }} join {{ ref('poc_build_b') }}"),
+        # a waiting model that is not a Gold block: held back even through poc_observations()
+        "mixed": (
+            ["poc_build_a", "poc_build_b", "silver_new"],
+            True,
+            "{{ poc_observations() }} {{ ref('silver_new') }}",
+        ),
+        "silver_only": (["silver_new"], False, "select * from {{ ref('silver_new') }}"),
+        "dims": (["poc_dim_series"], False, "select * from {{ ref('poc_dim_series') }}"),
+    },
+)
+# waiting_tests() cases that ops/repo_check.py asserts (`configuration`, waiting_tests_cases): (manifest, waiting
+# model names, the test names held back).
+WAITING_TESTS_CASES = [
+    (_CASE, [], []),
+    (_CASE, ["poc_build_b"], ["b_complete", "not_null_poc_build_b_value"]),
+    (_CASE, ["poc_build_a"], []),
+    (_CASE, ["silver_new"], ["mixed", "silver_only"]),
+    (_CASE, ["poc_build_b", "silver_new"], ["b_complete", "mixed", "not_null_poc_build_b_value", "silver_only"]),
+    (_CASE, ["poc_dim_series"], ["dims", "fact_grain"]),
+]
 
 
 TEST_OK = ("pass", "warn")  # dbt test statuses that leave a model trusted

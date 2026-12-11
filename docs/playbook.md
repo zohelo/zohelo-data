@@ -133,7 +133,7 @@ source_version, raw_sha256`. Then:
    run: until its Bronze/Silver tables exist the scheduled build declares the block waiting (run summary
    `waiting` and `empty_blocks`, `build_check` note `waiting: …`) and builds the facts from the other
    blocks; the first run that creates the tables builds the block and the facts with it. Only the
-   scheduled build may skip a block: a filtered build (Dev trial, `poc_fact_annual+`) fails on a block
+   scheduled build may skip a block: a filtered build (Dev trial, `poc_dim_series+`) fails on a block
    without a table, so select the block too (`poc_build_<source>+`);
 2. map its codes in `poc_geography__<source>()` in the same macro file (section "Shared dimensions" below;
    not a CTE in `poc_map_geography.sql`); when the map reads the source's own Silver table for them, read it
