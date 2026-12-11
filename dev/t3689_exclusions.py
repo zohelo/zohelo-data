@@ -3,12 +3,11 @@
 Scratch only: namespace and prefix zz_dev_t3689, removed at the start and at the end. Reads production Silver and the
 Gold lookups (read-only). Never writes production, never dispatches a Pipeline run.
 
-1. Run 1: eurostat TEN00001, ENV_WAT_LTAA (expected: excluded), TUS_20LOC (expected: rejected), TEC00001 (built).
-2. The scratch rejected table's rows (entity, error).
-3. Run 2: the same filter: nothing to build; plan reads the error column (excluded_earlier 2, rejected_earlier 1).
-4. A record with the error of before #3689 appended for ENV_WAT_LTAA (newest): run 3 checks it again, it is
-   excluded again, and with only an exclusion the run annotation stays a notice.
-5. Read-only: completeness("eurostat") of production (plan with create=False).
+1. Run 1: eurostat TEN00001, ENV_WAT_LTAA (expected: excluded) and TEC00001 (built): only exclusions besides the
+   built block, so the run annotation stays a notice.
+2. Run 2: the four blocks with TUS_20LOC (expected: rejected, warning); plan reads the 2 exclusions (excluded_earlier).
+3. Run 3: the same filter: nothing to build (excluded_earlier 2, rejected_earlier 1); the scratch rejected table.
+4. Read-only: completeness("eurostat") of production (plan with create=False).
 
 Deleted before merge. python -m dev.t3689_exclusions
 """
@@ -16,7 +15,6 @@ Deleted before merge. python -m dev.t3689_exclusions
 from __future__ import annotations
 
 import contextlib
-from datetime import UTC, datetime
 import json
 import os
 from pathlib import Path
@@ -24,7 +22,6 @@ import tempfile
 import time
 import traceback
 
-from ingestion.common import bronze_files as bf
 from ingestion.common.r2 import catalog, req, s3
 from warehouse import observations as obs
 
@@ -126,29 +123,12 @@ def main() -> int:
         log("cleanup before", cleanup(cat, client))
         listed = obs.silver_blocks(cat, "eurostat")
         note("t3689 0 silver", {b: {k: listed.get(b, {}).get(k) for k in ("rows", "bytes")} for b in BLOCKS})
-        run("1 run", BLOCKS)
-        first = rejected_rows(cat)
-        log("rejected table after run 1", first)
-        run("2 rerun", BLOCKS)
-        env = next(r for r in first if r["entity"] == "eurostat:ENV_WAT_LTAA")
-        bf.record_rejections(
-            cat,
-            (NS, obs.REJECTED[1]),
-            [
-                {
-                    "entity": env["entity"],
-                    "raw_sha256": env["raw_sha256"],
-                    "landing_key": "",
-                    "error": obs.EMPTY,
-                    "recorded_at": datetime.now(UTC),
-                    "code_sha": "legacy-trial",
-                }
-            ],
-        )
-        run("3 legacy recheck", BLOCKS)
+        run("1 exclusions and a built block", [b for b in BLOCKS if b != "TUS_20LOC"])
+        run("2 all four", BLOCKS)
+        run("3 rerun", BLOCKS)
         note(
             "t3689 rejected table",
-            [{**r, "raw_sha256": r["raw_sha256"][-40:]} for r in rejected_rows(cat)],
+            [{**r, "raw_sha256": r["raw_sha256"][:64]} for r in rejected_rows(cat)],
         )
         try:
             log("completeness production (read-only)", obs.completeness("eurostat"))
