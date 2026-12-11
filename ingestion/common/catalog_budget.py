@@ -117,10 +117,12 @@ class R2Store:
             return None, None
         return json.loads(got["Body"].read()), got["ETag"]
 
+    conditional = True  # False once R2 refused the condition headers: then the last writer wins (a small undercount)
+
     def write(self, state: dict, etag: str | None) -> bool:
         from botocore.exceptions import ClientError
 
-        condition = {"IfMatch": etag} if etag else {"IfNoneMatch": "*"}
+        condition = ({"IfMatch": etag} if etag else {"IfNoneMatch": "*"}) if self.conditional else {}
         body = json.dumps(state, indent=1, sort_keys=True).encode()
         try:
             self.client.put_object(
@@ -131,6 +133,9 @@ class R2Store:
             status = error.response.get("ResponseMetadata", {}).get("HTTPStatusCode")
             if code in ("PreconditionFailed", "ConditionalRequestConflict") or status in (409, 412):
                 return False
+            if condition and (code == "NotImplemented" or status == 501):
+                self.conditional = False
+                return self.write(state, etag)
             raise
         return True
 
@@ -266,11 +271,11 @@ def guard(source: str, activity: str, selector: str = "", store=None, now: datet
         return True
     try:
         store = store or R2Store()
-    except Exception as error:  # no credentials: nothing to check against, and nothing this activity can reach
-        result = {"allowed": override(), "reason": f"no state store: {type(error).__name__}: {str(error)[:200]}"}
-    else:
         run = os.environ.get("GITHUB_RUN_ID", "")
         result = check(store, activity, now or datetime.now(UTC), selector, override(), run)
+    except Exception as error:  # no credentials, or the state not writable: refused, as R2 is then unusable too
+        result = {"allowed": override(), "reason": f"budget not checked: {type(error).__name__}: {str(error)[:200]}"}
+        result["override"] = override()
     if result["allowed"]:
         if result.get("override") or result["reason"] != "ok":
             annotate("warning", f"{source} {activity} catalog budget", result)
