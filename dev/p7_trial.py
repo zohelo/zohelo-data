@@ -235,7 +235,7 @@ def compile_tests(waiting: list[str]) -> dict[str, str]:
 
 def run_sql(con, sql: str) -> tuple[pa.Table, float]:
     t0 = time.time()
-    table = con.execute(sql).fetch_arrow_table()
+    table = con.sql(sql).to_arrow_table()
     return table, round(time.time() - t0, 1)
 
 
@@ -390,6 +390,7 @@ def kpi_compare(cat) -> dict:
     from dev import p7_main_kpi as old
     from warehouse import kpi as new
 
+    old.PROJECT = WH  # main's copy lives in dev/; its macro paths are relative to warehouse/
     concepts = new.defined()
     out = {"concepts": len(concepts)}
     t0 = time.time()
