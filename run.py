@@ -467,7 +467,7 @@ def main(argv: list[str] | None = None) -> int:
     from ingestion.common import catalog_budget
 
     # R2 Data Catalog budget (#3695): the activity's ceiling, and a refusal near the cycle's free million.
-    if not catalog_budget.guard(args.source, args.activity, params.filter):
+    if not catalog_budget.guard(args.source, args.activity):
         return 3
     try:
         return int(func(params) or 0)

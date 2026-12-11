@@ -80,21 +80,26 @@ the 16th; Cloudflare rounds up to the next million). Settings: `ingestion/common
 (code: `ingestion/common/catalog_budget.py`).
 
 - *Counted*: pyiceberg's requests (`r2.catalog()`, worker processes included) and DuckDB's (dbt through the plugin
-  `warehouse/dbt_http_log.py`, which turns on DuckDB's HTTP log before the ATTACH, and the on-run-end hook
-  `catalog_requests_log`; Ops `gold_keys` and `measure_names` through the same log). Annotation `<source> <activity>
-  catalog calls`: `pyiceberg`, `duckdb`, `total`, by kind.
+  `warehouse/dbt_http_log.py`, which writes DuckDB's HTTP log to files from before the ATTACH; `warehouse/build.py`
+  reads the catalog requests from them after each dbt command. No dbt macro or hook, so the shared build digest and
+  the models' fingerprints do not change. Ops `gold_keys` and `measure_names` through the same log). Annotation
+  `<source> <activity> catalog calls`: `pyiceberg`, `duckdb`, `total`, by kind. A dbt command that ran a node but
+  logged no DuckDB catalog request warns (`warehouse dbt: no DuckDB catalog requests counted`): the count failed.
 - *Recorded*: at the end of every activity (run.py), Dev run and Ops script (`catalog_budget run`), its requests are
   added to `_control/platform/catalog_operations.json` in the lakehouse bucket (conditional writes; the cycle's
   total, per activity, the full builds started). A job killed before its end records nothing: the total is a floor.
 - *Refused*: a guarded activity (model build, `gold.facts`, `gold.publish`, the portal index, `gold.observations`,
   Dev runs, the Ops scripts that read the catalog) does not start once the cycle's total reaches `refuse_at`
-  (900,000), and at most one full shared model build (no filter, or `fqn:*`) starts per UTC day, counted at its
-  start, so a failed build is not rebuilt the same day. The job fails (exit 3) with the error annotation
+  (900,000), and at most one full shared model build runs per UTC day, so a failed one is not rebuilt the same day:
+  `fqn:*`, or a changed-only build whose plan rebuilds at least `full_build_models` (150) models. The slot is taken
+  just before dbt runs; a smaller plan, or a run that fails before dbt (parse, plan, stalled models), takes none, so
+  a same-day rerun after such a failure needs no override. The job fails (exit 3) with the error annotation
   `<source> <activity> refused: catalog budget`. Only the owner lifts it: Pipeline input `catalog_budget_override`
   for one run, or the repository variable `CATALOG_BUDGET_OVERRIDE=true` (Pipeline, Dev, Ops).
 - *Ceiling per run* (`ceilings`): a per-block load stops starting blocks and ends like a run out of time
-  (`stopped_on_catalog_ceiling`); the model build sends no `dbt retry` past it; any process stops on its first catalog
-  read past 1.2 times its ceiling. `dbt retry` never re-runs more than `retry_max_nodes` (warehouse.yaml) failed and
+  (`stopped_on_catalog_ceiling`); the model build sends no `dbt retry` past it; a guarded process, or one with its
+  own ceiling, stops on its first catalog read past 1.2 times its ceiling (other activities are only counted), except
+  while the build records its fingerprints, which always finishes. `dbt retry` never re-runs more than `retry_max_nodes` (warehouse.yaml) failed and
   skipped nodes, at most `rate_limit_retry_max` times.
 
 **One model build at a time, and no build is lost (#2932).** The build job runs in the concurrency group

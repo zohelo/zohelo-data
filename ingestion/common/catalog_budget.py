@@ -5,18 +5,24 @@ cycle past it switched R2 off (unpaid invoice, Dec 2026). The settings are in ``
 file. Three guards, all in the shared run path (run.py, and the Dev and Ops runner below):
 
 - **Count.** pyiceberg requests are counted by ``ingestion.common.r2`` (``CATALOG_CALLS``); DuckDB's own (dbt and
-  every ``ATTACH ... TYPE iceberg``) through DuckDB's HTTP log (``enable_http_logging`` before the ATTACH, then
-  ``duckdb_requests`` or, for dbt, the file the ``on-run-end`` hook ``catalog_requests_log`` writes), added to
-  ``r2.DUCKDB_CATALOG_CALLS``. The activity annotation ``<source> <activity> catalog calls`` shows both.
+  every ``ATTACH ... TYPE iceberg``) through DuckDB's HTTP log, kept in files, not in memory (``enable_http_logging``
+  before the ATTACH, then ``duckdb_requests``; for dbt the plugin ``warehouse/dbt_http_log.py`` logs to the folder
+  ``warehouse/build.py`` names and reads with ``logged_requests`` after the command: no dbt macro or hook, so the
+  shared build digest of warehouse/changed.py is untouched), added to ``r2.DUCKDB_CATALOG_CALLS``. The activity
+  annotation ``<source> <activity> catalog calls`` shows both.
 - **Cycle budget.** One small JSON object in the lakehouse bucket, ``_control/platform/catalog_operations.json``
   (the ``_control/`` prefix the Landing activities already use for control files), keyed by the cycle's first day.
   ``record`` adds each activity's requests when it ends (compare-and-swap on the object's ETag, so concurrent jobs do
   not lose each other's counts). ``check`` runs before a guarded activity starts: at ``refuse_at`` it refuses unless
-  the owner sets the override. It also lets at most ``full_builds_per_day`` full shared model builds start per UTC
-  day, counted at the start. The count is a floor: a job killed before its end records nothing.
+  the owner sets the override. ``claim_full_build`` lets at most ``full_builds_per_day`` full shared model builds
+  start per UTC day: warehouse/build.py claims the slot just before dbt runs, for ``fqn:*`` or a changed-only plan of
+  at least ``full_build_models`` models, so a build that rebuilds little, or fails before dbt runs, takes no slot.
+  The count is a floor: a job killed before its end records nothing.
 - **Run ceiling.** ``start`` sets the activity's ceiling; ``ceiling_reached`` tells the per-block loops to stop
   starting blocks, and r2's request hook raises ``r2.CatalogCeilingExceeded`` on the first catalog read past
-  ``hard_stop_factor`` times the ceiling (never on a commit, so no commit is left in doubt).
+  ``hard_stop_factor`` times the ceiling (never on a commit, so no commit is left in doubt). The hard stop applies
+  to guarded activities and to those with a measured ceiling; the others are only counted. ``bookkeeping()`` lifts
+  it while a build records its fingerprints, so a stop there cannot leave models unrecorded (a rebuild loop).
 
 ``python -m ingestion.common.catalog_budget run <activity> <module> [args...]`` runs a Dev script (activity ``dev``,
 dev.yml) or an Ops script (``ops.<script>``, ops.yml) with the same ceiling, check and record.
@@ -25,12 +31,15 @@ dev.yml) or an Ops script (``ops.<script>``, ops.yml) with the same ceiling, che
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+from contextlib import contextmanager
 from datetime import UTC, date, datetime
 from functools import cache
 import json
 import os
 from pathlib import Path
 import sys
+import tempfile
 from typing import Any
 from urllib.parse import urlsplit
 
@@ -39,7 +48,7 @@ import yaml
 CONFIG_FILE = Path(__file__).with_suffix(".yaml")
 STATE_KEY = "_control/platform/catalog_operations.json"  # lakehouse bucket
 OVERRIDE_ENV = "CATALOG_BUDGET_OVERRIDE"  # "true": the owner lifts the cycle threshold and the daily build limit
-REQUESTS_FILE_ENV = "ZOHELO_CATALOG_REQUESTS_FILE"  # where dbt's on-run-end hook writes DuckDB's catalog requests
+HTTP_LOG_ENV = "ZOHELO_DUCKDB_HTTP_LOG"  # the folder dbt's DuckDB writes its HTTP log to (warehouse/dbt_http_log.py)
 WRITE_ATTEMPTS = 6  # compare-and-swap rounds of one update
 FULL_BUILD_SELECTORS = {"", "fqn:*"}
 
@@ -63,9 +72,16 @@ def ceiling(activity: str) -> int:
     return int(ceilings.get(activity, ceilings["default"]))
 
 
-def full_build(activity: str, selector: str) -> bool:
-    """A full shared model build: silver_gold.build without a filter (changed-only) or with ``fqn:*``."""
-    return activity == "silver_gold.build" and " ".join(selector.replace(",", " ").split()) in FULL_BUILD_SELECTORS
+def full_build(activity: str, selector: str, models: int = 0) -> bool:
+    """A full shared model build: silver_gold.build with ``fqn:*``, or a changed-only build (no filter) whose plan
+    rebuilds at least ``full_build_models`` models (``models``: the plan's count). A changed-only build that rebuilds
+    fewer, or none, is not one."""
+    if activity != "silver_gold.build":
+        return False
+    words = selector.replace(",", " ").split()
+    if words == ["fqn:*"]:
+        return True
+    return not words and models >= int(config()["full_build_models"])
 
 
 def override() -> bool:
@@ -180,12 +196,11 @@ def _update(store, change, now: datetime) -> dict:
     raise RuntimeError(f"{STATE_KEY}: {WRITE_ATTEMPTS} concurrent updates in a row; not recorded")
 
 
-def check(store, activity: str, now: datetime, selector: str = "", lifted: bool = False, run: str = "") -> dict:
-    """Whether ``activity`` may start: {"allowed": bool, "reason", "cycle_start", "total", ...}. Not guarded and not
-    a full build: allowed without reading the state. A full build that is allowed is counted here, at its start."""
+def check(store, activity: str, now: datetime, lifted: bool = False) -> dict:
+    """Whether ``activity`` may start: {"allowed": bool, "reason", "cycle_start", "total", ...}. Not guarded: allowed
+    without reading the state. A full model build is limited per day separately, by ``claim_full_build``."""
     cfg = config()
-    is_full = full_build(activity, selector)
-    if activity not in cfg["guarded"] and not is_full:
+    if activity not in cfg["guarded"]:
         return {"allowed": True, "reason": "not guarded"}
     cycle = cycle_start(now)
     try:
@@ -202,22 +217,33 @@ def check(store, activity: str, now: datetime, selector: str = "", lifted: bool 
         "ceiling": ceiling(activity),
         "override": lifted,
     }
-    over = state["total"] >= int(cfg["refuse_at"])
-    if over and not lifted:
-        return {**out, "allowed": False, "reason": "cycle total at or above refuse_at"}
-    if is_full:
-        today = now.astimezone(UTC).date().isoformat()
+    if state["total"] >= int(cfg["refuse_at"]):
+        if not lifted:
+            return {**out, "allowed": False, "reason": "cycle total at or above refuse_at"}
+        return {**out, "allowed": True, "reason": "override"}
+    return {**out, "allowed": True, "reason": "ok"}
+
+
+def claim_full_build(store, now: datetime, run: str = "", lifted: bool = False, models: int = 0) -> dict:
+    """Take today's (UTC) full-build slot, just before dbt runs: {"allowed": bool, "reason", "full_builds_today"}.
+    Refused once ``full_builds_per_day`` were claimed today, unless lifted. Read and append in one compare-and-swap
+    round, so two builds never both take the last slot."""
+    limit = int(config()["full_builds_per_day"])
+    today = now.astimezone(UTC).date().isoformat()
+    cycle = cycle_start(now)
+    for _ in range(WRITE_ATTEMPTS):
+        stored, etag = store.read()
+        state = current(stored, cycle)
         started = [b for b in state["full_builds"] if b["at"].startswith(today)]
-        out["full_builds_today"] = started
-        if len(started) >= int(cfg["full_builds_per_day"]) and not lifted:
-            return {**out, "allowed": False, "reason": "a full shared model build already started today (UTC)"}
-        over = over or len(started) >= int(cfg["full_builds_per_day"])
-
-        def count_build(state: dict) -> None:
-            state["full_builds"].append({"at": _stamp(now), "run": run, **({"override": True} if lifted else {})})
-
-        _update(store, count_build, now)
-    return {**out, "allowed": True, "reason": "override" if over else "ok"}
+        out = {"full_builds_today": started, "full_builds_per_day": limit, "models": models, "override": lifted}
+        if len(started) >= limit and not lifted:
+            return {**out, "allowed": False, "reason": "a full shared model build already ran today (UTC)"}
+        entry = {"at": _stamp(now), "run": run, "models": models, **({"override": True} if lifted else {})}
+        state["full_builds"].append(entry)
+        state["updated_at"] = _stamp(now)
+        if store.write(state, etag):
+            return {**out, "allowed": True, "reason": "override" if len(started) >= limit else "ok"}
+    raise RuntimeError(f"{STATE_KEY}: {WRITE_ATTEMPTS} concurrent updates in a row; full build not claimed")
 
 
 def record(store, activity: str, pyiceberg: int, duckdb: int, now: datetime) -> dict:
@@ -242,11 +268,28 @@ _activity: list[str] = []
 
 
 def start(activity: str) -> None:
-    """This process runs ``activity``: its ceiling applies (graceful in the loops, hard in r2's request hook)."""
+    """This process runs ``activity``: its ceiling applies (graceful in the loops; hard in r2's request hook for a
+    guarded activity or one with a measured ceiling, while an unguarded one without is only counted)."""
     from ingestion.common import r2
 
     _activity[:] = [activity]
-    r2.CATALOG_HARD_LIMIT = int(ceiling(activity) * float(config()["hard_stop_factor"]))
+    cfg = config()
+    hard = activity in cfg["guarded"] or activity in cfg["ceilings"]
+    r2.CATALOG_HARD_LIMIT = int(ceiling(activity) * float(cfg["hard_stop_factor"])) if hard else None
+
+
+@contextmanager
+def bookkeeping() -> Iterator[None]:
+    """No hard stop inside: a build's fingerprint recording (warehouse/changed.py ``record``) finishes even past the
+    ceiling. A stop there would be caught after the billed read and leave every model unrecorded, so the next build
+    would rebuild them all again (a loop). The requests are still counted."""
+    from ingestion.common import r2
+
+    limit, r2.CATALOG_HARD_LIMIT = r2.CATALOG_HARD_LIMIT, None
+    try:
+        yield
+    finally:
+        r2.CATALOG_HARD_LIMIT = limit
 
 
 def requests_so_far() -> dict[str, int]:
@@ -261,18 +304,16 @@ def ceiling_reached() -> bool:
     return bool(_activity) and requests_so_far()["total"] >= ceiling(_activity[0])
 
 
-def guard(source: str, activity: str, selector: str = "", store=None, now: datetime | None = None) -> bool:
+def guard(source: str, activity: str, store=None, now: datetime | None = None) -> bool:
     """Before an activity: start its ceiling and check the cycle budget. False (with an error annotation) when it
     must not start."""
-    from ingestion.common.report import annotate, step_summary
+    from ingestion.common.report import annotate
 
     start(activity)
-    if activity not in config()["guarded"] and not full_build(activity, selector):
+    if activity not in config()["guarded"]:
         return True
     try:
-        store = store or R2Store()
-        run = os.environ.get("GITHUB_RUN_ID", "")
-        result = check(store, activity, now or datetime.now(UTC), selector, override(), run)
+        result = check(store or R2Store(), activity, now or datetime.now(UTC), override())
     except Exception as error:  # no credentials, or the state not writable: refused, as R2 is then unusable too
         result = {"allowed": override(), "reason": f"budget not checked: {type(error).__name__}: {str(error)[:200]}"}
         result["override"] = override()
@@ -280,12 +321,40 @@ def guard(source: str, activity: str, selector: str = "", store=None, now: datet
         if result.get("override") or result["reason"] != "ok":
             annotate("warning", f"{source} {activity} catalog budget", result)
         return True
+    _refused(source, activity, result)
+    return False
+
+
+def _refused(source: str, activity: str, result: dict) -> None:
+    from ingestion.common.report import annotate, step_summary
+
     result["how"] = (
         "the owner lifts it for one run with the Pipeline input catalog_budget_override (Dev, Ops: the repository "
         "variable CATALOG_BUDGET_OVERRIDE=true); settings in ingestion/common/catalog_budget.yaml"
     )
     annotate("error", f"{source} {activity} refused: catalog budget", result)
     step_summary(f"## {source} {activity} · refused: catalog budget\n\n```json\n{json.dumps(result, indent=2)}\n```\n")
+
+
+def full_build_slot(selector: str, models: int, store=None, now: datetime | None = None) -> bool:
+    """warehouse/build.py, just before dbt runs: in the activity silver_gold.build, a full build (``full_build``)
+    takes today's slot (``claim_full_build``). False, with the error annotation, when it must not run."""
+    from ingestion.common.report import annotate
+
+    activity = _activity[0] if _activity else ""
+    if not full_build(activity, selector, models):
+        return True
+    try:
+        run = os.environ.get("GITHUB_RUN_ID", "")
+        result = claim_full_build(store or R2Store(), now or datetime.now(UTC), run, override(), models)
+    except Exception as error:  # the state not readable or writable: refused, as R2 is then unusable too
+        result = {"allowed": override(), "reason": f"budget not checked: {type(error).__name__}: {str(error)[:200]}"}
+        result["override"] = override()
+    if result["allowed"]:
+        if result.get("override") or result["reason"] != "ok":
+            annotate("warning", f"warehouse {activity} catalog budget", result)
+        return True
+    _refused("warehouse", activity, result)
     return False
 
 
@@ -313,10 +382,19 @@ def finish(source: str, activity: str, store=None, now: datetime | None = None) 
 # ----------------------------------------------------------------------------- DuckDB's catalog requests
 
 
-def enable_http_logging(con) -> None:
-    """Log every HTTP request of this DuckDB database (DuckDB 2.0: in memory, read with duckdb_logs_parsed). Call it
-    before the ATTACH, so the ATTACH's own requests count."""
-    con.execute("CALL enable_logging('HTTP')")
+def http_logging_sql(path: str | Path) -> str:
+    """DuckDB's HTTP log to files in the folder ``path`` (DuckDB 2.0 ``storage='file'``), not in memory: a big build
+    logs every data-file range read with its headers. One entry per write (buffer 1), so an abrupt exit loses none."""
+    folder = str(path).replace("'", "''")
+    return f"CALL enable_logging('HTTP', storage='file', storage_path='{folder}', storage_buffer_size=1)"
+
+
+def enable_http_logging(con, path: str | Path | None = None) -> Path:
+    """Log every HTTP request of this DuckDB database to files (``http_logging_sql``; a new temporary folder unless
+    ``path``), read with ``duckdb_requests(con)``. Call it before the ATTACH, so the ATTACH's own requests count."""
+    folder = Path(path or tempfile.mkdtemp(prefix="duckdb_http_log_"))
+    con.execute(http_logging_sql(folder))
+    return folder
 
 
 def catalog_host(url: str | None = None) -> str:
@@ -350,12 +428,21 @@ def duckdb_requests(con, url: str | None = None) -> dict[str, int]:
     return classify(con.execute(REQUESTS_SQL, [catalog_host(url)]).fetchall())
 
 
-def requests_file(path: Path) -> dict[str, int]:
-    """The rows dbt's on-run-end hook ``catalog_requests_log`` wrote (JSON lines), by kind; {} without the file."""
-    if not path.exists():
+def logged_requests(path: Path, url: str | None = None) -> dict[str, int]:
+    """DuckDB's requests to the catalog host in the HTTP log another process wrote to the folder ``path`` (dbt,
+    warehouse/dbt_http_log.py), by kind; {} without the log. Opening the same folder reads the entries written. The
+    folder must hold one process's log (build.py empties it before each dbt command): a second process's context ids
+    start again and would count its rows twice."""
+    if not (path / "duckdb_log_entries.csv").exists():
         return {}
-    rows = [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
-    return classify((r["method"], r["url"], r["requests"]) for r in rows)
+    import duckdb
+
+    con = duckdb.connect(":memory:")
+    try:
+        con.execute(http_logging_sql(path))
+        return duckdb_requests(con, url)
+    finally:
+        con.close()
 
 
 # ----------------------------------------------------------------------------- Dev and Ops runner
@@ -373,8 +460,12 @@ def run_module(activity: str, module: str, args: list[str]) -> int:
     code = 0
     try:
         runpy.run_module(module, run_name="__main__", alter_sys=True)
-    except SystemExit as stop:
-        code = stop.code if isinstance(stop.code, int) else (0 if stop.code is None else 1)
+    except SystemExit as stop:  # as Python itself: an int is the exit code, anything else is printed, exit 1
+        if stop.code is None or isinstance(stop.code, int):
+            code = stop.code or 0
+        else:
+            print(stop.code, file=sys.stderr, flush=True)
+            code = 1
     finally:
         annotate_counts(where, activity)
         finish(where, activity)
@@ -420,10 +511,13 @@ def budget_cases() -> list[str]:
     expect("cycle of 15 Dec starts 16 Nov", cycle_start(_at("2026-12-15T23:59")) == date(2026, 11, 16))
     expect("cycle of 16 Dec starts 16 Dec", cycle_start(_at("2026-12-16T00:00")) == date(2026, 12, 16))
     expect("cycle of 3 Jan starts 16 Dec", cycle_start(_at("2027-01-03T10:00")) == date(2026, 12, 16))
-    expect("full build: empty filter", full_build("silver_gold.build", " "))
+    many = int(config()["full_build_models"])
+    expect("full build: changed-only plan of many models", full_build("silver_gold.build", " ", many))
+    expect("not a full build: changed-only plan of few models", not full_build("silver_gold.build", "", many - 1))
+    expect("not a full build: changed-only plan of no model", not full_build("silver_gold.build", ""))
     expect("full build: fqn:*", full_build("silver_gold.build", "fqn:*"))
-    expect("not a full build: a selector", not full_build("silver_gold.build", "silver.nbp+"))
-    expect("not a full build: another activity", not full_build("gold.publish", ""))
+    expect("not a full build: a selector", not full_build("silver_gold.build", "silver.nbp+", many))
+    expect("not a full build: another activity", not full_build("gold.publish", "", many))
 
     store = MemoryStore()
     now = _at("2026-12-17T09:41")
@@ -458,20 +552,38 @@ def budget_cases() -> list[str]:
         state["cycle_start"] == "2027-01-16" and state["total"] == 5 and state["previous_cycle"]["total"] >= refuse_at,
     )
 
-    # one full shared build a day, counted at the start; a filtered build is not one; the override lifts it
+    # one full shared build a day, claimed just before dbt runs; the override lifts it; a guarded check takes no slot
     store = MemoryStore()
-    first = check(store, "silver_gold.build", _at("2026-12-17T09:41"), "", run="1")
-    second = check(store, "silver_gold.build", _at("2026-12-17T21:00"), "fqn:*", run="2")
-    filtered = check(store, "silver_gold.build", _at("2026-12-17T21:05"), "silver.nbp+", run="3")
-    lifted = check(store, "silver_gold.build", _at("2026-12-17T22:00"), "", lifted=True, run="4")
-    next_day = check(store, "silver_gold.build", _at("2026-12-18T00:10"), "", run="5")
-    expect("first full build of the day starts", first["allowed"])
+    day = _at("2026-12-17T09:41")
+    expect("the build's start check takes no slot", check(store, "silver_gold.build", day)["allowed"])
+    first = claim_full_build(store, day, run="1", models=many)
+    second = claim_full_build(store, _at("2026-12-17T21:00"), run="2", models=many)
+    lifted = claim_full_build(store, _at("2026-12-17T22:00"), run="4", lifted=True, models=many)
+    next_day = claim_full_build(store, _at("2026-12-18T00:10"), run="5", models=many)
+    expect("first full build of the day runs", first["allowed"])
     expect("second full build of the day is refused", not second["allowed"])
-    expect("a filtered build is not limited per day", filtered["allowed"])
     expect("override lifts the daily limit", lifted["allowed"])
-    expect("next day's full build starts", next_day["allowed"])
+    expect("next day's full build runs", next_day["allowed"])
     state, _ = store.read()
-    expect("full builds are counted at their start", [b["run"] for b in state["full_builds"]] == ["1", "4", "5"])
+    expect("only claimed full builds are counted", [b["run"] for b in state["full_builds"]] == ["1", "4", "5"])
+    # a concurrent claim between this build's read and write: only one of the two gets the day's slot
+    store = MemoryStore()
+    store.interleave = lambda: claim_full_build(store, day, run="a", models=many)
+    expect("concurrent claims: one slot", not claim_full_build(store, day, run="b", models=many)["allowed"])
+
+    # full_build_slot (warehouse/build.py, just before dbt): only in silver_gold.build and for a full build
+    saved = list(_activity)
+    try:
+        store = MemoryStore()
+        _activity[:] = ["silver_gold.build"]
+        small = full_build_slot("", many - 1, store, day)
+        expect("a small changed-only build takes no slot", small and store.read() == (None, None))
+        expect("a full changed-only build takes the slot", full_build_slot("", many, store, day))
+        expect("a second full build that day is refused", not _quiet(full_build_slot, "fqn:*", 0, store, day))
+        _activity[:] = ["dev"]
+        expect("a Dev build takes no slot", full_build_slot("fqn:*", 0, MemoryStore(fail_reads=True), day))
+    finally:
+        _activity[:] = saved
 
     expect("unreadable state refuses", not check(MemoryStore(fail_reads=True), "gold.facts", now)["allowed"])
     expect("unreadable state, override", check(MemoryStore(fail_reads=True), "gold.facts", now, lifted=True)["allowed"])
@@ -489,6 +601,97 @@ def budget_cases() -> list[str]:
         got == {"config": 1, "load_table": 3, "commit": 1, "create_table": 2, "HEAD other": 4},
     )
     expect("ceiling default", ceiling("landing.extract") == int(config()["ceilings"]["default"]))
+    problems += _process_cases()
+    return problems
+
+
+def _quiet(func, *args):
+    """``func(*args)`` without its annotations on stdout (a refusal annotates)."""
+    import contextlib
+    import io
+
+    with contextlib.redirect_stdout(io.StringIO()):
+        return func(*args)
+
+
+def _process_cases() -> list[str]:
+    """The hard stop (guarded and measured activities only; lifted in bookkeeping), run_module's SystemExit, and
+    the DuckDB HTTP log read from another process's files."""
+    import contextlib
+    import io
+    import types
+
+    from ingestion.common import r2
+
+    problems: list[str] = []
+
+    def expect(name: str, ok: bool) -> None:
+        if not ok:
+            problems.append(f"catalog_budget: {name}")
+
+    saved = (list(_activity), r2.CATALOG_HARD_LIMIT, dict(r2.CATALOG_CALLS), dict(r2.DUCKDB_CATALOG_CALLS))
+    try:
+        start("bronze.load")
+        expect("an unguarded activity without a measured ceiling is only counted", r2.CATALOG_HARD_LIMIT is None)
+        start("silver_gold.build")
+        expect("a guarded activity has a hard stop", int(ceiling("silver_gold.build") * 1.2) == r2.CATALOG_HARD_LIMIT)
+        r2.CATALOG_CALLS.clear()
+        r2.CATALOG_CALLS["load_table"] = r2.CATALOG_HARD_LIMIT + 1
+        request = types.SimpleNamespace(method="GET", url="https://cat.example/v1/a/namespaces/n/tables/t")
+        response = types.SimpleNamespace(request=request)
+        try:
+            r2._count_catalog_response(response)
+            expect("a read past the hard stop raises", False)
+        except r2.CatalogCeilingExceeded:
+            pass
+        try:
+            with bookkeeping():
+                r2._count_catalog_response(response)
+            expect("bookkeeping restores the hard stop", r2.CATALOG_HARD_LIMIT is not None)
+        except r2.CatalogCeilingExceeded:
+            expect("no hard stop while a build records its fingerprints (bookkeeping)", False)
+    finally:
+        _activity[:], r2.CATALOG_HARD_LIMIT = saved[0], saved[1]
+        r2.CATALOG_CALLS.clear()
+        r2.CATALOG_CALLS.update(saved[2])
+        r2.DUCKDB_CATALOG_CALLS.clear()
+        r2.DUCKDB_CATALOG_CALLS.update(saved[3])
+
+    # run_module keeps a SystemExit's code, and prints a message as Python would (ops/gold_keys.py exits so)
+    with tempfile.TemporaryDirectory() as folder:
+        scripts = {"zz_exit_text": "raise SystemExit('no such block')", "zz_exit_four": "raise SystemExit(4)"}
+        for name, body in scripts.items():
+            Path(folder, f"{name}.py").write_text(body + "\n")
+        sys.path.insert(0, folder)
+        argv, err = list(sys.argv), io.StringIO()
+        r2.CATALOG_CALLS.clear()  # no requests: nothing to annotate or record
+        r2.DUCKDB_CATALOG_CALLS.clear()
+        try:
+            with contextlib.redirect_stderr(err):
+                text, four = run_module("ops.zz", "zz_exit_text", []), run_module("ops.zz", "zz_exit_four", [])
+        finally:
+            sys.path.remove(folder)
+            sys.argv[:] = argv
+            _activity[:], r2.CATALOG_HARD_LIMIT = saved[0], saved[1]
+            r2.CATALOG_CALLS.update(saved[2])
+            r2.DUCKDB_CATALOG_CALLS.update(saved[3])
+    expect("run_module: a SystemExit message is printed, exit 1", text == 1 and "no such block" in err.getvalue())
+    expect("run_module: a SystemExit code is kept", four == 4)
+
+    # DuckDB's HTTP log in files: what one process logged, another reads (dbt, then warehouse/build.py)
+    import duckdb
+
+    with tempfile.TemporaryDirectory() as folder:
+        log = Path(folder, "http")
+        con = duckdb.connect(":memory:")
+        enable_http_logging(con, log)
+        for method, url in [("GET", "https://cat.example/acc/b/v1/config?w=1"), ("GET", "https://files.example/x")]:
+            entry = f"{{'request': {{'type': {method}, 'url': '{url}', 'headers': {{}}}}, 'response': {{}}}}"
+            con.execute("select write_log(?, log_type := 'HTTP', level := 'info')", [entry])
+        con.close()
+        got = logged_requests(log, "https://cat.example/acc/b")
+        expect(f"the HTTP log is read from its files, catalog host only {got}", got == {"config": 1})
+        expect("no log folder: nothing", logged_requests(Path(folder, "none"), "https://cat.example") == {})
     return problems
 
 
