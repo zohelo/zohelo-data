@@ -55,6 +55,7 @@ import time
 from typing import Any
 
 from ingestion.common import bronze_files as bf
+from ingestion.common import catalog_budget
 from ingestion.common import entity_tables as et
 from ingestion.common.r2 import catalog, req
 from ingestion.common.report import annotate
@@ -348,12 +349,14 @@ def fact_frequency_rows(
 def work(item: dict[str, Any], paths: dict[str, str], dataset: str, memory: str, tmp_root: str, prefix: str) -> dict:
     """One curated block: its build files read once, the combination keys, the fact projection with its checks, the
     split into one sorted file per subject fact (grain both ways), and the uploads. Runs in a worker process."""
+    from ingestion.common import r2
     from warehouse import entity
 
     model = item["model"]
     out: dict[str, Any] = {"model": model, "rows": item["rows"]}
     work_dir = Path(tempfile.mkdtemp(prefix=f"gold-facts-{model}-", dir=tmp_root))
     started = time.monotonic()
+    calls_before = dict(r2.CATALOG_CALLS)
     try:
         client, bucket = ob.worker_client(), req("STORAGE_LAKEHOUSE_BUCKET_NAME")
         if item.get("scan"):
@@ -441,6 +444,7 @@ def work(item: dict[str, Any], paths: dict[str, str], dataset: str, memory: str,
     finally:
         shutil.rmtree(work_dir, ignore_errors=True)
         out["seconds"] = round(time.monotonic() - started, 1)
+        out["catalog_calls"], out["pid"] = r2.catalog_calls_since(calls_before), os.getpid()  # #3695
 
 
 def run(argv=None) -> dict[str, Any]:
@@ -513,6 +517,7 @@ def run(argv=None) -> dict[str, Any]:
             pending = []
 
         def account(result: dict[str, Any]) -> None:
+            ob.worker_catalog_calls(result)  # the worker's catalog requests count for this activity (#3695)
             for frequency, rows in result.get("no_fact_frequency", {}).items():
                 no_fact_frequency[frequency] = no_fact_frequency.get(frequency, 0) + rows
             if result["status"] == "failed":
@@ -543,7 +548,12 @@ def run(argv=None) -> dict[str, Any]:
         with ProcessPoolExecutor(max_workers=args.workers, mp_context=clean) as pool:
             running: dict = {}
             while (queue or running) and not broken:
-                while queue and len(running) < args.workers and time.monotonic() < deadline:
+                while (
+                    queue
+                    and len(running) < args.workers
+                    and time.monotonic() < deadline
+                    and not catalog_budget.ceiling_reached()
+                ):
                     item = queue.pop(0)
                     running[pool.submit(work, item, p["paths"], p["dataset"], args.memory, tmp_root, prefix)] = item
                 if not running:
@@ -566,7 +576,10 @@ def run(argv=None) -> dict[str, Any]:
         left_for_time += [i["model"] for i in queue]
         commit()
         for item in sorted(serial, key=lambda i: i["rows"]):
-            if item["rows"] / SERIAL_ROWS_PER_MINUTE > (deadline - time.monotonic()) / 60:
+            if (
+                item["rows"] / SERIAL_ROWS_PER_MINUTE > (deadline - time.monotonic()) / 60
+                or catalog_budget.ceiling_reached()
+            ):
                 left_for_time.append(item["model"])
                 continue
             with ProcessPoolExecutor(max_workers=1, mp_context=clean) as alone:  # a kill fails this block only
@@ -585,6 +598,7 @@ def run(argv=None) -> dict[str, Any]:
         "operation": "curated-gold-facts",
         "namespace": namespace,
         "result": result,
+        "stopped_on_catalog_ceiling": catalog_budget.ceiling_reached() and bool(left_for_time),  # #3695
         "registered": p["registered"],
         "selected": p["selected"],
         "build_rows": p["build_rows"],

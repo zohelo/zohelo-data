@@ -1,0 +1,37 @@
+# R2 Data Catalog operations budget (#3695), read by ingestion/common/catalog_budget.py. Catalog requests are billed
+# $9 per started million from the first request (no free allowance; Cloudflare support, 11 Dec 2026), so the
+# 900,000 stop keeps a cycle to one unit; the cycle starts on the 16th (UTC). Every Pipeline activity,
+# Ops script and Dev run adds its requests (pyiceberg and DuckDB) to one JSON object in the lakehouse bucket,
+# _control/platform/catalog_operations.json, keyed by the cycle's first day. The owner edits the numbers here.
+free_per_cycle: 1000000
+cycle_start_day: 16
+# Cycle total at or above which a guarded activity refuses to start, unless the owner sets the override (Pipeline
+# input catalog_budget_override, or the repository variable CATALOG_BUDGET_OVERRIDE=true; Dev: the same variable).
+refuse_at: 900000
+# Guarded: the catalog-heavy activities, Dev runs and the Ops scripts that read the catalog. Every other activity and
+# Ops script (Landing, Bronze, alerts) still runs and records its requests.
+guarded: [silver_gold.build, gold.facts, gold.publish, serving.refresh_index, gold.observations, dev,
+          ops.gold_keys, ops.expire_snapshots, ops.orphan_files, ops.platform_inventory, ops.bronze_dedupe,
+          ops.retire_tables, ops.retry_rejected, ops.tracker]
+# Catalog requests one activity run may send (pyiceberg + DuckDB). A per-block load (gold.observations, gold.facts)
+# stops starting blocks at the ceiling and ends like a run out of time (the next run continues); the model build
+# sends no `dbt retry` past it and fails; any process stops with an error on its first catalog read past 1.2 times
+# the ceiling (a commit is never cut). Measured pyiceberg requests per run, 6-11 Dec 2026 annotations: build up to
+# 2,711 (dbt's own DuckDB requests were not counted then; about 4,000 per build in Nov), gold.observations up to 3,411
+# (Eurostat), gold.facts up to 623, gold.publish up to 125, serving.refresh_index up to 1,031, bronze.load up to 721.
+ceilings:
+  default: 5000
+  silver_gold.build: 20000
+  gold.observations: 30000
+  gold.facts: 5000
+  gold.publish: 2000
+  serving.refresh_index: 5000
+  dev: 20000
+hard_stop_factor: 1.2
+# At most this many full shared model builds run per UTC day, so a failed one is not rebuilt the same day (Nov: every
+# source run rebuilt about 210 models after one failing test). A full build: `fqn:*`, or a changed-only build whose
+# plan rebuilds at least full_build_models models (a shared-code change rebuilds all of them). The slot is taken
+# just before dbt runs (warehouse/build.py): a plan of fewer models, or a run that fails before dbt (parse, plan,
+# stalled models), takes none. The override lifts it.
+full_builds_per_day: 1
+full_build_models: 150

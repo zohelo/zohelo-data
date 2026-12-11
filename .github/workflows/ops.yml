@@ -94,6 +94,8 @@ jobs:
       STORAGE_ENDPOINT_URL: ${{ vars.STORAGE_ENDPOINT_URL }}
       STORAGE_LANDING_BUCKET_NAME: ${{ vars.STORAGE_LANDING_BUCKET_NAME }}
       STORAGE_LAKEHOUSE_BUCKET_NAME: ${{ vars.STORAGE_LAKEHOUSE_BUCKET_NAME }}
+      # R2 Data Catalog budget (#3695): the owner's repository variable lifts the cycle threshold.
+      CATALOG_BUDGET_OVERRIDE: ${{ vars.CATALOG_BUDGET_OVERRIDE }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -214,7 +216,9 @@ jobs:
           echo "::notice title=ops arguments::${SCRIPT} ${safe}"
           read -ra argv <<< "$ARGS"
           status=0
-          python -m "ops.$SCRIPT" "${argv[@]}" || status=$?
+          # Its R2 Data Catalog requests count against the cycle's budget; a catalog-heavy script does not start past
+          # it (#3695, ingestion/common/catalog_budget.yaml `guarded`; exit 3).
+          python -m ingestion.common.catalog_budget run "ops.$SCRIPT" "ops.$SCRIPT" "${argv[@]}" || status=$?
           if [ "$status" -eq 2 ]; then
             echo "::error title=ops arguments not accepted::${SCRIPT} ${safe} (see the script's options)"
           fi

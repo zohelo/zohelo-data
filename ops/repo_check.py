@@ -300,6 +300,93 @@ def configuration(files: list[Path]) -> list[str]:
     problems += optional_parents(files)
     problems += sql_code_cases()
     problems += waiting_tests_cases()
+    problems += catalog_budget_cases()
+    return problems
+
+
+def request_log_outside_digest() -> list[str]:
+    """DuckDB's request log (#3695) stays out of the shared build digest (warehouse/changed.py shared_digest): no
+    dbt hook key in dbt_project.yml and no logging in the shared code, so the budget never changes every model's
+    fingerprint (a full rebuild). Also prints the digest at the merge base and now: a difference means every model
+    rebuilds after the merge, which a pull request must say (D52)."""
+    import tempfile
+
+    from warehouse import changed
+
+    problems = []
+    project = yaml.safe_load((ROOT / "warehouse" / "dbt_project.yml").read_text()) or {}
+    hooks = sorted(k for k in project if k in ("on-run-start", "on-run-end"))
+    if hooks:
+        problems.append(f"warehouse/dbt_project.yml: {hooks} would put the catalog request log in every fingerprint")
+    for name in changed.SHARED_CODE:
+        root = (changed.PROJECT / name).resolve()
+        for path in sorted(root.rglob("*.sql") if root.is_dir() else []):
+            text = path.read_text(encoding="utf-8")
+            if "enable_logging" in text or "duckdb_logs" in text:
+                problems.append(f"{path.relative_to(ROOT)}: DuckDB's HTTP log belongs in warehouse/dbt_http_log.py")
+    base = changed_paths()
+    if base is None:
+        print("     shared build digest: not compared (no merge base)")
+        return problems
+    with tempfile.TemporaryDirectory() as folder:
+        shared = [f"warehouse/{name}" for name in changed.SHARED_CODE if not name.startswith("..")]
+        archive = git("archive", "--format=tar", "-o", f"{folder}/base.tar", base[0], "--", "requirements.txt", *shared)
+        if archive.returncode:
+            print("     shared build digest: not compared (git archive of the merge base failed)")
+            return problems
+        subprocess.run(["tar", "-xf", f"{folder}/base.tar", "-C", folder], check=True)
+        before = changed.shared_digest(Path(folder) / "warehouse")
+    now = changed.shared_digest()
+    state = "unchanged" if before == now else "CHANGED: every model's fingerprint changes (a full rebuild)"
+    print(f"     shared build digest: merge base {before[:12]}, now {now[:12]}: {state}", flush=True)
+    return problems
+
+
+def catalog_budget_cases() -> list[str]:
+    """The R2 Data Catalog budget (#3695) stays wired in: the budget logic against a fake store
+    (catalog_budget.budget_cases), every catalog-heavy activity guarded and with a known ceiling, no source run that
+    contains a shared model build, the `dbt retry` cap, DuckDB's HTTP log in dbt and the runners in the workflows."""
+    from ingestion.common import catalog_budget
+    import run
+    from warehouse import build
+
+    problems = catalog_budget.budget_cases()
+    cfg = catalog_budget.config()
+    heavy = {*run.PLATFORM_ACTIVITIES, "gold.observations", "dev"}
+    problems += [f"catalog_budget.yaml: {a} is not guarded" for a in sorted(heavy - set(cfg["guarded"]))]
+    known = {*run.ORDER, "dev", "default"}
+    ops_scripts = {f"ops.{f.stem}" for f in (ROOT / "ops").glob("*.py") if not f.stem.startswith("_")}
+    for name in sorted({*cfg["ceilings"], *cfg["guarded"]} - known - ops_scripts):
+        problems.append(f"catalog_budget.yaml: {name} is not an activity, dev or an Ops script")
+    if not 0 < int(cfg["refuse_at"]) < int(cfg["free_per_cycle"]):
+        problems.append("catalog_budget.yaml: refuse_at must be below free_per_cycle")
+    shared = set(run.RUNS[run.SOURCE_DATAFLOW]) & {*run.PLATFORM_ACTIVITIES, "gold.observations"}
+    if shared:
+        problems.append(f"run.py: a source's full dataflow must not contain platform activities: {sorted(shared)}")
+    skipped = [{"unique_id": f"model.zohelo.m{i}", "status": "skipped"} for i in range(build.RETRY_MAX_NODES)]
+    failing = [{"unique_id": "test.zohelo.t", "status": "fail"}]
+    if build._retry_stop(failing + skipped) is None or build._retry_stop(failing + skipped[:-1]) is not None:
+        problems.append(f"warehouse/build.py: no dbt retry may re-run more than {build.RETRY_MAX_NODES} nodes")
+    import contextlib
+    import io
+
+    ran = [{"unique_id": "model.zohelo.m", "status": "success"}]
+    with contextlib.redirect_stdout(io.StringIO()):  # the warning annotation
+        silent = build._zero_requests(["dbt", "build"], ran, {})
+        counted = build._zero_requests(["dbt", "build"], ran, {"config": 1})
+        idle = build._zero_requests(["dbt", "build"], [{"unique_id": "model.zohelo.m", "status": "skipped"}], {})
+    if silent is None or counted is not None or idle is not None:
+        problems.append("warehouse/build.py: a dbt command that ran a node with no DuckDB catalog request must warn")
+    profiles = (ROOT / "warehouse" / "profiles.yml").read_text()
+    if "module: warehouse.dbt_http_log" not in profiles:
+        problems.append("warehouse: dbt must log DuckDB's HTTP requests (the dbt_http_log plugin in profiles.yml)")
+    problems += request_log_outside_digest()
+    runner = "python -m ingestion.common.catalog_budget run "
+    for workflow in ("dev.yml", "ops.yml"):
+        if runner not in (ROOT / ".github" / "workflows" / workflow).read_text():
+            problems.append(f"{workflow}: scripts run through `{runner}<activity> <module>`")
+    if catalog_budget.OVERRIDE_ENV not in (ROOT / ".github" / "workflows" / "pipeline.yml").read_text():
+        problems.append(f"pipeline.yml: {catalog_budget.OVERRIDE_ENV} (the owner's override) is not set")
     return problems
 
 
