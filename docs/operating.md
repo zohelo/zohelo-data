@@ -75,6 +75,28 @@ files through PyArrow, not this client: `r2.catalog()` gives it `ingestion/commo
 20 attempts, about 5 minutes per request on sustained throttling, #2989). DuckDB's own reads (dbt build,
 `warehouse/entity.py`) use its `httpfs` defaults.
 
+**R2 Data Catalog budget (#3695).** Catalog requests are paid beyond 1 million per billing cycle (the cycle starts on
+the 16th; Cloudflare rounds up to the next million). Settings: `ingestion/common/catalog_budget.yaml`
+(code: `ingestion/common/catalog_budget.py`).
+
+- *Counted*: pyiceberg's requests (`r2.catalog()`, worker processes included) and DuckDB's (dbt through the plugin
+  `warehouse/dbt_http_log.py`, which turns on DuckDB's HTTP log before the ATTACH, and the on-run-end hook
+  `catalog_requests_log`; Ops `gold_keys` and `measure_names` through the same log). Annotation `<source> <activity>
+  catalog calls`: `pyiceberg`, `duckdb`, `total`, by kind.
+- *Recorded*: at the end of every activity (run.py), Dev run and Ops script (`catalog_budget run`), its requests are
+  added to `_control/platform/catalog_operations.json` in the lakehouse bucket (conditional writes; the cycle's
+  total, per activity, the full builds started). A job killed before its end records nothing: the total is a floor.
+- *Refused*: a guarded activity (model build, `gold.facts`, `gold.publish`, the portal index, `gold.observations`,
+  Dev runs, the Ops scripts that read the catalog) does not start once the cycle's total reaches `refuse_at`
+  (900,000), and at most one full shared model build (no filter, or `fqn:*`) starts per UTC day, counted at its
+  start, so a failed build is not rebuilt the same day. The job fails (exit 3) with the error annotation
+  `<source> <activity> refused: catalog budget`. Only the owner lifts it: Pipeline input `catalog_budget_override`
+  for one run, or the repository variable `CATALOG_BUDGET_OVERRIDE=true` (Pipeline, Dev, Ops).
+- *Ceiling per run* (`ceilings`): a per-block load stops starting blocks and ends like a run out of time
+  (`stopped_on_catalog_ceiling`); the model build sends no `dbt retry` past it; any process stops on its first catalog
+  read past 1.2 times its ceiling. `dbt retry` never re-runs more than `retry_max_nodes` (warehouse.yaml) failed and
+  skipped nodes, at most `rate_limit_retry_max` times.
+
 **One model build at a time, and no build is lost (#2932).** The build job runs in the concurrency group
 `zohelo-pipeline-build`. GitHub keeps one running and one waiting job per group and cancels the waiting one when
 another arrives, so the job `silver_gold.queue` (`warehouse/build_queue.py`) runs first and decides from the jobs

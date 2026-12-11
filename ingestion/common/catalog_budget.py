@@ -361,7 +361,7 @@ def run_module(activity: str, module: str, args: list[str]) -> int:
     the budget check when guarded, and its catalog requests annotated and recorded at the end."""
     import runpy
 
-    where = activity.split(".")[0]
+    where = os.environ.get("GITHUB_REF_NAME", "dev") if activity == "dev" else "ops"  # the branch of a Dev run
     if not guard(where, activity):
         return 3
     sys.argv = [module, *args]
