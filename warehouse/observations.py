@@ -1818,9 +1818,10 @@ def run(argv=None) -> dict[str, Any]:
         phase_seconds: dict[str, float] = {}
         commit_seconds = 0.0
         # per table, what its commits cost by phase (et.PHASES) and the data files they added and deleted; and the
-        # wall seconds of commit() by step (the tables before measures side by side, measures, the rejections)
+        # wall seconds of commit() by step (prepare: the subject facts loaded, created or evolved; the tables before
+        # measures side by side; measures; the rejections)
         commit_tables: dict[str, dict[str, Any]] = {}
-        commit_wall = {"calls": 0, "parallel": 0.0, "measures": 0.0, "rejections": 0.0}
+        commit_wall = {"calls": 0, "prepare": 0.0, "parallel": 0.0, "measures": 0.0, "rejections": 0.0}
         last_commit = time.monotonic()
 
         def count_commit(table_id: tuple[str, str], result: dict[str, Any]) -> None:
@@ -1872,6 +1873,7 @@ def run(argv=None) -> dict[str, Any]:
                     (last if name == "measures" else commits).append((ids[name], ENTITY, wanted))
             operation = f"{source}-gold-observations"
             step = time.monotonic()
+            commit_wall["prepare"] += step - commit_started
             with ThreadPoolExecutor(max_workers=COMMIT_THREADS) as pool:
                 results = list(pool.map(lambda c: et.replace(cat, c[0], c[1], c[2], [c[1]], operation), commits))
             for (table_id, _, _), result in zip(commits, results, strict=True):

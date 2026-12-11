@@ -4,9 +4,11 @@
    each table and read its file list (the `load` and `state` phases at production size), its manifests and data files.
 2. Scratch: a Eurostat run of this branch's writer into zz_dev_p4c (namespace and prefix), on the smallest Silver
    blocks, with COMMIT_EVERY lowered so each table gets several commits; its notices show commit_phases.
-3. The scratch namespace and its objects are removed at the start and at the end.
+3. Optional second pass (rebuild_every): the same blocks rebuilt (a changed model digest), COMMIT_EVERY=rebuild_every,
+   so every commit also deletes the blocks' earlier files from tables that hold a manifest per earlier commit.
+4. The scratch namespace and its objects are removed at the start and at the end.
 
-Deleted before merge. python -m dev.p4c_trial [blocks] [commit_every] [minutes]
+Deleted before merge. python -m dev.p4c_trial [blocks] [commit_every] [minutes] [rebuild_every]
 """
 
 from __future__ import annotations
@@ -104,19 +106,21 @@ def main(argv: list[str]) -> int:
     silver = obs.silver_blocks(cat, "eurostat")
     chosen = sorted((b for b, v in silver.items() if v["rows"] >= 1000), key=lambda b: (silver[b]["bytes"], b))[:blocks]
     print(json.dumps({"chosen": chosen, "rows": sum(silver[b]["rows"] for b in chosen)}), flush=True)
+    rebuild_every = int(argv[3]) if len(argv) > 3 else 0
+    keys = ("result", "built", "rows", "commit_seconds", "commit_wall", "commit_phase_seconds", "minutes")
     code = 1
     try:
         argv_run = ["--source", "eurostat", "--trial", NS, "--minutes", str(minutes), "--only", *chosen]
         summary = obs.run(argv_run)
-        note(
-            "p4c trial result",
-            {
-                k: summary.get(k)
-                for k in ("result", "built", "rows", "commit_seconds", "commit_wall", "commit_phase_seconds", "minutes")
-            }
-            | {"commit_every": obs.COMMIT_EVERY},
-        )
+        note("p4c trial result", {k: summary.get(k) for k in keys} | {"commit_every": obs.COMMIT_EVERY})
         code = 0 if summary.get("built") else 1
+        if rebuild_every and code == 0:
+            digest = obs.model_digest
+            obs.model_digest = lambda source: digest(source) + "-p4c-rebuild"  # every block's recipe changes
+            obs.COMMIT_EVERY = rebuild_every
+            again = obs.run(argv_run)
+            note("p4c trial rebuild result", {k: again.get(k) for k in keys} | {"commit_every": obs.COMMIT_EVERY})
+            code = 0 if again.get("built") == summary.get("built") else 1
     finally:
         note("p4c cleanup after", drop(cat, client, NS))
     return code
