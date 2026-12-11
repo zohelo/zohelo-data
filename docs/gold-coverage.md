@@ -298,7 +298,7 @@ Per source, one number the portal can show:
   place (Eurostat `NAP`) is recorded in `gold.observations_rejected` under its rejection key with an error
   starting `excluded: ` (reason, rows with a value; a new Silver version, rule or map checks it again), and is
   reported as `blocks_excluded` with `excluded_rows`, apart from `rejected` and outside `blocks_not_in_gold`, the
-  estimate and the Silver row share (#3689).
+  estimate and the Silver row share; a block recorded before with the plain 0-row error is checked once more (#3689).
 
 ### 11. Running in production
 

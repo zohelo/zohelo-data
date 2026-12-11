@@ -1415,6 +1415,9 @@ def plan(
     facts = fact_tables(cat, namespace)
     fact_states = {name: fact_state(table, source) for name, table in facts.items()}
     refused = bf.retry(lambda: bf.rejected_hash_errors(cat, rejected_id), "rejected")
+    # a block that built no row before exclusions were told apart (#3689) is checked once more, where the source
+    # states its periods (SOURCES `unplaced`): the check then records an exclusion or a rejection that says why
+    recheck = bool(SOURCES[source].get("unplaced"))
     todo, rejected, complete = [], [], []
     excluded: dict[str, int] = {}  # block -> its Silver rows with a value, none on a period the calendar places
     for block, item in sorted(blocks.items()):
@@ -1424,7 +1427,7 @@ def plan(
             found = EXCLUDED_ROWS.search(error)
             excluded[block] = int(found.group(1)) if found else 0
             continue
-        if error is not None:
+        if error is not None and not (recheck and error == EMPTY):
             rejected.append(block)
             continue
         held = [{recipe_of_file(p) for p in states[name].get(block, {}).get("paths", [])} for name in ids]
