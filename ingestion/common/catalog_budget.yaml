@@ -1,5 +1,6 @@
 # R2 Data Catalog operations budget (#3695), read by ingestion/common/catalog_budget.py. Catalog requests are billed
-# per started million beyond 1 million a billing cycle; the cycle starts on the 16th (UTC). Every Pipeline activity,
+# $9 per started million from the first request (no free allowance; Cloudflare support, 11 Dec 2026), so the
+# 900,000 stop keeps a cycle to one unit; the cycle starts on the 16th (UTC). Every Pipeline activity,
 # Ops script and Dev run adds its requests (pyiceberg and DuckDB) to one JSON object in the lakehouse bucket,
 # _control/platform/catalog_operations.json, keyed by the cycle's first day. The owner edits the numbers here.
 free_per_cycle: 1000000

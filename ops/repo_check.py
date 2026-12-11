@@ -326,11 +326,13 @@ def request_log_outside_digest() -> list[str]:
                 problems.append(f"{path.relative_to(ROOT)}: DuckDB's HTTP log belongs in warehouse/dbt_http_log.py")
     base = changed_paths()
     if base is None:
+        print("     shared build digest: not compared (no merge base)")
         return problems
     with tempfile.TemporaryDirectory() as folder:
         shared = [f"warehouse/{name}" for name in changed.SHARED_CODE if not name.startswith("..")]
         archive = git("archive", "--format=tar", "-o", f"{folder}/base.tar", base[0], "--", "requirements.txt", *shared)
         if archive.returncode:
+            print("     shared build digest: not compared (git archive of the merge base failed)")
             return problems
         subprocess.run(["tar", "-xf", f"{folder}/base.tar", "-C", folder], check=True)
         before = changed.shared_digest(Path(folder) / "warehouse")

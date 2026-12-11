@@ -55,7 +55,7 @@ in the portal after the next platform run; GitHub keeps one waiting run per conc
 waiting one without notice, so a manual platform dispatch made while the long Sunday run holds
 `zohelo-pipeline-platform` can be dropped (dispatch it after that run ends); mf_biala_lista keeps the list of one
 day a week, the days between are not loaded. Before 26 Nov every source run ended with its own model build, about
-30 builds a day and about 4,000 R2 Data Catalog operations each (1 million a month is free); the weekly build is
+30 builds a day and about 4,000 R2 Data Catalog operations each (billed $9 per started million, with no free allowance); the weekly build is
 the measured cost to report on #3133 after the first cycle. A manual dispatch of any source or of the platform
 build stays possible. Scheduled source runs are
 full dataflow runs; a source's first per-block load is its own run `gold: observations` with a filter. An activity runs only when
@@ -75,8 +75,8 @@ files through PyArrow, not this client: `r2.catalog()` gives it `ingestion/commo
 20 attempts, about 5 minutes per request on sustained throttling, #2989). DuckDB's own reads (dbt build,
 `warehouse/entity.py`) use its `httpfs` defaults.
 
-**R2 Data Catalog budget (#3695).** Catalog requests are paid beyond 1 million per billing cycle (the cycle starts on
-the 16th; Cloudflare rounds up to the next million). Settings: `ingestion/common/catalog_budget.yaml`
+**R2 Data Catalog budget (#3695).** Catalog requests cost $9 per started million from the first request, with no free allowance (the cycle starts
+on the 16th; Cloudflare rounds up), so the 900,000 stop holds a cycle to one $9 unit. Settings: `ingestion/common/catalog_budget.yaml`
 (code: `ingestion/common/catalog_budget.py`).
 
 - *Counted*: pyiceberg's requests (`r2.catalog()`, worker processes included) and DuckDB's (dbt through the plugin
