@@ -348,7 +348,34 @@ def x_rows(con) -> dict:
         "select count(distinct x.measure_key) from x_rows as x where x.measure_key in "
         "(select measure_key from new_rows)"
     ).fetchone()[0]
+    months = (
+        "case regexp_extract(period_label, '([^ ]+) [0-9]{4}$', 1) when 'marzec' then 3 when 'czerwiec' then 6 "
+        "when 'wrzesień' then 9 when 'grudzień' then 12 end"
+    )
+    dbw = con.execute(
+        "with x as (select *, make_date(cast(regexp_extract(period_label, '([0-9]{4})$', 1) as int), "
+        f"{months}, 1) as d from x_rows where source_system = 'gus_dbw') "
+        "select count(*), count(x.d), count(n.value), count(*) filter (where n.value = x.value), "
+        "count(*) filter (where n.value is not null and n.value <> x.value), "
+        "(list(distinct x.geography_key))[1:5], count(distinct x.geography_key) "
+        "from x left join new_rows as n on n.series_key = x.series_key and n.date_key = x.d and n.frequency = 'M'"
+    ).fetchone()
+    dbw_months = con.execute(
+        "select frequency, count(*), count(distinct date_key), min(date_key), max(date_key), "
+        "(list(distinct period_label))[1:3] from new_rows where measure_key in "
+        "(select measure_key from x_rows where source_system = 'gus_dbw') group by 1"
+    ).fetchall()
+    bdl = con.execute(
+        "select x.measure_key, count(*), (list(distinct x.period_label order by x.period_label))[1:2], "
+        "(select list(distinct n.frequency || ':' || n.period_label)[1:6] from new_rows as n "
+        "where n.measure_key = x.measure_key), "
+        "(select count(*) from new_rows as n where n.measure_key = x.measure_key) "
+        "from x_rows as x where x.source_system = 'gus_bdl' group by x.measure_key order by 1"
+    ).fetchall()
     return {
+        "dbw_x_as_month_rows_placed_matched_samevalue_othervalue_geos": list(dbw),
+        "dbw_measure_placed_rows": dbw_months,
+        "bdl_measures": bdl,
         "rows_measures": list(total),
         "by_block": by_block,
         "periods": periods,
