@@ -157,20 +157,13 @@ def publish() -> dict[str, Any]:
     return {"key": CATALOG_KEY, "bytes": len(body), **catalog["counts"]}
 
 
-FACT_TABLES = {
-    "A": "fact_annual",
-    "S": "fact_semiannual",
-    "Q": "fact_quarterly",
-    "M": "fact_monthly",
-    "D": "fact_daily",
-}
-
-
 def manifest_object(semantic: dict, kpis: list[dict], generated_at: str) -> dict:
     """manifest.json object (docs/published.md; decision A of #3609): one entry per published KPI whose metric (named
     after the KPI, config meta kpi_key) is in the semantic manifest, in the order of the kpi rows. Its table is the
-    fact of the KPI's default frequency, plus ``metric`` (the semantic metric) and ``normalisation`` (the bridge that
-    holds the ratio to the KPI's unit; values in the fact are as published, D33)."""
+    subject fact the metric reads (its config meta ``fact``: gold.fact_<subject_area>_<frequency> of the KPI's default
+    frequency, Gold redesign P4, #3665; the five frequency facts until P4 PR 7), plus ``metric`` (the semantic metric)
+    and ``normalisation`` (the bridge that holds the ratio to the KPI's unit; values in the fact are as published,
+    D33)."""
     defined = {
         (m.get("config") or {}).get("meta", {}).get("kpi_key"): m
         for m in semantic.get("metrics", [])
@@ -181,11 +174,10 @@ def manifest_object(semantic: dict, kpis: list[dict], generated_at: str) -> dict
         metric = defined.get(kpi["kpi_key"])
         if kpi.get("status") != "published" or metric is None:
             continue
-        frequency = metric["config"]["meta"]["frequency"]
         metrics.append(
             {
                 "kpi_key": kpi["kpi_key"],
-                "table": f"gold.{FACT_TABLES[frequency]}",
+                "table": f"gold.{metric['config']['meta']['fact']}",
                 "unit_key": kpi["unit_key"],
                 "frequency": kpi["frequency_default"],
                 "time_column": "date_key",

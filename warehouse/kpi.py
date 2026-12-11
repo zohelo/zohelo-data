@@ -9,9 +9,10 @@ KPI's unit only here, by the one text of ``poc_rescale`` (D33); the facts keep v
 The facts read (Gold redesign P4 PR 6, #3665 choice 9): the subject facts ``gold.fact_<subject_area>_<frequency>`` of
 the subject areas ``gold.dim_indicator`` gives the wanted measures, their ``curated:`` blocks only (the curated feed,
 warehouse/facts.py, holds the hand-key measures the KPIs name; the rule feed's blocks are other measures). Those are
-the rows the five frequency facts held (P4 PR 5 trial), so the output is unchanged. Only the facts of the measures'
-frequencies (``dim_indicator.frequencies``) are read. A wanted measure whose subject area is not statistical has no
-fact and no rows; it is listed (``unassigned``), and gold.publish names it in a warning.
+the rows the five frequency facts held (P4 PR 5 trial; those facts were retired in P4 PR 7), so the output is
+unchanged. Only the facts of the measures' frequencies (``dim_indicator.frequencies``) are read. A wanted measure whose
+subject area is not statistical has no fact and no rows; it is listed (``unassigned``), and gold.publish names it in a
+warning.
 
 A KPI is exported only when it is defined in the semantic layer (``defined()``: it has a file under
 semantic_models/kpi/).

@@ -1,4 +1,5 @@
-{# Incremental models. Per-block Gold (#3204 PR B, decision D39): the five facts and poc_dim_series; per-unit Silver
+{# Incremental models. Per-block Gold (#3204 PR B, decision D39): poc_dim_series and poc_dim_breakdown, _slot, _member
+   (the five frequency facts until P4 PR 7, #3665); per-unit Silver
    (decision D44, strategy silver_units at the end of this file): silver.ilostat_observations.
    Per-block Gold models: each row carries its block model in `gold_block` (poc_observations). In the changed-only build warehouse/changed.py lists the
    blocks to replace (`changed_blocks`) and warehouse/build.py passes them as a dbt var; the model reads only those

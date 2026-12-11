@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""Gold keys (read-only): a fingerprint of the series keys of gold.dim_series and the five facts (Gold redesign P2).
+"""Gold keys (read-only): a fingerprint of the series keys of gold.dim_series and the subject facts (Gold redesign P2).
 
-The P2 namespace move (docs/model.md, "Migration") must leave every `series_key` unchanged. This script measures,
-for gold.dim_series and gold.fact_annual / _semiannual / _quarterly / _monthly / _daily, per table and per Gold
-block (`gold_block`, the block model that emitted the rows; the move keeps the model names), and for the whole table:
-rows, distinct `series_key`, the distinct keys (`series_key` for dim_series, `series_key|date_key` for a fact), keys
-that are NULL, and the bit_xor and the sum (HUGEINT) of each key's 64-bit hash, the first 64 bits of its md5 read as
-a signed BIGINT (the formula of `poc_sk`, #3633 item 4). Equal fingerprints mean the same set of keys per block,
-short of a collision in both the xor and the sum.
+The P2 namespace move (docs/model.md, "Migration") must leave every `series_key` unchanged. This script measures, for
+gold.dim_series (and with ``--subject-facts`` the subject facts; the five frequency facts gold.fact_annual … _daily
+until Gold redesign P4 PR 7, #3665, retired them, so a baseline that holds them reports them missing now), per table
+and per Gold block (`gold_block`, the block model that emitted the rows; the move keeps the model names), and for the
+whole table: rows, distinct `series_key`, the distinct keys (`series_key` for dim_series, `series_key|date_key` for a
+fact), keys that are NULL, and the bit_xor and the sum (HUGEINT) of each key's 64-bit hash, the first 64 bits of its
+md5 read as a signed BIGINT (the formula of `poc_sk`, #3633 item 4). Equal fingerprints mean the same set of keys per
+block, short of a collision in both the xor and the sum.
 
 Reads the tables through DuckDB's Iceberg attach of the R2 Data Catalog (READ_ONLY); writes nothing to R2. Run it
 when no build is in flight: a build swaps tables while they are read.
@@ -34,7 +35,7 @@ without ``--observations``) is skipped, a table measured now and not in the base
 Subject facts (Gold redesign P4, #3665): ``--subject-facts`` adds every subject fact that exists in the namespace
 (`fact_<subject_area>_<frequency>`, the names `repo_check` `gold shape` accepts: warehouse/seeds/subject_area.csv
 and ops/gold_shape.yaml `subject_fact_frequencies`), each by `gold_block` (`rule:<source>:<block>` or
-`curated:<block model>`) with the key `series_key|date_key`, beside dim_series and the five facts. A subject fact
+`curated:<block model>`) with the key `series_key|date_key`, beside dim_series. A subject fact
 that does not exist is not listed, so the measurement holds the facts built so far.
 
 Args: ``[--namespace gold] [--out PATH] [--source SOURCE ... [--observations]] [--block BLOCK ...]
@@ -57,14 +58,7 @@ BLOCK = "gold_block"
 SOURCE_BLOCK = "block_id"  # the block column of the per-block tables (warehouse/observations.py TABLES)
 FACT_KEY = "series_key || '|' || cast(date_key as varchar)"
 # table -> the key whose hash is fingerprinted
-TABLES = {
-    "dim_series": "series_key",
-    "fact_annual": FACT_KEY,
-    "fact_semiannual": FACT_KEY,
-    "fact_quarterly": FACT_KEY,
-    "fact_monthly": FACT_KEY,
-    "fact_daily": FACT_KEY,
-}
+TABLES = {"dim_series": "series_key"}
 # The first 64 bits of md5, signed: the expression of macros/poc_keys.sql (`poc_sk`, #3633 item 4).
 HASH = "cast(cast(cast('0x' || substr(md5({key}), 1, 16) as ubigint) as bit) as bigint)"
 MEASURES = ("rows", "series", "keys", "null_keys", "xor", "sum")
@@ -191,7 +185,7 @@ def fingerprint(
     tables: dict[str, str] | None = None,
     block: str = BLOCK,
 ) -> dict[str, Any]:
-    """The fingerprint of every table of `tables` (table -> key; default TABLES, dim_series and the facts) in
+    """The fingerprint of every table of `tables` (table -> key; default TABLES, dim_series) in
     `namespace`, by the block column `block`; a table that does not exist is {"missing": true}. A table whose key
     is FACT_KEY and whose block column is not gold_block (a per-block `_observations`) counts no series."""
     import duckdb
@@ -225,7 +219,7 @@ def compare(baseline: dict[str, Any], current: dict[str, Any]) -> list[str]:
         return [f"the baseline is by {columns[0]} and this measurement by {columns[1]}; compare like with like"]
     problems = []
     tables = set(current["tables"])
-    if columns[1] == BLOCK:  # dim_series and the facts: every table of either side
+    if columns[1] == BLOCK:  # dim_series and the subject facts: every table of either side
         tables |= set(baseline["tables"])
     if selected:
         seen = {b for entry in (baseline, current) for t in entry["tables"].values() for b in t.get("blocks") or {}}

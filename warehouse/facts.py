@@ -16,10 +16,11 @@ The projection is the per-block writer's, with three inputs of the curated feed:
 indicator_subject), `combinations` is gold_curated_combinations.sql (breakdown_sk as dbt's poc_breakdown_sk(), over
 poc_breakdown_dataset_key(): the registrations' `breakdown_dataset` expressions), and gold_block is the curated block.
 A build row of a frequency without a fact word (ops/gold_shape.yaml; GUS BDL and DBW keep periods the calendar cannot
-place as frequency X, without a date_key) is left out before the projection, as the five frequency facts leave it out,
-and counted (`rows_without_fact_frequency`). A row whose measure has no statistical subject area (dim_indicator '_U',
-an event or snapshot subject) goes to no fact: it is counted (`unassigned_rows`) and stays in the five frequency facts
-until they retire (P4 PR 7). A hand key never ends `@<frequency>` (a rule key always does), so a curated row never
+place as frequency X, without a date_key) is left out before the projection, as the five frequency facts left it out
+(retired in P4 PR 7), and counted (`rows_without_fact_frequency`). A row whose measure has no statistical subject area
+(dim_indicator '_U', an event or snapshot subject) goes to no fact: it is counted (`unassigned_rows`); since the five
+frequency facts were retired (P4 PR 7) no Gold table holds it, and gold.publish names such a KPI measure
+(`unassigned`). A hand key never ends `@<frequency>` (a rule key always does), so a curated row never
 shares a series_key with a rule row.
 
 Checks before a block is accepted (as the per-block writer): one projected row per build row, every key not null,
@@ -314,8 +315,8 @@ def fact_frequency_rows(
     inputs: list[str], frequencies: str, work_dir: Path, memory: str
 ) -> tuple[str | list[str] | None, dict[str, int]]:
     """The block's build rows of a frequency that has a fact word (ops/gold_shape.yaml), as one local file, and the
-    other rows counted by frequency: they go to no fact, as the five frequency facts never held them (GUS BDL and DBW
-    keep periods the calendar cannot place as frequency X without a date_key). None when no row is left."""
+    other rows counted by frequency: they go to no fact, as the retired five frequency facts never held them (GUS BDL
+    and DBW keep periods the calendar cannot place as frequency X without a date_key). None when no row is left."""
     from warehouse import entity
 
     files = ", ".join("'" + str(p).replace("'", "") + "'" for p in inputs)

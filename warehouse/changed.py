@@ -24,24 +24,24 @@ incrementally, except when its own code changed, it has no build properties or n
 listed in ``full_refresh`` and the build passes it as the dbt var ``full_refresh_models``
 (the model's config turns that into a full refresh of that model only).
 
-Per-block incremental models (#3204 PR B, D39; incremental_strategy ``gold_blocks``, macros/poc_incremental.sql): the
-five facts and poc_dim_series replace only the Gold blocks listed in ``changed_blocks`` (the blocks rebuilt in this
-run, and those changed after the model's last build) and delete the rows of blocks no longer registered. Their
-fingerprint leaves out the block list and the per-source macro files (the "core"), so a new source is a block
-change, not "code changed"; the block list they were built with is the property ``zohelo.build_blocks``, and a
-different list ("blocks changed") rebuilds them incrementally. Once more than half of an incremental table's counted
-rows (per-block or not, e.g. the Silver models of strategy ``silver_units``, D44) are
-position deletes ("position deletes"), it is rebuilt in full. Compaction is off (#875), so every replacement adds a
-data file and delete files, and a small block replaced every run never reaches that share: the live data and delete
-files after their last full build are the property ``zohelo.base_files``, and once more than FILE_GROWTH_LIMIT files
-were added since ("file growth"), the table is rebuilt in full too. A failed run or test does not clear the
-properties of an incremental table (it is the same table, unlike a swapped one): the next plan sees "input changed"
-for the blocks newer than its last recorded build and replaces each of them again (``since``).
+Per-block incremental models (#3204 PR B, D39; incremental_strategy ``gold_blocks``, macros/poc_incremental.sql):
+poc_dim_series and poc_dim_breakdown, _slot, _member (the five frequency facts until P4 PR 7, #3665) replace only the
+Gold blocks listed in ``changed_blocks`` (the blocks rebuilt in this run, and those changed after the model's last
+build) and delete the rows of blocks no longer registered. Their fingerprint leaves out the block list and the
+per-source macro files (the "core"), so a new source is a block change, not "code changed"; the block list they were
+built with is the property ``zohelo.build_blocks``, and a different list ("blocks changed") rebuilds them
+incrementally. Once more than half of an incremental table's counted rows (per-block or not, e.g. the Silver models of
+strategy ``silver_units``, D44) are position deletes ("position deletes"), it is rebuilt in full. Compaction is off
+(#875), so every replacement adds a data file and delete files, and a small block replaced every run never reaches that
+share: the live data and delete files after their last full build are the property ``zohelo.base_files``, and once more
+than FILE_GROWTH_LIMIT files were added since ("file growth"), the table is rebuilt in full too. A failed run or test
+does not clear the properties of an incremental table (it is the same table, unlike a swapped one): the next plan sees
+"input changed" for the blocks newer than its last recorded build and replaces each of them again (``since``).
 
 A model whose source table does not exist yet (a new source before its first Bronze load), directly or
 through other models, is left out and listed under ``waiting``. A Gold block (a model tagged ``gold_block``,
 listed by ``poc_block_models()``, macros/source_registration.sql) stops that: it waits itself, but the models that
-union the blocks (facts and dimensions) are planned as usual and read only the blocks whose table
+union the blocks (the dimensions and checks) are planned as usual and read only the blocks whose table
 exists (``poc_observations()``), so a new source's block contributes zero rows until its first run instead
 of holding back the whole Gold layer. Those blocks are listed again under ``empty_blocks``, but only when
 their own table does not exist either. A model also does not wait for a parent it declares optional (config
@@ -110,8 +110,8 @@ START_MARGIN_MS = 10 * 60 * 1000
 # Rebuild reasons after which an incremental model's rows cannot be trusted to follow its code, or (position deletes)
 # its table should be rewritten.
 FULL_REFRESH_REASONS = ("no build properties", "code changed", "table missing", "position deletes", "file growth")
-# Per-block incremental models (#3204 PR B, D39, macros/poc_incremental.sql): the facts and poc_dim_series replace
-# only the Gold blocks the plan lists in ``changed_blocks``.
+# Per-block incremental models (#3204 PR B, D39, macros/poc_incremental.sql): poc_dim_series and the breakdown
+# dimensions replace only the Gold blocks the plan lists in ``changed_blocks``.
 BLOCK_STRATEGY = "gold_blocks"  # their incremental_strategy
 BUILD_BLOCKS = "zohelo.build_blocks"  # property: digest of the block models such a model was built with
 # Position deletes pile up when blocks are replaced wholesale. In the snapshot summary total-records still counts

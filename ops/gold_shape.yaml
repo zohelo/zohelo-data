@@ -65,9 +65,8 @@ transitional_per_block_tables: [observations]
 grandfathered:
   # The 179 KPI metrics tables were deleted in P1 (#3609, D51; KPIs are semantic-layer measures, O55); the rule stays.
   metrics_models: []
-  frequency_facts: [
-    poc_fact_annual, poc_fact_daily, poc_fact_monthly, poc_fact_quarterly, poc_fact_semiannual
-  ]
+  # The five frequency facts poc_fact_annual … _daily were retired in P4 PR 7 (#3665); the rule stays.
+  frequency_facts: []
   # Tables copied per source or city; merged into one table each (transit stops, transit routes, filings).
   per_source_copies: [
     filing_gpw_ebi, filing_knf_espi, transit_routes_gtfs_gdansk, transit_routes_gtfs_krakow,
@@ -99,11 +98,6 @@ grandfathered:
   # tables outside the fixed family (`observations.<table>`, none), on 10 Dec 2026: name -> target (phase), as in
   # docs/model.md "Gold structure and naming". The rule `untyped`; a table leaves when it reaches its target.
   untyped:
-    poc_fact_annual: "subject facts fact_<subject>_annual (P4 PR 7)"
-    poc_fact_semiannual: "subject facts fact_<subject>_semiannual (P4 PR 7)"
-    poc_fact_quarterly: "subject facts fact_<subject>_quarterly (P4 PR 7)"
-    poc_fact_monthly: "subject facts fact_<subject>_monthly (P4 PR 7)"
-    poc_fact_daily: "subject facts fact_<subject>_daily (P4 PR 7)"
     parliament_sejm_votings: "fact_parliament_voting, fact_parliament_voting_member (P5)"
     senate_votes: "fact_parliament_voting, fact_parliament_voting_member (P5)"
     parliament_sejm_sitting_days: "fact_parliament_voting_sitting (P5)"

@@ -1,6 +1,8 @@
--- KPI values from the facts: the total-series observations of a published KPI's measures (gold.bridge_kpi_measure)
--- that gold.publish leaves out because their area is unmatched (`_X`, #2307). A warning, not a failure: the build
--- annotation lists the count, and gold.build_check names the source codes (unmatched_sample) to map or accept.
+-- KPI values of the curated feed (the Gold build stages less GUS's unplaced periods, frequency X: the rows
+-- warehouse/facts.py writes as the `curated:` blocks of the subject facts; P4 PR 7, #3665): the total-series
+-- observations of a published KPI's measures (gold.bridge_kpi_measure) that gold.publish leaves out because their area
+-- is unmatched (`_X`, #2307). A warning, not a failure: the build annotation lists the count, and gold.build_check
+-- names the source codes (unmatched_sample) to map or accept.
 {{ config(severity='warn') }}
 
 with members as (
@@ -13,15 +15,14 @@ with members as (
 ),
 
 facts as (
-    select series_key, measure_key, source_system, geography_key, date_key from {{ ref('poc_fact_annual') }}
-    union all
-    select series_key, measure_key, source_system, geography_key, date_key from {{ ref('poc_fact_semiannual') }}
-    union all
-    select series_key, measure_key, source_system, geography_key, date_key from {{ ref('poc_fact_quarterly') }}
-    union all
-    select series_key, measure_key, source_system, geography_key, date_key from {{ ref('poc_fact_monthly') }}
-    union all
-    select series_key, measure_key, source_system, geography_key, date_key from {{ ref('poc_fact_daily') }}
+    select
+        {{ poc_series_key() }} as series_key,
+        measure_key,
+        source_system,
+        geography_key,
+        date_key
+    from ({{ poc_observations() }}) as observations
+    where frequency <> 'X' and geography_key = '_X'
 )
 
 select

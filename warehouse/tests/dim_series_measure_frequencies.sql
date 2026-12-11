@@ -1,39 +1,17 @@
 {{ config(severity='warn') }}
--- Gold redesign P3 PR 3 (#3659, #3649): a series of gold.dim_series has one frequency, the smallest of the frequency
--- facts it stands in (poc_dim_series.sql), and measure_dimensions takes a measure's time members from
--- gold.dim_measure.frequencies. Lists the measures whose series stand in more than one frequency fact (the same
--- series_key in two of fact_annual, fact_semiannual, fact_quarterly, fact_monthly and fact_daily), with how many
--- series and which frequencies: dim_series shows only one frequency of those series. Warns on any.
+-- Gold redesign P3 PR 3 (#3659, #3649): a series of gold.dim_series has one frequency, the smallest of the frequencies
+-- it stands in (poc_dim_series.sql), and measure_dimensions takes a measure's time members from
+-- gold.dim_measure.frequencies. Lists the measures whose series stand in more than one frequency (the same series_key
+-- in two frequencies of the curated feed: the Gold build stages less GUS's unplaced periods, frequency X, which
+-- warehouse/facts.py writes into the subject facts; until P4 PR 7, #3665, two of the five frequency facts), with how
+-- many series and which frequencies: dim_series shows only one frequency of those series. Warns on any.
 with facts as (
     select distinct
-        series_key,
+        {{ poc_series_key() }} as series_key,
         measure_key,
         frequency
-    from {{ ref('poc_fact_annual') }}
-    union
-    select distinct
-        series_key,
-        measure_key,
-        frequency
-    from {{ ref('poc_fact_semiannual') }}
-    union
-    select distinct
-        series_key,
-        measure_key,
-        frequency
-    from {{ ref('poc_fact_quarterly') }}
-    union
-    select distinct
-        series_key,
-        measure_key,
-        frequency
-    from {{ ref('poc_fact_monthly') }}
-    union
-    select distinct
-        series_key,
-        measure_key,
-        frequency
-    from {{ ref('poc_fact_daily') }}
+    from ({{ poc_observations() }}) as observations
+    where frequency <> 'X'
 ),
 
 series as (

@@ -134,7 +134,7 @@ published is not "not built yet": when it cannot be read the run is deferred (v2
 | metrics[].metric | string | optional | the semantic metric (`warehouse/semantic_models/kpi/<kpi_key>.yml`), since 8 Dec 2026 |
 | metrics[].normalisation | string | optional | the table holding the ratio from the published unit to the KPI's (`gold.bridge_kpi_measure`): the fact keeps values as published (D33) |
 
-`warehouse/catalog.py` `manifest()` builds this object from the dbt semantic manifest and `kpi.csv`. Each published KPI (Gold redesign P1, #3609, decision A) defined under `warehouse/semantic_models/kpi/` names the fact of its default frequency (`gold.fact_annual` … `gold.fact_daily`), `time_column` `date_key`, `value_column` `value`, `source_column` `source_system`, the geography dimension on `geography_key`, `metric` and `normalisation`: a reader filters the fact by the metric's measures (`gold.dim_measure.kpi_keys`), total series and its own source, unit and geography level. A published KPI without a semantic model is left out. `gold.publish` (`warehouse/publish.py` `manifest_json`) writes it after a fresh `dbt parse` (the job starts without `target/`).
+`warehouse/catalog.py` `manifest()` builds this object from the dbt semantic manifest and `kpi.csv`. Each published KPI (Gold redesign P1, #3609, decision A) defined under `warehouse/semantic_models/kpi/` names the subject fact its metric reads (`table` = `gold.` + the metric's config meta `fact`: `gold.fact_<subject_area>_<frequency>` of its default frequency, e.g. `gold.fact_population_annual`; before Gold redesign P4 PR 7 (#3665) the frequency facts `gold.fact_annual` … `gold.fact_daily`, which then held the same rows; the field and its shape are unchanged), `time_column` `date_key`, `value_column` `value`, `source_column` `source_system`, the geography dimension on `geography_key`, `metric` and `normalisation`: a reader filters the fact by the curated feed (`gold_block like 'curated:%'`, as the metric does: the fact also holds the per-block feed's `rule:` blocks, whose rule keys no KPI uses), the metric's measures (`gold.dim_measure.kpi_keys`), total series and its own source, unit and geography level. A published KPI without a semantic model is left out. `gold.publish` (`warehouse/publish.py` `manifest_json`) writes it after a fresh `dbt parse` (the job starts without `target/`).
 
 ## kpi/<kpi_key>/latest.json
 
@@ -626,9 +626,9 @@ Rows by source (188 rows; 42 keys have two or more ready sources):
 | world_bank_icp | 1 | 0 | 0 | 1 |
 | zus_psz | 1 | 0 | 0 | 1 |
 
-Gold has a quarterly fact (`fact_quarterly`), and the BDL and DBW builds place monthly and quarterly periods, so
+Gold has quarterly facts (`fact_<subject_area>_quarterly`), and the BDL and DBW builds place monthly and quarterly periods, so
 LFS rates, the current account, NAMQ, job vacancies and the GUS short-term series keep their frequency; half-years
-(Eurostat minimum wages) have their own fact, `fact_semiannual` (#2743), and wait for a v2 half-year format. A label or dimension that names the measure
+(Eurostat minimum wages) have their own fact, `fact_labour_market_semiannual` (#2743), and wait for a v2 half-year format. A label or dimension that names the measure
 although it has an "ogółem" member (the market of the dwelling prices: BDL `poc_bdl_measure_positions`, DBW
 `poc_dbw_block_rules`) makes each member a measure with its own total series, so `price_m2_secondary` reads the
 secondary market directly; DBW blocks with powiaty or gminy that the slice needs only for Poland and the voivodeships

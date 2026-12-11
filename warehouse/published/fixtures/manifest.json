@@ -4,7 +4,7 @@
   "metrics": [
     {
       "kpi_key": "population",
-      "table": "gold.fact_annual",
+      "table": "gold.fact_population_annual",
       "unit_key": "persons",
       "frequency": "A",
       "time_column": "date_key",
@@ -16,7 +16,7 @@
     },
     {
       "kpi_key": "gdp_current_prices",
-      "table": "gold.fact_annual",
+      "table": "gold.fact_national_accounts_annual",
       "unit_key": "mln_ncu",
       "frequency": "A",
       "time_column": "date_key",
@@ -28,7 +28,7 @@
     },
     {
       "kpi_key": "gdp_per_capita",
-      "table": "gold.fact_annual",
+      "table": "gold.fact_national_accounts_annual",
       "unit_key": "ncu_per_person",
       "frequency": "A",
       "time_column": "date_key",
@@ -40,7 +40,7 @@
     },
     {
       "kpi_key": "gdp_volume_growth",
-      "table": "gold.fact_annual",
+      "table": "gold.fact_national_accounts_annual",
       "unit_key": "pct",
       "frequency": "A",
       "time_column": "date_key",
@@ -52,7 +52,7 @@
     },
     {
       "kpi_key": "inflation",
-      "table": "gold.fact_monthly",
+      "table": "gold.fact_prices_monthly",
       "unit_key": "pct",
       "frequency": "M",
       "time_column": "date_key",
@@ -64,7 +64,7 @@
     },
     {
       "kpi_key": "unemployment_rate",
-      "table": "gold.fact_annual",
+      "table": "gold.fact_labour_market_annual",
       "unit_key": "pct_labour_force",
       "frequency": "A",
       "time_column": "date_key",
@@ -76,7 +76,7 @@
     },
     {
       "kpi_key": "fx_rate",
-      "table": "gold.fact_daily",
+      "table": "gold.fact_external_financial_daily",
       "unit_key": "pln_per_unit",
       "frequency": "D",
       "time_column": "date_key",

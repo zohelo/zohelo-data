@@ -55,6 +55,7 @@ GOLD_ALIAS = re.compile(r"alias\s*=\s*['\"]([a-z0-9_]+)['\"]")
 STAGES = ("landing", "bronze", "silver", "gold", "semantic", "catalog", "portal")
 TEMP = re.compile(r"__dbt_(tmp|backup)$")
 RUN_PAGES = 10  # up to 1,000 finished Pipeline runs, newest first
+SHOWN_METRICS = 5  # semantic cell: the first metric names, then the count (Eurostat feeds 100+ KPI metrics)
 CATALOG_KEY = "06_published/v1/review/tables.json"  # the internal table catalog, written by gold.publish (#1130)
 
 
@@ -234,6 +235,25 @@ def semantic_models() -> dict[str, list[str]]:
     return out
 
 
+def kpi_metrics() -> dict[str, list[str]]:
+    """source_system -> the KPI metrics that read its rows (warehouse/semantic_models/kpi/*.yml, config meta kpi_key,
+    through the source's kpi_measure rows). Since Gold redesign P4 (#3665) a KPI metric is defined on a subject fact
+    that mixes sources, so the source is found through the KPI, not through the model the metric refs (#3684 review
+    N3)."""
+    from warehouse import seed_rows
+
+    metrics: dict[str, list[str]] = defaultdict(list)
+    for path in sorted((ROOT / "warehouse" / "semantic_models" / "kpi").glob("*.yml")):
+        for metric in (yaml.safe_load(path.read_text()) or {}).get("metrics") or []:
+            key = ((metric.get("config") or {}).get("meta") or {}).get("kpi_key")
+            if key:
+                metrics[key].append(metric["name"])
+    out: dict[str, set[str]] = defaultdict(set)
+    for row in seed_rows.rows("kpi_measure"):
+        out[row["source_system"]].update(metrics.get(row["kpi_key"], ()))
+    return {source: sorted(names) for source, names in out.items() if names}
+
+
 def day(moment: datetime | None) -> str:
     return moment.strftime("%d %b") if moment else "–"
 
@@ -328,6 +348,7 @@ def main(argv=None) -> int:
     silver_models = models()
     feeds = gold_feeds(silver_models)
     semantic = semantic_models()
+    by_kpi = kpi_metrics()
     client = s3()
     landing_bucket, lakehouse_bucket = req("STORAGE_LANDING_BUCKET_NAME"), req("STORAGE_LAKEHOUSE_BUCKET_NAME")
     landing = folders(client, landing_bucket, "01_landing/", 2)
@@ -436,8 +457,10 @@ def main(argv=None) -> int:
         else:
             cells["gold"] = "⬜ not modelled"
 
-        metrics = sorted({m for g in feeds.get(source, []) for m in semantic.get(g, [])})
-        cells["semantic"] = ("✅ " + ", ".join(metrics)) if metrics else "⬜ none"
+        metrics = sorted({m for g in feeds.get(source, []) for m in semantic.get(g, [])} | set(by_kpi.get(source, ())))
+        more = f", … ({len(metrics)} metrics)" if len(metrics) > SHOWN_METRICS else ""
+        shown = ", ".join(metrics[:SHOWN_METRICS]) + more
+        cells["semantic"] = ("✅ " + shown) if metrics else "⬜ none"
         # dbt-built tables of the source: its Silver models and the shared Gold they feed
         own = [f"silver.{m}" for m in silver_models.get(source, [])] + list(feeds.get(source, {}).values())
         if not own:
