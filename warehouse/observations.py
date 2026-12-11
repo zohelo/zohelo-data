@@ -54,7 +54,9 @@ part; the block keeps the version Gold already holds, if any, and stays listed a
 that fails for another reason (storage, memory) is tried once more alone with the full memory limit,
 then reported and retried by the next run. Work runs in parallel processes; finished blocks are committed in chunks,
 so a run that stops resumes where it stopped. Prints one JSON result line, with the series of the built blocks by the
-age and sex match of their breakdown (exact, broader, narrower, partial, unmapped, conflict; none: no such slot).
+age and sex match of their breakdown (exact, broader, narrower, partial, unmapped, conflict; none: no such slot), and
+where the commits' time went: per table, seconds by phase of entity_tables.replace in total and per commit, the data
+files added and deleted and the manifests held (commit_phases, also in notices of their own: #3687).
 
 Load order (owner decision O43): blocks that hold Polish regions, then blocks that hold Poland, another
 country or an aggregate such as the EU, then the rest; smaller blocks first within a group. The group of a
