@@ -300,6 +300,45 @@ def configuration(files: list[Path]) -> list[str]:
     problems += optional_parents(files)
     problems += sql_code_cases()
     problems += waiting_tests_cases()
+    problems += catalog_budget_cases()
+    return problems
+
+
+def catalog_budget_cases() -> list[str]:
+    """The R2 Data Catalog budget (#3695) stays wired in: the budget logic against a fake store
+    (catalog_budget.budget_cases), every catalog-heavy activity guarded and with a known ceiling, no source run that
+    contains a shared model build, the `dbt retry` cap, DuckDB's HTTP log in dbt and the runners in the workflows."""
+    from ingestion.common import catalog_budget
+    import run
+    from warehouse import build
+
+    problems = catalog_budget.budget_cases()
+    cfg = catalog_budget.config()
+    heavy = {*run.PLATFORM_ACTIVITIES, "gold.observations", "dev"}
+    problems += [f"catalog_budget.yaml: {a} is not guarded" for a in sorted(heavy - set(cfg["guarded"]))]
+    known = {*run.ORDER, "dev", "default"}
+    ops_scripts = {f"ops.{f.stem}" for f in (ROOT / "ops").glob("*.py") if not f.stem.startswith("_")}
+    for name in sorted({*cfg["ceilings"], *cfg["guarded"]} - known - ops_scripts):
+        problems.append(f"catalog_budget.yaml: {name} is not an activity, dev or an Ops script")
+    if not 0 < int(cfg["refuse_at"]) < int(cfg["free_per_cycle"]):
+        problems.append("catalog_budget.yaml: refuse_at must be below free_per_cycle")
+    shared = set(run.RUNS[run.SOURCE_DATAFLOW]) & {*run.PLATFORM_ACTIVITIES, "gold.observations"}
+    if shared:
+        problems.append(f"run.py: a source's full dataflow must not contain platform activities: {sorted(shared)}")
+    skipped = [{"unique_id": f"model.zohelo.m{i}", "status": "skipped"} for i in range(build.RETRY_MAX_NODES)]
+    failing = [{"unique_id": "test.zohelo.t", "status": "fail"}]
+    if build._retry_stop(failing + skipped) is None or build._retry_stop(failing + skipped[:-1]) is not None:
+        problems.append(f"warehouse/build.py: no dbt retry may re-run more than {build.RETRY_MAX_NODES} nodes")
+    profiles = (ROOT / "warehouse" / "profiles.yml").read_text()
+    project = (ROOT / "warehouse" / "dbt_project.yml").read_text()
+    if "module: warehouse.dbt_http_log" not in profiles or "catalog_requests_log()" not in project:
+        problems.append("warehouse: dbt must log DuckDB's HTTP requests (dbt_http_log plugin, catalog_requests_log)")
+    runner = "python -m ingestion.common.catalog_budget run "
+    for workflow in ("dev.yml", "ops.yml"):
+        if runner not in (ROOT / ".github" / "workflows" / workflow).read_text():
+            problems.append(f"{workflow}: scripts run through `{runner}<activity> <module>`")
+    if catalog_budget.OVERRIDE_ENV not in (ROOT / ".github" / "workflows" / "pipeline.yml").read_text():
+        problems.append(f"pipeline.yml: {catalog_budget.OVERRIDE_ENV} (the owner's override) is not set")
     return problems
 
 

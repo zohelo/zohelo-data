@@ -464,6 +464,11 @@ def main(argv: list[str] | None = None) -> int:
         args.filter, args.max_items, args.parallel_jobs, args.job_index, args.parallel_downloads, args.budget_minutes
     )
     print(json.dumps({"pipeline": args.source, "activity": args.activity, **vars(params)}), flush=True)
+    from ingestion.common import catalog_budget
+
+    # R2 Data Catalog budget (#3695): the activity's ceiling, and a refusal near the cycle's free million.
+    if not catalog_budget.guard(args.source, args.activity, params.filter):
+        return 3
     try:
         return int(func(params) or 0)
     except (Exception, SystemExit) as error:
@@ -481,23 +486,19 @@ RECEIPTS_REPORTED = 1000  # receipt reads in one activity at or above which the 
 def _annotate_throttling(source: str, activity: str) -> None:
     """Storage requests R2 throttled in this activity (#2985): a notice when every one went through
     after waiting, a warning when one was given up. Nothing when no request was throttled. Then the R2 Data
-    Catalog requests the activity sent, by kind, and the Landing receipts read from R2 and from memory, for an
-    activity that read many (#3133)."""
+    Catalog requests the activity sent, pyiceberg and DuckDB by kind, also added to the cycle's budget (#3695), and
+    the Landing receipts read from R2 and from memory, for an activity that read many (#3133)."""
     r2 = sys.modules.get("ingestion.common.r2")
     report = r2.THROTTLE.report() if r2 else {}
     if report:
         from ingestion.common.report import annotate
 
         annotate("warning" if report["gave_up"] else "notice", f"{source} {activity} storage throttling", report)
-    calls = dict(sorted(r2.CATALOG_CALLS.items())) if r2 else {}
-    if calls:  # R2 Data Catalog requests of this process (#3133); DuckDB's own are not counted
-        from ingestion.common.report import annotate, step_summary
+    if r2:  # R2 Data Catalog requests of this activity, pyiceberg and DuckDB (#3133, #3695), added to the budget
+        from ingestion.common import catalog_budget
 
-        summary = {"total": sum(calls.values()), **calls}
-        annotate("notice", f"{source} {activity} catalog calls", summary)
-        step_summary(
-            f"## {source} {activity} · R2 Data Catalog calls\n\n```json\n{json.dumps(summary, indent=2)}\n```\n"
-        )
+        catalog_budget.annotate_counts(source, activity)
+        catalog_budget.finish(source, activity)
     reads = dict(r2.RECEIPT_READS) if r2 else {}
     if sum(reads.values()) >= RECEIPTS_REPORTED:  # Landing receipts read once per process (#3133)
         from ingestion.common.report import annotate

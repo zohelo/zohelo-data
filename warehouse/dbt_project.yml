@@ -23,6 +23,9 @@ models:
       # A trial sets gold_stage_schema to a zz_dev_ scratch namespace, as gold_schema for the gold folder.
       +schema: "{{ var('gold_stage_schema', 'gold_stage') }}"
 
+# DuckDB's requests to the R2 Data Catalog in this command, for the activity's count and budget (#3695).
+on-run-end: ["{{ catalog_requests_log() }}"]
+
 # Seeds: owner-readable code lists (warehouse/seeds/*.csv), built into the Gold namespace.
 seeds:
   zohelo:

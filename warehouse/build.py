@@ -8,7 +8,9 @@ GUS BDL observations are not dbt models: their loaders write Silver per entity (
 warehouse/entity/). A build whose failed models all failed on transient catalog errors (the rate limit, HTTP
 429, or an Iceberg commit that does not yet see a table the build just created, #2574) is
 resumed with `dbt retry` after declared waits, with fewer threads, and after them again while each retry
-re-runs fewer nodes, up to a retry count and a deadline (#2618); failing data tests do not prevent that (#2789).
+re-runs fewer nodes, up to a retry count and a deadline (#2618); failing data tests do not prevent that (#2789). No
+retry re-runs more than `retry_max_nodes` failed and skipped nodes, and none is sent once the activity reached its
+R2 Data Catalog ceiling (#3695).
 Target prod writes to the silver/gold namespaces; results (models, tests, failures) are
 published per build as an annotation (GitHub keeps the first 10 per step) and in the step
 summary (all builds).
@@ -195,14 +197,23 @@ def _for_annotation(summary: dict, shown: int = MAX_FAILURES_SHOWN) -> dict:
 
 
 RESULTS = PROJECT / "target" / "run_results.json"
+# DuckDB's requests to the R2 Data Catalog in one dbt command (#3695): the plugin warehouse/dbt_http_log.py turns on
+# DuckDB's HTTP log before the ATTACH, and the on-run-end hook catalog_requests_log writes them here.
+CATALOG_REQUESTS = PROJECT / "target" / "catalog_requests.json"
 
 
 def _dbt(command: list[str]) -> tuple[int, list[dict], str]:
     """Run one dbt command; returns its exit code, the results it wrote and its output tail.
-    `dbt retry` reads the previous run_results.json, so only results newer than the start count."""
+    `dbt retry` reads the previous run_results.json, so only results newer than the start count.
+    DuckDB's catalog requests of the command are added to r2.DUCKDB_CATALOG_CALLS."""
+    from ingestion.common import catalog_budget, r2
+
     started = time.time()
-    completed = subprocess.run(command, cwd=PROJECT, env={**os.environ}, text=True, capture_output=True)
+    CATALOG_REQUESTS.unlink(missing_ok=True)
+    env = {**os.environ, catalog_budget.REQUESTS_FILE_ENV: str(CATALOG_REQUESTS)}
+    completed = subprocess.run(command, cwd=PROJECT, env=env, text=True, capture_output=True)
     print(completed.stdout[-20000:], completed.stderr[-5000:], sep="\n", flush=True)
+    r2.add_catalog_calls(catalog_budget.requests_file(CATALOG_REQUESTS), duckdb=True)
     results = []
     if RESULTS.exists() and RESULTS.stat().st_mtime >= started:
         results = json.loads(RESULTS.read_text()).get("results", [])
@@ -237,6 +248,27 @@ def _retry_threads(results: list[dict]) -> int:
     """Threads of a retry: one after a commit failure (no concurrent commits), else fewer than the build's."""
     commit = any(r["status"] in FAILED and COMMIT_FAILED in str(r.get("message")) for r in results)
     return COMMIT_RETRY_THREADS if commit else RATE_LIMIT_THREADS
+
+
+RETRY_MAX_NODES = int(_RETRY["retry_max_nodes"])
+
+
+def _rerun_nodes(results: list[dict]) -> int:
+    """The nodes `dbt retry` would run again: the failed and the skipped ones."""
+    return sum(1 for r in results if r["status"] in FAILED or r["status"] == "skipped")
+
+
+def _retry_stop(results: list[dict]) -> dict | None:
+    """Why no `dbt retry` is sent (#3695), or None: too many nodes to run again (one failing test before a shared
+    model skipped about 240 nodes, each retry re-ran them all), or the activity's catalog ceiling reached."""
+    from ingestion.common import catalog_budget
+
+    nodes = _rerun_nodes(results)
+    if nodes > RETRY_MAX_NODES:
+        return {"reason": "too many nodes to run again", "nodes": nodes, "retry_max_nodes": RETRY_MAX_NODES}
+    if catalog_budget.ceiling_reached():
+        return {"reason": "catalog ceiling reached", **catalog_budget.requests_so_far()}
+    return None
 
 
 def _next_wait(retries: list[dict], elapsed_s: float) -> float | None:
@@ -281,7 +313,11 @@ def build_once(
     # arguments and writes results for those nodes only; they replace the earlier ones.
     latest = {r["unique_id"]: r for r in results}
     retries = []
+    retry_stopped = None
     while returncode != 0 and _transient_only(list(latest.values())):
+        retry_stopped = _retry_stop(list(latest.values()))
+        if retry_stopped is not None:
+            break
         wait = _next_wait(retries, time.time() - _PROCESS_START)
         if wait is None:
             break
@@ -308,6 +344,8 @@ def build_once(
     }
     if retries:
         summary["transient_retries"] = retries
+    if retry_stopped:
+        summary["retry_stopped"] = retry_stopped
     for r in results:
         summary["by_status"][r["status"]] = summary["by_status"].get(r["status"], 0) + 1
         if r["status"] in FAILED:
