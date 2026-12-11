@@ -54,7 +54,9 @@ part; the block keeps the version Gold already holds, if any, and stays listed a
 that fails for another reason (storage, memory) is tried once more alone with the full memory limit,
 then reported and retried by the next run. Work runs in parallel processes; finished blocks are committed in chunks,
 so a run that stops resumes where it stopped. Prints one JSON result line, with the series of the built blocks by the
-age and sex match of their breakdown (exact, broader, narrower, partial, unmapped, conflict; none: no such slot).
+age and sex match of their breakdown (exact, broader, narrower, partial, unmapped, conflict; none: no such slot), and
+where the commits' time went: per table, seconds by phase of entity_tables.replace in total and per commit, the data
+files added and deleted and the manifests held (commit_phases, also in notices of their own: #3687).
 
 Load order (owner decision O43): blocks that hold Polish regions, then blocks that hold Poland, another
 country or an aggregate such as the EU, then the rest; smaller blocks first within a group. The group of a
@@ -1815,7 +1817,25 @@ def run(argv=None) -> dict[str, Any]:
         # files, of which waiting for throttled requests); with `commit_seconds` they show where a run's time goes
         phase_seconds: dict[str, float] = {}
         commit_seconds = 0.0
+        # per table, what its commits cost by phase (et.PHASES) and the data files they added and deleted; and the
+        # wall seconds of commit() by step (prepare: the subject facts loaded, created or evolved; the tables before
+        # measures side by side; measures; the rejections)
+        commit_tables: dict[str, dict[str, Any]] = {}
+        commit_wall = {"calls": 0, "prepare": 0.0, "parallel": 0.0, "measures": 0.0, "rejections": 0.0}
         last_commit = time.monotonic()
+
+        def count_commit(table_id: tuple[str, str], result: dict[str, Any]) -> None:
+            item = commit_tables.setdefault(
+                table_id[1],
+                {"commits": 0, "attempts": 0, "data_files_added": 0, "data_files_deleted": 0, "manifests": None}
+                | {"seconds": dict.fromkeys(et.PHASES, 0.0)},
+            )
+            for key in ("commits", "attempts", "data_files_added", "data_files_deleted"):
+                item[key] += result[key]
+            for phase, seconds in result["seconds"].items():
+                item["seconds"][phase] += seconds
+            if result["manifests"] is not None:
+                item["manifests"] = result["manifests"]
 
         def commit(removed: list[str] | None = None) -> None:
             nonlocal pending, last_commit, commit_seconds
@@ -1852,10 +1872,18 @@ def run(argv=None) -> dict[str, Any]:
                 if wanted:
                     (last if name == "measures" else commits).append((ids[name], ENTITY, wanted))
             operation = f"{source}-gold-observations"
+            step = time.monotonic()
+            commit_wall["prepare"] += step - commit_started
             with ThreadPoolExecutor(max_workers=COMMIT_THREADS) as pool:
-                list(pool.map(lambda c: et.replace(cat, c[0], c[1], c[2], [c[1]], operation), commits))
+                results = list(pool.map(lambda c: et.replace(cat, c[0], c[1], c[2], [c[1]], operation), commits))
+            for (table_id, _, _), result in zip(commits, results, strict=True):
+                count_commit(table_id, result)
+            commit_wall["parallel"] += time.monotonic() - step
+            step = time.monotonic()
             for table_id, column, wanted in last:
-                et.replace(cat, table_id, column, wanted, [column], operation)
+                count_commit(table_id, et.replace(cat, table_id, column, wanted, [column], operation))
+            commit_wall["measures"] += time.monotonic() - step
+            step = time.monotonic()
             bf.record_rejections(
                 cat,
                 rejected_id,
@@ -1871,6 +1899,8 @@ def run(argv=None) -> dict[str, Any]:
                     for r in bad
                 ],
             )
+            commit_wall["rejections"] += time.monotonic() - step
+            commit_wall["calls"] += 1
             built.extend(r for r in pending if r["status"] == "ok")  # in Gold only once committed
             pending, last_commit = [], time.monotonic()
             commit_seconds += last_commit - commit_started
@@ -2007,6 +2037,12 @@ def run(argv=None) -> dict[str, Any]:
         "slowest": [list(s) for s in sorted(slowest, reverse=True)[:5]],
         "worker_seconds": {phase: round(seconds) for phase, seconds in sorted(phase_seconds.items())},
         "commit_seconds": round(commit_seconds),
+        "commit_wall": {k: round(v, 1) for k, v in commit_wall.items()},
+        # table seconds summed over the tables (the tables before measures are committed side by side)
+        "commit_phase_seconds": {
+            phase: round(sum(t["seconds"][phase] for t in commit_tables.values()), 1) for phase in et.PHASES
+        },
+        "commit_phases": commit_phases(commit_tables),
         "minutes": round(minutes, 1),
         "rows_per_minute": round(totals["rows"] / minutes) if minutes else 0,
         "series_by_age_match": dict(sorted(matches_by["age"].items())),
@@ -2016,12 +2052,61 @@ def run(argv=None) -> dict[str, Any]:
         summary["not_loaded"] = not_loaded
     print(json.dumps(summary, sort_keys=True), flush=True)
     clean_run = left == 0 and not rejected_now and not removal_refused
-    annotate("notice" if clean_run else "warning", f"{source} gold observations", summary)
+    # the per-table phases have notices of their own: with them the summary would pass the annotation limit
+    annotate(
+        "notice" if clean_run else "warning",
+        f"{source} gold observations",
+        {k: v for k, v in summary.items() if k != "commit_phases"},
+    )
+    annotate_commit_phases(source, summary["commit_phases"])
     covered = coverage(source, p, built, set() if removal_refused else set(p["gone"]))
     if only is not None:
         covered["filter"] = sorted(only)[:10]  # the numbers are the source's, whatever the filter
     annotate("notice", f"{source} gold coverage", covered)
     return {**summary, "coverage": covered}
+
+
+def commit_phases(tables: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    """Per table: commits, attempts, data files added and deleted, manifests after the last commit, and seconds by
+    phase (et.PHASES) in total and per commit."""
+    out = {}
+    for name, item in sorted(tables.items()):
+        n = item["commits"]
+        out[name] = {
+            **{k: item[k] for k in ("commits", "attempts", "data_files_added", "data_files_deleted", "manifests")},
+            "seconds": {phase: round(item["seconds"][phase], 1) for phase in et.PHASES},
+            "mean_seconds": {phase: round(item["seconds"][phase] / n, 2) for phase in et.PHASES} if n else {},
+        }
+    return out
+
+
+COMMIT_PHASES_NOTICE = 3600  # characters of one commit phases notice (report.ANNOTATION_LIMIT is 3900)
+
+
+def annotate_commit_phases(source: str, phases: dict[str, dict[str, Any]]) -> None:
+    """The per-table commit phases as notices, as many as the annotation limit needs: per table [commits,
+    attempts, data files added, deleted, manifests, [total seconds by phase], [mean seconds by phase]]."""
+    rows = {
+        name: [
+            t["commits"],
+            t["attempts"],
+            t["data_files_added"],
+            t["data_files_deleted"],
+            t["manifests"],
+            [round(t["seconds"][p]) for p in et.PHASES],
+            [t["mean_seconds"].get(p, 0) for p in et.PHASES],
+        ]
+        for name, t in phases.items()
+    }
+    head = {"columns": ["commits", "attempts", "files_added", "files_deleted", "manifests", "seconds", "mean_seconds"]}
+    head["phases"] = list(et.PHASES)
+    parts: list[dict[str, Any]] = []
+    for name, row in rows.items():
+        if not parts or len(json.dumps({**head, "tables": {**parts[-1], name: row}})) > COMMIT_PHASES_NOTICE:
+            parts.append({})
+        parts[-1][name] = row
+    for number, part in enumerate(parts, 1):
+        annotate("notice", f"{source} gold commit phases {number}/{len(parts)}", {**head, "tables": part})
 
 
 def main(argv=None) -> int:

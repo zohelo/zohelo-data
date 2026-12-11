@@ -76,6 +76,16 @@ def _data_files(table, uris: list[str], stats_columns: list[str]):
         return list(pool.map(one, uris))
 
 
+# Phases of a replace (seconds, summed over its chunks and attempts; Gold P4 #3665, the commit-bound Eurostat load):
+# load: the table's metadata from the catalog; state: its file list (manifest list and every manifest); footers: the
+# new files' Parquet footers; delete: the files of the replaced entities dropped (manifests read, then the delete
+# snapshot's manifests and manifest list written); append: the new files' manifest and manifest list written;
+# catalog: the commit request (with PyIceberg's own retries after a conflict); recheck: the next attempt's reload and
+# file list after a commit, which finds nothing left to do; verify: the table reloaded once more, its file list checked
+# and its manifests counted; retry_wait: pauses before an attempt is repeated.
+PHASES = ("load", "state", "footers", "delete", "append", "catalog", "recheck", "verify", "retry_wait")
+
+
 def replace(
     cat,
     table_id: tuple[str, str],
@@ -84,36 +94,57 @@ def replace(
     stats_columns: list[str],
     operation: str,
     chunk_size: int = CHUNK,
-) -> dict[str, int]:
+) -> dict[str, Any]:
     """Make each entity in ``wanted`` hold exactly the given file URIs (an empty list removes it).
 
     Entities already holding exactly those files are skipped, so a rerun, or a retry after a
-    lost commit response, changes nothing. Returns counts of entities replaced and skipped."""
-    replaced = skipped = 0
+    lost commit response, changes nothing. Returns counts of entities replaced and skipped, the
+    commits made, the seconds by phase (PHASES), and the data files the commits added and deleted
+    (from their snapshot summaries) and the manifests the table held after the last commit."""
+    replaced = skipped = commits = attempts = added = deleted = 0
+    manifests: int | None = None
+    seconds = dict.fromkeys(PHASES, 0.0)
+
+    def timed(phase: str, started: float) -> float:
+        now = time.monotonic()
+        seconds[phase] += now - started
+        return now
+
     entities = sorted(wanted)
     for start in range(0, len(entities), chunk_size):
         chunk = entities[start : start + chunk_size]
         first = None
+        recheck = False  # the attempt after a commit only finds that nothing is left to do
         for attempt in range(len(bf.RETRY_DELAYS) + 1):
+            mark = time.monotonic()
             table = bf.retry(lambda: cat.load_table(table_id), "load_table")
+            mark = timed("recheck" if recheck else "load", mark)
             held = state(table, entity_column)
+            mark = timed("recheck" if recheck else "state", mark)
             todo = [e for e in chunk if set(held.get(e, {}).get("paths", [])) != set(wanted[e])]
             first = todo if first is None else first
             if not todo:
                 break
             files = _data_files(table, [u for e in todo for u in wanted[e]], stats_columns)
+            mark = timed("footers", mark)
             gone = [e for e in todo if e in held]
+            before = {s.snapshot_id for s in table.metadata.snapshots}
+            attempts += 1
             try:
-                with table.transaction() as tx:
-                    if gone:
-                        tx.delete(In(entity_column, gone))
-                    if files:
-                        with tx.update_snapshot(
-                            snapshot_properties={"zohelo.operation": operation}
-                        ).fast_append() as add:
-                            for data_file in files:
-                                add.append_data_file(data_file)
+                # the context manager's work in steps, to time them: it commits on a clean exit only, as here
+                tx = table.transaction()
+                if gone:
+                    tx.delete(In(entity_column, gone))
+                mark = timed("delete", mark)
+                if files:
+                    with tx.update_snapshot(snapshot_properties={"zohelo.operation": operation}).fast_append() as add:
+                        for data_file in files:
+                            add.append_data_file(data_file)
+                mark = timed("append", mark)
+                committed = tx.commit_transaction()
+                mark = timed("catalog", mark)
             except Exception as exc:  # a lost response or a lost race is re-checked against the table
+                timed("catalog", mark)  # the unfinished step of an attempt that raised is counted as catalog
                 # ValidationException: after a commit conflict PyIceberg retries by itself and first checks that no
                 # files matching the delete were added since the attempt began. Files of these entities committed in
                 # between (this attempt's own commit answered as a conflict, or another writer's) fail that check
@@ -124,14 +155,40 @@ def replace(
                     raise
                 status = {"status": "commit_retry", "table": ".".join(table_id), "attempt": attempt + 1}
                 print(json.dumps({**status, "error": type(exc).__name__}), flush=True)  # in the job log
+                mark = time.monotonic()
                 time.sleep(bf.RETRY_DELAYS[attempt])
-        held = state(bf.retry(lambda: cat.load_table(table_id), "load_table"), entity_column)
+                timed("retry_wait", mark)
+                continue
+            commits += 1
+            recheck = True
+            for snapshot in committed.metadata.snapshots:
+                if snapshot.snapshot_id not in before and snapshot.summary is not None:
+                    added += int(snapshot.summary.get("added-data-files") or 0)
+                    deleted += int(snapshot.summary.get("deleted-data-files") or 0)
+        mark = time.monotonic()
+        verified = bf.retry(lambda: cat.load_table(table_id), "load_table")
+        held = state(verified, entity_column)
         wrong = [e for e in chunk if set(held.get(e, {}).get("paths", [])) != set(wanted[e])]
         if wrong:
             raise RuntimeError(f"{'.'.join(table_id)}: entities not as intended after commit: {wrong[:5]}")
+        if first and verified.current_snapshot() is not None:
+            try:  # a measure only (one small read): a failed read leaves it unknown and never stops a load
+                manifests = len(verified.current_snapshot().manifests(verified.io))
+            except Exception:
+                manifests = None
+        timed("verify", mark)
         replaced += len(first)
         skipped += len(chunk) - len(first)
-    return {"replaced": replaced, "skipped": skipped}
+    return {
+        "replaced": replaced,
+        "skipped": skipped,
+        "commits": commits,
+        "attempts": attempts,
+        "seconds": seconds,
+        "data_files_added": added,
+        "data_files_deleted": deleted,
+        "manifests": manifests,
+    }
 
 
 def configure(table_id: tuple[str, str]) -> dict[str, Any]:
