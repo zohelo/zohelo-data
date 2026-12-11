@@ -584,6 +584,35 @@ semantic_models:
       - {name: value_avg_health_monthly, agg: average, expr: value}
       - {name: points_health_monthly, agg: count, expr: value}
 
+  - name: fact_health_weekly
+    description: >-
+      Health, weekly (gold.fact_health_weekly): one row per series and period, values and units as
+      published (D33), feeds rule: and curated: in gold_block. A sum or average is meaningful only for ONE source, ONE
+      unit and ONE geography level.
+    model: ref('fact_health_weekly')
+    defaults: {agg_time_dimension: period_start}
+    entities:
+      - {name: observation_health_weekly, type: primary, expr: "series_key || '|' || date_key"}
+      - {name: series, type: foreign, expr: series_key}
+      - {name: measure, type: foreign, expr: measure_key}
+      - {name: geography, type: foreign, expr: geography_key}
+      - {name: breakdown, type: foreign, expr: breakdown_sk}
+    dimensions:
+      - {name: period_start, type: time, expr: date_key, type_params: {time_granularity: day}}
+      - {name: source_system, type: categorical}
+      - {name: geography_key, type: categorical}
+      - {name: observation_status_key, type: categorical}
+      - {name: unit_key, type: categorical}
+      - {name: gold_block, type: categorical}
+    measures:
+      - {name: value_sum_health_weekly, agg: sum, expr: value}
+      - name: value_stock_health_weekly
+        agg: sum
+        expr: value
+        non_additive_dimension: {name: period_start, window_choice: max}
+      - {name: value_avg_health_weekly, agg: average, expr: value}
+      - {name: points_health_weekly, agg: count, expr: value}
+
   - name: fact_housing_territory_annual
     description: >-
       Housing and territory, annual (gold.fact_housing_territory_annual): one row per series and period, values and units as
@@ -1018,6 +1047,35 @@ semantic_models:
         non_additive_dimension: {name: period_start, window_choice: max}
       - {name: value_avg_population_monthly, agg: average, expr: value}
       - {name: points_population_monthly, agg: count, expr: value}
+
+  - name: fact_population_quarterly
+    description: >-
+      Population, quarterly (gold.fact_population_quarterly): one row per series and period, values and units as
+      published (D33), feeds rule: and curated: in gold_block. A sum or average is meaningful only for ONE source, ONE
+      unit and ONE geography level.
+    model: ref('fact_population_quarterly')
+    defaults: {agg_time_dimension: period_start}
+    entities:
+      - {name: observation_population_quarterly, type: primary, expr: "series_key || '|' || date_key"}
+      - {name: series, type: foreign, expr: series_key}
+      - {name: measure, type: foreign, expr: measure_key}
+      - {name: geography, type: foreign, expr: geography_key}
+      - {name: breakdown, type: foreign, expr: breakdown_sk}
+    dimensions:
+      - {name: period_start, type: time, expr: date_key, type_params: {time_granularity: day}}
+      - {name: source_system, type: categorical}
+      - {name: geography_key, type: categorical}
+      - {name: observation_status_key, type: categorical}
+      - {name: unit_key, type: categorical}
+      - {name: gold_block, type: categorical}
+    measures:
+      - {name: value_sum_population_quarterly, agg: sum, expr: value}
+      - name: value_stock_population_quarterly
+        agg: sum
+        expr: value
+        non_additive_dimension: {name: period_start, window_choice: max}
+      - {name: value_avg_population_quarterly, agg: average, expr: value}
+      - {name: points_population_quarterly, agg: count, expr: value}
 
   - name: fact_population_weekly
     description: >-
