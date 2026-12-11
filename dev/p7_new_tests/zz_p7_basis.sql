@@ -9,6 +9,7 @@ select
     observation_status_key,
     source_system,
     block_id,
+    period_label,
     gold_block
 from ({{ poc_observations() }}) as observations
 where frequency <> 'X'

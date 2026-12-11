@@ -280,7 +280,7 @@ def tests_check(waiting: list[str]) -> dict:
         # the basis: the old facts' rows against the build stages' (the rows facts.py writes as curated: blocks)
         cols = (
             "series_key, measure_key, geography_key, cast(date_key as date) as date_key, frequency, "
-            "cast(value as double) as value, observation_status_key, source_system, block_id, gold_block"
+            "cast(value as double) as value, observation_status_key, source_system, block_id, period_label, gold_block"
         )
         old_union = " union all ".join(f'select {cols} from "r2"."gold"."{t}"' for t in OLD_FACTS)
         t0 = time.time()
