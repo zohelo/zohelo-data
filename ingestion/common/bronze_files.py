@@ -250,6 +250,30 @@ def rejected_hashes(cat, table_id: tuple[str, str]) -> set[str]:
     return set(table.scan(selected_fields=("raw_sha256",)).to_arrow().column("raw_sha256").to_pylist())
 
 
+def rejected_hash_errors(cat, table_id: tuple[str, str]) -> dict[str, str]:
+    """As rejected_hashes, with the error of each: raw SHA-256 (or key) -> the error of its newest record (a key
+    recorded again, e.g. after a retry, holds the verdict of its last check)."""
+    try:
+        table = cat.load_table(table_id)
+    except NoSuchTableError:
+        return {}
+    if table.current_snapshot() is None:
+        return {}
+    data = table.scan(selected_fields=("raw_sha256", "error", "recorded_at")).to_arrow()
+    newest: dict[str, tuple[Any, str]] = {}
+    for key, error, at in zip(
+        data.column("raw_sha256").to_pylist(),
+        data.column("error").to_pylist(),
+        data.column("recorded_at").to_pylist(),
+        strict=True,
+    ):
+        held = newest.get(key)
+        stamp = at or datetime.min.replace(tzinfo=UTC)
+        if held is None or stamp >= held[0]:
+            newest[key] = (stamp, error or "")
+    return {key: error for key, (_, error) in newest.items()}
+
+
 def rejected_pairs(cat, table_id: tuple[str, str], entity_column: str = "entity") -> set[tuple[str, str]]:
     """(entity, raw SHA-256) of every rejected Landing file (see loaded_pairs)."""
     try:
