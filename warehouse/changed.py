@@ -82,6 +82,7 @@ from warehouse import seed_rows
 
 PROJECT = Path(__file__).resolve().parent
 BLOCK_TAG = "gold_block"  # a Gold block: its children read it only when its table exists
+OBSERVATIONS_MACRO = "poc_observations"  # macros/poc_blocks.sql: reads a waiting block (no table) as zero rows
 OPTIONAL_PARENTS = "optional_parents"  # config meta: parents (model names) a model reads only when they exist
 BUILT_FROM = "zohelo.built_from_ms"
 FINGERPRINT = "zohelo.build_fingerprint"
@@ -652,16 +653,87 @@ def waiting_tests(meta: dict[str, Any], waiting: Iterable[str]) -> dict[str, str
 
     dbt selects a test as soon as one of its parents is selected (eager indirect selection), so a test that joins
     a waiting model to a shared one (a relationships test to a reference table, a singular test over several
-    sources) would run when the shared model is rebuilt, against a table that does not exist yet (#2948)."""
+    sources) would run when the shared model is rebuilt, against a table that does not exist yet (#2948).
+
+    A waiting Gold block (tag BLOCK_TAG) does not hold back a test that reads the blocks through
+    ``poc_observations()`` (OBSERVATIONS_MACRO among its macros) and does not ref the block itself: that macro reads
+    a block without a table as zero rows (the plan's ``empty_blocks``, the dbt var ``waiting_blocks``), exactly as
+    for the models that union the blocks, which a waiting block does not hold back either (plan()). Otherwise the
+    Gold gates that read every block (tests/fact_grain.sql, kpi_value_range.sql, fact_keys.sql, …; P4 PR 7, #3691)
+    would be left out of every build while any one new source waits for its first load. Any other waiting parent,
+    or a block the test refs by name, still holds it back. Cases: WAITING_TESTS_CASES (ops/repo_check.py)."""
     names = set(waiting)
     held = {
-        uid for uid, node in meta["nodes"].items() if node.get("resource_type") == "model" and node["name"] in names
-    }
-    return {
-        uid: node["name"]
+        uid: BLOCK_TAG in node.get("tags", [])
         for uid, node in meta["nodes"].items()
-        if node.get("resource_type") == "test" and held & set(node.get("depends_on", {}).get("nodes", []))
+        if node.get("resource_type") == "model" and node["name"] in names
     }
+    out = {}
+    for uid, node in meta["nodes"].items():
+        if node.get("resource_type") != "test":
+            continue
+        depends = node.get("depends_on", {})
+        reads = held.keys() & set(depends.get("nodes", []))
+        if any(m.rsplit(".", 1)[-1] == OBSERVATIONS_MACRO for m in depends.get("macros", [])):
+            code = node.get("raw_code") or ""
+            reads = {
+                p
+                for p in reads
+                if not held[p] or re.search(r"\bref\(\s*['\"]" + re.escape(meta["nodes"][p]["name"]) + "['\"]", code)
+            }
+        if reads:
+            out[uid] = node["name"]
+    return out
+
+
+def _case_meta(models: dict[str, bool], tests: dict[str, tuple[list[str], bool, str]]) -> dict[str, Any]:
+    """A minimal manifest for WAITING_TESTS_CASES: model name → is a Gold block; test name → (the models it
+    depends on, whether it calls poc_observations(), its raw code)."""
+    nodes: dict[str, Any] = {
+        f"model.p.{name}": {"resource_type": "model", "name": name, "tags": [BLOCK_TAG] if block else []}
+        for name, block in models.items()
+    }
+    for name, (parents, observations, code) in tests.items():
+        nodes[f"test.p.{name}"] = {
+            "resource_type": "test",
+            "name": name,
+            "raw_code": code,
+            "depends_on": {
+                "nodes": [f"model.p.{p}" for p in parents],
+                "macros": [f"macro.p.{OBSERVATIONS_MACRO}"] if observations else [],
+            },
+        }
+    return {"nodes": nodes}
+
+
+_CASE = _case_meta(
+    {"poc_build_a": True, "poc_build_b": True, "silver_new": False, "poc_dim_series": False},
+    {
+        # every block through poc_observations(), and a shared dimension: runs while a block waits
+        "fact_grain": (["poc_build_a", "poc_build_b", "poc_dim_series"], True, "from ({{ poc_observations() }})"),
+        # a block read directly (a column test of the block, a singular test that refs it): held back
+        "not_null_poc_build_b_value": (["poc_build_b"], False, "{{ test_not_null(**_dbt_generic_test_kwargs) }}"),
+        "b_complete": (["poc_build_b", "poc_build_a"], True, "{{ poc_observations() }} join {{ ref('poc_build_b') }}"),
+        # a waiting model that is not a Gold block: held back even through poc_observations()
+        "mixed": (
+            ["poc_build_a", "poc_build_b", "silver_new"],
+            True,
+            "{{ poc_observations() }} {{ ref('silver_new') }}",
+        ),
+        "silver_only": (["silver_new"], False, "select * from {{ ref('silver_new') }}"),
+        "dims": (["poc_dim_series"], False, "select * from {{ ref('poc_dim_series') }}"),
+    },
+)
+# waiting_tests() cases that ops/repo_check.py asserts (`configuration`, waiting_tests_cases): (manifest, waiting
+# model names, the test names held back).
+WAITING_TESTS_CASES = [
+    (_CASE, [], []),
+    (_CASE, ["poc_build_b"], ["b_complete", "not_null_poc_build_b_value"]),
+    (_CASE, ["poc_build_a"], []),
+    (_CASE, ["silver_new"], ["mixed", "silver_only"]),
+    (_CASE, ["poc_build_b", "silver_new"], ["b_complete", "mixed", "not_null_poc_build_b_value", "silver_only"]),
+    (_CASE, ["poc_dim_series"], ["dims", "fact_grain"]),
+]
 
 
 TEST_OK = ("pass", "warn")  # dbt test statuses that leave a model trusted

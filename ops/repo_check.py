@@ -299,6 +299,7 @@ def configuration(files: list[Path]) -> list[str]:
     problems += source_declarations(files)
     problems += optional_parents(files)
     problems += sql_code_cases()
+    problems += waiting_tests_cases()
     return problems
 
 
@@ -323,6 +324,22 @@ def sql_code_cases() -> list[str]:
     for text in changed.SQL_CODE_NONE:
         if changed.sql_code(text) is not None:
             problems.append(f"warehouse/changed.py: sql_code() must read {text!r} as None (count the bytes)")
+    return problems
+
+
+def waiting_tests_cases() -> list[str]:
+    """warehouse/changed.py waiting_tests() picks the data tests the changed-only build leaves out while models wait;
+    one held back wrongly drops a Gold gate from every build (P4 PR 7 review, #3691), one let through wrongly runs
+    against a table that does not exist (#2948). Asserts the cases listed next to it (WAITING_TESTS_CASES)."""
+    from warehouse import changed
+
+    problems = []
+    for meta, waiting, expected in changed.WAITING_TESTS_CASES:
+        got = sorted(changed.waiting_tests(meta, waiting).values())
+        if got != sorted(expected):
+            problems.append(
+                f"warehouse/changed.py: waiting_tests() with {waiting} holds back {got}, not {sorted(expected)}"
+            )
     return problems
 
 
@@ -2037,6 +2054,27 @@ def base_gold_shape() -> dict | None:
     return (yaml.safe_load(shown.stdout) or {}) if shown.returncode == 0 else None
 
 
+FACT_FREQUENCIES = re.compile(r"\{%-?\s*set\s+fact_frequencies\s*=\s*\[([^\]]*)\]")
+
+
+def fact_frequency_lists(files: list[Path], frequencies: list[str]) -> list[str]:
+    """The data tests over the curated feed (poc_observations(); P4 PR 7, #3691) keep the rows of a frequency with a
+    fact word in a Jinja list `fact_frequencies`: it lists exactly the codes of subject_fact_frequencies, the rows
+    warehouse/facts.py places in a subject fact (dbt cannot read ops/gold_shape.yaml, and a shared macro would
+    rebuild every model)."""
+    problems = []
+    for f in files:
+        if f.parent != Path("warehouse/tests") or f.suffix != ".sql" or not (ROOT / f).is_file():
+            continue
+        for match in FACT_FREQUENCIES.finditer((ROOT / f).read_text(encoding="utf-8")):
+            listed = re.findall(r"'([^']*)'", match.group(1))
+            if sorted(listed) != sorted(frequencies) or len(set(listed)) != len(listed):
+                problems.append(
+                    f"{f}: fact_frequencies {listed} is not {GOLD_SHAPE} subject_fact_frequencies {frequencies}"
+                )
+    return problems
+
+
 def gold_shape(files: list[Path]) -> list[str]:
     """No new Gold model of a shape the target model retires (#3604) and none outside the four table types of D55
     (#3674); the models of 8 Dec (D55: 10 Dec) are listed in ops/gold_shape.yaml and pass. The lists only shrink:
@@ -2070,6 +2108,7 @@ def gold_shape(files: list[Path]) -> list[str]:
     frequencies = spec.get("subject_fact_frequencies") or {}
     subjects = {row["subject_area"]: row for row in read_csv(SUBJECT_AREAS)}
     problems += fact_part_problems(subjects, sorted(frequencies.values(), key=len, reverse=True))
+    problems += fact_frequency_lists(files, list(frequencies))
     violations = gold_shape_violations(files, spec["official_identifiers"], frequencies, details, spec)
     for rule, names in violations.items():
         listed = set(grandfathered.get(rule) or [])

@@ -174,10 +174,16 @@ def manifest_object(semantic: dict, kpis: list[dict], generated_at: str) -> dict
         metric = defined.get(kpi["kpi_key"])
         if kpi.get("status") != "published" or metric is None:
             continue
+        fact = metric["config"]["meta"].get("fact")
+        if not fact:  # written by warehouse/semantic.py for every KPI metric; never guess the table
+            raise ValueError(
+                f"semantic metric {metric['name']} (published KPI {kpi['kpi_key']}) has no config meta `fact`, the "
+                "subject fact it reads: regenerate semantic_models/kpi/ (python -m warehouse.semantic)"
+            )
         metrics.append(
             {
                 "kpi_key": kpi["kpi_key"],
-                "table": f"gold.{metric['config']['meta']['fact']}",
+                "table": f"gold.{fact}",
                 "unit_key": kpi["unit_key"],
                 "frequency": kpi["frequency_default"],
                 "time_column": "date_key",

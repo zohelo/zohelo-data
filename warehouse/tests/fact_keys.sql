@@ -1,9 +1,14 @@
 -- Gold: the column tests of the five frequency facts (not_null series_key, date_key, value; relationships to
 -- dim_series, dim_calendar, dim_observation_status), kept after P4 PR 7 (#3665) retired them, over the rows
 -- warehouse/facts.py writes as the `curated:` blocks of the subject facts: the Gold build stages (poc_observations())
--- less GUS's unplaced periods (frequency X). The subject facts' own tests (models/gold/facts/_facts.yml) run only when
+-- of a frequency with a fact word (below). The subject facts' own tests (models/gold/facts/_facts.yml) run only when
 -- the facts are selected, which the scheduled build never does (warehouse/changed.py, gold_external). One row per
 -- fault and key, with the fault named.
+-- The frequencies are those with a fact word (ops/gold_shape.yaml subject_fact_frequencies, kept equal by repo_check
+-- `gold shape`): the rows warehouse/facts.py places in a subject fact. That leaves out GUS's periods the calendar
+-- cannot place (X) and takes W and H, which the five retired facts (A, S, Q, M, D) never held; facts.py writes
+-- them (no build stage has W or H rows on 11 Dec 2026, Dev run 48752037418).
+{% set fact_frequencies = ['A', 'S', 'Q', 'M', 'W', 'D', 'H'] %}
 with facts as (
     select
         {{ poc_series_key() }} as series_key,
@@ -13,7 +18,7 @@ with facts as (
         source_system,
         gold_block
     from ({{ poc_observations() }}) as observations
-    where frequency <> 'X'
+    where frequency in ('{{ fact_frequencies | join("', '") }}')
 ),
 
 faults as (

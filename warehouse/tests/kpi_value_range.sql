@@ -1,11 +1,16 @@
 -- KPI values (Gold redesign P1, #3609): every value of a KPI defined in the semantic layer (a metric under
 -- semantic_models/kpi/, found through its meta kpi_key) lies within the plausible range for its KPI, source and
--- measure. The rows are the curated feed's: the Gold build stages (poc_observations()) less GUS's unplaced periods
--- (frequency X), which warehouse/facts.py writes into the subject facts as the `curated:` blocks that gold.publish
+-- measure. The rows are the curated feed's: the Gold build stages (poc_observations()) of a frequency with a fact
+-- word (below), which warehouse/facts.py writes into the subject facts as the `curated:` blocks that gold.publish
 -- reads (warehouse/kpi.py; the five frequency facts until P4 PR 7, #3665), so the build checks them before
 -- gold.facts and gold.publish run. The same rows gold.publish exports: total series, `_X` left out,
 -- the value normalised to the KPI's unit through gold.bridge_kpi_measure and poc_rescale. The bounds and the rules
 -- (positive_concepts, published_zeros, a measure without a bound fails) are those of the metrics-table test it replaced.
+-- The frequencies are those with a fact word (ops/gold_shape.yaml subject_fact_frequencies, kept equal by repo_check
+-- `gold shape`): the rows warehouse/facts.py places in a subject fact. That leaves out GUS's periods the calendar
+-- cannot place (X) and takes W and H, which the five retired facts (A, S, Q, M, D) never held; facts.py writes
+-- them (no build stage has W or H rows on 11 Dec 2026, Dev run 48752037418).
+{% set fact_frequencies = ['A', 'S', 'Q', 'M', 'W', 'D', 'H'] %}
 {#- A declaration returns {'bounds': [...]} (warehouse/macros/value_range/<source>.sql). #}
 {%- set positive_concepts = [
     'population',
@@ -76,7 +81,7 @@ metrics as (
             value,
             source_system
         from ({{ poc_observations() }}) as observations
-        where frequency <> 'X'
+        where frequency in ('{{ fact_frequencies | join("', '") }}')
     ) as f
     inner join {{ ref('bridge_kpi_measure') }} as b on f.measure_key = b.measure_key
     inner join {{ ref('poc_dim_series') }} as s on f.series_key = s.series_key
