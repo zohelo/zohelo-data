@@ -51,6 +51,8 @@ measure_key begins with the source and the block, so a duplicate can only occur 
 and the per-block check covers the whole table. A block that breaks the grain or yields no rows is
 rejected (gold.observations_rejected, keyed by its recipe and the geography map) and never loaded in
 part; the block keeps the version Gold already holds, if any, and stays listed as rejected. A block
+without rows whose every row with a value sits on a period the calendar cannot place is recorded there
+too, under the same key, as an explained exclusion (error `excluded: `, #3689), reported apart. A block
 that fails for another reason (storage, memory) is tried once more alone with the full memory limit,
 then reported and retried by the next run. Work runs in parallel processes; finished blocks are committed in chunks,
 so a run that stops resumes where it stopped. Prints one JSON result line, with the series of the built blocks by the
@@ -419,6 +421,26 @@ def dbw_block(entity: str) -> str:
     return DBW_FILE_END.sub("", DBW_YEAR_INSIDE.sub(r"\1\2_pl", entity))
 
 
+# A block that builds no row because every Silver row with a value sits on a period the calendar cannot place
+# (gold-coverage decisions 6 and 10; #3689: Eurostat NAP `9999`) is recorded in the rejected table, keyed like a
+# rejection (a new Silver version, rule or map retries it), with an error that starts with EXCLUDED: an explained
+# exclusion, reported apart from the rejections. Its row count ends the error (EXCLUDED_ROWS).
+EXCLUDED = "excluded: "
+EXCLUDED_ROWS = re.compile(r"(\d+) rows with a value$")
+EMPTY = "no row with a value and a period the calendar can place"
+# The periods gold_eurostat_build.sql places: the conditions of its `date_key` case (keep the two in step).
+EUROSTAT_PLACED = (
+    "case freq_code"
+    r" when 'A' then regexp_matches(time_period, '^\d{4}$')"
+    r" when 'S' then regexp_matches(time_period, '^\d{4}-S[12]$')"
+    r" when 'Q' then regexp_matches(time_period, '^\d{4}-Q[1-4]$')"
+    r" when 'M' then regexp_matches(time_period, '^\d{4}-(0[1-9]|1[0-2])$')"
+    r" when 'W' then regexp_matches(time_period, '^\d{4}-W\d{2}$')"
+    " and try_strptime(time_period || '-1', '%G-W%V-%u') is not null"
+    " when 'D' then try_cast(time_period as date) is not null"
+    " else false end"
+)
+
 # Per source: the Silver entity table and how its entities group into blocks, the build stage, and the
 # small tables the build stage reads (relation -> (namespace, table, columns, filter); the filter keeps
 # the rows of one source: a value of `source_system`, or (column, value); the column is then dropped).
@@ -432,7 +454,11 @@ def dbw_block(entity: str) -> str:
 # from this lookup instead of the geography codes of its Silver files, so nothing is read for it; `groups`
 # names the three groups), `breakdown_labels` (a model over the lookups, the `with` files and `combinations` that
 # names the block's breakdown dimensions and codes: kind, dimension_id, code, label; default LABELS, none),
-# `map_scope: block` (the promotion maps name a dimension `<block>:<dimension>`), `breakdown_dataset` (DATASET_MARK).
+# `map_scope: block` (the promotion maps name a dimension `<block>:<dimension>`), `breakdown_dataset` (DATASET_MARK),
+# `unplaced` (how to tell, in the source's Silver rows, the value, whether the calendar places the period, and the
+# period kind: {"value", "placed", "kind"}, SQL over the Silver columns; a block that builds no row and whose every
+# row with a value sits on a period the calendar cannot place is an explained exclusion, EXCLUDED, not a rejection;
+# without it such a block is a rejection).
 SOURCES: dict[str, dict[str, Any]] = {
     "eurostat": {
         "silver": ("silver", "eurostat_observations"),
@@ -453,6 +479,8 @@ SOURCES: dict[str, dict[str, Any]] = {
         "geography_dimension": ("dims", "dataset_id", "dimension_id", "geo"),
         "polish_code": "PL",  # an unmatched code that starts with it and is longer is a Polish region
         "breakdown_labels": "gold_eurostat_breakdown_labels",  # names of the breakdown codes (P3, #3649)
+        # the periods gold_eurostat_build.sql places (its `date_key`); any other (NAP `9999`) is not loaded (decision 6)
+        "unplaced": {"value": "value", "placed": EUROSTAT_PLACED, "kind": "freq_code"},
     },
     "gus_bdl": {
         "silver": ("silver", "bdl_observations"),
@@ -1283,29 +1311,46 @@ def blocks_in_gold(cat, source: str, namespace: str = "gold") -> int:
     return len(et.state(table, ENTITY))
 
 
-def coverage(source: str, p: dict, built: list[dict[str, Any]], removed: set[str]) -> dict[str, Any]:
+def coverage(
+    source: str,
+    p: dict,
+    built: list[dict[str, Any]],
+    removed: set[str],
+    excluded_now: dict[str, int] | None = None,
+) -> dict[str, Any]:
     """Series in Gold over loaded series, after a run (docs/gold-coverage.md, decision 10), from the tables'
     file lists as the plan read them plus the run's own results; no data is read.
 
     A block in Gold holds every loaded series that no stated rule excludes (it is accepted whole), so its
     loaded series are its Gold series: the row count of its file in gold.<source>_series. The loaded series
     of a block that waits or is rejected are not known before its first build; they are estimated from its
-    Silver rows at the series-per-Silver-row ratio of the blocks in Gold, and the result says so."""
+    Silver rows at the series-per-Silver-row ratio of the blocks in Gold, and the result says so.
+
+    A block not in Gold that is an explained exclusion (EXCLUDED: recorded earlier, ``p["excluded"]``, or by this
+    run, ``excluded_now``; block -> its Silver rows with a value) loads no series: it is counted apart, with those
+    rows, and left out of the blocks not in Gold, the estimate and the Silver row share."""
     series = dict(p["series_held"])
     for block in removed:
         series.pop(block, None)
     for result in built:
         series[result["block"]] = result["series"]
     silver_rows = p["silver_rows"]
+    excluded = {
+        block: rows
+        for block, rows in {**p.get("excluded", {}), **(excluded_now or {})}.items()
+        if block in silver_rows and block not in series
+    }
     in_gold = sum(series.values())
     rows_in_gold = sum(silver_rows.get(block, 0) for block in series)
-    rows_waiting = sum(rows for block, rows in silver_rows.items() if block not in series)
-    waiting = sum(1 for block in silver_rows if block not in series)
+    rows_waiting = sum(rows for block, rows in silver_rows.items() if block not in series and block not in excluded)
+    waiting = sum(1 for block in silver_rows if block not in series and block not in excluded)
     estimate = round(in_gold / rows_in_gold * rows_waiting) if rows_in_gold and rows_waiting else 0
     out = {
         "blocks_in_gold": len(series),
         "blocks_in_silver": len(silver_rows),
         "blocks_not_in_gold": waiting,
+        "blocks_excluded": len(excluded),  # explained exclusions, not in blocks_not_in_gold
+        "excluded_rows": sum(excluded.values()),  # their Silver rows with a value
         "series_in_gold": in_gold,
         "loaded_series": in_gold + estimate,
         "loaded_series_estimated": estimate,  # of the blocks not in Gold; 0 = the number is exact
@@ -1369,11 +1414,20 @@ def plan(
     # the subject facts that exist, and the source's blocks in each (rule:<source>:<block>)
     facts = fact_tables(cat, namespace)
     fact_states = {name: fact_state(table, source) for name, table in facts.items()}
-    refused = bf.retry(lambda: bf.rejected_hashes(cat, rejected_id), "rejected")
+    refused = bf.retry(lambda: bf.rejected_hash_errors(cat, rejected_id), "rejected")
+    # a block that built no row before exclusions were told apart (#3689) is checked once more, where the source
+    # states its periods (SOURCES `unplaced`): the check then records an exclusion or a rejection that says why
+    recheck = bool(SOURCES[source].get("unplaced"))
     todo, rejected, complete = [], [], []
+    excluded: dict[str, int] = {}  # block -> its Silver rows with a value, none on a period the calendar places
     for block, item in sorted(blocks.items()):
         recipe = f"{item['silver_recipe']}.{digest}"  # the worker adds the block's geography and promotion digests
-        if f"{source}:{block}:{recipe}.{maps_digest}" in refused:  # a fixed map retries the block
+        error = refused.get(f"{source}:{block}:{recipe}.{maps_digest}")  # a fixed map retries the block
+        if error is not None and error.startswith(EXCLUDED):
+            found = EXCLUDED_ROWS.search(error)
+            excluded[block] = int(found.group(1)) if found else 0
+            continue
+        if error is not None and not (recheck and error == EMPTY):
             rejected.append(block)
             continue
         held = [{recipe_of_file(p) for p in states[name].get(block, {}).get("paths", [])} for name in ids]
@@ -1397,6 +1451,7 @@ def plan(
         "silver_rows": {b: v["rows"] for b, v in listed.items()},
         "todo": todo,
         "rejected": rejected,
+        "excluded": excluded,
         "complete": complete,
         "gone": gone,
         "held": len(held_blocks),
@@ -1531,6 +1586,32 @@ def dataset_replacement(source: str, build: Path, memory: str, work_dir: Path) -
     return {DATASET_MARK: "'" + f"{found[0]}:{found[2]}".replace("'", "''") + "'"}
 
 
+def unplaced_rows(source: str, inputs: list[str], memory: str, temp_directory: str) -> dict[str, Any] | None:
+    """For a block that built no row: its Silver rows with a value, those of them on a period the calendar cannot
+    place, and the period kinds of these (SOURCES `unplaced`), in one query over the block's inputs. None when the
+    source states no such rule."""
+    from warehouse import entity
+
+    rule = SOURCES[source].get("unplaced")
+    if not rule:
+        return None
+    files = ", ".join("'" + str(path).replace("'", "''") + "'" for path in inputs)
+    valued, unplaced = f"({rule['value']}) is not null", f"not coalesce({rule['placed']}, false)"
+    kind = f"coalesce(cast({rule['kind']} as varchar), 'null')"
+    con = entity._connect(memory, temp_directory)
+    try:
+        if any(str(path).startswith("s3://") for path in inputs):
+            entity._remote(con)
+        row = con.execute(
+            f"select count(*) filter (where {valued}), count(*) filter (where {valued} and {unplaced}), "
+            f"list(distinct {kind} order by {kind}) "
+            f"filter (where {valued} and {unplaced}) from read_parquet([{files}])"
+        ).fetchone()
+    finally:
+        con.close()
+    return {"valued": row[0], "unplaced": row[1], "kinds": row[2] or []}
+
+
 def work(source: str, item: dict[str, Any], lookups: dict[str, str], memory: str, tmp_root: str, prefix: str) -> dict:
     """One block: build stage, the projections with their checks, upload. Runs in a worker process."""
     import duckdb
@@ -1592,7 +1673,24 @@ def work(source: str, item: dict[str, Any], lookups: dict[str, str], memory: str
                     duckdb.sql(f"select reason, row_count from read_parquet('{counted}')").fetchall()
                 )
             if built["rows"] == 0:
-                raise entity.EntityModelError("no row with a value and a period the calendar can place")
+                unplaced = unplaced_rows(source, inputs, memory, str(work_dir))
+                if unplaced and unplaced["valued"] and unplaced["unplaced"] == unplaced["valued"]:
+                    phases["sql"] = time.monotonic() - started - phases["read"]
+                    kinds = ", ".join(unplaced["kinds"])
+                    out.update(
+                        status="excluded",
+                        excluded_rows=unplaced["valued"],
+                        error=f"{EXCLUDED}every row with a value has a period the calendar cannot place "
+                        f"(kind {kinds}): {unplaced['valued']} rows with a value",
+                    )
+                    return out
+                detail = (
+                    f" ({unplaced['valued']} rows with a value, {unplaced['unplaced']} of them on a period it cannot "
+                    "place)"
+                    if unplaced
+                    else ""
+                )
+                raise entity.EntityModelError(EMPTY + detail)
             step_started = time.monotonic()
             dataset = dataset_replacement(source, build, memory, work_dir)  # the combination dimension's dataset
             combinations = work_dir / "combinations.parquet"  # the block's breakdowns (P3, #3649); not uploaded
@@ -1809,6 +1907,7 @@ def run(argv=None) -> dict[str, Any]:
         built_by_group = [0, 0, 0, 0]  # the three groups, then the blocks whose group was not read
         not_loaded: dict[str, int] = {}
         rejected_now: list[dict[str, str]] = []
+        excluded_now: dict[str, dict[str, Any]] = {}  # block -> its error and Silver rows with a value
         failed: list[dict[str, str]] = []
         waiting: list[str] = []
         pending: list[dict[str, Any]] = []
@@ -1840,7 +1939,7 @@ def run(argv=None) -> dict[str, Any]:
         def commit(removed: list[str] | None = None) -> None:
             nonlocal pending, last_commit, commit_seconds
             commit_started = time.monotonic()
-            bad = [r for r in pending if r["status"] == "rejected"]
+            bad = [r for r in pending if r["status"] in ("rejected", "excluded")]  # an exclusion is keyed alike
             ok = [r for r in pending if r["status"] == "ok"]
             # the subject facts and the tables other than measures first, side by side (COMMIT_THREADS: each commit is
             # mostly the writer's own manifest I/O, and commits to different tables never conflict); measures last, as
@@ -1925,6 +2024,8 @@ def run(argv=None) -> dict[str, Any]:
                 for reason, rows in result.get("not_loaded", {}).items():
                     not_loaded[reason] = not_loaded.get(reason, 0) + rows
                 slowest.append((result["seconds"], result["block"], result["rows"]))
+            elif result["status"] == "excluded":
+                excluded_now[result["block"]] = {"error": result["error"][:160], "rows": result["excluded_rows"]}
             else:
                 rejected_now.append({"block": result["block"], "error": result["error"][:160]})
 
@@ -1987,7 +2088,7 @@ def run(argv=None) -> dict[str, Any]:
                     except Exception as exc:
                         account(failure(c, exc))
                 commit()
-        left = len(todo) - totals["built"] - len(rejected_now)
+        left = len(todo) - totals["built"] - len(rejected_now) - len(excluded_now)
         if left == 0 and not removal_refused and only is None:  # every block is checked against this map
             # property commits are idempotent, so a refused request (429) or a dropped connection is retried
             for name, key, value in (
@@ -2031,6 +2132,12 @@ def run(argv=None) -> dict[str, Any]:
         "rejected": len(rejected_now),
         "rejected_blocks": rejected_now[:8],
         "rejected_earlier": len(p["rejected"]),
+        # explained exclusions (EXCLUDED), apart from the rejections: this run's, their Silver rows with a value, and
+        # those recorded earlier
+        "blocks_excluded": len(excluded_now),
+        "excluded_rows": sum(e["rows"] for e in excluded_now.values()),
+        "excluded_blocks": [{"block": b, "error": e["error"]} for b, e in list(excluded_now.items())[:5]],
+        "excluded_earlier": len(p["excluded"]),
         "failed": len(failed),
         "failed_blocks": failed[:5],
         "waiting_for_a_longer_run": waiting[:8],
@@ -2051,7 +2158,7 @@ def run(argv=None) -> dict[str, Any]:
     if SOURCES[source].get("not_loaded"):  # Silver rows of the built blocks = rows + these
         summary["not_loaded"] = not_loaded
     print(json.dumps(summary, sort_keys=True), flush=True)
-    clean_run = left == 0 and not rejected_now and not removal_refused
+    clean_run = left == 0 and not rejected_now and not removal_refused  # exclusions alone keep it a notice
     # the per-table phases have notices of their own: with them the summary would pass the annotation limit
     annotate(
         "notice" if clean_run else "warning",
@@ -2059,7 +2166,13 @@ def run(argv=None) -> dict[str, Any]:
         {k: v for k, v in summary.items() if k != "commit_phases"},
     )
     annotate_commit_phases(source, summary["commit_phases"])
-    covered = coverage(source, p, built, set() if removal_refused else set(p["gone"]))
+    covered = coverage(
+        source,
+        p,
+        built,
+        set() if removal_refused else set(p["gone"]),
+        {block: e["rows"] for block, e in excluded_now.items()},
+    )
     if only is not None:
         covered["filter"] = sorted(only)[:10]  # the numbers are the source's, whatever the filter
     annotate("notice", f"{source} gold coverage", covered)
@@ -2163,6 +2276,8 @@ def completeness(source: str) -> dict[str, Any]:
         "remapped_assignment": p["remapped_assignment"],
         "rejected": len(p["rejected"]),
         "rejected_sample": p["rejected"][:10],
+        "excluded": len(p["excluded"]),
+        "excluded_sample": sorted(p["excluded"])[:10],
         "to_remove": len(p["gone"]),
     }
 

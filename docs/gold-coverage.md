@@ -294,6 +294,11 @@ Per source, one number the portal can show:
   waits or is rejected are not known before its first build: they are estimated from its Silver rows at
   the ratio of the blocks in Gold, and `loaded_series_estimated` says how many of the denominator are
   such an estimate (0 = the number is exact). Excluded series are not counted yet.
+- A block that builds no row because every Silver row with a value sits on a period the calendar cannot
+  place (Eurostat `NAP`) is recorded in `gold.observations_rejected` under its rejection key with an error
+  starting `excluded: ` (reason, rows with a value; a new Silver version, rule or map checks it again), and is
+  reported as `blocks_excluded` with `excluded_rows`, apart from `rejected` and outside `blocks_not_in_gold`, the
+  estimate and the Silver row share; a block recorded before with the plain 0-row error is checked once more (#3689).
 
 ### 11. Running in production
 
