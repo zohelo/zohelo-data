@@ -1,4 +1,5 @@
 source_system: kowr_markets
+reads_pages: true  # its Landing activities obey robots.txt (ingestion/common/robots.py)
 description: "KOWR weekly grain market reports — FOB export prices, EU purchase prices by member state and Polish commodity exchange offers (PDF tables, gov.pl)"
 
 # Extraction strategy (docs/landing.md). Register PLS-033. KOWR publishes its weekly market reports only as PDF

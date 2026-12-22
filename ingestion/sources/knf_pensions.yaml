@@ -1,4 +1,5 @@
 source_system: knf_pensions
+reads_pages: true  # its Landing activities obey robots.txt (ingestion/common/robots.py)
 description: "KNF — pension-market statistics: quarterly net asset value of PPK target-date funds by managing institution, since 2020"
 
 # Extraction strategy (docs/landing.md). Register PLG-018, Task #2871. Bulk by release: every KNF statistics release

@@ -1,4 +1,5 @@
 source_system: zus_psz
+reads_pages: true  # its Landing activities obey robots.txt (ingestion/common/robots.py)
 description: "ZUS Portal Statystyczny (psz.zus.pl) — curated XLSX tables: old-age pensions in December, insured persons, contribution payers and sickness absence (Poland, voivodeships)"
 
 # Extraction strategy (docs/landing.md). Register PLS-009. Bulk feature: the portal's category pages link one XLSX per

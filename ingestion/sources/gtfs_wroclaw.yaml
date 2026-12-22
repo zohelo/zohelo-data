@@ -1,4 +1,5 @@
 source_system: gtfs_wroclaw
+reads_pages: true  # its Landing activities obey robots.txt (ingestion/common/robots.py)
 description: "Wrocław public transport static GTFS timetable (Otwarte Dane Wrocław): stops, routes and scheduled trips per service day"
 
 # Extraction strategy (docs/landing.md). Register PL-ENV-032, city GTFS family (ingestion/common/gtfs.py,

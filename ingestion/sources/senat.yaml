@@ -1,4 +1,5 @@
 source_system: senat
+reads_pages: true  # its Landing activities obey robots.txt (ingestion/common/robots.py)
 description: "Senate of the Republic of Poland (www.senat.gov.pl): term XI sittings, sitting days, votes and senators"
 
 # Extraction strategy (docs/landing.md). Register PLG-025. Route: owner decision O50 (30 Nov 2026, #3241), a polite

@@ -1,4 +1,5 @@
 source_system: mz_health_bulletin
+reads_pages: true  # its Landing activities obey robots.txt (ingestion/common/robots.py)
 description: "Ministerstwo Zdrowia / Centrum e-Zdrowia — Biuletyn Statystyczny (health statistics bulletin), annual tables workbook (XLSX, editions 2019-)"
 
 # Extraction strategy (docs/landing.md). Register PLS-017. Bulk feature: the bulletin page

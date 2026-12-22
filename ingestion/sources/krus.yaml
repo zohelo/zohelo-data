@@ -1,4 +1,5 @@
 source_system: krus
+reads_pages: true  # its Landing activities obey robots.txt (ingestion/common/robots.py)
 description: KRUS basic benefit statistics — the XLSX series of pensions and benefits paid, quarterly since 2020 (gov.pl)
 
 # Extraction strategy (docs/landing.md). Bulk feature: KRUS publishes its basic beneficiary

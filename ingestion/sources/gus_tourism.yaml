@@ -1,4 +1,5 @@
 source_system: gus_tourism
+reads_pages: true  # its Landing activities obey robots.txt (ingestion/common/robots.py)
 description: "GUS — Turystyka (tourism), annual publication tables"
 
 # Extraction strategy (docs/landing.md). Register PLS-035. Bulk feature: stat.gov.pl publishes the annual publication 'Turystyka w <year> r.': a ZIP of five chapter workbooks (accommodation establishments, occupancy, trips, border traffic, PTTK). The

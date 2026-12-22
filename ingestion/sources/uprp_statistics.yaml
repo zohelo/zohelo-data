@@ -1,4 +1,5 @@
 source_system: uprp_statistics
+reads_pages: true  # its Landing activities obey robots.txt (ingestion/common/robots.py)
 description: "UPRP — industrial-property statistics from the Patent Office's annual reports: applications and rights granted or registered for inventions, utility models, trademarks and industrial designs, European patents validated in Poland (Poland, yearly)"
 
 # Extraction strategy (docs/landing.md). Register EX-001. Bulk feature: https://uprp.gov.pl/pl/publikacje/raport-roczny-uprp

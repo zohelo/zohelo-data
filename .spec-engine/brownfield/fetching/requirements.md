@@ -61,7 +61,8 @@ Evidence: `docs/playbook.md` step 1, decision O44, `bulk_file.py`, `report_lists
 The User-Agent text is defined 20 times in the code, in four variants (`observed`). 5 sources check robots.txt
 automatically (`observed`); for the others the check, if any, was done once by a person or agent (`inferred`).
 
-Owner, 22 Dec 2026 (`confirmed`): sources that read web pages check robots.txt automatically.
+Owner, 22 Dec 2026 (`confirmed`): sources that read web pages check robots.txt automatically. Done: `reads_pages: true` in
+the declaration makes Landing check every request (`ingestion/common/robots.py`, #3716).
 
 ## FE-07 Failures are bounded and visible `observed`
 - Given a failed request

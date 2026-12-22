@@ -1,4 +1,5 @@
 source_system: gddkia_mop
+reads_pages: true  # its Landing activities obey robots.txt (ingestion/common/robots.py)
 description: "GDDKiA — existing rest areas (MOP) and parkings on national roads, monthly table \"Tabela MOP istniejące\""
 
 # Extraction strategy (docs/landing.md). Register PL-ENV-023, Task #2995. Bulk feature: the page

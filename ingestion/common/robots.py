@@ -7,7 +7,7 @@ wildcards; a 4xx answer for robots.txt means no rules, a 5xx or 429 answer close
 
 from __future__ import annotations
 
-from functools import lru_cache
+from functools import cache
 import re
 from urllib.parse import urlsplit
 
@@ -56,7 +56,7 @@ def allowed(found: list[tuple[bool, str]], url: str) -> bool:
     return best[1]
 
 
-@lru_cache(maxsize=None)
+@cache
 def host_rules(origin: str) -> tuple[tuple[bool, str], ...]:
     """The rules of one origin, read once per process. A connection error is the caller's error."""
     with requests.Session() as session:

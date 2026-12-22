@@ -1,4 +1,5 @@
 source_system: ms_isws
+reads_pages: true  # its Landing activities obey robots.txt (ingestion/common/robots.py)
 description: "Ministry of Justice ISWS — multi-year justice statistics workbooks (common courts' caseload and case duration, adoptions, notarial acts), Poland, annual"
 
 # Extraction strategy (docs/landing.md). Register PLG-031. Bulk feature: the Ministry of Justice's statistical

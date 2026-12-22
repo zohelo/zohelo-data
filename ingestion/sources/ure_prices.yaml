@@ -1,4 +1,5 @@
 source_system: ure_prices
+reads_pages: true  # its Landing activities obey robots.txt (ingestion/common/robots.py)
 description: "URE — energy price indicators: competitive-market and household electricity prices, imported gas purchase prices (HTML tables on ure.gov.pl)"
 
 # Extraction strategy (docs/landing.md). Register PL-ENV-020, Task #2870. No export, API or file: each indicator is a

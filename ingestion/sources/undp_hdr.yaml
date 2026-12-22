@@ -1,4 +1,5 @@
 source_system: undp_hdr
+reads_pages: true  # its Landing activities obey robots.txt (ingestion/common/robots.py)
 description: "UNDP Human Development Data Center — composite indices complete time series (HDI, GDI, GII, IHDI, PHDI and components)"
 
 # Extraction strategy (docs/landing.md). Bulk feature: the Human Development Data Center's downloads page

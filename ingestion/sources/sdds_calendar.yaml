@@ -1,4 +1,5 @@
 source_system: sdds_calendar
+reads_pages: true  # its Landing activities obey robots.txt (ingestion/common/robots.py)
 description: "SDDS advance release calendar of Poland (Kalendarz Upowszechniania Danych, published by GUS as SDDS national coordinator): expected release dates of the NBP and Ministry of Finance data categories (TP-012, TP-013)"
 
 # Extraction strategy (docs/landing.md, docs/sources/sdds_calendar.md). Register TP-012 (NBP statistics publications)

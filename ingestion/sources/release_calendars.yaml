@@ -1,4 +1,5 @@
 source_system: release_calendars
+reads_pages: true  # its Landing activities obey robots.txt (ingestion/common/robots.py)
 description: "Official release calendars (Eurostat euro indicators, GUS kalendarium, ECB) — dates of forthcoming releases (topics, O32)"
 
 # Extraction strategy (docs/landing.md, docs/topics.md). Register TP-010…TP-014 (family J). Routes found by the Dev

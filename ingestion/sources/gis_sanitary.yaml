@@ -1,4 +1,5 @@
 source_system: gis_sanitary
+reads_pages: true  # its Landing activities obey robots.txt (ingestion/common/robots.py)
 description: "Główny Inspektorat Sanitarny — Stan sanitarny kraju / Raport z działań PIS, annual report (PDF): food samples examined and disqualified"
 
 # Extraction strategy (docs/landing.md). Register PLS-018, Epic #442. No bulk table, API or dane.gov.pl dataset: GIS
