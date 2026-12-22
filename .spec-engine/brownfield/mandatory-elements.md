@@ -128,3 +128,12 @@ All four are met by the code (`data-portal/gaps.md`).
 | D4 | Statements in the working rules match the repository |
 
 D1 to D3 are measured in `documents/gaps.md`; D4 is in `documents/requirements.md` PD-03. Gaps: #3743.
+
+## For shared definitions (proposed `inferred`)
+| # | Element |
+|---|---|
+| E1 | Every seed is described |
+| E2 | Every singular test says what it checks |
+| E3 | No macro is left unused |
+
+Measured in `shared/gaps.md`.

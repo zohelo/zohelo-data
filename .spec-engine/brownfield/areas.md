@@ -1,6 +1,6 @@
 # zohelo-data: which areas have a baseline
 
-28 areas from the scripted area map: 23 done, 3 partly, 2 open (22 Dec 2026). Done means a module under
+28 areas from the scripted area map: 28 done, 0 partly, 0 open (22 Dec 2026). Done means a module under
 `.spec-engine/brownfield/` specifies it; it does not mean every file was read or every gap closed.
 
 | Area | Files | State | Module or note |
@@ -28,8 +28,8 @@
 | `warehouse/seed_rows` | 861 | done | gold |
 | `warehouse/semantic_models` | 190 | done | gold |
 | `warehouse` | 19 | done | gold, silver, operations |
-| `warehouse/macros` | 251 | partly | not read as a module |
-| `warehouse/seeds` | 21 | partly | licence, source and unit lists only as used by publishing |
-| `warehouse/tests` | 280 | partly | used as evidence in silver and gold |
-| `ingestion` | 1 | open | one empty package file |
-| `warehouse/dimensions` | 41 | open | shared dimension definitions |
+| `warehouse/macros` | 251 | done | shared |
+| `warehouse/seeds` | 21 | done | shared |
+| `warehouse/tests` | 280 | done | shared |
+| `ingestion` | 1 | done | shared |
+| `warehouse/dimensions` | 41 | done | shared |
