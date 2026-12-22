@@ -23,7 +23,7 @@ access:
   limits: None published.
 licence:
   status: open-conditional
-  notes: 'Terms (route built, #2870): dane.gov.pl dataset 1405 "Państwowy Monitoring Środowiska - monitoring jakości wód
+  notes: 'Terms: (route built, #2870) dane.gov.pl dataset 1405 "Państwowy Monitoring Środowiska - monitoring jakości wód
     podziemnych", published by GIOŚ (https://dane.gov.pl/pl/dataset/1405, read through https://api.dane.gov.pl/1.4/datasets/1405
     on 26 Nov 2026, Dev probe 45810255139): license_name "CC BY 4.0" (commercial reuse and modification allowed with
     attribution). Licence row cc_by_4_0_gios_groundwater, attribution the PMŚ sentence below. Terms of the producer''s

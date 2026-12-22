@@ -24,9 +24,10 @@ access:
     get 429 at first, 200 after back-off (Dev probes 42784542844, 42784946888).'
 licence:
   status: open-conditional
-  notes: 'GDELT terms (https://www.gdeltproject.org/about.html#termsofuse): the datasets are available for
+  notes: 'Terms: GDELT terms (https://www.gdeltproject.org/about.html#termsofuse): the datasets are available for
     unlimited and unrestricted use for any academic, commercial or governmental purpose, with a citation of the
-    GDELT Project and a link to its website. Only counts and tone are kept, never article URLs or text.'
+    GDELT Project and a link to its website. Only counts and tone are kept, never article URLs or text.
+    Attribution and licence key: licence row gdelt_terms (warehouse/seed_rows/licence).'
 updates: The DOC API updates every 15 minutes; a day's counts settle after the day ends.
 ingestion:
   history: 3 months on the first landing per query.

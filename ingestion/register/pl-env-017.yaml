@@ -22,7 +22,7 @@ access:
     nothing else was requested from that host; the route reads only dane.gov.pl.
 licence:
   status: open
-  notes: 'Terms (route built, #3662): dane.gov.pl dataset 471 "Centralny Rejestr Form Ochrony Przyrody", published by GDOŚ
+  notes: 'Terms: (route built, #3662) dane.gov.pl dataset 471 "Centralny Rejestr Form Ochrony Przyrody", published by GDOŚ
     (institution 23; https://dane.gov.pl/pl/dataset/471, read through https://api.dane.gov.pl/1.4/datasets/471 on 9 Dec 2026,
     Dev probe 48404896571): license_name "CC0 1.0" (commercial reuse and modification allowed, no conditions). The CC0 record
     covers the copies on dane.gov.pl the route reads, not the WFS: the WFS 2.0 capabilities of https://sdi.gdos.gov.pl/wfs,
