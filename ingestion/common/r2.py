@@ -496,8 +496,29 @@ def _count_catalog_response(response, *args, **kwargs):
         )
 
 
+_CATALOGS = threading.local()
+
+
 def catalog():
-    """The R2 Data Catalog (Apache Iceberg REST) holding bronze, silver and gold."""
+    """The R2 Data Catalog (Apache Iceberg REST) holding bronze, silver and gold.
+
+    One client per thread and settings: opening one sends a billed request (GET /v1/config), and a step that opened
+    a client for each of its parts sent one with every part. Tables are still read fresh on every load."""
+    settings = tuple(
+        req(name)
+        for name in (
+            "STORAGE_LAKEHOUSE_CATALOG_NAME",
+            "STORAGE_LAKEHOUSE_CATALOG_URL",
+            "STORAGE_LAKEHOUSE_CATALOG_WRITE_TOKEN",
+        )
+    )
+    opened = getattr(_CATALOGS, "opened", None)
+    if opened is None or opened[0] != settings:
+        _CATALOGS.opened = (settings, _open_catalog())
+    return _CATALOGS.opened[1]
+
+
+def _open_catalog():
     import time
 
     from pyiceberg.catalog.rest import RestCatalog

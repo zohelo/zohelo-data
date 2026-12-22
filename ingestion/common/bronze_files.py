@@ -421,13 +421,16 @@ def proven_hashes(source: str) -> tuple[set[str], set[str]]:
     return loaded, rejected
 
 
-def source_duplicates(source: str) -> dict[str, dict[str, set[str]]]:
-    """Per Bronze table of the source: ``duplicated_hashes``."""
+def source_duplicates(source: str, loaded: dict[str, Any] | None = None) -> dict[str, dict[str, set[str]]]:
+    """Per Bronze table of the source: ``duplicated_hashes``. ``loaded``: tables the caller has already read, by
+    name, so each is read from the catalog once (a request each time)."""
     from ingestion.common.r2 import catalog
 
     cat = catalog()
     found: dict[str, dict[str, set[str]]] = {}
     for table_id in SOURCE_TABLES[source][0]:
+        name = ".".join(table_id)
         with contextlib.suppress(NoSuchTableError):
-            found[".".join(table_id)] = duplicated_hashes(cat.load_table(table_id))
+            table = (loaded or {}).get(name)
+            found[name] = duplicated_hashes(table if table is not None else cat.load_table(table_id))
     return found

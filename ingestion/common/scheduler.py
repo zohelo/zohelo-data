@@ -436,21 +436,31 @@ def pipeline_runs(repo: str, token: str, since: datetime, until: datetime) -> di
     scheduler's own dispatches add ~48 runs a day, so one query over weeks would drop the
     oldest runs (#855 review). A day that fills every page raises (history incomplete)."""
     out: dict[str, list[dict]] = {}
+    url = f"https://api.github.com/repos/{repo}/actions/workflows/pipeline.yml/runs"
+
+    def read(created: str) -> list[dict] | None:
+        """Every run of ``created``; None when the answer is cut at 1,000 results."""
+        found: list[dict] = []
+        for page in range(1, 11):
+            params = {"event": "workflow_dispatch", "created": created, "per_page": 100, "page": page}
+            runs = _read(url, token, params).json()["workflow_runs"]
+            found += runs
+            if len(runs) < 100:
+                return found
+        return None
+
     day = since.date()
     while day <= until.date():
-        for page in range(1, 11):
-            response = _read(
-                f"https://api.github.com/repos/{repo}/actions/workflows/pipeline.yml/runs",
-                token,
-                {"event": "workflow_dispatch", "created": day.isoformat(), "per_page": 100, "page": page},
-            )
-            runs = response.json()["workflow_runs"]
-            for r in runs:
-                out.setdefault(str(r.get("display_title", "")), []).append(r)
-            if len(runs) < 100:
-                break
-        else:
-            raise ValueError(f"run history incomplete for {day}: over 1,000 runs")
+        runs = read(day.isoformat())
+        if runs is None:  # a day with over 1,000 runs is read hour by hour
+            runs = []
+            for hour in range(24):
+                part = read(f"{day}T{hour:02d}:00:00Z..{day}T{hour:02d}:59:59Z")
+                if part is None:
+                    raise ValueError(f"run history incomplete for {day} {hour:02d}h: over 1,000 runs")
+                runs += part
+        for r in runs:
+            out.setdefault(str(r.get("display_title", "")), []).append(r)
         day += timedelta(days=1)
     return out
 
