@@ -14,6 +14,11 @@ the work (backlog: GitHub issues generated from .github/backlog/, rules in docs/
 agents and scheduled sessions, and asks the owner only for the decisions listed under
 "Ask the owner first".
 
+Spec first, then autonomous (owner decision, 22 December 2026): new or changed behaviour
+needs a spec under `.spec-engine/` that the owner has approved; building to an approved spec
+runs without the owner. Only the owner marks a statement `confirmed`; a gap in a spec is asked,
+never filled with a default.
+
 ## Platform
 
 - Free platform: Cloudflare R2, R2 Data Catalog (Apache Iceberg), R2 SQL, GitHub
@@ -33,20 +38,20 @@ Organized by dataflow stage; see README.md and docs/architecture.md:
   `warehouse/warehouse.yaml`, `portal/portal.yaml`); no shared config folder until
   there is genuine infrastructure configuration. Never add configuration that no code
   reads — describe it in `docs/` instead.
-- Retired code lives only in `ingestion/legacy/` until its source is rebuilt.
-- No dated, one-off, status or result files anywhere; history lives in git.
+- No dated, one-off, status or result files anywhere (except the spec audit in `.spec-engine/`); history lives in git.
 - Python file names are snake_case; Python runs from the repository root.
 
 ## Documentation
 
 `docs/` holds documentation only — architecture, Landing and extraction rules,
 operating, source routes — as small as possible. Never add status reports, audits,
-run results, plans or ad-hoc notes to the repository. Update the existing document
+run results, plans or ad-hoc notes to the repository (`.spec-engine/` holds the specs and their
+audit, owner decision 22 December 2026). Update the existing document
 instead of adding a new one.
 
 ## Workflows and activities
 
-Exactly five workflows (owner direction, 12 October 2026; branch cleanup added 27 October):
+Exactly six workflows (owner direction, 12 October 2026; branch cleanup added 27 October; batch labels by O47):
 
 1. **Pipeline** (`pipeline.yml`) — the fixed dataflow, one job per activity
    (docs/operating.md). Runs only from `main`. Change it only when the dataflow
@@ -62,6 +67,9 @@ Exactly five workflows (owner direction, 12 October 2026; branch cleanup added 2
 5. **Branch cleanup** (`branch-cleanup.yml`) — deletes merged branches on merge and in a
    Monday sweep (owner decision 27 Oct); the same file runs in zohelo and zohelo-bi.
 
+6. **Batch labels** (`batch-labels.yml`, O47) — bilingual measure names through the Anthropic
+   Message Batches API; manual dispatch from `main`.
+
 Shared Pipeline job steps are in `.github/actions/activity/`.
 
 - An activity runs only when implemented and listed under `activities:` in the
@@ -70,7 +78,7 @@ Shared Pipeline job steps are in `.github/actions/activity/`.
 - When something cannot be checked from the agent session, use a `dev/` script on the
   feature branch; never push to `main` or add an Ops script just to run a check.
 - Activities publish results as run annotations (`ingestion.common.report`, under
-  about 4 KB each); job logs are not readable from agent sessions.
+  about 4 KB each).
 - Pipeline, Ops and Dev run by manual dispatch or by `schedule` triggers that Claude
   adds to `pipeline.yml`/`ops.yml` for authorized activities (polite to the source,
   within free tiers). No `push` triggers on them. Never commit or merge to start a
@@ -110,8 +118,6 @@ Never add a side table to `gold` for it; `repo_check` `gold shape` fails one.
   (Eurostat: newest version + 90 days); docs/landing.md.
 - Never claim complete source coverage from partial data.
 - Never expose R2 writer credentials to the browser.
-- Do not claim Silver/Gold modelling exists while `warehouse/passthrough` only copies
-  Bronze.
 
 ## Authorizations
 
@@ -152,6 +158,7 @@ Ask the owner first (only these):
 - Irreversible deletion outside the configured policies: dropping production tables,
   raw data without a verified Archive copy, deleting Archive data beyond a policy.
 - Any change to AGENTS.md itself.
+- The spec of new or changed behaviour (see Mandate).
 
 A problem source with no workable route after full research is parked with the
 findings for the owner, and work continues elsewhere. Report at milestones and when an
@@ -170,7 +177,7 @@ owner decision is needed; keep reports short.
   approval 27 October 2026, 16:55); squash merges only.
 - Merged branches are deleted by `branch-cleanup.yml`; leftover `test/*` and `dev/*` branches
   are deleted with Ops `branch_cleanup`. Dev trials reuse one `test/<topic>` branch.
-- No new workflow files without an owner decision; edits to the five workflows are allowed.
+- No new workflow files without an owner decision; edits to the existing workflows are allowed.
 - The `check` job is the only CI; do not restore removed tests, test workflows or
   historical task queues.
 
