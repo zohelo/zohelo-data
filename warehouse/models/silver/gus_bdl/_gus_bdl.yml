@@ -4,14 +4,14 @@ models:
     description: >-
       BDL variables from the API metadata, newest version per subgroup: variable id, labels
       n1–n5, dimension_key (the labels as a JSON array, as in the website exports), level,
-      measure unit.
+      measure unit. One row per variable (variable_id).
     columns:
       - name: variable_id
         tests: [not_null, unique]
   - name: bdl_units
     description: >-
       BDL territorial units from the API metadata: 12-character unit id (KTS-based), name,
-      parent id, level 0–6 (0 Poland … 6 gmina part), kind.
+      parent id, level 0–6 (0 Poland … 6 gmina part), kind. One row per unit (unit_id).
     columns:
       - name: unit_id
         tests: [not_null, unique]

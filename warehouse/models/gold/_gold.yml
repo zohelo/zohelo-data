@@ -55,6 +55,8 @@ models:
       - name: is_inferred
         description: Always false; every unit code of the facts is a row.
   - name: poc_dim_frequency
+    description: >-
+      SDMX frequency codes, one row per frequency.
     columns:
       - name: frequency
         tests: [not_null, unique]
@@ -90,6 +92,8 @@ models:
       - name: is_inferred
         description: True for a source_system of an activated measure that source.csv does not list (none expected).
   - name: poc_dim_observation_status
+    description: >-
+      Observation status flags, one row per observation_status_key.
     columns:
       - name: observation_status_key
         tests: [not_null, unique]
@@ -352,6 +356,8 @@ models:
       - name: is_total
         tests: [not_null]
   - name: poc_dim_concept
+    description: >-
+      Cross-source concepts, one row per concept_key.
     columns:
       - name: concept_key
         tests: [not_null, unique]
@@ -387,3 +393,90 @@ models:
         tests: [{accepted_values: {arguments: {values: ['rook', 'queen']}}}]
   - name: poc_build_check
     description: Per activated block — rows, series, unmatched geography, dates, flags; read after every build.
+  - name: poc_build_bdl
+    description: >-
+      Build stage — GUS BDL observations in the common shape, one row per series and period.
+  - name: poc_build_dbw
+    description: >-
+      Build stage — GUS DBW observations in the common shape, one row per series and period.
+  - name: poc_build_ecb
+    description: >-
+      Build stage — ECB Data Portal observations in the common shape, one row per series and period.
+  - name: poc_build_eea
+    description: >-
+      Build stage — EEA greenhouse gas inventory observations in the common shape, one row per series and period.
+  - name: poc_build_eurostat
+    description: >-
+      Build stage — Eurostat observations in the common shape, one row per series and period.
+  - name: poc_build_faostat
+    description: >-
+      Build stage — FAOSTAT observations in the common shape, one row per series and period.
+  - name: poc_build_findex
+    description: >-
+      Build stage — World Bank Global Findex observations in the common shape, one row per series and period.
+  - name: poc_build_gus_culture
+    description: >-
+      Build stage — GUS culture observations in the common shape, one row per series and period.
+  - name: poc_build_gus_culture_participation
+    description: >-
+      Build stage — GUS participation in culture observations in the common shape, one row per series and period.
+  - name: poc_build_gus_tourism
+    description: >-
+      Build stage — GUS tourism observations in the common shape, one row per series and period.
+  - name: poc_build_icp
+    description: >-
+      Build stage — World Bank ICP observations in the common shape, one row per series and period.
+  - name: poc_build_mf_jst_budgets
+    description: >-
+      Build stage — MF local government budgets observations in the common shape, one row per series and period.
+  - name: poc_build_mrpips_social_assistance
+    description: >-
+      Build stage — MRPiPS social assistance observations in the common shape, one row per series and period.
+  - name: poc_build_mrpips_unemployment
+    description: >-
+      Build stage — MRPiPS registered unemployment observations in the common shape, one row per series and period.
+  - name: poc_build_nbp
+    description: >-
+      Build stage — NBP exchange rates and gold fixings observations in the common shape, one row per series and period.
+  - name: poc_build_nbp_bop
+    description: >-
+      Build stage — NBP balance of payments observations in the common shape, one row per series and period.
+  - name: poc_build_nbp_interest_rates
+    description: >-
+      Build stage — NBP interest rates observations in the common shape, one row per series and period.
+  - name: poc_build_public_finance
+    description: >-
+      Build stage — Public finance (budget execution, public and Treasury debt, KRUS benefits) observations in the common shape, one row per series and period.
+  - name: poc_build_un_wpp
+    description: >-
+      Build stage — UN World Population Prospects observations in the common shape, one row per series and period.
+  - name: poc_build_unctad
+    description: >-
+      Build stage — UNCTAD observations in the common shape, one row per series and period.
+  - name: poc_build_unesco_uis
+    description: >-
+      Build stage — UNESCO UIS observations in the common shape, one row per series and period.
+  - name: poc_build_unhcr
+    description: >-
+      Build stage — UNHCR population observations in the common shape, one row per series and period.
+  - name: poc_build_wdi
+    description: >-
+      Build stage — World Bank WDI observations in the common shape, one row per series and period.
+  - name: poc_build_wgi
+    description: >-
+      Build stage — World Bank WGI observations in the common shape, one row per series and period.
+  - name: poc_build_who
+    description: >-
+      Build stage — WHO observations in the common shape, one row per series and period.
+  - name: poc_build_world_bank_edstats
+    description: >-
+      Build stage — World Bank EdStats PISA observations in the common shape, one row per series and period.
+  - name: poc_build_world_bank_gem
+    description: >-
+      Build stage — World Bank Global Economic Monitor observations in the common shape, one row per series and period.
+  - name: poc_build_zus_psz
+    description: >-
+      Build stage — ZUS PSZ observations in the common shape, one row per series and period.
+  - name: poc_grain_check
+    description: >-
+      Duplicate series and period rows of the build stages, one row per duplicated key with the source codes behind it. Empty when the grain holds.

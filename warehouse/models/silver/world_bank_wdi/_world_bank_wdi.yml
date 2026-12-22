@@ -10,12 +10,12 @@ models:
       - name: year
         tests: [not_null]
   - name: wdi_countries
-    description: WDI economies (countries and aggregates such as WLD, EUU) with ISO 2-alpha code, region, income group, lending category; is_aggregate when no region.
+    description: WDI economies (countries and aggregates such as WLD, EUU) with ISO 2-alpha code, region, income group, lending category; is_aggregate when no region. One row per economy (economy_code).
     columns:
       - name: economy_code
         tests: [not_null, unique]
   - name: wdi_indicators
-    description: WDI indicators with name, topic, unit, periodicity, definitions, source and licence.
+    description: WDI indicators with name, topic, unit, periodicity, definitions, source and licence. One row per indicator (indicator_code).
     columns:
       - name: indicator_code
         tests: [not_null, unique]

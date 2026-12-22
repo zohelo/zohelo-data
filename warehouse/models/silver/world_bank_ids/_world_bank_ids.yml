@@ -24,7 +24,7 @@ models:
     description: >-
       IDS series with name, definitions, topic, source, aggregation method and licence from the series member,
       plus every series the observations use that the series member lacks (in_series_metadata false, name from
-      the observations; one in the 7 Nov 2026 archive: DT.TDS.DECT.GN.ZS).
+      the observations; one in the 7 Nov 2026 archive: DT.TDS.DECT.GN.ZS). One row per series (series_code).
     columns:
       - name: series_code
         tests: [not_null, unique]
