@@ -3,6 +3,7 @@
 landing.extract  one bulk_file entity per wiki_article row of warehouse/seeds/topic_signal.csv (value
                  ``<lang>:<Title>``): the REST API's per-article daily user views, all access, up to yesterday
                  (UTC); 455 days on the first landing, 14 days afterwards (Silver keeps the newest value per day)
+landing.inspect   what Landing holds per entity (no requests)
 landing.verify   every receipt has its file (bulk_file pattern)
 A renamed or deleted article (HTTP 404) is a warning, not a failure (gold.topic_quality lists topics without
 signals).
@@ -46,10 +47,16 @@ def _extract(p) -> int:
     return bulk_file.main(SOURCE, "load", specs=specs(), pause_seconds=0.2, missing_ok=True)
 
 
+def _inspect(p) -> int:
+    from ingestion.to_landing.patterns import seeded
+
+    return seeded.inspect(SOURCE, specs(check_held=False))
+
+
 def _verify(p) -> int:
     from ingestion.to_landing.patterns import bulk_file
 
     return bulk_file.main(SOURCE, "verify", specs=specs(check_held=False))
 
 
-ACTIVITIES = {"landing.extract": _extract, "landing.verify": _verify}
+ACTIVITIES = {"landing.inspect": _inspect, "landing.extract": _extract, "landing.verify": _verify}

@@ -17,6 +17,8 @@ from zoneinfo import ZoneInfo
 
 import requests
 
+from ingestion.common.landing_write import USER_AGENT
+
 BASE = "https://bdl.stat.gov.pl/api/v1"
 WARSAW = ZoneInfo("Europe/Warsaw")
 WINDOWS = ((1, 8), (15 * 60, 450), (12 * 3600, 4800))  # (seconds, max requests), below the key's limits
@@ -42,6 +44,7 @@ class Bdl:
         if key:
             self.session.headers["X-ClientId"] = key
         self.session.headers["Accept"] = "application/json"
+        self.session.headers["User-Agent"] = USER_AGENT
         self.calls: deque[float] = deque()
         self.requests = 0
         self.deadline: float | None = None  # monotonic; a wait past it raises BudgetSpent

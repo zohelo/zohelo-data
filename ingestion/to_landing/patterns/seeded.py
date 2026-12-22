@@ -39,6 +39,24 @@ def unique(specs: list[dict]) -> list[dict]:
     return specs
 
 
+def inspect(source: str, specs: list[dict]) -> int:
+    """landing.inspect of a source whose URLs are API queries (a HEAD says nothing, and GDELT refuses bursts):
+    what Landing holds per entity. No request to the provider, no writes."""
+    from ingestion.common.r2 import req, s3
+    from ingestion.common.report import annotate
+    from ingestion.to_landing.patterns import bulk_file
+
+    client, bucket = s3(), req("STORAGE_LANDING_BUCKET_NAME")
+    held_copies = {s["entity"]: bulk_file.landed(client, bucket, bulk_file.prefix(source, s["entity"])) for s in specs}
+    summary = {
+        "source": source,
+        "held": {e: r[-1]["version_token"] for e, r in held_copies.items() if r},
+        "missing": sorted(e for e, r in held_copies.items() if not r),
+    }
+    annotate("notice", f"{source} landing inspect", summary)
+    return 0
+
+
 def held(source: str, entity: str) -> bool:
     """True when the entity has a landed copy (the first landing fetches a longer history)."""
     from ingestion.common.r2 import req, s3

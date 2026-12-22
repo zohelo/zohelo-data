@@ -42,4 +42,4 @@ full_rebuild:   # model: {rows: ceiling} (owner policy #822)
 # Refresh policy for all layers (owner decision #875): a few dozen small files a day; Silver rebuilt in full.
 refresh: {mode: full, decided: "#875"}
 
-activities: [landing.extract, landing.verify, bronze.load, bronze.verify, landing.archive, archive.prune, gold.observations]
+activities: [landing.inspect, landing.extract, landing.verify, bronze.load, bronze.verify, landing.archive, archive.prune, gold.observations]
