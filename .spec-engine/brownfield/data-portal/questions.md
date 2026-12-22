@@ -1,6 +1,6 @@
-# Data portal: open questions
+# Data portal: questions
 
-| # | Question | Status |
+| # | Question | Owner's answer (22 Dec 2026) `confirmed` |
 |---|---|---|
-| Q1 | Is the proposed list (W1 to W4) right? | open |
-| Q2 | Which features inherited from Duck-UI should the portal keep? | open |
+| Q1 | Is the proposed list (W1 to W4) right? | Approved |
+| Q2 | Which features inherited from Duck-UI should the portal keep? | Decide after the BI portal is specified |

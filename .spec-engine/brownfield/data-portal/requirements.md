@@ -37,4 +37,4 @@ Evidence: `portal/app/README.md`, `components/explorer`, `services/duckdb`. Enfo
 
 ## DP-05 Features inherited from Duck-UI `observed`
 The app is derived from Duck-UI. It also has profiles, saved queries, charts, folders and connections to other
-DuckDB servers or browser storage (`components/connection`). Whether these are wanted is not decided. See Q2.
+DuckDB servers or browser storage (`components/connection`). Owner, 22 Dec 2026 (`confirmed`): whether to keep them is decided after the BI portal is specified.
