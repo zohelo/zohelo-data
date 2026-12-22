@@ -109,7 +109,7 @@ A KPI is published, not draft, when a script finds it meets K1 to K6 (#3733).
 
 O1 to O4 are measured in `operations/gaps.md`. Gaps: #3738 (O4), #3697 (O6).
 
-## For the data portal (proposed `inferred`)
+## For the data portal (`confirmed` by the owner, 22 Dec 2026)
 | # | Element |
 |---|---|
 | W1 | Data routes need a signed-in, allowed account |
@@ -118,3 +118,13 @@ O1 to O4 are measured in `operations/gaps.md`. Gaps: #3738 (O4), #3697 (O6).
 | W4 | Accessibility check before merge |
 
 All four are met by the code (`data-portal/gaps.md`).
+
+## For project documents (proposed `inferred`)
+| # | Element |
+|---|---|
+| D1 | Every link inside the repository resolves |
+| D2 | Every file under `docs/` can be reached from README, AGENTS or CLAUDE |
+| D3 | No paragraph is written in two files |
+| D4 | Statements in the working rules match the repository |
+
+D1 to D3 are measured in `documents/gaps.md`; D4 is in `documents/requirements.md` PD-03.
