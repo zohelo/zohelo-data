@@ -25,6 +25,7 @@ ROOT = Path(__file__).resolve().parent.parent
 ROOT_ALLOWED = {
     ".claude",  # project agents only (.claude/agents/*.md); everything else there is git-ignored
     ".github",
+    ".spec-engine",  # baseline specs (brownfield audit): docs and their inventory scripts, not product code
     "docs",
     "ingestion",
     "ops",
