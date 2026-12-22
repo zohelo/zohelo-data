@@ -250,6 +250,7 @@ def validate(config: dict, plan) -> list[str]:
 
 DEFAULT_WINDOW, MAX_WINDOW = 60, 360
 DISPATCH_RUN = "scheduler: dispatch due runs"  # Pipeline run that starts the scheduler by dispatch (#802)
+SCHEDULER_PAGES = 10  # pages of 100 dispatched runs searched for the previous scheduler run
 
 
 def _minute(value: str) -> datetime:
@@ -296,28 +297,37 @@ def window(repo: str | None, token: str | None, now: datetime) -> tuple[datetime
     if not repo or not token:
         return fallback
     try:
-        runs = []
-        for event in ("schedule", "workflow_dispatch"):
-            response = _read(
-                f"https://api.github.com/repos/{repo}/actions/workflows/pipeline.yml/runs",
-                token,
-                {"event": event, "per_page": 10 if event == "schedule" else 50},
-            )
-            runs += [
-                r
-                for r in response.json()["workflow_runs"]
-                if event == "schedule"
-                or (r.get("head_branch") == "main" and str(r.get("display_title", "")).endswith(DISPATCH_RUN))
-            ]
-        # A run cancelled while queued (a newer one replaced it in the concurrency group) never ran.
-        runs = [r for r in runs if r.get("conclusion") != "cancelled"]
         current_id = os.environ.get("GITHUB_RUN_ID", "")
-        current = [r for r in runs if str(r["id"]) == current_id]
+        key = lambda r: (datetime.fromisoformat(r["created_at"].replace("Z", "+00:00")), int(r["id"]))  # noqa: E731
+        url = f"https://api.github.com/repos/{repo}/actions/workflows/pipeline.yml/runs"
+        runs, current, complete = [], [], False
+        # The scheduler's own source dispatches (hundreds a day) share the workflow_dispatch list, so the previous
+        # scheduler run is searched page by page until one is found: a single page missed it, and every run then
+        # re-dispatched all slots since the last GitHub schedule event (22 Dec 2026, 11 days of runs each half hour).
+        for event, pages in (("schedule", 1), ("workflow_dispatch", SCHEDULER_PAGES)):
+            for page in range(1, pages + 1):
+                params = {"event": event, "per_page": 100, "page": page}
+                listed = _read(url, token, params).json()["workflow_runs"]
+                found = [
+                    r
+                    for r in listed
+                    if event == "schedule"
+                    or (r.get("head_branch") == "main" and str(r.get("display_title", "")).endswith(DISPATCH_RUN))
+                ]
+                current += [r for r in found if str(r["id"]) == current_id]
+                # A run cancelled while queued (a newer one replaced it in the concurrency group) never ran.
+                found = [r for r in found if r.get("conclusion") != "cancelled"]
+                runs += found
+                if event == "workflow_dispatch" and current:
+                    complete = len(listed) < 100 or any(key(r) < key(current[0]) for r in found)
+                    if complete:
+                        break
         if not current:
             return fallback
-        key = lambda r: (datetime.fromisoformat(r["created_at"].replace("Z", "+00:00")), int(r["id"]))  # noqa: E731
         earlier = [r for r in runs if key(r) < key(current[0])]
-        if not earlier:
+        # Older dispatches left unread: an earlier schedule event alone may be far older than the real previous run.
+        searched = complete or current[0].get("event") == "schedule"
+        if not earlier or not searched:
             return fallback
         end = _minute(current[0]["created_at"])
         start = _minute(max(earlier, key=key)["created_at"])
