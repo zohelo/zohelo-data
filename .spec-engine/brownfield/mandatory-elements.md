@@ -119,7 +119,7 @@ O1 to O4 are measured in `operations/gaps.md`. Gaps: #3738 (O4), #3697 (O6).
 
 All four are met by the code (`data-portal/gaps.md`).
 
-## For project documents (proposed `inferred`)
+## For project documents (`confirmed` by the owner, 22 Dec 2026)
 | # | Element |
 |---|---|
 | D1 | Every link inside the repository resolves |
@@ -127,4 +127,4 @@ All four are met by the code (`data-portal/gaps.md`).
 | D3 | No paragraph is written in two files |
 | D4 | Statements in the working rules match the repository |
 
-D1 to D3 are measured in `documents/gaps.md`; D4 is in `documents/requirements.md` PD-03.
+D1 to D3 are measured in `documents/gaps.md`; D4 is in `documents/requirements.md` PD-03. Gaps: #3743.
