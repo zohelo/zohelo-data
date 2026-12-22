@@ -56,7 +56,7 @@ Elements for later stages (Silver, Gold, publication) are proposed when those ar
 
 F1 to F6 are measured in `fetching/gaps.md`. F7 to F9 cannot yet be measured reliably from the code. Gaps: #3715 (F1, F2), #3717 (F7), #3716 (F9).
 
-## For every data source (Bronze stage, proposed `inferred`)
+## For every data source (Bronze stage, `confirmed` by the owner, 22 Dec 2026)
 | # | Element |
 |---|---|
 | B1 | Load and verify steps |
@@ -66,5 +66,6 @@ F1 to F6 are measured in `fetching/gaps.md`. F7 to F9 cannot yet be measured rel
 | B5 | Latest version or all versions, stated |
 | B6 | Loaded files move to the Archive |
 | B7 | An Archive retention rule |
+| B8 | The verify step fails when a newest file is neither loaded nor rejected (not met yet, #3720) |
 
-All 148 sources meet B1 to B7 by declaration and code (`loading/gaps.md`).
+All 148 sources meet B1 to B7 by declaration and code (`loading/gaps.md`). B8 is missing in the shared check (#3720).
