@@ -53,7 +53,8 @@ still a proposal (`inferred`).
 | F8 | New sources, and sources being changed, use the shared pattern or say why not |
 | F9 | A source that reads web pages checks robots.txt automatically |
 
-F1 to F6 are measured in `fetching/gaps.md`. F7 to F9 cannot yet be measured reliably from the code. Gaps: #3715 (F1, F2), #3717 (F7), #3716 (F9).
+F1 to F6 are measured in `fetching/gaps.md`. F7 holds for every source through the storage client (#3717). F8 and
+F9 cannot yet be measured reliably from the code. Gaps: #3715 (F1, F2), #3716 (F9).
 
 ## For every data source (Bronze stage, `confirmed` by the owner, 22 Dec 2026)
 | # | Element |
