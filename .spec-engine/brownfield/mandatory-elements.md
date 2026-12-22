@@ -39,7 +39,7 @@ still a proposal (`inferred`).
 | S9 | Source and licence rows used for publication | `observed`, enforced |
 | S10 | The licence is recorded only in the publication list (`source.csv`, `licence.csv`); the register links to it | `confirmed` (22 Dec 2026). Not yet true: both records exist (#3708) |
 
-Elements for later stages (Silver, Gold, publication) are proposed when those areas are audited.
+Elements for later stages (Gold, publication) are proposed when those areas are audited.
 
 ## For every data source (fetching stage, `confirmed` by the owner, 22 Dec 2026)
 | # | Element |
@@ -69,3 +69,15 @@ F1 to F6 are measured in `fetching/gaps.md`. F7 to F9 cannot yet be measured rel
 | B8 | The verify step fails when a newest file is neither loaded nor rejected (not met yet, #3720) |
 
 All 148 sources meet B1 to B7 by declaration and code (`loading/gaps.md`). B8 is missing in the shared check (#3720).
+
+## For every Silver table (proposed `inferred`)
+| # | Element |
+|---|---|
+| S1 | A SQL model |
+| S2 | Grain checked for duplicates |
+| S3 | Key columns checked for empty values |
+| S4 | The raw file's SHA-256 (open, Q2) |
+| S5 | States what one row is |
+| S6 | Row ceiling, incremental or per entity |
+
+Measured in `silver/gaps.md`.
