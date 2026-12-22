@@ -100,8 +100,9 @@ def check_latest_only(meta: dict[str, dict[str, Any]], held: dict[str, set[str]]
     return all(entry["superseded"] == 0 for entry in report.values()), report
 
 
-def bronze_hashes(source: str) -> tuple[dict[str, set[str]], set[str]]:
-    """(per Bronze table: Landing SHA-256 it holds, Landing SHA-256 rejected with a reason), read once."""
+def bronze_hashes(source: str, loaded: dict[str, Any] | None = None) -> tuple[dict[str, set[str]], set[str]]:
+    """(per Bronze table: Landing SHA-256 it holds, Landing SHA-256 rejected with a reason), read once. The tables
+    read are put into ``loaded`` by name, when given."""
     from pyiceberg.exceptions import NoSuchTableError
 
     from ingestion.common.bronze_files import SOURCE_TABLES, loaded_hashes, rejected_hashes
@@ -112,7 +113,10 @@ def bronze_hashes(source: str) -> tuple[dict[str, set[str]], set[str]]:
     held: dict[str, set[str]] = {}
     for table_id in tables:
         try:
-            held[".".join(table_id)] = loaded_hashes(cat.load_table(table_id))
+            table = cat.load_table(table_id)
+            if loaded is not None:
+                loaded[".".join(table_id)] = table
+            held[".".join(table_id)] = loaded_hashes(table)
         except NoSuchTableError:
             continue
     rejected: set[str] = set()
@@ -129,7 +133,8 @@ def main(argv=None) -> int:
     client = s3()
     bucket = req("STORAGE_LANDING_BUCKET_NAME")
     meta = landing_objects(client, bucket, args.source)
-    held, rejected = bronze_hashes(args.source)
+    tables: dict[str, Any] = {}
+    held, rejected = bronze_hashes(args.source, tables)
     if accumulating(args.source):
         passed_latest, report_latest = True, {"policy": "accumulating: every landed copy is kept in Bronze"}
     else:
@@ -150,7 +155,7 @@ def main(argv=None) -> int:
     }
     print(json.dumps(summary, sort_keys=True))
     annotate("notice" if passed_latest else "error", f"{args.source} Landing to Bronze lineage", summary)
-    report_duplicates(args.source)
+    report_duplicates(args.source, tables)
     from ingestion.common import coverage
 
     coverage.publish(
@@ -159,13 +164,13 @@ def main(argv=None) -> int:
     return 0 if passed_latest else 1
 
 
-def report_duplicates(source: str) -> None:
+def report_duplicates(source: str, tables: dict[str, Any] | None = None) -> None:
     """Annotate per Bronze table the Landing files it holds twice (count and a sample)."""
     from ingestion.common.bronze_files import source_duplicates
 
     found = {
         table: {kind: {"count": len(hashes), "sample": sorted(hashes)[:3]} for kind, hashes in kinds.items() if hashes}
-        for table, kinds in source_duplicates(source).items()
+        for table, kinds in source_duplicates(source, tables).items()
     }
     twice = any("loaded_twice" in kinds for kinds in found.values())
     annotate("warning" if twice else "notice", f"{source} Bronze duplicates", found)

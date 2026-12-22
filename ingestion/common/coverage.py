@@ -177,11 +177,6 @@ def write(source: str, records: list[dict[str, Any]]) -> dict[str, Any]:
     from pyiceberg.exceptions import NoSuchTableError
 
     cat, client = bf.retry(catalog, "catalog"), s3()
-    try:
-        bf.retry(lambda: cat.load_table(TABLE), "coverage_table")
-    except NoSuchTableError:  # first write: create and configure once, not on every verify
-        bf.retry(lambda: bf.ensure_table(cat, TABLE, COLUMNS, "source"), "coverage_table")
-        et.configure(TABLE)
     with tempfile.TemporaryDirectory(prefix="coverage-") as tmp:
         path = Path(tmp) / "coverage.parquet"
         pq.write_table(table, path, compression="zstd")
@@ -191,7 +186,13 @@ def write(source: str, records: list[dict[str, Any]]) -> dict[str, Any]:
         uri = bf.upload(
             client, req("STORAGE_LAKEHOUSE_BUCKET_NAME"), f"{PREFIX}{source}/{digest}.parquet", path, digest
         )
-    et.replace(cat, TABLE, "source", {source: [uri]}, ["source"], "coverage")
+    # replace reads the table itself: no separate existence check, which was one more request on every verify
+    try:
+        et.replace(cat, TABLE, "source", {source: [uri]}, ["source"], "coverage")
+    except NoSuchTableError:  # first write: create and configure once
+        bf.retry(lambda: bf.ensure_table(cat, TABLE, COLUMNS, "source"), "coverage_table")
+        et.configure(TABLE)
+        et.replace(cat, TABLE, "source", {source: [uri]}, ["source"], "coverage")
     counts: dict[str, int] = {}
     for r in records:
         counts[r["status"]] = counts.get(r["status"], 0) + 1
