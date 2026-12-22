@@ -414,13 +414,19 @@ def reduce_held(client: Any, bucket: str, source: str, spec: dict[str, Any], lan
             continue
         key = receipt["object"]["key"]
         try:
-            body = client.get_object(Bucket=bucket, Key=key)["Body"].read()
+            held = client.get_object(Bucket=bucket, Key=key)
+            body = held["Body"].read()
         except client.exceptions.NoSuchKey:
             continue  # moved to the Archive already; the Archive is handled by its retention
         reduced = reducer(spec["reduce"])(body)
         digest = sha256(reduced).hexdigest()
         client.put_object(
-            Bucket=bucket, Key=key, Body=reduced, ContentType=CONTENT_TYPES["raw"], Metadata={"sha256": digest}
+            Bucket=bucket,
+            Key=key,
+            Body=reduced,
+            ContentType=CONTENT_TYPES["raw"],
+            Metadata={"sha256": digest},
+            IfMatch=held["ETag"],
         )
         receipt_key = receipt.pop("receipt_key")
         receipt.update({"sha256": digest, "size_bytes": len(reduced), "original_sha256": receipt["sha256"]})
@@ -430,7 +436,8 @@ def reduce_held(client: Any, bucket: str, source: str, spec: dict[str, Any], lan
             "reduced_at": stamp(datetime.now(UTC)),
         }
         rewritten = json.dumps(receipt, indent=2, sort_keys=True).encode()
-        client.put_object(Bucket=bucket, Key=receipt_key, ContentType="application/json", Body=rewritten)
+        etag = client.head_object(Bucket=bucket, Key=receipt_key)["ETag"]
+        client.put_object(Bucket=bucket, Key=receipt_key, ContentType="application/json", Body=rewritten, IfMatch=etag)
         remember_receipt(bucket, receipt_key, rewritten)  # the receipt cache must not serve the replaced bytes
         done += 1
     return done

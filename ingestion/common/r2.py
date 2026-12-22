@@ -127,8 +127,16 @@ class Throttle:
 THROTTLE = Throttle()
 
 
+def create_only_landing(params: dict[str, Any], **_: Any) -> None:
+    """Landing is never overwritten (#3717): a write under ``01_landing/`` succeeds only if the key is free.
+    A deliberate rewrite passes ``IfMatch`` with the ETag it read, so it replaces that version and no other."""
+    if params.get("Key", "").startswith("01_landing/") and "IfMatch" not in params:
+        params["IfNoneMatch"] = "*"
+
+
 def storage_client(max_pool_connections: int = 10, throttle: Throttle = THROTTLE):
-    """The S3 client of every activity: R2 endpoint, writer key, and THROTTLE on every operation.
+    """The S3 client of every activity: R2 endpoint, writer key, and THROTTLE on every operation,
+    and create-only writes to Landing.
 
     botocore's standard mode still retries broken connections, timeouts and 5xx answers."""
     client = boto3.client(
@@ -144,6 +152,8 @@ def storage_client(max_pool_connections: int = 10, throttle: Throttle = THROTTLE
         ),
     )
     client.meta.events.register_first("needs-retry.s3", throttle)
+    for operation in ("PutObject", "CompleteMultipartUpload"):  # the two ways an object is committed
+        client.meta.events.register(f"before-parameter-build.s3.{operation}", create_only_landing)
     return client
 
 
