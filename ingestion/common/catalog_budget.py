@@ -237,13 +237,31 @@ def claim_full_build(store, now: datetime, run: str = "", lifted: bool = False, 
         started = [b for b in state["full_builds"] if b["at"].startswith(today)]
         out = {"full_builds_today": started, "full_builds_per_day": limit, "models": models, "override": lifted}
         if len(started) >= limit and not lifted:
-            return {**out, "allowed": False, "reason": "a full shared model build already ran today (UTC)"}
+            refused = {**out, "allowed": False, "reason": "a full shared model build already ran today (UTC)"}
+            if state.get("no_retry_on") == today:
+                return refused
+            state["no_retry_on"] = today  # the next scheduled build is refused before it plans
+            if store.write(state, etag):
+                return refused
+            continue
         entry = {"at": _stamp(now), "run": run, "models": models, **({"override": True} if lifted else {})}
         state["full_builds"].append(entry)
         state["updated_at"] = _stamp(now)
         if store.write(state, etag):
             return {**out, "allowed": True, "reason": "override" if len(started) >= limit else "ok"}
     raise RuntimeError(f"{STATE_KEY}: {WRITE_ATTEMPTS} concurrent updates in a row; full build not claimed")
+
+
+def block_retries(store, now: datetime) -> None:
+    """No further scheduled changed-only build today: it would be refused, or repeat a full build that failed."""
+    today = now.astimezone(UTC).date().isoformat()
+    _update(store, lambda state: state.update(no_retry_on=today), now)
+
+
+def retry_blocked(store, now: datetime) -> bool:
+    state, _ = store.read()
+    today = now.astimezone(UTC).date().isoformat()
+    return bool(state) and state.get("no_retry_on") == today
 
 
 def record(store, activity: str, pyiceberg: int, duckdb: int, now: datetime) -> dict:
@@ -356,6 +374,33 @@ def full_build_slot(selector: str, models: int, store=None, now: datetime | None
         return True
     _refused("warehouse", activity, result)
     return False
+
+
+def scheduled_build_open(store=None, now: datetime | None = None) -> bool:
+    """warehouse/build.py, before the changed-only build plans: planning reads every table (about 730 requests), so
+    a build that today's full-build limit would refuse is stopped here, without them."""
+    if not _activity or _activity[0] != "silver_gold.build" or override():
+        return True
+    try:
+        if not retry_blocked(store or R2Store(), now or datetime.now(UTC)):
+            return True
+        reason = "today's full build failed, or one was already refused (UTC day); not planned"
+    except Exception as error:  # an unreadable state is no budget, as in full_build_slot
+        reason = f"budget not checked: {type(error).__name__}: {str(error)[:200]}"
+    _refused("warehouse", _activity[0], {"allowed": False, "reason": reason, "override": False})
+    return False
+
+
+def full_build_failed(models: int, store=None, now: datetime | None = None) -> None:
+    """warehouse/build.py, after a changed-only build that failed: a full one is not tried again that day."""
+    from ingestion.common.report import annotate
+
+    if not _activity or not full_build(_activity[0], "", models):
+        return
+    try:
+        block_retries(store or R2Store(), now or datetime.now(UTC))
+    except Exception as error:  # the next attempt is still refused at its slot, after planning
+        annotate("warning", "warehouse catalog budget", {"retry_not_blocked": f"{type(error).__name__}: {error}"[:300]})
 
 
 def finish(source: str, activity: str, store=None, now: datetime | None = None) -> dict | None:
@@ -580,6 +625,13 @@ def budget_cases() -> list[str]:
         expect("a small changed-only build takes no slot", small and store.read() == (None, None))
         expect("a full changed-only build takes the slot", full_build_slot("", many, store, day))
         expect("a second full build that day is refused", not _quiet(full_build_slot, "fqn:*", 0, store, day))
+        expect("after a refusal the next build is not planned", not _quiet(scheduled_build_open, store, day))
+        expect("the next day plans again", scheduled_build_open(store, _at("2026-12-18T00:10")))
+        failed = MemoryStore()
+        full_build_failed(many - 1, failed, day)
+        expect("a failed small build blocks nothing", scheduled_build_open(failed, day))
+        full_build_failed(many, failed, day)
+        expect("a failed full build is not planned again", not _quiet(scheduled_build_open, failed, day))
         _activity[:] = ["dev"]
         expect("a Dev build takes no slot", full_build_slot("fqn:*", 0, MemoryStore(fail_reads=True), day))
     finally:

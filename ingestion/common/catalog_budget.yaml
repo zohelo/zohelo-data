@@ -32,6 +32,7 @@ hard_stop_factor: 1.2
 # source run rebuilt about 210 models after one failing test). A full build: `fqn:*`, or a changed-only build whose
 # plan rebuilds at least full_build_models models (a shared-code change rebuilds all of them). The slot is taken
 # just before dbt runs (warehouse/build.py): a plan of fewer models, or a run that fails before dbt (parse, plan,
-# stalled models), takes none. The override lifts it.
+# stalled models), takes none. After a full build that failed, or one refused, the changed-only build is refused for
+# the rest of the day before it plans (planning reads every table). The override lifts it.
 full_builds_per_day: 1
 full_build_models: 150
