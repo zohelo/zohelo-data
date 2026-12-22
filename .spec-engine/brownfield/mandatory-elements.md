@@ -1,0 +1,37 @@
+# Mandatory elements (proposed, awaiting the owner)
+
+Owner approach, 22 Dec 2026 (`confirmed`): for new and existing work alike, there are mandatory elements that
+must be there, whether or not the work is already done. The audit finds where each area stands, what is missing,
+and adds the missing elements. The lists below are a proposal (`inferred`) built from the framework
+(`AGENTS.md` brownfield mode) and `docs/playbook.md`; nothing in them is confirmed except where marked.
+
+## For every repository and its documents
+| # | Element | Basis |
+|---|---|---|
+| R1 | Each fact is recorded in one place only; everything else links to it | `confirmed` (22 Dec 2026) |
+
+## For every area of the product
+| # | Element |
+|---|---|
+| A1 | An inventory produced by a script |
+| A2 | A requirements file: each statement tagged observed, inferred or confirmed, with evidence |
+| A3 | For each requirement, the check that fails when it is broken, or an explicit "nothing" |
+| A4 | A gap list against the mandatory elements, produced by a script |
+| A5 | Open questions recorded with their answers |
+| A6 | Links to the issues and documents that already exist, without copies |
+
+## For every data source (definition stage)
+| # | Element | Basis |
+|---|---|---|
+| S1 | Classification: family, KPI flag, short name, domains, status | `observed`, enforced |
+| S2 | Terms of use recorded (`Terms:`) | `confirmed` mandatory (22 Dec 2026) |
+| S3 | A parked source states why | `observed` rule |
+| S4 | An onboarded source has a declaration | `observed`, enforced |
+| S5 | Extraction strategy stated | `observed` rule |
+| S6 | A schedule, or a stated reason why there is none | `observed` rule |
+| S7 | Refresh mode and retention stated | `observed`, enforced |
+| S8 | Route description (`docs/sources/<name>.md`) | `observed` rule |
+| S9 | Source and licence rows used for publication | `observed`, enforced |
+| S10 | The licence is recorded only in the publication list (`source.csv`, `licence.csv`); the register links to it | `confirmed` (22 Dec 2026). Not yet true: both records exist |
+
+Elements for later stages (extraction, Bronze, Silver, Gold, publication) are proposed when those areas are audited.
