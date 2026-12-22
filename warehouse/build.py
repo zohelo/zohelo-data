@@ -69,9 +69,12 @@ def _main(select: str, target: str, variables: dict | None) -> int:
 
 def changed_only(target: str, variables: dict | None) -> int:
     """The scheduled build: only models whose inputs or code changed (warehouse/changed.py)."""
+    from ingestion.common import catalog_budget
     from ingestion.common.r2 import catalog
     from warehouse import changed
 
+    if not catalog_budget.scheduled_build_open():  # before the plan reads every table
+        return 3
     cat = catalog()
     meta = changed.manifest(target)
     plan = changed.plan(cat, meta)
@@ -89,8 +92,6 @@ def changed_only(target: str, variables: dict | None) -> int:
         summary = {"target": target, "changed_only": {"rebuilt": 0, **_why(plan)}, "catalog": published}
         annotate("notice", "warehouse dbt build", summary)
         return 0
-    from ingestion.common import catalog_budget
-
     # A plan of many models (a shared-code change rebuilds them all) takes the day's full-build slot, just before dbt
     # runs (#3695): a small plan, or a run that stopped above, takes none.
     if not catalog_budget.full_build_slot("", len(plan["select"])):
@@ -106,13 +107,16 @@ def changed_only(target: str, variables: dict | None) -> int:
     if plan["waiting"]:  # the only optional inputs poc_optional_ref() may find without a table
         variables["waiting_models"] = plan["waiting"]
     # dbt would run a test that joins a waiting model to a rebuilt one, against a table that does not exist (#2948)
-    return build_once(
+    code = build_once(
         plan["select"],
         target,
         variables,
         changed_plan={"cat": cat, "meta": meta, **plan},
         exclude=plan["waiting_tests"],
     )[0]
+    if code:
+        catalog_budget.full_build_failed(len(plan["select"]))
+    return code
 
 
 STALLED_SHOWN = 20  # models named in the annotation; the step summary has the whole plan
