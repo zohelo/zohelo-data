@@ -43,7 +43,8 @@ Evidence: `_<source>.yml` tests, `not_null` in loaders. Enforced by: tests. Whic
 - When its origin is asked
 - Then `raw_sha256` leads to the Landing file
 
-Evidence: `docs/playbook.md` step 5 (`not_null` on `raw_sha256`). 35 tables do not carry it (`gaps.md` S4). See Q2.
+Evidence: `docs/playbook.md` step 5 (`not_null` on `raw_sha256`). 35 tables do not carry it (`gaps.md` S4).
+Owner, 22 Dec 2026 (`confirmed`): every Silver table carries it; added when a table is changed.
 
 ## SI-06 Documented grain `observed`
 - Given a Silver table
