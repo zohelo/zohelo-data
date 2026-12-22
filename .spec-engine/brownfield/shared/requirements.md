@@ -21,4 +21,4 @@ Evidence: `warehouse/tests/`. Enforced by: the build.
 `warehouse/dimensions/` holds 40 files, all `draft`. Their README says nothing is built and no code reads them.
 Both are out of date: Gold is built, `warehouse/catalog.py` publishes these files in the data catalog, and a change
 in them counts as a code change for the next build (`warehouse/changed.py`). Whether they are the definition of the
-dimensions, beside `docs/model.md` and the dbt models, is not decided. See Q2.
+dimensions, beside `docs/model.md` and the dbt models: owner, 22 Dec 2026 (`confirmed`): retire them (#3748).
