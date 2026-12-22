@@ -12,6 +12,7 @@ Only `observed` facts, plus marked inferences.
   (licence gate through the seeds).
 - Validation is split (`observed`): declaration shape in `run.py`, cross-file consistency in `ops/repo_check.py`.
   Both run in the single `check` job or locally. There is no JSON schema for either file type.
-- Tests (`observed`): no committed tests; `AGENTS.md` says not to restore removed tests. See Q7.
+- Tests (`observed`): no committed tests; `AGENTS.md` says not to restore removed tests. The owner confirmed on 22 Dec 2026 that the existing
+  check is extended to keep the specs true, with no test suite (Q7, #3710).
 - (`inferred`) The declaration is the stable contract between ingestion and the warehouse; the register is the
   product backlog of sources.

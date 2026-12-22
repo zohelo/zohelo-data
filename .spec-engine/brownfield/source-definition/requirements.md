@@ -42,7 +42,10 @@ licence, research, ingestion, modelling, updates, coverage, granularity) are pre
 Evidence: `docs/sources.md` status table, `docs/playbook.md` sections 1 and "green and in Gold" (`observed` as
 written rules). Only `parked`, `built`, `silver` and `approved` occur in the data; no entry is `gold`
 (`observed`). Enforced by: allowed values only; transitions are not checked (`observed`). That the other eight
-values are unused leftovers is `inferred`. See Q2.
+values are unused leftovers is `inferred`.
+
+Target (`confirmed`, 22 Dec 2026): a script works out each source's status from what exists; only the owner's
+decisions (approve, stop) are typed (Q2, #3709).
 
 ### SD-REG-04 Licence record `confirmed` (mandatory) + `observed`
 - Given a reviewed entry
@@ -63,7 +66,7 @@ only that the text contains `Terms:` (`ops/repo_check.py:861`). 18 `built` or `s
 
 Evidence: `ops/backlog_sync.py:174-181`, decision O61. A source is never parked for a technical reason (O44,
 written rule; nothing enforces it). Two parked entries keep a declaration (`senat`, `opendata_org`) with no
-schedule (`observed`). See Q4.
+schedule (`observed`). The owner confirmed on 22 Dec 2026 that a stopped source keeps its declaration, without a schedule (Q4).
 
 ## 2. Source declaration
 
@@ -74,7 +77,10 @@ schedule (`observed`). See Q4.
 - And every `source_system` named by the register has a declaration and a `source.csv` row whose `register_id` is one of those entries
 
 Evidence: `ops/repo_check.py:886-922`. Enforced by: `repo_check` (register, run under `configuration`). 14 declarations serve several entries
-(`observed`). See Q5.
+(`observed`).
+
+Definition (`confirmed`, 22 Dec 2026): one declaration is one source; the register entries that name it are the
+origins it covers (Q5).
 
 ### SD-DEC-02 Identity and key set `observed`
 - Given a declaration

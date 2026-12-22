@@ -1,9 +1,14 @@
-# Mandatory elements (proposed, awaiting the owner)
+# Mandatory elements
 
 Owner approach, 22 Dec 2026 (`confirmed`): for new and existing work alike, there are mandatory elements that
 must be there, whether or not the work is already done. The audit finds where each area stands, what is missing,
 and adds the missing elements. The lists below are a proposal (`inferred`) built from the framework
-(`AGENTS.md` brownfield mode) and `docs/playbook.md`; nothing in them is confirmed except where marked.
+(`AGENTS.md` brownfield mode) and `docs/playbook.md`.
+
+The owner confirmed the list for every data source on 22 Dec 2026, shown as nine plain-language items. Items 1 to 8
+are S1 to S8; item 9 ("what we are allowed to publish, recorded in one place") is S9 and S10. S1 to S10 are therefore
+`confirmed` as mandatory; the Basis column says how each was known before. The list for every area (A1 to A6) is
+still a proposal (`inferred`).
 
 ## For every repository and its documents
 | # | Element | Basis |
@@ -23,7 +28,7 @@ and adds the missing elements. The lists below are a proposal (`inferred`) built
 ## For every data source (definition stage)
 | # | Element | Basis |
 |---|---|---|
-| S1 | Classification: family, KPI flag, short name, domains, status | `observed`, enforced |
+| S1 | Classification: family, KPI flag, short name, domains, status (status to be worked out by script, #3709) | `observed`, enforced |
 | S2 | Terms of use recorded (`Terms:`) | `confirmed` mandatory (22 Dec 2026) |
 | S3 | A parked source states why | `observed` rule |
 | S4 | An onboarded source has a declaration | `observed`, enforced |
@@ -32,6 +37,6 @@ and adds the missing elements. The lists below are a proposal (`inferred`) built
 | S7 | Refresh mode and retention stated | `observed`, enforced |
 | S8 | Route description (`docs/sources/<name>.md`) | `observed` rule |
 | S9 | Source and licence rows used for publication | `observed`, enforced |
-| S10 | The licence is recorded only in the publication list (`source.csv`, `licence.csv`); the register links to it | `confirmed` (22 Dec 2026). Not yet true: both records exist |
+| S10 | The licence is recorded only in the publication list (`source.csv`, `licence.csv`); the register links to it | `confirmed` (22 Dec 2026). Not yet true: both records exist (#3708) |
 
 Elements for later stages (extraction, Bronze, Silver, Gold, publication) are proposed when those areas are audited.
