@@ -70,14 +70,14 @@ F1 to F6 are measured in `fetching/gaps.md`. F7 to F9 cannot yet be measured rel
 
 All 148 sources meet B1 to B7 by declaration and code (`loading/gaps.md`). B8 is missing in the shared check (#3720).
 
-## For every Silver table (proposed `inferred`)
+## For every Silver table (`confirmed` by the owner, 22 Dec 2026)
 | # | Element |
 |---|---|
 | S1 | A SQL model |
 | S2 | Grain checked for duplicates |
 | S3 | Key columns checked for empty values |
-| S4 | The raw file's SHA-256 (open, Q2) |
+| S4 | The raw file's SHA-256 (required; added to a table when it is changed) |
 | S5 | States what one row is |
 | S6 | Row ceiling, incremental or per entity |
 
-Measured in `silver/gaps.md`.
+Measured in `silver/gaps.md`. Gaps: #3725 (S2, S5); S4 is closed table by table.
