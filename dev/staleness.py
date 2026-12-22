@@ -47,7 +47,13 @@ if __name__ == "__main__":
     cat = catalog()
     cat.create_namespace_if_not_exists("zz_dev_probe")
     con = connect("")
-    con.execute(f"create table {NS}.t as select range as id, 'x' || range as name from range(300000)")
+    con.execute(f"create table {NS}.t with ('write.delete.mode'='copy-on-write', 'write.update.mode'='copy-on-write') "
+                f"as select range as id, 'x' || range as name from range(300000)")
+    annotate("notice", "properties", cat.load_table(("zz_dev_probe", "t")).properties)
+    before = count(con)
+    con.execute(f"begin; delete from {NS}.t; insert into {NS}.t select range, 'y' from range(300000); commit;")
+    after = count(con)
+    annotate("notice", "cow requests", {k: v - before.get(k, 0) for k, v in after.items() if v - before.get(k, 0)})
     for i in range(4):
         if i:
             con.execute(f"begin; delete from {NS}.t; insert into {NS}.t select range + {i}, 'y' from range(300000); commit;")
