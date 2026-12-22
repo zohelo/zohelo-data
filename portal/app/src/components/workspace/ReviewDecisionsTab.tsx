@@ -92,7 +92,7 @@ function SavedProjectInput({ storageKey }: { storageKey: string }) {
 }
 
 export default function ReviewDecisionsTab() {
-  const profileId = useDuckStore((state) => state.currentProfile?.id ?? "default");
+  const profileId = useDuckStore((state) => state.currentProfileId ?? "default");
   return (
     <div className="h-full overflow-y-auto">
       <SavedProjectInput key={profileId} storageKey={reviewStorageKey(profileId)} />

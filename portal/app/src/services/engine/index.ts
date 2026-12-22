@@ -21,4 +21,4 @@ export {
 } from "./registry";
 
 export { builtInWasmConnection, WASM_CONNECTION_ID } from "./drivers/wasmDriver";
-export { catalogToDatabaseInfo, toConnectionDefinition, toCredentialMaterial } from "./legacy";
+export { catalogToDatabaseInfo } from "./legacy";

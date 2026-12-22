@@ -4,10 +4,8 @@ import {
   closeAllSessions,
   openSession,
   requireLocalDuckSession,
-  WASM_CONNECTION_ID,
 } from "@/services/engine";
-import type { DuckStoreState, DuckdbSlice, ConnectionProvider } from "../types";
-import { localHandles, toCurrentConnection } from "./connectionSlice";
+import type { DuckStoreState, DuckdbSlice } from "../types";
 import { getSetting } from "@/services/persistence/repositories/settingsRepository";
 import { clampMaxResultRows, DEFAULT_MAX_RESULT_ROWS } from "./querySlice";
 import { loadAppConfig } from "@/lib/appConfig";
@@ -26,68 +24,21 @@ export const createDuckdbSlice: StateCreator<
   isLoading: false,
   error: null,
   currentDatabase: "memory",
+  currentSession: null,
 
   initialize: async () => {
     console.info(`[DuckDB] crossOriginIsolated: ${self.crossOriginIsolated}`);
     // Load the build-time manifest first so kiosk UI flags are resolved before
     // the app renders (no flash of management panels on a locked-down deploy).
     await loadAppConfig();
-    const initialConnections: ConnectionProvider[] = [];
-
-    const {
-      DUCK_UI_EXTERNAL_CONNECTION_NAME: externalConnectionName = "",
-      DUCK_UI_EXTERNAL_HOST: externalHost = "",
-      DUCK_UI_EXTERNAL_PORT: externalPort = "",
-      DUCK_UI_EXTERNAL_USER: externalUser = "",
-      DUCK_UI_EXTERNAL_PASS: externalPass = "",
-      DUCK_UI_EXTERNAL_API_KEY: externalApiKey = "",
-      DUCK_UI_EXTERNAL_DATABASE_NAME: externalDatabaseName = "",
-    } = window.env || {};
-
-    const wasmProvider: ConnectionProvider = {
-      environment: "APP",
-      id: WASM_CONNECTION_ID,
-      name: "WASM",
-      scope: "WASM",
-    };
-
-    initialConnections.push(wasmProvider);
-
-    if (externalConnectionName && externalHost && externalPort) {
-      initialConnections.push({
-        environment: "ENV",
-        id: externalConnectionName,
-        name: externalConnectionName,
-        scope: "External",
-        host: externalHost,
-        port: Number(externalPort),
-        user: externalUser,
-        password: externalPass,
-        apiKey: externalApiKey,
-        database: externalDatabaseName,
-        authMode: externalApiKey ? "api_key" : externalUser ? "password" : "none",
-      });
-    }
-
-    set({
-      connectionList: { connections: initialConnections },
-    });
-
-    if (initialConnections.length === 0) {
-      set({ isLoading: false, isInitialized: true });
-      return;
-    }
-
-    // The in-browser engine always boots, even when an external connection is
-    // the one that ends up active: file import, deep links and parquet export
-    // all need it, and it is what the app falls back to.
+    // The in-browser engine: queries, file import, deep links and parquet export all run on it.
     const session = await openSession(builtInWasmConnection());
-    const { connection } = requireLocalDuckSession(session).local;
+    const { db, connection } = requireLocalDuckSession(session).local;
 
     set({
-      ...localHandles(session),
+      db,
+      connection,
       currentSession: session,
-      currentConnection: toCurrentConnection(wasmProvider),
       isInitialized: true,
       currentDatabase: "memory",
     });
@@ -148,12 +99,7 @@ export const createDuckdbSlice: StateCreator<
       }
     }
 
-    // An ENV-configured external server takes over as the active connection.
-    if (initialConnections[0].id !== WASM_CONNECTION_ID) {
-      await get().setCurrentConnection(initialConnections[0].id);
-    } else {
-      await get().fetchDatabasesAndTablesInfo();
-    }
+    await get().fetchDatabasesAndTablesInfo();
 
     // Load the lakehouse catalogue in the background (the Access session is the sign-in).
     setTimeout(() => {
@@ -192,7 +138,6 @@ export const createDuckdbSlice: StateCreator<
           },
         ],
         activeTabId: "home",
-        currentConnection: null,
       });
     }
   },

@@ -14,11 +14,9 @@ import { useTheme } from "@/components/theme/theme-provider";
 import {
   Terminal,
   Home,
-  Cable,
   Settings,
   Sun,
   Moon,
-  Database,
   Table,
   Bookmark,
 } from "lucide-react";
@@ -40,9 +38,6 @@ export default function CommandPalette() {
   const createTab = useDuckStore((s) => s.createTab);
   const setActiveTab = useDuckStore((s) => s.setActiveTab);
   const databases = useDuckStore((s) => s.databases);
-  const connectionList = useDuckStore((s) => s.connectionList);
-  const currentConnection = useDuckStore((s) => s.currentConnection);
-  const setCurrentConnection = useDuckStore((s) => s.setCurrentConnection);
   const currentProfileId = useDuckStore((s) => s.currentProfileId);
   const savedQueriesVersion = useDuckStore((s) => s.savedQueriesVersion);
 
@@ -112,12 +107,6 @@ export default function CommandPalette() {
             <Home className="mr-2 h-4 w-4" />
             Home
           </CommandItem>
-          {!ui.hideConnections && (
-            <CommandItem onSelect={() => openOrFocusTab("connections", "Connections")}>
-              <Cable className="mr-2 h-4 w-4" />
-              Connections
-            </CommandItem>
-          )}
           {!ui.hideSettings && (
             <CommandItem onSelect={() => openOrFocusTab("settings", "Settings")}>
               <Settings className="mr-2 h-4 w-4" />
@@ -157,30 +146,6 @@ export default function CommandPalette() {
                   <CommandShortcut>{tab.type}</CommandShortcut>
                 </CommandItem>
               ))}
-            </CommandGroup>
-          </>
-        )}
-
-        {/* Connections */}
-        {connectionList.connections.length > 1 && (
-          <>
-            <CommandSeparator />
-            <CommandGroup heading="Connections">
-              {connectionList.connections
-                .filter((c) => c.id !== currentConnection?.id)
-                .map((conn) => (
-                  <CommandItem
-                    key={conn.id}
-                    onSelect={async () => {
-                      await setCurrentConnection(conn.id);
-                      setOpen(false);
-                    }}
-                  >
-                    <Database className="mr-2 h-4 w-4" />
-                    Switch to {conn.name}
-                    <CommandShortcut>{conn.scope}</CommandShortcut>
-                  </CommandItem>
-                ))}
             </CommandGroup>
           </>
         )}

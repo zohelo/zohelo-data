@@ -4,7 +4,7 @@
  * The manifest is a single static file fetched once at boot. It drives two
  * things: which databases are auto-attached on startup (`databases`) and an
  * optional `ui` block that turns Duck-UI into a locked-down "kiosk" — hiding
- * the panels that let a visitor add connections, import data, or change
+ * the panels that let a visitor import data or change
  * settings. This is what powers static GitHub Pages deployments of a fixed
  * dataset (see public/databases/README.md).
  */
@@ -34,7 +34,6 @@ export interface EmbeddedDatabase {
 interface UiConfigInput {
   /** Master switch. When true, every `hide*`/`readOnly` flag defaults to true. */
   kiosk?: boolean;
-  hideConnections?: boolean;
   hideSettings?: boolean;
   hideImport?: boolean;
   /** Hide destructive affordances (e.g. "Delete Table"). */
@@ -44,7 +43,6 @@ interface UiConfigInput {
 /** Resolved UI config with every flag concrete. */
 interface UiConfig {
   kiosk: boolean;
-  hideConnections: boolean;
   hideSettings: boolean;
   hideImport: boolean;
   readOnly: boolean;
@@ -61,7 +59,6 @@ const resolveUiConfig = (input?: UiConfigInput): UiConfig => {
   const withKioskDefault = (value: boolean | undefined) => value ?? kiosk;
   return {
     kiosk,
-    hideConnections: withKioskDefault(input?.hideConnections),
     hideSettings: withKioskDefault(input?.hideSettings),
     hideImport: withKioskDefault(input?.hideImport),
     readOnly: withKioskDefault(input?.readOnly),
@@ -104,5 +101,4 @@ export const getUiConfig = (): UiConfig => cachedUi;
  * one), so both stay in lockstep.
  */
 export const isGatedTabHidden = (type: string): boolean =>
-  (type === "connections" && cachedUi.hideConnections) ||
   (type === "settings" && cachedUi.hideSettings);

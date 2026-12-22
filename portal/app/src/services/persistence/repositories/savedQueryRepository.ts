@@ -47,6 +47,21 @@ export async function saveQuery(
   return record;
 }
 
+/** Moves saved queries of older, no longer selectable profiles to the given one. */
+export async function adoptSavedQueries(profileId: string): Promise<void> {
+  if (isUsingOpfs()) {
+    const conn = getSystemConnection();
+    await conn.query(
+      `UPDATE saved_queries SET profile_id = ${sqlQuote(profileId)} WHERE profile_id <> ${sqlQuote(profileId)}`
+    );
+  } else {
+    const all = (await fallbackGetAll("saved_queries")) as SavedQuery[];
+    for (const record of all.filter((r) => r.profile_id !== profileId)) {
+      await fallbackPut("saved_queries", { ...record, profile_id: profileId });
+    }
+  }
+}
+
 export async function getSavedQueries(profileId: string, folder?: string): Promise<SavedQuery[]> {
   if (isUsingOpfs()) {
     const conn = getSystemConnection();

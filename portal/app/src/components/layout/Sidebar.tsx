@@ -7,7 +7,6 @@ import { useState } from "react";
 import {
   Home,
   Database,
-  Cable,
   Moon,
   Sun,
   HelpCircle,
@@ -15,10 +14,8 @@ import {
   BookOpen,
   Search,
   History,
-  Circle,
   Settings,
   Bookmark,
-  ChevronRight,
   Library,
 } from "lucide-react";
 import { useDuckStore, type EditorTabType } from "@/store";
@@ -30,8 +27,6 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useTheme } from "@/components/theme/theme-provider";
@@ -41,12 +36,9 @@ import SavedQueriesPanel from "@/components/saved-queries/SavedQueriesPanel";
 import { lazy, Suspense } from "react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 
-// Loaded on demand: most sessions never open connection management.
-const ConnectionsContent = lazy(() => import("@/components/workspace/ConnectionsTab"));
 // The data catalog (metrics, tables, dimensions) is also loaded on demand.
 const CatalogPanel = lazy(() => import("@/components/catalog/CatalogPanel"));
-import PasswordDialog from "@/components/profile/PasswordDialog";
-import ProfileAvatar from "@/components/profile/ProfileAvatar";
+import AppLogo from "@/components/common/AppLogo";
 
 interface SidebarProps {
   isExplorerOpen: boolean;
@@ -59,30 +51,10 @@ export default function Sidebar({ isExplorerOpen, onToggleExplorer }: SidebarPro
   const activeTabId = useDuckStore((s) => s.activeTabId);
   const createTab = useDuckStore((s) => s.createTab);
   const setActiveTab = useDuckStore((s) => s.setActiveTab);
-  const currentConnection = useDuckStore((s) => s.currentConnection);
-  const currentProfile = useDuckStore((s) => s.currentProfile);
-  const profiles = useDuckStore((s) => s.profiles);
-  const switchProfile = useDuckStore((s) => s.switchProfile);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [savedQueriesOpen, setSavedQueriesOpen] = useState(false);
-  const [connectionsOpen, setConnectionsOpen] = useState(false);
   const [catalogOpen, setCatalogOpen] = useState(false);
-  const [switchTarget, setSwitchTarget] = useState<(typeof profiles)[0] | null>(null);
   const ui = getUiConfig();
-
-  // Get connection status color
-  const getConnectionColor = (scope?: string) => {
-    switch (scope) {
-      case "WASM":
-        return "text-green-500";
-      case "External":
-        return "text-blue-500";
-      case "OPFS":
-        return "text-purple-500";
-      default:
-        return "text-gray-500";
-    }
-  };
 
   // Helper to open or focus a singleton tab
   const openOrFocusTab = (type: EditorTabType, title: string) => {
@@ -111,77 +83,14 @@ export default function Sidebar({ isExplorerOpen, onToggleExplorer }: SidebarPro
     setSavedQueriesOpen(!savedQueriesOpen);
   };
 
-  // Profile switching
-  const handleSwitchProfile = (profile: (typeof profiles)[0]) => {
-    if (profile.hasPassword) {
-      setSwitchTarget(profile);
-    } else {
-      switchProfile(profile.id);
-    }
-  };
-
-  const otherProfiles = profiles.filter((p) => p.id !== currentProfile?.id);
-
   return (
     <>
       <nav
         aria-label="Main navigation"
         className="flex flex-col h-full w-16 border-r bg-background shrink-0"
       >
-        {/* Profile Avatar */}
         <div className="flex items-center justify-center w-16 h-10 border-b">
-          <DropdownMenu>
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <DropdownMenuTrigger asChild>
-                    <button className="p-1.5 rounded-md hover:bg-muted transition-colors">
-                      <ProfileAvatar
-                        avatarEmoji={currentProfile?.avatarEmoji || "logo"}
-                        size="md"
-                      />
-                    </button>
-                  </DropdownMenuTrigger>
-                </TooltipTrigger>
-                <TooltipContent side="right">
-                  {currentProfile?.name || "Zohelo-data"}
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-            <DropdownMenuContent side="right" align="start">
-              <DropdownMenuLabel className="flex items-center gap-2">
-                <ProfileAvatar avatarEmoji={currentProfile?.avatarEmoji || "logo"} size="md" />
-                <div>
-                  <div className="font-medium">{currentProfile?.name}</div>
-                  <div className="text-xs text-muted-foreground font-normal">Active</div>
-                </div>
-              </DropdownMenuLabel>
-              {otherProfiles.length > 0 && (
-                <>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuLabel className="text-xs text-muted-foreground font-normal">
-                    Switch Profile
-                  </DropdownMenuLabel>
-                  {otherProfiles.map((p) => (
-                    <DropdownMenuItem key={p.id} onClick={() => handleSwitchProfile(p)}>
-                      <ProfileAvatar avatarEmoji={p.avatarEmoji} size="sm" className="mr-2" />
-                      {p.name}
-                      <ChevronRight className="ml-auto h-3 w-3" />
-                    </DropdownMenuItem>
-                  ))}
-                </>
-              )}
-              {!ui.hideSettings && (
-                <>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={() => openOrFocusTab("settings", "Settings")}>
-                    <Settings className="h-4 w-4 mr-2" />
-                    Settings
-                  </DropdownMenuItem>
-                </>
-              )}
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <AppLogo />
         </div>
 
         {/* Main Navigation */}
@@ -223,28 +132,6 @@ export default function Sidebar({ isExplorerOpen, onToggleExplorer }: SidebarPro
               </TooltipContent>
             </Tooltip>
           </TooltipProvider>
-
-          <Separator className="my-2 mx-2" />
-
-          {/* Connections */}
-          {!ui.hideConnections && (
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="mx-auto h-9 w-9"
-                    onClick={() => setConnectionsOpen(true)}
-                    aria-label="Connections"
-                  >
-                    <Cable className="h-4 w-4" />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent side="right">Connections</TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-          )}
 
           <Separator className="my-2 mx-2" />
 
@@ -329,34 +216,6 @@ export default function Sidebar({ isExplorerOpen, onToggleExplorer }: SidebarPro
 
         {/* Bottom Actions */}
         <div className="flex flex-col py-2 gap-1 border-t">
-          {/* Connection Status Pill */}
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="mx-auto h-9 w-9 relative"
-                  onClick={ui.hideConnections ? undefined : () => setConnectionsOpen(true)}
-                  aria-label="Connection status"
-                >
-                  <Circle
-                    className={`h-3 w-3 ${getConnectionColor(currentConnection?.scope)}`}
-                    fill="currentColor"
-                  />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="right">
-                <div className="text-xs">
-                  <div className="font-medium">{currentConnection?.name || "No connection"}</div>
-                  <div className="text-muted-foreground">
-                    {currentConnection?.scope || (ui.hideConnections ? "" : "Click to manage")}
-                  </div>
-                </div>
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
-
           {/* Settings */}
           {!ui.hideSettings && (
             <TooltipProvider>
@@ -462,19 +321,6 @@ export default function Sidebar({ isExplorerOpen, onToggleExplorer }: SidebarPro
       )}
 
       {/* Saved Queries Panel */}
-      {/* Connections as a sheet: a setup step, not a document (user call).
-          The workspace tab type still renders for restored old workspaces. */}
-      <Sheet open={connectionsOpen} onOpenChange={setConnectionsOpen}>
-        <SheetContent side="right" className="w-full overflow-y-auto p-0 sm:max-w-3xl">
-          <SheetHeader className="border-b px-4 py-3">
-            <SheetTitle>Connections</SheetTitle>
-          </SheetHeader>
-          <Suspense fallback={<div className="p-6 text-sm text-muted-foreground">Loading…</div>}>
-            {connectionsOpen && <ConnectionsContent />}
-          </Suspense>
-        </SheetContent>
-      </Sheet>
-
       <Sheet open={catalogOpen} onOpenChange={setCatalogOpen}>
         <SheetContent side="right" className="w-full overflow-hidden p-0 sm:max-w-2xl">
           <SheetHeader className="border-b px-4 py-3">
@@ -494,20 +340,6 @@ export default function Sidebar({ isExplorerOpen, onToggleExplorer }: SidebarPro
         </div>
       )}
 
-      {/* Password Dialog for Profile Switching */}
-      {switchTarget && (
-        <PasswordDialog
-          open={!!switchTarget}
-          onOpenChange={(open) => {
-            if (!open) setSwitchTarget(null);
-          }}
-          profile={switchTarget}
-          onSubmit={async (password) => {
-            await switchProfile(switchTarget.id, password);
-            setSwitchTarget(null);
-          }}
-        />
-      )}
     </>
   );
 }
