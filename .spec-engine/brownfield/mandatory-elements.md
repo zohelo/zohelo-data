@@ -39,7 +39,6 @@ still a proposal (`inferred`).
 | S9 | Source and licence rows used for publication | `observed`, enforced |
 | S10 | The licence is recorded only in the publication list (`source.csv`, `licence.csv`); the register links to it | `confirmed` (22 Dec 2026). Not yet true: both records exist (#3708) |
 
-Elements for later stages (Gold, publication) are proposed when those areas are audited.
 
 ## For every data source (fetching stage, `confirmed` by the owner, 22 Dec 2026)
 | # | Element |
@@ -81,3 +80,18 @@ All 148 sources meet B1 to B7 by declaration and code (`loading/gaps.md`). B8 is
 | S6 | Row ceiling, incremental or per entity |
 
 Measured in `silver/gaps.md`. Gaps: #3725 (S2, S5); S4 is closed table by table.
+
+## For every Gold table and published KPI (proposed `inferred`)
+| # | Element |
+|---|---|
+| G1 | The table has a description |
+| G2 | The table is checked for duplicates |
+| G3 | The table has at least one data test |
+| K1 | The KPI has a definition in English and Polish |
+| K2 | The KPI has a unit |
+| K3 | The KPI has a subgroup |
+| K4 | The KPI has a mapped source |
+| K5 | The KPI has a metric definition |
+| K6 | The KPI has a source with a settled licence |
+
+Measured in `gold/gaps.md`.
