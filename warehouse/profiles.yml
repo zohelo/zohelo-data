@@ -24,6 +24,11 @@ zohelo:
       # and dbt's table materialization builds under a temporary name, then renames.
       disable_transactions: true
       extensions: [httpfs, iceberg]
+      # DuckDB's HTTP log on before the ATTACH below: the catalog requests of every dbt command are counted (#3695;
+      # warehouse/dbt_http_log.py). dbt runs from warehouse/ (build.py) or the repository root.
+      module_paths: ["..", "."]
+      plugins:
+        - module: warehouse.dbt_http_log
       secrets:
         - type: iceberg
           name: r2_catalog

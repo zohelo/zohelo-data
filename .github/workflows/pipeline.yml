@@ -58,6 +58,12 @@ on:
         description: "landing extract: concurrent downloads per job (1-8)"
         required: false
         default: "4"
+      catalog_budget_override:
+        # Owner action only (#3695): R2 Data Catalog operations beyond the free million are paid.
+        description: "Owner only: start even though the cycle's R2 Data Catalog budget is reached, or a second full model build today"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -84,6 +90,9 @@ env:
   SOURCE_GUS_BDL_WEB_LOGIN: ${{ secrets.SOURCE_GUS_BDL_WEB_LOGIN }}
   SOURCE_GUS_BDL_WEB_PASSWORD: ${{ secrets.SOURCE_GUS_BDL_WEB_PASSWORD }}
   SOURCE_CEIDG_API_TOKEN: ${{ secrets.SOURCE_CEIDG_API_TOKEN }}
+  # R2 Data Catalog budget (#3695, ingestion/common/catalog_budget.yaml): "true" lifts the cycle threshold and the
+  # daily full-build limit for this run (the input) or for every run (the repository variable, owner only).
+  CATALOG_BUDGET_OVERRIDE: ${{ (inputs.catalog_budget_override || vars.CATALOG_BUDGET_OVERRIDE == 'true') && 'true' || '' }}
 
 jobs:
   scheduler:

@@ -145,14 +145,15 @@ def manifest(target: str = "prod") -> dict[str, Any]:
     return json.loads((PROJECT / "target" / "manifest.json").read_text())
 
 
-def shared_digest() -> str:
+def shared_digest(project: Path = PROJECT) -> str:
     """One digest of the code every model shares; the files under SOURCE_MACROS and VALUE_RANGES are not in it.
     Each file enters as code_text(): an edit of comments or layout alone changes no fingerprint, so it rebuilds
-    nothing (before 27 November any byte did, and a comment fix rebuilt every model)."""
+    nothing (before 27 November any byte did, and a comment fix rebuilt every model). ``project``: another copy of
+    warehouse/ (ops/repo_check.py compares with the merge base)."""
     digest = hashlib.sha256()
-    apart = {(PROJECT / SOURCE_MACROS).resolve(), (PROJECT / VALUE_RANGES).resolve()}
+    apart = {(project / SOURCE_MACROS).resolve(), (project / VALUE_RANGES).resolve()}
     for name in SHARED_CODE:
-        root = (PROJECT / name).resolve()
+        root = (project / name).resolve()
         for path in sorted(root.rglob("*") if root.is_dir() else [root]):
             if path.is_file() and not apart & set(path.parents) and path.suffix not in DOC_SUFFIXES:
                 digest.update(str(path.relative_to(root.parent)).encode() + b"\0" + code_text(path) + b"\0")

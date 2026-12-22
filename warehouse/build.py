@@ -8,7 +8,9 @@ GUS BDL observations are not dbt models: their loaders write Silver per entity (
 warehouse/entity/). A build whose failed models all failed on transient catalog errors (the rate limit, HTTP
 429, or an Iceberg commit that does not yet see a table the build just created, #2574) is
 resumed with `dbt retry` after declared waits, with fewer threads, and after them again while each retry
-re-runs fewer nodes, up to a retry count and a deadline (#2618); failing data tests do not prevent that (#2789).
+re-runs fewer nodes, up to a retry count and a deadline (#2618); failing data tests do not prevent that (#2789). No
+retry re-runs more than `retry_max_nodes` failed and skipped nodes, and none is sent once the activity reached its
+R2 Data Catalog ceiling (#3695).
 Target prod writes to the silver/gold namespaces; results (models, tests, failures) are
 published per build as an annotation (GitHub keeps the first 10 per step) and in the step
 summary (all builds).
@@ -58,6 +60,11 @@ def _main(select: str, target: str, variables: dict | None) -> int:
     selectors = [s.strip() for s in select.replace(",", " ").split() if s.strip()]
     if not selectors and target == "prod":
         return changed_only(target, variables)
+    from ingestion.common import catalog_budget
+
+    # `fqn:*` takes the day's full-build slot just before dbt runs (#3695); a refusal is exit 3, as at the start
+    if not catalog_budget.full_build_slot(" ".join(selectors), 0):
+        return 3
     return build_once(selectors, target, variables)[0]
 
 
@@ -83,6 +90,12 @@ def changed_only(target: str, variables: dict | None) -> int:
         summary = {"target": target, "changed_only": {"rebuilt": 0, **_why(plan)}, "catalog": published}
         annotate("notice", "warehouse dbt build", summary)
         return 0
+    from ingestion.common import catalog_budget
+
+    # A plan of many models (a shared-code change rebuilds them all) takes the day's full-build slot, just before dbt
+    # runs (#3695): a small plan, or a run that stopped above, takes none.
+    if not catalog_budget.full_build_slot("", len(plan["select"])):
+        return 3
     variables = dict(variables or {})
     if plan["full_refresh"]:
         variables["full_refresh_models"] = plan["full_refresh"]
@@ -195,17 +208,35 @@ def _for_annotation(summary: dict, shown: int = MAX_FAILURES_SHOWN) -> dict:
 
 
 RESULTS = PROJECT / "target" / "run_results.json"
+# DuckDB's HTTP log of one dbt command (#3695): the plugin warehouse/dbt_http_log.py writes it to files in this folder
+# from before the ATTACH; after the command its requests to the R2 Data Catalog are read from there and counted.
+HTTP_LOG = PROJECT / "target" / "duckdb_http_log"
 
 
 def _dbt(command: list[str]) -> tuple[int, list[dict], str]:
     """Run one dbt command; returns its exit code, the results it wrote and its output tail.
-    `dbt retry` reads the previous run_results.json, so only results newer than the start count."""
+    `dbt retry` reads the previous run_results.json, so only results newer than the start count.
+    DuckDB's catalog requests of the command are added to r2.DUCKDB_CATALOG_CALLS."""
+    import shutil
+
+    from ingestion.common import catalog_budget, r2
+
     started = time.time()
-    completed = subprocess.run(command, cwd=PROJECT, env={**os.environ}, text=True, capture_output=True)
+    shutil.rmtree(HTTP_LOG, ignore_errors=True)
+    env = {**os.environ, catalog_budget.HTTP_LOG_ENV: str(HTTP_LOG)}
+    completed = subprocess.run(command, cwd=PROJECT, env=env, text=True, capture_output=True)
     print(completed.stdout[-20000:], completed.stderr[-5000:], sep="\n", flush=True)
     results = []
     if RESULTS.exists() and RESULTS.stat().st_mtime >= started:
         results = json.loads(RESULTS.read_text()).get("results", [])
+    try:
+        requests = catalog_budget.logged_requests(HTTP_LOG)
+    except Exception as error:  # an unreadable log is reported below as no count, never fails the build
+        requests = {}
+        print(f"DuckDB HTTP log not read: {type(error).__name__}: {str(error)[:300]}", flush=True)
+    shutil.rmtree(HTTP_LOG, ignore_errors=True)
+    r2.add_catalog_calls(requests, duckdb=True)
+    _zero_requests(command, results, requests)
     return completed.returncode, results, completed.stdout[-1500:]
 
 
@@ -217,6 +248,25 @@ RATE_LIMITED = "HTTP 429"
 # commit Iceberg transaction: Table nbp_fx_rates__dbt_tmp does not exist", #2574); a rerun of the
 # model drops the leftover __dbt_tmp/__dbt_backup and succeeds.
 COMMIT_FAILED = "Failed to commit Iceberg transaction"
+
+
+def _zero_requests(command: list[str], results: list[dict], requests: dict[str, int]) -> dict | None:
+    """A warning when a dbt command ran at least one node but DuckDB's HTTP log shows no catalog request (#3695): an
+    ATTACH always sends at least /v1/config, so the count failed (no log, the plugin not loaded, the iceberg
+    extension's requests not logged) and the budget is missing DuckDB's share. The build goes on (fail-open,
+    visible)."""
+    ran = sum(1 for r in results if r.get("status") != "skipped")
+    if ran == 0 or sum(requests.values()) > 0:
+        return None
+    out = {
+        "command": " ".join(command[:2]),
+        "nodes_run": ran,
+        "duckdb_catalog_requests": 0,
+        "meaning": "DuckDB's catalog requests were not counted; the cycle's budget is a floor without them",
+        "check": "warehouse/dbt_http_log.py (profiles.yml plugins) and its log folder warehouse/target/duckdb_http_log",
+    }
+    annotate("warning", "warehouse dbt: no DuckDB catalog requests counted", out)
+    return out
 
 
 def _transient(message: str) -> bool:
@@ -237,6 +287,27 @@ def _retry_threads(results: list[dict]) -> int:
     """Threads of a retry: one after a commit failure (no concurrent commits), else fewer than the build's."""
     commit = any(r["status"] in FAILED and COMMIT_FAILED in str(r.get("message")) for r in results)
     return COMMIT_RETRY_THREADS if commit else RATE_LIMIT_THREADS
+
+
+RETRY_MAX_NODES = int(_RETRY["retry_max_nodes"])
+
+
+def _rerun_nodes(results: list[dict]) -> int:
+    """The nodes `dbt retry` would run again: the failed and the skipped ones."""
+    return sum(1 for r in results if r["status"] in FAILED or r["status"] == "skipped")
+
+
+def _retry_stop(results: list[dict]) -> dict | None:
+    """Why no `dbt retry` is sent (#3695), or None: too many nodes to run again (one failing test before a shared
+    model skipped about 240 nodes, each retry re-ran them all), or the activity's catalog ceiling reached."""
+    from ingestion.common import catalog_budget
+
+    nodes = _rerun_nodes(results)
+    if nodes > RETRY_MAX_NODES:
+        return {"reason": "too many nodes to run again", "nodes": nodes, "retry_max_nodes": RETRY_MAX_NODES}
+    if catalog_budget.ceiling_reached():
+        return {"reason": "catalog ceiling reached", **catalog_budget.requests_so_far()}
+    return None
 
 
 def _next_wait(retries: list[dict], elapsed_s: float) -> float | None:
@@ -281,7 +352,11 @@ def build_once(
     # arguments and writes results for those nodes only; they replace the earlier ones.
     latest = {r["unique_id"]: r for r in results}
     retries = []
+    retry_stopped = None
     while returncode != 0 and _transient_only(list(latest.values())):
+        retry_stopped = _retry_stop(list(latest.values()))
+        if retry_stopped is not None:
+            break
         wait = _next_wait(retries, time.time() - _PROCESS_START)
         if wait is None:
             break
@@ -308,6 +383,8 @@ def build_once(
     }
     if retries:
         summary["transient_retries"] = retries
+    if retry_stopped:
+        summary["retry_stopped"] = retry_stopped
     for r in results:
         summary["by_status"][r["status"]] = summary["by_status"].get(r["status"], 0) + 1
         if r["status"] in FAILED:
@@ -329,9 +406,14 @@ def build_once(
             held = changed.waiting_tests(changed_plan["meta"], changed_plan["waiting"])
             ran = sorted(held[r["unique_id"]] for r in results if r["unique_id"] in held)
             summary["changed_only"]["waiting_tests"] = {"left_out": len(held), "ran": ran}
-        summary["changed_only"]["properties"] = changed.record(
-            changed_plan["cat"], changed_plan["meta"], results, started_ms, changed_plan["full_refresh"]
-        )
+        from ingestion.common import catalog_budget
+
+        # No hard stop while recording (#3695): a stop there would leave the built models unrecorded, so the next
+        # build would rebuild them again; the requests still count.
+        with catalog_budget.bookkeeping():
+            summary["changed_only"]["properties"] = changed.record(
+                changed_plan["cat"], changed_plan["meta"], results, started_ms, changed_plan["full_refresh"]
+            )
     if target == "prod" and any(r["unique_id"].startswith("model.") and r["status"] == "success" for r in results):
         try:
             summary["row_ceilings"] = row_ceilings(results)
