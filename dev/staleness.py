@@ -14,6 +14,7 @@ def trial(label: str, option: str | None) -> None:
     project = Path(tempfile.mkdtemp())
     (project / "models").mkdir()
     (project / "macros").mkdir()
+    shutil.copy(ROOT / "warehouse/macros/drop_relation.sql", project / "macros")
     (project / "dbt_project.yml").write_text(
         "name: zohelo\nprofile: zohelo\nversion: '1.0.0'\nmodels:\n  zohelo:\n    +materialized: table\n    +database: r2\n")
     profile = (ROOT / "warehouse/profiles.yml").read_text().replace("zz_dbt_trial", f"zz_dev_stale_{label}")
