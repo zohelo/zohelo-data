@@ -22,7 +22,6 @@ access:
   limits: None published for the files. api.cepik.gov.pl gave no answer to a GitHub runner (timeout), so the API is not
     a route from the platform.
 licence:
-  status: open-conditional
   notes: 'Terms: stated on https://www.gov.pl/web/cepik/api-dla-centralnej-ewidencji-pojazdow-i-kierowcow-api-do-cepik (read
     by the probe 12 Nov 2026): "Dane z CEPiK można wykorzystywać do celów komercyjnych i niekomercyjnych. W obu przypadkach
     musisz poinformować o źródle wytworzenia i pozyskania informacji." Commercial reuse allowed; modification is not addressed;

@@ -863,6 +863,12 @@ def register(files: list[Path]) -> list[str]:
         for e in entries
         if e.get("status") == "approved" and "Terms:" not in str((e.get("licence") or {}).get("notes") or "")
     ]
+    # One licence record: warehouse source.csv / licence.csv (#3708). The register keeps the evidence in notes.
+    problems += [
+        f"register: {e.get('id')}: licence.status is not recorded here (source.csv licence_key is the record)"
+        for e in entries
+        if "status" in (e.get("licence") or {})
+    ]
     problems += [
         f"register: {e.get('id')}: family {e.get('family')!r}" for e in entries if e.get("family") not in FAMILIES
     ]

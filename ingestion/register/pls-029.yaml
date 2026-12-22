@@ -20,7 +20,6 @@ access:
   cost: free
   limits: None stated; one request at a time, 2 s apart.
 licence:
-  status: open-conditional
   notes: 'Terms: footer of the Publiczne Służby Zatrudnienia portal https://psz.praca.gov.pl/: "Wszystkie treści
     publikowane w serwisie są udostępniane na licencji Creative Commons Uznanie Autorstwa 3.0 Polska, o ile nie
     jest to stwierdzone inaczej" (CC BY 3.0 PL, https://creativecommons.org/licenses/by/3.0/pl/), which allows

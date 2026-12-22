@@ -19,7 +19,6 @@ access:
   cost: mixed
   limits: Unknown; no explicit numeric quota found in reviewed documentation.
 licence:
-  status: restricted
   notes: 'Terms: IEA Terms of Use https://www.iea.org/terms: CC BY 4.0 covers IEA text, reports and standalone figures,
     but not standalone datasets, data explorers and databases, which fall under the Terms of Use for Non-CC Material
     https://www.iea.org/terms/terms-of-use-for-non-cc-material: no sharing or enabling access to the material; only

@@ -22,7 +22,6 @@ access:
   limits: None published. archiwum.gddkia.gov.pl (the road-obstruction feed) gave no answer to a GitHub runner in two probes
     (timeouts of 20 s and 75 s); the gov.pl pages and attachments answer.
 licence:
-  status: unresolved
   notes: 'Terms: the pages state no licence for the files (probe 12 Nov 2026). gov.pl copyright page https://www.gov.pl/web/gov/prawa-autorskie
     (read by the probe): "Korzystanie przez użytkowników z materiałów urzędowych opublikowanych w serwisie Gov.pl nie wymaga
     zgody Ministra Cyfryzacji. W serwisie zamieszczane są także utwory, co do których prawa autorskie przysługują osobom

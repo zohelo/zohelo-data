@@ -21,7 +21,6 @@ access:
   limits: 'Free key 25 requests a day; premium keys 75 to 1,200 requests a minute at $49.99 to $249.99 a month
     (https://www.alphavantage.co/premium/, 26 Nov 2026).'
 licence:
-  status: restricted
   notes: 'Terms: https://www.alphavantage.co/terms_of_service/ (a 4-page PDF, read by the runner 26 Nov 2026). Section 2:
     the right to use the platform is granted "for personal, non-commercial use, unless you and Alpha Vantage have
     agreed otherwise in writing"; use is commercial when "You are using the Alpha Vantage Platform as or on behalf of

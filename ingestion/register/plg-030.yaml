@@ -24,7 +24,6 @@ access:
     is read-only). Plan: one request at a time, a second apart, pages of 100 records (maximum page size to confirm): about 100 requests for the whole
     catalogue.'
 licence:
-  status: open
   notes: 'Terms: copyright notice of data.europa.eu, https://data.europa.eu/en/copyright-notice (desk fetch 16 Nov 2026):
     "To the extent possible under law, the European Union has waived all copyright and related or neighbouring rights
     to metadata of the open data portal" (CC0 1.0). Commercial reuse and modification: allowed (CC0); no attribution

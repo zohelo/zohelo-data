@@ -19,7 +19,6 @@ access:
   cost: free
   limits: Approved-app limits; no figures encoded.
 licence:
-  status: restricted
   notes: 'Terms: https://developers.tiktok.com/products/commercial-content-api/ (read by the runner 27 Nov 2026, HTTP
     200): ad data "will be accessible for the period when the advertisement is run and until one year since the
     advertisement was last shown to any user"; "These APIs are made available globally and will include ads data from

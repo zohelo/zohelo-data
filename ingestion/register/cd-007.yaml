@@ -25,7 +25,6 @@ access:
     403 to the runner and is not used. Proposed pattern: the list once a day, one request at a time, a pause of a few seconds,
     identified user agent; no attachments.'
 licence:
-  status: unresolved
   notes: 'Terms: none stated for the report list; the site notice is https://www.gpw.pl/disclaimer. https://www.gpw.pl/disclaimer
     (desk reading 12 Nov 2026; runner 200) holds only a liability notice and "2017 © Warsaw Stock Exchange". GPW resolution
     646/2011 (https://www.gpw.pl/pub/files/PDF/regulacje/Uch_646_zal.pdf), §8, gives rights to the exchange only: "Giełdzie

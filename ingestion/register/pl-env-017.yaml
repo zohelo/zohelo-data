@@ -21,7 +21,6 @@ access:
   limits: None published. GitHub runners got HTTP 403 for https://sdi.gdos.gov.pl/robots.txt (12 Nov and 26 Nov 2026), so
     nothing else was requested from that host; the route reads only dane.gov.pl.
 licence:
-  status: open
   notes: 'Terms: (route built, #3662) dane.gov.pl dataset 471 "Centralny Rejestr Form Ochrony Przyrody", published by GDOŚ
     (institution 23; https://dane.gov.pl/pl/dataset/471, read through https://api.dane.gov.pl/1.4/datasets/471 on 9 Dec 2026,
     Dev probe 48404896571): license_name "CC0 1.0" (commercial reuse and modification allowed, no conditions). The CC0 record

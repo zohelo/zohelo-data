@@ -2,7 +2,7 @@
 
 All candidate sources (about 200) are listed in the source register
 `ingestion/register/`: one file per source, `<id lower>.yaml` (D42), with the same fields (provider, access
-kind, endpoint, interfaces, auth, limits, licence status, update behaviour, history and
+kind, endpoint, interfaces, auth, limits, licence evidence (`licence.notes`), update behaviour, history and
 incremental load approach, identifiers, research priority and blockers) and a `status`
 (table below). A new entry is a new file; a review or build edits only its own entry's file. `family`,
 `short_name` and `kpi` follow `.github/backlog/assets/register-fields.md`; `domains` lists the entry's top-level domains of `warehouse/seeds/domain.csv` (economy, finance, business, labour, population, health, education, society, housing, environment, transport, state), each once (`repo_check`). The id prefix (GL, PLS, PL-ENV, PLG,

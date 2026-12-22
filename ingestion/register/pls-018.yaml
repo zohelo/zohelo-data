@@ -20,7 +20,6 @@ access:
   cost: free
   limits: 'None published; robots.txt of www.gov.pl allows all ("User-Agent: * Allow: /"). One file per year, 16 to 35 MB.'
 licence:
-  status: open-conditional
   notes: 'Terms: gov.pl copyright page https://www.gov.pl/web/gov/prawa-autorskie (terms of use
     https://www.gov.pl/web/gov/warunki-korzystania): text content of gov.pl is CC BY-SA 4.0
     (https://creativecommons.org/licenses/by-sa/4.0/), which allows commercial reuse and modification with

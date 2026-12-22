@@ -25,7 +25,6 @@ access:
   limits: None documented. CSV and ZIP can answer 403 "Data is non-redistributable" for some charts (chart API documentation).
     ourworldindata.org robots.txt (47 characters) does not forbid /grapher/.
 licence:
-  status: unresolved
   notes: 'Terms: https://ourworldindata.org/faqs (desk reading and runner, 12 Nov 2026): "Most of the data on Our World
     in Data comes from third-party providers (such as the WHO, UN, and World Bank) and is subject to the license terms of
     those providers."; "Data produced by us falls under our permissive CC BY license; you have permission to use, reproduce,

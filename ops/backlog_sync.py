@@ -189,14 +189,14 @@ def review_done(entry: dict) -> dict[str, str]:
 
     A review is delivered as a register change, often many entries in one pull request, so the register is what
     proves these two Tasks: `decide` once the status is approved or later, and `licence` once, in addition,
-    licence.notes records the terms. A licence of `unresolved` with its evidence counts: the source is built and
-    kept internal by the licence gate (O36, O37)."""
+    licence.notes records the terms. Terms that are not established count, with their evidence:
+    the source is built and kept internal by the licence gate (O36, O37)."""
     status = str(entry.get("status") or "registered")
     if status in REVIEW_ONLY:
         return {}
     licence = entry.get("licence") if isinstance(entry.get("licence"), dict) else {}
     file = f"{REGISTER}/{str(entry['id']).lower()}.yaml"
-    proof = f"register entry {entry['id']} in {file} on main: status {status}, licence {licence.get('status')}"
+    proof = f"register entry {entry['id']} in {file} on main: status {status}"
     done = {"decide": proof}
     if LICENCE_EVIDENCE in str(licence.get("notes") or ""):
         done["licence"] = proof + f", licence.notes records the terms (`{LICENCE_EVIDENCE}`)"

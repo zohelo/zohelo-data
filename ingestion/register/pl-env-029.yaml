@@ -22,7 +22,6 @@ access:
   limits: 'robots.txt: Crawl-delay 10 and Disallow for /api/, /revision/, /dataset/rate/ and /dataset/*/history, so the
     CKAN API is not used; the fixed download URL is allowed.'
 licence:
-  status: open-conditional
   notes: 'Terms: the dataset page https://ckan.multimediagdansk.pl/dataset/tristar and the GTFS resource page show the licence
     "Creative Commons Attribution" without a version number (desk fetch 12 Nov 2026). The "Regulamin korzystania z danych"
     (PDF resource 09cafa1b-604b-4408-ac48-5720319b72b7 of the same dataset; the fetch tool returned clauses cut at 125 characters):

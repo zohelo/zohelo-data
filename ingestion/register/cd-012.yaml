@@ -23,7 +23,6 @@ access:
     page "Request Rate Threshold Exceeded [...] Automated access to our sites must comply with SEC.gov''s Privacy and
     Security Policy. Please visit www.sec.gov/developer for more developer resources and Fair Access guidelines."'
 licence:
-  status: open-conditional
   notes: 'Terms: SEC.gov privacy and security policy, section "Website Dissemination", https://www.sec.gov/privacy (read
     12 Nov 2026): "Information presented on sec.gov is considered public information and may be copied or further distributed",
     without the permission of the SEC; "Please consider appropriate citation to the SEC as the source." No licence is named;

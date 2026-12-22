@@ -21,7 +21,6 @@ access:
   limits: None published (no robots.txt on api-krs.ms.gov.pl, no rate-limit headers; Dev probe 43320344152). The pipeline
     sends one request at a time, 1 s apart, at most 120 minutes a run.
 licence:
-  status: unresolved
   notes: 'Terms: no licence on https://prs.ms.gov.pl/krs/openApi (the page documents the Open API; no terms text matched
     in the page body (page read 11 Nov 2026 from a GitHub runner)). KRS data are public by statute but no attribution or
     redistribution text is given: licence stays unresolved (internal only) until the Ministry of Justice terms or the dane.gov.pl

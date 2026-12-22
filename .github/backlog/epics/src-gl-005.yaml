@@ -42,7 +42,7 @@ deliverables:
     steps:
     - Open https://datacatalog.worldbank.org/search/dataset/0037712/world-development-indicators and confirm the
       dataset licence (docs/sources.md records Creative Commons Attribution 4.0).
-    - 'Set licence.status: open-conditional and licence.notes: ''Terms: CC BY 4.0, <catalog URL>. Attribution: "Source:
+    - 'Set licence.notes: ''Terms: CC BY 4.0, <catalog URL>. Attribution: "Source:
       World Bank, World Development Indicators" plus the indicator code. Indicate changes.'''
     - Remove blocker 'Capture licence from current catalog record'; keep 'Decide specialist-source precedence by
       indicator' (a catalogue v1 question).

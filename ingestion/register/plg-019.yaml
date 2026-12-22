@@ -21,7 +21,6 @@ access:
   limits: 'None stated; robots.txt of www.knf.gov.pl allows all agents (read 27 Nov 2026). One fixed page holds the
     whole list (about 800 KB HTML, 668 entries on 27 Nov 2026): one GET per run.'
 licence:
-  status: unresolved
   notes: 'Terms: none for reuse on https://www.knf.gov.pl/dla_konsumenta/ostrzezenia_publiczne (read by the runner 27
     Nov 2026, HTTP 200; the page links only the privacy policy and an RSS feed). The page states: "Na Liście ostrzeżeń
     publicznych KNF publikujemy informacje o: złożonych przez Komisję zawiadomieniach o podejrzeniu popełnienia

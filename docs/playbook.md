@@ -30,7 +30,7 @@ stages are `.github/backlog/stages.yaml`.
   (the source's last update of that entity; download time when the source gives none).
 - Fill every field of the register entry. **Licence:** `licence.notes` starts with `Terms:` and
   names the terms URL, the exact attribution sentence, and whether commercial reuse and
-  modification are allowed. Terms not stated by the source → `licence.status: unresolved` and,
+  modification are allowed. Terms not stated by the source → licence key `unresolved` in `warehouse/seed_rows/source` and,
   after `Terms:`, what the pages read say (the source stays internal; the licence gate hides
   it). Never claim a licence the source does not state. `Terms:` is what lets the backlog sync
   close the review issues of an approved entry (docs/backlog.md §2).

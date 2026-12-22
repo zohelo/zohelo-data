@@ -22,7 +22,6 @@ access:
   limits: 'None published; one page answers up to 1,000 observations (`count` gives the total, `skip` pages). The producer''s
     own hosts datahub.itu.int and api.datahub.itu.int refuse runners (robots.txt itself HTTP 403) and are not used.'
 licence:
-  status: unresolved
   notes: 'Terms: two statements that do not agree, so unresolved and internal until the owner answers. (1) The producer,
     https://datahub.itu.int/about (session read, 26 Nov 2026): "The Data is licensed to the public through a Creative Commons
     Attribution-Non-Commercial-ShareAlike 3.0 IGO license." and "Under the terms of this licence, you may copy, redistribute,

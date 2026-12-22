@@ -21,7 +21,6 @@ access:
   cost: free
   limits: None published; robots.txt has no Disallow line.
 licence:
-  status: open-conditional
   notes: 'Terms: the Ministry of Justice re-use page https://www.gov.pl/web/sprawiedliwosc/ponowne-wykorzystywanie (desk
     fetch 12 Nov 2026; the tool returned fragments): conditions are the "obowiązek poinformowania o źródle pochodzenia,
     czasie wytworzenia i pozyskania informacji od Ministerstwa Sprawiedliwości" and the "obowiązek poinformowania o przetworzeniu

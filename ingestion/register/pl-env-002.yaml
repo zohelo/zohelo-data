@@ -21,7 +21,6 @@ access:
   cost: Free download.
   limits: None published.
 licence:
-  status: open-conditional
   notes: 'Terms: the PRNG page https://www.geoportal.gov.pl/pl/dane/panstwowy-rejestr-nazw-geograficznych-prng/ (read 12 Nov
     2026 from a GitHub runner, Dev probe 43327592136), section "Pobieranie danych z rejestru nazw geograficznych RP": "Dane
     są dostępne bezpłatnie i do dowolnego wykorzystania." (the world part: "Pliki można pobrać bezpłatnie do powszechnego

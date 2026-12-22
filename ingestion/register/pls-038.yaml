@@ -33,7 +33,6 @@ access:
     resource lists, one request at a time) in Dev probe run 46403991867 (job 141797442420, branch test/src-nbp-cez-probe,
     script dev/src_nbp_cez_probe.py, 30 Nov 2026). Resource lists page at per_page=100.
 licence:
-  status: open
   notes: 'Terms: the dane.gov.pl dataset records of Centrum e-Zdrowia (https://dane.gov.pl/pl/dataset/2477, https://dane.gov.pl/pl/dataset/2476,
     https://dane.gov.pl/pl/dataset/2538, https://dane.gov.pl/pl/dataset/2582; read through the institution listing https://api.dane.gov.pl/1.4/institutions/51/datasets
     in Dev probe run 46403991867 (job 141797442420, branch test/src-nbp-cez-probe, script dev/src_nbp_cez_probe.py, 30 Nov

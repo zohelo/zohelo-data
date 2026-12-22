@@ -29,7 +29,6 @@ access:
     robots.txt (HTTP 404), except ewidencjaakcji.knf.gov.pl and rejestracjaakcji.knf.gov.pl ("Disallow: /", not
     read).'
 licence:
-  status: open-conditional
   notes: 'Terms: (route 1, the built source knf_entities) the "Legal Notice" footer link of registers.esma.europa.eu
     leads to https://registers.esma.europa.eu/publication/legalNoticePage, the registers site''s own ESMA legal notice
     (read from a GitHub runner, Dev probe 45811335888, 26 Nov 2026): "Reproduction of all information on this site

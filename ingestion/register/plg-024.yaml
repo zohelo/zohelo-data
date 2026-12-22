@@ -20,7 +20,6 @@ access:
   cost: free
   limits: None stated in the documentation (HTTP 200/400/404 only; page/limit via offset and limit).
 licence:
-  status: unresolved
   notes: 'Terms: https://api.sejm.gov.pl/sejm.html documents the API without any licence, attribution or rate-limit clause
     (page last changed 25 Aug 2026; a change history is listed). Licence stays unresolved (internal only) until the Chancellery
     of the Sejm states reuse terms; the data are public parliamentary records, MP photos and personal data need a field

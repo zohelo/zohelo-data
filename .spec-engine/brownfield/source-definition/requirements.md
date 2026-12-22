@@ -50,13 +50,12 @@ decisions (approve, stop) are typed (Q2, #3709).
 ### SD-REG-04 Licence record `confirmed` (mandatory) + `observed`
 - Given a reviewed entry
 - When its terms are recorded
-- Then `licence.status` is `open`, `open-conditional`, `restricted` or `unresolved`
-- And `licence.notes` starts with `Terms:` and gives the terms URL and attribution, or quotes the pages read
+- Then `licence.notes` starts with `Terms:` and gives the terms URL and attribution, or quotes the pages read
 
 Evidence: `.github/backlog/stages.yaml` stage 1, `docs/playbook.md`. Enforced by: only for status `approved`, and
-only that the text contains `Terms:` (`ops/repo_check.py:861`). 18 `built` or `silver` entries have no `Terms:`
-(`observed`). The four status values are those in the data; no check lists them (`observed`). The owner confirmed on
-22 Dec 2026 that the terms record is mandatory (Q3); the 18 missing ones are added by a separate task.
+only that the text contains `Terms:` (`ops/repo_check.py`). The owner confirmed on 22 Dec 2026 that the terms record
+is mandatory (Q3). The licence itself is recorded only in `source.csv`/`licence.csv`, and `repo_check` fails a
+register `licence.status` (#3708).
 
 ### SD-REG-05 Parked entries `observed`
 - Given an entry with status `parked`
@@ -159,15 +158,10 @@ Evidence: `docs/source-registration.md` (D34, D36, D42). Enforced by: the checks
 - When data is published
 - Then none of its rows reaches a published file
 
-Evidence: `warehouse/publish.py:271`, decision O37. The gate reads `source.csv`, not the register's
-`licence.status` (`observed`). The two disagree for 5 sources: `news_feeds` (register `restricted`, publishable
-key `press_headline_link`), and `un_wpp`, `irena_stat`, `kowr_markets`, `wipo_ip_stats` (register not
-`unresolved`, gated by `unresolved`) (`observed`). The playbook says `restricted` sources stay internal; the gate
-excludes only `unresolved` (`observed`).
+Evidence: `warehouse/publish.py:271`, decision O37.
 
-Target (`confirmed`, 22 Dec 2026): each fact is recorded in one place only, and for licences that place is
-`source.csv`/`licence.csv`. The register's `licence` record is removed or replaced by a link after the owner has
-settled the disagreements; that is a separate change outside this audit (Q6).
+`confirmed` (owner, 22 Dec 2026): each fact is recorded in one place only, and for licences that place is
+`source.csv`/`licence.csv` (Q6, done in #3708).
 
 ## 4. Lineage
 

@@ -21,7 +21,6 @@ access:
   cost: free
   limits: None published. Attachments are https://www.gov.pl/attachment/<uuid>.
 licence:
-  status: open-conditional
   notes: 'Terms: stated on the data page https://www.gov.pl/web/kgpsp/interwencje-psp (section LICENCJA, read by the probe
     12 Nov 2026): "Dane statystyczne KG PSP, zostały zamieszczone na portalu dane.gov.pl Rodzaj licencji: CC BY 4.0 Link
     do licencji: https://creativecommons.org/licenses/by/4.0/legalcode.pl"; "Adaptacje - remiksuj, zmieniaj i twórz na bazie

@@ -22,7 +22,6 @@ access:
   limits: '30 requests a minute (the stated limit, #2981; not found in the instruction ZIP); the instruction (Załącznik
     3): at most 500 notices a page (PageSize), one notice type per request, SearchAfter paging.'
 licence:
-  status: unresolved
   notes: 'Terms: API regulations https://media.ezamowienia.gov.pl/pod/2023/01/Regulamin-korzystania-z-API.pdf (version of
     24 Nov 2023): "W zakresie Webservice nie wymagane jest składanie wniosku dostępowego. Usługa Webservice jest bezpłatna"
     (BZP read WebService needs no application and is free); other services need OAuth 2.0 client credentials. The regulations

@@ -20,7 +20,6 @@ access:
   cost: Free; a written request "może wiązać się z naliczeniem opłaty".
   limits: None published; one file per plan cycle.
 licence:
-  status: open-conditional
   notes: 'Terms: dane.gov.pl dataset 599 "Baza danych przestrzennych aktualizacji planów gospodarowania wodami" (Wody Polskie,
     http://apgw.gov.pl/) is published under "CC BY 4.0" with the condition "Zakres odpowiedzialności podmiotu zobowiązanego
     (dostawcy) za udostępniane informacje sektora publicznego" (API record read by the runner 26 Nov 2026). Wody Polskie

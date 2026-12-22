@@ -24,7 +24,6 @@ access:
   limits: None published; ArcGIS maxRecordCount 1,000 per query. The export tool of the portal (POST /geo-files-export/task)
     is not used.
 licence:
-  status: open-conditional
   notes: 'Terms: the portal''s own regulations, read from https://wody.gios.gov.pl/pjwp/api/terms_and_conditions (Dev probe
     run 45853517179, 26 Nov 2026): "Measurement data presented on the website may be used in order to read the content
     as well as to reuse data in part or as a whole."; the re-user must give the source "in a clear and legible way", the

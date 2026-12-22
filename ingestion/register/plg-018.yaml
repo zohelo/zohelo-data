@@ -22,7 +22,6 @@ access:
   cost: free
   limits: None published.
 licence:
-  status: unresolved
   notes: 'Terms: KNF legal notice https://www.knf.gov.pl/o_nas/urzad_komisji/nota_prawna (read 12 Nov 2026, also from a
     GitHub runner): "Przy wykorzystywaniu materiałów ze strony internetowej KNF wymagane jest podanie źródła wraz z linkiem
     do serwisu www.knf.gov.pl." No licence is named, and the notice grants no reuse (re-read 12 Nov 2026): commercial reuse

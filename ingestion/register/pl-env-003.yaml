@@ -20,7 +20,6 @@ access:
   cost: Free.
   limits: Unknown; no numeric quota was confirmed.
 licence:
-  status: open-conditional
   notes: 'Terms: https://www.geoportal.gov.pl/pl/dane/baza-danych-obiektow-topograficznych-bdot10k/ states: "Baza BDOT10k
     jest dostępna bezpłatnie i możliwa do dowolnego wykorzystania" and that since 31 July 2020 the release of BDOT10k data
     lets everyone use them for any purpose ("uwolnienie danych BDOT10k powoduje, że dzisiaj każdy może w łatwy sposób wykorzystywać

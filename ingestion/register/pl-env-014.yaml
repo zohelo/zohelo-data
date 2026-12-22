@@ -22,7 +22,6 @@ access:
     and www.pgi.gov.pl now answer GitHub runners with an Incapsula bot-protection page, which is not worked around; cbdgmapa.pgi.gov.pl
     answers.
 licence:
-  status: open-conditional
   notes: 'Terms: dane.gov.pl dataset 677 "Centralna Baza Danych Geologicznych – podsystem Otwory wiertnicze" (PIG-PIB) is
     published under "CC BY 4.0" and lists the WFS https://cbdgmapa.pgi.gov.pl/arcgis/services/cbdg_otwory/MapServer/WFSServer
     as a resource (API record read by the runner 26 Nov 2026, resource dated 2026-11-25). PIG-PIB rules for re-use https://www.pgi.gov.pl/rejestry-i-bazy-danych-geologicznych/zasady-korzystania-z-isp.html

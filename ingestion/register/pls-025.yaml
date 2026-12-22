@@ -20,7 +20,6 @@ access:
   cost: free
   limits: 'None published; one file per release. cke.gov.pl is not used: its robots.txt disallows every agent but Scrapy.'
 licence:
-  status: open-conditional
   notes: 'Terms: the route read is GUS''s republication of the CKE results. GUS terms https://stat.gov.pl/en/copyright/
     (PL https://stat.gov.pl/copyright): no objection to copying and printing data and pages, including own changes and summaries,
     on condition that the source is given; no named licence on stat.gov.pl; commercial reuse not addressed; GUS is not liable

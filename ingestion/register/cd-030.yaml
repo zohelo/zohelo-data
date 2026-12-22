@@ -23,7 +23,6 @@ access:
   limits: 'DOC API: at most one request every 5 seconds (HTTP 429 with that message); shared GitHub runner addresses
     get 429 at first, 200 after back-off (Dev probes 42784542844, 42784946888).'
 licence:
-  status: open-conditional
   notes: 'Terms: GDELT terms (https://www.gdeltproject.org/about.html#termsofuse): the datasets are available for
     unlimited and unrestricted use for any academic, commercial or governmental purpose, with a citation of the
     GDELT Project and a link to its website. Only counts and tone are kept, never article URLs or text.

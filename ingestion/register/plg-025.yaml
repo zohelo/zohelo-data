@@ -23,7 +23,6 @@ access:
     /*.pdf$ Allow: /*.doc$ Allow: /*.xls$ Allow: /*.rtf$" and "User-agent: Fasterfox Disallow: /". The pages of this route
     are allowed for every agent.'
 licence:
-  status: open-conditional
   notes: 'Terms: https://www.senat.gov.pl/ponowne-wykorzystywanie-informacji-sektora-publicznego/ (read in full by Dev probe
     43326678967, 12 Nov 2026), section I: "Ponowne wykorzystywanie informacji sektora publicznego udostępnionej na stronach
     internetowych www.senat.gov.pl oraz www.senat.edu.pl jest bezpłatne, ale wymaga: - poinformowania o źródle jej pozyskania

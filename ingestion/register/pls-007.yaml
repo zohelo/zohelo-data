@@ -21,7 +21,6 @@ access:
   cost: free
   limits: API quotas unknown.
 licence:
-  status: open-conditional
   notes: 'Terms: https://eteryt.stat.gov.pl/eTeryt/rejestr_teryt/udostepnianie_danych/formy_i_zasady_udostepniania/formy_i_zasady_udostepniania.aspx
     ("Rejestr terytorialny TERYT jest jawny", data "udostępniane są bezpłatnie wszystkim użytkownikom"; re-use under art.
     18 of the Open Data Act of 11 Aug 2021, Dz.U. 2023 poz. 1524, with art. 49a of the Public Statistics Act; no named

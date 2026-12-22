@@ -22,7 +22,6 @@ access:
   limits: Default page size 100 is documented; no maximum or rate quota stated; limit=20000 returns the 7,802-row
     selection in one page (Dev trials 43279310455, 43282453427).
 licence:
-  status: open-conditional
   notes: 'Terms: CC BY 4.0 plus supplemental terms, https://www.unhcr.org/terms-use-datasets ("licensed under a Creative
     Commons Attribution International License 4.0"): UNHCR APIs may be used to access the datasets; include the URL
     of these terms when sharing; no implied endorsement; third-party datasets flagged in metadata may need their provider''s

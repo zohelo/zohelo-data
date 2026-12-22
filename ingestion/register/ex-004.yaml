@@ -25,7 +25,6 @@ access:
     N-Triples download (full set updated weekly, GZIP with SHA-512 checksums); its API and SPARQL endpoint are for
     occasional use only. OPS (not used): free threshold per week, fair use charter.'
 licence:
-  status: unresolved
   notes: 'Terms: https://www.epo.org/en/about-us/statistics/data-download (the page that links the statistics workbooks,
     read by the runner 26 Nov 2026) states no reuse terms, and https://www.epo.org/en/terms-of-use and
     https://www.epo.org/en/legal-notice gave the probe no reuse text; commercial reuse and modification of the

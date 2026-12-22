@@ -20,7 +20,6 @@ access:
   cost: Free public access.
   limits: None published. dane.utk.gov.pl and utk.gov.pl answer HTTP 403 to a GitHub runner (on robots.txt).
 licence:
-  status: unresolved
   notes: 'Terms: not read. Both UTK hosts refused the runner (HTTP 403 on robots.txt) and the desk fetch could not open
     them; the dane.gov.pl record 128 ("Przewozy pasażerskie - statystyka miesięczna, kwartalna, roczna") was not readable
     (api.dane.gov.pl and dane.gov.pl timed out from the runner in both probes).'

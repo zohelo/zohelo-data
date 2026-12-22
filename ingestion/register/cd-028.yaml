@@ -30,7 +30,6 @@ access:
     per page. The polite pool and the mailto parameter no longer exist (desk reading). robots.txt of api.openalex.org (23
     characters) does not forbid the API.'
 licence:
-  status: open
   notes: 'Terms: https://help.openalex.org/access/pricing/ (read by the runner 12 Nov 2026, page last updated 3 Nov 2026):
     "Every record is released under a CC0 public-domain license, with no “personal use only” carve-out and no permission
     to ask." The snapshot bucket carries the licence text: https://openalex.s3.amazonaws.com/LICENSE.txt begins "Creative

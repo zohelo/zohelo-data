@@ -31,7 +31,6 @@ access:
     everything ("User-agent: *", empty Disallow; Dev probe run 43288071987 (job 131426672054, branch test/src-env-probe,
     12 Nov 2026)).'
 licence:
-  status: unresolved
   notes: 'Terms: ENTSOG TP "Privacy & T&C of Use", TRA0394-16, Rev_3, 24 May 2018, https://transparency.entsog.eu/pdf/TRA0394_20161115_ENTSOG_TP_TC_of_Use_Rev_2_KNS_LG_KNS.pdf
     (read 12 Nov 2026); it is the document the platform itself links in its forms as "Privacy Policy and Terms of Use" (found
     in the site''s scripts by Dev probe run 43288071987 (job 131426672054, branch test/src-env-probe, 12 Nov 2026); the

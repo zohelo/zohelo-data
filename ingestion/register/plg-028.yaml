@@ -20,7 +20,6 @@ access:
   limits: None published. robots.txt of www.nik.gov.pl and bip.nik.gov.pl disallows /szukaj/, /p/, /g2/, /logowanie/, /cms/
     and /do_druku/ for every agent. Both sites sit behind Imperva Incapsula bot protection.
 licence:
-  status: open-conditional
   notes: 'Terms: NIK re-use page https://www.nik.gov.pl/kontakt/ponowne-wykorzystywanie-informacji/ (desk fetch 12 Nov 2026;
     the tool returned the sentence in fragments, joined here): "Warunkiem ponownego wykorzystywania informacji sektora publicznego
     zamieszczonych na stronach internetowych NIK oraz udostępnionych na wniosek, jest obowiązek poinformowania o źródle,

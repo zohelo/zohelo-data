@@ -21,7 +21,6 @@ access:
   cost: free
   limits: None stated; one request at a time.
 licence:
-  status: unresolved
   notes: 'Terms: the site read, zsrir.minrol.gov.pl, states no terms of use; each workbook only says "PUBLIKOWANIE
     DANYCH POCHODZĄCYCH Z RAPORTU MOŻLIWE JEST WYŁĄCZNIE Z PODANIEM ŹRÓDŁA" (publishing data from the report is
     allowed only with the source named; Dev trial 45705794335, milk workbook row 34), which names no commercial reuse

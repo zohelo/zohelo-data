@@ -16,7 +16,7 @@ skills:
   PR per source or small family, body `Closes #<Task>`; never auto-merge, never force-push, never push to `main`.
 - **Licence honesty.** Record only what the provider's own terms page says: terms URL, the exact attribution
   sentence, whether commercial reuse and modification are allowed, any disclaimer. No terms found, or terms that do
-  not address reuse, means `licence.status: unresolved` (the source stays internal). Never claim a licence the
+  not address reuse, means unresolved (licence key `unresolved` in `source.csv`; the source stays internal). Never claim a licence the
   source does not state; never infer CC BY from "public data" (D23).
 - **Polite access only.** No IP rotation, VPNs, parallel scraping or getting around bot protection or a login. A
   source that needs any of these, a paid tier, or a new key or account the owner must create is not yours to
@@ -62,7 +62,7 @@ skills:
 ## Deliver
 
 - The register entry with every field filled: `access` (`kind` = `bulk_file` | `api` | `web`, `endpoint`,
-  `interfaces`, `auth`, `limits`), `licence` (`status`, `notes`), `updates`, `ingestion`, `modelling`, `research`
+  `interfaces`, `auth`, `limits`), `licence` (`notes`), `updates`, `ingestion`, `modelling`, `research`
   (`evidence`, `connection: tested` only after a probe, `blockers`, `references`).
 - `status: approved` when a bulk route (or an allowed bulk workaround) or a tested API route exists and the terms
   allow our internal use; a web-only source stays `reviewing` with the owner question until it is decided;

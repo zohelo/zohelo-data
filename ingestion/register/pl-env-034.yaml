@@ -31,7 +31,6 @@ access:
     sprawdzać informacje o zasięgach dla poszczególnych punktów adresowych." (https://internet.gov.pl/media/public/docs/faq.pdf,
     read 12 Nov 2026); a load through per-address queries (millions of address points) is not polite and is not proposed.'
 licence:
-  status: unresolved
   notes: 'Terms: the report PDFs are served from www.gov.pl and carry no licence of their own. gov.pl copyright page https://www.gov.pl/web/gov/prawa-autorskie
     (Dev probe run 43288071987 (job 131426672054, branch test/src-env-probe, 12 Nov 2026)): "Korzystanie przez użytkowników
     z materiałów urzędowych opublikowanych w serwisie Gov.pl nie wymaga zgody Ministra Cyfryzacji. W serwisie zamieszczane

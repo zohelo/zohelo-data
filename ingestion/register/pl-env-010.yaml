@@ -23,7 +23,6 @@ access:
     air quality index 1500 per minute; station and sensor lists with their own limits (page lists "limit 2 i 1500 żądań
     na minutę"): confirm per endpoint in the dev trial.'
 licence:
-  status: open-conditional
   notes: 'Terms: Regulamin of the portal https://powietrze.gios.gov.pl/pjp/content/terms_of_service (read 12 Nov 2026),
     which the API page binds API users to ("Korzystając z API akceptują Państwo wszystkie warunki zawarte w Regulaminie
     portalu."). Licence, section 3: "Wykorzystywanie opublikowanych danych jest możliwe w oparciu o Licencję Creative Commons

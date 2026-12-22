@@ -22,7 +22,6 @@ access:
   cost: free
   limits: None published. Attachments are https://www.gov.pl/attachment/<uuid>.
 licence:
-  status: unresolved
   notes: 'Terms: the GPR pages state no licence for the result files (probe 12 Nov 2026; the only "źródło" match on the
     2025 page is its camera privacy notice). gov.pl copyright page https://www.gov.pl/web/gov/prawa-autorskie (read by the
     probe): "Korzystanie przez użytkowników z materiałów urzędowych opublikowanych w serwisie Gov.pl nie wymaga zgody Ministra

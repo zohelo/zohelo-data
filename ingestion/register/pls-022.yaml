@@ -24,7 +24,6 @@ access:
   limits: None published. robots.txt of cie.gov.pl disallows only /cms/wp-admin/ (Dev probe run 43289510189, job 131431691639,
     branch test/src-plgs-probe, 12 Nov 2026). A full load is 7 pages and 94 files.
 licence:
-  status: unresolved
   notes: 'Terms: none stated. The site the files are read from, https://cie.gov.pl/ (home page and its only legal link
     "Status prawny", https://cie.gov.pl/o-nas?sekcja=status, read from a GitHub runner on 12 Nov 2026; the archive index
     and the six topic pages, desk fetch the same day), carries only "© Centrum Informatyczne Edukacji, 2026" and no licence,

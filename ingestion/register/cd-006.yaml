@@ -25,7 +25,6 @@ access:
   limits: 'None documented; moam.knf.gov.pl has no robots.txt (404). Proposed pattern: the by-date list once a day, one
     request at a time, a pause of a few seconds, identified user agent; no report files.'
 licence:
-  status: unresolved
   notes: 'Terms: none stated for the OAM (https://moam.knf.gov.pl/moam.nsf, list page read by the runner 12 Nov 2026). https://intranet.knf.gov.pl/en/MARKET/OAM
     (desk reading 12 Nov 2026) calls it "a centralised data system for the central storage of regulated information" and
     links "Enter OAM" (moam.knf.gov.pl/moam.nsf); the KNF pages carry only "Copyrights © 2023 Komisja Nadzoru Finansowego";

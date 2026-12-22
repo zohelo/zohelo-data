@@ -20,7 +20,6 @@ access:
   cost: free
   limits: Unknown; no explicit numeric quota found in reviewed documentation.
 licence:
-  status: open-conditional
   notes: 'Terms: CC BY 4.0 per the Data Catalog record
     https://datacatalog.worldbank.org/search/dataset/0038015/international-debt-statistics (Public) and the
     World Bank Terms of Use for Datasets https://www.worldbank.org/ext/en/legal/terms-conditions/datasets;

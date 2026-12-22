@@ -21,7 +21,6 @@ access:
   cost: Free.
   limits: None published; no default feature count in the capabilities.
 licence:
-  status: open-conditional
   notes: 'Terms: PIG-PIB rules for re-use of public sector information https://www.pgi.gov.pl/rejestry-i-bazy-danych-geologicznych/zasady-korzystania-z-isp.html
     (read 12 Nov 2026; under the Open Data Act of 2021): information is provided for re-use "co do zasady, bezpłatnie";
     the user must give "źródle, czasie wytworzenia i pozyskania informacji publicznej", say when the information was processed

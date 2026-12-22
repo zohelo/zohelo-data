@@ -28,7 +28,6 @@ access:
   limits: No explicit numeric quota found; one request per selection and run, weekly. The largest selection
     (EXR, every currency, full history) is one 57 MB response.
 licence:
-  status: open-conditional
   notes: 'Terms:
     https://www.ecb.europa.eu/stats/ecb_statistics/governance_and_quality_framework/html/usage_policy.en.html
     — ESCB statistics are provided free of charge irrespective of commercial or non-commercial use, provided

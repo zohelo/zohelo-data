@@ -21,7 +21,6 @@ access:
   cost: free
   limits: None published; robots.txt disallows only /ftp/.
 licence:
-  status: unresolved
   notes: 'Terms: https://policja.pl/pol/wolnytekst/46616,dok.html ("Prawa autorskie", read by the probe 12 Nov 2026; the
     footer of statystyka.policja.pl links it as "Nota prawna - Chcesz wykorzystać materiał z serwisu Statystyka. Zapoznaj
     się z zasadami"): "W przypadku wykorzystania materiałów prosimy o podanie ich źródła: policja.pl. W serwisie zamieszczane

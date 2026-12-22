@@ -20,7 +20,6 @@ access:
   cost: free
   limits: None published; the WFS capabilities set CountDefault 1,000,000 features per request.
 licence:
-  status: unresolved
   notes: 'Terms: Regulamin of the Forest Data Bank https://www.bdl.lasy.gov.pl/portal/regulamin (read by the runner 26 Nov
     2026; English https://www.bdl.lasy.gov.pl/portal/regulamin-en): "Access to the services referred to in chapter II is
     public and free of charge"; use by entities other than administrative bodies "is subject to the rules on the re-use

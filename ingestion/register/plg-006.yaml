@@ -24,7 +24,6 @@ access:
   limits: 'Two small XML files (~37 kB archive, ~3 kB current); Terms of Use §5(1): automatic downloading that
     disturbs the website may lead to a temporary IP block, so one request per file and run.'
 licence:
-  status: unresolved
   notes: 'Terms: Terms of Use of the Narodowy Bank Polski Website,
     https://static.nbp.pl/dokumenty/regulaminy/regulamin_nbppl_en.pdf: saving files, copying pages in full or in
     part and printouts for personal use are allowed (§1(6)); links allowed without modification or distortion of

@@ -26,7 +26,6 @@ access:
   cost: free
   limits: No explicit numeric quota found; nine archives (14 MB of 7z), one request each, weekly.
 licence:
-  status: open-conditional
   notes: 'Terms: CC BY 3.0 IGO, https://unctadstat.unctad.org/EN/About.html ("All materials provided on this website
     are copyrighted under the Creative Commons Attribution 3.0 IGO license"; data and metadata "may be copied freely,
     duplicated and further distributed" provided the Data Hub is cited): commercial reuse and adaptation allowed under

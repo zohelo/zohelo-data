@@ -21,7 +21,6 @@ access:
   limits: WFS returns 1,000 features per request by default (CountDefault); resultType=hits returns only the count, so per-county
     counts need one request per county and feature type, one at a time.
 licence:
-  status: unresolved
   notes: 'Terms: the EGiB page https://www.geoportal.gov.pl/pl/dane/ewidencja-gruntow-i-budynkow-egib/ (read again by the
     runner 26 Nov 2026) states no licence and no free-reuse sentence for the aggregated data; the WFS capabilities say Fees
     "none" and AccessConstraints "none" (26 Nov 2026). Commercial reuse and modification are not addressed, so the licence

@@ -21,7 +21,6 @@ access:
   cost: free
   limits: 'Two pages per run, 5 seconds apart.'
 licence:
-  status: open-conditional
   notes: 'Terms: ECB website copyright: reproduction allowed with the source acknowledged (https://www.ecb.europa.eu/services/disclaimer/html/index.en.html). robots.txt Crawl-delay 5 is respected.
     Attribution: "Source: European Central Bank".'
 updates: Calendars change when dates are announced or moved.

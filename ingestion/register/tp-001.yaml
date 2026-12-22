@@ -21,7 +21,6 @@ access:
   cost: free
   limits: One request per feed every 3 hours (ingestion/sources/news_feeds.yaml).
 licence:
-  status: restricted
   notes: 'Terms: robots.txt allows the feed for any user agent (GPTBot has its own group). The RSS page lists the feeds for readers; no feed-specific licence found; the portal terms (regulamin) apply and reserve rights to the content. Use: headline and link with the outlet name only. Press publishers'' right (EU directive 2019/790 art. 15, Polish copyright act as amended 2024): a headline with a link and the outlet name; never article text or images (docs/topics.md).
     Attribution and licence key: licence row press_headline_link (warehouse/seed_rows/licence).'
 updates: Continuous; items roll over within hours to days.

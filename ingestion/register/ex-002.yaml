@@ -25,7 +25,6 @@ access:
     with an Imperva/Incapsula challenge page (Dev probe run 43287937228); bot protection is never worked around. The
     bulletin files on uprp.gov.pl are plain downloads.'
 licence:
-  status: unresolved
   notes: 'Terms:
     https://uprp.gov.pl/pl/warunki-korzystania-z-portalu-informacyjnego-urzedu-patentowego-rp-i-platformy-uslug-elektronicznych-urzedu-patentowego-rp
     ("Data publikacji: 12.09.2023 r. wersja 3.0."; they cover uprp.gov.pl and "ich subdomen *.uprp.gov.pl", so the

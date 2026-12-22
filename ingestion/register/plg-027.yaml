@@ -19,7 +19,6 @@ access:
   cost: free
   limits: Unknown.
 licence:
-  status: unresolved
   notes: 'Terms: none read; https://isap.sejm.gov.pl/ robots.txt (read by the runner 27 Nov 2026) allows only
     Googlebot and Nekstbot ("User-agent: * Disallow: /"), so no ISAP page was opened. The same records are served by
     the Sejm ELI API (PLG-026, licence unresolved there too). Internal only.'

@@ -21,7 +21,6 @@ access:
   cost: free
   limits: 10 requests/second per IP (terms v1.1, section III).
 licence:
-  status: open-conditional
   notes: 'Terms: API regulations (Regulamin) of "API Statystyki NFZ - Świadczenia" v1.1, https://api.nfz.gov.pl/app-stat-api-jgp/terms
     (section II): users must state the source by giving the address https://api.nfz.gov.pl/; the user may not modify the
     data ("Niedozwolone jest modyfikowanie danych przez Usługobiorcę"); no use for software that breaks the law or third-party

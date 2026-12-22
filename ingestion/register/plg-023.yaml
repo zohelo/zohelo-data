@@ -22,7 +22,6 @@ access:
   limits: 'Measured in Dev trial 43344674034: at most 250 notices a page, page x limit at most 15,000, fields x limit at
     most 10,000; rate limits not published (one request at a time, 1.5 s pause).'
 licence:
-  status: unresolved
   notes: 'Terms: https://docs.ted.europa.eu/api/latest/search.html names commercial organisations among the users of the
     Search API and says TED API "allows anonymous access to all services manipulating published notices"; the legal notice
     page https://ted.europa.eu/en/legal-notice returned HTTP 202 with an empty body from the runner, so the reuse licence

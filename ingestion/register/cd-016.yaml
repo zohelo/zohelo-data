@@ -21,7 +21,6 @@ access:
   limits: 'Essentials plan £2,250 a year: up to 500 API calls a month and 200 a day; larger plans and bulk delivery by quote
     (https://opencorporates.com/pricing/, 26 Nov 2026).'
 licence:
-  status: restricted
   notes: 'Terms: https://opencorporates.com/terms-of-use-2/ (read by the runner 26 Nov 2026;
     https://opencorporates.com/terms-of-use/ redirects there): free access to the website is "for personal use only
     and not for the benefit of a corporation or company"; "For the avoidance of doubt, financial institutions,

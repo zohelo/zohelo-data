@@ -22,7 +22,6 @@ access:
     complete data as <uid>_ALL_LATEST.csv (life expectancy 90E2E48 2.2 MB, HALE C64284D 2.3 MB; Dev probes
     43099401602 and 43100116863, 11 Nov 2026).
 licence:
-  status: open-conditional
   notes: 'Terms: CC BY 4.0 plus WHO additional terms (confirmed 11 Nov 2026, Dev probe 43099401602: "Unless specifically
     indicated otherwise, these Datasets are provided to you under a Creative Commons Attribution 4.0 International
     License (CC BY 4.0), with the additional terms below"); per-dataset check 12 Nov 2026, Dev trial 43198114362: the

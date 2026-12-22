@@ -20,7 +20,6 @@ access:
   cost: free
   limits: No numerical limit relied on.
 licence:
-  status: open-conditional
   notes: 'Terms: CC0 1.0, https://www.gleif.org/en/meta/lei-data-terms-of-use (section II.3; section IV: claim no rights
     in LEIs, access only through the Access Service, imply no GLEIF endorsement, no GLEIF logo). Attribution: "Source:
     GLEIF" (not required under CC0).'

@@ -43,7 +43,7 @@ stages:
     predecessor: null
     done_when:
       - "Register entry {id} in {register_file} has every field filled (access, licence, updates, ingestion, modelling, research)"
-      - "licence.notes starts with `Terms:` and records the licence: for open, open-conditional, dataset-specific or restricted the terms URL, the attribution text and any public-display limit; for unresolved the quoted evidence of what the provider's pages state (the source is built and kept internal by the licence gate: O36, O37)"
+      - "licence.notes starts with `Terms:` and records the licence: where the provider states terms, the terms URL, the attribution text and any public-display limit; where it states none, the quoted evidence of what the provider's pages state (the source is built and kept internal by the licence gate: O36, O37)"
       - "Register status is approved (onboard) or parked (with the reason in research.blockers)"
     tasks:
       - key: licence
@@ -52,16 +52,16 @@ stages:
         context: >-
           zohelo.com and bi.zohelo.com publish source data. Each published number needs the source's
           attribution text and any limit on public or commercial display. Today the register entry {id}
-          may only say "open-conditional" or "unresolved" without the exact terms.
+          may not record the exact terms.
         files:
           - edit: "{register_file}"
         steps:
           - "Open the URLs in the entry's access.endpoint and research.references; find the provider's terms of use / copyright page."
           - "Write into licence.notes, starting with `Terms:`: licence name or terms page URL, the exact attribution sentence to show, whether commercial reuse and modification are allowed, any disclaimer that must be shown."
-          - "Set licence.status: open-conditional when reuse with attribution is allowed; restricted when public display is not allowed; unresolved when the provider states no reuse terms: then quote after `Terms:` what its pages say and which pages were read. An unresolved licence needs no owner question: the source is built and the licence gate keeps it internal (O36, O37)."
+          - "Where the provider states no reuse terms, say so after `Terms:` and quote what its pages say and which pages were read. The licence status itself is recorded only in warehouse source.csv / licence.csv (#3708): a source without established terms gets the key unresolved when it is built, needs no owner question, and the licence gate keeps it internal (O36, O37)."
           - "Remove resolved items from research.blockers."
         acceptance:
-          - "licence.notes of {id} starts with `Terms:` and names the terms URL and an attribution sentence, or, for unresolved, quotes the pages read"
+          - "licence.notes of {id} starts with `Terms:` and names the terms URL and an attribution sentence, or, where no terms are stated, quotes the pages read"
           - "python -m ops.repo_check passes"
         verify:
           - run: python -m ops.repo_check

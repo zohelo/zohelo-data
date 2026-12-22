@@ -20,7 +20,6 @@ access:
   cost: free
   limits: 10 requests/second per IP (terms v1.2, section III).
 licence:
-  status: open-conditional
   notes: 'Terms: API regulations (Regulamin) of "API Umowy NFZ" v1.2, https://api.nfz.gov.pl/app-umw-api/terms (section
     II): users must state the source by giving the address https://api.nfz.gov.pl/; the user may not modify the data ("Niedozwolone
     jest modyfikowanie danych przez Usługobiorcę"); no use for software that breaks the law or third-party rights, misleads

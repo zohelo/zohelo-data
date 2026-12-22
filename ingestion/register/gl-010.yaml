@@ -21,7 +21,6 @@ access:
   cost: free
   limits: None published; one page answers up to 1,000 observations (`count` gives the total, `skip` pages), as for GL-031.
 licence:
-  status: unresolved
   notes: 'Terms: two statements for the site read (the World Bank), none labelling WB_ES itself. (1) World Bank Dataset Terms
     https://www.worldbank.org/ext/en/legal/terms-conditions/datasets (read by the runner 26 Nov 2026): "Unless specifically
     labeled otherwise, these Datasets are provided to you under a Creative Commons Attribution 4.0 International License

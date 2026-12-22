@@ -20,7 +20,6 @@ access:
   cost: free
   limits: One request per feed every 3 hours (ingestion/sources/news_feeds.yaml).
 licence:
-  status: restricted
   notes: 'Not assessed: the feed could not be read without circumventing bot protection, which is never done (AGENTS.md). Press publishers'' right (EU directive 2019/790 art. 15, Polish copyright act as amended 2024): a headline with a link and the outlet name; never article text or images (docs/topics.md).'
 updates: Continuous; items roll over within hours to days.
 ingestion:
