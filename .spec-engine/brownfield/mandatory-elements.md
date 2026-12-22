@@ -5,6 +5,11 @@ must be there, whether or not the work is already done. The audit finds where ea
 and adds the missing elements. The lists below are a proposal (`inferred`) built from the framework
 (`AGENTS.md` brownfield mode) and `docs/playbook.md`; nothing in them is confirmed except where marked.
 
+## For every repository and its documents
+| # | Element | Basis |
+|---|---|---|
+| R1 | Each fact is recorded in one place only; everything else links to it | `confirmed` (22 Dec 2026) |
+
 ## For every area of the product
 | # | Element |
 |---|---|
@@ -27,6 +32,6 @@ and adds the missing elements. The lists below are a proposal (`inferred`) built
 | S7 | Refresh mode and retention stated | `observed`, enforced |
 | S8 | Route description (`docs/sources/<name>.md`) | `observed` rule |
 | S9 | Source and licence rows used for publication | `observed`, enforced |
-| S10 | The register's licence status agrees with the publication licence | `inferred`; open (Q6) |
+| S10 | The licence is recorded only in the publication list (`source.csv`, `licence.csv`); the register links to it | `confirmed` (22 Dec 2026). Not yet true: both records exist |
 
 Elements for later stages (extraction, Bronze, Silver, Gold, publication) are proposed when those areas are audited.

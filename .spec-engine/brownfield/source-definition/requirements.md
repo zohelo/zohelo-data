@@ -157,7 +157,11 @@ Evidence: `warehouse/publish.py:271`, decision O37. The gate reads `source.csv`,
 `licence.status` (`observed`). The two disagree for 5 sources: `news_feeds` (register `restricted`, publishable
 key `press_headline_link`), and `un_wpp`, `irena_stat`, `kowr_markets`, `wipo_ip_stats` (register not
 `unresolved`, gated by `unresolved`) (`observed`). The playbook says `restricted` sources stay internal; the gate
-excludes only `unresolved` (`observed`). See Q6.
+excludes only `unresolved` (`observed`).
+
+Target (`confirmed`, 22 Dec 2026): each fact is recorded in one place only, and for licences that place is
+`source.csv`/`licence.csv`. The register's `licence` record is removed or replaced by a link after the owner has
+settled the disagreements; that is a separate change outside this audit (Q6).
 
 ## 4. Lineage
 
