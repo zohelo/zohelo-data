@@ -98,7 +98,9 @@ jobs:
           STORAGE_ENDPOINT_URL: https://check.invalid
           STORAGE_LAKEHOUSE_CATALOG_NAME: check
           STORAGE_LAKEHOUSE_CATALOG_URL: https://check.invalid
-        run: cd warehouse && dbt parse --profiles-dir . --target prod --no-partial-parse
+          PYTHONPATH: .
+        # The call and PYTHONPATH of the build job, so an import the build cannot resolve fails here
+        run: python -c "from warehouse import changed; changed.manifest('prod')"
       - name: Secret scan (commits of this pull request)
         env:
           GITLEAKS_VERSION: 8.26.0
