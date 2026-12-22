@@ -24,6 +24,4 @@ The source's rules for the per-block Gold load (`gold.observations`, D35; the sh
 code (estimate, score and its bounds, standard error, number of sources) is one measure; unit the metadata field as
 published, else `as named`.
 
-**Cells that are not plain observed values.** World Bank Findex, ICP and WGI: a cell without a number (empty, `NA`,
-`..`: no value in Silver) is not loaded, nor a value that is not a finite number, nor a year after the year of the
-version (a projection; none of the three publishes one). Findex and WGI publish no flags (`ok`).
+**Cells that are not plain observed values.** The rule is shared: see [world_bank_findex.md](world_bank_findex.md).

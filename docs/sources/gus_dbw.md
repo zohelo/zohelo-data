@@ -73,8 +73,7 @@ annual, half-yearly, quarterly, monthly, or the spacing of a year to date), not 
 only where a monthly figure is taken once a quarter or once a year; `<period kind>` (`YTD`, `3Y`, `Y<MM>`, D45) only
 for a period that is not one plain month, quarter, half-year or calendar year (see Periods above). The territorial
 dimension is the dimension slot with the most positions named like Polish areas in the block's own dictionary; the
-other dimensions are breakdowns, DBW's dimension and position ids as published. Detail:
-[sources/gus_dbw.md](sources/gus_dbw.md).
+other dimensions are breakdowns, DBW's dimension and position ids as published.
 
 **Cells that are not plain observed values.** An empty value is not loaded; a 0 with a no-value sign
 (`id_brak_wartosci` other than 253 "Nie dotyczy") or under confidentiality (`id_tajnosci` other than 43 "Dane

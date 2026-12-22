@@ -86,9 +86,8 @@ and then removed from Landing.
 ## Common ingestion framework (design, 14 Oct 2026)
 
 Goal: a new standard source needs only `ingestion/sources/<source>.yaml` (and a
-register entry), no new Python. Today every source has its own extractor
-(`ingestion/to_landing/<source>/`, 3,200 lines); WDI and PRG are the same bulk-file
-code twice, and every extractor re-implements listing, receipts and verification.
+register entry), no new Python. Sources on a shared pattern use `ingestion/to_landing/patterns/`; the
+others have their own extractor (`ingestion/to_landing/<source>/`).
 
 ### Patterns
 

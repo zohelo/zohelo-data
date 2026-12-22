@@ -29,7 +29,4 @@ at its month, M) and `plan` (the budget act, A). A main line printed twice is tw
 never one picked row. Poland only (`PL`). KRUS, the fourth source of `poc_build_public_finance`, is whole in that
 curated stage and has no per-block tables.
 
-**Cells that are not plain observed values.** Ministry of Finance (public debt, Treasury debt, state budget): Silver
-keeps numbers only, so a cell without a number (`b.d.`, `-`) is no row; a value that is not a finite number is not
-loaded, nor a period end after the day of the workbook's version (a projection; none today), nor two period ends of
-one measure in one period (both stay out; none today). No flags (`ok`).
+**Cells that are not plain observed values.** The rule is shared: see [mf_public_debt.md](mf_public_debt.md).

@@ -79,7 +79,6 @@ jobs:
     timeout-minutes: 350
     permissions:
       contents: read
-      issues: write  # notify_failure: alert issue when a scheduled run fails
       actions: read  # scheduler_trigger heartbeat: counts Pipeline runs; gold_keys: reads a baseline artifact
     env:
       PYTHONPATH: .
@@ -219,14 +218,6 @@ jobs:
             echo "::error title=ops arguments not accepted::${SCRIPT} ${safe} (see the script's options)"
           fi
           exit "$status"
-      # A failed scheduled heartbeat opens (or updates) the alert issue "Pipeline failed: scheduler · heartbeat".
-      - name: Open or update the alert issue
-        if: failure() && github.event_name == 'schedule' && needs.resolve.outputs.args == 'heartbeat'
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-          RUN_SOURCE: scheduler
-          RUN_NAME: heartbeat
-        run: python -m ops.notify_failure
       - name: Keep script output files
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
@@ -290,6 +281,35 @@ jobs:
           ARGS="${ARGS//–/--}"
           read -ra argv <<< "$ARGS"
           python -m ops.branch_cleanup "${argv[@]}"
+
+  # A failed or cancelled scheduled upkeep task opens (or updates) an alert issue, "Pipeline failed: ops · <script>"
+  # (the heartbeat keeps "Pipeline failed: scheduler · heartbeat"). CodeQL has its own job below.
+  upkeep-alert:
+    needs: [resolve, ops, release-notes]
+    if: (failure() || cancelled()) && github.event_name == 'schedule' && needs.resolve.outputs.script != 'codeql'
+    name: "ops · alert"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version-file: .python-version
+      - name: Open or update the alert issue
+        env:
+          PYTHONPATH: .
+          GITHUB_TOKEN: ${{ github.token }}
+          RUN_SOURCE: ${{ needs.resolve.outputs.args == 'heartbeat' && 'scheduler' || 'ops' }}
+          RUN_NAME: ${{ needs.resolve.outputs.args == 'heartbeat' && 'heartbeat' || needs.resolve.outputs.script || 'resolve' }}
+        run: |
+          set -euo pipefail
+          python -m pip install --quiet --require-hashes -r requirements.txt
+          python -m ops.notify_failure
 
   # CodeQL code scanning of main (actions, javascript-typescript, python; build mode none), Sundays
   # 06:10 UTC (before Monday's security_alerts) and by dispatch of script=codeql. Replaces GitHub's

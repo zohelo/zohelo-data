@@ -37,8 +37,8 @@ Evidence: `warehouse/build_queue.py`, `pipeline.yml` concurrency. Enforced by: c
 - When it ends
 - Then an alert issue is opened or updated
 
-Evidence: `pipeline.yml` job `notify`, `ops/notify_failure.py`. Enforced by: workflow. Of 7 scheduled upkeep tasks
-only the scheduler heartbeat and the code scan alert (`gaps.md` O4).
+Evidence: `pipeline.yml` job `notify`, `ops.yml` jobs `upkeep-alert` and `codeql-alert`, `ops/notify_failure.py`.
+Enforced by: workflow.
 
 ## OP-05 Anything destructive is opt-in `observed` (rule) + `inferred` (coverage)
 - Given an upkeep script that changes or deletes
