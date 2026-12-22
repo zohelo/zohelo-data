@@ -10,20 +10,21 @@ export default {
   ignoreResponses: ["/api/"],
   ready: "main",
   pages: [{ path: "/" }],
-  // A new browser has no profile: create one so the scan sees the app (desktop: data explorer; mobile:
-  // home), then wait until DuckDB has started.
+  // Wait until the app has booted and DuckDB has started (desktop: data explorer; mobile: home).
   async prepare(page) {
-    const create = page.getByRole("dialog").getByRole("button", { name: "Create Profile" });
-    await create.waitFor({ timeout: 90_000 });
-    await page.getByRole("dialog").getByLabel("Name").fill("a11y");
-    await create.click();
-    await create.waitFor({ state: "hidden", timeout: 30_000 });
     await page.waitForFunction(
-      () => !document.body.innerText.includes("Initializing DuckDB"),
+      () =>
+        document.querySelector("main") !== null &&
+        !document.body.innerText.includes("Initializing DuckDB"),
       null,
       {
         timeout: 90_000,
       }
     );
+    // The start-up error toast (no R2 API here) fades after 2 s: scan once it is gone, not mid-fade.
+    await page.waitForTimeout(3_000);
+    await page.waitForFunction(() => !document.querySelector("[data-sonner-toast]"), null, {
+      timeout: 30_000,
+    });
   },
 };
