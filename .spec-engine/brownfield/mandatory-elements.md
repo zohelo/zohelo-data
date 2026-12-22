@@ -129,7 +129,7 @@ All four are met by the code (`data-portal/gaps.md`).
 
 D1 to D3 are measured in `documents/gaps.md`; D4 is in `documents/requirements.md` PD-03. Gaps: #3743.
 
-## For shared definitions (proposed `inferred`)
+## For shared definitions (`confirmed` by the owner, 22 Dec 2026)
 | # | Element |
 |---|---|
 | E1 | Every seed is described |
