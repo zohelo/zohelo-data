@@ -22,7 +22,7 @@ models:
         description: Landing SHA-256 of the source archive (lineage to Landing/Archive).
         tests: [not_null]
   - name: wgi_indicators
-    description: WGI indicators with dimension (topic), name, definition, unit, source and licence.
+    description: WGI indicators with dimension (topic), name, definition, unit, source and licence. One row per indicator (indicator_code).
     columns:
       - name: indicator_code
         tests: [not_null, unique]

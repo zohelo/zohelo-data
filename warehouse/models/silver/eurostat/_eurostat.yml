@@ -18,7 +18,7 @@ models:
   - name: eurostat_dimensions
     description: >-
       Dimensions of each Eurostat dataset (newest structure): position, concept, and the
-      code list and version enumerating it (join to eurostat_codes).
+      code list and version enumerating it (join to eurostat_codes). One row per dataset and dimension.
     columns:
       - name: dataset_id
         tests: [not_null]

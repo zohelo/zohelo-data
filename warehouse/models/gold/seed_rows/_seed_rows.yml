@@ -3,6 +3,8 @@ version: 2
 # Code lists kept as rows per source (warehouse/seed_rows/<name>/*.csv, docs/source-registration.md, D36).
 models:
   - name: source
+    description: >-
+      Sources (source_key is the source_system id) with register entry, publisher, family and licence, one row per source.
     columns:
       - name: source_key
         tests: [not_null, unique]
@@ -11,6 +13,8 @@ models:
       - name: licence_key
         tests: [{relationships: {arguments: {to: ref('licence'), field: licence_key}}}]
   - name: licence
+    description: >-
+      Licences and attribution texts of the sources, one row per licence_key.
     columns:
       - name: licence_key
         tests: [not_null, unique]
@@ -128,3 +132,9 @@ models:
         tests: [not_null, {relationships: {arguments: {to: ref('domain'), field: domain_key}}}]
       - name: evidence
         tests: [not_null]
+  - name: kpi
+    description: >-
+      KPI concepts (names, unit, subgroup, default frequency, status, definitions), one row per kpi_key.
+  - name: kpi_measure
+    description: >-
+      Which source measures feed each KPI concept, with priority.

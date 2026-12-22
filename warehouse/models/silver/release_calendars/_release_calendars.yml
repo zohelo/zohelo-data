@@ -6,7 +6,7 @@ models:
       kalendarium (Publikacje GUS), ECB statistical calendar and Governing Council meetings; newest copy of each
       calendar file; kpi_keys links a release to v2 KPIs (seed release_kpi, Eurostat dataset codes). NBP and the
       Ministry of Finance are parked (bot protection, refused connections); the seed release_calendar.csv stays the
-      manual fallback.
+      manual fallback. One row per announced release (release_id).
     columns:
       - name: release_id
         description: md5 of publisher, release date and title.

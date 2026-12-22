@@ -4,7 +4,7 @@ models:
     description: >-
       PRG units of the newest national package: layer, level, TERYT code (JPT_KOD_JE), name,
       area in hectares (JPT_POWIER), validity dates, geometry as WKB (geographic ETRS89 as
-      published).
+      published). One row per boundary feature, a unit of one layer, in the newest package.
     columns:
       - name: layer
         tests: [not_null]
