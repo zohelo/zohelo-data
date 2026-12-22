@@ -44,7 +44,7 @@ written rules). Only `parked`, `built`, `silver` and `approved` occur in the dat
 (`observed`). Enforced by: allowed values only; transitions are not checked (`observed`). That the other eight
 values are unused leftovers is `inferred`. See Q2.
 
-### SD-REG-04 Licence record `observed`
+### SD-REG-04 Licence record `confirmed` (mandatory) + `observed`
 - Given a reviewed entry
 - When its terms are recorded
 - Then `licence.status` is `open`, `open-conditional`, `restricted` or `unresolved`
@@ -52,7 +52,8 @@ values are unused leftovers is `inferred`. See Q2.
 
 Evidence: `.github/backlog/stages.yaml` stage 1, `docs/playbook.md`. Enforced by: only for status `approved`, and
 only that the text contains `Terms:` (`ops/repo_check.py:861`). 18 `built` or `silver` entries have no `Terms:`
-(`observed`). The four status values are those in the data; no check lists them (`observed`). See Q3.
+(`observed`). The four status values are those in the data; no check lists them (`observed`). The owner confirmed on
+22 Dec 2026 that the terms record is mandatory (Q3); the 18 missing ones are added by a separate task.
 
 ### SD-REG-05 Parked entries `observed`
 - Given an entry with status `parked`
