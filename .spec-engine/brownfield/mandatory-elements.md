@@ -39,4 +39,19 @@ still a proposal (`inferred`).
 | S9 | Source and licence rows used for publication | `observed`, enforced |
 | S10 | The licence is recorded only in the publication list (`source.csv`, `licence.csv`); the register links to it | `confirmed` (22 Dec 2026). Not yet true: both records exist (#3708) |
 
-Elements for later stages (extraction, Bronze, Silver, Gold, publication) are proposed when those areas are audited.
+Elements for later stages (Bronze, Silver, Gold, publication) are proposed when those areas are audited.
+
+## For every data source (fetching stage, proposed `inferred`)
+| # | Element |
+|---|---|
+| F1 | Inspect, extract and verify steps |
+| F2 | Identifies itself to the provider |
+| F3 | Retries a failed request a limited number of times |
+| F4 | Every web request has a time limit |
+| F5 | Stores a receipt with SHA-256 for every file |
+| F6 | Certificate checks are never switched off |
+| F7 | Never overwrites a stored raw file |
+| F8 | Uses the shared pattern where one fits, or says why not (open, Q1) |
+| F9 | Checks robots.txt before reading web pages (open, Q2) |
+
+F1 to F6 are measured in `fetching/gaps.md`. F7 to F9 cannot yet be measured reliably from the code.
