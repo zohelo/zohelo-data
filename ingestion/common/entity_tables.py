@@ -30,7 +30,8 @@ from ingestion.common import bronze_files as bf
 from ingestion.common.r2 import req
 
 CHUNK = 200  # entities per commit: one catalog commit per chunk keeps commits few and small
-SNAPSHOT_POLICY = {"state": "enabled", "min_snapshots_to_keep": 1, "max_snapshot_age": "1h"}
+# The catalog's own hourly expiry stays off (D57): `ops/expire_snapshots --apply` applies this policy weekly.
+SNAPSHOT_POLICY = {"state": "disabled", "min_snapshots_to_keep": 1, "max_snapshot_age": "1h"}
 
 
 def recipe_of(path: str) -> str:
@@ -192,7 +193,7 @@ def replace(
 
 
 def configure(table_id: tuple[str, str]) -> dict[str, Any]:
-    """Per-table maintenance: compaction off (file names are the checkpoint), one snapshot kept.
+    """Per-table maintenance: compaction off (file names are the checkpoint) and no catalog-side snapshot expiry (D57).
 
     The catalog-wide setting (ops/catalog_maintenance --apply) already has compaction off; this
     per-table setting is a second guard, so a Cloudflare API that does not answer is retried and

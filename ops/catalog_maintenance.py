@@ -1,13 +1,10 @@
 #!/usr/bin/env python3
 """Show, and with --apply set, the R2 Data Catalog maintenance settings.
 
-Table maintenance (compaction, snapshot expiration) is a catalog setting, not a script.
-Without arguments this only reads and annotates the settings. With --apply it sets
-snapshot expiration to the owner's data policy (#822, #820): every table keeps only its
-current snapshot; older snapshots are expired once they are older than one hour (the
-grace for queries running during a commit). The catalog's maintenance job runs hourly,
-so a replaced snapshot is gone within about two hours of the write. Files the expired
-snapshots leave behind are removed by `ops/orphan_files --delete`.
+Without arguments this only reads and annotates the settings. With --apply it turns the catalog's own snapshot
+expiration and compaction off (D57): the hourly expiry job cost about 72,000 billed catalog requests a day.
+The data policy (#822: keep only the current snapshot) is applied weekly by `ops/expire_snapshots --apply`, and
+files the expired snapshots leave behind are removed by `ops/orphan_files --delete`.
 """
 
 from __future__ import annotations
@@ -16,13 +13,12 @@ import argparse
 
 import requests
 
+from ingestion.common.entity_tables import SNAPSHOT_POLICY
 from ingestion.common.r2 import req
 from ingestion.common.report import annotate
 
 API = "https://api.cloudflare.com/client/v4/accounts/{account}/r2-catalog/{bucket}"
 
-# Owner data policy #822: no table history in the lakehouse (the API's minimum is 1).
-SNAPSHOT_POLICY = {"state": "enabled", "min_snapshots_to_keep": 1, "max_snapshot_age": "1h"}
 # Design #875: compaction off. It rewrote files named after their Landing SHA-256 under other
 # names, which broke the loaders' record of what is loaded (NBP doubled, #803; column scans).
 COMPACTION_POLICY = {"state": "disabled"}
@@ -43,7 +39,7 @@ def call(method: str, url: str, headers: dict, body: dict | None = None) -> dict
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
-    parser.add_argument("--apply", action="store_true", help="set snapshot expiration (#822) and compaction off (#875)")
+    parser.add_argument("--apply", action="store_true", help="turn snapshot expiration (D57) and compaction (#875) off")
     args = parser.parse_args(argv)
 
     base = API.format(account=req("PLATFORM_ACCOUNT_ID"), bucket=req("STORAGE_LAKEHOUSE_BUCKET_NAME"))
