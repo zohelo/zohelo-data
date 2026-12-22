@@ -48,6 +48,16 @@ DICTIONARY_PREFIX = "02_bronze/gus_dbw/dictionary_items/"
 SILVER_PREFIX = "03_silver/gus_dbw/observations/"
 SILVER_MODEL = "dbw_observations"
 STATS = [ENTITY, "raw_sha256"]
+# One Silver row per observation
+SILVER_KEY = (
+    "entity_id",
+    "indicator_id",
+    "section_id",
+    "period_id",
+    "presentation_id",
+    "year",
+    *(f"{part}_{i}_id" for i in range(1, 10) for part in ("dimension", "position")),
+)
 COMMIT_EVERY = 2000  # files: each commit reads every manifest of 3 tables, so few large commits
 COMMIT_SECONDS = 1200
 CHUNK = 2000  # entities per catalog transaction (small files: a large manifest is fine)
@@ -212,6 +222,7 @@ def work(
                 str(local_bronze) if local_bronze else out["bronze"],
                 silver,
                 not_null=("entity_id", "indicator_id"),
+                unique_key=SILVER_KEY,
                 memory_limit=memory,
                 temp_directory=str(work_dir),
             )

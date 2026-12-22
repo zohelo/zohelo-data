@@ -28,8 +28,8 @@ Evidence: `docs/playbook.md` step 5, `warehouse/entity/bdl_observations.sql`. En
 - Then no two rows share its grain, and a duplicate fails the build or rejects the entity
 
 Evidence: `docs/playbook.md` step 5, `warehouse/entity.py`. Enforced by: dbt tests, `unique_key` in loaders.
-9 tables have no such check, among them `eurostat_observations` and `dbw_observations`, whose loaders pass no
-`unique_key` (`gaps.md` S2). Whether they hold duplicates today was not queried.
+On 22 Dec 2026 the 9 tables that had no check held no repeated rows (opendata and the small tables in full, DBW and Eurostat
+on a sample of files). The Eurostat loader checks datasets of up to 30 million rows; a larger one does not fit in memory.
 
 ## SI-04 Keys are never empty `observed`
 - Given a key column

@@ -2,6 +2,9 @@ version: 2
 models:
   - name: wdi_observations
     description: WDI observations of the newest bulk archive, one row per economy × indicator × year; value as double plus the source lexeme.
+    tests:
+      - unique:
+          column_name: "economy_code || '|' || indicator_code || '|' || year"
     columns:
       - name: economy_code
         tests: [not_null, {relationships: {arguments: {to: ref('wdi_countries'), field: economy_code}}}]

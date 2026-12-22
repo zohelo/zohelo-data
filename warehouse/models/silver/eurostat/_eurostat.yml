@@ -12,6 +12,9 @@ models:
     description: >-
       Eurostat code lists (GEO, UNIT, NACE_R2 …) deduplicated across datasets: one row per
       agency, code list, version and code, with parent code and en/de/fr labels.
+    tests:
+      - unique:
+          column_name: "agency_id || '|' || codelist_id || '|' || coalesce(codelist_version, '') || '|' || code"
     columns:
       - name: code
         tests: [not_null]
@@ -19,6 +22,9 @@ models:
     description: >-
       Dimensions of each Eurostat dataset (newest structure): position, concept, and the
       code list and version enumerating it (join to eurostat_codes). One row per dataset and dimension.
+    tests:
+      - unique:
+          column_name: "dataset_id || '|' || dimension_id"
     columns:
       - name: dataset_id
         tests: [not_null]
