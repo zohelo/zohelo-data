@@ -1,71 +1,54 @@
-"""Temporary probe: catalog requests of the ways to replace an Iceberg table from DuckDB."""
-import os, re
+"""Temporary probe: the project's table materialization on a small build, run three times."""
+import os, re, shutil, subprocess, tempfile
+from pathlib import Path
 
 from ingestion.common import catalog_budget as cb
-from ingestion.common.r2 import catalog, req
+from ingestion.common.r2 import catalog
 from ingestion.common.report import annotate
 
-
-def connect(option: str):
-    import duckdb
-    con = duckdb.connect(":memory:")
-    log = cb.enable_http_logging(con)
-    con.execute("load iceberg; load httpfs" if False else "install iceberg; load iceberg; install httpfs; load httpfs")
-    con.execute(f"create secret c (type iceberg, token '{req('STORAGE_LAKEHOUSE_CATALOG_WRITE_TOKEN')}')")
-    host = req("STORAGE_ENDPOINT_URL").replace("https://", "").strip("/")
-    con.execute(f"create secret f (type s3, key_id '{req('STORAGE_WRITE_ACCESS_KEY')}', "
-                f"secret '{req('STORAGE_WRITE_SECRET_KEY')}', endpoint '{host}', region 'auto', url_style 'path')")
-    con.execute(f"attach '{req('STORAGE_LAKEHOUSE_CATALOG_NAME')}' as r2 (type iceberg, secret c, "
-                f"endpoint '{req('STORAGE_LAKEHOUSE_CATALOG_URL')}'{option})")
-    return con
+ROOT = Path(__file__).resolve().parent.parent
+MODELS = {"a": "select range as id, 'x' as v from range(100000)", "b": "select * from {{ ref('stale_a') }}",
+          "c": "select id, v, id::decimal(38,0) as d, now() as at, [id] as l from {{ ref('stale_a') }}"}
 
 
-def count(con) -> dict:
-    out = {}
-    for method, url, n in con.execute(cb.REQUESTS_SQL, [cb.catalog_host()]).fetchall():
-        path = re.sub(r"[0-9a-f]{8}-[0-9a-f-]{20,}", "ID", re.sub(r"^.*?/v1/", "", url))
-        path = re.sub(r"(tables|views)/\w+", r"\1/T", path)
-        key = f"{method} {path.replace('ID/namespaces/zz_dev_probe', 'ns')}"
-        out[key] = out.get(key, 0) + n
-    return out
+def build(project: Path, label: str) -> None:
+    log = project / f"log_{label}"
+    log.mkdir()
+    env = {**os.environ, "PYTHONPATH": str(ROOT), cb.HTTP_LOG_ENV: str(log)}
+    out = subprocess.run(["dbt", "build", "--target", "trial", "--project-dir", str(project), "--profiles-dir",
+                          str(project), "--threads", "2"], cwd=project, env=env, text=True, capture_output=True)
+    shapes = cb.logged_requests(log)
+    cat = catalog()
+    state = {}
+    for ident in cat.list_tables("zz_dbt_trial"):
+        if ident[1].startswith("stale_"):
+            t = cat.load_table(ident)
+            s = t.current_snapshot().summary if t.current_snapshot() else None
+            state[ident[1]] = s and [s["total-records"], s["total-data-files"], s["total-delete-files"]]
+    annotate("notice" if out.returncode == 0 else "error", label, {"exit": out.returncode, "requests": sum(shapes.values()),
+             "by_kind": shapes, "state": state, "tail": out.stdout[-900:] if out.returncode else ""})
 
-
-NS = "r2.zz_dev_probe"
-SELECT = "select range as id from range(10)"
-VARIANTS = {
-    "rename_swap": [f"create table {NS}.t__tmp as {SELECT}", f"alter table {NS}.t rename to t__backup",
-                    f"alter table {NS}.t__tmp rename to t", f"drop table {NS}.t__backup"],
-    "drop_rename": [f"create table {NS}.t__tmp as {SELECT}", f"drop table {NS}.t",
-                    f"alter table {NS}.t__tmp rename to t"],
-    "create_or_replace": [f"create or replace table {NS}.t as {SELECT}"],
-    "drop_create": [f"drop table {NS}.t", f"create table {NS}.t as {SELECT}"],
-    "delete_insert": ["begin", f"delete from {NS}.t", f"insert into {NS}.t {SELECT}", "commit"],
-    "read_twice": [f"select count(*) from {NS}.t", f"select count(*) from {NS}.t"],
-}
 
 if __name__ == "__main__":
-    cat = catalog()
-    cat.create_namespace_if_not_exists("zz_dev_probe")
-    con = connect("")
-    con.execute(f"create table {NS}.t with ('write.delete.mode'='copy-on-write', 'write.update.mode'='copy-on-write') "
-                f"as select range as id, 'x' || range as name from range(300000)")
-    annotate("notice", "properties", cat.load_table(("zz_dev_probe", "t")).properties)
-    before = count(con)
-    con.execute(f"begin; delete from {NS}.t; insert into {NS}.t select range, 'y' from range(300000); commit;")
-    after = count(con)
-    annotate("notice", "cow requests", {k: v - before.get(k, 0) for k, v in after.items() if v - before.get(k, 0)})
-    for i in range(4):
-        if i:
-            con.execute(f"begin; delete from {NS}.t; insert into {NS}.t select range + {i}, 'y' from range(300000); commit;")
-        t = cat.load_table(("zz_dev_probe", "t"))
-        summary = t.current_snapshot().summary
-        files = t.inspect.files()
-        annotate("notice", f"round {i}", {
-            "rows": con.execute(f"select count(*), min(id) from {NS}.t").fetchone(),
-            "live_files": files.column("content").to_pylist(),
-            "summary": {k: summary[k] for k in summary.additional_properties if "total" in k or "deleted" in k},
-            "op": str(summary.operation), "snapshots": len(t.metadata.snapshots), "format": t.format_version})
-    con.close()
-    for ident in cat.list_tables("zz_dev_probe"):
-        cat.purge_table(ident)
-    cat.drop_namespace("zz_dev_probe")
+    project = Path(tempfile.mkdtemp())
+    (project / "models").mkdir()
+    shutil.copytree(ROOT / "warehouse/macros/materializations", project / "macros")
+    shutil.copy(ROOT / "warehouse/macros/drop_relation.sql", project / "macros")
+    (project / "dbt_project.yml").write_text("name: zohelo\nprofile: zohelo\nversion: '1.0.0'\nmodels:\n  zohelo:\n"
+                                             "    +materialized: table\n    +database: r2\n")
+    shutil.copy(ROOT / "warehouse/profiles.yml", project / "profiles.yml")
+    for name, sql in MODELS.items():
+        (project / "models" / f"stale_{name}.sql").write_text(sql)
+    try:
+        build(project, "create")
+        build(project, "replace in place")
+        build(project, "replace again")
+        (project / "models" / "stale_b.sql").write_text("select id, error('boom') as v from {{ ref('stale_a') }}")
+        build(project, "one model fails")
+        (project / "models" / "stale_b.sql").write_text("select id from {{ ref('stale_a') }}")
+        build(project, "columns changed")
+    finally:
+        cat = catalog()
+        for ident in cat.list_tables("zz_dbt_trial"):
+            if ident[1].startswith("stale_"):
+                cat.purge_table(ident)
