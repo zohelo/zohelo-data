@@ -39,9 +39,9 @@ still a proposal (`inferred`).
 | S9 | Source and licence rows used for publication | `observed`, enforced |
 | S10 | The licence is recorded only in the publication list (`source.csv`, `licence.csv`); the register links to it | `confirmed` (22 Dec 2026). Not yet true: both records exist (#3708) |
 
-Elements for later stages (Bronze, Silver, Gold, publication) are proposed when those areas are audited.
+Elements for later stages (Silver, Gold, publication) are proposed when those areas are audited.
 
-## For every data source (fetching stage, proposed `inferred`)
+## For every data source (fetching stage, `confirmed` by the owner, 22 Dec 2026)
 | # | Element |
 |---|---|
 | F1 | Inspect, extract and verify steps |
@@ -51,7 +51,20 @@ Elements for later stages (Bronze, Silver, Gold, publication) are proposed when 
 | F5 | Stores a receipt with SHA-256 for every file |
 | F6 | Certificate checks are never switched off |
 | F7 | Never overwrites a stored raw file |
-| F8 | Uses the shared pattern where one fits, or says why not (open, Q1) |
-| F9 | Checks robots.txt before reading web pages (open, Q2) |
+| F8 | New sources, and sources being changed, use the shared pattern or say why not |
+| F9 | A source that reads web pages checks robots.txt automatically |
 
-F1 to F6 are measured in `fetching/gaps.md`. F7 to F9 cannot yet be measured reliably from the code.
+F1 to F6 are measured in `fetching/gaps.md`. F7 to F9 cannot yet be measured reliably from the code. Gaps: #3715 (F1, F2), #3717 (F7), #3716 (F9).
+
+## For every data source (Bronze stage, proposed `inferred`)
+| # | Element |
+|---|---|
+| B1 | Load and verify steps |
+| B2 | Bronze tables named in the declaration |
+| B3 | A table for rejected files |
+| B4 | The raw file's SHA-256 recorded in Bronze |
+| B5 | Latest version or all versions, stated |
+| B6 | Loaded files move to the Archive |
+| B7 | An Archive retention rule |
+
+All 148 sources meet B1 to B7 by declaration and code (`loading/gaps.md`).

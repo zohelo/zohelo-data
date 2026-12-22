@@ -60,6 +60,8 @@ Evidence: `docs/playbook.md` step 1, decision O44, `bulk_file.py`, `report_lists
 The User-Agent text is defined 20 times in the code, in four variants (`observed`). 5 sources check robots.txt
 automatically (`observed`); for the others the check, if any, was done once by a person or agent (`inferred`).
 
+Owner, 22 Dec 2026 (`confirmed`): sources that read web pages check robots.txt automatically.
+
 ## FE-07 Failures are bounded and visible `observed`
 - Given a failed request
 - When the error is temporary (network, 408, 429, 5xx)
@@ -91,4 +93,5 @@ Evidence: `docs/landing.md` "Manual drops", `patterns/manual_drop.py`, decision 
 
 Evidence: `docs/landing.md` "Common ingestion framework" (stated goal), `patterns/bulk_file.py`. Today 67 of 148
 sources use it and 81 have their own code; `put_new` is written 9 times (`observed`). Enforced by: nothing.
-The design text still says every source has its own extractor (`observed`: out of date). See Q1.
+Owner, 22 Dec 2026 (`confirmed`): this applies to new sources and to sources being changed.
+The design text still says every source has its own extractor (`observed`: out of date).
