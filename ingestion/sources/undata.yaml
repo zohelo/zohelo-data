@@ -1,4 +1,5 @@
 source_system: undata
+reads_pages: true  # its Landing activities obey robots.txt (ingestion/common/robots.py)
 description: "UNdata (UN Statistics Division) — UN Statistical Yearbook tables (CSV)"
 
 # Extraction strategy (docs/landing.md). UNdata's legacy data-mart download handlers now return the "UN System

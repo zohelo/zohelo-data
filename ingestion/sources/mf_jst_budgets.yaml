@@ -1,4 +1,5 @@
 source_system: mf_jst_budgets
+reads_pages: true  # its Landing activities obey robots.txt (ingestion/common/robots.py)
 description: "Ministry of Finance — local-government budget reports (sprawozdania budżetowe JST), quarterly summary workbooks by unit type"
 
 # Extraction strategy (docs/landing.md). Register PLG-010. Bulk feature: gov.pl publishes, per year

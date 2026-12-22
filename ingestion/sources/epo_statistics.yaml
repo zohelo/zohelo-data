@@ -1,4 +1,5 @@
 source_system: epo_statistics
+reads_pages: true  # its Landing activities obey robots.txt (ingestion/common/robots.py)
 description: "European Patent Office — EPO Technology Dashboard statistics workbooks: European patent applications and granted patents by country of residence of the first-named applicant, field of technology and year, and by NUTS 2 region of Poland (multicountry, yearly editions)"
 
 # Extraction strategy (docs/landing.md). Register EX-004 (re-approved 26 Nov 2026 on this keyless route; Open Patent

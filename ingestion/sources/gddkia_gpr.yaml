@@ -1,4 +1,5 @@
 source_system: gddkia_gpr
+reads_pages: true  # its Landing activities obey robots.txt (ingestion/common/robots.py)
 description: "GDDKiA Generalny Pomiar Ruchu (road traffic census) — average annual daily traffic (SDRR) per measured section and vehicle class, national and voivodeship roads"
 
 # Extraction strategy (docs/landing.md). Register PL-ENV-022. Bulk feature: one gov.pl page per census edition (every five

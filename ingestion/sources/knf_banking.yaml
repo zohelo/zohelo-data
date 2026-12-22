@@ -1,4 +1,5 @@
 source_system: knf_banking
+reads_pages: true  # its Landing activities obey robots.txt (ingestion/common/robots.py)
 description: "KNF — monthly banking-sector data (Dane miesięczne sektora bankowego), XLSX workbook since January 2018"
 
 # Extraction strategy (docs/landing.md). Register PLG-017, Task #2871. Bulk feature: KNF replaces one workbook in place

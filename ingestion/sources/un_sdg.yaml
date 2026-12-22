@@ -1,4 +1,5 @@
 source_system: un_sdg
+reads_pages: true  # its Landing activities obey robots.txt (ingestion/common/robots.py)
 description: "UN Global SDG Indicators Database (UN DESA Statistics Division): every SDG series by area, year and disaggregation, the release's bulk CSV (register GL-018)"
 
 # Extraction strategy (docs/landing.md). Register GL-018. Bulk first: the database archive page

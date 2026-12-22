@@ -1,4 +1,5 @@
 source_system: cepik
+reads_pages: true  # its Landing activities obey robots.txt (ingestion/common/robots.py)
 description: "CEPiK — vehicles registered per month by voivodeship and by vehicle type (gov.pl statistics workbooks)"
 
 # Extraction strategy (docs/landing.md). Register PL-ENV-024. Bulk feature: https://www.gov.pl/web/cepik/statystyki

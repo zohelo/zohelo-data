@@ -1,4 +1,5 @@
 source_system: barometr_zawodow
+reads_pages: true  # its Landing activities obey robots.txt (ingestion/common/robots.py)
 description: "Barometr Zawodów (MRPiPS, coordinated by WUP Kraków) — annual expert forecast of occupational shortage and surplus: the national and the 16 voivodeship poster PDFs of each forecast year"
 
 # Extraction strategy (docs/landing.md). Register PLS-030 (Epic #454). No bulk file, API or table download: the

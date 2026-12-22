@@ -1,4 +1,5 @@
 source_system: world_bank_findex
+reads_pages: true  # its Landing activities obey robots.txt (ingestion/common/robots.py)
 description: World Bank Global Findex Database — country-level indicators (CSV)
 
 # Extraction strategy (docs/landing.md). Bulk feature: the country-level Global Findex database is

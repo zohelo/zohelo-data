@@ -1,4 +1,5 @@
 source_system: gus_culture_participation
+reads_pages: true  # its Landing activities obey robots.txt (ingestion/common/robots.py)
 description: "GUS — Uczestnictwo ludności w kulturze (participation of the population in culture), survey tables"
 
 # Extraction strategy (docs/landing.md). Register PLS-028. Bulk feature: stat.gov.pl publishes a survey publication 'Uczestnictwo ludności w kulturze w <year> r.' every five years (2019, 2024): one XLSX workbook (2024: 44 tables) or a ZIP of chapter workbooks (2019); the precision workbook is not landed. The

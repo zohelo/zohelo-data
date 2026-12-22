@@ -1,4 +1,5 @@
 source_system: companies_house
+reads_pages: true  # its Landing activities obey robots.txt (ingestion/common/robots.py)
 description: "UK Companies House — Free Company Data Product: monthly snapshot of the companies on the UK register (basic company data)"
 
 # Extraction strategy (docs/landing.md). Bulk feature: the Free Company Data Product, one snapshot a month of every

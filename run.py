@@ -28,6 +28,7 @@ from dataclasses import dataclass
 import importlib
 import json
 from pathlib import Path
+import re
 import sys
 import traceback
 
@@ -187,6 +188,7 @@ def load_config() -> dict:
 
 SOURCE_KEYS = {
     "bronze_latest_only",
+    "reads_pages",
     "refresh",
     "source_system",
     "description",
@@ -207,6 +209,18 @@ EXTRACTION_KEYS = {"initial", "production", "incremental_policy", "schedule", "k
 KINDS = {"bulk_file"}  # implemented shared patterns (docs/landing.md, common ingestion framework)
 
 
+# What a Landing package that reads web pages uses; `url_from.page` says the same of a bulk_file declaration.
+PAGE_READER = re.compile(r"HTMLParser|page_links|report_lists|gus_publications|href=")
+
+
+def reads_pages(source: str, cfg: dict) -> bool:
+    files = ((cfg.get("extraction") or {}).get("bulk_file") or {}).get("files") or []
+    package = ROOT / "ingestion" / "to_landing" / source
+    return any("page" in (f.get("url_from") or {}) for f in files) or any(
+        PAGE_READER.search(path.read_text(encoding="utf-8")) for path in package.rglob("*.py")
+    )
+
+
 def config_problems(config: dict) -> list[str]:
     """Problems with the source declarations (one documented key set; docs/operating.md)."""
     problems = []
@@ -218,6 +232,8 @@ def config_problems(config: dict) -> list[str]:
             problems.append(f"{source}: unknown keys {sorted(unknown)}")
         if missing:
             problems.append(f"{source}: missing keys {sorted(missing)}")
+        if reads_pages(source, cfg) and not cfg.get("reads_pages"):
+            problems.append(f"{source}: it reads web pages, so it declares reads_pages: true (robots.txt, #3716)")
         if cfg.get("source_system") != source:
             problems.append(f"{source}: source_system must equal the file name")
         if source in RESERVED_IDS or not source.replace("_", "").isalnum() or source != source.lower():
@@ -469,6 +485,11 @@ def main(argv: list[str] | None = None) -> int:
     # R2 Data Catalog budget (#3695): the activity's ceiling, and a refusal near the cycle's free million.
     if not catalog_budget.guard(args.source, args.activity):
         return 3
+    declared = config["sources"].get(args.source) or {}
+    if args.activity.startswith("landing.") and declared.get("reads_pages"):
+        from ingestion.common import robots
+
+        robots.enforce()
     try:
         return int(func(params) or 0)
     except (Exception, SystemExit) as error:

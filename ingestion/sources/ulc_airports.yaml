@@ -1,4 +1,5 @@
 source_system: ulc_airports
+reads_pages: true  # its Landing activities obey robots.txt (ingestion/common/robots.py)
 description: "ULC — statystyki wg portów lotniczych: passengers and passenger flight operations per Polish airport, quarterly PDFs"
 
 # Extraction strategy (docs/landing.md). Register PL-ENV-026. Bulk feature: the Civil Aviation Authority's page

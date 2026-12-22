@@ -1,4 +1,5 @@
 source_system: knf_warnings
+reads_pages: true  # its Landing activities obey robots.txt (ingestion/common/robots.py)
 description: "KNF public warning list (Lista ostrzeżeń publicznych KNF): entries by legal-basis section, reduced to section, KRS numbers, prosecutor's office and whether a final ruling is mentioned (no names, no free text)"
 
 # Extraction strategy (docs/landing.md). Register PLG-019, Task #3341. No bulk file, export or API: one fixed page,

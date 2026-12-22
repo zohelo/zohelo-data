@@ -1,4 +1,5 @@
 source_system: wipo_ip_stats
+reads_pages: true  # its Landing activities obey robots.txt (ingestion/common/robots.py)
 description: "WIPO IP Statistics (World Intellectual Property Organization): patent publications and grants by filing office, applicant origin, WIPO technology field and year; industrial design applications and registrations (design counts) by office, origin, Locarno class and year (register GL-032)"
 
 # Extraction strategy (docs/landing.md). Register GL-032. Bulk files of the shared bulk_file pattern, no extractor code:
