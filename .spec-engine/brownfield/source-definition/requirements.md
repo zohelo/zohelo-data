@@ -52,8 +52,8 @@ decisions (approve, stop) are typed (Q2, #3709).
 - When its terms are recorded
 - Then `licence.notes` starts with `Terms:` and gives the terms URL and attribution, or quotes the pages read
 
-Evidence: `.github/backlog/stages.yaml` stage 1, `docs/playbook.md`. Enforced by: only for status `approved`, and
-only that the text contains `Terms:` (`ops/repo_check.py`). The owner confirmed on 22 Dec 2026 that the terms record
+Evidence: `.github/backlog/stages.yaml` stage 1, `docs/playbook.md`. Enforced by: `repo_check` (register): `Terms:` on
+`approved` and on every onboarded entry, not the URL or attribution inside it. The owner confirmed on 22 Dec 2026 that the terms record
 is mandatory (Q3). The licence itself is recorded only in `source.csv`/`licence.csv`, and `repo_check` fails a
 register `licence.status` (#3708).
 
@@ -66,6 +66,8 @@ register `licence.status` (#3708).
 Evidence: `ops/backlog_sync.py:174-181`, decision O61. A source is never parked for a technical reason (O44,
 written rule; nothing enforces it). Two parked entries keep a declaration (`senat`, `opendata_org`) with no
 schedule (`observed`). The owner confirmed on 22 Dec 2026 that a stopped source keeps its declaration, without a schedule (Q4).
+Enforced by: `repo_check` (register): a parked entry states why, a source with only parked entries has no schedule,
+and a declaration without a schedule says why.
 
 ## 2. Source declaration
 

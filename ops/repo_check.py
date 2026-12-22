@@ -827,7 +827,25 @@ STATUSES = {
     "parked",
 }
 FAMILIES = set("ABCDEFGHIJK")
+ONBOARDED = STATUSES - {"registered", "reviewing", "approved", "parked"}
 REQUIRED = ("family", "kpi", "short_name", "domains")
+
+
+def schedule_reasons(entries: list[dict]) -> list[str]:
+    """A declaration without a schedule says why in a comment at its `schedule:` line; a parked source has none."""
+    problems = []
+    for path in sorted((ROOT / "ingestion/sources").glob("*.yaml")):
+        lines = path.read_text(encoding="utf-8").splitlines()
+        schedule = (yaml.safe_load("\n".join(lines)).get("extraction") or {}).get("schedule")
+        statuses = {e.get("status") for e in entries if e.get("source_system") == path.stem}
+        if schedule:
+            if statuses == {"parked"}:
+                problems.append(f"sources: {path.stem}: every register entry is parked, remove the schedule")
+            continue
+        at = next((i for i, line in enumerate(lines) if line.lstrip().startswith("schedule:")), None)
+        if at is None or not ("#" in lines[at] or lines[at - 1].lstrip().startswith("#")):
+            problems.append(f"sources: {path.stem}: no schedule, state why in a comment at `schedule:`")
+    return problems
 
 
 def register(files: list[Path]) -> list[str]:
@@ -863,6 +881,19 @@ def register(files: list[Path]) -> list[str]:
         for e in entries
         if e.get("status") == "approved" and "Terms:" not in str((e.get("licence") or {}).get("notes") or "")
     ]
+    # Source-definition requirements (#3710): the terms record on every onboarded source, a reason on every parked
+    # entry, no schedule for a source that is parked, and a stated reason where there is no schedule.
+    problems += [
+        f"register: {e.get('id')}: status {e.get('status')} needs licence.notes starting with 'Terms:'"
+        for e in entries
+        if e.get("status") in ONBOARDED and not str((e.get("licence") or {}).get("notes") or "").startswith("Terms:")
+    ]
+    problems += [
+        f"register: {e.get('id')}: parked needs the reason in research.blockers"
+        for e in entries
+        if e.get("status") == "parked" and not (e.get("research") or {}).get("blockers")
+    ]
+    problems += schedule_reasons(entries)
     # One licence record: warehouse source.csv / licence.csv (#3708). The register keeps the evidence in notes.
     problems += [
         f"register: {e.get('id')}: licence.status is not recorded here (source.csv licence_key is the record)"
