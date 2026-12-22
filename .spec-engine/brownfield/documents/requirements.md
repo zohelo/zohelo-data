@@ -18,15 +18,14 @@ owner's request; `AGENTS.md` now allows them.
 - When it is written
 - Then it is in one place and others link to it
 
-Enforced by: nothing. Two paragraphs are written twice word for word (`gaps.md` D3).
+Enforced by: nothing.
 
 ## PD-03 Rules match the repository `observed`
 - Given a statement in the working rules
 - When a session relies on it
 - Then it is true
 
-`AGENTS.md` was corrected on 22 Dec 2026 with the owner's approval. Still not met: `README.md` lists four of the six
-workflows; `docs/landing.md` says every source has its own extractor (67 use the shared one).
+`AGENTS.md` was corrected on 22 Dec 2026 with the owner's approval, `README.md` and `docs/landing.md` after it.
 
 ## PD-04 One way of working `inferred`
 - Given an agent starting work

@@ -6,11 +6,11 @@ the expert creates its file on the first run for that domain.
 
 | Domain | Key | Active | Main sources today |
 |---|---|---|---|
-| Economy | `economy` | yes | Eurostat, World Bank WDI, GUS BDL, GUS DBW |
-| Finance | `finance` | yes | NBP, Eurostat |
-| Business & industry | `business` | yes | GUS BDL, GUS DBW, GLEIF, MF biała lista |
-| Labour & income | `labour` | yes | GUS BDL, Eurostat, World Bank WDI |
-| Population | `population` | yes | GUS BDL, Eurostat, World Bank WDI |
+| [Economy](economy.md) | `economy` | yes | Eurostat, World Bank WDI, GUS BDL, GUS DBW |
+| [Finance](finance.md) | `finance` | yes | NBP, Eurostat |
+| [Business & industry](business.md) | `business` | yes | GUS BDL, GUS DBW, GLEIF, MF biała lista |
+| [Labour & income](labour.md) | `labour` | yes | GUS BDL, Eurostat, World Bank WDI |
+| [Population](population.md) | `population` | yes | GUS BDL, Eurostat, World Bank WDI |
 | Housing & territory | `housing` | yes | GUS BDL, GUS TERYT, GUGiK PRG |
 | Health | `health` | no | |
 | Education & science | `education` | no | |

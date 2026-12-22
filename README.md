@@ -16,7 +16,7 @@ ingestion/           source → Landing → Bronze (Python)
   common/            reporting, lineage, archive
 warehouse/           Bronze → Silver → Gold, dimensional model, semantic layer; warehouse.yaml
 portal/              serving: app/ (portal), worker/ (R2 read API), portal index; portal.yaml
-.github/workflows/   Pipeline, Ops · ad-hoc, Dev · branch runs, Deploy portal
+.github/workflows/   Pipeline, Ops · ad-hoc, Dev · branch runs, Deploy portal, Branch cleanup, Batch labels
 run.py               entry point for every Pipeline activity
 ops/                 standing operational tasks (dev/ exists only on feature branches)
 docs/                architecture, landing, operating, sources, decisions
@@ -32,7 +32,8 @@ zohelo-lakehouse-prod   Iceberg bronze / silver / gold (R2 Data Catalog)
 ```
 
 See the [source playbook](docs/playbook.md), [architecture](docs/architecture.md), [landing](docs/landing.md),
-[operating](docs/operating.md), [sources](docs/sources.md) and [decisions](docs/decisions.md).
+[operating](docs/operating.md), [sources](docs/sources.md) and [decisions](docs/decisions.md). How the work is organised:
+[backlog](docs/backlog.md), [team](docs/team.md) and [domains](docs/domains/README.md).
 
 ## Copyright
 

@@ -19,6 +19,7 @@ if not tasks:
     readme = read(os.path.join(root, "ops/README.md"))
     tasks = re.findall(r"Row `[^`]+`[^.]*?runs (?:the job )?`([a-z_]+)", readme)
 alerted = {t for t, mark in (("scheduler_trigger", "outputs.args == 'heartbeat'"), ("codeql", "codeql-alert")) if mark in ops}
+if "needs: [resolve, ops, release-notes]" in ops: alerted |= set(tasks)  # the upkeep-alert job
 silent = [t for t in tasks if t not in alerted]
 no_limit = [f"{w}/{j}" for (w, j), v in jobs.items() if "timeout-minutes" not in v and "uses" not in v]
 no_perm = [w for w, d in flows.items() if "permissions" not in d]
