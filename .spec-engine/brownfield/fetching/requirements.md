@@ -40,8 +40,9 @@ Evidence: `docs/landing.md`, `bulk_file.py` `reduce_file()`, decision O49, `docs
 - And changed bytes land as a new version beside the old one
 
 Evidence: `bulk_file.py` `load_file()` (compares the newest SHA-256, then writes a key with the download time);
-`ingestion/common/landing_write.py` `put_new()` (refuses a key with other bytes). Enforced by: the code of each
-extractor; nothing checks all of them. That every own extractor does this is `inferred`.
+`ingestion/common/landing_write.py` `put_new()` (refuses a key with other bytes). Enforced by: the storage client
+(`ingestion/common/r2.py` `create_only_landing`): every write under `01_landing/` is create-only, so R2 refuses an
+existing key. The one deliberate rewrite (`reduce:` in `bulk_file.py`) names the version it replaces (`IfMatch`).
 
 ## FE-05 Every write is checked `observed`
 - Given an upload
