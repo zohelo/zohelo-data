@@ -68,7 +68,7 @@ deliverables:
     - Read NBP's answer in the closing comment of Task data/src-plg-001/review/ask-nbp.
     - 'Write licence.notes: ''Terms: NBP reply of <date> (<summary of what is allowed: publication on a website,
       integration, commercial use, attribution form>). Attribution: "Źródło: NBP" / "Source: Narodowy Bank Polski".'''
-    - Set licence.status open-conditional if publication is allowed, restricted if not; remove blocker 'Confirm
+    - If publication is allowed, point source.csv at a new licence row; remove blocker 'Confirm
       NBP reuse terms.'
     - If publication is not allowed, comment here so the architect re-plans stages 10–11 (they stay internal, owner
       decision 14 Oct).

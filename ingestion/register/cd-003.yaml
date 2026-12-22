@@ -19,7 +19,6 @@ access:
   cost: mixed
   limits: Plan and endpoint specific; unknown until order form review.
 licence:
-  status: restricted
   notes: 'Terms: https://site.financialmodelingprep.com/terms-of-service (not readable on 26 Nov 2026: robots.txt of
     site.financialmodelingprep.com answered HTTP 403 to the GitHub runner, not worked around). By the registration
     reading, the default terms restrict personal plans and redistribution, and public apps, client dashboards and

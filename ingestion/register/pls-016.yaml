@@ -19,7 +19,6 @@ access:
   cost: free
   limits: Unknown.
 licence:
-  status: unresolved
   notes: 'Terms: none for data. Portal footer of https://ezdrowie.gov.pl/portal/home/badania-i-dane: "© 2026 Centrum e-Zdrowia.
     Wszystkie prawa zastrzeżone." (all rights reserved); no reuse licence on the dashboard pages (checked 11 Nov 2026 from
     a GitHub runner). Not reusable: stays internal.'

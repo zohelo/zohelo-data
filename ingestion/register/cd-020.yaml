@@ -19,7 +19,6 @@ access:
   cost: paid
   limits: Pay-per-use and endpoint limits; no figures encoded.
 licence:
-  status: restricted
   notes: 'Terms: https://docs.x.com/developer-terms/agreement (X Developer Agreement) and
     https://developer.x.com/en/developer-terms/agreement-and-policy (X Developer Policy), both read by the runner 27
     Nov 2026, HTTP 200; the policy "outlines acceptable use of the X API, including rules around content, automation,

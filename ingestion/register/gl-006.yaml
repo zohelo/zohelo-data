@@ -21,7 +21,6 @@ access:
   limits: 'No quota stated; country/all or several series per request time out (HTTP 524 after 300 s); one series for
     the EU27 members answers in about 70 s (Dev probes 43275104514, 43278796642).'
 licence:
-  status: open-conditional
   notes: 'Terms: CC BY 4.0 per the Data Catalog record
     https://datacatalog.worldbank.org/infrastructure-data/search/dataset/0037798/Global-Economic-Monitor
     (Public) and the World Bank Terms of Use for Datasets

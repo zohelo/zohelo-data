@@ -28,7 +28,6 @@ access:
     200 (Dev probe run 46403991867 (job 141797442420, branch test/src-nbp-cez-probe, script dev/src_nbp_cez_probe.py, 30 Nov
     2026)).
 licence:
-  status: unresolved
   notes: 'Terms: Terms of Use of the Narodowy Bank Polski Website, https://static.nbp.pl/dokumenty/regulaminy/regulamin_nbppl_en.pdf
     (quoted from the PLG-004 review of 12 Nov 2026; not reopened in this run): saving files and copying pages are allowed
     "for personal use" (§1(6)); "In the event of using materials derived from the NBP internet page, the user is required

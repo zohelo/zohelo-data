@@ -22,7 +22,6 @@ access:
   limits: None published. robots.txt has 15 Disallow lines (/administrator/, /api/, /bin/, /cache/ and others), none on
     /_download/. The site carries Imperva Incapsula bot protection.
 licence:
-  status: unresolved
   notes: 'Terms: none stated. The statistics page shows only "© 2026 Urząd Lotnictwa Cywilnego"; its footer links accessibility,
     cookie and competition-rules pages, none with a reuse sentence (probe 12 Nov 2026); https://ulc.gov.pl/udostepnianie-informacji-w-celach-naukowych
     has no reuse sentence (desk fetch). Attribution if used: "Źródło: Urząd Lotnictwa Cywilnego".'

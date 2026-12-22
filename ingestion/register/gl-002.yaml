@@ -19,7 +19,6 @@ access:
   cost: free
   limits: Unknown; no explicit numeric quota found in reviewed documentation.
 licence:
-  status: open-conditional
   notes: 'Terms: CC BY 4.0, https://ec.europa.eu/eurostat/help/copyright-notice (re-use for commercial or
     non-commercial purposes if the source is acknowledged and changes are indicated; modified or translated
     content must state the changes and carry a disclaimer of Eurostat non-responsibility). Comext exceptions:

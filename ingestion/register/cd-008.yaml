@@ -19,7 +19,6 @@ access:
   cost: mixed
   limits: No public API or bulk allowance documented.
 licence:
-  status: restricted
   notes: 'Terms: https://biznes.pap.pl/regulamin (read by the runner 26 Nov 2026): a guest may use the content only for
     personal use ("Gość uprawniony jest jedynie do skorzystania z Treści na osobisty użytek") and acquires no rights
     "do kopiowania w całości lub części, wprowadzania zmian, przesyłania i publicznego odtwarzania, dalszego

@@ -19,7 +19,6 @@ access:
   cost: free
   limits: Unknown; no explicit numeric quota found in reviewed documentation.
 licence:
-  status: open-conditional
   notes: 'Terms: WHO terms for data compilations, https://www.who.int/about/policies/publishing/data-policy/terms-and-conditions
     (no named licence): royalty-free right to use, reproduce and extract the datasets for public health purposes only;
     not for or with the promotion of a commercial enterprise; no alteration beyond minor style changes without WHO

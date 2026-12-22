@@ -21,7 +21,6 @@ access:
   cost: mixed
   limits: Contract and product specific; no published request limit for the website archive.
 licence:
-  status: restricted
   notes: 'Terms: https://www.gpw.pl/pub/GPW/files/PDF/dane_rynkowe/WSE_Market_Data_Policy.pdf (WSE Market Data Policy, 9
     pages, read by the runner 26 Nov 2026): "Market Data is provided for a fee in the case of Real -Time Data";
     "Market Data is provided free of charge in the case of Delayed Data"; "Delayed Data is also made available via the

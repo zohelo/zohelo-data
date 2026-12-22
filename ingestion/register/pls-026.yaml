@@ -22,7 +22,6 @@ access:
   limits: Unknown. dane.gov.pl times out from GitHub Actions (Dev probes 43343138018, 43797381655); the NID lists
     on nid.pl answer (17 PDF files, 0.8-1.7 MB each).
 licence:
-  status: unresolved
   notes: 'Terms: the route read is NID''s page https://nid.pl/zasoby/rejestr-zabytkow-zasoby/ ("Wykaz zabytków
     nieruchomych wpisanych do rejestru zabytków (księga A)", PDF lists per voivodeship); it states no licence, and
     the site footer reads "Copyright © 2020 Narodowy Instytut Dziedzictwa All rights reserved." (16 Nov 2026), so

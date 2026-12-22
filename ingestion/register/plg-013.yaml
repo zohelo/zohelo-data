@@ -19,7 +19,6 @@ access:
   cost: free
   limits: Unknown.
 licence:
-  status: restricted
   notes: 'Terms: no reuse terms found.
     https://www.gov.pl/web/sprawiedliwosc/bezplatne-wyszukanie-i-pobranie-dokumentu-finansowego-podmiotu-wpisanego-do-rejestru-przedsiebiorcow-krajowego-rejestru-sadowego
     (read by the runner 27 Nov 2026, HTTP 200) describes the free viewer without account and states "Wyszukiwanie jest

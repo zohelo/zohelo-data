@@ -26,7 +26,6 @@ access:
     agents, so nothing was fetched. A daily hit limit is reported by third parties ("Exceeded the daily hits limit"), number
     unknown.
 licence:
-  status: unresolved
   notes: 'No terms were read: stooq.pl robots.txt disallows automated access to every path probed (12 Nov 2026) and the
     session could not open stooq.pl or stooq.com, so no terms or regulamin page of Stooq is quoted. Commercial reuse: not
     stated (not read). Modification: not stated (not read). Automated download: refused by robots.txt. Attribution sentence:

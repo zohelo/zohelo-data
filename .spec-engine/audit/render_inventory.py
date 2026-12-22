@@ -18,9 +18,6 @@ L = ["# Source definition: inventory (generated, no AI)", "",
      f"- Register entries linked to a declaration (`source_system`): {sum(map(len, linked.values()))}, to {len(linked)} declarations",
      f"- Declarations serving more than one register entry: {sum(len(v) > 1 for v in linked.values())}", "",
      "## Register status", ""] + table(collections.Counter(d["status"] for d in R.values()), "status")
-L += ["", "## Licence status", ""] + table(collections.Counter(d["licence"]["status"] for d in R.values()), "licence.status")
-L += ["", "## Status by licence", "", "| status | licence.status | Entries |", "|---|---|---|"]
-L += [f"| {a} | {b} | {n} |" for (a, b), n in sorted(collections.Counter((d["status"], d["licence"]["status"]) for d in R.values()).items())]
 no_terms = [d["id"] for d in R.values() if d["status"] in ("built", "silver") and "Terms:" not in str(d["licence"].get("notes", ""))]
 L += ["", f"## Built or silver entries without `Terms:` in licence.notes ({len(no_terms)})", "", ", ".join(sorted(no_terms))]
 par = sorted(f'{d["id"]} → {d["source_system"]}' for d in R.values() if d["status"] == "parked" and d.get("source_system"))

@@ -20,8 +20,7 @@ access:
   cost: free
   limits: One request may span at most 93 days.
 licence:
-  status: unresolved
-  notes: Public retrieval is documented; commercial redistribution terms were not established.
+  notes: 'Terms: not established. api.nbp.pl/en.html (the API user manual) and https://api.nbp.pl/ (read 22 Dec 2026) state no re-use terms; the only rights statement is the footer "Copyright © 2024 Narodowy Bank Polski. All rights reserved." Public retrieval is documented; commercial redistribution terms were not established.'
 updates: Published on NBP quotation dates; revisions are not described.
 ingestion:
   history: 'PROPOSAL: backfill only through documented public interfaces/files; retain source vintage and native

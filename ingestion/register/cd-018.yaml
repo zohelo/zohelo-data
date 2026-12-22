@@ -19,7 +19,6 @@ access:
   cost: free
   limits: Contract/workspace specific; no numerical limit relied on.
 licence:
-  status: restricted
   notes: 'Terms: https://developers.facebook.com/docs/content-library-and-api (read by the runner 27 Nov 2026, HTTP
     200): "Content Library and API are controlled-access environments. The functionality to download the public data
     subset is only available in the Content Library user interface (not in the API), and only if the Inter-university

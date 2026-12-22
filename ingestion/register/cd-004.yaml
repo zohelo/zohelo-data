@@ -28,7 +28,6 @@ access:
     per day", concurrency limit of one; bulk download is described for subscribers ("For new subscribers, an initial 25
     request limit").'
 licence:
-  status: unresolved
   notes: 'No terms page of data.nasdaq.com (the site the data is read from) was found or read: the runner received only
     a JavaScript shell from https://data.nasdaq.com/ and the session could not open the host (12 Nov 2026). Evidence read
     instead: https://help.quandl.com/article/602-who-sets-the-terms-and-conditions-for-databases-that-i-sell-on-nasdaq-data-link

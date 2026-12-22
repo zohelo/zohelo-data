@@ -25,7 +25,6 @@ access:
     Main Overpass instance (wiki Overpass_API): regular use below 1/100 of 10,000 queries, 1 GB and 10 minutes of
     processing a day.'
 licence:
-  status: open-conditional
   notes: 'Terms: https://www.openstreetmap.org/copyright says OpenStreetMap is open data "rozpowszechniany na licencji Open
     Data Commons Open Database License (ODbL)" and may be copied, distributed and adapted "pod warunkiem podania OpenStreetMap
     i jego autorów jako źródła" (page in Polish) (page read 11 Nov 2026 from a GitHub runner). Attribution: "© OpenStreetMap

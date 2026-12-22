@@ -22,7 +22,6 @@ access:
   cost: free
   limits: 'dane.gov.pl: none published. API: CIE "may introduce request limits" (Regulamin point 3.5); none published.'
 licence:
-  status: open-conditional
   notes: 'Terms: dane.gov.pl dataset 839 "Wykaz szkół i placówek oświatowych" (https://dane.gov.pl/pl/dataset/839, read
     through https://api.dane.gov.pl/1.4/datasets/839 on 26 Nov 2026, Dev probe 45747111363): license_name "CC BY 4.0",
     license_condition_default_cc40 true (the default condition of the portal; its legacy field license_description reads

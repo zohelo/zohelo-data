@@ -28,7 +28,6 @@ access:
     including applying rate limits or withdrawing it completely" (https://filings.xbrl.org/docs/api, desk reading 12 Nov
     2026). No robots.txt (404).
 licence:
-  status: unresolved
   notes: 'Terms: https://filings.xbrl.org/docs/about (read by the runner 12 Nov 2026), section "Terms of use": "At present,
     there are no restrictions on the ways that the data can be used." The same page ends "© 2021-23 XBRL All Rights Reserved."
     No licence is named, and commercial reuse and modification are not addressed in words: commercial reuse not stated,

@@ -26,7 +26,6 @@ access:
     (sdds_kalendarz_upowszechniania_danych_w_2026_r_25_11_2026.xlsx), so the link is read from the page at run time
     (url_from, as mf_state_budget).'
 licence:
-  status: open-conditional
   notes: 'Terms: https://stat.gov.pl/copyright (read 27 Nov 2026; the calendar file is published by GUS, the SDDS
     national coordinator, on stat.gov.pl, so the GUS terms apply as for TP-011, D23). The page reads: "nie ma
     zastrzeżeń co do kopiowania plików i stron oraz dokonywania wydruków" and "w tym do własnych opracowań, pod

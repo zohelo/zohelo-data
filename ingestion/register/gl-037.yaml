@@ -21,7 +21,6 @@ access:
   limits: None published. Discodata (https://discodata.eea.europa.eu/sql?query=...&p=<page>&nrOfHits=<rows>) returns JSON
     pages, 100 rows by default, no stated maximum.
 licence:
-  status: open-conditional
   notes: 'Terms: EEA legal notice https://www.eea.europa.eu/en/legal-notice (read 12 Nov 2026): EEA material is published
     under CC BY 4.0 and "may be re-used without prior permission, free of charge, for commercial or non-commercial purposes
     ... provided that the EEA is always acknowledged as the original source of the material", in each copy and without distorting

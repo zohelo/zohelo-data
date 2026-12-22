@@ -19,7 +19,6 @@ access:
   cost: free
   limits: Quota units apply per project; avoid hard-coding current allowance.
 licence:
-  status: restricted
   notes: 'Terms: https://developers.google.com/youtube/terms/api-services-terms-of-service and
     https://developers.google.com/youtube/terms/developer-policies (both read by the runner 27 Nov 2026, HTTP 200):
     "If you disagree with any aspect of the Agreement, you do not have our permission to, and you must not, access or

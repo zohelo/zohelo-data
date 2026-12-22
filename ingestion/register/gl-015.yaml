@@ -24,7 +24,6 @@ access:
     43087048719, 11 Nov 2026). The csv_flat bulk zips decorate codes with labels and split series attributes
     into separate rows, so the API's SDMX-CSV is used.
 licence:
-  status: open-conditional
   notes: 'Terms: https://www.bis.org/about/legal/permitted-use-statistics — use of BIS statistics is unrestricted
     provided the BIS is cited as the source and their inclusion causes no additional charge to subscribers or
     other users; no other use is permissible; translations must state they are not official BIS translations;

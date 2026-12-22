@@ -21,7 +21,6 @@ access:
   limits: 'PxWeb default limits apply (unverified for this server: about 10 calls per 10 seconds and a cell limit per query);
     robots.txt absent (HTTP 404). www.irena.org refuses runners (robots.txt HTTP 403) and is not used for data.'
 licence:
-  status: open-conditional
   notes: 'Terms: IRENA Terms and Conditions https://www.irena.org/terms-and-conditions (session read, 26 Nov 2026; they apply
     to "the Website, the IRENA''s Platforms and Tools", IRENASTAT included): "Users may freely access, copy, share, download,
     reproduce, print and/or view IRENA''s Content for non-commercial purposes, provided that appropriate attribution is given

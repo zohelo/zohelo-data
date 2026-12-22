@@ -20,7 +20,6 @@ access:
   cost: mixed
   limits: Agreement and product specific.
 licence:
-  status: restricted
   notes: 'Terms: https://tge.pl/regulamin-uzytkowania-strony-internetowej (read by the runner 26 Nov 2026). § 1 ust. 3:
     content, "w szczególności Publiczne Dane rynkowe TGE", is supplied "wyłącznie do użytku osobistego i w celach
     informacyjnych"; § 5 ust. 3: "Jakiekolwiek inne wykorzystanie treści zamieszczonych na Stronie Internetowej, w

@@ -20,7 +20,6 @@ access:
   cost: free
   limits: Unknown; no explicit numeric quota found in reviewed documentation.
 licence:
-  status: open-conditional
   notes: 'Terms: CC BY 4.0 for the country-level indicators, https://datacatalog.worldbank.org/search/dataset/0039935
     ("This dataset is licensed under Creative Commons Attribution 4.0"; World Bank dataset terms https://www.worldbank.org/ext/en/legal/terms-conditions/datasets):
     copy, modify and distribute for any purpose including commercial use; indicate changes; provided as is. Microdata

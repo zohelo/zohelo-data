@@ -22,7 +22,6 @@ access:
     its robots.txt (87 agents) allows generic agents and disallows ClaudeBot, anthropic-ai, GPTBot, CCBot and other AI crawlers
     by name, so nothing is read from uokik.gov.pl. The page https://uokik.gov.pl/koncentracje is therefore not used.'
 licence:
-  status: unresolved
   notes: 'Terms: not read. The entry page of the decisions host is a 393-byte frameset without terms; UOKiK''s terms would
     be on uokik.gov.pl, which is not opened because its robots.txt disallows the Claude crawlers by name. Reuse is therefore
     not stated as allowed: internal use only until the terms are quoted. Published decisions are redacted versions.'

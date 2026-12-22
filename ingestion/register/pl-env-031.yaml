@@ -20,7 +20,6 @@ access:
   cost: Free public access.
   limits: Unknown; no numeric quota was confirmed.
 licence:
-  status: unresolved
   notes: 'Terms: the feed page https://gtfs.ztp.krakow.pl/ lists only the three ZIP files and states no licence (page read
     11 Nov 2026 from a GitHub runner); the Kraków open-data portal terms were not read, so the licence is unresolved (internal
     only) until the ZTP Kraków or portal terms are quoted.'

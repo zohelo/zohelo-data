@@ -20,7 +20,6 @@ access:
   cost: mixed
   limits: Reddit may set and enforce limits; no number encoded.
 licence:
-  status: restricted
   notes: 'Terms: https://redditinc.com/policies/data-api-terms and https://redditinc.com/policies/developer-terms
     (both answered the runner HTTP 200 on 27 Nov 2026; the probe log kept only the first 20,000 characters of each
     page, which hold the site navigation and version list, so no sentence is quoted from this review). The restriction

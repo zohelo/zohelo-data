@@ -27,7 +27,6 @@ access:
     "600 requests within a five-minute period" (https://developer-specs.company-information.service.gov.uk/guides/rateLimiting,
     desk reading 12 Nov 2026).
 licence:
-  status: open-conditional
   notes: 'Terms: https://www.gov.uk/guidance/companies-house-data-products (read by the runner 12 Nov 2026): "We impose
     no rules or requirements on how the information on the public register is used, and we’re not responsible for your use
     of the company data. You are responsible for complying with any applicable data protection, copyright and other legislation

@@ -23,7 +23,6 @@ access:
   cost: free
   limits: One workbook (~170 kB) at a fixed URL, landed with PLG-002 by source_system nbp_bop.
 licence:
-  status: unresolved
   notes: 'Terms: same NBP website Terms of Use as PLG-002
     (https://static.nbp.pl/dokumenty/regulaminy/regulamin_nbppl_en.pdf); unresolved under the owner decision of 14
     Oct 2026.'

@@ -19,7 +19,6 @@ access:
   cost: free
   limits: Unknown; no explicit numeric quota found in reviewed documentation.
 licence:
-  status: restricted
   notes: 'Terms: UNODC Legal Notice https://www.unodc.org/unodc/legal.html (applies to UNODC sites; no open licence
     found for data.unodc.org): materials may be downloaded and copied for the user''s personal, non-commercial use
     only; no right to resell or redistribute them or to create derivative works; provided "as is", without warranty

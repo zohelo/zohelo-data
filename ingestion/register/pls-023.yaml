@@ -22,7 +22,6 @@ access:
     open-data API is https://radon.nauka.gov.pl/opendata/polon/<resource>?resultNumbers=<n>&token=<cursor>, no key; the
     swagger page and the /api catalogue are single-page apps without a reachable OpenAPI file (Dev probe 43328619935).'
 licence:
-  status: unresolved
   notes: 'Terms: https://polon.nauka.gov.pl/en/public-data/ says "We make part of the data from the POL-on system publicly
     available in accordance with the law. Most of it is provided through the RAD-on system"; no licence name and no attribution
     text on the pages read; licence stays unresolved (internal only) until the RAD-on terms (radon.nauka.gov.pl, help centre)

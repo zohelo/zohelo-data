@@ -24,7 +24,6 @@ access:
     timed out from the runner. The file links are on the page (their paths change with releases), so the extractor finds
     them by name pattern.'
 licence:
-  status: restricted
   notes: 'Terms: WIPO IP Statistics Data Center conditions of use https://www.wipo.int/en/web/ip-statistics/about (session
     read, 26 Nov 2026): "By using WIPO''s statistical data, users agree not to republish or commercially re-sell WIPO''s statistical
     datasets." and "In addition, when employing WIPO''s statistics data in any written work, users shall cite "WIPO Statistics

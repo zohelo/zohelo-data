@@ -22,7 +22,6 @@ access:
     no key. One request per whole-indicator selection and run (EA.5T8.AG25T99 276 KB). Bulk files (BDDS) per theme
     under a release folder (202602: SDG.zip 34 MB, OPRI.zip 68 MB). Dev probes 43099401602 and 43100116863, 11 Nov 2026.'
 licence:
-  status: open-conditional
   notes: 'Terms: CC BY-SA 4.0 (confirmed 11 Nov 2026, Dev probe 43099401602), https://databrowser.uis.unesco.org/terms-and-conditions ("The work of the UIS is licensed
     under the Creative Commons Attribution-ShareAlike 4.0 International license"): share and reproduce without charge;
     adaptations must carry the same licence (ShareAlike); no implied endorsement or affiliation; logo use needs permission.

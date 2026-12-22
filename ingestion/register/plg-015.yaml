@@ -19,7 +19,6 @@ access:
   cost: free
   limits: Unknown.
 licence:
-  status: restricted
   notes: 'Terms: no reuse terms found. https://podatki.gov.pl/pozostale/crbr (read by the runner 27 Nov 2026, HTTP
     200; https://www.podatki.gov.pl/crbr/ redirects there, "Data aktualizacji: 30.09.2026") links the register
     application https://crbr.podatki.gov.pl/adcrbr/, which answered with an Incapsula bot-protection page (32

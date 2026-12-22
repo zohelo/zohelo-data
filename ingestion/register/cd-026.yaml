@@ -24,7 +24,6 @@ access:
     naming the project and https://zohelo.com (Wikimedia User-Agent policy). Dev probes 43272046396, 43272562156,
     43273792713 (12 Nov 2026).'
 licence:
-  status: open-conditional
   notes: 'Terms: https://www.wikidata.org/wiki/Wikidata:Copyright (page footer, read by Dev trial 43281448180 on 12
     Nov 2026): "All structured data from the main, Property, Lexeme, and EntitySchema namespaces is available under
     the Creative Commons CC0 License; text in the other namespaces is available under the Creative Commons

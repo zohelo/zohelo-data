@@ -23,7 +23,6 @@ access:
   cost: free
   limits: Unknown; no explicit numeric quota found in reviewed documentation.
 licence:
-  status: open-conditional
   notes: 'Terms: OECD Terms and Conditions (updated 15 Mar 2024),
     https://www.oecd.org/en/about/terms-conditions.html: PISA Data falls under the Data terms (extract, copy,
     adapt, distribute and embed for any purpose, commercial use and modification included, subject to dataset

@@ -19,7 +19,6 @@ access:
   cost: free
   limits: Permission and app-tier specific; unknown here.
 licence:
-  status: restricted
   notes: 'Terms: https://developers.facebook.com/terms/ (Meta Platform Terms, read by the runner 27 Nov 2026, HTTP
     200; it refers to the Meta Terms of Service, the Instagram Terms of Use and the Meta Commercial Terms, whose pages
     on facebook.com are disallowed to the probe by robots.txt and were not read). The platform overview

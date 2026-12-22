@@ -23,7 +23,6 @@ access:
   limits: 'None published: the WFS capabilities state no fees and no access constraints. The producer site wyszukiwarka.gunb.gov.pl
     served a maintenance page ("Przerwa serwisowa - GUNB") in three probes between 18:46 and 20:01 UTC on 12 Nov 2026.'
 licence:
-  status: unresolved
   notes: 'Terms: none stated. The WFS capabilities (read by the probe 12 Nov 2026) have empty Fees and AccessConstraints
     and the abstract: "Usługa WFS publikująca Rejestr Wniosków Decyzji i Zgłoszeń. Usługa publikowana jest w infrastrukturze
     Głównego Urzędu Geodezji i Kartografii na podstawie danych Głównego Urzędu Nadzoru Budowlanego https://wyszukiwarka.gunb.gov.pl/pobranie.html".

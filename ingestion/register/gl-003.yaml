@@ -25,7 +25,6 @@ access:
   limits: Rate limiting is documented without a numeric threshold; one request per selection and run. The CLI
     selection (all areas, full history) is one 21 MB response (Dev probe 42776278659, 10 Nov 2026).
 licence:
-  status: open-conditional
   notes: 'Terms: OECD Terms and Conditions (updated 15 Mar 2024),
     https://www.oecd.org/en/about/terms-conditions.html, section on Data: users may extract, download, copy,
     adapt, print, distribute, share and embed Data for any purpose, commercial use and modification included,

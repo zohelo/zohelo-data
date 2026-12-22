@@ -22,7 +22,6 @@ access:
   cost: Free.
   limits: None published.
 licence:
-  status: open-conditional
   notes: 'Terms: PRG page https://www.geoportal.gov.pl/pl/dane/panstwowy-rejestr-granic-prg/ (read 12 Nov 2026), where the
     address packages are listed: "Dane PRG są dostępne bezpłatnie i do dowolnego wykorzystania." No licence name and no
     attribution wording; commercial reuse and modification are allowed by that sentence ("do dowolnego wykorzystania").

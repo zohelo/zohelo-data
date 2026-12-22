@@ -21,7 +21,6 @@ access:
   cost: free
   limits: Unknown from opened documentation; resolve before batch ingestion.
 licence:
-  status: open-conditional
   notes: 'Terms: https://stat.gov.pl/copyright (GUS allows copying and own analyses provided the source is given;
     no named licence — the DBW API page states none, CC BY 4.0 is stated only for BDL; commercial reuse not addressed,
     ask api-dbw@stat.gov.pl if needed). Attribution: "Źródło: GUS, Dziedzinowe Bazy Wiedzy" / "Source: Statistics

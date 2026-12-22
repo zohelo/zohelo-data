@@ -84,7 +84,7 @@ skills:
     values (sorted by `source_key`). The PR must show the resulting first entry or keep the source out of v1; it
     says which contract versions the source reaches. A change to `warehouse/publish.py`, the schemas or
     `docs/published.md` is outside your review: say so, and the orchestrator adds `publish-contract-reviewer`.
-16. **Licence gate**: the licence status the PR claims is the one in `licence.csv` and the register; a claim that
+16. **Licence gate**: the licence status the PR claims is the one in `source.csv` / `licence.csv`; a claim that
     the gate hides or shows the source is backed by the catalogue row of the trial, not by assumption.
 17. **Ceilings on the final head**: each new full-rebuild model has a ceiling, and it is about 1.5 × the rows of a
     run of *this* head (a ceiling measured before a later commit changed the row count is a finding).

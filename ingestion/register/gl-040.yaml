@@ -19,7 +19,6 @@ access:
   cost: mixed
   limits: Unknown; no explicit numeric quota found in reviewed documentation.
 licence:
-  status: unresolved
   notes: 'Terms: UNIDO Statistics Portal Terms and Conditions https://stat.unido.org/content/legal/Terms%20and%20Conditions,
     not opened in full by this lane (the runner meets a Cloudflare challenge, the session proxy refuses the host, and the
     session fetch tool refused the URL on 30 Nov 2026; not worked around). Two readings conflict: the owner''s browser on

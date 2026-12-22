@@ -27,7 +27,6 @@ access:
   limits: infogram.com robots.txt (97 characters) does not forbid the edition page; one request per edition per month. www.otomoto.pl
     answered HTTP 403 to the runner's robots.txt request, so no page of that host is read (12 Nov 2026).
 licence:
-  status: unresolved
   notes: 'Terms: none found for https://www.otomoto.pl/news/raport-rynkowy-otomoto. The report page (desk reading 12 Nov
     2026) has a footer link "Zasady Serwisu" that points to "#", no OTOMOTO regulamin was found by search, and www.otomoto.pl
     refused the runner (HTTP 403 on robots.txt), so no terms page of the publisher is quoted. The annual report PDF carries

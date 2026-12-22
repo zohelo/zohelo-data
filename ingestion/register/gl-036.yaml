@@ -26,7 +26,6 @@ access:
     seconds apart, bounded retries honouring Retry-After. A full load is about 2 variables x 2 aggregations x (1 all-countries
     request + 1 sub-national request for Poland) = 8 requests.'
 licence:
-  status: open-conditional
   notes: 'Terms: CCKP download page https://climateknowledgeportal.worldbank.org/download-data, section "Terms of Use"
     (Dev probe 45810479823, 26 Nov 2026), linking the World Bank Dataset Terms https://www.worldbank.org/en/about/legal/terms-of-use-for-datasets
     (now redirected to https://www.worldbank.org/ext/en/legal/terms-conditions): "CCKP data is disseminated by the World

@@ -22,7 +22,6 @@ access:
   limits: None published; robots.txt allows all. The directory https://barometrzawodow.pl/forecast-card-zip/2026/ answers
     HTTP 403 (no listing); the files are read only by the links on the publication pages.
 licence:
-  status: unresolved
   notes: 'Terms: the national report "BAROMETR ZAWODÓW 2026" (https://barometrzawodow.pl//forecast-card-zip/2026/report_pl/raport_ogolnopolski_2026.pdf,
     session read 26 Nov 2026) states: "Copyright by: Wojewódzki Urząd Pracy w Krakowie", "Kopiowanie i rozpowszechnianie
     może być dokonywane z podaniem źródła." and "Publikacja jest dystrybuowana bezpłatnie." The site footer reads "All rights

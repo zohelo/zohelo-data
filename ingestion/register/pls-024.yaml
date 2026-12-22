@@ -19,7 +19,6 @@ access:
   cost: free
   limits: Unknown.
 licence:
-  status: unresolved
   notes: 'Terms: none found. https://ela.nauka.gov.pl/pl (read by the runner 26 Nov 2026) is an Angular application with
     the footer "Copyrights © 2026 Ministerstwo Nauki i Szkolnictwa Wyższego" and no licence or data-download page; the edition
     description https://ela.nauka.gov.pl/ELA10_opis_badania_20250625.pdf offers no data download or terms (session read

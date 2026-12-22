@@ -20,7 +20,6 @@ access:
   limits: api.um.warszawa.pl and dane.um.warszawa.pl gave no answer to a GitHub runner in two probes (timeouts of 20 s and
     75 s on robots.txt); www.ztm.waw.pl answered HTTP 202 with an empty body.
 licence:
-  status: unresolved
   notes: 'Terms: not read (neither city portal was reachable). https://warszawa19115.pl/-/dane-po-warszawsku (desk fetch
     12 Nov 2026) states no licence and says of the migration: "W ciągu najbliższych miesięcy serwis Otwarte dane Warszawy
     całkowicie zastąpi dotychczasowy serwis." An attribution rule (credit "Miasto Stołeczne Warszawa", download date, link)

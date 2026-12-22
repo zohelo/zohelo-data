@@ -22,7 +22,6 @@ access:
     https://bulks-faostat.fao.org/production/datasets_E.json lists every domain zip with size, rows and DateUpdate
     (GT 20.6 MB zip, 2,498,428 rows; RL 3.0 MB, 421,850 rows; Dev probe 43099401602, 11 Nov 2026).
 licence:
-  status: open-conditional
   notes: 'Terms: CC BY 4.0, FAO Statistical Database Terms of Use (confirmed 11 Nov 2026, Dev probe 43099401602:
     "all datasets disseminated through FAO corporate statistical databases ... are licensed under the Creative
     Commons Attribution-4.0 International licence (CC BY 4.0) ... as complemented by the Terms of Use"), https://www.fao.org/contact-us/terms/db-terms-of-use

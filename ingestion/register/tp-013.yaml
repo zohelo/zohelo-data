@@ -24,7 +24,6 @@ access:
   limits: 'Same file and limits as TP-012: robots.txt of stat.gov.pl allows all; one page GET and one XLSX GET (about
     27 KB) per run; the link is read from the page at run time because the file name carries the update date.'
 licence:
-  status: open-conditional
   notes: 'Terms: https://stat.gov.pl/copyright (read 27 Nov 2026; the file is GUS''s, so the GUS terms apply as for
     TP-011, D23): "nie ma zastrzeżeń co do kopiowania plików i stron oraz dokonywania wydruków" and "w tym do własnych
     opracowań, pod warunkiem, że będzie podane ich źródło"; no named licence. Attribution: "Źródło: GUS, SDDS

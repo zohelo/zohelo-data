@@ -21,7 +21,6 @@ access:
   cost: free
   limits: None published; one series at a time.
 licence:
-  status: unresolved
   notes: 'Terms: none for the database. The SDG data portal and indicator database pages are JavaScript shells (https://unstats.un.org/sdgs/dataportal
     gave 5 characters of text and https://unstats.un.org/sdgs/indicators/database/ none to the runner on 26 Nov 2026), and
     the API states no licence; the UN website terms (https://www.un.org/en/about-us/terms-of-use, read 28 Oct 2026: personal,

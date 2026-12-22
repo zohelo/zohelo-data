@@ -19,7 +19,6 @@ access:
   cost: free
   limits: Approved-project limits; no figures encoded.
 licence:
-  status: restricted
   notes: 'Terms: https://developers.tiktok.com/products/research-api/ (read by the runner 27 Nov 2026, HTTP 200):
     "Qualified researchers in the U.S., Europe, Canada, and Brazil can apply"; "To qualify for access, applicants must
     ... Be located in an eligible region and be affiliated with an eligible organization: Academic institutions in the

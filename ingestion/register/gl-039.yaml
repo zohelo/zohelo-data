@@ -24,7 +24,6 @@ access:
   cost: free
   limits: No explicit numeric quota found; two static files (17 MB and 30 MB gzip), checked monthly.
 licence:
-  status: open-conditional
   notes: 'Terms: CC BY 3.0 IGO (http://creativecommons.org/licenses/by/3.0/igo/). The UN states it in its WPP 2024
     publication (https://desapublications.un.org/file/20847/download, read 22 Dec 2026): "Copyright © United Nations,
     2024. Figures and tables in this publication can be reproduced without prior permission under a Creative Commons

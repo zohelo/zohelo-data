@@ -21,7 +21,6 @@ access:
   limits: None published. robots.txt of pkw.gov.pl has no Disallow line; wybory.gov.pl serves an HTML page for /robots.txt;
     danewyborcze.kbw.gov.pl has no robots.txt (404).
 licence:
-  status: unresolved
   notes: 'Terms: none stated. The probe found no copyright, licence or re-use sentence on https://pkw.gov.pl/ or https://wybory.gov.pl/
     (footer and legal links searched), and the desk fetch found none on the 2025 "dane w arkuszach" page. Internal use only
     until PKW/KBW state terms. Attribution if used: "Źródło: Państwowa Komisja Wyborcza" with the election and the file

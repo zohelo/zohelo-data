@@ -20,7 +20,6 @@ access:
   cost: Free public access.
   limits: None published; robots.txt disallows only /wp-admin/.
 licence:
-  status: open-conditional
   notes: 'Terms: stated on https://www.ztm.poznan.pl/otwarte-dane/dla-deweloperow/ (read by the probe 12 Nov 2026), section
     "Zasady udostępniania": "Treści udostępniane są bezwnioskowo i bezpłatnie, na zasadach powszechnego dostępu i stanowią
     źródło informacji. Warunkami ponownego wykorzystania są: 1. poinformowanie o źródle pozyskania informacji, 2. poinformowanie

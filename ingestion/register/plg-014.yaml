@@ -24,7 +24,6 @@ access:
     between requests; v3 limit 1-25 per page. Filters wojewodztwo (Polish name), status (five values), pkd (full subclass
     code only), dataod/datado (start date); an unknown or unmatched filter answers HTTP 204.'
 licence:
-  status: unresolved
   notes: 'Terms: no data licence found. https://dane.biznes.gov.pl/ says "Aby skorzystać z Hurtowni danych CEIDG i Biznes.gov.pl
     musisz posiadać konto" (an account is required) and its footer says articles on the service without other copyright
     information "należą do informacji publicznych i udostępniamy je bezpłatnie" (this covers the articles, not the warehouse

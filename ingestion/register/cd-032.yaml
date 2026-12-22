@@ -20,7 +20,6 @@ access:
   cost: free
   limits: Endpoint/application specific; unknown here.
 licence:
-  status: restricted
   notes: 'Terms: https://developer.allegro.pl/rules (Regulamin REST API, read by the runner 26 Nov 2026): the REST API user
     is an Allegro user with a complete registration; "REST API jest autoryzowanym przez Spółkę sposobem komunikacji
     zewnętrznych aplikacji z zasobami Allegro"; a REST API key "zostaje przyporządkowany do Konta danego Użytkownika

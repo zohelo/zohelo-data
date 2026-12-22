@@ -21,7 +21,6 @@ access:
   cost: free tier with a key; premium paid
   limits: Per the subscription plan (help pages "Subscription Plans", "Acquiring API Subscription Keys"); not read in detail.
 licence:
-  status: unresolved
   notes: 'Terms: not settled for the current site. The licence agreement recorded on 28 Oct 2026 (https://comtrade.un.org/licenseagreement.html,
     s.5: "any copying, automated browsing or downloading, redistribution, publication, or commercial exploitation" needs
     prior written UNSD permission) now answers HTTP 404 (runner, 26 Nov 2026). The help centre https://uncomtrade.org/docs/

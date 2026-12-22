@@ -19,7 +19,6 @@ access:
   cost: unknown
   limits: Product/permission specific.
 licence:
-  status: restricted
   notes: 'Terms: https://legal.linkedin.com/api-terms-of-use (read by the runner 27 Nov 2026, HTTP 200, "Last revised
     on December 13th, 2022") and the Marketing API terms https://www.linkedin.com/legal/l/marketing-api-terms (HTTP
     200). The API terms bind "Applications" registered by a developer acting for an entity and list conditions such as

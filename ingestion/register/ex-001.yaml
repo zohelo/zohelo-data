@@ -27,7 +27,6 @@ access:
     and Claude agents). The "API do statystyk" and the chart iframes are on statystyka.pue.uprp.gov.pl, whose
     robots.txt is "User-agent: *" / "Disallow: /": no automated request is made there.'
 licence:
-  status: unresolved
   notes: 'Terms:
     https://uprp.gov.pl/pl/warunki-korzystania-z-portalu-informacyjnego-urzedu-patentowego-rp-i-platformy-uslug-elektronicznych-urzedu-patentowego-rp
     ("Warunki korzystania z Portalu Informacyjnego Urzędu Patentowego RP i Platformy Usług Elektronicznych Urzędu

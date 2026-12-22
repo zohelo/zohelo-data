@@ -23,7 +23,6 @@ access:
   limits: 'Two workbooks (~290 kB bop_m, ~340 kB bop_q) at fixed URLs; the nbp.pl pages linking them answer
     automated clients with HTTP 403. Terms of Use §5(1): one request per file and run.'
 licence:
-  status: unresolved
   notes: 'Terms: Terms of Use of the Narodowy Bank Polski Website,
     https://static.nbp.pl/dokumenty/regulaminy/regulamin_nbppl_en.pdf (personal use, source with a link to
     www.nbp.pl; commercial reuse and redistribution not addressed). Attribution: "Źródło: NBP, www.nbp.pl".

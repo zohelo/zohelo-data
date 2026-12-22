@@ -20,7 +20,6 @@ access:
   cost: Free download.
   limits: Unknown; no numeric quota was confirmed.
 licence:
-  status: open-conditional
   notes: 'Terms: https://www.geoportal.gov.pl/pl/dane/panstwowy-rejestr-granic-prg/ ("Dane PRG są dostępne bezpłatnie
     i do dowolnego wykorzystania"; legal basis: Council of Ministers regulation of 16 July 2021 on the PRG, Dz.U. 2021
     poz. 1373; no named licence and no required wording on the page). Attribution: "Źródło: GUGiK, PRG".'

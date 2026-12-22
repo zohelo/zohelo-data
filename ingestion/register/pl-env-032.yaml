@@ -22,7 +22,6 @@ access:
   limits: None published. The portal moved to https://open-data.cui.wroclaw.pl/ (own software, no CKAN API; opendata.cui.wroclaw.pl
     redirects there). The old catalogue under https://www.wroclaw.pl/open-data/ is disallowed by robots.txt and is not used.
 licence:
-  status: open
   notes: 'Terms: the metadata page of the dataset "Rozkład jazdy transportu publicznego" (Urząd Miejski Wrocławia, Wydział
     Transportu), https://open-data.cui.wroclaw.pl/hdb/metadane/13/, names the licence "CC0 1.0" (desk fetch 12 Nov 2026).
     The portal licence list https://open-data.cui.wroclaw.pl/hdb/licencje/ includes CC0 1.0 next to CC BY 4.0 and non-commercial

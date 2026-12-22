@@ -20,7 +20,6 @@ access:
   cost: free
   limits: Unknown; no explicit numeric quota found in reviewed documentation.
 licence:
-  status: unresolved
   notes: 'No data licence found (28 Oct 2026): data.unicef.org/open-data and the SDMX API documentation state none;
     the only terms found are the UNICEF site terms https://www.unicef.org/legal ("provided ... for personal use and
     educational purposes only"; reproduction of more than a de minimis portion needs UNICEF''s express prior written

@@ -20,7 +20,6 @@ access:
   cost: free
   limits: Unknown; no explicit numeric quota found in reviewed documentation.
 licence:
-  status: open-conditional
   notes: 'Terms: https://www.imf.org/en/about/copyright-and-terms (Data section): download, extract, copy, create
     derivative works, publish and distribute Data with attribution; do not alter Data in a way that affects
     its nature or accuracy and state any material transformation with the citation; sellers must tell buyers

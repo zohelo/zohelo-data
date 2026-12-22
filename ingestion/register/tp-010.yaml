@@ -21,8 +21,8 @@ access:
   cost: free
   limits: 'Window 14 days back to 90 days ahead, one request per run.'
 licence:
-  status: open
-  notes: 'Eurostat reuse policy (Commission Decision 2011/833/EU, CC BY 4.0) covers the website content; the feed is the one the public calendar page loads. The documented ICS address (cache/RELEASE_CALENDAR/calendar_EN.ics) answers 404.'
+  notes: 'Terms: https://ec.europa.eu/eurostat/web/main/help/copyright-notice. Eurostat reuse policy (Commission Decision 2011/833/EU, CC BY 4.0) covers the website content; the feed is the one the public calendar page loads. The documented ICS address (cache/RELEASE_CALENDAR/calendar_EN.ics) answers 404.
+    Attribution and licence key: licence row eurostat_reuse (warehouse/seed_rows/licence).'
 updates: Calendars change when dates are announced or moved.
 ingestion:
   history: None needed; forthcoming dates.

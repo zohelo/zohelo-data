@@ -20,7 +20,6 @@ access:
   cost: free
   limits: None stated; downloads are generated in the application ("Pliki do pobrania" section, one register type per file).
 licence:
-  status: unresolved
   notes: 'Terms: no reuse licence found. The RPWDL 2.0 user guide for anonymous users (https://ezdrowie.gov.pl/pobierz/rpwdl-2-0-instrukcja-dla-uzytkownikow-niezalogowanych,
     section 2.3 "Pliki do pobrania") says: "Dowiesz się, jak pobrać dane gromadzone w RPWDL 2.0 w postaci plików." (how
     to download the data held in RPWDL 2.0 as files); the guide states no licence. Register content is public by the Medical
