@@ -7,6 +7,7 @@ name: Ops · ad-hoc
 
 on:
   schedule:
+    - cron: '40 4 * * 1'
     - cron: '20 5 * * 1'
     - cron: '0 5 * * *'
     - cron: '30 5 * * 1'
@@ -56,6 +57,7 @@ jobs:
           else
             # Schedule table: one row per cron; add a cron under on.schedule and a row here.
             case "$CRON" in
+              '40 4 * * 1') script=expire_snapshots; args='--apply' ;;
               '20 5 * * 1') script=orphan_files; args='--delete --min-age-hours 48' ;;
               '0 5 * * *') script=backlog_sync; args='apply --no-create' ;;
               '30 5 * * 1') script=security_alerts; args='apply' ;;
