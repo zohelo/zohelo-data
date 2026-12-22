@@ -55,7 +55,7 @@ in the portal after the next platform run; GitHub keeps one waiting run per conc
 waiting one without notice, so a manual platform dispatch made while the long Sunday run holds
 `zohelo-pipeline-platform` can be dropped (dispatch it after that run ends); mf_biala_lista keeps the list of one
 day a week, the days between are not loaded. Before 26 Nov every source run ended with its own model build, about
-30 builds a day and about 4,000 R2 Data Catalog operations each (1 million a month is free); the weekly build is
+30 builds a day and about 4,000 R2 Data Catalog operations each (billed $9 per started million, with no free allowance); the weekly build is
 the measured cost to report on #3133 after the first cycle. A manual dispatch of any source or of the platform
 build stays possible. Scheduled source runs are
 full dataflow runs; a source's first per-block load is its own run `gold: observations` with a filter. An activity runs only when
@@ -74,6 +74,33 @@ and code, seconds waited; a warning when a call was given up). PyIceberg reads a
 files through PyArrow, not this client: `r2.catalog()` gives it `ingestion/common/s3_retry.py` (AWS standard retries,
 20 attempts, about 5 minutes per request on sustained throttling, #2989). DuckDB's own reads (dbt build,
 `warehouse/entity.py`) use its `httpfs` defaults.
+
+**R2 Data Catalog budget (#3695).** Catalog requests cost $9 per started million from the first request, with no free allowance (the cycle starts
+on the 16th; Cloudflare rounds up), so the 900,000 stop holds a cycle to one $9 unit. Settings: `ingestion/common/catalog_budget.yaml`
+(code: `ingestion/common/catalog_budget.py`).
+
+- *Counted*: pyiceberg's requests (`r2.catalog()`, worker processes included) and DuckDB's (dbt through the plugin
+  `warehouse/dbt_http_log.py`, which writes DuckDB's HTTP log to files from before the ATTACH; `warehouse/build.py`
+  reads the catalog requests from them after each dbt command. No dbt macro or hook, so the shared build digest and
+  the models' fingerprints do not change. Ops `gold_keys` and `measure_names` through the same log). Annotation
+  `<source> <activity> catalog calls`: `pyiceberg`, `duckdb`, `total`, by kind. A dbt command that ran a node but
+  logged no DuckDB catalog request warns (`warehouse dbt: no DuckDB catalog requests counted`): the count failed.
+- *Recorded*: at the end of every activity (run.py), Dev run and Ops script (`catalog_budget run`), its requests are
+  added to `_control/platform/catalog_operations.json` in the lakehouse bucket (conditional writes; the cycle's
+  total, per activity, the full builds started). A job killed before its end records nothing: the total is a floor.
+- *Refused*: a guarded activity (model build, `gold.facts`, `gold.publish`, the portal index, `gold.observations`,
+  Dev runs, the Ops scripts that read the catalog) does not start once the cycle's total reaches `refuse_at`
+  (900,000), and at most one full shared model build runs per UTC day, so a failed one is not rebuilt the same day:
+  `fqn:*`, or a changed-only build whose plan rebuilds at least `full_build_models` (150) models. The slot is taken
+  just before dbt runs; a smaller plan, or a run that fails before dbt (parse, plan, stalled models), takes none, so
+  a same-day rerun after such a failure needs no override. The job fails (exit 3) with the error annotation
+  `<source> <activity> refused: catalog budget`. Only the owner lifts it: Pipeline input `catalog_budget_override`
+  for one run, or the repository variable `CATALOG_BUDGET_OVERRIDE=true` (Pipeline, Dev, Ops).
+- *Ceiling per run* (`ceilings`): a per-block load stops starting blocks and ends like a run out of time
+  (`stopped_on_catalog_ceiling`); the model build sends no `dbt retry` past it; a guarded process, or one with its
+  own ceiling, stops on its first catalog read past 1.2 times its ceiling (other activities are only counted), except
+  while the build records its fingerprints, which always finishes. `dbt retry` never re-runs more than `retry_max_nodes` (warehouse.yaml) failed and
+  skipped nodes, at most `rate_limit_retry_max` times.
 
 **One model build at a time, and no build is lost (#2932).** The build job runs in the concurrency group
 `zohelo-pipeline-build`. GitHub keeps one running and one waiting job per group and cancels the waiting one when

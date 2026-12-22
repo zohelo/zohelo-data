@@ -122,10 +122,11 @@ def read_measures() -> list[dict]:
     """Every row of gold.dim_measure, read-only through DuckDB's Iceberg attach (read credentials)."""
     import duckdb
 
-    from ingestion.common import r2
+    from ingestion.common import catalog_budget, r2
 
     con = duckdb.connect(":memory:")
     con.execute("INSTALL httpfs; LOAD httpfs; INSTALL iceberg; LOAD iceberg;")
+    catalog_budget.enable_http_logging(con)  # its catalog requests are annotated (#3695); read-only, not recorded
     endpoint = r2.req("STORAGE_ENDPOINT_URL").replace("https://", "").strip("/")
     con.execute("CREATE SECRET r2_catalog (TYPE iceberg, TOKEN ?)", [r2.req("STORAGE_LAKEHOUSE_CATALOG_READ_TOKEN")])
     con.execute(
@@ -142,6 +143,8 @@ def read_measures() -> list[dict]:
         raise RuntimeError(f"gold.dim_measure has no column {sorted(missing)}")
     want = [c for c in COLUMNS if c in have]
     rows = con.execute(f"select {', '.join(want)} from r2.gold.dim_measure order by measure_key").fetchall()
+    r2.add_catalog_calls(catalog_budget.duckdb_requests(con), duckdb=True)
+    catalog_budget.annotate_counts("ops", "ops.measure_names")
     return [dict(zip(want, row, strict=True)) for row in rows]
 
 

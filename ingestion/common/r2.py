@@ -408,17 +408,47 @@ CATALOG_RETRY = {"total": 5, "other": 0, "backoff_factor": 2, "status_forcelist"
 CATALOG_OPEN_DELAYS = (5, 20)
 
 
-# R2 Data Catalog operations are billed per request beyond 1 million a month (#3133). Every request this process
-# sends through catalog() is counted by kind; run.py annotates the counts per activity. A request urllib3 repeats
-# after a 429 or 5xx counts once; DuckDB's own catalog requests (dbt builds, ATTACH ... TYPE iceberg) are not seen.
+# R2 Data Catalog operations are billed per request beyond 1 million a billing cycle (#3133, #3695). Every request
+# this process sends through catalog() is counted by kind; a request urllib3 repeats after a 429 or 5xx counts once.
+# DuckDB's own catalog requests (dbt builds, ATTACH ... TYPE iceberg) come from DuckDB's HTTP log and are added to
+# DUCKDB_CATALOG_CALLS (ingestion/common/catalog_budget.py); per-block worker processes return their counts to the
+# parent (add_catalog_calls). run.py annotates both per activity and adds them to the cycle's budget.
 CATALOG_CALLS: dict[str, int] = {}
+DUCKDB_CATALOG_CALLS: dict[str, int] = {}
+# The activity's hard stop (catalog_budget.start): the first catalog read past it raises; a commit never does.
+CATALOG_HARD_LIMIT: int | None = None
 _catalog_calls_lock = threading.Lock()
 _TABLE_PATH = re.compile(r"/namespaces/[^/]+/tables/[^/]+$")
+
+
+class CatalogCeilingExceeded(RuntimeError):
+    """The activity sent more catalog requests than its hard stop (ingestion/common/catalog_budget.yaml)."""
 
 
 def _catalog_call(kind: str) -> None:
     with _catalog_calls_lock:
         CATALOG_CALLS[kind] = CATALOG_CALLS.get(kind, 0) + 1
+
+
+def add_catalog_calls(calls: dict[str, int], duckdb: bool = False) -> None:
+    """Add counts sent elsewhere: a worker process's pyiceberg requests, or DuckDB's (duckdb=True)."""
+    target = DUCKDB_CATALOG_CALLS if duckdb else CATALOG_CALLS
+    with _catalog_calls_lock:
+        for kind, n in calls.items():
+            target[kind] = target.get(kind, 0) + int(n)
+
+
+def catalog_calls_since(before: dict[str, int]) -> dict[str, int]:
+    """This process's pyiceberg requests by kind since ``before`` (a copy of CATALOG_CALLS)."""
+    with _catalog_calls_lock:
+        return {k: n - before.get(k, 0) for k, n in CATALOG_CALLS.items() if n - before.get(k, 0) > 0}
+
+
+def _over_hard_limit() -> int | None:
+    if CATALOG_HARD_LIMIT is None:
+        return None
+    total = sum(CATALOG_CALLS.values()) + sum(DUCKDB_CATALOG_CALLS.values())
+    return total if total > CATALOG_HARD_LIMIT else None
 
 
 def catalog_call_kind(method: str, path: str) -> str:
@@ -446,7 +476,14 @@ def catalog_call_kind(method: str, path: str) -> str:
 def _count_catalog_response(response, *args, **kwargs):
     from urllib.parse import urlsplit
 
-    _catalog_call(catalog_call_kind(response.request.method or "", urlsplit(response.request.url or "").path))
+    method = response.request.method or ""
+    _catalog_call(catalog_call_kind(method, urlsplit(response.request.url or "").path))
+    total = _over_hard_limit() if method in ("GET", "HEAD") else None
+    if total is not None:
+        raise CatalogCeilingExceeded(
+            f"{total} R2 Data Catalog requests in this activity, over its hard stop of {CATALOG_HARD_LIMIT} "
+            "(ingestion/common/catalog_budget.yaml ceilings x hard_stop_factor); stopped before more"
+        )
 
 
 def catalog():

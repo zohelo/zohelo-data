@@ -180,6 +180,8 @@ jobs:
       SOURCE_GUS_BDL_WEB_LOGIN: ${{ secrets.SOURCE_GUS_BDL_WEB_LOGIN }}
       SOURCE_GUS_BDL_WEB_PASSWORD: ${{ secrets.SOURCE_GUS_BDL_WEB_PASSWORD }}
       SOURCE_CEIDG_API_TOKEN: ${{ secrets.SOURCE_CEIDG_API_TOKEN }}
+      # R2 Data Catalog budget (#3695): the owner's repository variable lifts the cycle threshold.
+      CATALOG_BUDGET_OVERRIDE: ${{ vars.CATALOG_BUDGET_OVERRIDE }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -203,7 +205,8 @@ jobs:
           fi
           mkdir -p "$DEV_OUTPUT_DIR"
           read -ra argv <<< "$ARGS"
-          python -m "dev.$SCRIPT" "${argv[@]}"
+          # Its R2 Data Catalog requests count against the cycle's budget, and it does not start past it (#3695).
+          python -m ingestion.common.catalog_budget run dev "dev.$SCRIPT" "${argv[@]}"
       - name: Keep script output files
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2

@@ -92,6 +92,7 @@ import time
 from typing import Any
 
 from ingestion.common import bronze_files as bf
+from ingestion.common import catalog_budget
 from ingestion.common import entity_tables as et
 from ingestion.common.r2 import THROTTLE, catalog, req, s3
 from ingestion.common.report import annotate
@@ -1616,6 +1617,7 @@ def work(source: str, item: dict[str, Any], lookups: dict[str, str], memory: str
     """One block: build stage, the projections with their checks, upload. Runs in a worker process."""
     import duckdb
 
+    from ingestion.common import r2
     from warehouse import entity
 
     block = item["block"]
@@ -1623,6 +1625,7 @@ def work(source: str, item: dict[str, Any], lookups: dict[str, str], memory: str
     spec = SOURCES[source]
     work_dir = Path(tempfile.mkdtemp(prefix=f"gold-{source}-", dir=tmp_root))
     started = time.monotonic()
+    calls_before = dict(r2.CATALOG_CALLS)
     waited = THROTTLE.waited  # this process's throttle waits so far: the block's share is reported
     phases: dict[str, float] = {}
     out["phases"] = phases
@@ -1816,6 +1819,16 @@ def work(source: str, item: dict[str, Any], lookups: dict[str, str], memory: str
         shutil.rmtree(work_dir, ignore_errors=True)
         out["seconds"] = round(time.monotonic() - started, 1)
         phases["throttle_wait"] = THROTTLE.waited - waited
+        # this worker's catalog requests (scan_local), added to the parent's count by worker_catalog_calls (#3695)
+        out["catalog_calls"], out["pid"] = r2.catalog_calls_since(calls_before), os.getpid()
+
+
+def worker_catalog_calls(result: dict[str, Any]) -> None:
+    """Add a worker process's catalog requests to this process's count (the activity's annotation and budget)."""
+    from ingestion.common import r2
+
+    if result.get("pid") not in (None, os.getpid()):
+        r2.add_catalog_calls(result.get("catalog_calls") or {})
 
 
 def run(argv=None) -> dict[str, Any]:
@@ -2005,6 +2018,7 @@ def run(argv=None) -> dict[str, Any]:
             commit_seconds += last_commit - commit_started
 
         def account(result: dict[str, Any]) -> None:
+            worker_catalog_calls(result)
             if result["status"] == "failed":
                 failed.append({"block": result["block"], "error": result["error"][:200]})
                 return
@@ -2043,12 +2057,17 @@ def run(argv=None) -> dict[str, Any]:
         for group in range(len(GROUPS)):  # a group is finished, its large blocks included, before the next starts
             queue = [c for c in todo if groups[c["block"]] == group and c["rows"] <= BIG_ROWS]
             serial = [c for c in todo if groups[c["block"]] == group and c["rows"] > BIG_ROWS]
-            while queue and time.monotonic() < deadline:
+            while queue and time.monotonic() < deadline and not catalog_budget.ceiling_reached():
                 broken = False
                 with ProcessPoolExecutor(max_workers=args.workers, mp_context=clean) as pool:
                     running: dict = {}
                     while (queue or running) and not broken:
-                        while queue and len(running) < args.workers and time.monotonic() < deadline:
+                        while (
+                            queue
+                            and len(running) < args.workers
+                            and time.monotonic() < deadline
+                            and not catalog_budget.ceiling_reached()
+                        ):
                             c = queue.pop(0)
                             running[pool.submit(work, source, c, lookups, args.memory, tmp_root, prefix)] = c
                         if not running:
@@ -2073,7 +2092,10 @@ def run(argv=None) -> dict[str, Any]:
                 commit()
             for c in sorted(serial, key=lambda c: c["rows"]):
                 # the budget is checked before a block starts: one that cannot finish in the time left waits
-                if c["bytes"] / SERIAL_BYTES_PER_MINUTE > (deadline - time.monotonic()) / 60:
+                if (
+                    c["bytes"] / SERIAL_BYTES_PER_MINUTE > (deadline - time.monotonic()) / 60
+                    or catalog_budget.ceiling_reached()
+                ):
                     waiting.append(c["block"])
                     continue
                 with ProcessPoolExecutor(max_workers=1, mp_context=clean) as alone:  # a kill fails that block only
@@ -2126,6 +2148,8 @@ def run(argv=None) -> dict[str, Any]:
         "remapped_assignment": p["remapped_assignment"],
         "rows_by_fact": dict(sorted(rows_by_fact.items())),
         "remaining": left,
+        # the activity's R2 Data Catalog ceiling stopped new blocks (#3695): the next run continues, as after time
+        "stopped_on_catalog_ceiling": catalog_budget.ceiling_reached() and left > 0,
         **totals,
         "removed": 0 if removal_refused else len(p["gone"]),
         "removal_refused": removal_refused,

@@ -142,10 +142,12 @@ def connect():
     """DuckDB with the R2 Data Catalog attached READ_ONLY as `r2` (the Ops credentials; nothing is written)."""
     import duckdb
 
+    from ingestion.common.catalog_budget import enable_http_logging
     from ingestion.common.r2 import req
 
     con = duckdb.connect(":memory:")
     con.execute("INSTALL httpfs; LOAD httpfs; INSTALL iceberg; LOAD iceberg;")
+    enable_http_logging(con)  # its catalog requests count (#3695): logged from before the ATTACH
     con.execute("SET preserve_insertion_order = false")
     endpoint = req("STORAGE_ENDPOINT_URL").replace("https://", "").strip("/")
     con.execute("CREATE SECRET r2_catalog (TYPE iceberg, TOKEN ?)", [req("STORAGE_LAKEHOUSE_CATALOG_WRITE_TOKEN")])
@@ -365,12 +367,16 @@ def main(argv: list[str] | None = None) -> int:
     block = SOURCE_BLOCK if args.source else BLOCK
     baseline = load_baseline(args.compare) if args.compare else None
 
+    from ingestion.common import catalog_budget, r2
+
     con = connect()
     try:
         if args.subject_facts:
             tables = {**TABLES, **subject_fact_tables(con, args.namespace)}
         result = fingerprint(con, args.namespace, blocks=args.block, tables=tables, block=block)
     finally:
+        # DuckDB's catalog requests, annotated and recorded by the Ops runner (catalog_budget run, #3695)
+        r2.add_catalog_calls(catalog_budget.duckdb_requests(con), duckdb=True)
         con.close()
     out = Path(args.out or Path(os.environ.get("OPS_OUTPUT_DIR", ".")) / "gold-keys.json")
     out.parent.mkdir(parents=True, exist_ok=True)
