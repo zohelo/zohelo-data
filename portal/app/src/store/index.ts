@@ -1,7 +1,6 @@
 import { create, type StateCreator } from "zustand";
 import { devtools } from "zustand/middleware";
 import { createDuckdbSlice } from "./slices/duckdbSlice";
-import { createConnectionSlice } from "./slices/connectionSlice";
 import { createQuerySlice } from "./slices/querySlice";
 import { createSchemaSlice } from "./slices/schemaSlice";
 import { createTabSlice } from "./slices/tabSlice";
@@ -17,7 +16,6 @@ export * from "./types";
 
 const storeCreator: StateCreator<DuckStoreState, [["zustand/devtools", never]]> = (...a) => ({
   ...createDuckdbSlice(...a),
-  ...createConnectionSlice(...a),
   ...createQuerySlice(...a),
   ...createSchemaSlice(...a),
   ...createTabSlice(...a),
@@ -45,7 +43,7 @@ async function persistWorkspaceState(state: DuckStoreState): Promise<void> {
       await saveWorkspace(currentProfileId, {
         tabs: tabsJson,
         activeTabId: state.activeTabId,
-        currentConnectionId: state.currentConnection?.id ?? null,
+        currentConnectionId: null,
         currentDatabase: state.currentDatabase ?? null,
       });
       lastSavedTabs = tabsJson;

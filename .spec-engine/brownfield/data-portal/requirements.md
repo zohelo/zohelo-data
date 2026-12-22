@@ -36,5 +36,6 @@ Evidence: `index.js` `issueObjectUrl()`, `verifyObjectUrl()`. Enforced by: code.
 Evidence: `portal/app/README.md`, `components/explorer`, `services/duckdb`. Enforced by: nothing.
 
 ## DP-05 Features inherited from Duck-UI `observed`
-The app is derived from Duck-UI. It also has profiles, saved queries, charts, folders and connections to other
-DuckDB servers or browser storage (`components/connection`). Owner, 22 Dec 2026 (`confirmed`): the portal keeps file browsing, SQL and saved queries; profiles, charts and connections are to be removed (#3751).
+The app is derived from Duck-UI. Of its extras it has saved queries and local folders. One silent local
+record keys the browser storage. Owner, 22 Dec 2026 (`confirmed`): the portal keeps file browsing, SQL and saved
+queries, without profiles, charts or connections to other databases (removed, #3751).

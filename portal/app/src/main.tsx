@@ -13,9 +13,8 @@ import { Loader2, AlertTriangle, RefreshCw } from "lucide-react";
 import { Navigate } from "react-router";
 import { initializeSystemDb } from "@/services/persistence/systemDb";
 import { cleanupOrphanedStorage } from "@/services/persistence/cleanup";
-import { listProfiles } from "@/services/persistence/repositories/profileRepository";
-import ProfilePicker from "@/components/profile/ProfilePicker";
-import type { Profile } from "@/store/types";
+import { createProfile, listProfiles } from "@/services/persistence/repositories/profileRepository";
+import { adoptSavedQueries } from "@/services/persistence/repositories/savedQueryRepository";
 
 interface LoadingScreenProps {
   message: string;
@@ -56,15 +55,11 @@ const ErrorFallback = ({ error, resetErrorBoundary }: FallbackProps) => (
 );
 
 /**
- * ProfileBootstrap — initializes the system database and loads the user's profile
- * before the main app starts. Handles first-time setup and localStorage migration.
- * When multiple profiles exist, shows a profile picker screen.
+ * ProfileBootstrap — initializes the system database and loads the local
+ * storage record (the most recently used one, created on first visit).
  */
 const ProfileBootstrap = ({ children }: { children: React.ReactNode }) => {
   const [ready, setReady] = useState(false);
-  const [showPicker, setShowPicker] = useState(false);
-  const [bootProfiles, setBootProfiles] = useState<Profile[]>([]);
-  const createProfile = useDuckStore((s) => s.createProfile);
   const loadProfile = useDuckStore((s) => s.loadProfile);
   const bootedRef = useRef(false);
 
@@ -78,62 +73,22 @@ const ProfileBootstrap = ({ children }: { children: React.ReactNode }) => {
         // Clears storage left by removed features (see cleanup.ts). Never
         // blocks boot.
         cleanupOrphanedStorage().catch(() => {});
-        const profiles = await listProfiles();
-
-        if (profiles.length === 1 && !profiles[0].has_password) {
-          // Single unprotected profile: auto-load
-          await loadProfile(profiles[0].id);
-          startAutoSave();
-          setReady(true);
-        } else {
-          // 0 profiles, multiple profiles, or single password-protected: show picker
-          setBootProfiles(
-            profiles.map((p) => ({
-              id: p.id,
-              name: p.name,
-              avatarEmoji: p.avatar_emoji,
-              hasPassword: p.has_password,
-              createdAt: p.created_at,
-              lastActive: p.last_active,
-            }))
-          );
-          setShowPicker(true);
-        }
+        const [latest] = await listProfiles();
+        const id = latest?.id ?? (await createProfile("Zohelo-data")).id;
+        await adoptSavedQueries(id);
+        await loadProfile(id);
+        startAutoSave();
       } catch (error) {
         console.error("[ProfileBootstrap] Failed to initialize profile:", error);
-        setReady(true);
       }
+      setReady(true);
     }
 
     boot();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!ready && !showPicker) {
-    return <LoadingScreen message="Loading profile..." />;
-  }
-
-  if (showPicker && !ready) {
-    return (
-      <ThemeProvider defaultTheme="system" storageKey="vite-ui-theme">
-        <ProfilePicker
-          profiles={bootProfiles}
-          onSelectProfile={async (id, password) => {
-            await loadProfile(id, password);
-            startAutoSave();
-            setReady(true);
-            setShowPicker(false);
-          }}
-          onCreateProfile={async (name, password, avatarEmoji) => {
-            const id = await createProfile(name, password, avatarEmoji);
-            await loadProfile(id, password);
-            startAutoSave();
-            setReady(true);
-            setShowPicker(false);
-            return id;
-          }}
-        />
-      </ThemeProvider>
-    );
+  if (!ready) {
+    return <LoadingScreen message="Loading..." />;
   }
 
   return children;

@@ -11,8 +11,6 @@
  * module owns their lifecycle.
  */
 
-import { httpDuckDriver } from "./drivers/httpDuckDriver";
-import { opfsDriver } from "./drivers/opfsDriver";
 import { wasmDriver } from "./drivers/wasmDriver";
 import type {
   ConnectionDefinition,
@@ -30,8 +28,6 @@ const registerDriver = (driver: DataDriver): void => {
 
 // `quack` and `flight-web` remain reservations with no implementation.
 registerDriver(wasmDriver as DataDriver);
-registerDriver(opfsDriver as DataDriver);
-registerDriver(httpDuckDriver as DataDriver);
 
 /** Human-readable names for the kinds no driver implements yet. */
 const NOT_IMPLEMENTED: Partial<Record<ConnectionKind, string>> = {

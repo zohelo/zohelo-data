@@ -82,7 +82,6 @@ explicitly to override.
 | Field             | Default (when `kiosk` on) | Hides                                                          |
 | ----------------- | ------------------------- | ------------------------------------------------------------- |
 | `kiosk`           | `false`                   | Master switch for all of the below.                           |
-| `hideConnections` | `true`                    | Connections tab and the add/manage-connection affordances.    |
 | `hideSettings`    | `true`                    | Settings tab and its entry points.                            |
 | `hideImport`      | `true`                    | Data import: import menu, drag-and-drop, folder/cloud sources. |
 | `hideBrain`       | `true`                    | Duck Brain (AI) tab, panel, and its command-palette entries.  |

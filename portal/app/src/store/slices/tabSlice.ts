@@ -84,12 +84,6 @@ export const createTabSlice: StateCreator<
     }));
   },
 
-  updateTabChartConfig: (tabId, chartConfig) => {
-    set((state) => ({
-      tabs: state.tabs.map((tab) => (tab.id === tabId ? { ...tab, chartConfig } : tab)),
-    }));
-  },
-
   moveTab: (oldIndex, newIndex) => {
     set((state) => {
       const newTabs = [...state.tabs];

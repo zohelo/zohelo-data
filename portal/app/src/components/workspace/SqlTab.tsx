@@ -3,13 +3,9 @@ import React from "react";
 import { useDuckStore } from "@/store";
 import SqlEditor from "@/components/editor/SqlEditor";
 import { ResizablePanel, ResizablePanelGroup, ResizableHandle } from "@/components/ui/resizable";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import DuckUiTable from "@/components/table/DuckUItable";
-import ChartVisualizationPro from "@/components/charts/ChartVisualizationPro";
 import {
   FileX2,
-  Table,
-  BarChart3,
   AlertTriangle,
   Loader2,
   Scissors,
@@ -46,7 +42,6 @@ const SqlTab: React.FC<SqlTabProps> = ({ tabId }) => {
   const isExecuting = useDuckStore((s) => !!s.executingTabs[tabId]);
   const progress = useDuckStore((s) => s.queryProgress[tabId]);
   const cancelQuery = useDuckStore((s) => s.cancelQuery);
-  const updateTabChartConfig = useDuckStore((s) => s.updateTabChartConfig);
   const currentTab = tabs.find((tab) => tab.id === tabId);
 
   const renderResults = () => {
@@ -138,9 +133,8 @@ const SqlTab: React.FC<SqlTabProps> = ({ tabId }) => {
       );
     }
 
-    // Show results in tabs (Table and Charts)
     return (
-      <Tabs defaultValue="table" className="h-full flex flex-col">
+      <div className="h-full flex flex-col">
         {currentTab.result.truncated && (
           <div className="mx-4 mt-2 flex items-start gap-2 rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs">
             <Scissors className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500" />
@@ -151,37 +145,12 @@ const SqlTab: React.FC<SqlTabProps> = ({ tabId }) => {
             </span>
           </div>
         )}
-        <TabsContent value="table" className="flex-1 min-h-0 mt-0">
-          <div className="h-full">
-            <ErrorBoundary FallbackComponent={TableErrorFallback}>
-              <DuckUiTable data={currentTab.result.data} />
-            </ErrorBoundary>
-          </div>
-        </TabsContent>
-        <TabsContent value="charts" className="flex-1 min-h-0 mt-0">
-          <div className="h-full">
-            <ChartVisualizationPro
-              result={currentTab.result}
-              chartConfig={currentTab.chartConfig}
-              onConfigChange={(config) => updateTabChartConfig(tabId, config)}
-            />
-          </div>
-        </TabsContent>
-
-        {/* Sits at the bottom, beside the paging controls, rather than as a
-            full-width band above the results. The results panel is the part
-            worth giving space to. */}
-        <TabsList className="h-8 shrink-0 justify-start gap-1 rounded-none border-t bg-transparent px-4 py-0">
-          <TabsTrigger value="table" className="h-6 gap-1.5 px-2 text-xs">
-            <Table className="h-3.5 w-3.5" />
-            Table
-          </TabsTrigger>
-          <TabsTrigger value="charts" className="h-6 gap-1.5 px-2 text-xs">
-            <BarChart3 className="h-3.5 w-3.5" />
-            Charts
-          </TabsTrigger>
-        </TabsList>
-      </Tabs>
+        <div className="flex-1 min-h-0">
+          <ErrorBoundary FallbackComponent={TableErrorFallback}>
+            <DuckUiTable data={currentTab.result.data} />
+          </ErrorBoundary>
+        </div>
+      </div>
     );
   };
 

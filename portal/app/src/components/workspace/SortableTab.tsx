@@ -7,7 +7,6 @@ import {
   Home,
   Terminal,
   GripVertical,
-  Cable,
   Settings,
   ClipboardList,
   FolderOpen,
@@ -98,8 +97,6 @@ const SortableTab = React.memo(function SortableTab({ tab, isActive }: SortableT
               <Home className="h-4 w-4" />
             ) : tab.type === "sql" ? (
               <Terminal className="h-4 w-4" />
-            ) : tab.type === "connections" ? (
-              <Cable className="h-4 w-4" />
             ) : tab.type === "settings" ? (
               <Settings className="h-4 w-4" />
             ) : tab.type === "review" ? (

@@ -19,62 +19,11 @@ import type {
 declare global {
   interface Window {
     env?: {
-      DUCK_UI_EXTERNAL_CONNECTION_NAME: string;
-      DUCK_UI_EXTERNAL_HOST: string;
-      DUCK_UI_EXTERNAL_PORT: string;
-      DUCK_UI_EXTERNAL_USER: string;
-      DUCK_UI_EXTERNAL_PASS: string;
-      DUCK_UI_EXTERNAL_API_KEY: string;
-      DUCK_UI_EXTERNAL_DATABASE_NAME: string;
       DUCK_UI_ALLOW_UNSIGNED_EXTENSIONS: boolean;
       DUCK_UI_DUCKDB_WASM_USE_CDN?: boolean;
       DUCK_UI_DUCKDB_WASM_BASE_URL?: string;
     };
   }
-}
-
-//
-// Connection Types
-//
-
-/** Where a connection came from. */
-export type ConnectionEnvironment = "APP" | "ENV" | "BUILT_IN";
-
-/** Connection kind. */
-export type ConnectionScope = "WASM" | "External" | "OPFS";
-
-export interface CurrentConnection {
-  environment: ConnectionEnvironment;
-  id: string;
-  name: string;
-  scope: ConnectionScope;
-  host?: string;
-  port?: number;
-  user?: string;
-  password?: string;
-  database?: string;
-  authMode?: "none" | "password" | "api_key";
-  apiKey?: string;
-  path?: string;
-}
-
-export interface ConnectionProvider {
-  environment: ConnectionEnvironment;
-  id: string;
-  name: string;
-  scope: ConnectionScope;
-  host?: string;
-  port?: number;
-  user?: string;
-  password?: string;
-  database?: string;
-  authMode?: "none" | "password" | "api_key";
-  apiKey?: string;
-  path?: string;
-}
-
-export interface ConnectionList {
-  connections: ConnectionProvider[];
 }
 
 //
@@ -175,96 +124,7 @@ export interface MountedFolderInfo {
 //
 
 export type EditorTabType =
-  "sql" | "home" | "connections" | "settings" | "review" | "explorer";
-
-export type ChartType =
-  | "bar"
-  | "line"
-  | "pie"
-  | "area"
-  | "scatter"
-  | "combo"
-  | "stacked_bar"
-  | "grouped_bar"
-  | "stacked_area"
-  | "donut"
-  | "heatmap"
-  | "treemap"
-  | "funnel"
-  | "gauge"
-  | "box"
-  | "bubble";
-
-export type AggregationType = "sum" | "avg" | "count" | "min" | "max" | "none";
-export type SortOrder = "asc" | "desc" | "none";
-type AxisScale = "linear" | "log";
-
-export interface SeriesConfig {
-  column: string;
-  label?: string;
-  color?: string;
-  type?: "bar" | "line" | "area";
-  yAxisId?: "left" | "right";
-  aggregation?: AggregationType;
-}
-
-export interface AxisConfig {
-  label?: string;
-  scale?: AxisScale;
-  min?: number;
-  max?: number;
-  format?: string;
-  showGrid?: boolean;
-  rotate?: number;
-}
-
-export interface LegendConfig {
-  show?: boolean;
-  position?: "top" | "bottom" | "left" | "right";
-  align?: "start" | "center" | "end";
-}
-
-export interface AnnotationConfig {
-  id: string;
-  type: "line" | "text" | "box";
-  value?: number;
-  text?: string;
-  x?: number;
-  y?: number;
-  color?: string;
-}
-
-export interface DataTransform {
-  groupBy?: string;
-  aggregation?: AggregationType;
-  sortBy?: string;
-  sortOrder?: SortOrder;
-  limit?: number;
-  filter?: string;
-}
-
-export interface ChartConfig {
-  type: ChartType;
-  xAxis: string;
-  xAxisConfig?: AxisConfig;
-  yAxis?: string;
-  yAxisConfig?: AxisConfig;
-  series?: SeriesConfig[];
-  colorBy?: string;
-  sizeBy?: string;
-  transform?: DataTransform;
-  colors?: string[];
-  legend?: LegendConfig;
-  showValues?: boolean;
-  showGrid?: boolean;
-  enableAnimations?: boolean;
-  annotations?: AnnotationConfig[];
-  stacked?: boolean;
-  smooth?: boolean;
-  innerRadius?: number;
-  title?: string;
-  subtitle?: string;
-}
+  "sql" | "home" | "settings" | "review" | "explorer";
 
 export interface EditorTab {
   id: string;
@@ -272,7 +132,6 @@ export interface EditorTab {
   type: EditorTabType;
   content: string | { database?: string; table?: string };
   result?: QueryResult | null;
-  chartConfig?: ChartConfig;
 }
 
 //
@@ -283,10 +142,7 @@ export interface DuckdbSlice {
   /**
    * DuckDB-WASM handles for the active session, when it runs in this tab.
    * Compatibility projection only — SQL execution and introspection go through
-   * `currentSession`. Null on connections that execute elsewhere.
-   *
-   * Per-connection engine lifecycle is owned by `services/engine/registry`,
-   * which is why there are no longer separate wasm/opfs handle pairs here.
+   * `currentSession`.
    */
   db: duckdb.AsyncDuckDB | null;
   connection: duckdb.AsyncDuckDBConnection | null;
@@ -294,28 +150,15 @@ export interface DuckdbSlice {
   isLoading: boolean;
   error: string | null;
   currentDatabase: string;
+  /**
+   * Live session of the in-browser engine. Everything that executes SQL or reads
+   * the catalog goes through this; `db`/`connection` above remain for the
+   * DuckDB-WASM specific code paths (file import, parquet export).
+   */
+  currentSession: DataSession | null;
 
   initialize: () => Promise<void>;
   cleanup: () => Promise<void>;
-}
-
-export interface ConnectionSlice {
-  currentConnection: CurrentConnection | null;
-  /**
-   * Live engine session for `currentConnection`. Everything that executes SQL
-   * or reads the catalog goes through this — never through `db`/`connection`,
-   * which remain only as a compatibility projection for the DuckDB-WASM
-   * specific code paths (file import, parquet export).
-   */
-  currentSession: DataSession | null;
-  connectionList: ConnectionList;
-  isLoadingExternalConnection: boolean;
-
-  addConnection: (connection: ConnectionProvider) => Promise<void>;
-  updateConnection: (connection: ConnectionProvider) => void;
-  deleteConnection: (id: string) => void;
-  setCurrentConnection: (connectionId: string) => Promise<void>;
-  getConnection: (connectionId: string) => ConnectionProvider | undefined;
 }
 
 /** Live view of a query that is still running. */
@@ -386,7 +229,6 @@ export interface TabSlice {
   setActiveTab: (tabId: string) => void;
   updateTabQuery: (tabId: string, query: string) => void;
   updateTabTitle: (tabId: string, title: string) => void;
-  updateTabChartConfig: (tabId: string, chartConfig: ChartConfig | undefined) => void;
   moveTab: (oldIndex: number, newIndex: number) => void;
   closeAllTabs: () => void;
 
@@ -406,30 +248,12 @@ export interface FileSystemSlice {
 // Profile Types
 //
 
-export interface Profile {
-  id: string;
-  name: string;
-  avatarEmoji: string;
-  hasPassword: boolean;
-  createdAt: string;
-  lastActive: string;
-}
-
 export interface ProfileSlice {
   currentProfileId: string | null;
-  currentProfile: Profile | null;
-  profiles: Profile[];
   isProfileLoaded: boolean;
-  encryptionKey: CryptoKey | null;
-
-  loadProfile: (profileId: string, password?: string) => Promise<void>;
-  createProfile: (name: string, password?: string, avatarEmoji?: string) => Promise<string>;
-  deleteProfile: (profileId: string) => Promise<void>;
-  switchProfile: (profileId: string, password?: string) => Promise<void>;
-  updateProfile: (updates: Partial<Pick<Profile, "name" | "avatarEmoji">>) => Promise<void>;
-
   savedQueriesVersion: number;
   bumpSavedQueriesVersion: () => void;
+  loadProfile: (profileId: string) => Promise<void>;
 }
 
 export interface LakehouseSlice {
@@ -490,7 +314,6 @@ export interface LakehouseSlice {
 //
 
 export type DuckStoreState = DuckdbSlice &
-  ConnectionSlice &
   QuerySlice &
   SchemaSlice &
   TabSlice &
