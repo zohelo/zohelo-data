@@ -50,7 +50,8 @@ A load with rejected files still ends successfully (`observed`).
 - Then each is in Bronze or rejected with a reason (stated rule, `docs/playbook.md`)
 
 Evidence: `ingestion/common/lineage.py` `main()`, used by 136 sources. **The code does not enforce the rule**: it counts
-`latest_unexplained` and prints it, but only superseded versions left in Bronze make the step fail. See Q1.
+`latest_unexplained` and prints it, but only superseded versions left in Bronze make the step fail.
+Owner, 22 Dec 2026 (`confirmed`): the step must fail in that case (#3720).
 
 ## BR-07 One version or all versions, declared `observed`
 - Given a new version of a file
