@@ -9,6 +9,7 @@ landing.extract  two bulk_file entities per gdelt_query row of warehouse/seeds/t
                  refused for long stretches (Dev probe 42785760450), so the run is best effort: it starts at a
                  different topic each day, stops after 3 refused files in a row or 40 minutes, and reports the
                  rest as deferred (gold.topic_quality shows topics whose volume is stale).
+landing.inspect   what Landing holds per entity (no requests)
 landing.verify   every receipt has its file (bulk_file pattern)
 """
 
@@ -92,10 +93,16 @@ def extract(landing_root: str = "01_landing", todo: list[dict] | None = None) ->
     return 0
 
 
+def _inspect(p) -> int:
+    from ingestion.to_landing.patterns import seeded
+
+    return seeded.inspect(SOURCE, specs(check_held=False))
+
+
 def _verify(p) -> int:
     from ingestion.to_landing.patterns import bulk_file
 
     return bulk_file.main(SOURCE, "verify", specs=specs(check_held=False))
 
 
-ACTIVITIES = {"landing.extract": _extract, "landing.verify": _verify}
+ACTIVITIES = {"landing.inspect": _inspect, "landing.extract": _extract, "landing.verify": _verify}

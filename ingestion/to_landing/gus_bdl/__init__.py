@@ -1,6 +1,7 @@
 """GUS BDL → Landing (docs/landing.md). Entity = subgroup (P####), version = its lastUpdate.
 
 landing.inspect   inspect.py: subgroups' lastUpdate (BDL API) vs Landing → current / stale / missing
+landing.verify    verify.py: every receipt has its file, in Landing or the Archive
 landing.extract   metadata.py: variables of every subgroup with data, as API pages (resumable);
                   the filter selects subgroups (globs); "units" in the filter also lands the unit list.
                   "web" in the filter runs web_export.py instead: subgroups missing from Landing,
@@ -27,6 +28,12 @@ def _inspect(p) -> int:
         return 0
     tokens = [x for x in raw if x not in ("web", "split", "packages", "api")]
     return inspect.main([x for x in tokens if x])
+
+
+def _verify(p) -> int:
+    from ingestion.to_landing.gus_bdl import verify
+
+    return verify.main()
 
 
 API_RUNS_KEY = "_control/gus_bdl/api_runs.json"  # lakehouse bucket: when the last API step started
@@ -190,4 +197,4 @@ def _extract(p) -> int:
     return metadata.main(args + (["--units"] if "units" in tokens else []))
 
 
-ACTIVITIES = {"landing.inspect": _inspect, "landing.extract": _extract}
+ACTIVITIES = {"landing.inspect": _inspect, "landing.extract": _extract, "landing.verify": _verify}

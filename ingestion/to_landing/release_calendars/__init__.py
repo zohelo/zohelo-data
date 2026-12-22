@@ -9,6 +9,7 @@ landing.extract  one bulk_file entity per calendar page or window, built here fr
                  ecb_meetings              ECB Governing Council meeting calendar (HTML)
                  One request per page and run, 1 second apart (ECB robots.txt asks for a 5-second crawl delay:
                  its two pages come last, 5 seconds apart). A page that is unchanged is not written again.
+landing.inspect   what Landing holds per entity (no requests)
 landing.verify   every receipt has its file (bulk_file pattern)
 NBP (MPC meetings, publication calendar) and the Ministry of Finance are parked: nbp.pl answers automated clients
 with a bot-protection page, www.gov.pl refuses connections from GitHub runners (Dev probe 42784902820); the seed
@@ -84,10 +85,16 @@ def landed_specs(landing_root: str = "01_landing") -> list[dict]:
     return [{"entity": e} for e in sorted(entities)]
 
 
+def _inspect(p) -> int:
+    from ingestion.to_landing.patterns import seeded
+
+    return seeded.inspect(SOURCE, specs())
+
+
 def _verify(p) -> int:
     from ingestion.to_landing.patterns import bulk_file
 
     return bulk_file.main(SOURCE, "verify", specs=landed_specs())
 
 
-ACTIVITIES = {"landing.extract": _extract, "landing.verify": _verify}
+ACTIVITIES = {"landing.inspect": _inspect, "landing.extract": _extract, "landing.verify": _verify}

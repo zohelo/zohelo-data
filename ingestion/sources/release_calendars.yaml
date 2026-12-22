@@ -35,4 +35,4 @@ bronze_latest_only: true   # policy #822/#845: a Bronze load removes superseded 
 # Refresh policy for all layers (owner decision #875): about 55 small pages; Silver rebuilt in full.
 refresh: {mode: full, decided: "#875"}
 
-activities: [landing.extract, landing.verify, bronze.load, bronze.verify, landing.archive, archive.prune]
+activities: [landing.inspect, landing.extract, landing.verify, bronze.load, bronze.verify, landing.archive, archive.prune]
