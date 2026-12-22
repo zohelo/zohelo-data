@@ -6,13 +6,16 @@
 {% materialization table, adapter="duckdb", supported_languages=['sql'] %}
   {%- set existing = load_cached_relation(this) -%}
   {%- set target_relation = this.incorporate(type='table') -%}
+  {{ run_hooks(pre_hooks, inside_transaction=False) }}
+  {{ run_hooks(pre_hooks, inside_transaction=True) }}
 
   {% if existing is not none and existing.is_table and same_shape_for_replace(existing, compiled_code) %}
     {% call statement('main', auto_begin=False) -%}
       begin transaction;
       delete from {{ existing }};
-      insert into {{ existing }} ({{ compiled_code }}
-      );
+      insert into {{ existing }}
+      {{ compiled_code }}
+      ;
       commit;
     {%- endcall %}
   {% else %}
@@ -34,7 +37,10 @@
     {{ drop_relation_if_exists(backup) }}
   {% endif %}
 
+  {{ run_hooks(post_hooks, inside_transaction=True) }}
   {% do persist_docs(target_relation, model) %}
+  {{ adapter.commit() }}
+  {{ run_hooks(post_hooks, inside_transaction=False) }}
   {{ return({'relations': [target_relation]}) }}
 {% endmaterialization %}
 
