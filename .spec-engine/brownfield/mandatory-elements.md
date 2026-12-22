@@ -97,7 +97,7 @@ Measured in `silver/gaps.md`. Gaps: #3725 (S2, S5); S4 is closed table by table.
 Measured in `gold/gaps.md`. Gaps: #3732 (G1-G3, K5). K6 is settled source by source when a website needs the indicator.
 A KPI is published, not draft, when a script finds it meets K1 to K6 (#3733).
 
-## For running the platform (proposed `inferred`)
+## For running the platform (`confirmed` by the owner, 22 Dec 2026)
 | # | Element |
 |---|---|
 | O1 | Every job has a time limit |
@@ -107,4 +107,14 @@ A KPI is published, not draft, when a script finds it meets K1 to K6 (#3733).
 | O5 | Destructive scripts only report unless told to apply |
 | O6 | A spending limit is in force before scheduled runs are switched on (not met, #3697) |
 
-O1 to O4 are measured in `operations/gaps.md`.
+O1 to O4 are measured in `operations/gaps.md`. Gaps: #3738 (O4), #3697 (O6).
+
+## For the data portal (proposed `inferred`)
+| # | Element |
+|---|---|
+| W1 | Data routes need a signed-in, allowed account |
+| W2 | The API only reads |
+| W3 | Lint, type check and build before merge |
+| W4 | Accessibility check before merge |
+
+All four are met by the code (`data-portal/gaps.md`).

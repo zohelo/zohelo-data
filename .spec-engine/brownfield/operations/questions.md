@@ -1,5 +1,5 @@
-# Running the platform: open questions
+# Running the platform: questions
 
-| # | Question | Status |
+| # | Question | Owner's answer (22 Dec 2026) `confirmed` |
 |---|---|---|
-| Q1 | Is the proposed list (O1 to O6) right? | open |
+| Q1 | Is the proposed list (O1 to O6) right? | Approved (gaps: #3738, #3697) |
