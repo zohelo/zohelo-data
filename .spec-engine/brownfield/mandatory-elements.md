@@ -81,7 +81,7 @@ All 148 sources meet B1 to B7 by declaration and code (`loading/gaps.md`). B8 is
 
 Measured in `silver/gaps.md`. Gaps: #3725 (S2, S5); S4 is closed table by table.
 
-## For every Gold table and published KPI (proposed `inferred`)
+## For every Gold table and published KPI (`confirmed` by the owner, 22 Dec 2026)
 | # | Element |
 |---|---|
 | G1 | The table has a description |
@@ -94,4 +94,5 @@ Measured in `silver/gaps.md`. Gaps: #3725 (S2, S5); S4 is closed table by table.
 | K5 | The KPI has a metric definition |
 | K6 | The KPI has a source with a settled licence |
 
-Measured in `gold/gaps.md`.
+Measured in `gold/gaps.md`. Gaps: #3732 (G1-G3, K5). K6 is settled source by source when a website needs the indicator.
+A KPI is published, not draft, when a script finds it meets K1 to K6 (#3733).

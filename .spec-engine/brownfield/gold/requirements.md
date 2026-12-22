@@ -35,7 +35,8 @@ Evidence: `docs/model.md` "Fact kinds", `docs/published.md` "Units" (D33). Enfor
 - Then none of its numbers is in them
 
 Evidence: `docs/published.md` "Licence gate" (O37), `publish.py` `licence_gated()`. Enforced by: code.
-106 of 306 KPIs have no mapped source with a settled licence (`gaps.md` K6). See Q1.
+106 of 306 KPIs have no mapped source with a settled licence (`gaps.md` K6).
+Owner, 22 Dec 2026 (`confirmed`): a licence is settled when a website needs the indicator.
 
 ## GP-05 Published files are checked `observed`
 - Given a published file
@@ -51,4 +52,5 @@ and map files have no such schema check on writing (`inferred` from the calls fo
 - Then the newer contract (v2) includes it whatever its status, marked `draft` or `published`; v1 includes only `published`
 
 Evidence: `docs/published.md` (O37), `publish.py`. 299 of 306 KPIs are `draft`. What a KPI needs to become
-`published` is not written down (`inferred`). See Q3.
+`published` is not written down (`inferred`).
+Owner, 22 Dec 2026 (`confirmed`): a script works it out from K1 to K6 (#3733).
