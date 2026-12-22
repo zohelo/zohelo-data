@@ -19,7 +19,6 @@ summary (all builds).
 from __future__ import annotations
 
 import json
-import os
 from pathlib import Path
 import subprocess
 import time
@@ -220,10 +219,11 @@ def _dbt(command: list[str]) -> tuple[int, list[dict], str]:
     import shutil
 
     from ingestion.common import catalog_budget, r2
+    from warehouse import changed
 
     started = time.time()
     shutil.rmtree(HTTP_LOG, ignore_errors=True)
-    env = {**os.environ, catalog_budget.HTTP_LOG_ENV: str(HTTP_LOG)}
+    env = {**changed.dbt_env(), catalog_budget.HTTP_LOG_ENV: str(HTTP_LOG)}
     completed = subprocess.run(command, cwd=PROJECT, env=env, text=True, capture_output=True)
     print(completed.stdout[-20000:], completed.stderr[-5000:], sep="\n", flush=True)
     results = []

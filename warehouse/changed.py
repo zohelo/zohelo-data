@@ -71,6 +71,7 @@ from __future__ import annotations
 from collections.abc import Iterable
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -126,6 +127,12 @@ BASE_FILES = "zohelo.base_files"
 FILE_GROWTH_LIMIT = 64
 
 
+def dbt_env() -> dict[str, str]:
+    """The environment of a dbt command. dbt runs in warehouse/, where a relative PYTHONPATH (the workflows set ".")
+    no longer reaches the repository, and the DuckDB log plugin imports `ingestion` and `warehouse`."""
+    return {**os.environ, "PYTHONPATH": str(PROJECT.parent)}
+
+
 def manifest(target: str = "prod") -> dict[str, Any]:
     """dbt's manifest of the project, freshly parsed (no database access)."""
     command = [
@@ -139,7 +146,7 @@ def manifest(target: str = "prod") -> dict[str, Any]:
         str(PROJECT),
         "--no-partial-parse",
     ]
-    completed = subprocess.run(command, cwd=PROJECT, text=True, capture_output=True)
+    completed = subprocess.run(command, cwd=PROJECT, env=dbt_env(), text=True, capture_output=True)
     if completed.returncode != 0:
         raise RuntimeError(f"dbt parse failed: {completed.stdout[-1500:]} {completed.stderr[-500:]}")
     return json.loads((PROJECT / "target" / "manifest.json").read_text())
