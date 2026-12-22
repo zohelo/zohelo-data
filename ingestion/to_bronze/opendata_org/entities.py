@@ -173,6 +173,7 @@ def _silver(out, m, bronze_source, local_bronze, sha, model, recipe, digests, wo
             bronze_source,
             silver,
             not_null=("entity", "record_id"),
+            unique_key=("entity", "record_id"),
             memory_limit="3GB",
             temp_directory=str(work_dir),
         )

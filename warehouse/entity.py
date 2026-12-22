@@ -56,6 +56,7 @@ def apply(
     not_null: tuple[str, ...] = (),
     same_rows: bool = True,
     unique_key: tuple[str, ...] = (),
+    unique_max_rows: int = 0,
     reject_if: str = "",
     lookups: dict[str, str | list[str]] | None = None,
     memory_limit: str = "10GB",
@@ -71,7 +72,8 @@ def apply(
     other models first, in order, and keeps each result as a table the model can read: a small lookup
     made from the input is then known to be small when the model's joins are planned. A lookup is one
     Parquet file or a list of them (the files of the entity in another table). ``replace`` (text -> text) is
-    applied to the model's SQL before it runs (not to the ``prepare`` steps); each text must occur in it."""
+    applied to the model's SQL before it runs (not to the ``prepare`` steps); each text must occur in it.
+    ``unique_max_rows`` skips the ``unique_key`` check for a larger output (0: always check)."""
     sql = (MODELS / f"{model}.sql").read_text(encoding="utf-8")
     for old, new in (replace or {}).items():
         if old not in sql:
@@ -100,6 +102,8 @@ def apply(
         bronze_rows = con.execute(f"SELECT count(*) FROM {source_view}").fetchone()[0]
         checks = ", ".join([f"count(*) FILTER (WHERE {c} IS NULL)" for c in not_null] or ["0"])
         rows, *nulls = con.execute(f"SELECT count(*), {checks} FROM read_parquet('{target}')").fetchone()
+        if unique_max_rows and rows > unique_max_rows:
+            unique_key = ()  # too large to check in memory
         keys = (
             con.execute(
                 f"SELECT count(*) FROM (SELECT DISTINCT {', '.join(unique_key)} FROM read_parquet('{target}'))"

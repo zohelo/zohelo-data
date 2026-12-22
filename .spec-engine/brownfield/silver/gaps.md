@@ -5,15 +5,13 @@ Element list: `../mandatory-elements.md`. A check finds the thing in the files; 
 | # | Element | Checked | Missing |
 |---|---|---|---|
 | S1 | Has a SQL model | 248 | 0 |
-| S2 | Grain checked for duplicates | 248 | 9 |
+| S2 | Grain checked for duplicates | 248 | 0 |
 | S3 | Key columns checked for empty values | 248 | 0 |
 | S4 | Carries the raw file's SHA-256 | 248 | 35 |
 | S5 | States what one row is | 248 | 7 |
 | S6 | Has a row ceiling or is incremental or per entity | 248 | 0 |
 
-## S2. Grain checked for duplicates: 9 missing
-
-`dbw_observations`, `eurostat_codes`, `eurostat_dimensions`, `eurostat_observations`, `opendata_locations`, `opendata_organizations`, `opendata_people`, `prg_units`, `wdi_observations`
+## S2. Grain checked for duplicates: none missing
 
 ## S4. Carries the raw file's SHA-256: 35 missing
 

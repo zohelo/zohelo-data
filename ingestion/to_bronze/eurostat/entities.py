@@ -52,6 +52,8 @@ BRONZE_PREFIX = "02_bronze/eurostat/observations/"
 SILVER_PREFIX = "03_silver/eurostat/observations/"
 SILVER_MODEL = "eurostat_observations"
 STATS = [ENTITY, "raw_sha256"]
+# The grain check reads all keys at once: a 3.6 billion row dataset ran out of memory (Dev, 22 Dec 2026)
+UNIQUE_MAX_ROWS = 30_000_000
 COMMIT_EVERY = 200  # datasets
 COMMIT_SECONDS = 600
 BIG_BYTES = 50 << 20  # Landing files above this decode alone, with the full memory limit
@@ -198,6 +200,8 @@ def work(
                 str(local_bronze) if local_bronze else out["bronze"],
                 silver,
                 not_null=("dataset_id", "time_period"),
+                unique_key=("dataset_id", "freq_code", "unit_code", "geo_code", "time_period", "breakdown_codes"),
+                unique_max_rows=UNIQUE_MAX_ROWS,
                 memory_limit=memory,
                 temp_directory=str(work_dir),
             )
