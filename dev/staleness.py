@@ -46,22 +46,20 @@ VARIANTS = {
 if __name__ == "__main__":
     cat = catalog()
     cat.create_namespace_if_not_exists("zz_dev_probe")
-    for label, option in (("plain", ""), ("cached", ", max_table_staleness '1 hour'")):
-        for name, statements in VARIANTS.items():
-            con = connect(option)
-            try:
-                con.execute(f"create table if not exists {NS}.t as {SELECT}")
-                before = count(con)
-                for s in statements:
-                    con.execute(s)
-                rows = con.execute(f"select count(*) from {NS}.t").fetchone()[0]
-                after = count(con)
-                diff = {k: v - before.get(k, 0) for k, v in after.items() if v - before.get(k, 0)}
-                annotate("notice", f"{label} {name}", {"total": sum(diff.values()), "rows": rows, "diff": diff})
-            except Exception as error:
-                annotate("error", f"{label} {name}", {"error": str(error)[:300]})
-            finally:
-                con.close()
-                for ident in cat.list_tables("zz_dev_probe"):
-                    cat.purge_table(ident)
+    con = connect("")
+    con.execute(f"create table {NS}.t as select range as id, 'x' || range as name from range(300000)")
+    for i in range(4):
+        if i:
+            con.execute(f"begin; delete from {NS}.t; insert into {NS}.t select range + {i}, 'y' from range(300000); commit;")
+        t = cat.load_table(("zz_dev_probe", "t"))
+        summary = t.current_snapshot().summary
+        files = t.inspect.files()
+        annotate("notice", f"round {i}", {
+            "rows": con.execute(f"select count(*), min(id) from {NS}.t").fetchone(),
+            "live_files": files.column("content").to_pylist(),
+            "summary": {k: summary[k] for k in summary.additional_properties if "total" in k or "deleted" in k},
+            "op": str(summary.operation), "snapshots": len(t.metadata.snapshots), "format": t.format_version})
+    con.close()
+    for ident in cat.list_tables("zz_dev_probe"):
+        cat.purge_table(ident)
     cat.drop_namespace("zz_dev_probe")
