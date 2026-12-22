@@ -16,7 +16,7 @@ def build(project: Path, label: str) -> None:
     log.mkdir()
     env = {**os.environ, "PYTHONPATH": str(ROOT), cb.HTTP_LOG_ENV: str(log)}
     out = subprocess.run(["dbt", "build", "--target", "trial", "--project-dir", str(project), "--profiles-dir",
-                          str(project), "--threads", "2"], cwd=project, env=env, text=True, capture_output=True)
+                          str(project), "--threads", "1"], cwd=project, env=env, text=True, capture_output=True)
     shapes = cb.logged_requests(log)
     cat = catalog()
     state = {}
@@ -43,10 +43,10 @@ if __name__ == "__main__":
         build(project, "create")
         build(project, "replace in place")
         build(project, "replace again")
-        (project / "models" / "stale_b.sql").write_text("select id, error('boom') as v from {{ ref('stale_a') }}")
+        (project / "models" / "stale_b.sql").write_text("select id, case when id > 5 then error('boom') else v end as v from {{ ref('stale_a') }}")
         build(project, "one model fails")
-        (project / "models" / "stale_b.sql").write_text("select id from {{ ref('stale_a') }}")
-        build(project, "columns changed")
+        (project / "models" / "stale_b.sql").write_text("select * from {{ ref('stale_a') }}")
+        build(project, "recovered")
     finally:
         cat = catalog()
         for ident in cat.list_tables("zz_dbt_trial"):
