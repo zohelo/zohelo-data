@@ -2,6 +2,10 @@ version: 2
 models:
   - name: kpi_dimension
     description: Catalogue - the dimensions each KPI offers, per measure and source, with members and date range.
+    tests:
+      - gold_grain:
+          arguments:
+            columns: [kpi_key, measure_key, dimension_key]
     columns:
       - name: kpi_key
         tests: [not_null, {relationships: {arguments: {to: ref('kpi'), field: kpi_key}}}]

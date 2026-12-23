@@ -6,26 +6,14 @@ Build stages and subject facts count as checked: `warehouse/tests/fact_grain*.sq
 | # | Element | Checked | Missing |
 |---|---|---|---|
 | G1 | Gold table has a description | 287 | 0 |
-| G2 | Gold table is checked for duplicates | 287 | 7 |
-| G3 | Gold table has at least one data test | 287 | 2 |
+| G2 | Gold table is checked for duplicates | 287 | 0 |
+| G3 | Gold table has at least one data test | 287 | 0 |
 | K1 | KPI has a definition in English and Polish | 306 | 0 |
 | K2 | KPI has a unit | 306 | 0 |
 | K3 | KPI has a subgroup | 306 | 0 |
 | K4 | KPI has a mapped source | 306 | 0 |
-| K5 | KPI has a metric definition | 306 | 118 |
+| K5 | KPI has a metric definition | 306 | 0 |
 | K6 | KPI has a source with settled licence | 306 | 105 |
-
-## G2. Gold table is checked for duplicates: 7 missing
-
-`kpi`, `kpi_dimension`, `kpi_measure`, `poc_build_check`, `poc_grain_check`, `poc_map_geography`, `poc_measure_dimensions`
-
-## G3. Gold table has at least one data test: 2 missing
-
-`poc_build_check`, `poc_grain_check`
-
-## K5. KPI has a metric definition: 118 missing
-
-`active_pharmaceutical_wholesalers`, `active_pharmacies`, `address_points`, `air_no2_daily`, `air_no2_daily_verified`, `air_no2_monthly_verified`, `air_o3_daily`, `air_o3_daily_verified`, `air_o3_monthly_verified`, `air_passenger_operations`, `air_passengers`, `air_pm10_daily`, `air_pm10_daily_verified`, `air_pm10_monthly_verified`, `air_pm25_daily`, `air_pm25_daily_verified`, `air_pm25_monthly_verified`, `air_so2_daily`, `air_so2_daily_verified`, `air_so2_monthly_verified`, `atms_number`, `bank_cet1_ratio`, `bank_nonfinancial_deposits`, `bank_total_assets`, `bank_total_capital_ratio`, `banknotes_coins_in_circulation`, `broadband_100mbps_points`, `broadband_coverage_points`, `broadband_gigabit_points`, `broadband_no_coverage_share`, `building_permit_decisions`, `bzp_contract_value`, `bzp_notices`, `card_transactions_number`, `card_transactions_value`, `ceidg_active_entries`, `chickenpox_incidence`, `childbirth_hospitalisations`, `core_inflation_net_administered`, `core_inflation_net_volatile`, `core_inflation_trimmed_mean`, `covid_deaths`, `covid_fully_vaccinated_share`, `covid_new_cases`, `credit_standards_consumer_loans`, `credit_standards_housing_loans`, `currency_in_circulation`, `direct_payments_paid`, `doctors_working`, `european_patent_applications`, `european_patents_granted`, `exam8_english`, `exam8_mathematics`, `exam8_polish`, `food_samples_disqualified_share`, `foreign_insured_persons`, `gas_entry_flow_daily`, `gas_entry_flow_monthly`, `gas_exit_flow_daily`, `gas_exit_flow_monthly`, `hip_replacements`, `hospital_beds`, `hospital_inpatients`, `household_deposits`, `household_loans`, `household_net_financial_worth`, `imports_services`, `inflation_expectations_firms`, `investment_funds_net_assets`, `knee_replacements`, `krus_pension_avg`, `local_gov_balance`, `local_gov_debt`, `local_gov_expenditure`, `local_gov_revenue`, `measles_incidence`, `medicinal_products_registered`, `monetary_gold_volume`, `money_supply_m1`, `money_supply_m3`, `nfc_deposits`, `nfc_loans`, `nfz_agreements`, `nfz_contracted_amount`, `nfz_contracted_providers`, `nfz_pharmacy_patient_payment`, `nfz_pharmacy_refund`, `nfz_reimbursed_packages`, `nurses_working`, `offence_detection_rate`, `official_reserve_assets`, `payment_cards_in_issue`, `pertussis_incidence`, `pharmacist_prescriptions`, `pharmacy_covid_vaccinated_persons`, `phc_declared_persons`, `pisa_mathematics`, `pisa_reading`, `pisa_science`, `ppk_net_assets`, `prison_occupancy_rate`, `prison_population`, `pupils_school_nurse_active_care`, `recorded_offences`, `refugees_hosted`, `reserve_requirement_ratio`, `reserves_predetermined_drains`, `road_rest_areas`, `scheduled_transit_trips`, `sick_leave_days`, `state_budget_balance`, `state_treasury_debt`, `stroke_unit_hospitalisations`, `teryt_localities`, `teryt_territorial_units`, `wheat_export_price_fob`, `zus_contribution_payers`, `zus_insured_persons`
 
 ## K6. KPI has a source with settled licence: 105 missing
 

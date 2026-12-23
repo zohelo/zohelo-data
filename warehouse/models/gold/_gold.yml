@@ -34,6 +34,10 @@ models:
         description: True for a row added for a key a fact holds and the dimension does not (none yet).
   - name: poc_map_geography
     description: Every source geography code → geography_key (unmatched → _X, matched = false).
+    tests:
+      - gold_grain:
+          arguments:
+            columns: [source_system, source_code]
     columns:
       - name: source_code
         tests: [not_null]
@@ -268,6 +272,10 @@ models:
       Which dimensions each activated measure offers (geography levels, time, breakdowns with members). Time members
       are the measure's frequencies in dim_measure (#3649; tests/dim_series_measure_frequencies.sql warns on the
       measures whose series stand in two frequencies).
+    tests:
+      - gold_grain:
+          arguments:
+            columns: [measure_key, dimension]
     columns:
       - name: measure_key
         tests: [not_null, {relationships: {arguments: {to: ref('poc_dim_measure'), field: measure_key}}}]
@@ -393,6 +401,10 @@ models:
         tests: [{accepted_values: {arguments: {values: ['rook', 'queen']}}}]
   - name: poc_build_check
     description: Per activated block — rows, series, unmatched geography, dates, flags; read after every build.
+    tests:
+      - gold_grain:
+          arguments:
+            columns: [source_system, block_id]
   - name: poc_build_bdl
     description: >-
       Build stage — GUS BDL observations in the common shape, one row per series and period.
@@ -480,3 +492,7 @@ models:
   - name: poc_grain_check
     description: >-
       Duplicate series and period rows of the build stages, one row per duplicated key with the source codes behind it. Empty when the grain holds.
+    tests:
+      - gold_grain:
+          arguments:
+            columns: [source_system, block_id]
