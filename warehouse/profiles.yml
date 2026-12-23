@@ -6,7 +6,9 @@ zohelo:
     prod: &r2
       type: duckdb
       path: ":memory:"
-      threads: 4
+      # Two models at a time: four shared the memory limit and ran out on the GTFS tables, and their commits drew the
+      # catalog's HTTP 429 rate limit (builds of 22 and 23 December 2026).
+      threads: 2
       schema: main
       # Large inserts (Eurostat Silver batches) need not keep source order; without it
       # DuckDB streams instead of buffering to its temp directory.

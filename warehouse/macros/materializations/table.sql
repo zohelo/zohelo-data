@@ -3,13 +3,14 @@
    instead of being built under a temporary name, renamed twice and dropped (about 18). Deletes are copy-on-write,
    so the old files leave the table whole and no delete files pile up; a table without that property, or with other
    columns, is rebuilt under a temporary name as before, and gets the property. #}
-{% materialization table, adapter="duckdb", supported_languages=['sql'] %}
+{% materialization table, adapter="duckdb", supported_languages=['sql', 'python'] %}
+  {%- set language = model['language'] -%}
   {%- set existing = load_cached_relation(this) -%}
   {%- set target_relation = this.incorporate(type='table') -%}
   {{ run_hooks(pre_hooks, inside_transaction=False) }}
   {{ run_hooks(pre_hooks, inside_transaction=True) }}
 
-  {% if existing is not none and existing.is_table and same_shape_for_replace(existing, compiled_code) %}
+  {% if existing is not none and existing.is_table and language == 'sql' and same_shape_for_replace(existing, compiled_code) %}
     {% call statement('main', auto_begin=False) -%}
       begin transaction;
       delete from {{ existing }};
@@ -23,12 +24,19 @@
     {%- set backup = make_backup_relation(target_relation, 'table' if existing is none else existing.type) -%}
     {{ drop_relation_if_exists(load_cached_relation(intermediate)) }}
     {{ drop_relation_if_exists(load_cached_relation(backup)) }}
-    {% call statement('main') -%}
-      create table {{ intermediate }}
-      with ('write.delete.mode' = 'copy-on-write', 'write.update.mode' = 'copy-on-write')
-      as ({{ compiled_code }}
-      );
-    {%- endcall %}
+    {% if language == 'python' %}
+      {# a Python model writes its own table; it is never replaced in place #}
+      {% call statement('main', language=language) -%}
+        {{- create_table_as(False, intermediate, compiled_code, language) }}
+      {%- endcall %}
+    {% else %}
+      {% call statement('main') -%}
+        create table {{ intermediate }}
+        with ('write.delete.mode' = 'copy-on-write', 'write.update.mode' = 'copy-on-write')
+        as ({{ compiled_code }}
+        );
+      {%- endcall %}
+    {% endif %}
     {% if existing is not none %}
       {{ adapter.rename_relation(existing, backup) }}
     {% endif %}
