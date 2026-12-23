@@ -170,3 +170,143 @@ Evidence: `warehouse/publish.py:271`, decision O37.
 - And the latest-only gate applies exactly to those with `bronze_latest_only: true`
 
 Evidence: `ingestion/common/lineage.py:26-46`. Enforced by: code.
+
+## 5. Further rules (audit 2, 23 Dec 2026)
+
+## SD-DEC-10 Source id and reserved names `observed`
+- Given a declaration file name
+- When it is checked
+- Then the id is lower-case letters, digits and `_` and is not a reserved id (the id is free text in the Pipeline input and names the concurrency group)
+
+Evidence: `run.py` `config_problems()`. Enforced by: `run.py schedule --check`.
+
+## SD-DEC-11 Manual-drop file declarations `observed`
+- Given a bulk file declared with `manual`
+- When it is checked
+- Then `manual` is a non-empty file-name pattern without `/`
+- And the same file declares none of `years`, `url_date`, `probe`, `version`
+
+Evidence: `run.py` `config_problems()`, decision D43. Enforced by: `run.py schedule --check`.
+
+## SD-DEC-12 Bulk file options `observed`
+- Given a bulk file entry
+- When it is checked
+- Then `url_from` has `page` and `pattern`, and `pick` is `first` or `last`
+- And `format` is zip, gzip, 7z, json or raw
+- And `url_date` needs `{date}` in the URL; `version` is last_modified or ingested; `probe` is head or get
+
+Evidence: `run.py` `config_problems()`. Enforced by: `run.py schedule --check`. The downloader also knows `pdf`, which the check does not allow and no declaration uses.
+
+## SD-DEC-13 Yearly entities `observed`
+- Given a bulk file declared with `years: {from: Y}`
+- When its files are listed
+- Then there is one entity `<entity>_<year>` for every year from Y to the current year in Warsaw, with `{year}` filled into the URL or page
+- And the current year is optional: it is skipped while its page or file does not exist
+
+Evidence: `ingestion/to_landing/patterns/bulk_file.py` `expand_years()`. Enforced by: code.
+
+## SD-DEC-14 Page readers declare robots checking `observed`
+- Given a source whose code reads web pages (HTML parsing, page links, report lists, GUS publications)
+- When the declaration is checked
+- Then it declares `reads_pages: true`
+
+Evidence: `run.py` `PAGE_READER`, `reads_pages()` (#3716). Enforced by: `run.py schedule --check`. Detection is a text search of the source package, so another way of reading a page would not be seen (`inferred`).
+
+## SD-DEC-15 Excluded entities carry a reason `observed`
+- Given `extraction.excluded`
+- When it is checked
+- Then each item has an `id` and a `reason`
+
+Evidence: `run.py` `config_problems()`. Enforced by: `run.py schedule --check`.
+
+## SD-DEC-16 Seeded entities `observed`
+- Given a source whose entities come from `warehouse/seeds/topic_signal.csv`
+- When its files are listed
+- Then each row of the signal kind gives one entity
+- And two rows giving the same entity is an error
+
+Evidence: `ingestion/to_landing/patterns/seeded.py`. Enforced by: code.
+
+## SD-SCH-01 Cron entries `observed`
+- Given a schedule entry with `cron`
+- When it is read
+- Then it has 5 UTC fields (lists, ranges, steps; weekday 7 = Sunday); a value out of range is a problem
+- And day of month and weekday must both match
+
+Evidence: `ingestion/common/scheduler.py` `parse()`, `matches()`. Enforced by: `run.py schedule --check`.
+
+## SD-SCH-02 Release entries `observed`
+- Given a schedule entry with `release`
+- When it is read
+- Then its slots are the `release_at` times of the matching rows of `warehouse/seeds/release_calendar.csv` plus `after_minutes` (0 to 1440)
+- And an entry matching no row is a problem
+
+Evidence: `ingestion/common/scheduler.py` `release_times()` (#1096). Enforced by: `run.py schedule --check`.
+
+## SD-SCH-03 Weekly limit until production use `observed`
+- Given all declared schedules
+- When they are validated
+- Then at most one run past Landing per source falls in any 7 days
+- And Landing-only runs are not limited
+- And one source may not mix release and cron entries past Landing
+
+Evidence: `ingestion/common/scheduler.py` `weekly_problems()`, decision O46. Enforced by: `run.py schedule --check`.
+
+## SD-SCH-04 Due window `observed`
+- Given a scheduler run
+- When it looks for due slots
+- Then it covers the minutes after the previous scheduler run was queued up to its own queue time, in chunks of at most 360 minutes
+- And if no previous run can be found it covers the last 60 minutes
+- And a cancelled scheduler run does not count as covering its minutes
+
+Evidence: `ingestion/common/scheduler.py` `window()`, `_windows()` (#839, #3810). Enforced by: code.
+
+## SD-SCH-05 Catch-up of missed periodic slots `observed`
+- Given a weekly, monthly or release slot with no successful run since
+- When the scheduler runs
+- Then the run is dispatched again, at most twice per slot
+- And a dispatch request is never repeated after a lost answer; a GitHub read is retried twice after 429, 5xx or a network error
+
+Evidence: `ingestion/common/scheduler.py` `CATCH_UP_ATTEMPTS`, `_read()`. Enforced by: code.
+
+## SD-SCH-06 Parallel jobs `observed`
+- Given a schedule entry with `parallel_jobs`
+- When it is validated and dispatched
+- Then the value is 1 to 8 and is passed to the run
+
+Evidence: `ingestion/common/scheduler.py` `validate()`, `_inputs()`.
+
+## SD-SCH-07 Next run is published `observed`
+- Given a scheduled source
+- When next runs are computed
+- Then the next slot is reported as UTC time; an empty schedule has none
+
+Evidence: `ingestion/common/scheduler.py` `next_runs()`.
+
+## SD-REG-06 Register reader `observed`
+- Given the register folder
+- When code reads it
+- Then entries are returned one per file in file-name order, from files only
+
+Evidence: `ingestion/common/register.py`.
+
+## SD-REG-07 Backlog issues follow the register `inferred`
+- Given register entries and `.github/backlog/`
+- When the backlog is synchronised
+- Then source issues are generated from these files, so a change to a generated issue is made in the files, not in the issue
+
+Evidence: `ops/backlog_sync.py` (owned by operations; cited because it limits how source issues change). Issue text below the notes marker is kept.
+
+
+## Code paths and covering requirements
+
+| Path | Requirements |
+|---|---|
+| `ingestion/common/lineage.py` | SD-LIN-01 |
+| `ingestion/common/register.py` | SD-REG-06, SD-REG-01 |
+| `ingestion/common/scheduler.py` | SD-SCH-01, SD-SCH-02, SD-SCH-03, SD-SCH-04, SD-SCH-05, SD-SCH-06, SD-SCH-07 |
+| `ingestion/register/*.yaml` | SD-REG-01, SD-REG-02, SD-REG-03, SD-REG-04, SD-REG-05, SD-DEC-01, SD-LIC-01 |
+| `ingestion/sources/*.yaml` | SD-DEC-01, SD-DEC-02, SD-DEC-03, SD-DEC-04, SD-DEC-05, SD-DEC-06, SD-DEC-07, SD-DEC-08, SD-DEC-09, SD-LIN-01 |
+| `ingestion/to_landing/patterns/bulk_file.py` | SD-DEC-13 |
+| `ingestion/to_landing/patterns/seeded.py` | SD-DEC-16 |
+| `run.py` | SD-DEC-10, SD-DEC-11, SD-DEC-12, SD-DEC-14, SD-DEC-15, SD-DEC-02, SD-DEC-03, SD-DEC-04, SD-DEC-05, SD-DEC-06 |
