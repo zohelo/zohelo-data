@@ -32,4 +32,3 @@
 | `warehouse/seeds` | 21 | done | shared |
 | `warehouse/tests` | 280 | done | shared |
 | `ingestion` | 1 | done | shared |
-| `warehouse/dimensions` | 41 | done | shared |

@@ -38,16 +38,6 @@ export interface CatalogMetric {
   type?: string | null;
 }
 
-export interface CatalogDimension {
-  name: string;
-  kind?: string | null;
-  status?: string | null;
-  description: string;
-  grain?: string | null;
-  used_by: string[];
-  registry: string;
-}
-
 export interface DataCatalog {
   generated_at: string;
   about: string;
@@ -55,7 +45,6 @@ export interface DataCatalog {
   sources: CatalogSource[];
   tables: CatalogTable[];
   metrics: CatalogMetric[];
-  dimensions: CatalogDimension[];
 }
 
 export const fetchDataCatalog = async (signal?: AbortSignal): Promise<DataCatalog> => {
