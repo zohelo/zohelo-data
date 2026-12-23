@@ -12,7 +12,8 @@ from ingestion.common.report import annotate
 
 
 def main() -> int:
-    from ingestion.common import bulk_bronze, bulk_file
+    from ingestion.common import bulk_bronze
+    from ingestion.to_landing.patterns import bulk_file
 
     client, bucket = s3(), req("STORAGE_LANDING_BUCKET_NAME")
     cases = {
