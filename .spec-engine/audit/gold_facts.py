@@ -15,8 +15,8 @@ for f in g("warehouse/models/gold/**/*.sql") + g("warehouse/models/gold_stage/**
     tests = json.dumps([m.get("tests"), m.get("data_tests"), m.get("columns")])
     refs = [s for s in singular if f"'{n}'" in s]
     tables[n] = dict(folder=f.split(os.sep)[-2], described=bool(m.get("description")),
-                     unique="unique" in tests or any(re.search(r"having\s+count\(.*\)\s*>\s*1", s, re.I) for s in refs),
-                     tested="not_null" in tests or "unique" in tests or "accepted" in tests or bool(refs))
+                     unique="unique" in tests or "gold_grain" in tests or any(re.search(r"having\s+count\(.*\)\s*>\s*1", s, re.I) for s in refs),
+                     tested="gold_grain" in tests or "not_null" in tests or "unique" in tests or "accepted" in tests or bool(refs))
 licensed = {r["licence_key"] for r in seed("licence")} - {"unresolved"}
 # Build stages and subject facts have their grain checked together (tests/fact_grain*.sql, warehouse/facts.py).
 for n, t in tables.items():

@@ -135,6 +135,14 @@ models:
   - name: kpi
     description: >-
       KPI concepts (names, unit, subgroup, default frequency, status, definitions), one row per kpi_key.
+    tests:
+      - gold_grain:
+          arguments:
+            columns: [kpi_key]
   - name: kpi_measure
     description: >-
       Which source measures feed each KPI concept, with priority.
+    tests:
+      - gold_grain:
+          arguments:
+            columns: [kpi_key, source_system, measure_key_pattern]
