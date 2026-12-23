@@ -25,4 +25,9 @@ regexes = [
   '''^co2_consumption_per_capita$''',
   '''^price_m2_secondary$''',
   '''^employment_rate_15plus$''',
+  # the same for KPI and unit keys of the metric files added with #3732 (checked 23 Dec 2026, no secrets)
+  '''^bank_cet1_ratio$''',
+  '''^exam8_polish$''',
+  '''^broadband_100mbps_points$''',
+  '''^per_100k_population$''',
 ]
