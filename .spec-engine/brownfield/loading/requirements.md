@@ -37,7 +37,7 @@ Evidence: `bulk_bronze.py` `read_raw()`. Enforced by: code (shared loader; other
 Evidence: `bulk_bronze.py` `load()`, `bronze_files.py` `loaded_hashes()`. Enforced by: code; `bronze.verify` warns on duplicates.
 
 ## BR-05 A file that cannot be decoded is rejected with a reason `observed`
-- Given a file with an unknown layout or a decoding error
+- Given a file with an unknown layout, a decoding error or no data rows
 - When it is loaded
 - Then it is recorded in the source's rejected-files table and no rows are guessed
 
@@ -49,9 +49,8 @@ A load with rejected files still ends successfully (`observed`).
 - When `bronze.verify` runs
 - Then each is in Bronze or rejected with a reason (stated rule, `docs/playbook.md`)
 
-Evidence: `ingestion/common/lineage.py` `main()`, used by 136 sources. **The code does not enforce the rule**: it counts
-`latest_unexplained` and prints it, but only superseded versions left in Bronze make the step fail.
-Owner, 22 Dec 2026 (`confirmed`): the step must fail in that case (#3720).
+Evidence: `ingestion/common/lineage.py` `main()`, used by 136 sources. Enforced by: code; the step fails when
+`latest_unexplained` is not 0 (#3720). A yearly entity of `rpwdl` replaces its earlier form without a year.
 
 ## BR-07 One version or all versions, declared `observed`
 - Given a new version of a file
