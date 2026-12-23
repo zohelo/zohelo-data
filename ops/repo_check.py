@@ -359,6 +359,8 @@ def catalog_budget_cases() -> list[str]:
     ops_scripts = {f"ops.{f.stem}" for f in (ROOT / "ops").glob("*.py") if not f.stem.startswith("_")}
     for name in sorted({*cfg["ceilings"], *cfg["guarded"]} - known - ops_scripts):
         problems.append(f"catalog_budget.yaml: {name} is not an activity, dev or an Ops script")
+    bronze = {a for a in run.ORDER if a.startswith("bronze.")} | {"landing.archive", "archive.prune"}
+    problems += [f"catalog_budget.yaml: {a} is not in loading" for a in sorted(bronze - set(cfg["loading"]))]
     if not 0 < int(cfg["refuse_at"]) < int(cfg["free_per_cycle"]):
         problems.append("catalog_budget.yaml: refuse_at must be below free_per_cycle")
     shared = set(run.RUNS[run.SOURCE_DATAFLOW]) & {*run.PLATFORM_ACTIVITIES, "gold.observations"}

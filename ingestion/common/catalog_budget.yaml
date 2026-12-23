@@ -8,11 +8,15 @@ cycle_start_day: 16
 # Cycle total at or above which a guarded activity refuses to start, unless the owner sets the override (Pipeline
 # input catalog_budget_override, or the repository variable CATALOG_BUDGET_OVERRIDE=true; Dev: the same variable).
 refuse_at: 900000
-# Guarded: the catalog-heavy activities, Dev runs and the Ops scripts that read the catalog. Every other activity and
-# Ops script (Landing, Bronze, alerts) still runs and records its requests.
+# Guarded: the catalog-heavy activities, Dev runs and the Ops scripts that read the catalog.
 guarded: [silver_gold.build, gold.facts, gold.publish, serving.refresh_index, gold.observations, dev,
           ops.gold_keys, ops.expire_snapshots, ops.orphan_files, ops.platform_inventory, ops.bronze_dedupe,
           ops.retire_tables, ops.retry_rejected, ops.tracker]
+# Data loading stops at refuse_at too (owner, 23 Dec 2026, D58): every activity that sends catalog requests, so no
+# second unit starts. `<source>:<activity>` names one source's. Downloading to Landing sends none and keeps running
+# (and so do alerts); what it lands is loaded in the next cycle. Only the refusal applies here, not the guarded
+# activities' hard stop per run.
+loading: [bronze.load, bronze.verify, landing.archive, archive.prune, "ms_krs:landing.extract"]
 # Catalog requests one activity run may send (pyiceberg + DuckDB). A per-block load (gold.observations, gold.facts)
 # stops starting blocks at the ceiling and ends like a run out of time (the next run continues); the model build
 # sends no `dbt retry` past it and fails; any process stops with an error on its first catalog read past 1.2 times
