@@ -13,10 +13,11 @@ file. Three guards, all in the shared run path (run.py, and the Dev and Ops runn
 - **Cycle budget.** One small JSON object in the lakehouse bucket, ``_control/platform/catalog_operations.json``
   (the ``_control/`` prefix the Landing activities already use for control files), keyed by the cycle's first day.
   ``record`` adds each activity's requests when it ends (compare-and-swap on the object's ETag, so concurrent jobs do
-  not lose each other's counts). ``check`` runs before a guarded activity starts: at ``refuse_at`` it refuses unless
-  the owner sets the override. ``claim_full_build`` lets at most ``full_builds_per_day`` full shared model builds
-  start per UTC day: warehouse/build.py claims the slot just before dbt runs, for ``fqn:*`` or a changed-only plan of
-  at least ``full_build_models`` models, so a build that rebuilds little, or fails before dbt runs, takes no slot.
+  not lose each other's counts). ``check`` runs before a guarded or a data loading activity starts: at ``refuse_at``
+  it refuses unless the owner sets the override. ``claim_full_build`` lets at most ``full_builds_per_day`` full shared
+  model builds start per UTC day: warehouse/build.py claims the slot just before dbt runs, for ``fqn:*`` or a
+  changed-only plan of at least ``full_build_models`` models, so a build that rebuilds little, or fails before dbt
+  runs, takes no slot.
   The count is a floor: a job killed before its end records nothing.
 - **Run ceiling.** ``start`` sets the activity's ceiling; ``ceiling_reached`` tells the per-block loops to stop
   starting blocks, and r2's request hook raises ``r2.CatalogCeilingExceeded`` on the first catalog read past
@@ -82,6 +83,12 @@ def full_build(activity: str, selector: str, models: int = 0) -> bool:
     if words == ["fqn:*"]:
         return True
     return not words and models >= int(config()["full_build_models"])
+
+
+def refusable(source: str, activity: str) -> bool:
+    """Whether ``activity`` of ``source`` does not start at ``refuse_at``: guarded, or data loading (yaml)."""
+    cfg = config()
+    return activity in cfg["guarded"] or activity in cfg["loading"] or f"{source}:{activity}" in cfg["loading"]
 
 
 def override() -> bool:
@@ -196,11 +203,11 @@ def _update(store, change, now: datetime) -> dict:
     raise RuntimeError(f"{STATE_KEY}: {WRITE_ATTEMPTS} concurrent updates in a row; not recorded")
 
 
-def check(store, activity: str, now: datetime, lifted: bool = False) -> dict:
-    """Whether ``activity`` may start: {"allowed": bool, "reason", "cycle_start", "total", ...}. Not guarded: allowed
+def check(store, activity: str, now: datetime, lifted: bool = False, source: str = "") -> dict:
+    """Whether ``activity`` may start: {"allowed": bool, "reason", "cycle_start", "total", ...}. Not refusable: allowed
     without reading the state. A full model build is limited per day separately, by ``claim_full_build``."""
     cfg = config()
-    if activity not in cfg["guarded"]:
+    if not refusable(source, activity):
         return {"allowed": True, "reason": "not guarded"}
     cycle = cycle_start(now)
     try:
@@ -328,10 +335,10 @@ def guard(source: str, activity: str, store=None, now: datetime | None = None) -
     from ingestion.common.report import annotate
 
     start(activity)
-    if activity not in config()["guarded"]:
+    if not refusable(source, activity):
         return True
     try:
-        result = check(store or R2Store(), activity, now or datetime.now(UTC), override())
+        result = check(store or R2Store(), activity, now or datetime.now(UTC), override(), source)
     except Exception as error:  # no credentials, or the state not writable: refused, as R2 is then unusable too
         result = {"allowed": override(), "reason": f"budget not checked: {type(error).__name__}: {str(error)[:200]}"}
         result["override"] = override()
@@ -566,7 +573,7 @@ def budget_cases() -> list[str]:
 
     store = MemoryStore()
     now = _at("2026-12-17T09:41")
-    expect("unguarded activity reads nothing", check(MemoryStore(fail_reads=True), "bronze.load", now)["allowed"])
+    expect("unguarded activity reads nothing", check(MemoryStore(fail_reads=True), "landing.extract", now)["allowed"])
     expect("first guarded check on no state is allowed", check(store, "gold.publish", now)["allowed"])
     record(store, "gold.publish", 100, 0, now)
     record(store, "silver_gold.build", 2000, 4000, now)
@@ -585,7 +592,9 @@ def budget_cases() -> list[str]:
     record(store, "gold.observations", refuse_at - state["total"], 0, now)
     expect("refused at refuse_at", not check(store, "gold.observations", now)["allowed"])
     expect("override lifts refuse_at", check(store, "gold.observations", now, lifted=True)["allowed"])
-    expect("unguarded runs past refuse_at", check(store, "landing.extract", now)["allowed"])
+    expect("downloading runs past refuse_at", check(store, "landing.extract", now)["allowed"])
+    expect("loading is refused at refuse_at", not check(store, "bronze.load", now)["allowed"])
+    expect("one source's loading", not check(store, "landing.extract", now, source="ms_krs")["allowed"])
 
     # a new cycle starts from zero and keeps the last total
     later = _at("2027-01-16T00:05")
