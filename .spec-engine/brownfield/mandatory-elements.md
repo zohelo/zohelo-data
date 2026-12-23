@@ -67,9 +67,9 @@ F1 to F6 are measured in `fetching/gaps.md`. F7 holds for every source through t
 | B5 | Latest version or all versions, stated |
 | B6 | Loaded files move to the Archive |
 | B7 | An Archive retention rule |
-| B8 | The verify step fails when a newest file is neither loaded nor rejected (not met yet, #3720) |
+| B8 | The verify step fails when a newest file is neither loaded nor rejected (#3720) |
 
-All 148 sources meet B1 to B7 by declaration and code (`loading/gaps.md`). B8 is missing in the shared check (#3720).
+All 148 sources meet B1 to B7 by declaration and code (`loading/gaps.md`). B8 is enforced by the shared check; sources with their own verify were not checked.
 
 ## For every Silver table (`confirmed` by the owner, 22 Dec 2026)
 | # | Element |

@@ -104,6 +104,9 @@ def load(
             body = read_raw(client, landing_bucket, source, receipt)
             try:
                 rows = decode(body, receipt)
+                # A file without rows leaves no hash in the table: record it, or bronze.verify never sees it (#3720).
+                if rows.num_rows == 0:
+                    raise ValueError("no data rows")
             except (ValueError, KeyError, TypeError, ET.ParseError, UnicodeDecodeError) as exc:
                 rejected.append(
                     {

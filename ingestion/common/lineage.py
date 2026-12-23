@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from typing import Any
 
 from ingestion.common.r2 import landing_objects, latest_snapshot, req, s3
@@ -60,6 +61,17 @@ def summarize(name: str, landing_set: set[str], proven: set[str], meta: dict[str
         "represented_sample": sorted(represented)[:12],
         "unrepresented_sample": sorted(unrepresented)[:12],
         "provenance_without_landing_sample": sorted(missing_raw)[:12],
+    }
+
+
+def replaced_by_year(meta: dict[str, dict[str, Any]]) -> set[str]:
+    """Files of an rpwdl entity landed without a year before the yearly entities (``<entity>_<year>``) replaced it."""
+    names = {path["entity"] for item in meta.values() for path in item.get("snapshot_paths", [])}
+    old = {name for name in names if any(re.fullmatch(rf"{re.escape(name)}_[0-9]{{4}}", other) for other in names)}
+    return {
+        digest
+        for digest, item in meta.items()
+        if item.get("snapshot_paths") and all(path["entity"] in old for path in item["snapshot_paths"])
     }
 
 
@@ -142,9 +154,12 @@ def main(argv=None) -> int:
     if not passed_latest:
         annotate("error", f"{args.source} Bronze latest-only breach", report_latest)
     loaded = set().union(*held.values()) if held else set()
-    result = inspect_snapshot(meta, loaded, rejected)
+    # No load declares a retired entity, so its files are neither loaded nor rejected for good.
+    settled = rejected | replaced_by_year(meta) if args.source == "rpwdl" else rejected
+    result = inspect_snapshot(meta, loaded, settled)
+    passed = passed_latest and not result["latest_unexplained"]
     summary = {
-        "result": "pass" if passed_latest else "fail",
+        "result": "pass" if passed else "fail",
         "operation": "inspect-exact-landing-iceberg-hash-membership",
         "source": args.source,
         "landing_objects": len(meta),
@@ -154,14 +169,14 @@ def main(argv=None) -> int:
         **result,
     }
     print(json.dumps(summary, sort_keys=True))
-    annotate("notice" if passed_latest else "error", f"{args.source} Landing to Bronze lineage", summary)
+    annotate("notice" if passed else "error", f"{args.source} Landing to Bronze lineage", summary)
     report_duplicates(args.source, tables)
     from ingestion.common import coverage
 
     coverage.publish(
         args.source, lambda: coverage.lineage_rows(args.source, meta, latest_snapshot(meta), loaded, rejected)
     )
-    return 0 if passed_latest else 1
+    return 0 if passed else 1
 
 
 def report_duplicates(source: str, tables: dict[str, Any] | None = None) -> None:
