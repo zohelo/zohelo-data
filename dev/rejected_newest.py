@@ -2,82 +2,51 @@
 from __future__ import annotations
 
 from collections import Counter
+import importlib
 import json
 
-from pyiceberg.exceptions import NoSuchTableError
 
-from ingestion.common.bronze_files import SOURCE_TABLES, loaded_hashes, retry
 from ingestion.common.latest import keep_digests
-from ingestion.common.lineage import accumulating
-from ingestion.common.r2 import catalog, landing_objects, req, s3, sources
+from ingestion.common.r2 import landing_objects, req, s3
 from ingestion.common.report import annotate
 
 
 def main() -> int:
-    client, bucket, cat = s3(), req("STORAGE_LANDING_BUCKET_NAME"), catalog()
-    summary: Counter = Counter()
-    hits, errors = [], []
-    for source in sorted(sources()):
-        if accumulating(source) or source not in SOURCE_TABLES:
-            continue
-        tables, rejections = SOURCE_TABLES[source]
-        try:
-            rows = []
-            for table_id in rejections:
-                try:
-                    table = retry(lambda t=table_id: cat.load_table(t), "load")
-                except NoSuchTableError:
-                    continue
-                if table.current_snapshot() is not None:
-                    rows += table.scan().to_arrow().to_pylist()
-            summary["sources_checked"] += 1
-            if not rows:
+    from ingestion.common import bulk_bronze, bulk_file
+
+    client, bucket = s3(), req("STORAGE_LANDING_BUCKET_NAME")
+    cases = {
+        "release_calendars": None,
+        "rpwdl": ["group_diagnostic_practice_active_2026", "group_diagnostic_practice_inactive_2026"],
+    }
+    for source, entities in cases.items():
+        module = importlib.import_module(f"ingestion.to_bronze.{source}.load")
+        meta = landing_objects(client, bucket, source)
+        if entities is None:
+            entities = sorted({p["entity"] for d in keep_digests(meta) for p in meta[d].get("snapshot_paths", [])})
+        out = Counter()
+        lost = []
+        for entity in entities:
+            held = bulk_file.landed(client, bucket, bulk_file.prefix(source, entity, "01_landing"))
+            if not held:
+                out["no_receipts"] += 1
                 continue
-            summary["sources_with_rejections"] += 1
-            meta = landing_objects(client, bucket, source)
-            keep = keep_digests(meta)
-            current = [r for r in rows if r["raw_sha256"] in keep]
-            past = len(rows) - len(current)
-            summary["past_rejections"] += past
-            if not current:
-                continue
-            held = {}
-            for table_id in tables:
+            counts = []
+            for receipt in held:
+                body = bulk_bronze.read_raw(client, bucket, source, receipt)
                 try:
-                    held[".".join(table_id)] = loaded_hashes(cat.load_table(table_id))
-                except NoSuchTableError:
-                    continue
-            everywhere = set().union(*held.values()) if held else set()
-            for r in current:
-                digest = r["raw_sha256"]
-                if digest in everywhere:
-                    continue
-                places = {(p["area"], p["entity"]) for p in meta[digest].get("snapshot_paths", [])}
-                older = {
-                    d: item for d, item in meta.items()
-                    if d != digest and any((p["area"], p["entity"]) in places for p in item.get("snapshot_paths", []))
-                }
-                hits.append({
-                    "source": source,
-                    "entity": sorted(e for _, e in places),
-                    "older_files": len(older),
-                    "older_in_bronze": len(set(older) & everywhere),
-                    "older_in_landing": sum(bool(i.get("present")) for i in older.values()),
-                    "error": str(r.get("error"))[:120],
-                    "recorded_at": str(r.get("recorded_at"))[:19],
-                })
-        except Exception as exc:  # report and go on: one source must not hide the others
-            errors.append({"source": source, "error": f"{type(exc).__name__}: {exc}"[:200]})
-    summary["newest_rejected"] = len(hits)
-    summary["data_gone"] = sum(h["older_files"] > 0 and h["older_in_bronze"] == 0 for h in hits)
-    annotate("notice", "rejected newest: summary", {**summary, "errors": len(errors)})
-    per = Counter((h["source"], h["older_files"] > 0 and not h["older_in_bronze"]) for h in hits)
-    annotate("notice", "rejected newest: per source", sorted([s, gone, n] for (s, gone), n in per.items()))
-    for line in hits[:400]:
-        print(json.dumps(line, default=str), flush=True)
-    for line in errors:
-        print(json.dumps(line), flush=True)
-    annotate("notice", "rejected newest: errors", errors[:15])
+                    if source == "release_calendars":
+                        counts.append(len(module.decode(body, receipt)))
+                    else:
+                        counts.append(sum(len(module.decoder(t)(body, receipt)) for t in module.TABLES))
+                except Exception as exc:  # report the file, go on
+                    counts.append(f"{type(exc).__name__}: {exc}"[:80])
+            out["entities"] += 1
+            if counts[-1] == 0:
+                out["newest_empty"] += 1
+                if any(isinstance(c, int) and c > 0 for c in counts[:-1]):
+                    lost.append([entity, counts[-6:]])
+        annotate("notice", f"older copies: {source}", {**out, "had_rows_before": len(lost), "sample": lost[:12]})
     return 0
 
 
