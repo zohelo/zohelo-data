@@ -47,7 +47,6 @@ deliverables:
       Bazy Wiedzy" / "Source: Statistics Poland, DBW" plus the indicator id.'''
     - Remove blockers 'Confirm production-key process' and 'Document per-endpoint pagination/limits' (the route
       is the website bulk files, no key); keep 'Validate territorial code semantics'.
-    - 'Set status: silver (silver.dbw_observations exists).'
     acceptance:
     - licence.notes of PLS-002 contains a terms URL and a sentence starting 'Attribution:'
     - research.blockers of PLS-002 lists only open problems (or is empty)

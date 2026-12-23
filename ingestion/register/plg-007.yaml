@@ -4,7 +4,7 @@ short_name: MF state budget
 provider: Ministry of Finance
 source_system: mf_state_budget
 current: true
-status: built
+status: approved
 family: D
 kpi: true
 geography: Poland

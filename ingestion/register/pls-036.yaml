@@ -3,7 +3,7 @@ name: Vaccinations in pharmacies (COVID-19 and influenza)
 short_name: CeZ pharmacy vaccinations
 provider: Centrum e-Zdrowia (CeZ)
 source_system: cez_open_data
-status: built
+status: approved
 family: B
 kpi: true
 geography: Poland

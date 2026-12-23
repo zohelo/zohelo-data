@@ -3,7 +3,7 @@ name: Airport traffic statistics
 short_name: ULC airport traffic
 provider: Urząd Lotnictwa Cywilnego (ULC)
 source_system: ulc_airports
-status: built
+status: approved
 family: H
 kpi: true
 geography: Poland

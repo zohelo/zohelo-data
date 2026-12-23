@@ -3,7 +3,7 @@ name: WHO Data platform (data.who.int) datasets
 short_name: WHO data.who.int
 provider: World Health Organization
 source_system: who
-status: built
+status: approved
 family: A
 kpi: true
 geography: worldwide

@@ -3,7 +3,7 @@ name: Hydroportal / water-management spatial data
 short_name: Wody Polskie Hydroportal
 provider: Państwowe Gospodarstwo Wodne Wody Polskie
 source_system: wody_polskie_apgw
-status: built
+status: approved
 family: G
 kpi: false
 geography: Poland

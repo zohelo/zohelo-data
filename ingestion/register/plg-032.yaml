@@ -3,7 +3,7 @@ name: Prison statistics
 short_name: Prison Service statistics
 provider: Prison Service (Służba Więzienna)
 source_system: sw_statistics
-status: built
+status: approved
 family: F
 kpi: true
 geography: Poland

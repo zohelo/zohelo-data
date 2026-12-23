@@ -3,7 +3,7 @@ name: Companies House Free Company Data Product (basic company data)
 short_name: Companies House
 provider: UK Companies House
 source_system: companies_house
-status: built
+status: approved
 family: I
 kpi: false
 geography: United Kingdom

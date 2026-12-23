@@ -4,7 +4,7 @@ short_name: Bankier.pl
 provider: Bankier.pl S.A.
 source_system: news_feeds
 current: true
-status: silver
+status: approved
 family: J
 kpi: false
 geography: Poland

@@ -3,7 +3,7 @@ name: EEA Datahub
 short_name: EEA Datahub
 provider: European Environment Agency
 source_system: eea
-status: built
+status: approved
 family: G
 kpi: true
 geography: multicountry-Europe

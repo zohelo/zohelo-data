@@ -3,7 +3,7 @@ name: Global SDG Indicators Database and API
 short_name: UN SDG Indicators
 source_system: un_sdg
 provider: United Nations Statistics Division
-status: built
+status: approved
 family: A
 kpi: true
 geography: worldwide

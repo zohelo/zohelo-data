@@ -3,7 +3,7 @@ name: Register of pharmaceutical wholesalers (Rejestr Hurtowni Farmaceutycznych)
 short_name: CeZ pharma wholesalers register
 provider: Główny Inspektorat Farmaceutyczny via Centrum e-Zdrowia (CeZ)
 source_system: cez_registers
-status: built
+status: approved
 family: E
 kpi: false
 geography: Poland

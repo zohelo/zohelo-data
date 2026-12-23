@@ -3,7 +3,7 @@ name: Państwowy Rejestr Nazw Geograficznych (PRNG)
 short_name: GUGiK PRNG
 provider: GUGiK
 source_system: gugik_prng
-status: built
+status: approved
 family: E
 kpi: false
 geography: Poland

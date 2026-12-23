@@ -3,7 +3,7 @@ name: Refugee Data Finder / Refugee Statistics API
 short_name: UNHCR Refugee Statistics
 provider: United Nations High Commissioner for Refugees
 source_system: unhcr
-status: built
+status: approved
 family: A
 kpi: true
 geography: worldwide

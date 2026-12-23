@@ -3,7 +3,7 @@ name: WTO Stats
 short_name: WTO Stats
 source_system: wto_stats
 provider: World Trade Organization
-status: built
+status: approved
 family: A
 kpi: true
 geography: worldwide

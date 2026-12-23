@@ -4,7 +4,7 @@ short_name: Business Insider Polska
 provider: Ringier Axel Springer Polska
 source_system: news_feeds
 current: true
-status: silver
+status: approved
 family: J
 kpi: false
 geography: Poland

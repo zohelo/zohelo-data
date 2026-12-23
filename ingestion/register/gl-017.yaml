@@ -3,7 +3,7 @@ name: UNdata
 short_name: UNdata
 provider: United Nations Statistics Division
 source_system: undata
-status: built
+status: approved
 family: A
 kpi: true
 geography: worldwide

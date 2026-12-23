@@ -3,7 +3,7 @@ name: RAD-on public data and POL-on APIs
 short_name: RAD-on / POL-on
 provider: Ośrodek Przetwarzania Informacji – Państwowy Instytut Badawczy (OPI PIB)
 source_system: radon
-status: built
+status: approved
 family: B
 kpi: true
 geography: Poland

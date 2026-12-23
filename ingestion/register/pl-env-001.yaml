@@ -3,7 +3,7 @@ name: Państwowy Rejestr Granic (PRG)
 short_name: GUGiK PRG
 provider: Główny Urząd Geodezji i Kartografii (GUGiK)
 source_system: gugik_prg
-status: silver
+status: approved
 family: E
 kpi: false
 geography: Poland

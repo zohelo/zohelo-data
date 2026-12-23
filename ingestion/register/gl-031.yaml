@@ -3,7 +3,7 @@ name: ITU DataHub
 short_name: ITU DataHub
 source_system: itu_datahub
 provider: International Telecommunication Union
-status: built
+status: approved
 family: A
 kpi: true
 geography: worldwide

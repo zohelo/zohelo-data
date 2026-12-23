@@ -3,7 +3,7 @@ name: Raport – Stan Sanitarny Kraju
 short_name: GIS sanitary state report
 provider: Główny Inspektorat Sanitarny (GIS)
 source_system: gis_sanitary
-status: built
+status: approved
 family: B
 kpi: true
 geography: Poland

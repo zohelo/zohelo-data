@@ -3,7 +3,7 @@ name: Monetary aggregates
 short_name: NBP monetary aggregates
 provider: Narodowy Bank Polski (NBP)
 source_system: nbp_monetary
-status: built
+status: approved
 family: C
 kpi: true
 geography: Poland

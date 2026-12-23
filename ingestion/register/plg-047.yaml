@@ -3,7 +3,7 @@ name: International reserves and foreign currency liquidity (IMF template)
 short_name: NBP reserves and FX liquidity
 provider: Narodowy Bank Polski (NBP)
 source_system: nbp_reserves
-status: built
+status: approved
 family: C
 kpi: true
 geography: Poland

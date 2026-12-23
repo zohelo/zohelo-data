@@ -3,7 +3,7 @@ name: ILOSTAT
 short_name: ILOSTAT
 provider: International Labour Organization
 source_system: ilostat
-status: built
+status: approved
 family: A
 kpi: true
 geography: worldwide

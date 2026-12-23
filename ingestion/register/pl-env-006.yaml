@@ -3,7 +3,7 @@ name: Krajowa Integracja Ewidencji Gruntów i Budynków (KI EGiB) aggregate WFS
 short_name: GUGiK KI EGiB
 provider: GUGiK with county cadastral authorities
 source_system: gugik_egib
-status: built
+status: approved
 family: G
 kpi: false
 geography: Poland

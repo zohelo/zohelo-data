@@ -3,7 +3,7 @@ name: e-Zamówienia / BZP read API
 short_name: e-Zamówienia BZP
 provider: Public Procurement Office (UZP)
 source_system: uzp_bzp
-status: built
+status: approved
 family: D
 kpi: true
 geography: Poland

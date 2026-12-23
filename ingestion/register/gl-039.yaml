@@ -4,7 +4,7 @@ short_name: UN World Population Prospects
 provider: United Nations Department of Economic and Social Affairs, Population Division
 source_system: un_wpp
 current: true
-status: built
+status: approved
 family: A
 kpi: true
 geography: worldwide

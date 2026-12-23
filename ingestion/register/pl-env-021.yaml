@@ -3,7 +3,7 @@ name: Gas transmission transparency data
 short_name: GAZ-SYSTEM transparency
 provider: Operator Gazociągów Przesyłowych GAZ-SYSTEM S.A.
 source_system: entsog
-status: built
+status: approved
 family: G
 kpi: true
 geography: Poland

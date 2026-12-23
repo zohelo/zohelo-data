@@ -3,7 +3,7 @@ name: Official reserve assets
 short_name: NBP official reserve assets
 provider: Narodowy Bank Polski (NBP)
 source_system: nbp_reserves
-status: built
+status: approved
 family: C
 kpi: true
 geography: Poland

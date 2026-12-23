@@ -3,7 +3,7 @@ name: Krajowy Rejestr Urzędowy Podziału Terytorialnego Kraju (TERYT)
 short_name: GUS TERYT
 provider: Główny Urząd Statystyczny (GUS / Statistics Poland)
 source_system: gus_teryt
-status: silver
+status: approved
 family: E
 kpi: false
 geography: Poland

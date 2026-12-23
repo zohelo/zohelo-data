@@ -45,7 +45,6 @@ deliverables:
       keep status open-conditional.'
     - Remove blockers 'Review LEI Data Terms' and 'Select Golden Copy formats' (decided in ingestion/sources/gleif.yaml);
       keep 'Handle relationship exceptions' only if silver.gleif_reporting_exceptions does not cover it.
-    - Set status silver.
     acceptance:
     - licence.notes of CD-015 contains a terms URL and a sentence starting 'Attribution:'
     - research.blockers of CD-015 lists only open problems (or is empty)

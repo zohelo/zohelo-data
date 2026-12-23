@@ -3,7 +3,7 @@ name: Local-government budget reports (sprawozdania budżetowe JST)
 short_name: MF local-government budgets
 provider: Ministry of Finance
 source_system: mf_jst_budgets
-status: built
+status: approved
 family: D
 kpi: true
 geography: Poland

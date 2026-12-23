@@ -3,7 +3,7 @@ name: TED Search API and Open Data — Poland-filtered notices
 short_name: TED notices (Poland)
 provider: Publications Office of the European Union
 source_system: ted_notices
-status: built
+status: approved
 family: D
 kpi: true
 geography: multicountry-Europe

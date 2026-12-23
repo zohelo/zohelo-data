@@ -3,7 +3,7 @@ name: IP Statistics Data Center
 short_name: WIPO IP Statistics
 provider: World Intellectual Property Organization
 source_system: wipo_ip_stats
-status: built
+status: approved
 family: A
 kpi: true
 geography: worldwide

@@ -3,7 +3,7 @@ name: Eurostat Database and dissemination APIs
 short_name: Eurostat
 provider: Eurostat
 source_system: eurostat
-status: silver
+status: approved
 family: A
 kpi: true
 geography: multicountry-Europe

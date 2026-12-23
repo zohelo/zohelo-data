@@ -4,7 +4,7 @@ short_name: Money.pl
 provider: Wirtualna Polska Media S.A.
 source_system: news_feeds
 current: true
-status: silver
+status: approved
 family: J
 kpi: false
 geography: Poland

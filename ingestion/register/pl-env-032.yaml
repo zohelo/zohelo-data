@@ -3,7 +3,7 @@ name: Wrocław Open Data public-transport schedules and vehicle positions
 short_name: Wrocław transport open data
 provider: Gmina Wrocław / Centrum Usług Informatycznych
 source_system: gtfs_wroclaw
-status: built
+status: approved
 family: H
 kpi: false
 geography: Wrocław, Poland

@@ -3,7 +3,7 @@ name: Enterprise Surveys
 short_name: World Bank Enterprise Surveys
 source_system: world_bank_es
 provider: World Bank
-status: built
+status: approved
 family: A
 kpi: true
 geography: worldwide

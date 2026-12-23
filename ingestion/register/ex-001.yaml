@@ -3,7 +3,7 @@ name: Industrial-property statistical APIs
 short_name: UPRP industrial-property statistics
 provider: Patent Office of the Republic of Poland (UPRP)
 source_system: uprp_statistics
-status: built
+status: approved
 family: B
 kpi: true
 geography: Poland

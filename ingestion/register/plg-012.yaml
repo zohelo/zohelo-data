@@ -2,7 +2,7 @@ id: PLG-012
 name: Open KRS API (API Rejestrów Sądowych)
 short_name: KRS open API
 provider: Ministry of Justice
-status: built
+status: approved
 source_system: ms_krs
 family: E
 kpi: false

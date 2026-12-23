@@ -3,7 +3,7 @@ name: Outpatient consultations for acute respiratory infections
 short_name: CeZ acute respiratory infections
 provider: Centrum e-Zdrowia (CeZ)
 source_system: cez_ari
-status: built
+status: approved
 family: B
 kpi: true
 geography: Poland

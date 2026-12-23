@@ -4,7 +4,7 @@ short_name: MF calendar
 provider: Ministerstwo Finansów
 source_system: sdds_calendar
 current: true
-status: built
+status: approved
 family: J
 kpi: false
 geography: Poland

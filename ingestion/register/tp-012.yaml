@@ -4,7 +4,7 @@ short_name: NBP calendars
 provider: Narodowy Bank Polski (NBP)
 source_system: sdds_calendar
 current: true
-status: built
+status: approved
 family: J
 kpi: false
 geography: Poland

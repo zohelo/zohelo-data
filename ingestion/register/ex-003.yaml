@@ -3,7 +3,7 @@ name: Fire-service intervention statistics and current casualty summaries
 short_name: PSP fire-service statistics
 provider: Headquarters of the State Fire Service (KG PSP)
 source_system: kgpsp_interventions
-status: built
+status: approved
 family: F
 kpi: true
 geography: Poland

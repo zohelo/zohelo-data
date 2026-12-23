@@ -3,7 +3,7 @@ name: Climate Data Store (CDS)
 short_name: Copernicus Climate Data Store
 source_system: cckp_era5
 provider: Copernicus Climate Change Service / ECMWF
-status: built
+status: approved
 family: G
 kpi: true
 geography: worldwide

@@ -4,7 +4,7 @@ short_name: NBP balance of payments
 provider: Narodowy Bank Polski (NBP)
 source_system: nbp_bop
 current: true
-status: built
+status: approved
 family: C
 kpi: true
 geography: Poland

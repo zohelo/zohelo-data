@@ -3,7 +3,7 @@ name: Health care of school pupils and outpatient care statements (MZ-06, MZ-11)
 short_name: CeZ school and outpatient care
 source_system: cez_care_reports
 provider: Centrum e-Zdrowia (CeZ) / Ministerstwo Zdrowia
-status: built
+status: approved
 family: B
 kpi: true
 geography: Poland

@@ -3,7 +3,7 @@ name: CRFOP and BDZP nature-protection spatial services
 short_name: GDOŚ nature protection
 provider: Generalna Dyrekcja Ochrony Środowiska (GDOŚ)
 source_system: gdos_crfop
-status: built
+status: approved
 family: G
 kpi: false
 geography: Poland

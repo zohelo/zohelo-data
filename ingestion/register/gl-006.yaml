@@ -3,7 +3,7 @@ name: Global Economic Monitor (GEM)
 short_name: World Bank GEM
 provider: World Bank
 source_system: world_bank_gem
-status: built
+status: approved
 family: A
 kpi: true
 geography: worldwide

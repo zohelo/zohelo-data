@@ -3,7 +3,7 @@ name: OpenAlex
 short_name: OpenAlex
 provider: OurResearch
 source_system: openalex
-status: built
+status: approved
 family: J
 kpi: false
 geography: worldwide

@@ -3,7 +3,7 @@ name: Register of medicinal products (Rejestr Produktów Leczniczych)
 short_name: CeZ medicinal products register
 provider: Urząd Rejestracji Produktów Leczniczych via Centrum e-Zdrowia (CeZ)
 source_system: cez_registers
-status: built
+status: approved
 family: E
 kpi: false
 geography: Poland

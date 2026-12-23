@@ -3,7 +3,7 @@ name: Groundwater monitoring results (Monitoring Jakości Wód Podziemnych)
 short_name: GIOŚ groundwater
 provider: GIOŚ / Państwowy Instytut Geologiczny–PIB
 source_system: gios_groundwater
-status: built
+status: approved
 family: G
 kpi: true
 geography: Poland

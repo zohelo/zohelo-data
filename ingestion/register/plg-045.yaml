@@ -3,7 +3,7 @@ name: Payment cards, card transactions and ATMs
 short_name: NBP payment cards and ATMs
 provider: Narodowy Bank Polski (NBP)
 source_system: nbp_payments
-status: built
+status: approved
 family: C
 kpi: true
 geography: Poland

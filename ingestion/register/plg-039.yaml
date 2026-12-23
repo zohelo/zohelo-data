@@ -3,7 +3,7 @@ name: Financial accounts (quarterly and annual)
 short_name: NBP financial accounts
 provider: Narodowy Bank Polski (NBP)
 source_system: nbp_financial
-status: built
+status: approved
 family: C
 kpi: true
 geography: Poland

@@ -26,26 +26,22 @@ Evidence: `ingestion/common/register.py:29`, `ops/repo_check.py:832`, decision D
 ### SD-REG-02 Required classification `observed`
 - Given a register entry
 - When the repository is checked
-- Then `status` is one of 12 allowed values, `family` is A to K, `kpi` is a boolean and `short_name` has 1 to 40 characters
+- Then `status` is one of 4 allowed values (the owner's decisions), `family` is A to K, `kpi` is a boolean and `short_name` has 1 to 40 characters
 - And `domains` is a non-empty list of distinct domain keys of `warehouse/seeds/domain.csv`
 
 Evidence: `ops/repo_check.py:814-884`. Enforced by: `repo_check` (register, run under `configuration`). The other research fields (access,
 licence, research, ingestion, modelling, updates, coverage, granularity) are present in all 218 entries
 (`observed`, `inventory.md`) but the check does not require them (`observed`).
 
-### SD-REG-03 Status lifecycle `observed` + `inferred`
-- Given an entry with status `registered` or `reviewing`
-- When it is reviewed
-- Then it becomes `approved` (route and terms known) or `parked` (reason first in `research.blockers`)
-- And the build pull request sets `built`; `silver` and `gold` are set only after scheduled runs prove them
+### SD-REG-03 Status is a decision; the stage is worked out `confirmed`
+- Given a register entry
+- When its status is set
+- Then it is `registered`, `reviewing`, `approved` or `parked` (reason first in `research.blockers`)
+- And how far an approved entry has got is reported by `ops/source_status.py` from the declaration, the scheduled
+  runs and the licence, with the evidence
 
-Evidence: `docs/sources.md` status table, `docs/playbook.md` sections 1 and "green and in Gold" (`observed` as
-written rules). Only `parked`, `built`, `silver` and `approved` occur in the data; no entry is `gold`
-(`observed`). Enforced by: allowed values only; transitions are not checked (`observed`). That the other eight
-values are unused leftovers is `inferred`.
-
-Target (`confirmed`, 22 Dec 2026): a script works out each source's status from what exists; only the owner's
-decisions (approve, stop) are typed (Q2, #3709).
+Evidence: `ops/source_status.py`, `docs/sources.md`. Enforced by: `repo_check` (register). Owner, 22 Dec 2026
+(Q2, #3709).
 
 ### SD-REG-04 Licence record `confirmed` (mandatory) + `observed`
 - Given a reviewed entry

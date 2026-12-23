@@ -47,7 +47,6 @@ deliverables:
       contacts) included: never published.'' Keep status unresolved.'
     - 'Replace research.blockers with [''No published licence: public display not allowed'', ''Person data: privacy
       review before any publication''].'
-    - Set status silver.
     acceptance:
     - licence.notes of EX-005 contains a terms URL and a sentence starting 'Attribution:'
     - research.blockers of EX-005 lists only open problems (or is empty)

@@ -3,7 +3,7 @@ name: Yields on Treasury securities at primary auctions
 short_name: NBP Treasury auction yields
 provider: Narodowy Bank Polski (NBP)
 source_system: nbp_markets
-status: built
+status: approved
 family: C
 kpi: true
 geography: Poland
