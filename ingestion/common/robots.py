@@ -9,11 +9,12 @@ from __future__ import annotations
 
 from functools import cache
 import re
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
 
 import requests
 
 AGENT = "zohelo-data"
+MAX_REDIRECTS = 5  # RFC 9309; more count as no robots.txt
 _send = requests.Session.send
 
 
@@ -59,14 +60,19 @@ def allowed(found: list[tuple[bool, str]], url: str) -> bool:
 @cache
 def host_rules(origin: str) -> tuple[tuple[bool, str], ...]:
     """The rules of one origin, read once per process. A connection error is the caller's error."""
+    url = f"{origin}/robots.txt"
     with requests.Session() as session:
-        request = requests.Request("GET", f"{origin}/robots.txt", headers={"User-Agent": f"{AGENT}/1.0"}).prepare()
-        response = _send(session, request, timeout=30)
-        if response.is_redirect:
-            response = session.get(response.headers["Location"], timeout=30, hooks={})
+        # Redirects are followed here, by hand: left to requests, each hop goes back through the checked ``send``,
+        # which asks for this same robots.txt again until the stack overflows (mf_jst_budgets, 23 December 2026).
+        for _ in range(MAX_REDIRECTS):
+            request = requests.Request("GET", url, headers={"User-Agent": f"{AGENT}/1.0"}).prepare()
+            response = _send(session, request, timeout=30, allow_redirects=False)
+            if not response.is_redirect:
+                break
+            url = urljoin(url, response.headers["Location"])
     if response.status_code == 429 or response.status_code >= 500:
         return ((False, "/"),)
-    if response.status_code >= 400:
+    if response.status_code >= 300:
         return ()
     return tuple(rules(response.text))
 
