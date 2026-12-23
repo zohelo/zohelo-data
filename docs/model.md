@@ -1,10 +1,8 @@
 # Dimensional model
 
-How Gold is modelled (owner decisions, 13 October 2026). Dimension definitions live as
-code in [warehouse/dimensions/](../warehouse/dimensions/README.md), one YAML file per
-dimension, with the source mappings and a coverage table over the 182-source inventory.
-The dbt project in `warehouse/models/` builds Silver and Gold (Pipeline `platform`,
-"silver/gold: build models"); sources not yet modelled are in Bronze only.
+How Gold is modelled (owner decisions, 13 October 2026). The dbt project in `warehouse/models/` builds Silver and
+Gold (Pipeline `platform`, "silver/gold: build models"); its models are the definition of every dimension.
+Sources not yet modelled are in Bronze only.
 
 ## Target model (8 Dec 2026)
 

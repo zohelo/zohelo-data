@@ -88,8 +88,8 @@ OPTIONAL_PARENTS = "optional_parents"  # config meta: parents (model names) a mo
 BUILT_FROM = "zohelo.built_from_ms"
 FINGERPRINT = "zohelo.build_fingerprint"
 # Code outside a model's own SQL that can change what it writes.
-SHARED_CODE = ("macros", "dimensions", "dbt_project.yml", "../requirements.txt")
-DOC_SUFFIXES = (".md",)  # documentation among the shared code (dimensions/README.md): in no fingerprint
+SHARED_CODE = ("macros", "dbt_project.yml", "../requirements.txt")
+DOC_SUFFIXES = (".md",)  # documentation among the shared code: in no fingerprint
 # Per-source macro files (D34): left out of the shared digest, fingerprinted with the models that use them.
 SOURCE_MACROS = "macros/sources"
 # Per-source value-range declarations, read by the data tests *_value_range only (no model calls them): left out of

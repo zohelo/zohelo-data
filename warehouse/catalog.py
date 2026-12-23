@@ -1,8 +1,7 @@
-"""Data catalog: one machine-readable JSON of every table, column, metric and dimension.
+"""Data catalog: one machine-readable JSON of every table, column and metric.
 
 Built after each ``silver_gold.build`` from dbt's own artifacts (target/manifest.json and
-target/semantic_manifest.json, written by the build) and the dimension registry
-(warehouse/dimensions/*.yaml); no data is queried. Published to the lakehouse bucket at
+target/semantic_manifest.json, written by the build); no data is queried. Published to the lakehouse bucket at
 ``_portal_catalog/v1/catalog.json`` for the portal and for AI agents (stable keys, plain
 descriptions, lineage as upstream lists). Only the Pipeline workflow on ``main`` publishes it;
 any other run (a Dev branch trial, a local build) skips the write (#2106).
@@ -15,8 +14,6 @@ import json
 import os
 from pathlib import Path
 from typing import Any
-
-import yaml
 
 from warehouse import seed_rows
 
@@ -98,36 +95,19 @@ def build() -> dict[str, Any]:
         }
         for s in semantic.get("semantic_models", [])
     ]
-    dimensions = []
-    for path in sorted((PROJECT / "dimensions").glob("*.yaml")):
-        spec = yaml.safe_load(path.read_text()) or {}
-        dimensions.append(
-            {
-                "name": spec.get("name", path.stem),
-                "kind": spec.get("kind"),
-                "status": spec.get("status"),
-                "description": (spec.get("description") or "").strip(),
-                "grain": spec.get("grain"),
-                "identifiers": spec.get("identifiers"),
-                "used_by": sorted((spec.get("used_by") or {}).get("platform", {}) or {}),
-                "registry": f"warehouse/dimensions/{path.name}",
-            }
-        )
     return {
         "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "about": "zohelo-data catalog: Bronze sources, Silver/Gold tables with columns, tests and lineage; "
-        "MetricFlow metrics; conformed dimension registry.",
+        "MetricFlow metrics.",
         "counts": {
             "sources": len(sources),
             "tables": len(tables),
             "metrics": len(metrics),
-            "dimensions": len(dimensions),
         },
         "sources": sources,
         "tables": tables,
         "semantic_models": semantic_models,
         "metrics": metrics,
-        "dimensions": dimensions,
     }
 
 

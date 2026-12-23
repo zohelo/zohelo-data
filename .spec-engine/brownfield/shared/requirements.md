@@ -1,6 +1,6 @@
 # Shared definitions: baseline requirements (draft)
 
-Module: what several layers use: `warehouse/{seeds,tests,macros,dimensions}/` and the package marker in `ingestion/`.
+Module: what several layers use: `warehouse/{seeds,tests,macros}/` and the package marker in `ingestion/`.
 Tags and "Enforced by" as in `../source-definition/requirements.md`. Counts are in `inventory.md` and `gaps.md`.
 
 ## SH-01 Shared lists are seeds `observed`
@@ -17,8 +17,6 @@ Evidence: `warehouse/seeds/`, `_seeds.yml`. Enforced by: dbt. 3 seeds are not de
 
 Evidence: `warehouse/tests/`. Enforced by: the build.
 
-## SH-03 The dimension registry `observed`
-`warehouse/dimensions/` holds 40 files, all `draft`. Their README says nothing is built and no code reads them.
-Both are out of date: Gold is built, `warehouse/catalog.py` publishes these files in the data catalog, and a change
-in them counts as a code change for the next build (`warehouse/changed.py`). Whether they are the definition of the
-dimensions, beside `docs/model.md` and the dbt models: owner, 22 Dec 2026 (`confirmed`): retire them (#3748).
+## SH-03 No separate dimension registry `confirmed`
+The draft dimension files were retired (owner, 22 Dec 2026, `confirmed`, #3748): `docs/model.md` and the dbt models
+are the definition.

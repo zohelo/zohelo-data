@@ -546,7 +546,7 @@ Size: ≤ 150 kB gzipped. Headlines are links with the outlet's name; no article
 **review/.** `06_published/v1/review/` holds internal files that are not part of this contract and may change
 without notice: the topics review copy above and `review/tables.json`, the table catalog of the data portal's
 catalog panel and `ops/tracker.py` (every dbt source and model with its columns, tests and upstream/downstream
-lineage, the MetricFlow metrics and the dimension registry; `warehouse/catalog.py` `build`). `gold.publish` writes it
+lineage, the MetricFlow metrics; `warehouse/catalog.py` `build`). `gold.publish` writes it
 from the dbt parse it runs for `manifest.json` (`warehouse/publish.py` `tables_json`). It replaces
 `_portal_catalog/v1/catalog.json`, whose writer in `silver_gold.build` goes once both readers have moved (#1130).
 
