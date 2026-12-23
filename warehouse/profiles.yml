@@ -50,6 +50,10 @@ zohelo:
           secret: r2_catalog
           options:
             endpoint: "{{ env_var('STORAGE_LAKEHOUSE_CATALOG_URL') }}"
+            # Each read of a table is a billed catalog request, and a build's ~2,800 tests read the same tables
+            # again and again. A table read once is kept this long; the connection's own writes still show at once
+            # (checked in Dev, 23 December 2026).
+            max_table_staleness: "1 hour"
     trial:
       <<: *r2
       schema: zz_dbt_trial
