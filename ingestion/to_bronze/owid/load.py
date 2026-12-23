@@ -38,6 +38,8 @@ HEADERS = {
     "electoral_democracy_index": [*ID_COLUMNS, "electdem_vdem__estimate_best", "owid_region"],
     "gdp_per_capita_maddison": [*ID_COLUMNS, "gdp_per_capita", "gdp_per_capita__annotations"],
 }
+# Attribute columns the publisher may leave out (Maddison's annotations were gone on 22 December 2026).
+OPTIONAL_COLUMNS = {"gdp_per_capita__annotations"}
 METADATA_SUFFIX = "_metadata"
 
 VALUE_COLUMNS = [
@@ -82,7 +84,7 @@ def decode_values(body: bytes, receipt: dict[str, Any]) -> pa.Table:
         raise ValueError(f"no declared header for entity {receipt['entity']}")
     reader = csv.reader(io.StringIO(body.decode("utf-8-sig"), newline=""))
     header = next(reader, None)
-    if header != expected:
+    if header not in (expected, [c for c in expected if c not in OPTIONAL_COLUMNS]):
         raise ValueError(f"header {header[:8] if header else header} is not the declared {expected}")
     base = bulk_bronze.provenance(receipt)
     data: dict[str, list[Any]] = {name: [] for name, _ in VALUE_COLUMNS}

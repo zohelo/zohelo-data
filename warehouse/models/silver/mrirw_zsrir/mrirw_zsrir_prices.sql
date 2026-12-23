@@ -161,7 +161,8 @@ parsed as (
     where
         (g.market = 'cereals' and g.row_label_type = 'n')
         or (g.market = 'milk' and regexp_matches(g.row_label, '^(19|20)[0-9]{2}$'))
-        or (g.market = 'pork' and rr.numeral is not null)
+        -- the pork sheet repeats the months in a summary block (columns MIN, MAX, OSTATNIE), which is not the grid
+        or (g.market = 'pork' and rr.numeral is not null and g.column_label not in ('MIN', 'MAX', 'OSTATNIE'))
 ),
 
 units as (

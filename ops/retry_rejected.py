@@ -29,6 +29,7 @@ REJECTIONS = {
     "gus_bdl": ("bronze", "bdl_rejected_files"),
     "gus_dbw": ("bronze", "dbw_rejected_files"),
     "opendata_org": ("bronze", "opendata_rejected_files"),
+    "owid": ("bronze", "owid_rejected_files"),
 }
 
 
