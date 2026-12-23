@@ -7,7 +7,7 @@ import json
 
 
 from ingestion.common.latest import keep_digests
-from ingestion.common.r2 import landing_objects, req, s3
+from ingestion.common.r2 import catalog, landing_objects, req, s3
 from ingestion.common.report import annotate
 
 
@@ -43,11 +43,30 @@ def main() -> int:
                 except Exception as exc:  # report the file, go on
                     counts.append(f"{type(exc).__name__}: {exc}"[:80])
             out["entities"] += 1
+            if source == "rpwdl":
+                annotate("notice", f"rpwdl counts {entity}", counts)
             if counts[-1] == 0:
                 out["newest_empty"] += 1
                 if any(isinstance(c, int) and c > 0 for c in counts[:-1]):
                     lost.append([entity, counts[-6:]])
         annotate("notice", f"older copies: {source}", {**out, "had_rows_before": len(lost), "sample": lost[:12]})
+    past = []
+    for source in ["arimr_payments", "kowr_markets", "mrpips_unemployment", "nfz_services",
+                   "release_calendars", "rpwdl", "xbrl_filings", "eurostat", "companies_house"]:
+        from ingestion.common.bronze_files import SOURCE_TABLES
+
+        if source not in SOURCE_TABLES:
+            continue
+        meta = landing_objects(client, bucket, source)
+        keep = keep_digests(meta)
+        for table_id in SOURCE_TABLES[source][1]:
+            try:
+                rows = catalog().load_table(table_id).scan().to_arrow().to_pylist()
+            except Exception:  # no rejections table
+                continue
+            past += [[source, str(r.get("entity") or r.get("dataset_id")), str(r.get("error"))[:60],
+                      str(r.get("recorded_at"))[:10]] for r in rows if r["raw_sha256"] not in keep]
+    annotate("notice", "past rejections", past[:20])
     return 0
 
 
