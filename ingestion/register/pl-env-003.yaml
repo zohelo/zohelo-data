@@ -3,7 +3,7 @@ name: Baza Danych Obiektów Topograficznych BDOT10k
 short_name: GUGiK BDOT10k
 provider: GUGiK
 source_system: gugik_bdot10k
-status: built
+status: approved
 family: G
 kpi: false
 geography: Poland

@@ -3,7 +3,7 @@ name: 'Public Data API: synoptic, hydrological, meteorological and warning feeds
 short_name: IMGW public data API
 provider: Instytut Meteorologii i Gospodarki Wodnej–PIB (IMGW-PIB)
 source_system: imgw_api
-status: built
+status: approved
 family: G
 kpi: true
 geography: Poland

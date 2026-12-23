@@ -3,7 +3,7 @@ name: UIS Data Browser
 short_name: UNESCO UIS
 provider: UNESCO Institute for Statistics
 source_system: unesco_uis
-status: built
+status: approved
 family: A
 kpi: true
 geography: worldwide

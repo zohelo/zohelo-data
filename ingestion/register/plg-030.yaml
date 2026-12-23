@@ -3,7 +3,7 @@ name: dane.gov.pl open-data catalogue and API
 short_name: dane.gov.pl
 provider: Chancellery of the Prime Minister
 source_system: dane_gov_pl
-status: built
+status: approved
 family: J
 kpi: false
 geography: Poland

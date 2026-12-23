@@ -3,7 +3,7 @@ name: COVID-19 statistics archive (infections, deaths, vaccinations)
 short_name: CeZ COVID-19 archive
 provider: Centrum e-Zdrowia (CeZ) / Ministerstwo Zdrowia
 source_system: cez_open_data
-status: built
+status: approved
 family: B
 kpi: true
 geography: Poland

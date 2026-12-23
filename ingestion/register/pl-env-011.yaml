@@ -3,7 +3,7 @@ name: Surface-water monitoring results (Państwowy Monitoring Środowiska)
 short_name: GIOŚ surface water
 provider: GIOŚ
 source_system: gios_surface_water
-status: built
+status: approved
 family: G
 kpi: true
 geography: Poland

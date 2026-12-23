@@ -3,7 +3,7 @@ name: Poznań GTFS and GTFS-Realtime open data
 short_name: Poznań GTFS
 provider: Zarząd Transportu Miejskiego w Poznaniu / Miasto Poznań
 source_system: gtfs_poznan
-status: built
+status: approved
 family: H
 kpi: false
 geography: Poznań service area, Poland

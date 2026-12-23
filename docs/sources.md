@@ -11,20 +11,15 @@ via `source_system`. The route of each onboarded source is its own file
 [`docs/sources/<source_system>.md`](sources/) ([source-registration.md](source-registration.md)); this page takes
 no sections of single sources.
 
-| status | meaning |
+| status (typed: the owner's decision) | meaning |
 |---|---|
 | registered | researched |
 | reviewing | stage 1 in progress |
-| approved | cleared to build |
-| built | code merged (Landing to Silver, schedule); production runs not yet proven |
-| landing | stage reached |
-| bronze | stage reached |
-| silver | stage reached and green: set at Verify, after the scheduler's own runs (docs/playbook.md) |
-| gold | in Gold: set at Verify, after a scheduled build |
-| semantic | stage reached |
-| published | in the portals |
-| done | stage 11 (KPI sources) or 9 (reference sources) complete |
+| approved | cleared to build, or built |
 | parked | stopped, reason in the entry |
+
+How far an approved entry has got is not typed: `python -m ops.source_status --runs` works it out from the
+declaration, the scheduled runs and the licence, with the evidence.
 
 Researched download and discovery routes per source system, checked 8 September
 2026. Each source's chosen extraction is recorded in `ingestion/sources/<source>.yaml`

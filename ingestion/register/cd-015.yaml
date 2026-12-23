@@ -3,7 +3,7 @@ name: Global LEI Index, GLEIF API and Golden Copy/Delta Files
 short_name: GLEIF
 provider: Global Legal Entity Identifier Foundation
 source_system: gleif
-status: silver
+status: approved
 family: E
 kpi: false
 geography: worldwide

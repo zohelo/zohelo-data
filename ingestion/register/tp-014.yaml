@@ -4,7 +4,7 @@ short_name: ECB calendars
 provider: European Central Bank
 source_system: release_calendars
 current: true
-status: silver
+status: approved
 family: J
 kpi: false
 geography: euro area

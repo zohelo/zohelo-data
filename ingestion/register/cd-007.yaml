@@ -3,7 +3,7 @@ name: Electronic Information Base (EBI)
 short_name: GPW EBI
 provider: Warsaw Stock Exchange (GPW)
 source_system: gpw_ebi
-status: built
+status: approved
 family: I
 kpi: false
 geography: Poland

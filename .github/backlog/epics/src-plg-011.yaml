@@ -45,7 +45,6 @@ deliverables:
     - 'Write licence.notes: ''Terms: <URL>. The flat file holds SHA-512 hashes of NIP+account, not readable data;
       republication: <allowed|not stated>. Attribution: "Źródło: Ministerstwo Finansów, Wykaz podatników VAT".'''
     - Replace the blocker with only what is still open.
-    - Set status silver.
     acceptance:
     - licence.notes of PLG-011 contains a terms URL and a sentence starting 'Attribution:'
     - research.blockers of PLG-011 lists only open problems (or is empty)

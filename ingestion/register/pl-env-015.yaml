@@ -3,7 +3,7 @@ name: MIDAS mineral deposits and mining areas database
 short_name: PIG-PIB MIDAS deposits
 provider: PIG-PIB
 source_system: pig_midas
-status: built
+status: approved
 family: G
 kpi: false
 geography: Poland

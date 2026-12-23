@@ -3,7 +3,7 @@ name: Dziedzinowe Bazy Wiedzy (DBW) API
 short_name: GUS DBW
 provider: Główny Urząd Statystyczny (GUS / Statistics Poland)
 source_system: gus_dbw
-status: silver
+status: approved
 family: B
 kpi: true
 geography: Poland with territorial and classification breakdowns

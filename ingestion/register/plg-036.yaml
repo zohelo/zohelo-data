@@ -3,7 +3,7 @@ name: Inflation expectations of enterprises (NBP business survey)
 short_name: NBP firms' inflation expectations
 provider: Narodowy Bank Polski (NBP)
 source_system: nbp_prices
-status: built
+status: approved
 family: C
 kpi: true
 geography: Poland

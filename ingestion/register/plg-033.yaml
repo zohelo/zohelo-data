@@ -3,7 +3,7 @@ name: Police Statistics portal
 short_name: Police statistics
 provider: Polish Police Headquarters
 source_system: policja_statistics
-status: built
+status: approved
 family: F
 kpi: true
 geography: Poland

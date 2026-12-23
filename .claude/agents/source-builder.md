@@ -77,8 +77,8 @@ skills:
    `full dataflow: landing → bronze → silver → gold → portal`.
 7. **Docs and code lists**: `docs/sources/<source_system>.md` (route, entity, version, restart unit), your
    `source` and `licence` rows in `warehouse/seed_rows/source/<source_system>.csv` and
-   `warehouse/seed_rows/licence/<source_system>.csv`, register `status: built`. You never set `silver` or `gold`: the orchestrator
-   does at Verify, after the scheduler's own runs.
+   `warehouse/seed_rows/licence/<source_system>.csv`, register `status` stays `approved`: the stage is worked out
+   (`ops/source_status.py`), not typed.
 
 ## Pre-PR checklist (lessons from reviews; every line gets "done: <evidence>" or "n/a: <why>" in the PR body)
 

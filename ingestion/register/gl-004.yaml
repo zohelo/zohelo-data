@@ -3,7 +3,7 @@ name: Programme for International Student Assessment (PISA) databases
 short_name: OECD PISA
 provider: OECD
 source_system: world_bank_edstats
-status: built
+status: approved
 family: A
 kpi: true
 geography: worldwide

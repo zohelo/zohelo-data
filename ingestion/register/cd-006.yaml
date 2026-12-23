@@ -3,7 +3,7 @@ name: Electronic Information Transmission System (ESPI)
 short_name: KNF ESPI
 provider: Polish Financial Supervision Authority (KNF)
 source_system: knf_espi
-status: built
+status: approved
 family: I
 kpi: false
 geography: Poland

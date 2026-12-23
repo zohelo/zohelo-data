@@ -3,7 +3,7 @@ name: Banknotes and coins in circulation
 short_name: NBP banknotes and coins
 provider: Narodowy Bank Polski (NBP)
 source_system: nbp_payments
-status: built
+status: approved
 family: C
 kpi: true
 geography: Poland

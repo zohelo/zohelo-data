@@ -3,7 +3,7 @@ name: Kultura i dziedzictwo narodowe – annual tables
 short_name: GUS culture tables
 provider: Główny Urząd Statystyczny (GUS / Statistics Poland)
 source_system: gus_culture
-status: built
+status: approved
 family: B
 kpi: true
 geography: Poland and voivodeships

@@ -3,7 +3,7 @@ name: Investment funds statistics
 short_name: NBP investment funds
 provider: Narodowy Bank Polski (NBP)
 source_system: nbp_financial
-status: built
+status: approved
 family: C
 kpi: true
 geography: Poland

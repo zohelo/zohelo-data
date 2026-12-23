@@ -4,7 +4,7 @@ short_name: MF public debt
 provider: Ministry of Finance
 source_system: mf_public_debt
 current: true
-status: built
+status: approved
 family: D
 kpi: true
 geography: Poland

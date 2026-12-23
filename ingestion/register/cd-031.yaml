@@ -3,7 +3,7 @@ name: Our World in Data Chart Data API
 short_name: Our World in Data
 provider: Global Change Data Lab
 source_system: owid
-status: built
+status: approved
 family: J
 kpi: true
 geography: worldwide

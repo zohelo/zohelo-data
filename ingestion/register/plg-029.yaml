@@ -3,7 +3,7 @@ name: Election and referendum results data service
 short_name: PKW election results
 provider: National Electoral Commission (PKW) / National Electoral Office (KBW)
 source_system: pkw
-status: built
+status: approved
 family: F
 kpi: true
 geography: Poland

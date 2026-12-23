@@ -3,7 +3,7 @@ name: Rejestr Szkół i Placówek Oświatowych (RSPO) API and search
 short_name: RSPO schools register
 provider: Ministerstwo Edukacji Narodowej / System Informacji Oświatowej
 source_system: rspo
-status: built
+status: approved
 family: E
 kpi: false
 geography: Poland

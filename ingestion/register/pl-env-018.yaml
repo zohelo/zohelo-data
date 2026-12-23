@@ -3,7 +3,7 @@ name: Bank Danych o Lasach (BDL) OGC services
 short_name: Lasy Państwowe forest data
 provider: Lasy Państwowe
 source_system: lasy_bdl
-status: built
+status: approved
 family: G
 kpi: false
 geography: Poland

@@ -3,7 +3,7 @@ name: Ewidencja zabytków nieruchomych / heritage monument datasets
 short_name: NID heritage register
 provider: Narodowy Instytut Dziedzictwa (NID)
 source_system: nid_monuments
-status: built
+status: approved
 family: E
 kpi: false
 geography: Poland

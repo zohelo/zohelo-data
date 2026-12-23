@@ -3,7 +3,7 @@ name: CEPiK public API
 short_name: CEPiK
 provider: Ministerstwo Cyfryzacji / Centralna Ewidencja Pojazdów i Kierowców
 source_system: cepik
-status: built
+status: approved
 family: H
 kpi: true
 geography: Poland

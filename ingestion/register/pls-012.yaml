@@ -3,7 +3,7 @@ name: API Statystyki NFZ – Świadczenia
 short_name: 'NFZ statistics: services'
 provider: Narodowy Fundusz Zdrowia (NFZ)
 source_system: nfz_services
-status: built
+status: approved
 family: B
 kpi: true
 geography: Poland; provider/clinical group tables

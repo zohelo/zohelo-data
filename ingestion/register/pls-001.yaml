@@ -3,7 +3,7 @@ name: Bank Danych Lokalnych (BDL)
 short_name: GUS BDL
 provider: Główny Urząd Statystyczny (GUS / Statistics Poland)
 source_system: gus_bdl
-status: silver
+status: approved
 family: B
 kpi: true
 geography: local-to-national Poland

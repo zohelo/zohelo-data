@@ -92,7 +92,7 @@ skills:
     (`gh api repos/zohelo/zohelo-data/compare/main...<head sha> --jq .behind_by`). If shared files changed on
     `main` since, check each one the PR touches for lost or doubled rows and say "update from main and rerun
     checks before merge" in the verdict.
-19. **Truthful status**: the PR sets register `status: built`, not `silver` or `gold`, and does not call the source "green" or
+19. **Truthful status**: the register `status` stays `approved` (the stage is worked out, `ops/source_status.py`), and the PR does not call the source "green" or
     "in Gold" before the scheduled runs prove it;
     what is unverified is stated.
 20. **No personal values in logs**: the probe and trial scripts of the PR's Dev runs print key names and counts, never

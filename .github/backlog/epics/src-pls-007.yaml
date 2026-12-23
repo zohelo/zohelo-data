@@ -47,7 +47,6 @@ deliverables:
       here (codes in our own dimension are used internally either way).'
     - Remove blockers 'Obtain SOAP credentials after approval' (the route is the public file download) and 'Verify
       retention/cadence' (weekly full load, latest only).
-    - Set status silver if it says less.
     acceptance:
     - licence.notes of PLS-007 contains a terms URL and a sentence starting 'Attribution:'
     - research.blockers of PLS-007 lists only open problems (or is empty)

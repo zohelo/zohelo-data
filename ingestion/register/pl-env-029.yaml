@@ -3,7 +3,7 @@ name: Gdańsk Open Data and GTFS/GTFS-Realtime feeds
 short_name: Gdańsk open data and GTFS
 provider: Gmina Miasta Gdańska / TRISTAR
 source_system: gtfs_gdansk
-status: built
+status: approved
 family: H
 kpi: false
 geography: Gdańsk, Poland

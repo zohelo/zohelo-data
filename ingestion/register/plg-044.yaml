@@ -3,7 +3,7 @@ name: Senior loan officer opinion survey
 short_name: NBP senior loan officer survey
 provider: Narodowy Bank Polski (NBP)
 source_system: nbp_banking
-status: built
+status: approved
 family: C
 kpi: true
 geography: Poland

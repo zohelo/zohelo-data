@@ -3,7 +3,7 @@ name: NBP Web API — exchange rates and gold prices
 short_name: NBP exchange rates and gold
 provider: Narodowy Bank Polski (NBP)
 source_system: nbp
-status: silver
+status: approved
 family: C
 kpi: true
 geography: Poland

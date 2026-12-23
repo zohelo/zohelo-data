@@ -4,7 +4,7 @@ short_name: NBP interest rates
 provider: Narodowy Bank Polski (NBP)
 source_system: nbp_interest_rates
 current: true
-status: built
+status: approved
 family: C
 kpi: true
 geography: Poland

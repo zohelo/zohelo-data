@@ -4,7 +4,7 @@ short_name: Eurostat release calendar
 provider: Eurostat
 source_system: release_calendars
 current: true
-status: silver
+status: approved
 family: J
 kpi: false
 geography: multicountry-Europe

@@ -3,7 +3,7 @@ name: Raport Rynkowy OTOMOTO
 short_name: OTOMOTO market report
 provider: OTOMOTO / OLX Group
 source_system: otomoto
-status: built
+status: approved
 family: J
 kpi: false
 geography: Poland

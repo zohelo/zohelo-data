@@ -3,7 +3,7 @@ name: Sejm API
 short_name: Sejm API
 provider: Chancellery of the Sejm
 source_system: sejm
-status: built
+status: approved
 family: F
 kpi: false
 geography: Poland

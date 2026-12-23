@@ -4,7 +4,7 @@ short_name: UNCTAD Data Hub
 provider: UN Trade and Development (UNCTAD)
 source_system: unctad
 current: true
-status: built
+status: approved
 family: A
 kpi: true
 geography: worldwide

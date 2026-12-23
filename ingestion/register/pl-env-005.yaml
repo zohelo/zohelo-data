@@ -3,7 +3,7 @@ name: NMT, NMPT and airborne laser-scanning elevation products
 short_name: GUGiK elevation (NMT)
 provider: GUGiK
 source_system: gugik_nmt
-status: built
+status: approved
 family: G
 kpi: false
 geography: Poland

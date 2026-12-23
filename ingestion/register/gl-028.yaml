@@ -3,7 +3,7 @@ name: Human Development Data Center
 short_name: UNDP Human Development
 provider: United Nations Development Programme
 source_system: undp_hdr
-status: built
+status: approved
 family: A
 kpi: true
 geography: worldwide

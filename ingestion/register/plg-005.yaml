@@ -3,7 +3,7 @@ name: Banking and MFI balance-sheet statistics
 short_name: NBP banking statistics
 provider: Narodowy Bank Polski (NBP)
 source_system: nbp_monetary
-status: built
+status: approved
 family: C
 kpi: true
 geography: Poland

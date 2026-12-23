@@ -3,7 +3,7 @@ name: Central bank interest rates by month (yearly files)
 short_name: NBP central bank rates
 provider: Narodowy Bank Polski (NBP)
 source_system: nbp_monetary_policy
-status: built
+status: approved
 family: C
 kpi: true
 geography: Poland

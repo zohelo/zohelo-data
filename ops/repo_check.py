@@ -899,22 +899,9 @@ def scheduler_imports() -> list[str]:
     return [f"run.py schedule --check fails without {sorted(blocked)}: {result.stderr.strip().splitlines()[-1:]}"]
 
 
-STATUSES = {
-    "registered",
-    "reviewing",
-    "approved",
-    "built",
-    "landing",
-    "bronze",
-    "silver",
-    "gold",
-    "semantic",
-    "published",
-    "done",
-    "parked",
-}
+# Only the owner's decisions are typed; ops/source_status.py works out the stage of an approved entry (#3709).
+STATUSES = {"registered", "reviewing", "approved", "parked"}
 FAMILIES = set("ABCDEFGHIJK")
-ONBOARDED = STATUSES - {"registered", "reviewing", "approved", "parked"}
 REQUIRED = ("family", "kpi", "short_name", "domains")
 
 
@@ -971,9 +958,11 @@ def register(files: list[Path]) -> list[str]:
     # Source-definition requirements (#3710): the terms record on every onboarded source, a reason on every parked
     # entry, no schedule for a source that is parked, and a stated reason where there is no schedule.
     problems += [
-        f"register: {e.get('id')}: status {e.get('status')} needs licence.notes starting with 'Terms:'"
+        f"register: {e.get('id')}: an onboarded source needs licence.notes starting with 'Terms:'"
         for e in entries
-        if e.get("status") in ONBOARDED and not str((e.get("licence") or {}).get("notes") or "").startswith("Terms:")
+        if e.get("status") == "approved"
+        and e.get("source_system")
+        and not str((e.get("licence") or {}).get("notes") or "").startswith("Terms:")
     ]
     problems += [
         f"register: {e.get('id')}: parked needs the reason in research.blockers"

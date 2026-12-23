@@ -3,7 +3,7 @@ name: Supervised-entity registers and search
 short_name: KNF supervised entities
 provider: Polish Financial Supervision Authority (KNF)
 source_system: knf_entities
-status: built
+status: approved
 family: E
 kpi: false
 geography: Poland

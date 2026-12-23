@@ -3,7 +3,7 @@ name: Ortofotomapa (ORTO)
 short_name: GUGiK orthophoto
 provider: GUGiK
 source_system: gugik_orto
-status: built
+status: approved
 family: G
 kpi: false
 geography: Poland

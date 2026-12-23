@@ -3,7 +3,7 @@ name: Kraków KMK GTFS and GTFS-Realtime feeds
 short_name: Kraków GTFS
 provider: Zarząd Transportu Publicznego w Krakowie / Miasto Kraków
 source_system: gtfs_krakow
-status: built
+status: approved
 family: H
 kpi: false
 geography: Kraków metropolitan service area, Poland

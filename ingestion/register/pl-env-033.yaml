@@ -3,7 +3,7 @@ name: Rejestr Wniosków, Decyzji i Zgłoszeń (RWDZ) public search and API
 short_name: GUNB RWDZ building register
 provider: Główny Urząd Nadzoru Budowlanego (GUNB)
 source_system: gunb_rwdz
-status: built
+status: approved
 family: H
 kpi: false
 geography: Poland

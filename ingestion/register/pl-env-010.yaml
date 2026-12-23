@@ -3,7 +3,7 @@ name: Portal Jakości Powietrza API
 short_name: GIOŚ air quality
 provider: Główny Inspektorat Ochrony Środowiska (GIOŚ)
 source_system: gios_air_quality
-status: built
+status: approved
 family: G
 kpi: true
 geography: Poland

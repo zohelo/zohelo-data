@@ -4,7 +4,7 @@ short_name: ECB Data Portal
 provider: European Central Bank
 source_system: ecb
 current: true
-status: built
+status: approved
 family: C
 kpi: true
 geography: multicountry-Europe

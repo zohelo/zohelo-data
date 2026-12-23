@@ -4,7 +4,7 @@ short_name: OECD Data Explorer
 provider: OECD
 source_system: oecd
 current: true
-status: silver
+status: approved
 family: A
 kpi: true
 geography: worldwide

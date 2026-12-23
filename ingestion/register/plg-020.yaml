@@ -3,7 +3,7 @@ name: Database of decisions of the President of UOKiK
 short_name: UOKiK decisions
 provider: Office of Competition and Consumer Protection (UOKiK)
 source_system: uokik_decisions
-status: built
+status: approved
 family: F
 kpi: false
 geography: Poland

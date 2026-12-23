@@ -3,7 +3,7 @@ name: PSE Reports API v2 and market/system reports
 short_name: PSE reports
 provider: Polskie Sieci Elektroenergetyczne (PSE)
 source_system: pse_reports
-status: built
+status: approved
 family: G
 kpi: true
 geography: Poland

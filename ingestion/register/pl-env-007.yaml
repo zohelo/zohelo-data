@@ -3,7 +3,7 @@ name: Krajowa Integracja Numeracji Adresowej / PRG address services
 short_name: GUGiK address points
 provider: GUGiK and municipalities
 source_system: gugik_prg
-status: built
+status: approved
 family: E
 kpi: false
 geography: Poland

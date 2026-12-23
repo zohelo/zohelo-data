@@ -3,7 +3,7 @@ name: Energy price indicators and small-renewable-installation reports
 short_name: URE energy prices
 provider: Urząd Regulacji Energetyki (URE)
 source_system: ure_prices
-status: built
+status: approved
 family: G
 kpi: true
 geography: Poland

@@ -3,7 +3,7 @@ name: Crossref REST API
 short_name: Crossref
 provider: Crossref
 source_system: crossref
-status: built
+status: approved
 family: J
 kpi: false
 geography: worldwide

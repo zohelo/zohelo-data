@@ -3,7 +3,7 @@ name: Open Patent Services (OPS)
 short_name: EPO Open Patent Services
 provider: European Patent Organisation (EPO)
 source_system: epo_statistics
-status: built
+status: approved
 family: J
 kpi: false
 geography: multicountry

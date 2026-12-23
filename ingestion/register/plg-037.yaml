@@ -3,7 +3,7 @@ name: Banking sector financial data
 short_name: NBP banking sector data
 provider: Narodowy Bank Polski (NBP)
 source_system: nbp_banking
-status: built
+status: approved
 family: C
 kpi: true
 geography: Poland

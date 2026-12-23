@@ -3,7 +3,7 @@ name: International trade in services by country and service
 short_name: NBP trade in services
 provider: Narodowy Bank Polski (NBP)
 source_system: nbp_bop
-status: built
+status: approved
 family: C
 kpi: true
 geography: Poland

@@ -3,7 +3,7 @@ name: OpenStreetMap Planet, history and replication diffs
 short_name: OpenStreetMap
 provider: OpenStreetMap contributors and OpenStreetMap Foundation
 source_system: osm_poland
-status: built
+status: approved
 family: J
 kpi: false
 geography: worldwide

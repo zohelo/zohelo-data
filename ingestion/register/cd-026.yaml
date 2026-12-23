@@ -3,7 +3,7 @@ name: Wikidata data access
 short_name: Wikidata
 provider: Wikidata community / Wikimedia Foundation
 source_system: wikidata
-status: built
+status: approved
 family: J
 kpi: false
 geography: worldwide

@@ -3,7 +3,7 @@ name: Register of pharmacies (Rejestr Aptek)
 short_name: CeZ pharmacies register
 provider: Wojewódzkie Inspektoraty Farmaceutyczne via Centrum e-Zdrowia (CeZ)
 source_system: cez_registers
-status: built
+status: approved
 family: E
 kpi: false
 geography: Poland

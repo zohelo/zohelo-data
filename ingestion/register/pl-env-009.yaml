@@ -3,7 +3,7 @@ name: Public observational file archive
 short_name: IMGW observation archive
 provider: IMGW-PIB
 source_system: imgw_archive
-status: built
+status: approved
 family: G
 kpi: true
 geography: Poland

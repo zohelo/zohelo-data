@@ -4,7 +4,7 @@ short_name: ZUS social insurance yearbook
 provider: Zakład Ubezpieczeń Społecznych (ZUS)
 source_system: zus_yearbook
 current: true
-status: built
+status: approved
 family: B
 kpi: true
 geography: Poland and regional breakdowns, edition-dependent

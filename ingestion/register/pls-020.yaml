@@ -3,7 +3,7 @@ name: Rejestr Podmiotów Wykonujących Działalność Leczniczą (RPWDL)
 short_name: RPWDL healthcare providers
 provider: Minister Zdrowia / Centrum e-Zdrowia
 source_system: rpwdl
-status: built
+status: approved
 family: E
 kpi: false
 geography: Poland

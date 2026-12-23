@@ -2,7 +2,7 @@ id: PLG-014
 name: CEIDG and Biznes.gov.pl Data Warehouse/API
 short_name: CEIDG
 provider: Ministry of Economic Development and Technology
-status: built
+status: approved
 source_system: ceidg
 family: E
 kpi: false

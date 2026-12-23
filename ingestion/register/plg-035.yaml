@@ -3,7 +3,7 @@ name: Core inflation indices
 short_name: NBP core inflation
 provider: Narodowy Bank Polski (NBP)
 source_system: nbp_prices
-status: built
+status: approved
 family: C
 kpi: true
 geography: Poland

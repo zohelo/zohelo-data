@@ -97,7 +97,7 @@ stages are `.github/backlog/stages.yaml`.
 - Also in the same PR, all in the source's own files ([source-registration.md](source-registration.md), D34):
   its Bronze tables as dbt sources in `warehouse/models/bronze/<source>.yml` (not `sources.yml`), the row
   ceilings of its Silver models under `full_rebuild:` in `ingestion/sources/<source>.yaml`, its route in
-  `docs/sources/<source>.md`, and the register entry (`source_system`, `status: built`). Nothing to add to
+  `docs/sources/<source>.md`, and the register entry (`source_system`). Nothing to add to
   `lineage.py`, the Pipeline `source` input or `warehouse.yaml`. One row each for `source` and `licence`, in
   `warehouse/seed_rows/source/<source>.csv` and `warehouse/seed_rows/licence/<source>.csv` (the header line of
   `_shared.csv`, then your row; D36).
@@ -194,9 +194,8 @@ merge (O34). Row ceilings come from a measured count, about 1.5 × the trial's r
   `gold.fact_*` through its build stage with every geography and date key matched or
   explained, its measures are in `dim_measure`, and each KPI it publishes has `kpi_measure`
   (and `kpi_v2_map`) rows; or (reference source) its Gold dimension or entity table is built,
-  tested and listed in its `ingestion/sources/<source>.yaml` `gold:`. **Register status:** the build PR sets `built` (code merged, production not yet proven).
-  `silver` (= green) and `gold` (= in Gold) are set only at the Verify station of
-  [flow.md](flow.md), by the orchestrator, after the scheduler's own runs prove it.
+  tested and listed in its `ingestion/sources/<source>.yaml` `gold:`. **Register status** stays `approved`: the stage is worked out, not typed
+  (`python -m ops.source_status --runs`, [sources.md](sources.md)).
 
 ## Shared dimensions: how a new source conforms
 

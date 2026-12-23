@@ -3,7 +3,7 @@ name: Capital adequacy of the banking sector (COREP)
 short_name: NBP banking capital adequacy
 provider: Narodowy Bank Polski (NBP)
 source_system: nbp_banking
-status: built
+status: approved
 family: C
 kpi: true
 geography: Poland

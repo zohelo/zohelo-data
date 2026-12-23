@@ -3,7 +3,7 @@ name: API Statystyki NFZ – Refundacja apteczna
 short_name: 'NFZ statistics: pharmacy refunds'
 provider: Narodowy Fundusz Zdrowia (NFZ)
 source_system: nfz_pharmacy_refunds
-status: built
+status: approved
 family: B
 kpi: true
 geography: Poland

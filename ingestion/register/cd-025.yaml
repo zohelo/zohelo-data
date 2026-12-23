@@ -4,7 +4,7 @@ short_name: Wikimedia
 provider: Wikimedia Foundation and project communities
 source_system: wikimedia_pageviews
 current: true
-status: silver
+status: approved
 family: J
 kpi: false
 geography: worldwide
