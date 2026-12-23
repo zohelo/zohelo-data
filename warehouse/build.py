@@ -303,11 +303,14 @@ def _rerun_nodes(results: list[dict]) -> int:
 
 def _retry_stop(results: list[dict]) -> dict | None:
     """Why no `dbt retry` is sent (#3695), or None: too many nodes to run again (one failing test before a shared
-    model skipped about 240 nodes, each retry re-ran them all), or the activity's catalog ceiling reached."""
+    model skipped about 240 nodes, each retry re-ran them all), or the activity's catalog ceiling reached. The node
+    limit applies when a data test failed: without one, the skipped nodes wait only for a transient failure, and
+    building them now costs less than building them in another run."""
     from ingestion.common import catalog_budget
 
     nodes = _rerun_nodes(results)
-    if nodes > RETRY_MAX_NODES:
+    tests_failed = any(r["status"] in FAILED and r["unique_id"].startswith("test.") for r in results)
+    if nodes > RETRY_MAX_NODES and tests_failed:
         return {"reason": "too many nodes to run again", "nodes": nodes, "retry_max_nodes": RETRY_MAX_NODES}
     if catalog_budget.ceiling_reached():
         return {"reason": "catalog ceiling reached", **catalog_budget.requests_so_far()}

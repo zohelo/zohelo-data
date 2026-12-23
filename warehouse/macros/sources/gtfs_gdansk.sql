@@ -195,19 +195,36 @@ routes as (
     select raw_sha256, route_id, route_type from r where gtfs_file = 'routes.txt'
 ),
 
+-- One row per service and route before the join with the service days: joining every trip to every day it runs,
+-- over every held window, ran out of the build's memory on Kraków (builds of 22 and 23 December 2026)
+per_route as (
+    select
+        t.raw_sha256,
+        t.service_id,
+        t.route_id,
+        cast(ro.route_type as integer) as route_type,
+        count(*) as trips,
+        sum(ca.stop_times_rows) as departures,
+        count(*) filter (where ca.trip_id is null) as trips_without_stop_times
+    from trips as t
+    left join routes as ro on t.raw_sha256 = ro.raw_sha256 and t.route_id = ro.route_id
+    left join calls as ca on t.raw_sha256 = ca.raw_sha256 and t.trip_id = ca.trip_id
+    group by all
+),
+
 daily as (
     select
         sd.raw_sha256,
         sd.service_date,
-        cast(ro.route_type as integer) as route_type,
-        count(*) as trips,
-        coalesce(sum(ca.stop_times_rows), 0) as departures,
-        count(distinct t.route_id) as routes,
-        count(*) filter (where ca.trip_id is null) as trips_without_stop_times
+        pr.route_type,
+        sum(pr.trips)::bigint as trips,
+        coalesce(sum(pr.departures), 0) as departures,
+        count(distinct pr.route_id) as routes,
+        sum(pr.trips_without_stop_times)::bigint as trips_without_stop_times
     from service_days as sd
-    inner join trips as t on sd.raw_sha256 = t.raw_sha256 and sd.service_id = t.service_id
-    left join routes as ro on t.raw_sha256 = ro.raw_sha256 and t.route_id = ro.route_id
-    left join calls as ca on t.raw_sha256 = ca.raw_sha256 and t.trip_id = ca.trip_id
+    -- only the window chosen for each day: the other windows' days are dropped by the last join anyway
+    semi join chosen as c on sd.raw_sha256 = c.raw_sha256 and sd.service_date = c.service_date
+    inner join per_route as pr on sd.raw_sha256 = pr.raw_sha256 and sd.service_id = pr.service_id
     group by all
 )
 
