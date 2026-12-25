@@ -9,7 +9,7 @@ from warehouse import build
 project = str(Path(build.__file__).parent)
 res = dbtRunner().invoke(
     ["show", "--select", "kpi_value_range", "--limit", "1000", "--target", "prod",
-     "--project-dir", project, "--profiles-dir", project, "--vars", json.dumps({"topics": build.TOPICS})]
+     "--project-dir", project, "--profiles-dir", project, "--vars", json.dumps({"topics": build.TOPICS, "waiting_blocks": ["poc_build_senat"]})]
 )
 if not res.success:
     raise SystemExit(f"dbt show failed: {res.exception or res.result}")
