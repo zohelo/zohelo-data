@@ -17,7 +17,8 @@
    78.4098; neet_rate 2.97 (JP) to 68.658 (NE), Poland 2025-01-01 = 10.088; old_age_dependency 1.01172 (QA) to
    74.7919 (MC), Poland 2025-01-01 = 32.0345; reer 20.3273 (NI) to 3,053.28 (GH), Poland 2025-01-01 = 117.377;
    tertiary_attainment 0 (BF) to 59.2609 (RU), Poland 2021-01-01 = 27.7237; total_fertility_rate 0.582 (MO) to 8.864
-   (YE), Poland 2024-01-01 = 1.14; youth_unemployment 0.295 (QA) to 81.882 (DJ), Poland 2025-01-01 = 10.699. #}
+   (YE), Poland 2024-01-01 = 1.14; youth_unemployment 0.295 (QA) to 81.882 (DJ), Poland 2025-01-01 = 10.699. 25 Dec 2026: Venezuela
+   2018 cpi_annual_rate is 65,374.08, as published. #}
 {% macro poc_value_range__world_bank_wdi() %}
     {{ return({
         'bounds': [
@@ -32,7 +33,7 @@
             ['net_migration', '%', '-5e7', '5e7'],
             ['activity_rate', '%', '0', '100'],
             ['area', '%', '0', '5e8'],
-            ['cpi_annual_rate', '%', '-50', '5e4'],
+            ['cpi_annual_rate', '%', '-50', '1e5'],
             ['current_account_gdp', '%', '-500', '1000'],
             ['employment_rate', '%', '0', '100'],
             ['fdi_inflow', '%', '-1e6', '1e7'],
