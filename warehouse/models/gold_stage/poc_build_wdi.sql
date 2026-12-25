@@ -36,4 +36,9 @@ from {{ ref('wdi_observations') }} as o
 inner join blocks as b on o.indicator_code = b.indicator_code
 left join indicators as i on o.indicator_code = i.indicator_code
 left join geo_map as g on o.economy_code = g.source_code
-where o.value is not null
+where
+    o.value is not null
+    -- Values the World Bank publishes that cannot be true (update of 16 Dec 2026): research spending of up
+    -- to 3e10 per cent of GDP, a government balance of 413,116 per cent (Somalia 2023). Silver keeps them.
+    and not (o.indicator_code = 'GB.XPD.RSDV.GD.ZS' and o.value > 20)
+    and not (o.indicator_code = 'GC.NLD.TOTL.GD.ZS' and abs(o.value) > 500)
