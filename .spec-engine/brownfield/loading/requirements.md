@@ -1361,6 +1361,14 @@ Evidence: `ingestion/to_bronze/zus_psz/__init__.py`, `ingestion/to_bronze/zus_ps
 Evidence: `ingestion/to_bronze/zus_yearbook/__init__.py`.
 
 
+## BR-171 Every source describes its Bronze tables `observed`
+- Given a source that loads into Bronze
+- When its tables are declared in `warehouse/models/bronze/<source>.yml`
+- Then the file names the Landing folder, the loader and the declaration, and says what one row of each table is
+
+Evidence: `warehouse/models/bronze`. 360 of 379 tables have a description; 19 have none (gugik_prg, gus_teryt, nbp,
+world_bank_wdi, coverage). Enforced by: nothing.
+
 ## Code paths and covering requirements
 
 | Path | Requirements |

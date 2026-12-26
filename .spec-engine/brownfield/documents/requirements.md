@@ -84,10 +84,11 @@ Evidence: `.github/ISSUE_TEMPLATE/`, `.github/SECURITY.md`. Copyright notice is 
 ## Code paths and coverage
 | Path | Requirements |
 |---|---|
-| AGENTS.md, CLAUDE.md, README.md | PD-01, PD-03, PD-04, PD-05 |
-| docs/{architecture*, landing, operating, sources*, published, model, topics, gold-*} | PD-01, PD-02, PD-03 (content rules belong to the module specs) |
-| docs/{backlog, flow, quality}, .github/backlog | PD-07, PD-08 |
-| docs/{playbook, source-registration}, docs/sources | PD-09 |
-| docs/decisions.md | PD-10 |
-| docs/{team.md, standards/, domains/}, .claude/agents | PD-04 |
-| .github/ISSUE_TEMPLATE, SECURITY.md | PD-11 |
+| `AGENTS.md`, `CLAUDE.md`, `README.md` | PD-01, PD-03, PD-04, PD-05 |
+| `docs/architecture*`, `docs/{landing,operating,published,model,topics,sources}.md`, `docs/gold-*` | PD-01, PD-02, PD-03 (content rules belong to the module specs) |
+| `docs/{backlog,flow,quality}.md`, `.github/backlog` | PD-07, PD-08 |
+| `docs/{playbook,source-registration}.md`, `docs/sources` | PD-09 |
+| `docs/decisions.md` | PD-10 |
+| `docs/team.md`, `docs/{standards,domains}`, `.claude/agents` | PD-04 |
+| `.github/ISSUE_TEMPLATE`, `.github/SECURITY.md` | PD-11 |
+| `.gitattributes`, `.gitignore` | none needed |

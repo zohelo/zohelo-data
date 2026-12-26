@@ -911,60 +911,60 @@ Evidence: 54 declarations: bis, ecb, faostat, gleif, gugik_bdot10k, gugik_prg, g
 | `ingestion/common/report_lists.py` | FE-21 |
 | `ingestion/common/robots.py` | FE-18, FE-19 |
 | `ingestion/common/s3_retry.py` | FE-24 |
-| `ingestion/sources/bis.yaml (no own code)` | FE-122 |
-| `ingestion/sources/ecb.yaml (no own code)` | FE-122 |
-| `ingestion/sources/faostat.yaml (no own code)` | FE-122 |
-| `ingestion/sources/gleif.yaml (no own code)` | FE-122 |
-| `ingestion/sources/gugik_bdot10k.yaml (no own code)` | FE-122 |
-| `ingestion/sources/gugik_prg.yaml (no own code)` | FE-122 |
-| `ingestion/sources/gugik_prng.yaml (no own code)` | FE-122 |
-| `ingestion/sources/gunb_rwdz.yaml (no own code)` | FE-122 |
-| `ingestion/sources/gus_exam_results.yaml (no own code)` | FE-122 |
-| `ingestion/sources/gus_nsp2021.yaml (no own code)` | FE-122 |
-| `ingestion/sources/gus_psr2020.yaml (no own code)` | FE-122 |
-| `ingestion/sources/ilostat.yaml (no own code)` | FE-122 |
-| `ingestion/sources/itu_datahub.yaml (no own code)` | FE-122 |
-| `ingestion/sources/knf_banking.yaml (no own code)` | FE-122 |
-| `ingestion/sources/knf_entities.yaml (no own code)` | FE-122 |
-| `ingestion/sources/kprm_work_list.yaml (no own code)` | FE-122 |
-| `ingestion/sources/krus.yaml (no own code)` | FE-122 |
-| `ingestion/sources/mf_biala_lista.yaml (no own code)` | FE-122 |
-| `ingestion/sources/mf_public_debt.yaml (no own code)` | FE-122 |
-| `ingestion/sources/mf_state_budget.yaml (no own code)` | FE-122 |
-| `ingestion/sources/mf_treasury_debt.yaml (no own code)` | FE-122 |
-| `ingestion/sources/nbp_banking.yaml (no own code)` | FE-122 |
-| `ingestion/sources/nbp_bop.yaml (no own code)` | FE-122 |
-| `ingestion/sources/nbp_financial.yaml (no own code)` | FE-122 |
-| `ingestion/sources/nbp_interest_rates.yaml (no own code)` | FE-122 |
-| `ingestion/sources/nbp_markets.yaml (no own code)` | FE-122 |
-| `ingestion/sources/nbp_monetary.yaml (no own code)` | FE-122 |
-| `ingestion/sources/nbp_monetary_policy.yaml (no own code)` | FE-122 |
-| `ingestion/sources/nbp_payments.yaml (no own code)` | FE-122 |
-| `ingestion/sources/nbp_prices.yaml (no own code)` | FE-122 |
-| `ingestion/sources/nbp_reserves.yaml (no own code)` | FE-122 |
-| `ingestion/sources/news_feeds.yaml (no own code)` | FE-122 |
-| `ingestion/sources/oecd.yaml (no own code)` | FE-122 |
-| `ingestion/sources/owid.yaml (no own code)` | FE-122 |
-| `ingestion/sources/pig_midas.yaml (no own code)` | FE-122 |
-| `ingestion/sources/pkw.yaml (no own code)` | FE-122 |
-| `ingestion/sources/policja_statistics.yaml (no own code)` | FE-122 |
-| `ingestion/sources/un_sdg.yaml (no own code)` | FE-122 |
-| `ingestion/sources/un_wpp.yaml (no own code)` | FE-122 |
-| `ingestion/sources/unctad.yaml (no own code)` | FE-122 |
-| `ingestion/sources/undata.yaml (no own code)` | FE-122 |
-| `ingestion/sources/undp_hdr.yaml (no own code)` | FE-122 |
-| `ingestion/sources/unesco_uis.yaml (no own code)` | FE-122 |
-| `ingestion/sources/unhcr.yaml (no own code)` | FE-122 |
-| `ingestion/sources/uokik_decisions.yaml (no own code)` | FE-122 |
-| `ingestion/sources/who.yaml (no own code)` | FE-122 |
-| `ingestion/sources/wipo_ip_stats.yaml (no own code)` | FE-122 |
-| `ingestion/sources/world_bank_edstats.yaml (no own code)` | FE-122 |
-| `ingestion/sources/world_bank_es.yaml (no own code)` | FE-122 |
-| `ingestion/sources/world_bank_findex.yaml (no own code)` | FE-122 |
-| `ingestion/sources/world_bank_ids.yaml (no own code)` | FE-122 |
-| `ingestion/sources/world_bank_wdi.yaml (no own code)` | FE-122 |
-| `ingestion/sources/world_bank_wgi.yaml (no own code)` | FE-122 |
-| `ingestion/sources/wto_stats.yaml (no own code)` | FE-122 |
+| `ingestion/sources/bis.yaml` (no own code) | FE-122 |
+| `ingestion/sources/ecb.yaml` (no own code) | FE-122 |
+| `ingestion/sources/faostat.yaml` (no own code) | FE-122 |
+| `ingestion/sources/gleif.yaml` (no own code) | FE-122 |
+| `ingestion/sources/gugik_bdot10k.yaml` (no own code) | FE-122 |
+| `ingestion/sources/gugik_prg.yaml` (no own code) | FE-122 |
+| `ingestion/sources/gugik_prng.yaml` (no own code) | FE-122 |
+| `ingestion/sources/gunb_rwdz.yaml` (no own code) | FE-122 |
+| `ingestion/sources/gus_exam_results.yaml` (no own code) | FE-122 |
+| `ingestion/sources/gus_nsp2021.yaml` (no own code) | FE-122 |
+| `ingestion/sources/gus_psr2020.yaml` (no own code) | FE-122 |
+| `ingestion/sources/ilostat.yaml` (no own code) | FE-122 |
+| `ingestion/sources/itu_datahub.yaml` (no own code) | FE-122 |
+| `ingestion/sources/knf_banking.yaml` (no own code) | FE-122 |
+| `ingestion/sources/knf_entities.yaml` (no own code) | FE-122 |
+| `ingestion/sources/kprm_work_list.yaml` (no own code) | FE-122 |
+| `ingestion/sources/krus.yaml` (no own code) | FE-122 |
+| `ingestion/sources/mf_biala_lista.yaml` (no own code) | FE-122 |
+| `ingestion/sources/mf_public_debt.yaml` (no own code) | FE-122 |
+| `ingestion/sources/mf_state_budget.yaml` (no own code) | FE-122 |
+| `ingestion/sources/mf_treasury_debt.yaml` (no own code) | FE-122 |
+| `ingestion/sources/nbp_banking.yaml` (no own code) | FE-122 |
+| `ingestion/sources/nbp_bop.yaml` (no own code) | FE-122 |
+| `ingestion/sources/nbp_financial.yaml` (no own code) | FE-122 |
+| `ingestion/sources/nbp_interest_rates.yaml` (no own code) | FE-122 |
+| `ingestion/sources/nbp_markets.yaml` (no own code) | FE-122 |
+| `ingestion/sources/nbp_monetary.yaml` (no own code) | FE-122 |
+| `ingestion/sources/nbp_monetary_policy.yaml` (no own code) | FE-122 |
+| `ingestion/sources/nbp_payments.yaml` (no own code) | FE-122 |
+| `ingestion/sources/nbp_prices.yaml` (no own code) | FE-122 |
+| `ingestion/sources/nbp_reserves.yaml` (no own code) | FE-122 |
+| `ingestion/sources/news_feeds.yaml` (no own code) | FE-122 |
+| `ingestion/sources/oecd.yaml` (no own code) | FE-122 |
+| `ingestion/sources/owid.yaml` (no own code) | FE-122 |
+| `ingestion/sources/pig_midas.yaml` (no own code) | FE-122 |
+| `ingestion/sources/pkw.yaml` (no own code) | FE-122 |
+| `ingestion/sources/policja_statistics.yaml` (no own code) | FE-122 |
+| `ingestion/sources/un_sdg.yaml` (no own code) | FE-122 |
+| `ingestion/sources/un_wpp.yaml` (no own code) | FE-122 |
+| `ingestion/sources/unctad.yaml` (no own code) | FE-122 |
+| `ingestion/sources/undata.yaml` (no own code) | FE-122 |
+| `ingestion/sources/undp_hdr.yaml` (no own code) | FE-122 |
+| `ingestion/sources/unesco_uis.yaml` (no own code) | FE-122 |
+| `ingestion/sources/unhcr.yaml` (no own code) | FE-122 |
+| `ingestion/sources/uokik_decisions.yaml` (no own code) | FE-122 |
+| `ingestion/sources/who.yaml` (no own code) | FE-122 |
+| `ingestion/sources/wipo_ip_stats.yaml` (no own code) | FE-122 |
+| `ingestion/sources/world_bank_edstats.yaml` (no own code) | FE-122 |
+| `ingestion/sources/world_bank_es.yaml` (no own code) | FE-122 |
+| `ingestion/sources/world_bank_findex.yaml` (no own code) | FE-122 |
+| `ingestion/sources/world_bank_ids.yaml` (no own code) | FE-122 |
+| `ingestion/sources/world_bank_wdi.yaml` (no own code) | FE-122 |
+| `ingestion/sources/world_bank_wgi.yaml` (no own code) | FE-122 |
+| `ingestion/sources/wto_stats.yaml` (no own code) | FE-122 |
 | `ingestion/to_landing/__init__.py` | FE-10 |
 | `ingestion/to_landing/arimr_payments/__init__.py` | FE-28 |
 | `ingestion/to_landing/barometr_zawodow/__init__.py` | FE-29 |
@@ -1092,6 +1092,7 @@ Evidence: 54 declarations: bis, ecb, faostat, gleif, gugik_bdot10k, gugik_prg, g
 | `ingestion/to_landing/uzp_bzp/__init__.py` | FE-113 |
 | `ingestion/to_landing/uzp_bzp/extract.py` | FE-113 |
 | `ingestion/to_landing/wikidata/__init__.py` | FE-114 |
+| `ingestion/to_landing/wikidata/queries.rq` | FE-114 |
 | `ingestion/to_landing/wikimedia_pageviews/__init__.py` | FE-115 |
 | `ingestion/to_landing/wody_polskie_apgw/__init__.py` | FE-116 |
 | `ingestion/to_landing/world_bank_gem/__init__.py` | FE-117 |
