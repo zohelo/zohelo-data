@@ -14,7 +14,9 @@ and which files can change stored data.
    Approving this design approves that change.
 4. **23 files of today's code cross the borders between parts** (5.4). They do no harm today, but the first issue that touches one of them has to repair it.
 5. **One provider for everything stored.** Unchanged from the specification: no second copy.
-6. **Not drawn:** the tree of files (it stays as it is today) and the page with ready analyses (it depends on the first analysis).
+6. **Added after the approval of 26 December 2026**, while the backlog was written: the list `generated` and the exact places of new files and proofs in `design.json`, the section "Places for new things" (5.6),
+   and the exact names of tables, lists and state files (8.2). Parts, screens and decisions are the approved ones.
+7. **Not drawn:** the tree of files (it stays as it is today) and the page with ready analyses (it depends on the first analysis).
 
 ## 1. Introduction and Goals
 
@@ -207,16 +209,32 @@ Found by the border check of the framework on all tracked files, 26 Dec 2026. Wi
 | :--- | :--- | :--- | :--- |
 | `run.py`, `warehouse/build.py` | the core imports publishing and the catalogue | steps are found by name in the settings and started, not imported (ADR-5) | 1 |
 | `ops/tracker.py` | the core imports clean-up and inventory | the shared list of tables moves to Operations | 1 |
-| 15 checks in `warehouse/tests` about KPIs and topics | they belong to the modules | move to `warehouse/kpi_tests` and `warehouse/topic_tests` | 1 |
+| 15 checks in `warehouse/tests` about KPIs and topics | they stood in the folder of a core part | they stay where they are and belong to the two modules by `design.json`; new ones go to `warehouse/kpi_tests` and `warehouse/topic_tests` | done here |
 | `warehouse/macros/poc_blocks.sql` | which measures enter Gold is read from the KPI list | read from the list of series left out by a reason (REG-05) | 2 |
-| `silver/release_calendars/releases.sql` | the clean table of release dates knows KPIs | the link from release to KPI moves to Measures and KPIs | 2 |
+| `silver/release_calendars/releases.sql` | the clean table of release dates knows KPIs | the link from release to KPI moves to Measures and KPIs in release 2; the column in the clean table goes after its readers have changed | 4 |
 | `warehouse/kpi.py` imports `publish.py` | wrong direction | shared helper moves to `warehouse/kpi_rules` | 2 |
 | `publish.py`, `publish_v2.py` import `ops/repo_check.py` | running code uses a check of the repository | the shared rule moves to Published data | 1 |
 
 ### 5.5 Files over 500 lines
 29 program files are longer than 500 lines. `warehouse/observations.py` (2,310) and `ops/repo_check.py` (2,345) are divided first, by issues of their own that change no behaviour. Each other one is divided by the
-first issue that changes it. The longest of them: `ops/backlog_sync.py` (1,282) is removed (DOC-08); `FileImporter.tsx` (1,956) loses the import from an internet address (POR-07) and is divided; `DuckUItable.tsx` (1,797), `lakehouseSlice.ts` (1,519),
+first issue that changes it, or by an issue of its own when nothing else changes it (DOCS-009 checks that the list is empty). Before a list kept as CSV gets many new rows, it is divided the same way (KPI-020, KPI-021). The longest of them: `ops/backlog_sync.py` (1,282) is removed (DOC-08); `FileImporter.tsx` (1,956) loses the import from an internet address (POR-07) and is divided; `DuckUItable.tsx` (1,797), `lakehouseSlice.ts` (1,519),
 `to_landing/eurostat/extract.py` (1,228), `publish_v2.py` (1,217), `publish.py` (1,202), `releaseCatalog.ts` (1,005).
+
+### 5.6 Places for new things
+
+A part adds something by a file in its own folder. Nothing central has to be changed.
+
+| What is added | Where | Who finds it |
+| :--- | :--- | :--- |
+| a step | `steps.yaml` in a folder of the part: name, program, and `when` (hourly to monthly, after a load, after a deploy, a pull request) or `after: <step>` | `run.py`, the clock, the check (OPER-003, OPER-015, OPER-017) |
+| a rule that can stop a table | a macro `before_replace__<rule>` in `warehouse/macros/rules/<part>/`; for tables built file by file a function in the rules folder of the part | the build, before a table is exchanged (OPER-014, OPER-030, OPER-035, LOAD-013) |
+| a list of codes for one new dimension | `warehouse/dimension_lists/<name>.csv`; the model names it as `list_file` | one macro and the fingerprint of the build (OPER-036) |
+| a Gold table | the model with `rows_at_most` in the description file beside it | `warehouse/declared.py` (OPER-032) |
+| a check before portal pages are served | `_middleware.js` of Access, terms and privacy | the portal server |
+| a proof | `ops/proof/<part>`, `portal/app/proof/<part>`, `portal/worker/proof/<part>` | the check of a pull request |
+| an address whose speed is measured | `speed.yaml` of the part | the weekly measurement (PORT-016) |
+
+Files that a program makes are named in `design.json` under `generated`; nobody edits them by hand.
 
 ## 6. Runtime View
 
@@ -378,9 +396,12 @@ Behaviour that holds everywhere: a state has a word, a shape and a colour; waiti
 The model of Gold is in `docs/model.md` (four kinds of tables, D55) and is not repeated here. What the design adds:
 
 **Shared dimensions, new.** One table per classification with code, name in Polish and English, parent, level, version, valid from, valid to; a bridge between versions with the kind of match (exact, broader, narrower, partial). Names come from
-`conformed_dimensions` in `ops/gold_shape.yaml`. Only exact matches are used in calculations. `dim_organisation`: one row per organisation and period; KRS, REGON, NIP, LEI; which register said so. `dim_person`: holders of office only.
+`conformed_dimensions` in `ops/gold_shape.yaml`: the new ones are agreed once in FACTS-024. Only exact matches are used in calculations. `dim_organisation`: one row per organisation and period; KRS, REGON, NIP, LEI; which register said so. `dim_person`: holders of office only.
 
-**Areas.** `valid_from`, `valid_to`, `nuts_version` on `dim_geography`; a bridge between the versions of 2021, 2024 and 2027.
+**Areas.** `dim_geography` keeps one row per area as today. `dim_geography_version` has one row per area and version with valid from, valid to and the NUTS version; a table beside it says which region of one version became which in the next (2021, 2024, 2027).
+`bridge_geography_neighbour` holds neighbours.
+
+**Codes.** `bridge_classification_match` holds the kinds of match. Codes without a match are counted in `meta.unmatched_code`. The working list `dim_measure` moves to `gold_stage`; code lists and tables that only describe our own tables move to `meta`.
 
 **Events and registers.** The fact tables of votes, laws, tenders and reports with the row definitions already approved in `docs/model.md`; registers as dimensions of their source.
 
@@ -406,8 +427,9 @@ The model of Gold is in `docs/model.md` (four kinds of tables, D55) and is not r
 | :--- | :--- | :--- |
 | `runs/<yyyy-mm-dd>/<run>-<step>.json` | source, step, start, end, result, reason, files, rows, requests, version of the code | 2 years |
 | `health.json` | state of everything, made from the records | newest |
-| `holds/<publisher>.json`, `robots/<host>.json` | hold since, last test; copy of robots.txt with its time | while valid |
-| `refused/<source>.json` | refused files that are still open | until loaded |
+| `state/<name>.json` | small state of one step, for example `state/late_tables.json`: tables that failed in the last build and all tables made from them | newest |
+| `state/holds/<publisher>.json`, `robots/<host>.json` | hold since, last test; copy of robots.txt with its time | while valid |
+| `state/refused/<source>.json` | refused files that are still open | until loaded |
 | `kpi_checks/<kpi>.json` | comparisons with the publisher | for good |
 | `cost/<yyyy-mm>.json` | counts by cause, provider's counts | for good |
 
@@ -475,7 +497,7 @@ The architect decided these; the owner can overrule any of them. Accepted ones a
 - **Consequence.** The health page is up to 30 minutes old, and says so.
 
 ### ADR-5 Steps are found by name
-- **Decision.** Each step names its program in the settings (`stage.verb: module:function`). `run.py` and the build start it by that name and import nothing of a module.
+- **Decision.** Each step names its program in the settings (`stage.verb: module:function`). `run.py` and the build start it by that name and import nothing of a module. The same holds for rules that stop a table and for steps after another step (5.6).
 - **Why.** The core must not depend on modules. A new step no longer touches `run.py`.
 - **Consequence.** A wrong name shows only when it is started, so the check starts every step once in dry mode.
 
@@ -554,7 +576,7 @@ The architect decided these; the owner can overrule any of them. Accepted ones a
 | Samples for the temporary store miss a real case | failure in production after a green check | the failing file becomes a sample |
 | Border check finds a false crossing | issue refused without reason | reported to the framework; three such cases are known (tables and lists with the same name) |
 
-Debt taken on purpose: names with the prefix `poc_` until release 2; two old forms of published files beside the new one; one provider.
+Debt taken on purpose: the prefix `poc_` in names of program files (the tables have none); two old forms of published files beside the new one; one provider.
 
 ## 12. Glossary
 The words of 1.9 of the specification apply. In addition:
