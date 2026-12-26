@@ -189,17 +189,20 @@ Evidence: `dev.yml`, `portal/app/a11y`.
 ## Code paths and coverage
 | Path | Requirements |
 |---|---|
-| portal/worker/src/index.js, app/functions/api | DP-01, DP-02, DP-03, DP-06, DP-07, DP-08 |
-| portal/publish_index.py, portal.yaml | DP-09, DP-10 |
-| portal/cloudflare_setup.py, deploy-portal.yml | DP-01, DP-11 |
-| app pages, layout, command-palette, workspace tabs, hooks, main.tsx | DP-12, DP-22 |
-| app editor, table, workspace/SqlTab, ExplainPlanViewer, HomeTab | DP-04, DP-13, DP-14 |
-| app saved-queries, QueryHistory, persistence, store | DP-15, DP-24 |
-| app services/duckdb, services/engine | DP-04, DP-13 |
-| app services/lakehouse, store/slices/lakehouseSlice | DP-16, DP-17, DP-18, DP-25 |
-| app explorer, folders, lib/fileSystem | DP-17, DP-19, DP-20 |
-| app catalog | DP-18 |
-| app SettingsTab, theme | DP-21 |
-| app ReviewDecisionsTab, lib/businessReview | DP-23 |
-| app a11y | DP-26 |
-| app components/ui, common (building blocks, no own behaviour) | none needed |
+| `portal/worker/src/index.js`, `portal/app/functions/api` | DP-01, DP-02, DP-03, DP-06, DP-07, DP-08 |
+| `portal/publish_index.py`, `portal/portal.yaml`, `portal/__init__.py` | DP-09, DP-10 |
+| `portal/cloudflare_setup.py`, `.github/workflows/deploy-portal.yml` | DP-01, DP-11 |
+| `portal/app/src/pages`, `portal/app/src/main.tsx`, `portal/app/src/hooks`, `portal/app/src/types`, `portal/app/src/vite-env.d.ts`, `portal/app/src/index.css`, `portal/app/src/components/{layout,command-palette}`, `portal/app/src/components/workspace/{WorkspaceTabs,SortableTab}.tsx`, `portal/app/src/store/slices/tabSlice.ts` | DP-12, DP-22 |
+| `portal/app/src/components/{editor,table}`, `portal/app/src/components/workspace/{SqlTab,ExplainPlanViewer,HomeTab}.tsx` | DP-04, DP-13, DP-14 |
+| `portal/app/src/components/saved-queries`, `portal/app/src/components/workspace/QueryHistory.tsx`, `portal/app/src/services/persistence`, `portal/app/src/store/index.ts`, `portal/app/src/store/types.ts`, `portal/app/src/store/slices/{querySlice,profileSlice}.ts` | DP-15, DP-24 |
+| `portal/app/src/services/{duckdb,engine}`, `portal/app/src/store/slices/{duckdbSlice,schemaSlice}.ts` | DP-04, DP-13 |
+| `portal/app/src/services/lakehouse`, `portal/app/src/store/slices/lakehouseSlice.ts` | DP-16, DP-17, DP-18, DP-25 |
+| `portal/app/src/components/{explorer,folders}`, `portal/app/src/components/workspace/{R2ExplorerTab,R2LakehouseBrowser,R2ExplorerLauncher}.tsx`, `portal/app/src/store/slices/fileSystemSlice.ts` | DP-17, DP-19, DP-20 |
+| `portal/app/src/components/catalog` | DP-18 |
+| `portal/app/src/components/workspace/SettingsTab.tsx`, `portal/app/src/components/theme` | DP-21 |
+| `portal/app/src/components/workspace/ReviewDecisionsTab.tsx` | DP-23 |
+| `portal/app/src/lib` | DP-13, DP-19, DP-20, DP-23 (helpers) |
+| `portal/app/a11y` | DP-26 |
+| `portal/app/public` | DP-12 (images), DP-24 (`sw.js`) |
+| `portal/app/src/components/{ui,common}` | none needed (building blocks, no own behaviour) |
+| `portal/app/*` | DP-11 (build, lint and package settings; licence and notes of Duck-UI) |

@@ -260,32 +260,35 @@ Evidence: `ingestion/common/robots.py`, `run.py`. Defect: the robots request ign
 ## Code paths and coverage
 | Path | Requirements |
 |---|---|
-| run.py | OP-01, OP-06, OP-12, OP-36 |
-| pipeline.yml: scheduler | OP-02, OP-09, OP-11 |
-| pipeline.yml: plan, landing-inspect, landing-extract, verify | OP-12, OP-13 |
-| pipeline.yml: bronze-load, continuation, bronze-verify, landing-archive, archive-prune | OP-12, OP-14 |
-| pipeline.yml: build-queue, silver-gold-build | OP-03, OP-16, OP-17 |
-| pipeline.yml: gold-facts, gold-publish, serving-refresh-index, gold-observations | OP-12, OP-15 (table rules: gold and data-portal specs) |
-| pipeline.yml: notify | OP-04 |
-| ops.yml | OP-08, OP-24, OP-29 |
-| dev.yml | OP-33, OP-34 |
-| branch-cleanup.yml | OP-31 |
-| batch-labels.yml | OP-35 |
-| .github/actions/activity | OP-14, OP-22 |
-| .github/dependabot.yml | OP-29 |
-| ops/{scheduler_trigger.py, scheduler_worker} | OP-07, OP-08 |
-| ops/{notify_failure, runner_resources} | OP-04, OP-22 |
-| ops/{expire_snapshots, orphan_files, catalog_maintenance} | OP-25 |
-| ops/{bronze_dedupe, retire_tables, restore_from_archive, retry_rejected, latest_only, retired_landing} | OP-05, OP-26 |
-| ops/{platform_inventory, landing_objects, gold_keys, source_status, tracker} | OP-27 |
-| ops/check_credentials | OP-28 |
-| ops/{security_alerts, release_notes, branch_cleanup} | OP-29, OP-30, OP-31 |
-| ops/{backlog_sync, project} | OP-32 |
-| ops/{repo_check, dbt_compile} | OP-33 |
-| ops/measure_names | OP-35 |
-| ingestion/common/scheduler.py | OP-01, OP-02, OP-09, OP-10, OP-11 |
-| ingestion/common/{catalog_budget}, warehouse/dbt_http_log | OP-06, OP-19 |
-| ingestion/common/{r2, s3_retry, report, robots} | OP-18, OP-20, OP-21, OP-36 |
-| warehouse/{build, build_queue, changed, catalog} | OP-03, OP-16, OP-17, OP-23 |
+| `run.py` | OP-01, OP-06, OP-12, OP-36 |
+| `.github/workflows/pipeline.yml`: scheduler | OP-02, OP-09, OP-11 |
+| `.github/workflows/pipeline.yml`: plan, landing-inspect, landing-extract, verify | OP-12, OP-13 |
+| `.github/workflows/pipeline.yml`: bronze-load, continuation, bronze-verify, landing-archive, archive-prune | OP-12, OP-14 |
+| `.github/workflows/pipeline.yml`: build-queue, silver-gold-build | OP-03, OP-16, OP-17 |
+| `.github/workflows/pipeline.yml`: gold-facts, gold-publish, serving-refresh-index, gold-observations | OP-12, OP-15 (table rules: gold and data-portal specs) |
+| `.github/workflows/pipeline.yml`: notify | OP-04 |
+| `.github/workflows/ops.yml` | OP-08, OP-24, OP-29 |
+| `.github/workflows/dev.yml` | OP-33, OP-34 |
+| `.github/workflows/branch-cleanup.yml` | OP-31 |
+| `.github/workflows/batch-labels.yml` | OP-35 |
+| `.github/actions/activity` | OP-14, OP-22 |
+| `.github/dependabot.yml` | OP-29 |
+| `ops/{scheduler_trigger.py,scheduler_worker}` | OP-07, OP-08 |
+| `ops/{notify_failure.py,runner_resources.py}` | OP-04, OP-22 |
+| `ops/{expire_snapshots.py,orphan_files.py,catalog_maintenance.py}` | OP-25 |
+| `ops/{bronze_dedupe.py,retire_tables.py,restore_from_archive.py,retry_rejected.py,latest_only.py,retired_landing.py}` | OP-05, OP-26 |
+| `ops/{platform_inventory.py,landing_objects.py,gold_keys.py,source_status.py,tracker.py}` | OP-27 |
+| `ops/check_credentials.py` | OP-28 |
+| `ops/{security_alerts.py,release_notes.py,branch_cleanup.py}` | OP-29, OP-30, OP-31 |
+| `ops/{backlog_sync.py,project.py}` | OP-32 |
+| `ops/{repo_check.py,dbt_compile.py}` | OP-33 |
+| `ops/measure_names.py` | OP-35 |
+| `ingestion/common/scheduler.py` | OP-01, OP-02, OP-09, OP-10, OP-11 |
+| `ingestion/common/{catalog_budget.py}`, `warehouse/dbt_http_log.py` | OP-06, OP-19 |
+| `ingestion/common/{r2.py,s3_retry.py,report.py,robots.py}` | OP-18, OP-20, OP-21, OP-36 |
+| `warehouse/{build.py,build_queue.py,changed.py,catalog.py}` | OP-03, OP-16, OP-17, OP-23 |
 
 Not covered here: `ops/gold_shape.yaml` (data read by gold checks, gold spec).
+| `ops/{README.md,__init__.py,measure_names.requirements.txt}`, `ingestion/__init__.py`, `ingestion/common/__init__.py`, `warehouse/{__init__.py,.gitignore}` | none needed (notes, package files) |
+| `.gitleaks.toml` | OP-33 |
+| `requirements.in`, `requirements.txt`, `pyproject.toml`, `.python-version`, `.node-version` | OP-12 (versions every run installs) |
