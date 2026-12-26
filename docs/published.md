@@ -646,4 +646,3 @@ measure's unit; the rate is the value minus 100. The v2 key of a concept is read
   the v2 seeds (`published_v2_seeds`).
 - zohelo-bi: its live provider maps v2 one to one onto its data interface (`apps/portal/src/data/types.ts`) and
   tests against the same fixtures (copied, not re-invented).
-- The first set of v2 KPIs is the slice in `.github/backlog/epics/published-v2.yaml`.
