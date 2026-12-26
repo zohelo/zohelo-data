@@ -350,7 +350,7 @@
    "ticket_id": "OPER-001",
    "title": "A temporary store proves a change before the merge",
    "release": 1,
-   "objective": "The check of a pull request starts a small store inside its own job, runs every proof file of the changed parts and deletes the store. No production key is used.",
+   "objective": "The check of a pull request starts a small store inside its own job, runs every proof file of the changed parts and deletes the store. No production key is used. Stored samples lie in ops/proof/samples/<name of the source>/; the architect puts them there with the checks of the scenarios.",
    "module": "Operations",
    "feature": "Repair from original files",
    "requirements": [
@@ -437,6 +437,18 @@
       {
        "input": "sample.xml, 1,400,000 bytes",
        "result": "refused: 1.4 MB, the limit is 1 MB"
+      }
+     ]
+    },
+    {
+     "id": "S-OPER-001-6",
+     "given": "a sample ops/proof/samples/x/sample.zip and a list ops/access/x.csv",
+     "when": "the check of the repository runs",
+     "then": "it accepts both; this rule is changed when the line is set up, before this issue starts",
+     "examples": [
+      {
+       "input": "2 files",
+       "result": "0 problems"
       }
      ]
     }
@@ -2243,7 +2255,7 @@
    "ticket_id": "OPER-014",
    "title": "The build asks the parts by name",
    "release": 1,
-   "objective": "The build finds its steps by name and offers four places where a part can join in: before the plan, before a table is replaced, after a table failed, at the end.",
+   "objective": "The build finds its steps by name and offers four places where a part can join in: before the plan, before a table is replaced, after a table failed, at the end. At \"before_replace\" every function gets three things: name of the table, new part, input it was made from. It answers \"yes\", \"yes: <note>\" or \"no: <reason>\".",
    "module": "Operations",
    "feature": "Order, retry and resume",
    "requirements": [
@@ -2342,7 +2354,7 @@
    "ticket_id": "LOAD-013",
    "title": "Large tables built file by file are asked too",
    "release": 1,
-   "objective": "warehouse/entity.py builds the clean values of GUS and Eurostat file by file and not through dbt. Before it accepts the part of a file it asks the functions registered for the place \"before_replace\"; each answers yes, or no with a reason.",
+   "objective": "warehouse/entity.py builds the clean values of GUS and Eurostat file by file and not through dbt. Before it accepts the part of a file it asks the functions registered for the place \"before_replace\"; each answers yes, or no with a reason. Every function gets the name of the table, the new part and the file of original data it was made from; a note after \"yes:\" goes into the output of the run.",
    "module": "Loading",
    "feature": "Load as published",
    "requirements": [
@@ -2410,7 +2422,7 @@
    "ticket_id": "FACTS-003",
    "title": "A block is checked before it replaces the old one",
    "release": 1,
-   "objective": "The program that writes a block asks the functions registered at \"before_replace\" and keeps the old block when one says no.",
+   "objective": "The program that writes a block asks the functions registered at \"before_replace\" and keeps the old block when one says no. Every function gets the name of the Gold table, the new block and the values it was made from. The rules for clean tables answer \"yes\" for a table of Gold.",
    "module": "Facts",
    "feature": "Every series, all areas",
    "requirements": [
@@ -4729,7 +4741,7 @@
    "ticket_id": "OPER-037",
    "title": "Rules of the parts are found by name",
    "release": 1,
-   "objective": "One program goes through the Python files of all parts and starts the rules it finds there by the name of their function: check_pull_request in the check of a pull request, before_replace for tables that are built file by file, after_build at the end of a build. A part adds a rule by a file with one of these functions; nothing central is changed.",
+   "objective": "One program goes through the Python files of all parts and starts the rules it finds there by the name of their function: check_pull_request in the check of a pull request, before_replace for tables that are built file by file, after_build at the end of a build. A part adds a rule by a file with one of these functions; nothing central is changed. The function before_replace gets three things: name of the table, new part, input it was made from. It answers \"yes\", \"yes: <note for the summary of the run>\" or \"no: <reason>\". A rule about other tables answers \"yes\".",
    "module": "Operations",
    "feature": "Order, retry and resume",
    "requirements": [
@@ -4784,13 +4796,17 @@
     },
     {
      "id": "S-OPER-037-3",
-     "given": "a file with a function before_replace",
-     "when": "a table built file by file is asked for",
-     "then": "the function gets the new part and its answer counts like that of every function at this place",
+     "given": "a file with a function before_replace that knows only silver.dbw_observations",
+     "when": "a new part is offered for silver.dbw_observations and one for gold.fact_population_annual",
+     "then": "the function gets the name, the new part and the input both times; it judges the first and answers \"yes\" to the second",
      "examples": [
       {
-       "input": "\"no: unknown code q\"",
-       "result": "the part is refused with this text"
+       "input": "silver.dbw_observations, code q",
+       "result": "the part is refused: \"unknown code q\""
+      },
+      {
+       "input": "gold.fact_population_annual",
+       "result": "\"yes\", the block is replaced"
       }
      ]
     },
@@ -5107,7 +5123,7 @@
     },
     {
      "id": "S-LOAD-006-2",
-     "given": "the seven tables found on 23 Dec 2026 without the sentence",
+     "given": "the ten tables of warehouse/models/bronze/sources.yml without the sentence: dbw_observations, biala_lista_taxpayer_hashes, biala_lista_masks, opendata_organizations, opendata_people, opendata_locations, gleif_relationships, gleif_reporting_exceptions, eurostat_observations and coverage",
      "when": "the change is made",
      "then": "each has one and no program that builds them changes",
      "examples": [
@@ -5140,7 +5156,7 @@
    "ticket_id": "CLEAN-001",
    "title": "Double rows and empty keys stop a table",
    "release": 1,
-   "objective": "What one row of a clean table is stands already in its test \"unique\" in the description file: the columns named there are the key. The macro before_replace__row_rule reads them from there and looks for double rows and empty keys in the new copy before it replaces the old table. The same rule stands as a function in warehouse/clean_rules/row_rule.py for the place \"before_replace\", so that tables built file by file and tables that grow are asked too. The function before_replace of this file is found by ops/runs/find_rules.py for tables that are built file by file; its function check_pull_request refuses a clean table without a test \"unique\".",
+   "objective": "What one row of a clean table is stands already in its test \"unique\" in the description file: the columns named there are the key. The macro before_replace__row_rule reads them from there and looks for double rows and empty keys in the new copy before it replaces the old table. The same rule stands as a function in warehouse/clean_rules/row_rule.py for the place \"before_replace\", so that tables built file by file and tables that grow are asked too. The function before_replace of this file is found by ops/runs/find_rules.py for tables that are built file by file; its function check_pull_request refuses a clean table without a test \"unique\". For a table outside silver the function answers \"yes\".",
    "module": "Cleaning",
    "feature": "One row per thing",
    "requirements": [
@@ -5258,7 +5274,7 @@
    "ticket_id": "CLEAN-002",
    "title": "Rows left out are counted by reason",
    "release": 1,
-   "objective": "A clean table that leaves rows out states each reason and its condition in its description. The macro before_replace__left_out counts them in the input and stops the table when more than 1 percent of a file is left out. The same rule stands as a function in warehouse/clean_rules/left_out.py for the place \"before_replace\", so that tables built file by file and tables that grow are asked too. The function before_replace of this file is found by ops/runs/find_rules.py for tables that are built file by file.",
+   "objective": "A clean table that leaves rows out states each reason and its condition in its description. The macro before_replace__left_out counts them in the input and stops the table when more than 1 percent of a file is left out. The same rule stands as a function in warehouse/clean_rules/left_out.py for the place \"before_replace\", so that tables built file by file and tables that grow are asked too. The function before_replace of this file is found by ops/runs/find_rules.py for tables that are built file by file. For a table outside silver the function answers \"yes\".",
    "module": "Cleaning",
    "feature": "Missing is not zero",
    "requirements": [
@@ -5347,7 +5363,7 @@
    "ticket_id": "CLEAN-003",
    "title": "Every clean row names its original file, part 1",
    "release": 1,
-   "objective": "The rule is checked: a clean table that is changed carries the SHA-256 of the original file in every row; the tables without it are listed. CLEAN-010 and CLEAN-011 empty that list. The rules of origin_rule.py stand in its function check_pull_request, which ops/runs/find_rules.py starts in every check of a pull request.",
+   "objective": "A clean table carries the SHA-256 of the original file in every row, in the column raw_sha256. The macro before_replace__origin looks at the columns of the new copy: a copy without the column is refused, unless the table it replaces has none either. The function before_replace of origin_rule.py does the same for tables built file by file and answers \"yes\" for a table outside silver; its function after_build lists the tables of the store that have no such column. ops/runs/find_rules.py starts both functions. CLEAN-010 and CLEAN-011 empty the list.",
    "module": "Cleaning",
    "feature": "The original file in every row",
    "requirements": [
@@ -5360,37 +5376,41 @@
    ],
    "target_files": [
     "warehouse/clean_rules/origin_rule.py",
-    "ops/proof/cleaning/origin_rule.py"
+    "ops/proof/cleaning/origin_rule.py",
+    "warehouse/macros/rules/cleaning/origin.sql"
    ],
    "new_files": [
     "warehouse/clean_rules/origin_rule.py",
-    "ops/proof/cleaning/origin_rule.py"
+    "ops/proof/cleaning/origin_rule.py",
+    "warehouse/macros/rules/cleaning/origin.sql"
    ],
    "read": [
     "warehouse/clean_rules/row_rule.py",
-    "ops/runs/find_rules.py"
+    "ops/runs/find_rules.py",
+    "warehouse/macros/rules/cleaning/row_rule.sql"
    ],
    "uses": [
-    "tool: python"
+    "tool: python",
+    "tool: dbt"
    ],
    "acceptance_criteria_gherkin": [
     {
      "id": "S-CLEAN-003-1",
-     "given": "a changed clean table without the column raw_sha256",
+     "given": "a clean table without the column raw_sha256 that is built in the temporary store of the check, where no older copy exists",
      "when": "the check runs",
-     "then": "it is refused",
+     "then": "its build fails with the name of the table",
      "examples": [
       {
-       "input": "silver.x changed, no raw_sha256",
-       "result": "refused: silver.x"
+       "input": "silver.x, no raw_sha256",
+       "result": "failed: silver.x has no raw_sha256"
       }
      ]
     },
     {
      "id": "S-CLEAN-003-2",
-     "given": "a clean table without the column that is not changed",
-     "when": "the check runs",
-     "then": "it is on the printed list; the columns are those of the built table, so a column that comes from a macro counts",
+     "given": "the store of today",
+     "when": "a build ends",
+     "then": "the tables without the column are listed in the summary of the run; the columns are those of the built tables, so a column that comes from a macro counts",
      "examples": [
       {
        "input": "today",
@@ -5411,6 +5431,30 @@
       {
        "input": "raw_sha256 9f2c...",
        "result": "05_archive/nbp_interest_rates/... 2026-12-24"
+      }
+     ]
+    },
+    {
+     "id": "S-CLEAN-003-4",
+     "given": "one of the four listed tables, not yet changed",
+     "when": "production builds it",
+     "then": "it is replaced as today and stays on the list",
+     "examples": [
+      {
+       "input": "eurostat_codes",
+       "result": "replaced, listed"
+      }
+     ]
+    },
+    {
+     "id": "S-CLEAN-003-5",
+     "given": "a table that has the column today",
+     "when": "a new copy comes without it",
+     "then": "the old table stays",
+     "examples": [
+      {
+       "input": "silver.nbp_policy_rates without raw_sha256",
+       "result": "old table kept"
       }
      ]
     }
@@ -7584,7 +7628,7 @@
    "ticket_id": "PORT-022",
    "title": "The download limit gets a file of its own",
    "release": 1,
-   "objective": "The limit for downloads and the check of a file by its SHA-256 stand today in releaseCatalog.ts, which PORT-012 removes. They move into downloadLimit.ts, and the two programs that stay take them from there. Nothing they do changes.",
+   "objective": "The limit for downloads and the check of a file by its SHA-256 stand today in releaseCatalog.ts, which PORT-012 removes. They move into downloadLimit.ts, and the two programs that stay take them from there. releaseCatalog.ts passes the three names on, because landingCatalog.ts still takes them from it until PORT-012 removes both. Nothing they do changes.",
    "module": "Owner's portal",
    "feature": "Files and tables of all layers",
    "requirements": [
@@ -7642,6 +7686,18 @@
       {
        "input": "2 files",
        "result": "0 matches"
+      }
+     ]
+    },
+    {
+     "id": "S-PORT-022-4",
+     "given": "landingCatalog.ts, which is not changed",
+     "when": "the portal is built",
+     "then": "it finds the three names in releaseCatalog.ts",
+     "examples": [
+      {
+       "input": "npm run build",
+       "result": "0 errors"
       }
      ]
     }
@@ -8469,7 +8525,7 @@
    "ticket_id": "DOCS-001",
    "title": "The check of the repository is divided, part 1",
    "release": 1,
-   "objective": "ops/repo_check.py is divided without a change of behaviour: rules about sources and about Gold go into files of their own.",
+   "objective": "ops/repo_check.py is divided without a change of behaviour: rules about sources and about Gold go into files of their own. The comment in the rules about sources that names backlog_sync is not taken over.",
    "module": "Repository and documents",
    "feature": "Rules checked before a merge",
    "requirements": [
@@ -8708,9 +8764,9 @@
     },
     {
      "id": "S-DOCS-004-2",
-     "given": "the program files",
+     "given": "run.py, .github/workflows and the folders ops, ingestion, warehouse and portal",
      "when": "they are searched for backlog_sync and .github/backlog",
-     "then": "nothing is found",
+     "then": "nothing is found outside the proof itself",
      "examples": [
       {
        "input": "search",
@@ -9187,7 +9243,7 @@
    "ticket_id": "CLEAN-004",
    "title": "Times of Eurostat become minutes",
    "release": 2,
-   "objective": "A value that Eurostat writes as time, such as 1:35, becomes minutes and its unit says so. A text that is neither a number nor a time is listed. The lists and checks of time_values.py stand in its function after_build, which ops/runs/find_rules.py starts at the end of every build.",
+   "objective": "A value that Eurostat writes as time, such as 1:35, becomes minutes and its unit says so. A text that is neither a number nor a time is listed. silver.eurostat_observations is built file by file by the loader, so the list is made by the function before_replace of time_values.py, which ops/runs/find_rules.py finds. It gets the new part and the original values of one file, answers \"yes: <texts that are neither>\" and \"yes\" for every other table.",
    "module": "Cleaning",
    "feature": "One clean table per kind of data",
    "requirements": [
@@ -9244,13 +9300,13 @@
     },
     {
      "id": "S-CLEAN-004-3",
-     "given": "the value \"1:75\"",
-     "when": "the table is built",
-     "then": "it is not a time, has no value and is listed",
+     "given": "the value \"1:75\" in one file",
+     "when": "the part of this file is built",
+     "then": "it is not a time, has no value, and the output of the run names the text, the dataset and how often it occurs",
      "examples": [
       {
-       "input": "1:75",
-       "result": "no value, listed: \"1:75\""
+       "input": "1:75, once",
+       "result": "no value; \"yes: 1:75 (1)\""
       }
      ]
     },
@@ -9277,7 +9333,7 @@
    "ticket_id": "CLEAN-005",
    "title": "One list of codes for missing and uncertain values",
    "release": 2,
-   "objective": "One list says what each code means: missing, secret, not applicable, provisional, estimated. No code means a normal value. The macro before_replace__value_codes stops a table with a code that is not in the list. The same rule stands as a function in warehouse/clean_rules/value_codes.py for the place \"before_replace\", so that tables built file by file and tables that grow are asked too. The function before_replace of this file is found by ops/runs/find_rules.py for tables that are built file by file; its function after_build reports empty values without a code.",
+   "objective": "One list says what each code means: missing, secret, not applicable, provisional, estimated. No code means a normal value. The macro before_replace__value_codes stops a table with a code that is not in the list. The same rule stands as a function in warehouse/clean_rules/value_codes.py for the place \"before_replace\", so that tables built file by file and tables that grow are asked too. The function before_replace of this file is found by ops/runs/find_rules.py for tables that are built file by file; its function after_build reports empty values without a code. For a table outside silver the function answers \"yes\".",
    "module": "Cleaning",
    "feature": "Missing is not zero",
    "requirements": [
@@ -10217,7 +10273,7 @@
    "ticket_id": "FACTS-007",
    "title": "No table has the prefix poc_",
    "release": 2,
-   "objective": "The tables of Gold have lost the prefix poc_ already; a check keeps it so and lists the copies with the old names that are still in the store. The rules of names.py stand in its function check_pull_request, which ops/runs/find_rules.py starts in every check of a pull request.",
+   "objective": "The tables of Gold have lost the prefix poc_ already; a check of the program files keeps it so. Old copies in the store are named by the weekly step for unused tables (ops/retire_tables.py). The rules of names.py stand in its function check_pull_request, which ops/runs/find_rules.py starts in every check of a pull request.",
    "module": "Facts",
    "feature": "Source, unit and status on every value",
    "requirements": [
@@ -10259,18 +10315,6 @@
     },
     {
      "id": "S-FACTS-007-2",
-     "given": "a store that still holds gold.poc_fact_annual",
-     "when": "the script runs",
-     "then": "the table is on the list for the clean-up, which needs the approval",
-     "examples": [
-      {
-       "input": "1 old table",
-       "result": "listed, 0 deleted"
-      }
-     ]
-    },
-    {
-     "id": "S-FACTS-007-3",
      "given": "all table names of Gold",
      "when": "they are searched for poc_",
      "then": "none is found",
@@ -10282,7 +10326,7 @@
      ]
     },
     {
-     "id": "S-FACTS-007-4",
+     "id": "S-FACTS-007-3",
      "given": "a program file with the prefix in its name",
      "when": "a later change touches it",
      "then": "nothing is asked of it; the name of the file is not the name of the table",
@@ -12128,82 +12172,10 @@
    ]
   },
   {
-   "ticket_id": "KPI-004",
-   "title": "A total says what is missing",
-   "release": 2,
-   "objective": "A total of a group with missing members says how many are missing; with more than 20 percent missing there is no total. warehouse/semantic.py asks missing_members.py for every total it makes.",
-   "module": "Measures and KPIs",
-   "feature": "Rule for adding up",
-   "requirements": [
-    "KPI-04"
-   ],
-   "depends_on": [
-    "KPI-003"
-   ],
-   "target_files": [
-    "warehouse/semantic.py",
-    "warehouse/kpi_rules/missing_members.py",
-    "ops/proof/kpis/missing_members.py"
-   ],
-   "new_files": [
-    "warehouse/kpi_rules/missing_members.py",
-    "ops/proof/kpis/missing_members.py"
-   ],
-   "read": [
-    "warehouse/kpi_rules/adding_up.py"
-   ],
-   "uses": [
-    "tool: python"
-   ],
-   "acceptance_criteria_gherkin": [
-    {
-     "id": "S-KPI-004-1",
-     "given": "16 voivodeships of which 1 is missing",
-     "when": "a total is made",
-     "then": "it is shown with \"1 of 16 missing\"",
-     "examples": [
-      {
-       "input": "15 of 16",
-       "result": "total, \"1 of 16 missing\""
-      }
-     ]
-    },
-    {
-     "id": "S-KPI-004-2",
-     "given": "16 voivodeships of which 4 are missing",
-     "when": "a total is made",
-     "then": "there is none, with the reason",
-     "examples": [
-      {
-       "input": "12 of 16",
-       "result": "no total: 25 percent missing"
-      }
-     ]
-    },
-    {
-     "id": "S-KPI-004-3",
-     "given": "a secret value among 16",
-     "when": "a total is made",
-     "then": "it counts as missing",
-     "examples": [
-      {
-       "input": "1 secret",
-       "result": "\"1 of 16 missing\""
-      }
-     ]
-    }
-   ],
-   "remove": [],
-   "divide": [],
-   "started_by": [
-    "warehouse/semantic.py"
-   ]
-  },
-  {
    "ticket_id": "KPI-005",
    "title": "Names in plain words and decimals of the publisher",
    "release": 2,
-   "objective": "Every KPI has a plain name in both languages and the number of decimals of its publisher. The rule about names stands in the function check_pull_request of names.py, which ops/runs/find_rules.py starts; ops/measure_names.py takes the decimals from it.",
+   "objective": "Every KPI has a plain name in both languages and the number of decimals of its publisher. The rule about names stands in the function check_pull_request of names.py, which ops/runs/find_rules.py starts. decimals.py counts the decimals in the published values of a KPI; the largest number counts, and it is written down nowhere else. A KPI that we calculate has no publisher and takes the number of its unit from warehouse/seed_rows/unit_decimals. That list stays as it is for the units of the present files. PUBL-004 writes the number into the file of the KPI.",
    "module": "Measures and KPIs",
    "feature": "Names in plain words",
    "requirements": [
@@ -12214,16 +12186,20 @@
     "OPER-037"
    ],
    "target_files": [
-    "ops/measure_names.py",
     "warehouse/kpi_rules/names.py",
-    "ops/proof/kpis/names.py"
+    "ops/proof/kpis/names.py",
+    "warehouse/kpi_rules/decimals.py",
+    "ops/proof/kpis/decimals.py"
    ],
    "new_files": [
     "warehouse/kpi_rules/names.py",
-    "ops/proof/kpis/names.py"
+    "ops/proof/kpis/names.py",
+    "warehouse/kpi_rules/decimals.py",
+    "ops/proof/kpis/decimals.py"
    ],
    "read": [
-    "ops/runs/find_rules.py"
+    "ops/runs/find_rules.py",
+    "warehouse/seed_rows/unit_decimals/_shared.csv"
    ],
    "uses": [
     "tool: python"
@@ -12255,13 +12231,25 @@
     },
     {
      "id": "S-KPI-005-3",
-     "given": "the value 5 of a publisher with one decimal",
-     "when": "it is shown",
-     "then": "it is 5.0",
+     "given": "a publisher that gives the values 5 and 5.1",
+     "when": "the decimals are asked for",
+     "then": "they are 1, so a reader writes 5.0 for the value 5",
      "examples": [
       {
-       "input": "5, one decimal",
-       "result": "5.0"
+       "input": "5, 5.1",
+       "result": "1 decimal"
+      }
+     ]
+    },
+    {
+     "id": "S-KPI-005-4",
+     "given": "a KPI that we calculate, in percent",
+     "when": "the decimals are asked for",
+     "then": "they are those of its unit",
+     "examples": [
+      {
+       "input": "unit pct",
+       "result": "1 decimal"
       }
      ]
     }
@@ -12270,7 +12258,7 @@
    "divide": [],
    "started_by": [
     "ops/runs/find_rules.py",
-    "ops/measure_names.py"
+    "PUBL-004"
    ]
   },
   {
@@ -13507,7 +13495,7 @@
    "ticket_id": "CAT-002",
    "title": "What is made from what",
    "release": 2,
-   "objective": "For every KPI, table and source the list holds the steps before and after it, from the file of the publisher to the published file.",
+   "objective": "For every KPI, table and source the list holds the steps before and after it, from the file of the publisher to the published file. The steps between tables come from the program files alone: ref() and source() of the models, the settings of the facts and the lists of KPIs. One function of links.py reads them for a given folder and needs no store.",
    "module": "Catalogue and origin",
    "feature": "Origin in both directions",
    "requirements": [
@@ -13580,7 +13568,7 @@
    "ticket_id": "CAT-003",
    "title": "What depends on this",
    "release": 2,
-   "objective": "Before a table or KPI is changed or removed, a script lists what depends on it. A published KPI that depends on it stops the removal. The rules of dependents.py stand in its function check_pull_request, which ops/runs/find_rules.py starts in every check of a pull request.",
+   "objective": "Before a table or KPI is changed or removed, a script lists what depends on it. A published KPI that depends on it stops the removal. The rules of dependents.py stand in its function check_pull_request, which ops/runs/find_rules.py starts in every check of a pull request. The check has no key for the store. dependents.py therefore asks the function of links.py twice: for the program files of main and for those of the pull request.",
    "module": "Catalogue and origin",
    "feature": "Origin in both directions",
    "requirements": [
@@ -13608,9 +13596,9 @@
    "acceptance_criteria_gherkin": [
     {
      "id": "S-CAT-003-1",
-     "given": "a pull request that removes a table used by a published KPI",
-     "when": "the check runs",
-     "then": "it is refused and the KPI is named",
+     "given": "a pull request that removes the model of a table used by a published KPI",
+     "when": "the check runs without a key for the store",
+     "then": "it is refused and the KPI is named, because the files of main still show the chain",
      "examples": [
       {
        "input": "remove fact_x",
@@ -14086,7 +14074,7 @@
    "ticket_id": "PUBL-004",
    "title": "Every published KPI carries its credit",
    "release": 2,
-   "objective": "Every published KPI holds the complete credit line, the link to the terms and the link to the page of the publisher; without them it is not published. Its step stands in warehouse/publish_parts/steps.yaml with \"after: gold.publish\", before the line of set.py.",
+   "objective": "Every published KPI holds the complete credit line, the link to the terms and the link to the page of the publisher; without them it is not published. Its step stands in warehouse/publish_parts/steps.yaml with \"after: gold.publish\", before the line of set.py. The file also holds the number of decimals from decimals.py.",
    "module": "Published data and access",
    "feature": "Terms and credit with every number",
    "requirements": [
@@ -14095,7 +14083,8 @@
    "depends_on": [
     "PUBL-003",
     "ACCESS-007",
-    "KPI-013"
+    "KPI-013",
+    "KPI-005"
    ],
    "target_files": [
     "warehouse/publish_parts/steps.yaml",
@@ -14109,7 +14098,8 @@
     "ops/proof/published/credit.py"
    ],
    "read": [
-    "ops/access/credit.py"
+    "ops/access/credit.py",
+    "warehouse/kpi_rules/decimals.py"
    ],
    "uses": [
     "tool: python",
@@ -14173,6 +14163,18 @@
       {
        "input": "gold.publish",
        "result": "named in v3/set.json"
+      }
+     ]
+    },
+    {
+     "id": "S-PUBL-004-6",
+     "given": "a KPI whose publisher gives 5.0, 5.1 and 4.95",
+     "when": "its file is written",
+     "then": "the file holds the number of decimals",
+     "examples": [
+      {
+       "input": "5.0, 5.1, 4.95",
+       "result": "\"decimals\": 2"
       }
      ]
     }
@@ -15022,6 +15024,76 @@
    ]
   },
   {
+   "ticket_id": "KPI-004",
+   "title": "A total says what is missing",
+   "release": 3,
+   "objective": "A total of a group with missing members says how many are missing; with more than 20 percent missing there is no total. No program makes such totals today. The rule is one function without a screen; the two programs that make totals ask it: the table of the explorer (EXPL-010) and the answers for programs (PUBL-012).",
+   "module": "Measures and KPIs",
+   "feature": "Rule for adding up",
+   "requirements": [
+    "KPI-04"
+   ],
+   "depends_on": [
+    "KPI-003"
+   ],
+   "target_files": [
+    "portal/app/src/kpis/missingMembers.ts",
+    "portal/app/proof/kpis/missing_members.mjs"
+   ],
+   "new_files": [
+    "portal/app/src/kpis/missingMembers.ts",
+    "portal/app/proof/kpis/missing_members.mjs"
+   ],
+   "read": [],
+   "uses": [
+    "tool: typescript"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-KPI-004-1",
+     "given": "16 voivodeships of which 1 is missing",
+     "when": "a total is made",
+     "then": "it is shown with \"1 of 16 missing\"",
+     "examples": [
+      {
+       "input": "15 of 16",
+       "result": "total, \"1 of 16 missing\""
+      }
+     ]
+    },
+    {
+     "id": "S-KPI-004-2",
+     "given": "16 voivodeships of which 4 are missing",
+     "when": "a total is made",
+     "then": "there is none, with the reason",
+     "examples": [
+      {
+       "input": "12 of 16",
+       "result": "no total: 25 percent missing"
+      }
+     ]
+    },
+    {
+     "id": "S-KPI-004-3",
+     "given": "a secret value among 16",
+     "when": "a total is made",
+     "then": "it counts as missing",
+     "examples": [
+      {
+       "input": "1 secret",
+       "result": "\"1 of 16 missing\""
+      }
+     ]
+    }
+   ],
+   "remove": [],
+   "divide": [],
+   "started_by": [
+    "EXPL-010",
+    "PUBL-012"
+   ]
+  },
+  {
    "ticket_id": "CAT-009",
    "title": "How often is it read",
    "release": 3,
@@ -15460,6 +15532,82 @@
    ]
   },
   {
+   "ticket_id": "PUBL-010",
+   "title": "How fast and how dear is one question of a program",
+   "release": 3,
+   "objective": "Before access for programs is built, one question is measured through Cloudflare's service for these tables: time, amount read and requests to the table catalogue. This issue makes ask.js, which asks one question, and measure.mjs, which asks it 100 times and judges the numbers. The coder proves both with recorded answers and without a key. The architect then starts measure.mjs by hand with a key that can only read, writes the three numbers into this issue, and does so before release 4 starts. If a limit is missed, PUBL-011 to PUBL-013 go back to the architect.",
+   "module": "Published data and access",
+   "feature": "Access for programs and AI",
+   "requirements": [
+    "PER-03"
+   ],
+   "depends_on": [
+    "PUBL-004",
+    "EXPL-002"
+   ],
+   "target_files": [
+    "portal/worker/src/programs/ask.js",
+    "portal/worker/proof/programs/measure.mjs"
+   ],
+   "new_files": [
+    "portal/worker/src/programs/ask.js",
+    "portal/worker/proof/programs/measure.mjs"
+   ],
+   "read": [],
+   "uses": [
+    "tool: typescript",
+    "tool: cloudflare-r2-data-catalog",
+    "tool: cloudflare-workers"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-PUBL-010-1",
+     "given": "100 recorded answers with time, amount read and catalogue requests",
+     "when": "measure.mjs reads them",
+     "then": "it prints the 95th time, the amount read and the catalogue requests per question",
+     "examples": [
+      {
+       "input": "95 answers in 2.4 s, 5 in 6 s; 2 requests each",
+       "result": "95th time 2.4 s, 2 requests"
+      }
+     ]
+    },
+    {
+     "id": "S-PUBL-010-2",
+     "given": "a 95th time of 3 seconds or less and at most 10 catalogue requests a question",
+     "when": "the numbers are judged",
+     "then": "it prints \"goes on\"",
+     "examples": [
+      {
+       "input": "2.4 s, 2 requests",
+       "result": "goes on"
+      }
+     ]
+    },
+    {
+     "id": "S-PUBL-010-3",
+     "given": "a longer time, or more than 10 catalogue requests a question",
+     "when": "the numbers are judged",
+     "then": "it prints \"back to the architect\" and the limit that was missed",
+     "examples": [
+      {
+       "input": "5 s",
+       "result": "back to the architect: 5 s, the limit is 3 s"
+      },
+      {
+       "input": "2 s, 12 requests",
+       "result": "back to the architect: 12 requests, the limit is 10"
+      }
+     ]
+    }
+   ],
+   "remove": [],
+   "divide": [],
+   "started_by": [
+    "by hand: node portal/worker/proof/programs/measure.mjs"
+   ]
+  },
+  {
    "ticket_id": "EXPL-003",
    "title": "Read values of Gold in the browser",
    "release": 3,
@@ -15693,7 +15841,7 @@
      "then": "the eight facts are shown and no data file is asked for",
      "examples": [
       {
-       "input": "unemployment_rate",
+       "input": "registered_unemployment_rate",
        "result": "8 facts, 0 data files"
       }
      ]
@@ -16054,7 +16202,7 @@
    "ticket_id": "EXPL-010",
    "title": "Codes and totals in the table",
    "release": 3,
-   "objective": "Codes for missing, secret, provisional and estimated values are visible and explained below the table. A total appears only where the measure allows it.",
+   "objective": "Codes for missing, secret, provisional and estimated values are visible and explained below the table. A total appears only where the measure allows it. totals.ts asks portal/app/src/kpis/missingMembers.ts for every total.",
    "module": "Data explorer",
    "feature": "Choose and see a table",
    "requirements": [
@@ -16075,7 +16223,9 @@
     "portal/app/src/explorer/table/totals.ts",
     "portal/app/proof/explorer/codes.mjs"
    ],
-   "read": [],
+   "read": [
+    "portal/app/src/kpis/missingMembers.ts"
+   ],
    "uses": [
     "tool: typescript",
     "package: react"
@@ -17002,78 +17152,6 @@
    "started_by": []
   },
   {
-   "ticket_id": "PUBL-010",
-   "title": "How fast and how dear is one question of a program",
-   "release": 4,
-   "objective": "Before anything is built, one question is measured through Cloudflare's service for these tables: time, amount read and requests to the table catalogue. If the time is missed, the issue ends with the numbers and goes back to the architect.",
-   "module": "Published data and access",
-   "feature": "Access for programs and AI",
-   "requirements": [
-    "PER-03"
-   ],
-   "depends_on": [
-    "PUBL-004",
-    "EXPL-002"
-   ],
-   "target_files": [
-    "portal/worker/src/programs/ask.js",
-    "portal/worker/proof/programs/measure.mjs"
-   ],
-   "new_files": [
-    "portal/worker/src/programs/ask.js",
-    "portal/worker/proof/programs/measure.mjs"
-   ],
-   "read": [],
-   "uses": [
-    "tool: typescript",
-    "tool: cloudflare-r2-data-catalog",
-    "tool: cloudflare-workers"
-   ],
-   "acceptance_criteria_gherkin": [
-    {
-     "id": "S-PUBL-010-1",
-     "given": "a question for 10,000 values of one measure",
-     "when": "it is asked 100 times",
-     "then": "the 95th time, the amount read and the catalogue requests per question are written into the issue",
-     "examples": [
-      {
-       "input": "100 questions",
-       "result": "3 numbers"
-      }
-     ]
-    },
-    {
-     "id": "S-PUBL-010-2",
-     "given": "a 95th time of 3 seconds or less",
-     "when": "the measurement ends",
-     "then": "PUBL-011 may start",
-     "examples": [
-      {
-       "input": "2.4 s",
-       "result": "goes on"
-      }
-     ]
-    },
-    {
-     "id": "S-PUBL-010-3",
-     "given": "a longer time, or more than 10 catalogue requests a question",
-     "when": "the measurement ends",
-     "then": "the issue goes back with the numbers",
-     "examples": [
-      {
-       "input": "5 s",
-       "result": "back to the architect"
-      }
-     ]
-    }
-   ],
-   "remove": [],
-   "divide": [],
-   "started_by": [
-    "PUBL-011"
-   ]
-  },
-  {
    "ticket_id": "PUBL-011",
    "title": "Search, describe, get values",
    "release": 4,
@@ -17169,7 +17247,7 @@
    "ticket_id": "PUBL-012",
    "title": "Clear limits for programs",
    "release": 4,
-   "objective": "An answer holds at most 10,000 values and says how to get the next part. A wrong name is answered with the nearest names. A forbidden total is refused with the reason.",
+   "objective": "An answer holds at most 10,000 values and says how to get the next part. A wrong name is answered with the nearest names. A forbidden total is refused with the reason. limits.js asks portal/app/src/kpis/missingMembers.ts for every total.",
    "module": "Published data and access",
    "feature": "Access for programs and AI",
    "requirements": [
@@ -17177,7 +17255,8 @@
    ],
    "depends_on": [
     "PUBL-011",
-    "KPI-003"
+    "KPI-003",
+    "KPI-004"
    ],
    "target_files": [
     "portal/app/functions/api/programs/[action].js",
@@ -17190,7 +17269,9 @@
     "portal/worker/src/programs/nearest.js",
     "portal/worker/proof/programs/limits.mjs"
    ],
-   "read": [],
+   "read": [
+    "portal/app/src/kpis/missingMembers.ts"
+   ],
    "uses": [
     "tool: typescript",
     "tool: cloudflare-workers"
@@ -17241,6 +17322,18 @@
       {
        "input": "9 GB",
        "result": "refused, 1 alert"
+      }
+     ]
+    },
+    {
+     "id": "S-PUBL-012-5",
+     "given": "births by voivodeship with one missing",
+     "when": "their sum is asked for",
+     "then": "the sum comes with the number of missing members",
+     "examples": [
+      {
+       "input": "15 of 16",
+       "result": "sum, \"1 of 16 missing\""
       }
      ]
     }
@@ -23050,7 +23143,15 @@
     "LOAD-010",
     "LOAD-011",
     "LOAD-012",
-    "OPER-037"
+    "OPER-037",
+    "OPER-023",
+    "PORT-007",
+    "FACTS-002",
+    "FACTS-010",
+    "PUBL-001",
+    "PUBL-002",
+    "DOCS-002",
+    "DOCS-004"
    ],
    "target_files": [
     "ops/checks/length.py",
