@@ -86,6 +86,28 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: python -m ops.backlog_sync pr-check
+      - name: Order of the design steps
+        # A specification, design or backlog under .spec-engine/changes/ is refused when an earlier step is missing,
+        # changed or not approved (LIFECYCLE.md, step 2, in the framework repository, at a fixed commit).
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          GH_TOKEN: ${{ github.token }}
+          LINE_COMMIT: ecd928ed4b43ad3fde8a53e855ddd131954c370a
+        run: |
+          set -euo pipefail
+          folders=$(git diff --name-only --no-renames "origin/$BASE_REF...HEAD" -- .spec-engine/changes | cut -d/ -f1-3 | sort -u)
+          [ -n "$folders" ] || exit 0
+          line="$RUNNER_TEMP/line"
+          git init -q "$line"
+          git -C "$line" fetch -q --depth 1 https://github.com/rutkala/spec-engine-template "$LINE_COMMIT"
+          git -C "$line" checkout -q FETCH_HEAD
+          (cd "$line" && npm ci --ignore-scripts --no-audit --no-fund && npm run build)
+          gh api --paginate "repos/$GITHUB_REPOSITORY/issues?state=open&per_page=100" \
+            --jq '.[] | select(.pull_request == null) | .number' > "$RUNNER_TEMP/issues"
+          for folder in $folders; do
+            jq -e '.kind == "existing"' "$folder/state.json" > /dev/null || { echo "$folder: state.json is missing or not of kind existing"; exit 1; }
+            node "$line/dist/src/gates/main.js" check --change "$folder" --issues "$RUNNER_TEMP/issues" --base "origin/$BASE_REF"
+          done
       - name: Quality rules (docs/quality.md)
         env:
           PYTHONPATH: .
