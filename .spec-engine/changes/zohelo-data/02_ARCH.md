@@ -229,11 +229,16 @@ A part adds something by a file in its own folder. Nothing central has to be cha
 | a step | `steps.yaml` in a folder of the part: name, program, and `when` (hourly to monthly, after a load, after a deploy, a pull request) or `after: <step>` | `run.py`, the clock, the check (OPER-003, OPER-015, OPER-017) |
 | a rule that can stop a table | a macro `before_replace__<rule>` in `warehouse/macros/rules/<part>/`; for tables built file by file a function `before_replace` in the rules folder of the part | the build, before a table is exchanged (OPER-014, OPER-030, OPER-035, OPER-037, LOAD-013) |
 | any other rule of a part | a Python file with a function `check_pull_request`, `before_replace` or `after_build` | `ops/runs/find_rules.py` finds it by the name of the function (OPER-037) |
+| a stored sample of a source | `ops/proof/samples/<source>/`, at most 1 MB, put there by the architect | the temporary store of the check (OPER-001) |
 | a list of codes for one new dimension | `warehouse/dimension_lists/<name>.csv`; the model names it as `list_file` | one macro and the fingerprint of the build (OPER-036) |
 | a Gold table | the model with `rows_at_most` in the description file beside it | `warehouse/declared.py` (OPER-032) |
 | a check before portal pages are served | `_middleware.js` of Access, terms and privacy | the portal server |
 | a proof | `ops/proof/<part>`, `portal/app/proof/<part>`, `portal/worker/proof/<part>` | the check of a pull request |
 | an address whose speed is measured | `speed.yaml` of the part | the weekly measurement (PORT-016) |
+
+A function `before_replace` gets the name of the table, the new part and the input it was made from. It answers "yes", "yes: <note>" or "no: <reason>", and "yes" for a table that is not its own.
+
+The check of the repository refuses lists and samples outside `warehouse/seeds` and `warehouse/seed_rows` today (`ops/repo_check.py`). Before the first issue starts, the setting up of the line allows `.csv` in `warehouse/clean_rules`, `warehouse/dimension_rules`, `warehouse/dimension_lists`, `warehouse/kpi_rules` and `ops/access`, and `.csv`, `.tsv`, `.zip`, `.gz`, `.xls` and `.xlsx` in `ops/proof/samples`.
 
 Files that a program makes are named in `design.json` under `generated`; nobody edits them by hand.
 

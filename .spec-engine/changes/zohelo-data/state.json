@@ -23,17 +23,9 @@
       }
     },
     "design": {
-      "seal": "8544d17aef02a8e4fe4045265e775ae9642698dbeea8c1e867587b65446e34ed",
+      "seal": "547b23d8d991d826368e7e07110c5a60b38f152fad087d2639cfe80f5b922f4a",
       "approval": {
         "words": "Approve, write the backlog",
-        "link": "https://claude.ai/code/project/chan_01EeepAbybjno9DsptJWdutu?thread=cmsg_01EeepAbybjno9DsptJWdutuQd8gX1mDLCGSnarC5nHb57",
-        "date": "2026-12-26"
-      }
-    },
-    "backlog": {
-      "seal": "97bb7cb62d969f52955013a78347b0efcf02217d68ce1deee177d1bce33cc8bb",
-      "approval": {
-        "words": "Approve, close the 94 old ones",
         "link": "https://claude.ai/code/project/chan_01EeepAbybjno9DsptJWdutu?thread=cmsg_01EeepAbybjno9DsptJWdutuQd8gX1mDLCGSnarC5nHb57",
         "date": "2026-12-26"
       }
