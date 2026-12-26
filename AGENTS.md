@@ -107,8 +107,9 @@ Never add a side table to `gold` for it; `repo_check` `gold shape` fails one.
 
 - Keep credentials private; bounded retries and timeouts; resumable checkpoints; one
   writer per source; exact source bytes; integrity checks on every write.
-- State lives in the data (Landing receipts, Iceberg tables and their file lists); no
-  control or run-record folders in R2. Run results go to annotations and the job summary.
+- State of the data lives in the data (Landing receipts, Iceberg tables and their file
+  lists). Run records and small state live only in `_control/`, and only the files listed in
+  `.spec-engine/changes/zohelo-data/02_ARCH.md`, section 8.2 (D59); no other such folder in R2.
 - Storage is paid beyond the free tier: store each thing once, keep Bronze lean (no
   per-row hashes or JSON copies of keys; one file per source file), remove what no
   table or receipt references.

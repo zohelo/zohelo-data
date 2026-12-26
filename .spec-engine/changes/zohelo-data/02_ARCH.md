@@ -14,7 +14,7 @@ and which files can change stored data.
    Approving this design approves that change.
 4. **23 files of today's code cross the borders between parts** (5.4). They do no harm today, but the first issue that touches one of them has to repair it.
 5. **One provider for everything stored.** Unchanged from the specification: no second copy.
-6. **Added after the approval of 26 December 2026**, while the backlog was written: the list `generated` and the exact places of new files and proofs in `design.json`, the section "Places for new things" (5.6),
+6. **Added after the approval of 26 December 2026**, while the backlog was written: the list `generated` and the exact places of new files and proofs in `design.json`, the section "Places for new things" (5.6) with the program that finds rules by name,
    and the exact names of tables, lists and state files (8.2). Parts, screens and decisions are the approved ones.
 7. **Not drawn:** the tree of files (it stays as it is today) and the page with ready analyses (it depends on the first analysis).
 
@@ -227,7 +227,8 @@ A part adds something by a file in its own folder. Nothing central has to be cha
 | What is added | Where | Who finds it |
 | :--- | :--- | :--- |
 | a step | `steps.yaml` in a folder of the part: name, program, and `when` (hourly to monthly, after a load, after a deploy, a pull request) or `after: <step>` | `run.py`, the clock, the check (OPER-003, OPER-015, OPER-017) |
-| a rule that can stop a table | a macro `before_replace__<rule>` in `warehouse/macros/rules/<part>/`; for tables built file by file a function in the rules folder of the part | the build, before a table is exchanged (OPER-014, OPER-030, OPER-035, LOAD-013) |
+| a rule that can stop a table | a macro `before_replace__<rule>` in `warehouse/macros/rules/<part>/`; for tables built file by file a function `before_replace` in the rules folder of the part | the build, before a table is exchanged (OPER-014, OPER-030, OPER-035, OPER-037, LOAD-013) |
+| any other rule of a part | a Python file with a function `check_pull_request`, `before_replace` or `after_build` | `ops/runs/find_rules.py` finds it by the name of the function (OPER-037) |
 | a list of codes for one new dimension | `warehouse/dimension_lists/<name>.csv`; the model names it as `list_file` | one macro and the fingerprint of the build (OPER-036) |
 | a Gold table | the model with `rows_at_most` in the description file beside it | `warehouse/declared.py` (OPER-032) |
 | a check before portal pages are served | `_middleware.js` of Access, terms and privacy | the portal server |
