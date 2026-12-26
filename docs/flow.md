@@ -59,6 +59,8 @@ The orchestrator session runs on **Opus 5.5** as product owner and DevOps lead.
   `portal/app` changed. Green → merge (squash). A push after the label leaves the new head without `check`:
   remove and re-add the label once the fix is pushed. "Re-run jobs" repeats `check` on the same commit only (for a
   flaky failure), never on a newer head.
+  A pull request that changes `.spec-engine/changes/` also passes the order check of the design steps: the framework
+  repository's script, at the commit fixed in `dev.yml`, refuses a step that is out of order or not approved.
 - **Documentation (O42):** each repo documents itself; zohelo-data holds the data platform and the published
   contract only. A document or decision that concerns only zohelo.com goes to zohelo/zohelo, only zohelo-bi to
   zohelo/zohelo-bi; a moved decision row keeps its id here as a pointer.
