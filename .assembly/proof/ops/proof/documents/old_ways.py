@@ -2,8 +2,8 @@
 
 Written by the architect before the code. Settled here for the coder:
 
-- .github/backlog and ops/backlog_sync.py are removed. In ops/repo_check.py the function `backlog` and its line in
-  `main` go, because this rule started the removed program; every other rule stays as it is.
+- .github/backlog and ops/backlog_sync.py are removed. The rule of ops/repo_check.py that started this program is gone
+  already.
 - The texts of AGENTS.md, ops/README.md and docs/backlog.md are prepared and are not written here.
 - Lines in .github/workflows that name the old program start nothing any more (OPER-017). They are taken out by the
   architect, not here.
