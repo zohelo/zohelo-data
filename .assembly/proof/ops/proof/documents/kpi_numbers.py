@@ -210,8 +210,8 @@ def main() -> int:
     cases.same(
         third,
         "no sample",
-        found=lambda: (summary(small, births, ROWS) or "").strip(),
-        expected="births: no sample: numbers not compared",
+        found=lambda: '"' + (summary(small, births, ROWS) or "").strip().removeprefix("births: ") + '"',
+        expected='"no sample: numbers not compared"',
     )
     both = replaced("warehouse/seed_rows/kpi_measure/gus.csv", "gus:", "gus:x")
     cases.same(

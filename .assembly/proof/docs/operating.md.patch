@@ -1,0 +1,27 @@
+diff --git a/docs/operating.md b/docs/operating.md
+index c57e0f0b..85e22c7d 100644
+--- a/docs/operating.md
++++ b/docs/operating.md
+@@ -184,6 +184,22 @@ Landing. Only reviewed seed rows can start runs; the scraped calendars in `silve
+ reads only the repository). When the seed's rows run out, the entry starts nothing and `--next` shows no run, so a
+ source scheduled this way needs its calendar rows extended in time.
+ 
++## If all tables are lost
++
++The original files in Landing and the Archive are enough to make every table again. The goal is 7 days. The restore is
++started only by hand; files that the publishers released in the last week may have to be fetched again.
++
++1. Pause the clock: Ops `scheduler_trigger pause`. No source run may write while tables come back.
++2. Look at the estimate. The step `runs.all_back` makes it in January, April, July and October from the last four
++   trials of one source ([ops/runs/rebuild_trial.py](../ops/runs/rebuild_trial.py)) and opens an alert above 7 days.
++3. Allow the requests to the table catalogue for this time: set the repository variable `CATALOG_BUDGET_OVERRIDE` to
++   `true`. This costs money, so the owner decides it.
++4. Start `python -m ops.runs.all_back`. It brings one source back after the other, then the shared tables, the published
++   files and the index of the portal. To try it with one source, add its name.
++5. When it stops, start it again: it says how many sources are left and goes on there.
++6. Check: Ops `platform_inventory` shows every table of the sources, and `python -m ops.source_status` no missing layer.
++7. Take the variable away again, and start the clock: Ops `scheduler_trigger resume`.
++
+ ## Source declarations
+ 
+ Every source is declared in `ingestion/sources/<source>.yaml` with one key set, validated by

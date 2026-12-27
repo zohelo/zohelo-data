@@ -3,8 +3,8 @@
 Written by the architect before the code. The forms are done already, and the text of docs/answers.md is prepared: it
 holds the three parts and the list of technical words with plain ones. Settled here for the coder:
 
-- `python -m ops.checks.plain_answer <file>` reads one answer (Markdown) and prints "good" and ends with 0, or prints one
-  line for each fault and ends with 1. `main(arguments: list[str] | None = None) -> int` is started the same way.
+- `python -m ops.checks.plain_answer <file>` reads one answer (Markdown) and prints "good" and ends with 0, or prints
+  one line for each fault and ends with 1. `main(arguments: list[str] | None = None) -> int` is started the same way.
 - The parts are the headings of the level 2 or 3 "What was found", "What will happen" and "What you have to do", in this
   order, each with a text below it:
       refused: the part "What you have to do" is missing

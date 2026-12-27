@@ -87,6 +87,12 @@ def main() -> int:
     cases.same(
         first,
         "merge, rebase, squash allowed",
+        found=lambda: f'"{said(ALL).split(" (")[0]}"',
+        expected='"switch off: merge commit, rebase"',
+    )
+    cases.same(
+        first,
+        "the same with the address of the setting",
         found=lambda: said(ALL),
         expected=f"switch off: merge commit, rebase ({SETTING}) | ends 1",
     )
