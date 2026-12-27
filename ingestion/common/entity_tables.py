@@ -200,6 +200,8 @@ def configure(table_id: tuple[str, str]) -> dict[str, Any]:
     then reported as a warning, never a reason to stop a load."""
     from ingestion.common.report import annotate
 
+    if req("STORAGE_LAKEHOUSE_CATALOG_URL").startswith("http://"):  # the temporary store of the proofs has no such API
+        return {}
     problem = ""
     for attempt in range(4):
         try:

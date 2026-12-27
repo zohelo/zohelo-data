@@ -40,7 +40,9 @@ zohelo:
           name: r2_files
           key_id: "{{ env_var('STORAGE_WRITE_ACCESS_KEY') }}"
           secret: "{{ env_var('STORAGE_WRITE_SECRET_KEY') }}"
-          endpoint: "{{ env_var('STORAGE_ENDPOINT_URL') | replace('https://', '') | trim('/') }}"
+          endpoint: "{{ env_var('STORAGE_ENDPOINT_URL') | replace('https://', '') | replace('http://', '') | trim('/') }}"
+          # Only the temporary store of the proofs (ops/proof/store.py) speaks plain HTTP.
+          use_ssl: "{{ not env_var('STORAGE_ENDPOINT_URL').startswith('http://') }}"
           region: auto
           url_style: path
       attach:

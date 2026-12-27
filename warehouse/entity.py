@@ -41,10 +41,10 @@ def _connect(memory_limit: str, temp_directory: str | None) -> duckdb.DuckDBPyCo
 
 def _remote(con: duckdb.DuckDBPyConnection) -> None:
     con.execute("INSTALL httpfs; LOAD httpfs")
-    endpoint = req("STORAGE_ENDPOINT_URL").replace("https://", "").rstrip("/")
-    con.execute(
-        "CREATE SECRET r2 (TYPE s3, KEY_ID ?, SECRET ?, ENDPOINT ?, REGION 'auto', URL_STYLE 'path')",
-        [req("STORAGE_WRITE_ACCESS_KEY"), req("STORAGE_WRITE_SECRET_KEY"), endpoint],
+    scheme, _, endpoint = req("STORAGE_ENDPOINT_URL").rstrip("/").partition("://")
+    con.execute(  # plain HTTP: the temporary store of the proofs (ops/proof/store.py)
+        "CREATE SECRET r2 (TYPE s3, KEY_ID ?, SECRET ?, ENDPOINT ?, REGION 'auto', URL_STYLE 'path', USE_SSL ?)",
+        [req("STORAGE_WRITE_ACCESS_KEY"), req("STORAGE_WRITE_SECRET_KEY"), endpoint, scheme != "http"],
     )
 
 

@@ -2,7 +2,7 @@
   "kind": "data",
   "spec": ".spec-engine/changes/zohelo-data",
   "commands": {
-    "install": "python -m pip install -q --require-hashes --no-binary dbt-core-experimental-parser -r requirements.txt",
+    "install": "python -m pip install -q --require-hashes --no-binary dbt-core-experimental-parser -r requirements.txt && python -m pip install -q --require-hashes -r ops/proof/requirements.txt",
     "test": "python -m compileall -q run.py ops ingestion warehouse"
   },
   "data": {

@@ -1,0 +1,7 @@
+rowNumber;id_zmienna;id_przekroj;id_wymiar_1;id_pozycja_1;id_wymiar_2;id_pozycja_2;id_wymiar_3;id_pozycja_3;id_wymiar_4;id_pozycja_4;id_wymiar_5;id_pozycja_5;id_wymiar_6;id_pozycja_6;id_wymiar_7;id_pozycja_7;id_wymiar_8;id_pozycja_8;id_wymiar_9;id_pozycja_9;id_okres;id_sposob_prezentacji_miara;id_daty;id_brak_wartosci;id_tajnosci;id_flaga;wartosc;precyzja;
+1;1013;396;2;33617;;;;;;;;;;;;;;;;;282;93;2023;253;43;;37636508,0;0;
+2;1013;396;2;33617;;;;;;;;;;;;;;;;;282;93;2024;253;43;;37489087,0;0;
+3;1013;396;2;33619;;;;;;;;;;;;;;;;;282;93;2023;253;43;;2888033,0;0;
+4;1013;396;2;33619;;;;;;;;;;;;;;;;;282;93;2024;253;43;;2880000,0;0;
+5;1013;396;2;33620;;;;;;;;;;;;;;;;;282;93;2023;253;43;;2006876,0;0;
+6;1013;396;2;33620;;;;;;;;;;;;;;;;;282;93;2024;253;43;;1996000,0;0;

@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import sys
 
+PROVES = ["docs/domains/*.md"]
 ROOT = Path(__file__).resolve().parents[3]
 FOLDER = ROOT / "docs" / "domains"
 NAMES = sorted(path.name for path in FOLDER.glob("*.md"))

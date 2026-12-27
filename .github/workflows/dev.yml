@@ -11,7 +11,7 @@ name: Dev · branch runs
 # pull request. "Re-run jobs" repeats it on the same commit only (a flaky failure); after a push, remove
 # and re-add the label so it runs on the new head. It runs without
 # credentials: linked task, compile, lint, configuration consistency, repository rules, dbt parse and a
-# secret scan, and it is the only required status check (ruleset "main", context `check`). Agents run
+# secret scan, the proofs of the changed parts, and it is the only required status check (ruleset "main", context `check`). Agents run
 # `python -m ops.repo_check` locally while iterating. A push after the label leaves the new head without
 # `check`, so the merge waits until the label is added again.
 # Its name depends on the label on purpose: GitHub counts a skipped job as passed, and a job skipped by
@@ -52,7 +52,8 @@ jobs:
     runs-on: ubuntu-24.04
     # Quality rules took 351-568 s on the runner when sqlfluff linted every model (Bug #3336); it now lints only
     # changed models, but a change to the macros or lint settings still lints all ~540 (about 9 min, 2 CPUs).
-    timeout-minutes: 20
+    # The proofs of a change take up to a minute each, one after another.
+    timeout-minutes: 60
     permissions:
       contents: read
       issues: read
@@ -129,6 +130,15 @@ jobs:
           PYTHONPATH: .
         # The call and PYTHONPATH of the build job, so an import the build cannot resolve fails here
         run: python -c "from warehouse import changed; changed.manifest('prod')"
+      - name: Proofs of the changed parts
+        # The scenarios of the issues (ops/proof/) in a temporary store inside this job. This job holds no key of
+        # production, and the store refuses every request to another machine.
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          PYTHONPATH: .
+        run: |
+          for attempt in 1 2 3; do python -m pip install --require-hashes -r ops/proof/requirements.txt && break; [ "$attempt" = 3 ] && exit 1; sleep $((attempt * 20)); done
+          python -m ops.proof.run --base "origin/$BASE_REF"
       - name: Secret scan (commits of this pull request)
         env:
           GITLEAKS_VERSION: 8.26.0
