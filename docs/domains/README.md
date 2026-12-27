@@ -1,8 +1,8 @@
 # Domain knowledge files
 
-One file per domain, `docs/domains/<domain>.md`, written and kept current by the Domain expert (`docs/team.md`).
+One file per domain, `docs/domains/<domain>.md`: what to know before something is defined or built for it.
 Domain keys follow `warehouse/seeds/domain.csv`. A domain becomes active when it has a production source with KPIs;
-the expert creates its file on the first run for that domain.
+its file is written then.
 
 | Domain | Key | Active | Main sources today |
 |---|---|---|---|
