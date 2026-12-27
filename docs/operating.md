@@ -11,6 +11,8 @@
 | **Branch cleanup** (`branch-cleanup.yml`) | deletes a merged pull request's branch; weekly sweep of merged branches | pull request merged, Monday, or manual |
 | **Batch labels** (`batch-labels.yml`, O47) | bilingual measure names through the Anthropic Message Batches API (`ops/measure_names.py`): step `submit` reads `gold.dim_measure` read-only and sends the batch; step `collect` validates the ended batch, writes `warehouse/seed_rows/measure_name/<source_system>.csv` and opens a pull request with the org bot app. Authenticates by Workload Identity Federation (variables `ANTHROPIC_FEDERATION_RULE_ID`, `_ORGANIZATION_ID`, `_SERVICE_ACCOUNT_ID`, `_WORKSPACE_ID`; no stored key) | manual, `main` only |
 | **Import backlog** (`import-backlog.yml`) | makes one GitHub issue from every entry of the approved backlog, with the import program of the framework and the org bot app; entries that have an issue are skipped | manual, `main` only |
+| **line** (`line.yml`) | the assembly line: takes the next issue whose scenario check waits in `.assembly/proof/`, codes it, tests it, merges it and checks that it is live; buttons are explained in the [runbook](https://github.com/rutkala/spec-engine-template/blob/main/docs/runbook.md) | every hour, by itself after each step, or manual |
+| **line stop** (`line-stop.yml`) | stops or restarts the line in every repository of the organisation | manual |
 
 ## Activities
 

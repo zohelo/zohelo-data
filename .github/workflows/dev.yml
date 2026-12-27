@@ -92,7 +92,7 @@ jobs:
         env:
           BASE_REF: ${{ github.base_ref }}
           GH_TOKEN: ${{ github.token }}
-          LINE_COMMIT: 0591adf1030d951a21ef3f7365094dedb7bf9b25
+          LINE_COMMIT: b0eac87cd14b21d22bde45685cb223fb56896765
         run: |
           set -euo pipefail
           folders=$(git diff --name-only --no-renames "origin/$BASE_REF...HEAD" -- .spec-engine/changes | cut -d/ -f1-3 | sort -u)

@@ -1,0 +1,21 @@
+# Written by the setup of the assembly line (src/setup.ts there).
+name: line stop
+on:
+  workflow_dispatch:
+    inputs:
+      do:
+        description: For every repository at once
+        type: choice
+        options: [stop, restart]
+        default: stop
+permissions:
+  contents: read
+jobs:
+  all:
+    uses: rutkala/spec-engine-template/.github/workflows/stop.yml@b0eac87cd14b21d22bde45685cb223fb56896765  # version of the line
+    with:
+      line-ref: b0eac87cd14b21d22bde45685cb223fb56896765
+      app-client-id: ${{ vars.ORG_BOT_CLIENT_ID }}
+      do: ${{ inputs.do }}
+    secrets:
+      APP_PRIVATE_KEY: ${{ secrets.ORG_BOT_PRIVATE_KEY }}

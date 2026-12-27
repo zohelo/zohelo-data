@@ -51,8 +51,8 @@ instead of adding a new one.
 
 ## Workflows and activities
 
-Exactly seven workflows (owner direction, 12 October 2026; branch cleanup added 27 October; batch labels by O47;
-import of the backlog, 27 December):
+Exactly nine workflows (owner direction, 12 October 2026; branch cleanup added 27 October; batch labels by O47;
+import of the backlog and the two of the assembly line, 27 December):
 
 1. **Pipeline** (`pipeline.yml`) — the fixed dataflow, one job per activity
    (docs/operating.md). Runs only from `main`. Change it only when the dataflow
@@ -72,6 +72,10 @@ import of the backlog, 27 December):
    Message Batches API; manual dispatch from `main`.
 7. **Import backlog** (`import-backlog.yml`) — makes the GitHub issues of the approved backlog in
    `.spec-engine/changes/zohelo-data/`; manual dispatch from `main`.
+8. **line** (`line.yml`) — the assembly line: codes, tests and merges the issues of that backlog one at a
+   time, by the program of the framework at a fixed commit. Settings and waiting scenario checks are in
+   `.assembly/`. Both files are written by the setup of the framework; do not edit them by hand.
+9. **line stop** (`line-stop.yml`) — stops or restarts the line in every repository of the organisation.
 
 Shared Pipeline job steps are in `.github/actions/activity/`.
 

@@ -1,0 +1,25 @@
+{
+  "kind": "data",
+  "spec": ".spec-engine/changes/zohelo-data",
+  "commands": {
+    "install": "python -m pip install -q --require-hashes -r requirements.txt",
+    "test": "python -m compileall -q run.py ops ingestion warehouse"
+  },
+  "data": {
+    "storeEnv": { "STORAGE_ENDPOINT_URL": "http://127.0.0.1:9000" },
+    "sourcePaths": ["ingestion/sources/<source>.yaml", "warehouse/models/silver/<source>/**", "warehouse/models/**/<source>.sql"],
+    "deletingPaths": [],
+    "allowedWorkflows": []
+  },
+  "dataPaths": [],
+  "releaseFiles": ["portal/worker/wrangler*", "portal/cloudflare_setup.py"],
+  "testPaths": ["ops/repo_check.py", "portal/app/a11y/**"],
+  "pullRequest": { "labels": ["merge:check"], "checks": ["check"], "workflows": ["Dev · branch runs"] },
+  "live": {
+    "paths": ["portal/app/**", "portal/worker/**", "portal/cloudflare_setup.py", ".node-version"],
+    "deploy": "deploy",
+    "pages": [{ "url": "https://data.zohelo.com/", "text": "Cloudflare Access" }]
+  },
+  "lineEnabledAt": "2026-12-27T00:00:00Z",
+  "auditedAreas": []
+}
