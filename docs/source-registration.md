@@ -26,6 +26,11 @@ code lists every source adds rows to followed on 13 November (D36, below).
 | `ingestion/register.yaml`: the source's entry in one list of every entry | `ingestion/register/<id lower>.yaml` (the entry as its own file; D42) | readers use `ingestion/common/register.py` `entries()` |
 | `warehouse/seeds/_seeds.yml`: the properties (description, `column_types`, tests) of a dbt seed that one source owns | `warehouse/seeds/_<source_system>.yml` (`version: 2`, `seeds:`); the CSV is its own file `warehouse/seeds/<seed>.csv` and the table is in the source's `gold:` | dbt reads every YAML file under `seeds/`; `repo_check` (`seed files`, below) |
 
+An approved entry of the register must also state how often its publisher has news (`releases`, one of the words in
+`ingestion/common/rhythm.py`) and the longest silence we accept (`longest_silence_days`). These two values, not our own
+schedule, decide whether a source is late. `python -m ingestion.common.register --check` names every approved entry that
+lacks them or whose silence is shorter than its rhythm; `--state` prints both values of the entries in order.
+
 `warehouse.yaml` keeps what belongs to no single source: conformed dimensions, facts, seeds and their
 ceilings.
 `models/bronze/sources.yml` keeps the tables of no single source's Bronze (the Silver tables the loaders write
