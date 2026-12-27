@@ -154,8 +154,8 @@ def gold(more: int = 0, late_men: int = 0, changed: tuple[str, ...] = ()) -> dic
 
 @contextmanager
 def rules(open_sources: tuple[str, ...] = ("zz_open",)) -> Iterator[None]:
-    """The terms and the rule for adding up answer without the lists of the repository: the terms of these sources are not
-    settled; births may be added up, a rate and a price may not."""
+    """The terms and the rule for adding up answer without the lists of the repository: the terms of these sources
+    are not settled; births may be added up, a rate and a price may not."""
     from warehouse.kpi_rules.adding_up import Rule
 
     def terms_for(source: str, *_: Any, **__: Any) -> dict[str, Any] | None:
