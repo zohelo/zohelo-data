@@ -24,12 +24,9 @@ work() no longer hands `unique_key` of the value rows to entity.apply, because r
 The summary of warehouse/observations.py gets "not_matched" and "missing", summed over the blocks written, and the notes
 go to its "notes" (FACTS-003).
 
-loaded_at is the first entry of a new list LATER_COLUMNS = [("loaded_at", "DATE")] in observations_parts/settings.py.
-FACT_COLUMNS stays as it is: it is part of the recipe of every block, and a new column there would write all blocks
-again at once. Old blocks get the day with their next change. observations_parts/blocks.py makes and evolves the tables
-of values (ensure_fact, and ensure_table for "observations") with their columns and LATER_COLUMNS behind them.
-warehouse/macros/materializations/gold_external.sql refuses a table whose columns are not those of _facts.yml; it
-accepts loaded_at and common_value (FACTS-006), whether a table has them already or not.
+Already there: loaded_at in LATER_COLUMNS of observations_parts/settings.py and in the tables of values (FACTS-038), and
+gold_external accepts the column (OPER-044). work.py puts the later columns behind those of the finished rows. Old
+blocks get the day with their next change.
 """
 
 from __future__ import annotations
@@ -68,9 +65,6 @@ PROVES = [
     "warehouse/observations_parts/work.py",
     "warehouse/observations_parts/commit.py",
     "warehouse/observations_parts/value_rule.py",
-    "warehouse/observations_parts/settings.py",
-    "warehouse/observations_parts/blocks.py",
-    "warehouse/macros/materializations/gold_external.sql",
 ]
 STORE = "ops.proof.store"  # the runner of the proofs starts it once for all
 RULE = "warehouse/observations_parts/value_rule.py"
