@@ -33,6 +33,8 @@ Columns, one row per notice
 A total over several currencies has no meaning. The properties file says so with `meta: {total_within: [currency]}`: a
 reader that adds up `value` refuses when the rows hold more than one of what is named there. The check adds up by that
 rule. `meta` also has table_type fact, fact_type transaction and grain [notice_key]; the file tests that it is unique.
+
+Limits of rows (`rows_at_most` in the same file, read by warehouse/declared.py): 700,000.
 """
 
 from __future__ import annotations

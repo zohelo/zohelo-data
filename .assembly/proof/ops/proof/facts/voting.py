@@ -27,6 +27,8 @@ fact_parliament_voting_sitting, one row per chamber, term, sitting and day
 The properties file gives both models `meta` with table_type fact and grain ([voting_key]; [chamber, term,
 sitting_number, date_key]) and fact_type transaction for the votes and factless for the days (rule in
 ops/repo_check.py, FACT_TYPES). It tests that the grain is unique.
+Limits of rows (`rows_at_most` in the same file, read by warehouse/declared.py): 26,000 votes and
+1,000 days.
 """
 
 from __future__ import annotations

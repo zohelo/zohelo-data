@@ -40,6 +40,8 @@ kind of open step, none for a kind without rows, and an empty list when the tabl
     "<n> drafts with the title of a print and no common number: <draft number> = <act_key of the bill>, ..."
 The numbers are sorted, joined by ", ", at most 20, then " and <m> more". The last text is a hint for a person: titles
 are the same when they are equal without regard to upper and lower case.
+
+Limits of rows (`rows_at_most` in the same file, read by warehouse/declared.py): 300,000.
 """
 
 from __future__ import annotations

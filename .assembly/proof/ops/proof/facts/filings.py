@@ -37,6 +37,9 @@ fact_regulatory_filing_item, one row per reported value, from every row of silve
 
 The properties file gives both `meta` with table_type fact, fact_type transaction and grain ([filing_key]; [filing_key,
 concept, period_start, period_end, unit_code, value_order]), and tests that the grain is unique.
+
+Limits of rows (`rows_at_most` in the same file, read by warehouse/declared.py): 121,000 filings and
+9,000 values.
 """
 
 from __future__ import annotations

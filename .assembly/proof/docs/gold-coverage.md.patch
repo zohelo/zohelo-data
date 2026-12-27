@@ -1,0 +1,25 @@
+diff --git a/docs/gold-coverage.md b/docs/gold-coverage.md
+index 85dd9100..128e667b 100644
+--- a/docs/gold-coverage.md
++++ b/docs/gold-coverage.md
+@@ -217,8 +217,9 @@ first day of the period, so the annual and the first-quarter row of one measure
+ not only where a block needs it: a key must not change when a dataset gains a second frequency.
+ 
+ Half-yearly and weekly periods are loaded with their own frequency (`S`: 1 January and 1 July; `W`:
+-the ISO week's Monday) and never folded into another frequency (D35). The playbook's rule that S and
+-W need a new fact model before they enter `fact_*` is unchanged for the curated facts. Periods the
++the ISO week's Monday) and never folded into another frequency (D35). For the curated facts another
++rule holds: they exist for A, Q, M and D, and a source with S or W periods needs a new fact model
++before they enter `fact_*`. Periods the
+ calendar cannot place (Eurostat frequency `NAP`) are not loaded and are counted as explained
+ exclusions (decision 10).
+ 
+@@ -333,7 +334,7 @@ and nothing else. Everything after the build stage is shared.
+ 4. Every geography code is mapped by code in the source's `poc_geography__<source>()`
+    ([source-registration.md](source-registration.md), D34; an official correspondence table where
+    codes differ; names only as a reported fallback). When it reads the source's own Silver table, it
+-   reads it through `poc_optional_ref` as [playbook.md](playbook.md) Gold step 2 says: a plain `ref()`
++   reads it through `poc_optional_ref('<model>', '<column>:<type>, …')`: a plain `ref()`
+    makes the map and every block wait for the source's first load (#2903), and the map lists that
+    table in its config meta `optional_parents`. The source's per-block Gold tables and
+    `gold.observations_rejected` are declared in its own source YAML `gold:` (D34); `repo_check` fails

@@ -15,6 +15,9 @@ So the columns are those of the eight old tables, with one more:
 A city whose newest file is broken keeps its last good rows in its clean tables (LOAD-001); the lists take what stands
 there, with its source_version, and lose nothing. The properties file gives both `meta: {table_type:
 conformed_dimension}` and tests that stop_key and route_key are unique.
+
+Limits of rows (`rows_at_most` in the same file, read by warehouse/declared.py): 26,000 stops and
+1,600 routes.
 """
 
 from __future__ import annotations

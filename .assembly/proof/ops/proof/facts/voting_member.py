@@ -28,6 +28,7 @@ No column holds a name: names stand in gold.dim_person only.
 
 The properties file gives `meta` with table_type fact, fact_type transaction and grain [voting_key, member_row], and
 tests that the grain is unique.
+Limits of rows (`rows_at_most` in the same file, read by warehouse/declared.py): 11,000,000.
 """
 
 from __future__ import annotations
