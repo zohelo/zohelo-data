@@ -5,6 +5,9 @@ models:
     description: >-
       One row per version of an organisation. An organisation is found by an official number (NIP, REGON, LEI), never by
       its name. The row "unknown" has organisation_key '_U'.
+    config:
+      meta:
+        table_type: conformed_dimension
     columns:
       - name: organisation_sk
         description: "Key of the version; the unknown organisation has poc_sk('organisation', [\"'_U'\"])."

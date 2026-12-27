@@ -1,0 +1,9 @@
+diff --git a/docs/sources/gus_teryt.md b/docs/sources/gus_teryt.md
+index 9b7feccd..02230f6a 100644
+--- a/docs/sources/gus_teryt.md
++++ b/docs/sources/gus_teryt.md
+@@ -29,3 +29,3 @@ Poland, each voivodeship and each powiat by unit type (`NAZWA_DOD` as published)
+ variant) localities and their parts in Poland and each voivodeship, powiat and gmina by `RM` code as published.
+-Draft KPIs `teryt_territorial_units` and `teryt_localities`. The entity table `gold.teryt_locality`
++Draft KPIs `teryt_territorial_units` and `teryt_localities`. The list `gold.dim_gus_teryt_locality`
+ (`warehouse/models/gold/teryt_locality.sql`) holds every SIMC (official variant) record, one row per `simc_code`
