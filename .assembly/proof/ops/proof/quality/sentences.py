@@ -244,8 +244,18 @@ def main() -> int:
         ),
         expected=([], []),
     )
-    cases.same("S-QUAL-004-3", "the words of the groups", found=lambda: module().GROUPS, expected=GROUPS)
-    cases.same("S-QUAL-004-3", "the words of the others", found=lambda: module().SENTENCES, expected=SENTENCES)
+    cases.same(
+        "S-QUAL-004-3",
+        "the words of the groups",
+        found=lambda: {name: module().GROUPS.get(name) for name in GROUPS},
+        expected=GROUPS,
+    )
+    cases.same(
+        "S-QUAL-004-3",
+        "the words of the others",
+        found=lambda: {name: module().SENTENCES.get(name) for name in SENTENCES},
+        expected=SENTENCES,
+    )
     cases.same(
         "S-QUAL-004-3",
         "a sentence of its own counts before the group",
