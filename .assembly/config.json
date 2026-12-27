@@ -20,6 +20,7 @@
     "deploy": "deploy",
     "pages": [{ "url": "https://data.zohelo.com/", "text": "Cloudflare Access" }]
   },
+  "undoTried": { "on": "2026-12-27", "proof": "https://github.com/zohelo/zohelo-data/actions/runs/52082459223" },
   "lineEnabledAt": "2026-12-27T00:00:00Z",
   "auditedAreas": []
 }
