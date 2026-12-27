@@ -273,7 +273,9 @@ class Store(AbstractContextManager["Store"]):
         tables.create_namespace_if_not_exists(namespace)
         if tables.table_exists((namespace, name)):
             tables.drop_table((namespace, name))
-        tables.create_table((namespace, name), schema=data.schema).append(data)
+        made = tables.create_table((namespace, name), schema=data.schema)
+        if data.num_rows:  # DuckDB cannot read a table whose only part is empty
+            made.append(data)
 
     def put_sample(self, table: str, source: str, name: str) -> str:
         """Makes a table of another part from a stored CSV file; all columns are text. Gives what it did, in words."""

@@ -27,6 +27,7 @@ TYPES = {
     "time": pa.timestamp("us"),
     "flag": pa.bool_(),
     "texts": pa.list_(pa.string()),
+    "bytes": pa.binary(),
 }
 ALWAYS = {"source_version": "20260101T000000Z", "raw_sha256": "0" * 64}
 
