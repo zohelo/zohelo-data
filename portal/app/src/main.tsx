@@ -5,12 +5,10 @@ import { BrowserRouter } from "react-router";
 import { Suspense } from "react";
 import { ErrorBoundary, FallbackProps } from "react-error-boundary";
 import { ThemeProvider } from "@/components/theme/theme-provider";
-import { Routes, Route } from "react-router";
+import Frame from "@/shell/Frame";
 import { useDuckStore, startAutoSave } from "./store";
-import Home from "@/pages/Home";
 import { Toaster } from "@/components/ui/sonner";
 import { Loader2, AlertTriangle, RefreshCw } from "lucide-react";
-import { Navigate } from "react-router";
 import { initializeSystemDb } from "@/services/persistence/systemDb";
 import { cleanupOrphanedStorage } from "@/services/persistence/cleanup";
 import { createProfile, listProfiles } from "@/services/persistence/repositories/profileRepository";
@@ -131,10 +129,7 @@ const App = () => {
     <div className="flex flex-col w-full h-screen overflow-hidden">
       <Toaster richColors toastOptions={{ duration: 2000, closeButton: true }} expand={true} />
       <div className="flex-1 overflow-hidden">
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+        <Frame />
       </div>
     </div>
   );
