@@ -7,8 +7,8 @@ ops/gold_shape.yaml
     conformed_dimensions also has breakdown, breakdown_member, breakdown_slot, concept, frequency, observation_status
     and series: they are shared by the facts of all sources, and their tables keep these names.
 warehouse/models/gold/_gold.yml
-    every shared dimension built in warehouse/models/gold says so: `config: {meta: {table_type: conformed_dimension}}`.
-    The bridge that stands there says it already.
+    every shared dimension built in warehouse/models/gold says so since FACTS-040, the bridge that stands there too.
+    Nothing changes here.
 docs/gold-coverage.md
     the text is ready in .assembly/proof/docs/gold-coverage.md.patch.FACTS-023.
 
@@ -33,7 +33,7 @@ from ops.proof.removed import Project
 from ops.proof.store import environment
 
 ROOT = Path(__file__).resolve().parents[3]
-PROVES = ["ops/gold_shape.yaml", "warehouse/models/gold/_gold.yml", "docs/gold-coverage.md"]
+PROVES = ["ops/gold_shape.yaml", "docs/gold-coverage.md"]
 SHAPE = ROOT / PROVES[0]
 KINDS = ("fact_<subject>", "dim_<conformed>", "dim_<source>_<name>", "bridge_<from>_<to>")
 # Runs the rule wherever it stands: in ops/repo_check.py, or in a file of ops/checks after that one was divided.

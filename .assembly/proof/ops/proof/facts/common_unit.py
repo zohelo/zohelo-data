@@ -2,7 +2,7 @@
 
 Written by the architect before the code; names: .assembly/agreed/warehouse/observations_parts/common_unit.py
 
-- common_value (DOUBLE) is a second entry of LATER_COLUMNS (observations_parts/settings.py, FACTS-005), so it is no part
+- common_value (DOUBLE) is a second entry of LATER_COLUMNS (observations_parts/settings.py, FACTS-038), so it is no part
   of a recipe and stands behind loaded_at. split_rows() in work.py fills it for both feeds with add().
 - factors() reads the lists of the product, warehouse/seed_rows/unit_map/*.csv (the unit of a source to one of ours) and
   warehouse/seed_rows/unit/*.csv (its base unit and factor), and answers as gold.dim_unit does after DIM-005:

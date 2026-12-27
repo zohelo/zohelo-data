@@ -1,5 +1,5 @@
-# Agreed names, written by the architect. FACTS-014 reads the table; the issue that fetches the processes of the Sejm
-# (api.sejm.gov.pl/sejm/term<term>/processes/<print>) and the pages of their acts (api.sejm.gov.pl/eli/acts/...) makes it.
+# Agreed names, written by the architect. FACTS-014 reads the table, CLEAN-012 makes it from bronze.sejm_processes and
+# bronze.sejm_acts (FETCH-025, LOAD-017).
 version: 2
 models:
   - name: sejm_processes
@@ -15,6 +15,8 @@ models:
         description: >-
           Number of the draft in the list of work of the government, such as UD505, as an official document names it for
           this process; empty when none does. Never found by a title.
+      - name: rcl_number
+        description: "Number of the government's paper as the Sejm names it (rclNum), such as RM-0610-43-24; else empty."
       - name: final_sitting_number
         description: "Integer: sitting of the Sejm's vote on the whole bill, empty before it."
       - name: final_voting_number
