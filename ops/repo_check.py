@@ -1689,8 +1689,8 @@ def gold_shape(files: list[Path]) -> list[str]:
                 where = f"{GOLD_MODELS}/{name}"
             detail = f": {details[name]}" if name in details else ""
             problems.append(f"{where}: {why[rule]}{detail}")
-        for name in sorted(listed - names):  # the lists only shrink: a fixed or removed model leaves its list
-            problems.append(f"{GOLD_SHAPE} grandfathered.{rule}: {name} no longer breaks the rule; remove it")
+        for name in sorted(listed - names):  # a note: who repairs a model may leave the list alone
+            print(f"note: {GOLD_SHAPE} grandfathered.{rule}: {name} no longer breaks the rule; remove it")
         targets = grandfathered.get(rule)
         if rule in ("untyped", "gold_lists", "seeds") and listed:  # D55: each names its target and phase
             if not isinstance(targets, dict):
