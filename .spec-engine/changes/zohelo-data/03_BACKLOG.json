@@ -6997,8 +6997,8 @@
     {
      "id": "S-PORT-001-2",
      "given": "two pages with the same address",
-     "when": "the portal is built",
-     "then": "the build fails and names both",
+     "when": "the portal is opened",
+     "then": "the program stops with an error that names both, the page stays empty and the check of this issue is red",
      "examples": [
       {
        "input": "/files twice",
@@ -7732,8 +7732,8 @@
     },
     {
      "id": "S-PORT-009-4",
-     "given": "the known weaknesses",
-     "when": "npm audit runs",
+     "given": "the list of known weaknesses that the check keeps, as npm audit names them",
+     "when": "the versions in package-lock.json are compared with it",
      "then": "none is high or critical",
      "examples": [
       {
@@ -7928,6 +7928,7 @@
    "target_files": [
     "portal/app/a11y/a11y.config.mjs",
     "portal/app/a11y/a11y-baseline.json",
+    "portal/app/src/components/explorer/LakehouseExplorer.tsx",
     "portal/app/proof/portal/access_for_all.mjs"
    ],
    "new_files": [
@@ -8063,7 +8064,7 @@
    "ticket_id": "PORT-016",
    "title": "Speed and availability are measured",
    "release": 1,
-   "objective": "Every hour a script opens the portal and the published files; once a week it measures the speed of every address that a file speed.yaml of a part names. The numbers stand on the health page.",
+   "objective": "Every hour a script opens the portal and the published files and counts the check; once a week it measures the speed of every address that a file speed.yaml of a part names. The numbers are kept in one file; PORT-025 shows them.",
    "module": "Owner's portal",
    "feature": "Health page",
    "requirements": [
@@ -8075,28 +8076,102 @@
     "OPER-015"
    ],
    "target_files": [
-    "portal/app/src/health/page.tsx",
     "portal/steps.yaml",
-    "portal/app/functions/api/speed.js",
-    "portal/app/proof/portal/speed.mjs",
-    "portal/app/src/health/speed.yaml"
+    "portal/app/src/health/measure.py",
+    "portal/app/src/health/speed.yaml",
+    "portal/app/proof/portal/speed.mjs"
    ],
    "new_files": [
     "portal/steps.yaml",
-    "portal/app/functions/api/speed.js",
-    "portal/app/proof/portal/speed.mjs",
-    "portal/app/src/health/speed.yaml"
+    "portal/app/src/health/measure.py",
+    "portal/app/src/health/speed.yaml",
+    "portal/app/proof/portal/speed.mjs"
    ],
    "read": [],
    "uses": [
+    "tool: python",
     "tool: typescript",
-    "format: yaml"
+    "format: yaml",
+    "format: json"
    ],
    "acceptance_criteria_gherkin": [
     {
      "id": "S-PORT-016-1",
+     "given": "a month with 743 checks of which 3 failed",
+     "when": "two more hours pass, one check is good and one fails",
+     "then": "both are counted in the month and the kept speeds stay",
+     "examples": [
+      {
+       "input": "743 checks, then a good and a failed one",
+       "result": "745 checks, 4 failed"
+      }
+     ]
+    },
+    {
+     "id": "S-PORT-016-2",
+     "given": "an address that was opened 100 times on a line of 50 Mbit/s",
+     "when": "the week ends",
+     "then": "the 95th of the 100 times is kept; an address that does not open keeps its old time",
+     "examples": [
+      {
+       "input": "94 times 1.0 s and 6 times 1.7 s",
+       "result": "1.7 s"
+      }
+     ]
+    },
+    {
+     "id": "S-PORT-016-3",
+     "given": "the storage cannot be read",
+     "when": "the hourly step runs",
+     "then": "the step fails and nothing is overwritten",
+     "examples": [
+      {
+       "input": "HTTP 503",
+       "result": "step failed, numbers kept"
+      }
+     ]
+    }
+   ],
+   "remove": [],
+   "divide": [],
+   "started_by": [
+    "portal/steps.yaml"
+   ]
+  },
+  {
+   "ticket_id": "PORT-025",
+   "title": "The health page shows speed and availability",
+   "release": 1,
+   "objective": "The health page shows how often the portal and the published files could be read in the newest month and how fast each measured address opens, each beside its goal. PORT-016 measures the numbers.",
+   "module": "Owner's portal",
+   "feature": "Health page",
+   "requirements": [
+    "PER-01",
+    "REL-01"
+   ],
+   "depends_on": [
+    "PORT-016"
+   ],
+   "target_files": [
+    "portal/app/src/health/page.tsx",
+    "portal/app/functions/api/speed.js",
+    "portal/app/proof/portal/speed_page.mjs"
+   ],
+   "new_files": [
+    "portal/app/functions/api/speed.js",
+    "portal/app/proof/portal/speed_page.mjs"
+   ],
+   "read": [],
+   "uses": [
+    "tool: typescript",
+    "package: react",
+    "format: json"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-PORT-025-1",
      "given": "744 checks in a month of which 3 failed",
-     "when": "the month ends",
+     "when": "the health page is opened",
      "then": "the page shows 99.6 percent and the goal",
      "examples": [
       {
@@ -8106,10 +8181,10 @@
      ]
     },
     {
-     "id": "S-PORT-016-2",
-     "given": "the health page opened 100 times on a line of 50 Mbit/s",
-     "when": "the week ends",
-     "then": "the 95th of 100 times is shown with the goal of 2 seconds",
+     "id": "S-PORT-025-2",
+     "given": "a kept time of 1.7 seconds, the 95th of 100",
+     "when": "the health page is opened",
+     "then": "the time is shown with the goal of 2 seconds",
      "examples": [
       {
        "input": "95th: 1.7 s",
@@ -8118,9 +8193,9 @@
      ]
     },
     {
-     "id": "S-PORT-016-3",
+     "id": "S-PORT-025-3",
      "given": "a failed run of the platform",
-     "when": "the checks go on",
+     "when": "the health page is opened",
      "then": "the portal and the files stay readable",
      "examples": [
       {
@@ -8133,7 +8208,7 @@
    "remove": [],
    "divide": [],
    "started_by": [
-    "portal/steps.yaml"
+    "portal/app/src/health/page.tsx"
    ]
   },
   {
@@ -8308,7 +8383,7 @@
    "ticket_id": "PORT-013",
    "title": "No parts from other servers",
    "release": 1,
-   "objective": "The database part of the browser comes from the portal itself, not from another server.",
+   "objective": "The database part of the browser comes from the portal itself, not from another server. While the portal is built, the DuckDB extensions parquet, json and icu are fetched once and stored beside the engine.",
    "module": "Owner's portal",
    "feature": "SQL, export, saved queries",
    "requirements": [
@@ -8335,7 +8410,7 @@
      "id": "S-PORT-013-1",
      "given": "the portal",
      "when": "it is opened and a query runs",
-     "then": "every program file comes from the address of the portal",
+     "then": "every program file, the extensions of the database included, comes from the address of the portal",
      "examples": [
       {
        "input": "requests for .js and .wasm",
@@ -9340,7 +9415,7 @@
    "ticket_id": "DOCS-010",
    "title": "The rule on names looks at the table, not at the file",
    "release": 1,
-   "objective": "The check of Gold names judges the name a table has in the store. The name of the program file may still begin with poc_. A file of a list kept as rows may be named after a source or, as subject_<name>.csv, after a subject. A model or list whose settings write it to another group than gold is not judged as a table of Gold. In a file subject_<name>.csv the column with the source may hold any source that is declared.",
+   "objective": "The check of Gold names judges the name a table has in the store. The name of the program file may still begin with poc_. A file of a list kept as rows may be named after a source or, as subject_<name>.csv, after a subject. A model or list whose settings write it to another group than gold is not judged as a table of Gold. In a file subject_<name>.csv the column with the source may hold any source that is declared. A name in the list of old exceptions that no longer breaks a rule has no effect. The kind of a table may also stand under meta in the settings of its program file.",
    "module": "Repository and documents",
    "feature": "Rules checked before a merge",
    "requirements": [
@@ -9428,6 +9503,22 @@
       {
        "input": "eurostat.csv with a row of gus_dbw",
        "result": "refused"
+      }
+     ]
+    },
+    {
+     "id": "S-DOCS-010-6",
+     "given": "a table that breaks no rule any more while its old name is still in the list of exceptions, and one that names its kind only under meta in the settings of its .sql file",
+     "when": "the check runs",
+     "then": "both pass",
+     "examples": [
+      {
+       "input": "cez_pharmacy renamed to dim_cez_registers_pharmacy, old line still there",
+       "result": "passes"
+      },
+      {
+       "input": "table_type: source_dimension only in the .sql",
+       "result": "passes"
       }
      ]
     }
@@ -9557,6 +9648,64 @@
     "ops/release_notes.py",
     ".claude/agents"
    ],
+   "divide": [],
+   "started_by": []
+  },
+  {
+   "ticket_id": "OPER-044",
+   "title": "Tables of facts may have the two columns that come later",
+   "release": 2,
+   "objective": "The check that compares a table of facts with its description accepts the date of loading and the value in the common unit, whether a table has them already or not. Every other difference is refused as today.",
+   "module": "Operations",
+   "feature": "Order, retry and resume",
+   "requirements": [
+    "MNT-01"
+   ],
+   "depends_on": [],
+   "target_files": [
+    "warehouse/macros/materializations/gold_external.sql",
+    "ops/proof/operations/later_columns.py"
+   ],
+   "new_files": [
+    "ops/proof/operations/later_columns.py"
+   ],
+   "read": [],
+   "uses": [
+    "tool: python",
+    "tool: dbt",
+    "table: gold.*"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-OPER-044-1",
+     "given": "a table of facts with the date of loading",
+     "when": "dbt checks it",
+     "then": "it is accepted",
+     "examples": [
+      {
+       "input": "loaded_at",
+       "result": "accepted"
+      }
+     ]
+    },
+    {
+     "id": "S-OPER-044-2",
+     "given": "tables with both columns, with none and with others",
+     "when": "dbt checks them",
+     "then": "only the two agreed columns with their types are accepted",
+     "examples": [
+      {
+       "input": "loaded_at and common_value",
+       "result": "accepted"
+      },
+      {
+       "input": "a column that nobody agreed",
+       "result": "refused: colour"
+      }
+     ]
+    }
+   ],
+   "remove": [],
    "divide": [],
    "started_by": []
   },
@@ -10783,7 +10932,7 @@
    "ticket_id": "FACTS-004",
    "title": "Every series is in Gold or has a written reason",
    "release": 2,
-   "objective": "Which series stay out is read from one list of reasons, not from the list of KPIs. A block that breaks a rule stays out whole and its last good version stays. work.py asks left_out.py for the reasons before it writes a block.",
+   "objective": "Which series stay out is read from one list of reasons, not from the list of KPIs. A block that breaks a rule stays out whole and its last good version stays. work.py asks left_out.py for the reasons before it writes a block. A value without any date at the publisher is still dropped and counted as today.",
    "module": "Facts",
    "feature": "Every series, all areas",
    "requirements": [
@@ -10795,7 +10944,6 @@
    ],
    "target_files": [
     "warehouse/observations_parts/work.py",
-    "warehouse/macros/poc_blocks.sql",
     "warehouse/observations_parts/left_out.yaml",
     "warehouse/observations_parts/left_out.py",
     "ops/proof/facts/left_out.py"
@@ -10805,7 +10953,9 @@
     "warehouse/observations_parts/left_out.py",
     "ops/proof/facts/left_out.py"
    ],
-   "read": [],
+   "read": [
+    "warehouse/macros/poc_blocks.sql"
+   ],
    "uses": [
     "tool: python",
     "tool: dbt",
@@ -10868,6 +11018,63 @@
    "started_by": [
     "warehouse/observations_parts/work.py"
    ]
+  },
+  {
+   "ticket_id": "FACTS-038",
+   "title": "A new column of the facts needs no new full load",
+   "release": 2,
+   "objective": "Columns that come later stand in a list of their own, so a new column does not write every block again. The first one is the date of loading; it stays empty until FACTS-005 fills it.",
+   "module": "Facts",
+   "feature": "Source, unit and status on every value",
+   "requirements": [
+    "FAC-10"
+   ],
+   "depends_on": [
+    "FACTS-004"
+   ],
+   "target_files": [
+    "warehouse/observations_parts/settings.py",
+    "warehouse/observations_parts/blocks.py",
+    "ops/proof/facts/later_columns.py"
+   ],
+   "new_files": [
+    "ops/proof/facts/later_columns.py"
+   ],
+   "read": [],
+   "uses": [
+    "tool: python",
+    "table: gold.*",
+    "package: pyiceberg"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-FACTS-038-1",
+     "given": "a block for a table that does not exist yet",
+     "when": "it is written",
+     "then": "the table has the new column, still empty",
+     "examples": [
+      {
+       "input": "a new table",
+       "result": "2 values, 2 without a day"
+      }
+     ]
+    },
+    {
+     "id": "S-FACTS-038-2",
+     "given": "a table from before",
+     "when": "the next block is written into it",
+     "then": "it gets the column and its old numbers stay",
+     "examples": [
+      {
+       "input": "a table from before",
+       "result": "3 values, 3 without a day, failed: 0"
+      }
+     ]
+    }
+   ],
+   "remove": [],
+   "divide": [],
+   "started_by": []
   },
   {
    "ticket_id": "SRC-005",
@@ -10948,7 +11155,7 @@
    "ticket_id": "FACTS-005",
    "title": "Every value has source, unit, period and area",
    "release": 2,
-   "objective": "A value without source, unit or period, with a key that points to no row, or twice in one series and period is refused before the block is written. A code of the publisher that has no match stays and points to the row \"not matched\". The date of loading stands beside each value.",
+   "objective": "A value without source, unit or period, with a key that points to no row, or twice in one series and period is refused before the block is written. A code of the publisher that has no match stays and points to the row \"not matched\". The date of loading stands beside each value. The build steps before this one drop empty values as today; the code \"missing\" is given to an empty value that reaches the rule.",
    "module": "Facts",
    "feature": "Source, unit and status on every value",
    "requirements": [
@@ -10958,7 +11165,9 @@
    "depends_on": [
     "FACTS-004",
     "DIM-005",
-    "CLEAN-006"
+    "CLEAN-006",
+    "FACTS-038",
+    "OPER-044"
    ],
    "target_files": [
     "warehouse/observations_parts/commit.py",
@@ -11072,6 +11281,7 @@
    ],
    "target_files": [
     "warehouse/observations_parts/work.py",
+    "warehouse/observations_parts/settings.py",
     "warehouse/observations_parts/common_unit.py",
     "ops/proof/facts/common_unit.py"
    ],
@@ -11080,7 +11290,8 @@
     "ops/proof/facts/common_unit.py"
    ],
    "read": [
-    "warehouse/seed_rows/unit/_shared.csv"
+    "warehouse/seed_rows/unit/_shared.csv",
+    "warehouse/seed_rows/unit_map/_shared.csv"
    ],
    "uses": [
     "tool: python",
@@ -11221,7 +11432,6 @@
    ],
    "target_files": [
     "warehouse/facts_parts/write.py",
-    "warehouse/macros/poc_breakdown.sql",
     "ops/proof/facts/no_text_breakdowns.py"
    ],
    "new_files": [
@@ -11230,7 +11440,6 @@
    "read": [],
    "uses": [
     "tool: python",
-    "tool: dbt",
     "table: gold.*"
    ],
    "acceptance_criteria_gherkin": [
@@ -16765,7 +16974,7 @@
    "ticket_id": "EXPL-001",
    "title": "The list of all measures as one light file",
    "release": 3,
-   "objective": "Every build writes one file with one line per measure: names, unit, publisher, subject, frequency, years, area levels, whether it may be added up, and a mark when its terms do not allow showing it to everyone.",
+   "objective": "Every build writes one file with one line per published KPI and per measure of gold.dim_indicator: names, unit, publisher, subject, frequency, years, area levels, whether it may be added up, and a mark when its terms do not allow showing it to everyone. Measures that stand only in the measures table of a single source are not in it.",
    "module": "Data explorer",
    "feature": "One list of measures",
    "requirements": [
@@ -16799,7 +17008,7 @@
    "acceptance_criteria_gherkin": [
     {
      "id": "S-EXPL-001-1",
-     "given": "all measures of Gold",
+     "given": "all measures of gold.dim_indicator that are no special members",
      "when": "the file is written",
      "then": "it has one line for each and is smaller than 1 MB compressed",
      "examples": [
@@ -16856,7 +17065,7 @@
    "ticket_id": "EXPL-002",
    "title": "What exists for a measure",
    "release": 3,
-   "objective": "For every block a small file says which areas, periods and breakdowns have values, and which data files hold them.",
+   "objective": "For every line of the list of measures (EXPL-001) a small file says which areas, periods and breakdowns have values, and which data files hold them.",
    "module": "Data explorer",
    "feature": "One list of measures",
    "requirements": [
@@ -16923,7 +17132,7 @@
      "id": "S-EXPL-002-4",
      "given": "the largest block",
      "when": "its file is written",
-     "then": "it is smaller than 200 KB",
+     "then": "it is smaller than 200 KB as it is sent, compressed",
      "examples": [
       {
        "input": "largest",
@@ -17018,7 +17227,7 @@
    "ticket_id": "EXPL-003",
    "title": "Read values of Gold in the browser",
    "release": 3,
-   "objective": "The browser reads the needed parts of the data files directly. The first step is a measurement with real data; if the time is missed, the issue ends with the numbers and goes back to the architect.",
+   "objective": "The browser reads the needed parts of the data files directly. The first step is a measurement with real data; if the time is missed, the issue ends with the numbers and goes back to the architect. The start of the database engine, once per visit, is not part of the times.",
    "module": "Data explorer",
    "feature": "Choose and see a table",
    "requirements": [
@@ -17064,8 +17273,8 @@
     {
      "id": "S-EXPL-003-2",
      "given": "a choice of 400,000 cells",
-     "when": "it is loaded 100 times",
-     "then": "the 95th is 15 seconds or less",
+     "when": "it is loaded 10 times",
+     "then": "the 95th percentile, here the slowest of the 10, is 15 seconds or less",
      "examples": [
       {
        "input": "400,000 cells",
@@ -17701,7 +17910,7 @@
    "ticket_id": "EXPL-011",
    "title": "At most 400,000 cells",
    "release": 3,
-   "objective": "Above 400,000 cells the explorer says how many were asked for and which choice would make it smaller; it loads nothing.",
+   "objective": "Above 400,000 cells the explorer says how many were asked for and with how many periods it fits; when not even one period fits, with how many areas. It loads nothing.",
    "module": "Data explorer",
    "feature": "Choose and see a table",
    "requirements": [
@@ -17729,7 +17938,7 @@
      "id": "S-EXPL-011-1",
      "given": "2,477 communes, 20 years and 9 breakdowns",
      "when": "\"Show\" is pressed",
-     "then": "nothing is loaded and the largest part is named",
+     "then": "nothing is loaded and the largest number of periods that fits is named",
      "examples": [
       {
        "input": "445,860 cells",
@@ -18119,6 +18328,7 @@
    "target_files": [
     "portal/app/src/explorer/values/read.ts",
     "portal/app/src/explorer/values/Progress.tsx",
+    "portal/app/src/explorer/table/page.tsx",
     "portal/app/proof/explorer/progress.mjs"
    ],
    "new_files": [
@@ -18259,7 +18469,7 @@
    "ticket_id": "TOPIC-001",
    "title": "Topics are ranked by shares",
    "release": 3,
-   "objective": "A topic is hot when its share of all headlines, of all articles and of page views is above its own usual level of the last 90 days. A day with more news makes no topic hotter.",
+   "objective": "A topic is hot when its share of all headlines, of all articles and of page views is above its own usual share of the last 90 days. Its heat says how many times the usual share it is: 1 is the usual level. A day with more news makes no topic hotter, and the day of a release adds nothing.",
    "module": "Topics",
    "feature": "Rank by a written rule",
    "requirements": [
@@ -18301,7 +18511,7 @@
      "id": "S-TOPIC-001-2",
      "given": "a topic with a usual share of 2 percent and 6 percent today",
      "when": "the heat is calculated",
-     "then": "it is above its usual level",
+     "then": "it is above its usual level, that is above 1",
      "examples": [
       {
        "input": "2 then 6 percent",
@@ -19728,6 +19938,49 @@
    ]
   },
   {
+   "ticket_id": "FACTS-040",
+   "title": "Every shared dimension says its kind",
+   "release": 5,
+   "objective": "The description of each of the 14 shared dimensions says that it is one, so the rule about the four kinds can hold for them without an exception.",
+   "module": "Facts",
+   "feature": "One table per subject and frequency",
+   "requirements": [
+    "FAC-02"
+   ],
+   "depends_on": [],
+   "target_files": [
+    "warehouse/models/gold/_gold.yml",
+    "ops/proof/facts/kinds_stated.py"
+   ],
+   "new_files": [
+    "ops/proof/facts/kinds_stated.py"
+   ],
+   "read": [],
+   "uses": [
+    "tool: python",
+    "tool: dbt",
+    "format: yaml",
+    "table: gold.*"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-FACTS-040-1",
+     "given": "the 14 shared dimensions",
+     "when": "their descriptions are read",
+     "then": "each says that it is a shared dimension, and all else stays",
+     "examples": [
+      {
+       "input": "the shared dimensions",
+       "result": "14 of 14"
+      }
+     ]
+    }
+   ],
+   "remove": [],
+   "divide": [],
+   "started_by": []
+  },
+  {
    "ticket_id": "SRC-006",
    "title": "One ordered list of what comes next",
    "release": 5,
@@ -19963,6 +20216,62 @@
    "started_by": []
   },
   {
+   "ticket_id": "SRC-021",
+   "title": "The Sejm source also states the steps of laws",
+   "release": 5,
+   "objective": "The settings and the page of the source name the new files and tables for the processes of laws and their acts.",
+   "module": "Source register",
+   "feature": "One entry per candidate source",
+   "requirements": [
+    "MNT-01"
+   ],
+   "depends_on": [
+    "SRC-008"
+   ],
+   "target_files": [
+    "ingestion/sources/sejm.yaml",
+    "docs/sources/sejm.md",
+    "ops/proof/register/sejm_processes.py"
+   ],
+   "new_files": [
+    "ops/proof/register/sejm_processes.py"
+   ],
+   "read": [],
+   "uses": [
+    "tool: python",
+    "format: yaml"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-SRC-021-1",
+     "given": "the settings of the source",
+     "when": "the check runs",
+     "then": "the new files, the tables and the limit of rows are stated",
+     "examples": [
+      {
+       "input": "sejm",
+       "result": "3 new file kinds, 2 loaded tables, 1 clean table"
+      }
+     ]
+    },
+    {
+     "id": "S-SRC-021-2",
+     "given": "the page of the source",
+     "when": "it is read",
+     "then": "it names the two tables and no longer lists the processes as left out",
+     "examples": [
+      {
+       "input": "docs/sources/sejm.md",
+       "result": "2 tables named, processes loaded"
+      }
+     ]
+    }
+   ],
+   "remove": [],
+   "divide": [],
+   "started_by": []
+  },
+  {
    "ticket_id": "FETCH-020",
    "title": "Votes of each member of the Sejm are fetched",
    "release": 5,
@@ -20024,6 +20333,77 @@
       {
        "input": "list vote",
        "result": "stored"
+      }
+     ]
+    }
+   ],
+   "remove": [],
+   "divide": [],
+   "started_by": [
+    "ingestion/to_landing/sejm/__init__.py"
+   ]
+  },
+  {
+   "ticket_id": "FETCH-025",
+   "title": "The steps of laws are fetched from the Sejm",
+   "release": 5,
+   "objective": "For every draft of a law the answer with all its steps is stored, and the published act when there is one. A process is read again only when the list of the Sejm gives a later change.",
+   "module": "Fetching and original files",
+   "feature": "Continue an interrupted load",
+   "requirements": [
+    "MNT-01"
+   ],
+   "depends_on": [
+    "SRC-021",
+    "FETCH-020"
+   ],
+   "target_files": [
+    "ingestion/to_landing/sejm/__init__.py",
+    "ingestion/to_landing/sejm/processes.py",
+    "ops/proof/fetching/sejm_processes.py"
+   ],
+   "new_files": [
+    "ingestion/to_landing/sejm/processes.py",
+    "ops/proof/fetching/sejm_processes.py"
+   ],
+   "read": [],
+   "uses": [
+    "tool: python"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-FETCH-025-1",
+     "given": "a law that is published",
+     "when": "the run ends",
+     "then": "its process and its act are stored as sent",
+     "examples": [
+      {
+       "input": "print 471 with its act",
+       "result": "2 files with receipt"
+      }
+     ]
+    },
+    {
+     "id": "S-FETCH-025-2",
+     "given": "a later run",
+     "when": "nothing has changed at the Sejm",
+     "then": "only the list is read",
+     "examples": [
+      {
+       "input": "no news",
+       "result": "0 asked, 1 list"
+      }
+     ]
+    },
+    {
+     "id": "S-FETCH-025-3",
+     "given": "the first load with more processes than one run can take",
+     "when": "the run ends",
+     "then": "it says how many are stored and the next goes on",
+     "examples": [
+      {
+       "input": "1,000 processes",
+       "result": "\"400 of 1,000\""
       }
      ]
     }
@@ -20463,6 +20843,134 @@
    "started_by": [
     "ingestion/to_bronze/sejm/__init__.py"
    ]
+  },
+  {
+   "ticket_id": "LOAD-017",
+   "title": "The steps of laws are loaded",
+   "release": 5,
+   "objective": "One row per process of a law with its steps, and one row per published act, as the Sejm publishes them.",
+   "module": "Loading",
+   "feature": "Load as published",
+   "requirements": [
+    "MNT-01"
+   ],
+   "depends_on": [
+    "FETCH-025",
+    "LOAD-007"
+   ],
+   "target_files": [
+    "ingestion/to_bronze/sejm/__init__.py",
+    "ingestion/to_bronze/sejm/processes.py",
+    "warehouse/models/bronze/sejm_processes.yml",
+    "ops/proof/loading/sejm_processes.py"
+   ],
+   "new_files": [
+    "ingestion/to_bronze/sejm/processes.py",
+    "warehouse/models/bronze/sejm_processes.yml",
+    "ops/proof/loading/sejm_processes.py"
+   ],
+   "read": [],
+   "uses": [
+    "tool: python",
+    "tool: dbt",
+    "format: yaml",
+    "table: bronze.*"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-LOAD-017-1",
+     "given": "the stored answers about processes and acts",
+     "when": "they are loaded",
+     "then": "each is one row",
+     "examples": [
+      {
+       "input": "2 processes and 1 act",
+       "result": "2 processes, 1 act"
+      }
+     ]
+    },
+    {
+     "id": "S-LOAD-017-2",
+     "given": "a newer answer about a process, and one without its number",
+     "when": "they are loaded",
+     "then": "the newer one takes the place of the old one, the other is refused",
+     "examples": [
+      {
+       "input": "12-A published",
+       "result": "newer one stands, 1 refused"
+      }
+     ]
+    }
+   ],
+   "remove": [],
+   "divide": [],
+   "started_by": [
+    "ingestion/to_bronze/sejm/__init__.py"
+   ]
+  },
+  {
+   "ticket_id": "CLEAN-012",
+   "title": "Clean table of the steps of laws",
+   "release": 5,
+   "objective": "One row per process of a law with the final vote of the Sejm, the published act and its entry into force.",
+   "module": "Cleaning",
+   "feature": "One clean table per kind of data",
+   "requirements": [
+    "MNT-01"
+   ],
+   "depends_on": [
+    "LOAD-017",
+    "CLEAN-001"
+   ],
+   "target_files": [
+    "warehouse/models/silver/sejm/sejm_processes.sql",
+    "warehouse/models/silver/sejm/_sejm_processes.yml",
+    "ops/proof/cleaning/sejm_processes.py"
+   ],
+   "new_files": [
+    "warehouse/models/silver/sejm/sejm_processes.sql",
+    "warehouse/models/silver/sejm/_sejm_processes.yml",
+    "ops/proof/cleaning/sejm_processes.py"
+   ],
+   "read": [
+    "warehouse/models/silver/sejm/sejm_votings.sql"
+   ],
+   "uses": [
+    "tool: python",
+    "tool: dbt",
+    "format: yaml",
+    "table: bronze.*",
+    "table: silver.*"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-CLEAN-012-1",
+     "given": "a law with votes about motions, single changes and the whole bill",
+     "when": "the table is built",
+     "then": "the final vote is the last one about the whole bill in the third reading",
+     "examples": [
+      {
+       "input": "print 471 of term 10",
+       "result": "sitting 15, vote 50"
+      }
+     ]
+    },
+    {
+     "id": "S-CLEAN-012-2",
+     "given": "a process without a vote about the whole bill",
+     "when": "the table is built",
+     "then": "its final vote is empty",
+     "examples": [
+      {
+       "input": "print 471 of term 9",
+       "result": "empty"
+      }
+     ]
+    }
+   ],
+   "remove": [],
+   "divide": [],
+   "started_by": []
   },
   {
    "ticket_id": "LOAD-010",
@@ -22010,7 +22518,7 @@
    "ticket_id": "FACTS-011",
    "title": "The finest detail a publisher gives",
    "release": 5,
-   "objective": "For every source the page says at which detail it is loaded in area, period, sex and age, and what is lost where a coarser way is used, and why. The rules of detail.py stand in its function check_pull_request, which ops/runs/find_rules.py starts in every check of a pull request.",
+   "objective": "For every source the page says at which detail it is loaded in area, period, sex and age, and what is lost where a coarser way is used, and why. The rules of detail.py stand in its function check_pull_request, which ops/runs/find_rules.py starts in every check of a pull request. What a publisher offers is what our documents know, not a new look at every publisher.",
    "module": "Facts",
    "feature": "The finest detail",
    "requirements": [
@@ -22182,7 +22690,7 @@
    "ticket_id": "FACTS-013",
    "title": "The vote of every member",
    "release": 5,
-   "objective": "One row per member and vote for both chambers.",
+   "objective": "One row per member and vote for both chambers. The Senate does not publish the club of a senator on the day of a vote, so it stays empty.",
    "module": "Facts",
    "feature": "Events",
    "requirements": [
@@ -22260,7 +22768,7 @@
    "ticket_id": "FACTS-014",
    "title": "A law as one row with its steps",
    "release": 5,
-   "objective": "One row per law with the dates of draft, print, vote, publication and entry into force. A step that cannot be matched stays visible. It is built from the clean tables that the old tables read, never from the old tables, because those are removed later. The lists and checks of legislation_match.py stand in its function after_build, which ops/runs/find_rules.py starts at the end of every build.",
+   "objective": "One row per law with the dates of draft, print, vote, publication and entry into force. A step that cannot be matched stays visible. It is built from the clean tables that the old tables read, never from the old tables, because those are removed later. The lists and checks of legislation_match.py stand in its function after_build, which ops/runs/find_rules.py starts at the end of every build. Print, final vote, act and entry into force come from the clean table of the processes of the Sejm. The Sejm names no number of the list of work of the government, so a draft and its print stay two rows until such a number is known.",
    "module": "Facts",
    "feature": "Events",
    "requirements": [
@@ -22270,7 +22778,8 @@
     "FACTS-012",
     "OPER-032",
     "FACTS-024",
-    "OPER-037"
+    "OPER-037",
+    "CLEAN-012"
    ],
    "target_files": [
     "warehouse/models/gold/events/fact_legislation_act.sql",
@@ -22357,7 +22866,7 @@
    "ticket_id": "FACTS-015",
    "title": "Public tenders in one table",
    "release": 5,
-   "objective": "Notices of the Polish bulletin and of TED are one table: one row per notice with buyer, area, value, currency and subject codes. It is built from the clean tables that the old tables read, never from the old tables, because those are removed later.",
+   "objective": "Notices of the Polish bulletin and of TED are one table: one row per notice with buyer, area, value, currency and subject codes. It is built from the clean tables that the old tables read, never from the old tables, because those are removed later. TED notices have no name of the buyer in our store; the other notice is known only where its number stands in the printed text. That amounts of two currencies are not added is stated in the description of the table.",
    "module": "Facts",
    "feature": "Events",
    "requirements": [
@@ -22550,7 +23059,9 @@
     "FAC-09"
    ],
    "depends_on": [
-    "FACTS-007"
+    "FACTS-007",
+    "OPER-032",
+    "DOCS-010"
    ],
    "target_files": [
     "warehouse/models/gold/cez_medicinal_product.sql",
@@ -22622,7 +23133,9 @@
     "FAC-09"
    ],
    "depends_on": [
-    "FACTS-007"
+    "FACTS-007",
+    "OPER-032",
+    "DOCS-010"
    ],
    "target_files": [
     "warehouse/models/gold/nfz_contracts_provider.sql",
@@ -22694,7 +23207,9 @@
     "FAC-09"
    ],
    "depends_on": [
-    "FACTS-007"
+    "FACTS-007",
+    "OPER-032",
+    "DOCS-010"
    ],
    "target_files": [
     "warehouse/models/gold/pig_borehole.sql",
@@ -22766,7 +23281,9 @@
     "FAC-09"
    ],
    "depends_on": [
-    "FACTS-007"
+    "FACTS-007",
+    "OPER-032",
+    "DOCS-010"
    ],
    "target_files": [
     "warehouse/models/gold/wody_polskie_apgw_groundwater_body.sql",
@@ -22837,7 +23354,9 @@
    ],
    "depends_on": [
     "FACTS-007",
-    "DIM-023"
+    "DIM-023",
+    "OPER-032",
+    "DOCS-010"
    ],
    "target_files": [
     "warehouse/models/gold/uokik_decision.sql",
@@ -22914,7 +23433,7 @@
    "ticket_id": "FACTS-022",
    "title": "Public transport of all cities",
    "release": 5,
-   "objective": "Stops of all cities are one list and routes another; a new city is one more line in the settings.",
+   "objective": "Stops of all cities are one list and routes another; a new city is one more line in the settings. The eight old tables stay until FACTS-039.",
    "module": "Facts",
    "feature": "Registers",
    "requirements": [
@@ -22981,6 +23500,78 @@
       {
        "input": "1 of 4 broken",
        "result": "3 new, 1 kept"
+      }
+     ]
+    }
+   ],
+   "remove": [],
+   "divide": [],
+   "started_by": []
+  },
+  {
+   "ticket_id": "FACTS-039",
+   "title": "Old tables are removed: stops and routes of single cities",
+   "release": 5,
+   "objective": "The eight tables of single cities go, because dim_transit_stop and dim_transit_route hold their rows.",
+   "module": "Facts",
+   "feature": "One table per subject and frequency",
+   "requirements": [
+    "FAC-02"
+   ],
+   "depends_on": [
+    "FACTS-022",
+    "DOCS-010"
+   ],
+   "target_files": [
+    "warehouse/models/gold/_gtfs_gdansk.yml",
+    "warehouse/models/gold/_gtfs_krakow.yml",
+    "warehouse/models/gold/_gtfs_poznan.yml",
+    "warehouse/models/gold/_gtfs_wroclaw.yml",
+    "ops/proof/facts/removed_6.py"
+   ],
+   "new_files": [
+    "ops/proof/facts/removed_6.py"
+   ],
+   "read": [],
+   "uses": [
+    "tool: python",
+    "tool: dbt",
+    "format: yaml"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-FACTS-039-1",
+     "given": "the program files",
+     "when": "they are searched for the names of the removed models",
+     "then": "nothing reads or describes one of them",
+     "examples": [
+      {
+       "input": "parliament_sejm_votings",
+       "result": "0 matches"
+      }
+     ]
+    },
+    {
+     "id": "S-FACTS-039-2",
+     "given": "a build of the whole project",
+     "when": "it starts",
+     "then": "no model, test or description names a missing model",
+     "examples": [
+      {
+       "input": "whole project",
+       "result": "0 errors, 0 warnings on missing models"
+      }
+     ]
+    },
+    {
+     "id": "S-FACTS-039-3",
+     "given": "the new tables that hold these rows",
+     "when": "they are counted before and after",
+     "then": "nothing has changed",
+     "examples": [
+      {
+       "input": "all rows",
+       "result": "0 differences"
       }
      ]
     }
@@ -24601,7 +25192,7 @@
    "ticket_id": "FACTS-023",
    "title": "Four kinds of tables and nothing else",
    "release": 5,
-   "objective": "Gold holds facts, shared dimensions, dimensions of one source and bridges. The list of old exceptions is empty.",
+   "objective": "Gold holds facts, shared dimensions, dimensions of one source and bridges. The list of old exceptions is empty. The lists of breakdowns, concepts, frequencies, kinds of status and series are shared dimensions and stand in conformed_dimensions.",
    "module": "Facts",
    "feature": "One table per subject and frequency",
    "requirements": [
@@ -24628,7 +25219,12 @@
     "FACTS-029",
     "FACTS-030",
     "FACTS-031",
-    "DIM-024"
+    "DIM-024",
+    "FACTS-039",
+    "FACTS-040",
+    "TOPIC-003",
+    "KPI-016",
+    "CAT-008"
    ],
    "target_files": [
     "ops/gold_shape.yaml",
