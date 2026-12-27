@@ -2,7 +2,7 @@
 
 Written by the architect before the code. ops/access/terms_for.py holds the agreed name terms_for and takes the terms of
 the source from ops/access/terms.py (of_source, ACCESS-005; a stand-in gives them here). ops/access/terms_exceptions.csv
-is agreed: copy .assembly/agreed/ops/access/terms_exceptions.csv as it stands. The facts in it were read on 27 Dec 2026
+comes finished from the architect. The facts in it were read on 27 Dec 2026
 at Eurostat itself: the copyright notice allows commercial use of data of the EU, of EFTA and of official candidate
 countries, so of Turkey too, and not of other countries such as the United States or Japan; the owners of the datasets
 are the "source institutions" that Eurostat names for each dataset.

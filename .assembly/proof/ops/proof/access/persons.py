@@ -1,8 +1,8 @@
 """Scenario check of ACCESS-003: fields about private persons are removed before a file is stored.
 
 Written by the architect before the code. ops/access/persons.py holds the agreed names rules, reduce, PersonsError and
-check_pull_request; root is the folder of the repository, left out for this one. ops/access/persons.yaml is agreed as it
-stands in .assembly/agreed/ops/access/persons.yaml: copy it. What reduce does:
+check_pull_request; root is the folder of the repository, left out for this one. ops/access/persons.yaml comes
+finished from the architect. What reduce does:
 
   CSV    UTF-8, first row is the header. The named columns go, the other cells keep their text and their order.
   JSON   the named keys go wherever they stand, however deep. The answer is UTF-8 JSON with the other keys in their

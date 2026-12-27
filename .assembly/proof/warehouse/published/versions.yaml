@@ -1,0 +1,6 @@
+# The forms of the published files that live now (docs/published.md). A form that will end gets the day on which its
+# readers were told, as in  v1: {notice: 2027-01-01}  . It leaves this file and warehouse/published/schemas/ 90 days
+# after that day at the earliest.
+v1: {}
+v2: {}
+v3: {}
