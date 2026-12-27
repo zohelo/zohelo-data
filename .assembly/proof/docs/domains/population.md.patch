@@ -1,0 +1,12 @@
+diff --git a/docs/domains/population.md b/docs/domains/population.md
+index 99007c95..b6c79d12 100644
+--- a/docs/domains/population.md
++++ b/docs/domains/population.md
+@@ -1,6 +1,6 @@
+ # Population
+ 
+-Knowledge file of the Domain expert for the `population` domain (docs/team.md). Written for whoever defines, builds,
++What to know about the `population` domain. Written for whoever defines, builds,
+ reviews or writes about population KPIs: how a demographer reads these numbers and which traps to avoid.
+ 
+ ## 1. Scope

@@ -1,12 +1,16 @@
 name: Import backlog
 
 # Makes one GitHub issue from every entry of the approved backlog (.spec-engine/changes/zohelo-data/03_BACKLOG.json),
-# with the import program of the framework (rutkala/spec-engine-template) at the version dev.yml pins. Issues that
-# exist already are left alone, so a run that stopped is simply started again. The issues get the label line:inbox;
-# nothing works on them yet. Written as the organisation's GitHub App, because the line trusts only its own issues.
+# with the import program of the framework (rutkala/spec-engine-template) at the version dev.yml pins. It runs by
+# itself when a changed backlog reaches main, and by hand. Issues that exist already are left alone, so a run that
+# stopped is simply started again. The issues get the label line:inbox; nothing works on them yet. Written as the
+# organisation's GitHub App, because the line trusts only its own issues.
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.spec-engine/changes/zohelo-data/03_BACKLOG.json]
 
 permissions:
   contents: read
