@@ -3,8 +3,8 @@
 Written by the architect before the code. enforce() and speed() of ingestion/to_landing/patterns/http.py are agreed in
 .assembly/agreed/; the servers and the clock are those of ops/proof/publisher.py. What it relies on besides them:
 
-    where it starts     run.py calls http.enforce(<source>) before every step landing.* of a source. The rules of
-                        robots.txt for the sources with "reads_pages: true" stay as they are today
+    where it starts     run.py calls http.enforce(<source>) before every step landing.* of a source; that line comes
+                        with OPER-039. The rules of robots.txt stay as they are today
     the time limit      only added when the request has none; one that is stated stays
     our name            only added when the request would leave with the name of the package requests
     the tries           enforce() repeats nothing by itself: a 500 goes back to the program that asked. After 4 requests
@@ -13,22 +13,18 @@ Written by the architect before the code. enforce() and speed() of ingestion/to_
                         tries". A good answer sets the count of the address to 0. Requests of ask()
                         are counted in the same way
     the speed           holds between all requests of the process, whatever their address
-    requests_per_second is a new line on the first level of ingestion/sources/<source>.yaml, a number above 0; the
-                        check of the source files (config_problems of run.py) names the source when it is anything else.
-                        nfz_contracts gets the line with 8
+    requests_per_second is a line of ingestion/sources/<source>.yaml, known since OPER-038; SRC-010 wrote 8 into the
+                        file of nfz_contracts
 """
 
 from __future__ import annotations
 
 import contextlib
-import io
 from typing import Any
-from unittest import mock
 
 import requests
 
 from ops.proof.cases import Cases
-from ops.proof.files import Files
 from ops.proof.publisher import Publisher, answer, rules_of
 
 PROVES = ["ingestion/to_landing/patterns/http.py", "ingestion/to_landing/patterns/bulk_file.py"]
@@ -106,29 +102,6 @@ def pause(source: str) -> float:
     return min(publisher.pauses())
 
 
-def started() -> str:
-    """The rules are there when run.py starts a step of a source with code of its own."""
-    from ingestion.common import catalog_budget
-    from ingestion.to_landing import gus_dbw
-    import run
-
-    def step(_: Any) -> int:
-        requests.get(URL)
-        return 0
-
-    printed = io.StringIO()
-    with (
-        Files(),
-        Publisher({URL: [answer(200)]}) as publisher,
-        mock.patch.object(requests.Session, "send", requests.Session.send),
-        mock.patch.dict(gus_dbw.ACTIVITIES, {"landing.extract": step}),
-        mock.patch.object(catalog_budget, "guard", lambda *_: True),
-        contextlib.redirect_stdout(printed),
-    ):
-        code = run.main(["activity", "--source", OWN, "--activity", "landing.extract"])
-    return f"{code} {publisher.asked[0].timeout}"
-
-
 def speeds() -> str:
     """Every source: the line of its file, or the common speed."""
     from ingestion.common.r2 import sources
@@ -145,23 +118,12 @@ def speeds() -> str:
     return f"{http.speed('nfz_contracts'):g}; all others without a line: 2"
 
 
-def refused(value: Any) -> str:
-    """What the check of the source files says about this line in a good file."""
-    import run
-
-    config = run.load_config()
-    source = config["sources"][OWN] = {**config["sources"][OWN], "requests_per_second": value}
-    found = [text for text in run.config_problems(config) if "requests_per_second" in text]
-    return "refused" if len(found) == 1 and found[0].startswith(OWN) else f"{source['requests_per_second']}: {found}"
-
-
 def main() -> int:
     """All scenarios of FETCH-002."""
     cases = Cases()
     limit = "timeout (30, 300)"
     cases.same("S-FETCH-002-1", "requests.get(url)", found=lambda: f"timeout {sent().timeout}", expected=limit)
     cases.same("S-FETCH-002-1", "a stated limit", found=lambda: sent(timeout=7).timeout, expected=7)
-    cases.same("S-FETCH-002-1", "a step started by run.py", found=started, expected="0 (30, 300)")
     ours = 'User-Agent "zohelo-data/1.0 (+https://github.com/zohelo/zohelo-data; public statistics platform)"'
     cases.same("S-FETCH-002-2", "no User-Agent", found=name, expected=ours)
     own = {"User-Agent": "zohelo.com"}
@@ -179,11 +141,6 @@ def main() -> int:
     cases.same("S-FETCH-002-4", "nfz_contracts: requests_per_second 8", found=speeds, expected=stated)
     cases.same("S-FETCH-002-4", "the common speed", found=lambda: pause(OWN), expected=0.5)
     cases.same("S-FETCH-002-4", "the speed of nfz_contracts", found=lambda: pause("nfz_contracts"), expected=0.125)
-    for value in (0, -1, "fast", True):
-        cases.same(
-            "S-FETCH-002-4", f"requests_per_second {value}", found=lambda v=value: refused(v), expected="refused"
-        )
-    cases.same("S-FETCH-002-4", "a good line", found=lambda: refused(0.5), expected="0.5: []")
     return cases.end()
 
 
