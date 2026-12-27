@@ -1,0 +1,26 @@
+# Agreed names, written by the architect. CLEAN-008 makes the table; FACTS-013 reads it.
+version: 2
+models:
+  - name: sejm_member_votes
+    description: "The vote of every member of the Sejm: one row per term, sitting_number, voting_number and mp_id."
+    columns:
+      - name: term
+        description: "Integer."
+      - name: sitting_number
+        description: "Integer."
+      - name: voting_number
+        description: "Integer, counted per sitting."
+      - name: mp_id
+        description: "Integer: the number of the member at the Sejm."
+      - name: club
+        description: "Code of the club on the day of the vote, as published with the vote."
+      - name: vote
+        description: >-
+          'for', 'against', 'abstained', 'did not vote' (present) or 'absent'; empty for a vote on a list and for a
+          mark that is not known.
+      - name: vote_published
+        description: "The mark as the Sejm publishes it, such as YES, NO, ABSTAIN, ABSENT, VOTE_VALID."
+      - name: source_version
+        description: "As in every clean table."
+      - name: raw_sha256
+        description: "As in every clean table."

@@ -1,0 +1,24 @@
+# Agreed names, written by the architect. FACTS-012 makes the table; FACTS-013 and FACTS-014 read it.
+version: 2
+models:
+  - name: fact_parliament_voting
+    description: "One row per vote of the Sejm and of the Senate."
+    columns:
+      - name: voting_key
+        description: "'sejm:<term>:<sitting_number>:<voting_number>' or 'senat:<vote_id>'."
+      - name: chamber
+        description: "'sejm' or 'senat'."
+      - name: term
+        description: "Integer; the Senate's term XI is 11."
+      - name: sitting_number
+        description: "Integer."
+      - name: voting_number
+        description: "Integer, counted per sitting."
+      - name: date_key
+        description: "Day of the vote."
+      - name: votes_for
+        description: "Integer, empty when it was not counted."
+      - name: votes_against
+        description: "Integer, empty when it was not counted."
+      - name: abstained
+        description: "Integer, empty when it was not counted."
