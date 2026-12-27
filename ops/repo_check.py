@@ -78,6 +78,7 @@ FORBIDDEN_SUFFIXES = {
 }
 # Where a data file is committed: code lists (seeds, rows per source, rules of the parts), and stored samples of proofs.
 CODE_LISTS = (
+    ".assembly/agreed/",
     "ops/access/",
     "warehouse/clean_rules/",
     "warehouse/dimension_lists/",
