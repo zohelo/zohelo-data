@@ -1,6 +1,6 @@
 # Business & industry
 
-What to know about the `business` domain. Written for whoever defines, builds,
+Knowledge file of the Domain expert for the `business` domain (docs/team.md). Written for whoever defines, builds,
 reviews or writes about business KPIs: how a business-cycle, credit or regional analyst reads these numbers and which
 traps to avoid.
 
