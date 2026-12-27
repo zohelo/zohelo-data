@@ -92,7 +92,7 @@ jobs:
         env:
           BASE_REF: ${{ github.base_ref }}
           GH_TOKEN: ${{ github.token }}
-          LINE_COMMIT: b0eac87cd14b21d22bde45685cb223fb56896765
+          LINE_COMMIT: 0a01562813e06d07712f5ef19f7ed19dafa33090
         run: |
           set -euo pipefail
           folders=$(git diff --name-only --no-renames "origin/$BASE_REF...HEAD" -- .spec-engine/changes | cut -d/ -f1-3 | sort -u)
@@ -104,9 +104,15 @@ jobs:
           (cd "$line" && npm ci --ignore-scripts --no-audit --no-fund && npm run build)
           gh api --paginate "repos/$GITHUB_REPOSITORY/issues?state=open&per_page=100" \
             --jq '.[] | select(.pull_request == null) | .number' > "$RUNNER_TEMP/issues"
+          # Issues of the backlog that are done: their files are not compared with the repository again. Only issues
+          # the import wrote itself count.
+          gh api --paginate "repos/$GITHUB_REPOSITORY/issues?state=closed&creator=zohelo-automation%5Bbot%5D&per_page=100" \
+            --jq '.[] | select(.state_reason == "completed") | .body // "" | capture("<!-- task-id: (?<id>[A-Z]+-[0-9]+) -->").id' \
+            > "$RUNNER_TEMP/finished"
           for folder in $folders; do
             jq -e '.kind == "existing"' "$folder/state.json" > /dev/null || { echo "$folder: state.json is missing or not of kind existing"; exit 1; }
-            node "$line/dist/src/gates/main.js" check --change "$folder" --issues "$RUNNER_TEMP/issues" --base "origin/$BASE_REF"
+            node "$line/dist/src/gates/main.js" check --change "$folder" --issues "$RUNNER_TEMP/issues" \
+              --finished "$RUNNER_TEMP/finished" --base "origin/$BASE_REF"
           done
       - name: Quality rules (docs/quality.md)
         env:
