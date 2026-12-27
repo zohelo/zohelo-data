@@ -12,9 +12,8 @@ import subprocess
 import sys
 
 NEW = "7.2.0"
-SOURCES = ["ulc_airports", "arimr_payments", "kowr_markets", "pzh_epimeld", "zus_yearbook", "gis_sanitary",
-           "barometr_zawodow", "internet_gov_broadband", "uprp_statistics", "nid_monuments"]  # fmt: skip
-PER_SOURCE = 6
+SOURCES = ["pzh_epimeld", "uprp_statistics", "nid_monuments"]
+PER_SOURCE = 20
 WORK = Path("/tmp/pypdf_trial")
 
 
@@ -91,8 +90,14 @@ def main() -> int:
             changed = [{k: (x[k], y[k]) for k in x if x[k] != y[k]} for x, y in zip(a, b, strict=False) if x != y]
             state = "SAME" if a == b else "DIFFERENT"
             print(f"{source} {entity}: {state} rows {len(a)} -> {len(b)}, changed {len(changed)}")
-            for c in changed[:6]:
-                print("    ", json.dumps(c, ensure_ascii=False, default=str)[:400])
+            fields: dict[str, int] = {}
+            real = []
+            for c in changed:
+                for k, (x, y) in c.items():
+                    fields[k] = fields.get(k, 0) + 1
+                    if "".join(str(x).split()) != "".join(str(y).split()):  # more than white space
+                        real.append((k, x, y))
+            print("     fields", fields, "beyond white space:", len(real), real[:5])
     return 0
 
 
