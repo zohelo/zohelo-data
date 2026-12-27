@@ -6,6 +6,7 @@ source_system: sejm
 status: approved
 family: F
 kpi: false
+persons: true
 geography: Poland
 provider_type: national-public
 domains: [state]

@@ -6,6 +6,7 @@ source_system: nfz_contracts
 status: approved
 family: B
 kpi: true
+persons: true
 geography: Poland; NFZ branch and provider
 provider_type: national-public
 domains: [finance, health]
