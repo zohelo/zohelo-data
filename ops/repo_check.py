@@ -11,17 +11,36 @@ from __future__ import annotations
 
 import ast
 import csv
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, datetime, timedelta
 import os
 from pathlib import Path
 import re
 import subprocess
 import sys
-import tomllib
 
 import yaml
 
+from ops.checks.gold import (
+    GOLD_ALIAS,
+    MACRO_NAME,
+    full_rebuild,
+    git,
+    gold_blocks,
+    gold_list,
+    gold_namespaces,
+    value_ranges,
+)
+from ops.checks.sources import (
+    optional_parents,
+    register,
+    scheduler_worker,
+    source_declarations,
+    sql_code_cases,
+    waiting_tests_cases,
+)
+
 ROOT = Path(__file__).resolve().parent.parent
+
 ROOT_ALLOWED = {
     ".assembly",  # settings of the assembly line, and scenario checks that wait for their issue
     ".claude",  # project agents only (.claude/agents/*.md); everything else there is git-ignored
@@ -45,9 +64,11 @@ ROOT_ALLOWED = {
     ".python-version",
     ".node-version",
 }
+
 WORKFLOWS = [
     "batch-labels.yml",
     "branch-cleanup.yml",
+    "build.yml",
     "deploy-portal.yml",
     "dev.yml",
     "import-backlog.yml",
@@ -56,6 +77,7 @@ WORKFLOWS = [
     "ops.yml",
     "pipeline.yml",
 ]
+
 FORBIDDEN_SUFFIXES = {
     ".parquet",
     ".ipynb",
@@ -76,9 +98,11 @@ FORBIDDEN_SUFFIXES = {
     ".key",
     ".p12",
 }
+
 # Where a data file is committed: code lists (seeds, rows per source, rules of the parts), and stored samples of proofs.
 CODE_LISTS = (
     ".assembly/agreed/",
+    ".assembly/proof/warehouse/",  # finished lists that wait for the issue they belong to
     "ops/access/",
     "warehouse/clean_rules/",
     "warehouse/dimension_lists/",
@@ -87,12 +111,19 @@ CODE_LISTS = (
     "warehouse/seed_rows/",
     "warehouse/seeds/",
 )
+
 SAMPLES = "ops/proof/samples/"
+
 SAMPLE_SUFFIXES = {".csv", ".tsv", ".zip", ".gz", ".xls", ".xlsx"}
+
 MAX_BYTES = 1_000_000
+
 USES_LINE = re.compile(r"^\s*-?\s*uses:")
+
 PINNED_ACTION = re.compile(r"uses:\s*(\./\S+|[\w./-]+@[0-9a-f]{40}\s+#\s*v\S+)")
+
 PYTHON_PATHS = ["ingestion", "ops", "warehouse", "run.py", "portal/publish_index.py", "portal/cloudflare_setup.py"]
+
 # Long description lines are prose for the reader; they are not wrapped.
 YAMLLINT = (
     "{extends: default, ignore: [portal/app/node_modules/], rules: {line-length: disable, "
@@ -108,6 +139,7 @@ def tracked() -> list[Path]:
 
 
 TEXT_SUFFIXES = {".md", ".py", ".yml", ".yaml", ".sql", ".toml", ".json", ".js", ".ts", ".tsx", ".txt", ".in"}
+
 CONFLICT_MARKER = re.compile(r"^(<{7} |>{7} |={7}$)", re.MULTILINE)
 
 
@@ -196,10 +228,8 @@ def alert_job() -> list[str]:
 
 SQLFLUFF = "sqlfluff==4.4.0"  # pinned here so the workflow does not change when the version does
 
-
 # A change to any of these can change how every model lints, so it lints all of them.
 SQLFLUFF_ALL = ("pyproject.toml", "ops/repo_check.py", ".sqlfluff", ".sqlfluffignore")
-MACRO_NAME = re.compile(r"\{%-?\s*macro\s+(\w+)")
 
 
 def changed_paths() -> tuple[str, list[str]] | None:
@@ -214,10 +244,6 @@ def changed_paths() -> tuple[str, list[str]] | None:
     if diff.returncode or new.returncode:
         return None
     return merge_base.stdout.strip(), sorted(set(diff.stdout.splitlines()) | set(new.stdout.splitlines()))
-
-
-def git(*args: str) -> subprocess.CompletedProcess:
-    return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True)
 
 
 def macro_users(changed_macros: list[str], merge_base: str) -> set[str]:
@@ -419,486 +445,10 @@ def catalog_budget_cases() -> list[str]:
     return problems
 
 
-def sql_code_cases() -> list[str]:
-    """warehouse/changed.py reads shared SQL without comments and layout (sql_code) for the build fingerprint; a pair
-    of texts that render different SQL but read the same would skip a needed rebuild and leave Gold stale. Asserts
-    the cases listed next to sql_code(): SQL_CODE_DIFFER read differently, SQL_CODE_SAME the same, SQL_CODE_NONE
-    as None (the file counts by its bytes)."""
-    from warehouse import changed
-
-    def reading(text: str) -> str:
-        code = changed.sql_code(text)
-        return "bytes:" + text if code is None else code
-
-    problems = []
-    for one, other in changed.SQL_CODE_DIFFER:
-        if reading(one) == reading(other):
-            problems.append(f"warehouse/changed.py: sql_code() reads {one!r} and {other!r} the same")
-    for one, other in changed.SQL_CODE_SAME:
-        if changed.sql_code(one) is None or changed.sql_code(one) != changed.sql_code(other):
-            problems.append(f"warehouse/changed.py: sql_code() reads {one!r} and {other!r} differently")
-    for text in changed.SQL_CODE_NONE:
-        if changed.sql_code(text) is not None:
-            problems.append(f"warehouse/changed.py: sql_code() must read {text!r} as None (count the bytes)")
-    return problems
-
-
-def waiting_tests_cases() -> list[str]:
-    """warehouse/changed.py waiting_tests() picks the data tests the changed-only build leaves out while models wait;
-    one held back wrongly drops a Gold gate from every build (P4 PR 7 review, #3691), one let through wrongly runs
-    against a table that does not exist (#2948). Asserts the cases listed next to it (WAITING_TESTS_CASES)."""
-    from warehouse import changed
-
-    problems = []
-    for meta, waiting, expected in changed.WAITING_TESTS_CASES:
-        got = sorted(changed.waiting_tests(meta, waiting).values())
-        if got != sorted(expected):
-            problems.append(
-                f"warehouse/changed.py: waiting_tests() with {waiting} holds back {got}, not {sorted(expected)}"
-            )
-    return problems
-
-
-INCREMENTAL = re.compile(r"materialized\s*=\s*['\"]incremental['\"]")
-# A model dbt never writes (Gold redesign P4, #3665 choice 8): no rows to bound, so no full_rebuild ceiling.
-EXTERNAL = re.compile(r"materialized\s*=\s*['\"]gold_external['\"]")
-POLICY_ROWS = 1_000_000  # owner policy #822: only tables below ~1M rows are rebuilt in full
-EXCEPTION = re.compile(r"^#\d+$")
-
-
-def full_rebuild(files: list[Path]) -> list[str]:
-    """Every dbt model, SQL or Python, that is not incremental (the project default is a full-rebuild table)
-    has a row ceiling under `full_rebuild`, in its source's ingestion/sources/<source>.yaml or, for a shared
-    model, in warehouse/warehouse.yaml (warehouse/declared.py), and in one place only; a ceiling above 1M rows
-    names the issue that makes it incremental or records the owner's exception (#868). A model materialized
-    gold_external (a subject fact, written per block outside dbt) needs none."""
-    from warehouse import declared as declarations
-
-    declared = declarations.full_rebuild()
-    models = {
-        f.stem: INCREMENTAL.search((ROOT / f).read_text()) is not None
-        for f in files
-        if f.parts[:2] == ("warehouse", "models")
-        and f.suffix in (".sql", ".py")
-        and (ROOT / f).exists()
-        and not EXTERNAL.search((ROOT / f).read_text())
-    }
-    problems = [
-        f"full_rebuild: model {name} is not incremental and has no row ceiling (its source's "
-        "ingestion/sources/<source>.yaml, or warehouse.yaml for a shared model)"
-        for name, incremental in sorted(models.items())
-        if not incremental and name not in declared
-    ]
-    problems += [f"full_rebuild: {twice} is declared twice" for twice in declarations.full_rebuild_twice()]
-    for name, entry in sorted(declared.items()):
-        if name not in models:
-            problems.append(f"full_rebuild: {name} is not a model")
-            continue
-        if models[name]:
-            problems.append(f"full_rebuild: {name} is incremental; remove it")
-        rows = entry.get("rows") if isinstance(entry, dict) else None
-        if not isinstance(rows, int) or isinstance(rows, bool) or rows <= 0:
-            problems.append(f"full_rebuild: {name} needs rows: <positive integer>")
-        elif rows > POLICY_ROWS and not EXCEPTION.match(str(entry.get("exception", ""))):
-            problems.append(f'full_rebuild: {name} ceiling {rows:,} > 1M needs exception: "#<issue>"')
-        problems += growth_allowance(name, entry) if isinstance(entry, dict) else []
-    return problems
-
-
-def growth_allowance(name: str, entry: dict) -> list[str]:
-    """An optional weekly allowance of a snapshot model (#3595): `per_week` (positive integer) and `since`
-    (a date) come together; the effective ceiling (warehouse/declared.py `ceiling`) must stay below the
-    1M-row policy for the next five years unless the entry has an exception issue."""
-    per_week, since = entry.get("per_week"), entry.get("since")
-    if per_week is None and since is None:
-        return []
-    if not isinstance(per_week, int) or isinstance(per_week, bool) or per_week <= 0:
-        return [f"full_rebuild: {name} needs per_week: <positive integer> with since"]
-    try:
-        start = since if isinstance(since, date) else date.fromisoformat(str(since))
-    except ValueError:
-        return [f"full_rebuild: {name} needs since: <YYYY-MM-DD> with per_week"]
-    from warehouse import declared as declarations
-
-    horizon = declarations.ceiling(entry, start + timedelta(days=5 * 365))
-    if horizon > POLICY_ROWS and not EXCEPTION.match(str(entry.get("exception", ""))):
-        return [f'full_rebuild: {name} grows to {horizon:,} > 1M within five years; needs exception: "#<issue>"']
-    return []
-
-
-GOLD_ALIAS = re.compile(r"alias\s*=\s*['\"]([a-z0-9_]+)['\"]")
-# The model folders of the Gold layer and the namespace dbt builds each into (warehouse/dbt_project.yml):
-# models/gold -> gold, models/gold_stage -> gold_stage (build stages and other staging, Gold redesign P2).
-GOLD_FOLDERS = {("warehouse", "models", "gold"): "gold", ("warehouse", "models", "gold_stage"): "gold_stage"}
-
-
-def gold_namespace(f: Path) -> str | None:
-    """The Gold namespace a model file under warehouse/models/gold/ or warehouse/models/gold_stage/ is built into;
-    None for any other file."""
-    return GOLD_FOLDERS.get(f.parts[:3])
-
-
-# Gold tables that dbt does not build: gold.coverage is written by each source's bronze.verify
-# (ingestion/common/coverage.py); the per-block tables of a source with a build stage
-# warehouse/entity/gold_<source>_build.sql are written by gold.observations (warehouse/observations.py, D35).
-PER_BLOCK_TABLES = (
-    "observations",
-    "series",
-    "measures",
-    "geography",
-    "breakdown",
-    "breakdown_slot",
-    "breakdown_member",
-)
-NOT_DBT_GOLD = {"gold.coverage", "gold.observations_rejected"} | {
-    f"gold.{stage.stem.removeprefix('gold_').removesuffix('_build')}_{table}"
-    for stage in (ROOT / "warehouse" / "entity").glob("gold_*_build.sql")
-    for table in PER_BLOCK_TABLES
-}
-
-
-def gold_list(files: list[Path]) -> list[str]:
-    """The declared Gold list (warehouse.yaml `gold` plus each source's `gold:`, warehouse/declared.py) holds every
-    Gold model (by alias, as `gold.<alias>` under models/gold and `gold_stage.<alias>` under models/gold_stage) and
-    seed of the dbt project plus the tables dbt does not build (NOT_DBT_GOLD), and nothing else
-    (ops/retire_tables.py retires unlisted Gold tables). A model materialized gold_external (a subject fact: the
-    per-block writers write it, dbt never does; ops/tracker.py keeps every subject fact current) need not be listed."""
-    from warehouse import declared
-
-    built = set()
-    for f in files:
-        if not (ROOT / f).exists():
-            continue
-        namespace = gold_namespace(f)
-        if namespace and f.suffix in (".sql", ".py") and not EXTERNAL.search((ROOT / f).read_text()):
-            alias = GOLD_ALIAS.search((ROOT / f).read_text())
-            built.add(f"{namespace}." + (alias.group(1) if alias else f.stem))
-        elif f.parent == Path("warehouse/seeds") and f.suffix == ".csv":
-            built.add("gold." + f.stem)
-    listed = set(declared.gold())
-    problems = [
-        f"gold: {name} is built by the dbt project but not listed (`gold:` of its source's "
-        "ingestion/sources/<source>.yaml, or warehouse.yaml `gold` for a shared table)"
-        for name in built - listed
-    ]
-    problems += [f"gold: {name} is listed but is not a Gold model or seed" for name in listed - built - NOT_DBT_GOLD]
-    # A source authorized for the per-block load declares the tables it writes (D34): an undeclared Gold table
-    # is a leftover to ops/retire_tables.py.
-    for source, config in declared.sources().items():
-        if "gold.observations" not in (config.get("activities") or []):
-            continue
-        wanted = {f"gold.{source}_{table}" for table in PER_BLOCK_TABLES} | {"gold.observations_rejected"}
-        problems += [
-            f"gold: {name} is written by gold.observations of {source} but is not in `gold:` of "
-            f"ingestion/sources/{source}.yaml"
-            for name in sorted(wanted - set(config.get("gold") or []))
-        ]
-        if not (ROOT / "warehouse" / "entity" / f"gold_{source}_build.sql").exists():
-            problems.append(
-                f"{source}: gold.observations needs the build stage warehouse/entity/gold_{source}_build.sql"
-            )
-    problems += observations_entries(declared.sources())
-    return sorted(problems)
-
-
-def observations_entries(sources: dict[str, dict]) -> list[str]:
-    """Every source authorized for gold.observations has a builder entry (warehouse/observations.py, or
-    `gold_observations:` in its own YAML, docs/source-registration.md), and every declared table names a
-    build stage that exists and a Silver table the source lists."""
-    try:
-        from warehouse import observations
-    except ValueError as error:  # a bad or doubled `gold_observations:` declaration
-        return [f"gold_observations: {error}"]
-    problems = []
-    for source, config in sources.items():
-        if "gold.observations" in (config.get("activities") or []) and source not in observations.SOURCES:
-            problems.append(
-                f"{source}: gold.observations needs `gold_observations:` in ingestion/sources/{source}.yaml"
-            )
-        for table, stage in ((config.get("gold_observations") or {}).get("tables") or {}).items():
-            if not (ROOT / "warehouse" / "entity" / f"{stage}.sql").exists():
-                problems.append(f"{source}: gold_observations table {table}: no warehouse/entity/{stage}.sql")
-            if f"silver.{table}" not in (config.get("silver") or []):
-                problems.append(f"{source}: gold_observations table {table} is not in its `silver:` list")
-    return problems
-
-
-GOLD_BLOCK_TAG = re.compile(r"tags\s*=\s*\[[^\]]*['\"]gold_block['\"]")
-# The shared block lists of macros/poc_blocks.sql, emptied into the sources' own files on 27 November; they stay gone.
-GOLD_SHARED_LISTS = re.compile(r"macro\s+(poc_legacy_block_models|poc_legacy_activated_blocks)\s*\(")
-GOLD_BLOCK_EXEMPT = {"poc_build_check"}  # reads the blocks; not a block
-# Per-source registration (docs/source-registration.md): warehouse/macros/sources/<source_system>.sql
-SOURCE_MACROS = Path("warehouse/macros/sources")
-REGISTRATION = re.compile(r"\{%-?\s*macro\s+poc_(source|geography)__(\w+)\s*\(\s*\)\s*-?%\}(.*?)\{%-?\s*endmacro", re.S)
-REGISTERED_MODEL = re.compile(r"['\"]block_model['\"]\s*:\s*['\"](\w+)['\"]")
-REGISTERED_BLOCKS = re.compile(r"['\"](activated|blocks)['\"]\s*:")
-CTE_NAME = re.compile(r"^\s*(\w+) as \(", re.M)
-MAP_GEOGRAPHY = Path("warehouse/models/gold_stage/poc_map_geography.sql")
-
-
-def registrations(files: list[Path]) -> tuple[dict[str, dict], list[str]]:
-    """({source_system: {"block_model": model or None, "activated": bool, "geography": bool}}, problems) of the
-    per-source Gold registrations: the macros poc_source__<source_system>() and poc_geography__<source_system>()
-    live in warehouse/macros/sources/<source_system>.sql and nowhere else, and <source_system> is a declared
-    source (ingestion/sources/<source_system>.yaml). The CTEs of a geography macro are named <source_system>
-    or <source_system>_<x>, and no name is used twice: not by a CTE written in poc_map_geography.sql (a source
-    that is still mapped there) and not by another source (dbt compiles two CTEs of one name; DuckDB fails on
-    them only in the build)."""
-    found: dict[str, dict] = {}
-    problems = []
-    taken = {name: str(MAP_GEOGRAPHY) for name in CTE_NAME.findall((ROOT / MAP_GEOGRAPHY).read_text())}
-    for f in files:
-        if f.parts[:2] != ("warehouse", "macros") or f.suffix != ".sql" or not (ROOT / f).exists():
-            continue
-        for kind, source, body in REGISTRATION.findall((ROOT / f).read_text()):
-            if f != SOURCE_MACROS / f"{source}.sql":
-                problems.append(f"{f}: macro poc_{kind}__{source} belongs in {SOURCE_MACROS}/{source}.sql")
-            if not (ROOT / "ingestion/sources" / f"{source}.yaml").exists():
-                problems.append(
-                    f"{f}: poc_{kind}__{source}: {source} is not a source (ingestion/sources/{source}.yaml)"
-                )
-            entry = found.setdefault(source, {"block_model": None, "activated": False, "geography": False})
-            if kind == "geography":
-                entry["geography"] = True
-                names = CTE_NAME.findall(body)
-                if source not in names:
-                    problems.append(f"{f}: poc_geography__{source} must define the CTE `{source} as (...)`")
-                for name in names:
-                    if name != source and not name.startswith(f"{source}_"):
-                        problems.append(f"{f}: CTE {name} of poc_geography__{source} must be named {source}_<x>")
-                    if name in taken:
-                        problems.append(f"{f}: CTE {name} of poc_geography__{source} already exists in {taken[name]}")
-                    taken[name] = f"poc_geography__{source}"
-                continue
-            model = REGISTERED_MODEL.search(body)
-            entry["block_model"] = model.group(1) if model else None
-            entry["activated"] = REGISTERED_BLOCKS.search(body) is not None
-            if model is None:
-                problems.append(f"{f}: poc_source__{source} must return 'block_model': '<poc_build_ model>'")
-        if f.parent == SOURCE_MACROS and not (ROOT / "ingestion/sources" / f"{f.stem}.yaml").exists():
-            problems.append(f"{f}: the file name must be a source_system (ingestion/sources/{f.stem}.yaml)")
-    return found, problems
-
-
-# Per-source value ranges (docs/source-registration.md, "Value ranges"): warehouse/macros/value_range/<source>.sql
-VALUE_RANGES = Path("warehouse/macros/value_range")
-MACRO_NAME = re.compile(r"\{%-?\s*macro\s+(\w+)\s*\(")
-VALUE_RANGE_CALL = re.compile(r"\bpoc_value_range__\w+")
-VALUE_RANGE_MODELS = re.compile(r"['\"]models['\"]\s*:")
-
-
-def value_ranges(files: list[Path]) -> list[str]:
-    """A source's value-range bounds for the test kpi_value_range:
-    warehouse/macros/value_range/<source_system>.sql is named after a declared source and defines one macro,
-    poc_value_range__<source_system>(), which returns {'bounds': [...]} only (the `models` lists went with the
-    metrics tables, #3609), and no file elsewhere defines one. No model calls such a macro:
-    warehouse/changed.py leaves these files out of every build fingerprint, so a bound change rebuilds nothing; a model
-    reading them would not be rebuilt when they change."""
-    problems = []
-    for f in files:
-        if f.suffix != ".sql" or not (ROOT / f).exists():
-            continue
-        text = (ROOT / f).read_text()
-        if f.parent == VALUE_RANGES:
-            if not (ROOT / "ingestion/sources" / f"{f.stem}.yaml").exists():
-                problems.append(f"{f}: the file name must be a source_system (ingestion/sources/{f.stem}.yaml)")
-            if MACRO_NAME.findall(text) != [f"poc_value_range__{f.stem}"]:
-                problems.append(f"{f}: define exactly one macro, poc_value_range__{f.stem}()")
-            if VALUE_RANGE_MODELS.search(text):
-                problems.append(f"{f}: return {{'bounds': [...]}} only; `models` went with the metrics tables (#3609)")
-            continue
-        if f.parts[:2] == ("warehouse", "macros"):
-            for name in MACRO_NAME.findall(text):
-                if name.startswith("poc_value_range__"):
-                    problems.append(f"{f}: macro {name} belongs in {VALUE_RANGES}/{name[17:]}.sql")
-        if f.parts[:2] == ("warehouse", "models") and VALUE_RANGE_CALL.search(text):
-            problems.append(f"{f}: a model must not call poc_value_range__ macros (only the tests *_value_range.sql)")
-    return problems
-
-
-def gold_blocks(files: list[Path]) -> list[str]:
-    """Every Gold build stage model (poc_build_*.sql under models/gold or models/gold_stage, except poc_build_check) is
-    tagged `gold_block` and declared exactly once, registered by its source (poc_source__<source_system>() in
-    warehouse/macros/sources/<source_system>.sql); the tagged models are exactly the declared ones, and each
-    registration has activated blocks. The shared lists of macros/poc_blocks.sql (poc_legacy_block_models,
-    poc_legacy_activated_blocks) do not come back. warehouse/changed.py lets a waiting block's children build;
-    poc_observations() unions only the declared blocks."""
-    stages, tagged = set(), set()
-    for f in files:
-        if not gold_namespace(f) or f.suffix != ".sql" or not (ROOT / f).exists():
-            continue
-        if f.stem.startswith("poc_build_") and f.stem not in GOLD_BLOCK_EXEMPT:
-            stages.add(f.stem)
-        if GOLD_BLOCK_TAG.search((ROOT / f).read_text()):
-            tagged.add(f.stem)
-    registered, problems = registrations(files)
-    for f in files:
-        if f.parts[:2] == ("warehouse", "macros") and f.suffix == ".sql" and (ROOT / f).exists():
-            problems += [
-                f"{f}: macro {name}: a Gold block is registered in {SOURCE_MACROS}/<source_system>.sql, not in a "
-                "shared list (docs/source-registration.md)"
-                for name in GOLD_SHARED_LISTS.findall((ROOT / f).read_text())
-            ]
-    entries: dict[str, str] = {}
-    for source, entry in sorted(registered.items()):
-        model = entry["block_model"]
-        if model is None:
-            continue
-        if model in entries:
-            problems.append(f"Gold block {model} is declared twice (poc_source__{source} and {entries[model]})")
-        entries[model] = source
-        if not entry["activated"]:
-            problems.append(f"poc_source__{source}: no `activated` select and no `blocks` list")
-    problems += [f"{m}: a Gold build stage must be tagged gold_block" for m in stages - tagged]
-    declare = "register it in warehouse/macros/sources/<source_system>.sql (docs/source-registration.md)"
-    problems += [f"{m} is a Gold build stage but not declared: {declare}" for m in stages - set(entries)]
-    problems += [f"{m} is tagged gold_block but not declared: {declare}" for m in tagged - set(entries)]
-    problems += [f"{m} is declared a Gold block but not tagged gold_block" for m in set(entries) - tagged]
-    return sorted(problems)
-
-
-# Gold redesign P2 (#3633): the staging of the Gold layer (build stages, poc_src_*, the geography map, the checks and
-# every Gold block) is built into the namespace gold_stage from warehouse/models/gold_stage/, never into gold.
-GOLD_STAGING_NAME = re.compile(r"^poc_(build|src|map)_|_check$")
-# The writers of the published files read Gold from the namespace gold only (#3633).
-GOLD_ONLY_READERS = (Path("warehouse/publish.py"), Path("warehouse/publish_v2.py"), Path("warehouse/kpi.py"))
-
-
-def gold_namespaces(files: list[Path]) -> list[str]:
-    """No staging model under warehouse/models/gold/: a model named poc_build_*, poc_src_*, poc_map_* or *_check, or
-    tagged gold_block, belongs in warehouse/models/gold_stage/ (namespace gold_stage, Gold redesign P2). The published
-    files are written from gold only: warehouse/publish.py, publish_v2.py and kpi.py never name the staging
-    namespace."""
-    problems = []
-    for f in files:
-        if gold_namespace(f) != "gold" or f.suffix not in (".sql", ".py") or not (ROOT / f).exists():
-            continue
-        if GOLD_STAGING_NAME.search(f.stem) or GOLD_BLOCK_TAG.search((ROOT / f).read_text(encoding="utf-8")):
-            problems.append(f"{f}: a Gold staging model; it belongs in warehouse/models/gold_stage/ (docs/model.md)")
-    for f in GOLD_ONLY_READERS:
-        if (ROOT / f).exists() and "gold_stage" in (ROOT / f).read_text(encoding="utf-8"):
-            problems.append(f"{f}: names gold_stage; the published files are read from the namespace gold only")
-    return problems
-
-
-SILVER_ALIAS = GOLD_ALIAS
-
-
-def source_declarations(files: list[Path]) -> list[str]:
-    """A source is declared in every place that reads it (docs/source-registration.md): each table of a
-    source's `bronze:` is a dbt source table in warehouse/models/bronze/*.yml (so lineage starts at Bronze),
-    declared once; and each dbt Silver model is in the `silver:` list of exactly one source (a Gold table may
-    be shared by a family, as gold.build_public_finance is). The source.csv and licence.csv rows are checked
-    by `register`, the Gold list and row ceilings by `gold_list` and `full_rebuild`, the Gold block by
-    `gold_blocks`."""
-    from warehouse import declared
-
-    sources = declared.sources()
-    problems = []
-    dbt_tables: dict[str, list[str]] = {}
-    for f in files:
-        if f.parts[:3] == ("warehouse", "models", "bronze") and f.suffix in (".yml", ".yaml") and (ROOT / f).exists():
-            for block in (yaml.safe_load((ROOT / f).read_text()) or {}).get("sources") or []:
-                for table in block.get("tables") or []:
-                    name = f"{block.get('schema', block['name'])}.{table.get('identifier') or table['name']}"
-                    dbt_tables.setdefault(name, []).append(f"{f.name}: {block['name']}")
-    problems += [
-        f"dbt source table {name} is declared twice ({', '.join(where)})"
-        for name, where in sorted(dbt_tables.items())
-        if len(where) > 1
-    ]
-    silver_models = {}
-    for f in files:
-        if f.parts[:3] == ("warehouse", "models", "silver") and f.suffix in (".sql", ".py") and (ROOT / f).exists():
-            alias = SILVER_ALIAS.search((ROOT / f).read_text())
-            silver_models["silver." + (alias.group(1) if alias else f.stem)] = f
-    owners: dict[str, list[str]] = {}
-    for source, config in sources.items():
-        for name in config.get("bronze") or []:
-            if name not in dbt_tables:
-                problems.append(
-                    f"{source}: {name} is in ingestion/sources/{source}.yaml but is not a dbt source table: add it "
-                    f"to warehouse/models/bronze/{source}.yml"
-                )
-        for name in config.get("silver") or []:
-            owners.setdefault(name, []).append(source)
-    problems += [
-        f"{name} is listed by more than one source ({', '.join(where)})"
-        for name, where in sorted(owners.items())
-        if len(where) > 1
-    ]
-    problems += [
-        f"{f}: Silver model {name} is in no source's `silver:` list (ingestion/sources/<source>.yaml)"
-        for name, f in sorted(silver_models.items())
-        if name not in owners
-    ]
-    return problems
-
-
-OPTIONAL_REF = re.compile(r"poc_optional_ref\(\s*['\"](\w+)['\"]")
-OPTIONAL_PARENTS = re.compile(r"['\"]optional_parents['\"]\s*:\s*\[(.*?)\]", re.S)
-
-
-GEOGRAPHY_CTES = re.compile(r"\bpoc_geography_ctes\(")
-
-
-def optional_parents(files: list[Path]) -> list[str]:
-    """A model reads a table through `poc_optional_ref('<model>', …)` exactly when it lists that model in its
-    config meta `optional_parents`: warehouse/changed.py plans by the list (the model does not wait for those
-    parents), the macro reads by the call (an empty relation while the parent waits). A model that places the
-    per-source geography CTEs (`poc_geography_ctes()`, docs/source-registration.md) reads the calls in every
-    `poc_geography__<source>()` macro too. A per-source macro file calls poc_optional_ref only inside its geography
-    macro, the one place a model's list covers."""
-    problems = []
-    geography_reads = set()
-    for f in files:
-        if f.parent != SOURCE_MACROS or f.suffix != ".sql" or not (ROOT / f).exists():
-            continue
-        text = (ROOT / f).read_text()
-        inside = [body for kind, _, body in REGISTRATION.findall(text) if kind == "geography"]
-        geography_reads |= {m for body in inside for m in OPTIONAL_REF.findall(body)}
-        if len(OPTIONAL_REF.findall(text)) != sum(len(OPTIONAL_REF.findall(body)) for body in inside):
-            problems.append(f"{f}: poc_optional_ref outside poc_geography__{f.stem}() (no model lists it)")
-    for f in files:
-        if f.parts[:2] != ("warehouse", "models") or f.suffix != ".sql" or not (ROOT / f).exists():
-            continue
-        text = (ROOT / f).read_text()
-        read = set(OPTIONAL_REF.findall(text)) | (geography_reads if GEOGRAPHY_CTES.search(text) else set())
-        declared = OPTIONAL_PARENTS.search(text)
-        listed = set(re.findall(r"['\"](\w+)['\"]", declared.group(1))) if declared else set()
-        problems += [f"{f.stem}: poc_optional_ref('{m}') but not in meta optional_parents" for m in read - listed]
-        problems += [f"{f.stem}: {m} in meta optional_parents but not read by poc_optional_ref" for m in listed - read]
-    return sorted(problems)
-
-
-SCHEDULER_WORKER = Path("ops/scheduler_worker/wrangler.toml")
-
-
-def scheduler_worker(dispatch_run: str) -> list[str]:
-    """The external scheduler clock (#802) dispatches a Pipeline run that exists and starts the scheduler."""
-    worker = tomllib.loads((ROOT / SCHEDULER_WORKER).read_text())["vars"]
-    workflow = ROOT / ".github/workflows" / worker["WORKFLOW"]
-    if not workflow.exists():
-        return [f"{SCHEDULER_WORKER}: no workflow {worker['WORKFLOW']}"]
-    triggers = yaml.safe_load(workflow.read_text())
-    inputs = (triggers.get("on") or triggers.get(True))["workflow_dispatch"]["inputs"]
-    problems = []
-    if worker["RUN"] != dispatch_run or worker["RUN"] not in inputs["run"]["options"]:
-        problems.append(f"{SCHEDULER_WORKER}: RUN {worker['RUN']!r} is not the scheduler dispatch {dispatch_run!r}")
-    if worker["SOURCE"] != "platform" and not (ROOT / "ingestion/sources" / f"{worker['SOURCE']}.yaml").exists():
-        problems.append(f"{SCHEDULER_WORKER}: SOURCE {worker['SOURCE']!r} is not a Pipeline source")
-    if inputs["source"].get("type") != "string" or "options" in inputs["source"]:
-        problems.append(
-            f"{worker['WORKFLOW']}: the `source` input is free text checked by the plan job, not a choice list "
-            "(a list needs a line per source; docs/source-registration.md)"
-        )
-    if worker["REF"] != "main":
-        problems.append(f"{SCHEDULER_WORKER}: REF must be main (scheduler dispatches count only on main)")
-    return problems
-
-
 SCHEDULER_PACKAGES = {"pyyaml", "requests"}  # direct requirements `run.py schedule` may import
+
 IMPORT_NAMES = {"dbt-core": "dbt", "dbt-duckdb": "dbt"}
+
 BLOCKER = """
 import runpy, sys
 class Block:
@@ -927,144 +477,6 @@ def scheduler_imports() -> list[str]:
     return [f"run.py schedule --check fails without {sorted(blocked)}: {result.stderr.strip().splitlines()[-1:]}"]
 
 
-# Only the owner's decisions are typed; ops/source_status.py works out the stage of an approved entry (#3709).
-STATUSES = {"registered", "reviewing", "approved", "parked"}
-FAMILIES = set("ABCDEFGHIJK")
-REQUIRED = ("family", "kpi", "short_name", "domains")
-
-
-def schedule_reasons(entries: list[dict]) -> list[str]:
-    """A declaration without a schedule says why in a comment at its `schedule:` line; a parked source has none."""
-    problems = []
-    for path in sorted((ROOT / "ingestion/sources").glob("*.yaml")):
-        lines = path.read_text(encoding="utf-8").splitlines()
-        schedule = (yaml.safe_load("\n".join(lines)).get("extraction") or {}).get("schedule")
-        statuses = {e.get("status") for e in entries if e.get("source_system") == path.stem}
-        if schedule:
-            if statuses == {"parked"}:
-                problems.append(f"sources: {path.stem}: every register entry is parked, remove the schedule")
-            continue
-        at = next((i for i, line in enumerate(lines) if line.lstrip().startswith("schedule:")), None)
-        if at is None or not ("#" in lines[at] or lines[at - 1].lstrip().startswith("#")):
-            problems.append(f"sources: {path.stem}: no schedule, state why in a comment at `schedule:`")
-    return problems
-
-
-def register(files: list[Path]) -> list[str]:
-    """The source register (ingestion/register/<id lower>.yaml, one file per entry) and the declarations agree."""
-    from ingestion.common import register as source_register
-
-    problems = []
-    if (ROOT / "ingestion/register.yaml").exists():
-        problems.append(
-            "register: ingestion/register.yaml is retired (D42); each entry is its own file "
-            "ingestion/register/<id lower>.yaml"
-        )
-    entries = []
-    for path in source_register.files(ROOT):
-        entry = yaml.safe_load(path.read_text(encoding="utf-8"))
-        if not isinstance(entry, dict):
-            problems.append(f"register: {path.relative_to(ROOT)}: one entry (a mapping) per file")
-            continue
-        if path.stem != str(entry.get("id", "")).lower():
-            problems.append(
-                f"register: {path.relative_to(ROOT)}: id {entry.get('id')!r}, the file is named {path.stem}"
-            )
-        entries.append(entry)
-    ids = [e.get("id") for e in entries]
-    problems += [f"register: duplicate id {i}" for i in sorted({i for i in ids if ids.count(i) > 1})]
-    problems += [
-        f"register: {e.get('id')}: status {e.get('status')!r}" for e in entries if e.get("status") not in STATUSES
-    ]
-    problems += [f"register: {e.get('id')}: missing {f}" for e in entries for f in REQUIRED if f not in e]
-    # A review that approves an entry records the terms after `Terms:`; its review issues are closed on it.
-    problems += [
-        f"register: {e.get('id')}: status approved needs licence.notes with 'Terms:' (stages.yaml, stage 1)"
-        for e in entries
-        if e.get("status") == "approved" and "Terms:" not in str((e.get("licence") or {}).get("notes") or "")
-    ]
-    # Source-definition requirements (#3710): the terms record on every onboarded source, a reason on every parked
-    # entry, no schedule for a source that is parked, and a stated reason where there is no schedule.
-    problems += [
-        f"register: {e.get('id')}: an onboarded source needs licence.notes starting with 'Terms:'"
-        for e in entries
-        if e.get("status") == "approved"
-        and e.get("source_system")
-        and not str((e.get("licence") or {}).get("notes") or "").startswith("Terms:")
-    ]
-    problems += [
-        f"register: {e.get('id')}: parked needs the reason in research.blockers"
-        for e in entries
-        if e.get("status") == "parked" and not (e.get("research") or {}).get("blockers")
-    ]
-    problems += schedule_reasons(entries)
-    # One licence record: warehouse source.csv / licence.csv (#3708). The register keeps the evidence in notes.
-    problems += [
-        f"register: {e.get('id')}: licence.status is not recorded here (source.csv licence_key is the record)"
-        for e in entries
-        if "status" in (e.get("licence") or {})
-    ]
-    problems += [
-        f"register: {e.get('id')}: family {e.get('family')!r}" for e in entries if e.get("family") not in FAMILIES
-    ]
-    problems += [
-        f"register: {e.get('id')}: kpi {e.get('kpi')!r}" for e in entries if not isinstance(e.get("kpi"), bool)
-    ]
-    problems += [
-        f"register: {e.get('id')}: short_name {e.get('short_name')!r}"
-        for e in entries
-        if "short_name" in e and not (isinstance(e["short_name"], str) and 0 < len(e["short_name"]) <= 40)
-    ]
-    # domains: the entry's top-level domains of warehouse/seeds/domain.csv (#1095), not free text.
-    domain_keys = {
-        r["domain_key"]
-        for r in csv.DictReader((ROOT / "warehouse/seeds/domain.csv").open(encoding="utf-8"))
-        if r["level"] == "domain"
-    }
-    problems += [
-        f"register: {e.get('id')}: domains {e.get('domains')!r}: a non-empty list of the domain keys "
-        f"{', '.join(sorted(domain_keys))}, each once"
-        for e in entries
-        if "domains" in e
-        and not (
-            isinstance(e["domains"], list)
-            and e["domains"]
-            and len(set(e["domains"])) == len(e["domains"])
-            and set(e["domains"]) <= domain_keys
-        )
-    ]
-    linked = {e["source_system"] for e in entries if e.get("source_system")}
-    declared = {f.stem for f in files if f.parent == Path("ingestion/sources") and f.suffix == ".yaml"}
-    problems += [f"register: source_system {s} has no ingestion/sources/{s}.yaml" for s in sorted(linked - declared)]
-    problems += [f"register: ingestion/sources/{s}.yaml is not in the register" for s in sorted(declared - linked)]
-    from warehouse import seed_rows
-
-    licences = {r["licence_key"] for r in seed_rows.rows("licence")}
-    rows = seed_rows.rows("source")
-    # One source system may serve several register entries (news feeds: one entry per outlet, docs/topics.md);
-    # source.csv names one of them.
-    by_system: dict[str, set[str]] = {}
-    for e in entries:
-        if e.get("source_system"):
-            by_system.setdefault(e["source_system"], set()).add(e.get("id"))
-    problems += [
-        f"register: source.csv {r['source_key']}: register_id {r['register_id']}"
-        f" is not one of {sorted(by_system.get(r['source_key'], set()))}"
-        for r in rows
-        if r["register_id"] not in by_system.get(r["source_key"], set())
-    ]
-    problems += [
-        f"register: source_system {s} has no row in source.csv"
-        for s in sorted(linked - {r["source_key"] for r in rows})
-    ]
-    problems += [
-        f"register: source.csv {r['source_key']}: licence_key {r['licence_key']} is not in licence.csv"
-        for r in rows
-        if r["licence_key"] not in licences
-    ]
-    return problems
-
-
 def backlog() -> list[str]:
     """The backlog files in .github/backlog/ pass ops/backlog_sync.py validate (docs/backlog.md)."""
     result = subprocess.run(
@@ -1078,6 +490,7 @@ def backlog() -> list[str]:
 
 
 PUBLISHED = ROOT / "warehouse" / "published"
+
 # Fixture path pattern (relative to warehouse/published/fixtures) → schema name in warehouse/published/schemas.
 PUBLISHED_SCHEMAS = {  # Path.match matches from the right: v2 entries first ("status.json" matches "v2/status.json")
     "v2/catalog.json": "v2/catalog",
@@ -1094,6 +507,7 @@ PUBLISHED_SCHEMAS = {  # Path.match matches from the right: v2 entries first ("s
     "geo/*.geojson": "geo",
     "v2/topics.json": "v2/topics",
 }
+
 JSON_TYPES = {
     "string": lambda v: isinstance(v, str),
     "integer": lambda v: isinstance(v, int) and not isinstance(v, bool),
@@ -1174,6 +588,7 @@ def published_contract() -> list[str]:
 
 
 DOMAIN_SEED = Path("warehouse/seeds/domain.csv")
+
 # Columns of seeds/domain.csv that stay out of the published domain files (catalog.json `domains`,
 # catalog/dim_domain.parquet): internal Gold columns (P4, #3665: the subject area of a group or subgroup).
 DOMAIN_INTERNAL_COLUMNS = ("subject_area",)
@@ -1390,6 +805,7 @@ def brief_extreme(periods: list[str], values: list[float | None], at: int, min_p
 
 
 PP_UNITS = ("index_py_100", "index_pp_100")  # 100 + a rate in %: the difference is in percentage points
+
 DIFF_UNITS = ("gini_0_100", "balance")  # points on a bounded scale or a balance: a relative change means nothing
 
 
@@ -1541,7 +957,6 @@ SEED_KEYS = {
     "unit_map": ["source_system", "unit_code", "measure_key_pattern"],
 }
 
-
 # Lists kept as rows per source (warehouse/seed_rows.py, D36) whose rows name their source: in <source_system>.csv
 # this column holds the file's own name, so a row cannot be put into another source's file.
 SEED_ROW_OWNER = {
@@ -1554,12 +969,14 @@ SEED_ROW_OWNER = {
     "map_age": "source_system",
     "map_sex": "source_system",
 }
+
 # Optional trailing columns of a list kept per source: a file may leave them out (its rows then have none), so a
 # column added to the published contract does not fail the source pull requests opened before it. A file that has
 # the column has it at the end of the header, as _shared.csv does.
 SEED_ROWS_OPTIONAL = {
     "unit": ["symbol_en"],  # #2556: English symbol where `symbol` is a Polish word or abbreviation
 }
+
 # Rows of _shared.csv when each list was split: the file holds the rows from before the split and takes no new
 # ones (two pull requests appending to it would conflict again). Lower a number when rows leave the file.
 SEED_ROWS_SHARED = {
@@ -1862,6 +1279,7 @@ def semantic_models() -> list[str]:
 
 
 METRICS_TABLE = re.compile(r"\bref\(\s*['\"](?:poc_)?metrics_\w+['\"]\s*\)|\bgold\.metrics_\w+")
+
 KPI_FACT_ENTITIES = {"series", "measure", "geography"}
 
 
@@ -1900,27 +1318,41 @@ def kpi_metrics(semantic: dict) -> list[str]:
 
 
 GOLD_SHAPE = Path("ops/gold_shape.yaml")
+
 GOLD_MODELS = Path("warehouse/models/gold")  # models/gold only: the staging of models/gold_stage is no shape target
+
 FREQUENCY_FACT = re.compile(
     r"^(poc_)?fact_(annual|yearly|semiannual|halfyearly|quarterly|monthly|weekly|daily|hourly)(_|$)"
 )
+
 NOT_ENTITY = re.compile(
     r"^(poc_|dim_|fact_|bridge_|map_|geo_)|_breakdown(_slot|_member|_bridge)?$"
 )  # P3 source dims (D50)
+
 NOT_ENTITY_FOLDERS = {"seed_rows", "topics"}
+
 # P3 (#3649): Gold holds no breakdown JSON; a combination dimension (`breakdown_sk`) replaces it. The build stages of
 # models/gold_stage keep it as the input of poc_series_key() and are not checked.
 BREAKDOWN_JSON = ("breakdown_json", "breakdown_label_json")
+
 BREAKDOWN_JSON_ALIAS = re.compile(r"\bas\s+[\"`]?(breakdown_json|breakdown_label_json)\b", re.IGNORECASE)
+
 BREAKDOWN_JSON_TOKEN = re.compile(r"\bbreakdown(_label)?_json\b", re.IGNORECASE)
+
 SQL_COMMENT = re.compile(r"--[^\n]*|/\*.*?\*/|\{#.*?#\}", re.DOTALL)
+
 ENTITY_SQL = Path("warehouse/entity")
+
 # P4 (#3665): a Gold fact model is a subject fact named from seeds/subject_area.csv (ops/gold_shape.yaml).
 SUBJECT_AREAS = Path("warehouse/seeds/subject_area.csv")
+
 FACT_MODEL = re.compile(r"^(poc_)?fact_")
+
 # D55 (#3674): the approved splits of a subject area into several facts, and why a subject area may split.
 FACT_PARTS = Path("warehouse/seeds/fact_part.csv")
+
 FACT_PART_REASONS = ("grain", "fact_type", "size", "licence")
+
 FACT_TYPES = ("periodic_snapshot", "transaction", "accumulating_snapshot", "factless")
 
 

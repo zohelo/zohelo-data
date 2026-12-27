@@ -1,0 +1,16 @@
+diff --git a/docs/landing.md b/docs/landing.md
+index 0f3eec2c..784f3555 100644
+--- a/docs/landing.md
++++ b/docs/landing.md
+@@ -87,7 +87,10 @@ and then removed from Landing.
+ 
+ Goal: a new standard source needs only `ingestion/sources/<source>.yaml` (and a
+ register entry), no new Python. Sources on a shared pattern use `ingestion/to_landing/patterns/`; the
+-others have their own extractor (`ingestion/to_landing/<source>/`).
++others have their own extractor (`ingestion/to_landing/<source>/`) and say why in their settings, on the first level:
++`own_fetcher: "<reason>"`. The check of a pull request (`ingestion/to_landing/patterns/usage.py`) prints the sources
++that do not use `bulk_file`, with their reasons. It refuses a new one without a reason, and an old one without a reason
++whose extractor the pull request changes.
+ 
+ ### Patterns
+ 

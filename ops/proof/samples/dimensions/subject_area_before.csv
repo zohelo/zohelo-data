@@ -1,0 +1,21 @@
+subject_area,kind,fact_type,name_en,name_pl,sort
+labour_market,statistical,periodic_snapshot,Labour market,Rynek pracy,1
+prices,statistical,periodic_snapshot,Prices,Ceny,2
+national_accounts,statistical,periodic_snapshot,National accounts,Rachunki narodowe,3
+public_finance,statistical,periodic_snapshot,Public finance,Finanse publiczne,4
+population,statistical,periodic_snapshot,Population,Ludność,5
+health,statistical,periodic_snapshot,Health,Zdrowie,6
+education,statistical,periodic_snapshot,Education and science,Edukacja i nauka,7
+energy_environment,statistical,periodic_snapshot,Energy and environment,Energia i środowisko,8
+enterprises,statistical,periodic_snapshot,Enterprises and business cycle,Przedsiębiorstwa i koniunktura,9
+external_financial,statistical,periodic_snapshot,"External sector, money and financial markets","Sektor zewnętrzny, pieniądz i rynki finansowe",10
+living_conditions,statistical,periodic_snapshot,Income and living conditions,Dochody i warunki życia,11
+society,statistical,periodic_snapshot,Society and culture,Społeczeństwo i kultura,12
+housing_territory,statistical,periodic_snapshot,Housing and territory,Mieszkania i terytorium,13
+transport_digital,statistical,periodic_snapshot,Transport and digital,Transport i cyfryzacja,14
+governance,statistical,periodic_snapshot,"State, law and safety (counts)","Państwo, prawo i bezpieczeństwo (liczebności)",15
+parliament_voting,event,transaction,Parliament votings,Głosowania parlamentarne,16
+legislation_act,event,accumulating_snapshot,Legislative procedures,Procesy legislacyjne,17
+procurement_notice,event,transaction,Procurement notices,Ogłoszenia o zamówieniach,18
+regulatory_filing,event,transaction,Regulatory filings,Raporty regulacyjne,19
+organisation_snapshot,snapshot,periodic_snapshot,Organisation snapshots,Stany organizacji,20

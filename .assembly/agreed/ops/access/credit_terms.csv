@@ -1,0 +1,83 @@
+licence_key,credit_pl,credit_en,changes_must_be_stated
+eurostat_reuse,Źródło: Eurostat,Source: Eurostat,true
+cc_by_4_0_world_bank,"Źródło: World Bank, World Development Indicators","Source: World Bank, World Development Indicators",true
+cc_by_4_0_gus,Źródło: GUS,Source: GUS,true
+gus_copyright,"Źródło: GUS, Dziedzinowe Bazy Wiedzy","Source: Statistics Poland, DBW",true
+open_data_act_teryt,"Źródło: GUS, TERYT","Source: GUS, TERYT",true
+free_use_prg,"Źródło: GUGiK, PRG","Source: GUGiK, PRG",true
+cc0_gleif,Źródło: GLEIF,Source: GLEIF,false
+gov_pl_terms,Źródło: Ministerstwo Finansów,Source: Ministry of Finance,true
+mf_flat_file,"Źródło: Ministerstwo Finansów, Wykaz podatników VAT","Source: Ministerstwo Finansów, Wykaz podatników VAT",true
+cc_by_3_0_igo_un_wpp,"Źródło: United Nations, Department of Economic and Social Affairs, Population Division (2024). World Population Prospects 2024, Online Edition. CC BY 3.0 IGO","Source: United Nations, Department of Economic and Social Affairs, Population Division (2024). World Population Prospects 2024, Online Edition. CC BY 3.0 IGO",true
+cc_by_4_0_world_bank_findex,"Źródło: World Bank, Global Findex Database","Source: World Bank, Global Findex Database",true
+cc_by_4_0_world_bank_wgi,"Źródło: World Bank, Worldwide Governance Indicators","Source: World Bank, Worldwide Governance Indicators",true
+cc_by_3_0_igo_unctad,"Źródło: United Nations Trade and Development (UNCTAD) Data Hub, unctadstat.unctad.org","Source: United Nations Trade and Development (UNCTAD) Data Hub, unctadstat.unctad.org",true
+ecb_statistics_reuse,Źródło: ECB statistics,Source: ECB statistics,true
+cc_by_4_0_world_bank_icp,"Źródło: World Bank, International Comparison Program (ICP) 2021","Source: World Bank, International Comparison Program (ICP) 2021",true
+gov_pl_terms_krus,Źródło: KRUS,Source: KRUS (Agricultural Social Insurance Fund),true
+cc_by_4_0_world_bank_ids,"Źródło: World Bank, International Debt Statistics","Source: World Bank, International Debt Statistics",true
+oecd_terms,"Źródło: OECD, OECD Data Explorer","Source: OECD, OECD Data Explorer",true
+press_headline_link,Źródło: redakcja podana przy każdym nagłówku (odnośnik do artykułu),Source: the outlet named beside each headline (link to the article),true
+cc0_wikimedia_pageviews,"Źródło: Wikimedia Foundation, pageviews","Source: Wikimedia Foundation, pageviews",false
+gdelt_terms,"Źródło: The GDELT Project, https://www.gdeltproject.org/","Source: The GDELT Project, https://www.gdeltproject.org/",true
+cc_by_3_0_pl_psz,"Źródło: MRPiPS / Publiczne Służby Zatrudnienia, CC BY 3.0 PL","Source: Ministry of Family, Labour and Social Policy / Public Employment Services, CC BY 3.0 PL",true
+cc_by_4_0_who,"Źródło: World Health Organization, data.who.int","Source: World Health Organization, data.who.int",true
+cc_by_sa_4_0_uis,"Źródło: UNESCO Institute for Statistics (UIS), https://databrowser.uis.unesco.org/","Source: UNESCO Institute for Statistics (UIS), https://databrowser.uis.unesco.org/",true
+cc_by_4_0_fao,"Źródło: FAO, FAOSTAT, https://www.fao.org/faostat/en/, CC BY 4.0","Source: FAO, FAOSTAT, https://www.fao.org/faostat/en/, CC BY 4.0",true
+cc_by_3_0_igo_undp_hdr,"Źródło: UNDP Human Development Reports, Human Development Data Center, https://hdr.undp.org/data-center (CC BY 3.0 IGO)","Source: UNDP Human Development Reports, Human Development Data Center, https://hdr.undp.org/data-center (CC BY 3.0 IGO)",true
+undata_terms,"Źródło: UNdata (data.un.org), UN Statistical Yearbook","Source: UNdata (data.un.org), UN Statistical Yearbook",true
+bis_terms,Źródło: BIS statistics (Bank for International Settlements),Source: BIS statistics (Bank for International Settlements),true
+cc_by_4_0_ilo,"Źródło: ILO, ILOSTAT, https://ilostat.ilo.org/data/","Source: ILO, ILOSTAT, https://ilostat.ilo.org/data/",true
+unece_terms,Źródło: UNECE Statistical Database,Source: UNECE Statistical Database,true
+cc_by_4_0_world_bank_edstats,"Źródło: OECD PISA, as published in The World Bank, Education Statistics","Source: OECD PISA, as published in The World Bank, Education Statistics",true
+cc_by_4_0_world_bank_gem,Źródło: The World Bank: Global Economic Monitor: World Bank staff calculations based on Datastream data (exchange rates also IMF International Financial Statistics),Source: The World Bank: Global Economic Monitor: World Bank staff calculations based on Datastream data (exchange rates also IMF International Financial Statistics),true
+cc_by_4_0_unhcr,"Źródło: UNHCR Refugee Population Statistics Database, https://www.unhcr.org/refugee-statistics/ (terms of use: https://www.unhcr.org/terms-use-datasets)","Source: UNHCR Refugee Population Statistics Database, https://www.unhcr.org/refugee-statistics/ (terms of use: https://www.unhcr.org/terms-use-datasets)",true
+cc_by_4_0_eea,"Źródło: European Environment Agency (EEA), GovReg: National emissions reported to the UNFCCC and to the EU under the Governance Regulation","Source: European Environment Agency (EEA), GovReg: National emissions reported to the UNFCCC and to the EU under the Governance Regulation",true
+cc0_wikidata,"Źródło: Wikidata (CC0), https://www.wikidata.org/","Source: Wikidata (CC0), https://www.wikidata.org/",false
+gus_copyright_culture,"Źródło: GUS, Kultura i dziedzictwo narodowe","Source: Statistics Poland, Culture and national heritage",true
+gus_copyright_participation,"Źródło: GUS, Uczestnictwo ludności w kulturze","Source: Statistics Poland, Participation of the population in culture",true
+gus_copyright_tourism,"Źródło: GUS, Turystyka","Source: Statistics Poland, Tourism",true
+gus_copyright_nsp2021,"Źródło: GUS, Narodowy Spis Powszechny Ludności i Mieszkań 2021","Source: Statistics Poland, National Population and Housing Census 2021",true
+gus_copyright_psr2020,"Źródło: GUS, Powszechny Spis Rolny 2020","Source: Statistics Poland, Agricultural Census 2020",true
+gov_pl_terms_mrpips,"Źródło: Ministerstwo Rodziny, Pracy i Polityki Społecznej, sprawozdanie MRPiPS-03","Source: Ministry of Family, Labour and Social Policy, MRPiPS-03 report",true
+gov_pl_terms_arimr,"Źródło: ARiMR, System Informacji Zarządczej, raport Płatności bezpośrednie","Source: Agency for Restructuring and Modernisation of Agriculture (ARiMR), direct payments report",true
+cc_by_4_0_cckp_era5,"Źródło: The World Bank: Climate Change Knowledge Portal, Observed Climate Data ERA5 0.25 degree: Copernicus Climate Change Service (C3S) ERA5. Generated using Copernicus Climate Change Service information; neither the European Commission nor ECMWF is responsible for any use that may be made of the information","Source: The World Bank: Climate Change Knowledge Portal, Observed Climate Data ERA5 0.25 degree: Copernicus Climate Change Service (C3S) ERA5. Generated using Copernicus Climate Change Service information; neither the European Commission nor ECMWF is responsible for any use that may be made of the information",true
+cepik_terms,"Źródło: Centralna Ewidencja Pojazdów i Kierowców (CEPiK), Ministerstwo Cyfryzacji; pobrano z gov.pl","Source: Central Register of Vehicles and Drivers (CEPiK), Ministry of Digital Affairs; downloaded from gov.pl",true
+cc0_cez_ari,"Źródło: Centrum e-Zdrowia, dane.gov.pl","Source: Centrum e-Zdrowia (e-Health Centre), dane.gov.pl",false
+cc0_cez_care_reports,"Źródło: Centrum e-Zdrowia, dane.gov.pl","Source: Centrum e-Zdrowia (e-Health Centre), dane.gov.pl",false
+cc0_cez_open_data,"Źródło: Centrum e-Zdrowia, dane.gov.pl","Source: Centrum e-Zdrowia (e-Health Centre), dane.gov.pl",false
+cc_by_4_0_cez_registers,"Źródło: Centrum e-Zdrowia, dane.gov.pl (Rejestr Aptek; Rejestr Produktów Leczniczych; Rejestr Hurtowni Farmaceutycznych)","Source: Centrum e-Zdrowia, dane.gov.pl",true
+companies_house_public_register,"Źródło: Companies House (UK), Free Company Data Product","Source: Companies House (UK), Free Company Data Product",true
+crossref_metadata,"Źródło: Crossref metadata, crossref.org","Source: Crossref metadata, crossref.org",true
+cc0_data_europa_eu,Metadane: data.europa.eu (katalog dane.gov.pl),Metadata: data.europa.eu (catalogue dane.gov.pl),false
+cc0_gdos_crfop,"Źródło: Generalna Dyrekcja Ochrony Środowiska, Centralny Rejestr Form Ochrony Przyrody (dane.gov.pl)","Source: General Directorate for Environmental Protection, Central Register of Nature Protection Forms (dane.gov.pl)",false
+cc_by_4_0_gios_air_quality,Źródło danych: GIOŚ - EKOINFONET (dane bieżące niezweryfikowane z API oraz dane zweryfikowane z archiwum rocznego),Source: GIOŚ - EKOINFONET (current unverified API data and verified data of the yearly archive),true
+cc_by_4_0_gios_groundwater,"Opracowano na podstawie danych Inspekcji Ochrony Środowiska uzyskanych w ramach Państwowego Monitoringu Środowiska (GIOŚ, dane.gov.pl)","Based on data of the Inspection for Environmental Protection obtained within the State Environmental Monitoring (GIOŚ, dane.gov.pl)",true
+cc_by_4_0_gios_surface_water,Źródło danych: GIOŚ – Państwowy Monitoring Środowiska,Data source: GIOŚ – The State Environmental Monitoring,true
+gov_pl_terms_gis,"Źródło: Główny Inspektorat Sanitarny, Stan sanitarny kraju","Source: Chief Sanitary Inspectorate (GIS), Sanitary state of the country",true
+cc_by_ztm_gdansk,Źródło danych: Zarząd Transportu Miejskiego w Gdańsku,Source: ZTM Gdańsk (GTFS timetable),true
+ztm_poznan_open_data,Źródło: ZTM Poznań,Source: ZTM Poznań,true
+cc0_wroclaw_timetable,"Źródło: Otwarte Dane Wrocław, Rozkład jazdy transportu publicznego","Source: Wrocław Open Data, public transport timetable",false
+free_use_bdot10k,"Źródło: GUGiK, BDOT10k","Source: GUGiK, BDOT10k",true
+free_use_gugik_nmt,"Źródło: GUGiK, NMT","Source: GUGiK, NMT",true
+free_use_gugik_orto,"Źródło: GUGiK, Ortofotomapa","Source: GUGiK, Ortofotomapa",true
+free_use_prng,"Źródło: GUGiK, PRNG","Source: GUGiK, PRNG",true
+gus_copyright_exam_results,"Źródło: GUS na podstawie danych OKE, Średnie wyniki uczniów na egzaminie ósmoklasisty","Source: Statistics Poland based on OKE data, Mean results of pupils in the eighth-grade exam",true
+gus_copyright_health,"Źródło: GUS, Zdrowie i ochrona zdrowia","Source: Statistics Poland, Health and health care",true
+cc_by_4_0_gus_strateg,"Źródło: GUS, STRATEG","Source: Statistics Poland, STRATEG (https://strateg.stat.gov.pl/)",true
+cc_by_4_0_kgpsp,"Źródło: Komenda Główna Państwowej Straży Pożarnej, tabele stałych zestawień ST SWD PSP, CC BY 4.0","Source: Headquarters of the State Fire Service (KG PSP), standard summary tables, CC BY 4.0",true
+esma_registers_notice,"Źródło: ESMA, rejestry (registers.esma.europa.eu)",Source: ESMA registers (registers.esma.europa.eu),true
+kprm_cc_by_sa_4_0,"Źródło: Kancelaria Prezesa Rady Ministrów, Wykaz prac legislacyjnych i programowych Rady Ministrów, gov.pl, CC BY-SA 4.0","Source: Chancellery of the Prime Minister, work list of the Council of Ministers, gov.pl, CC BY-SA 4.0",true
+ms_reuse_terms,"Źródło: Ministerstwo Sprawiedliwości, Informator Statystyczny Wymiaru Sprawiedliwości, opracowania wieloletnie","Source: Ministry of Justice, ISWS multi-year tables",true
+nfz_api_terms_umw,"Źródło: Narodowy Fundusz Zdrowia, API Umowy NFZ (https://api.nfz.gov.pl/)","Source: National Health Fund (NFZ), NFZ Contracts API (https://api.nfz.gov.pl/)",true
+nfz_api_terms,"Źródło: Narodowy Fundusz Zdrowia, API Statystyki NFZ – Refundacja Apteczna (https://api.nfz.gov.pl/)","Source: National Health Fund (NFZ), NFZ Statistics API – Pharmacy Refunds (https://api.nfz.gov.pl/)",true
+nfz_api_terms_services,"Źródło: Narodowy Fundusz Zdrowia, API Statystyki NFZ – Świadczenia (https://api.nfz.gov.pl/)","Source: National Health Fund (NFZ), NFZ Statistics API – Services (https://api.nfz.gov.pl/)",true
+nfz_itl_api_terms,"Źródło: Narodowy Fundusz Zdrowia, API Terminy Leczenia (https://api.nfz.gov.pl/)","Source: National Health Fund (NFZ), NFZ Waiting Times API (https://api.nfz.gov.pl/)",true
+cc0_openalex,"Źródło: OpenAlex (CC0), https://openalex.org/","Source: OpenAlex (CC0), https://openalex.org/",false
+odbl_1_0,"© OpenStreetMap contributors, ODbL 1.0 (https://opendatacommons.org/licenses/odbl/1-0/)","© OpenStreetMap contributors, ODbL 1.0 (https://opendatacommons.org/licenses/odbl/1-0/)",true
+cc_by_4_0_pig_boreholes,"Źródło: Państwowy Instytut Geologiczny - PIB, Centralna Baza Danych Geologicznych","Source: Polish Geological Institute - NRI, Central Geological Database",true
+pig_pib_isp_reuse,"Źródło: Państwowy Instytut Geologiczny - PIB, System Gospodarki i Ochrony Bogactw Mineralnych Polski MIDAS","Source: Polish Geological Institute - NRI, MIDAS",true
+cc_by_4_0_men_schools,"Źródło: Ministerstwo Edukacji Narodowej, Wykaz szkół i placówek oświatowych (dane.gov.pl)","Source: Ministry of National Education, list of schools and educational institutions (dane.gov.pl)",true
+gus_copyright_sdds,"Źródło: GUS, SDDS Kalendarz Upowszechniania Danych","Source: Statistics Poland, SDDS Advance Release Calendar",true
+senat_psi_reuse,"Źródło: Kancelaria Senatu, www.senat.gov.pl","Source: Chancellery of the Senate, www.senat.gov.pl",true
+cc_by_4_0_wody_polskie_apgw,"Źródło: Państwowe Gospodarstwo Wodne Wody Polskie, Baza danych przestrzennych aPGW (2023), dane.gov.pl (data wytworzenia: 15.09.2023)","Source: Polish Waters (Wody Polskie), aPGW spatial database (2023), dane.gov.pl (produced 15 Sep 2023)",true

@@ -26,13 +26,15 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, 
 import { createServer } from "node:http";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
-import { dirname, extname, join, relative } from "node:path";
+import { basename, dirname, extname, join, relative } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { brotliDecompressSync } from "node:zlib";
 
 export const APP = fileURLToPath(new URL("..", import.meta.url));
 export const ROOT = fileURLToPath(new URL("../../..", import.meta.url));
 const SRC = join(APP, "src");
+/** The engine that is used when a check names none; ops/proof/run.py sets it for a proof that says "engines: all". */
+const ENGINE = process.env.PROOF_ENGINE ?? "chromium";
 /** What a function writes to its log is no result of a check. */
 console.error = () => undefined;
 const need = createRequire(join(APP, "package.json"));
@@ -60,6 +62,7 @@ export class Cases {
     if (signs.length) value = { value, "signs of the program that stand on the page": signs };
     const right = JSON.stringify(value) === JSON.stringify(expected);
     if (!right) this.failed += 1;
+    if (!right) await pictures(this.failed);
     console.log(`${right ? "ok" : "FAILED"} ${scenario} ${words}`);
     if (!right) console.log(`  expected ${JSON.stringify(expected)}, found ${JSON.stringify(value)}`);
   }
@@ -108,6 +111,15 @@ async function strays() {
     return all;
   }).catch(() => [])));
   return [...new Set(found.flat())];
+}
+
+/** Stores a picture of every open page of a failed case in the folder PROOF_PICTURES, when the check names one. */
+async function pictures(number) {
+  const folder = process.env.PROOF_PICTURES;
+  if (!folder) return;
+  mkdirSync(folder, { recursive: true });
+  const name = `${basename(process.argv[1] ?? "proof", ".mjs")}-${ENGINE}-${number}`;
+  await Promise.all([...pages].map((page, i) => page.screenshot({ path: join(folder, `${name}${i ? `-${i + 1}` : ""}.png`) }).catch(() => undefined)));
 }
 
 const opened = [];
@@ -404,7 +416,7 @@ const browsers = {};
 /** What an engine was started with, for a program that starts it by itself. */
 export const launched = {};
 /** Chromium, Firefox or WebKit; Chromium also as the Chrome of this machine. */
-export async function browser(engine = "chromium") {
+export async function browser(engine = ENGINE) {
   browsers[engine] ??= (async () => {
     const playwright = await load("playwright");
     const type = (playwright.default ?? playwright)[engine];
@@ -435,7 +447,7 @@ export async function browser(engine = "chromium") {
 /** Opens an address in a visit of its own, with its own storage and clipboard. */
 export async function open(server, { visit = "/", now, stopped, width = 1280, height = 800, engine, dark, context: given } = {}) {
   const made = await browser(engine);
-  const context = given ?? (await made.newContext({ viewport: { width, height }, locale: "en-GB", timezoneId: "Europe/Warsaw", colorScheme: dark ? "dark" : "light", reducedMotion: "reduce", ...(engine && engine !== "chromium" ? {} : { permissions: ["clipboard-read", "clipboard-write"] }) }));
+  const context = given ?? (await made.newContext({ viewport: { width, height }, locale: "en-GB", timezoneId: "Europe/Warsaw", colorScheme: dark ? "dark" : "light", reducedMotion: "reduce", ...((engine ?? ENGINE) !== "chromium" ? {} : { permissions: ["clipboard-read", "clipboard-write"] }) }));
   if (!given) opened.push(() => context.close());
   // Nothing comes from the internet: a request to another server is written down and refused.
   const strangers = [];

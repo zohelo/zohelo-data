@@ -86,14 +86,27 @@ jobs:
       - name: Linked task
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: python -m ops.backlog_sync pr-check
+        # ops/runs/linked_issue.py takes the place of the old tool as soon as it exists (OPER-017)
+        run: |
+          if [ -f ops/runs/linked_issue.py ]; then
+            python -m ops.runs.linked_issue
+          else
+            python -m ops.backlog_sync pr-check
+          fi
+      - name: Steps of a pull request
+        # The steps with "when: a pull request" in the steps.yaml files (OPER-017), without any key of production
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          PYTHONPATH: .
+        run: |
+          if [ -f ops/runs/pull_request.py ]; then python -m ops.runs.pull_request; fi
       - name: Order of the design steps
         # A specification, design or backlog under .spec-engine/changes/ is refused when an earlier step is missing,
         # changed or not approved (LIFECYCLE.md, step 2, in the framework repository, at a fixed commit).
         env:
           BASE_REF: ${{ github.base_ref }}
           GH_TOKEN: ${{ github.token }}
-          LINE_COMMIT: 5ede5170f5d12195e0d2a3e7601f88df4c7996b7
+          LINE_COMMIT: 0742a7331ca1d8b291544e7b82d33547708c98d5
         run: |
           set -euo pipefail
           folders=$(git diff --name-only --no-renames "origin/$BASE_REF...HEAD" -- .spec-engine/changes | cut -d/ -f1-3 | sort -u)
@@ -130,15 +143,28 @@ jobs:
           PYTHONPATH: .
         # The call and PYTHONPATH of the build job, so an import the build cannot resolve fails here
         run: python -c "from warehouse import changed; changed.manifest('prod')"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version-file: .node-version
       - name: Proofs of the changed parts
         # The scenarios of the issues (ops/proof/) in a temporary store inside this job. This job holds no key of
-        # production, and the store refuses every request to another machine.
+        # production, and the store refuses every request to another machine. A failed proof of a screen leaves a picture.
         env:
+          PROOF_PICTURES: /tmp/proof-pictures
           BASE_REF: ${{ github.base_ref }}
           PYTHONPATH: .
         run: |
           for attempt in 1 2 3; do python -m pip install --require-hashes -r ops/proof/requirements.txt && break; [ "$attempt" = 3 ] && exit 1; sleep $((attempt * 20)); done
+          mkdir -p "$PROOF_PICTURES"
           python -m ops.proof.run --base "origin/$BASE_REF"
+      - name: Pictures of failed screens
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: proof-pictures
+          path: /tmp/proof-pictures
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Secret scan (commits of this pull request)
         env:
           GITLEAKS_VERSION: 8.26.0

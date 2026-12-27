@@ -1,0 +1,29 @@
+# Agreed names, written by the architect. FACTS-014 reads the table; the issue that fetches the processes of the Sejm
+# (api.sejm.gov.pl/sejm/term<term>/processes/<print>) and the pages of their acts (api.sejm.gov.pl/eli/acts/...) makes it.
+version: 2
+models:
+  - name: sejm_processes
+    description: "One row per legislative process of the Sejm: term and print_number."
+    columns:
+      - name: term
+        description: "Integer."
+      - name: print_number
+        description: "Text: the number of the print that started the process (field number)."
+      - name: document_type
+        description: "As published, such as 'projekt ustawy' or 'projekt uchwały'."
+      - name: draft_number
+        description: >-
+          Number of the draft in the list of work of the government, such as UD505, as an official document names it for
+          this process; empty when none does. Never found by a title.
+      - name: final_sitting_number
+        description: "Integer: sitting of the Sejm's vote on the whole bill, empty before it."
+      - name: final_voting_number
+        description: "Integer: number of that vote in the sitting."
+      - name: eli_id
+        description: "ELI of the published act, such as DU/2024/1907; empty before it is published."
+      - name: entry_into_force
+        description: "Date on which the act enters into force (field entryIntoForce of the act), empty when not given."
+      - name: source_version
+        description: "As in every clean table."
+      - name: raw_sha256
+        description: "As in every clean table."
