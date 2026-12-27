@@ -13968,6 +13968,95 @@
    ]
   },
   {
+   "ticket_id": "CAT-011",
+   "title": "Every measure leads to its dataset",
+   "release": 2,
+   "objective": "On 2 November 2026, 14 measures of gold.dim_measure had a dataset_key without a row in dim_dataset, so the way from a measure back to its dataset breaks. Two causes are repaired in warehouse/models/gold/dim_dataset.sql. First, the number of a DBW file with the year inside loses the year, by the same two rules as in warehouse/entity/gold_gus_dbw_build.sql. Second, a dataset that only the list of measures names gets a row from there, with its source, number and name and the status \"not in coverage\". warehouse/catalogue/measure_dataset.py counts, at the end of every build, the measures without a dataset; warehouse/catalogue/steps.yaml starts it. One such measure makes the step fail, and the last good list of what exists stays.",
+   "module": "Catalogue and origin",
+   "feature": "Origin in both directions",
+   "requirements": [
+    "CAT-02"
+   ],
+   "depends_on": [
+    "CAT-002"
+   ],
+   "target_files": [
+    "warehouse/models/gold/dim_dataset.sql",
+    "warehouse/catalogue/steps.yaml",
+    "warehouse/catalogue/measure_dataset.py",
+    "ops/proof/catalogue/measure_dataset.py"
+   ],
+   "new_files": [
+    "warehouse/catalogue/measure_dataset.py",
+    "ops/proof/catalogue/measure_dataset.py"
+   ],
+   "read": [
+    "warehouse/models/gold/poc_dim_measure.sql",
+    "warehouse/entity/gold_gus_dbw_build.sql"
+   ],
+   "uses": [
+    "tool: python",
+    "tool: dbt",
+    "format: yaml",
+    "table: gold.*"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-CAT-011-1",
+     "given": "DBW files whose number has the year inside",
+     "when": "the build ends",
+     "then": "they are one dataset with the key that their measures carry",
+     "examples": [
+      {
+       "input": "files 1_2_3_2023_45_pl and 1_2_3_2024_45_pl",
+       "result": "one row gus_dbw:1_2_3_45"
+      }
+     ]
+    },
+    {
+     "id": "S-CAT-011-2",
+     "given": "a measure whose dataset is missing in the coverage",
+     "when": "the build ends",
+     "then": "its dataset has a row that says so",
+     "examples": [
+      {
+       "input": "measure with dataset_key x:block_9, no coverage of block_9",
+       "result": "row x:block_9, status \"not in coverage\""
+      }
+     ]
+    },
+    {
+     "id": "S-CAT-011-3",
+     "given": "the measures and datasets of a build",
+     "when": "the step runs",
+     "then": "no measure is without a dataset",
+     "examples": [
+      {
+       "input": "all rows of dim_measure",
+       "result": "\"measures without a dataset: 0\""
+      }
+     ]
+    },
+    {
+     "id": "S-CAT-011-4",
+     "given": "a measure without a dataset",
+     "when": "the step runs",
+     "then": "it fails and names source and dataset",
+     "examples": [
+      {
+       "input": "dataset_key y:block_1 without a row",
+       "result": "code 1, \"1 measure without a dataset: y:block_1\""
+      }
+     ]
+    }
+   ],
+   "remove": [],
+   "divide": [],
+   "started_by": [
+    "warehouse/catalogue/steps.yaml"
+   ]
+  },
+  {
    "ticket_id": "PUBL-003",
    "title": "One run is one set",
    "release": 2,

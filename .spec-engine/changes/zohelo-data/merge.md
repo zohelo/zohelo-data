@@ -3,7 +3,7 @@
 Made by script on 26 December 2026 from 212 open issues and 29 drafts of 23 December. The script stops when an issue has no fate, so none is left out.
 
 - 118 are covered: new issues of 03_BACKLOG.json do the work. 84 of them, old plans, were closed on 27 December 2026 after the owner said yes, each with a comment that names the new GitHub issues.
-- 34 of the 118 stay open. 31 failure alerts and the security alert #3580 close when their problem is solved. #2217 (14 measures without a row in the list of datasets) and #2564 (nothing compares the accessibility program of the three repositories) also stay, because no new issue covers them fully.
+- 34 of the 118 stay open. 31 failure alerts and the security alert #3580 close when their problem is solved. #2217 (14 measures without a row in the list of datasets) stays until its new issue CAT-011 is merged. #2564 (nothing compares the accessibility program of the three repositories) stays until the owner decides, because no requirement asks for it: each product has its own check.
 - 94 were closed on 26 December 2026 after the owner said yes, each with the reason beside it.
 - None is kept beside the new backlog.
 
@@ -82,7 +82,7 @@ Made by script on 26 December 2026 from 212 open issues and 29 drafts of 23 Dece
 | #1589 | Switch BDL to the steady-state daily schedule | FETCH-012, OPER-003 | The switch to the normal schedule follows when the first load is complete. Weekly, not daily, as decided earlier | closed 27 December |
 | #1590 | Confirm green scheduled GUS BDL runs | OPER-010, OPER-007 | Good runs in a row are counted by script | closed 27 December |
 | #1592 | Confirm green scheduled GUS DBW runs | OPER-010, OPER-007 | Good runs in a row are counted by script | closed 27 December |
-| #2217 | Test that every dim_measure dataset_key exists in dim_dataset | SRC-005, FACTS-005 |  | open |
+| #2217 | Test that every dim_measure dataset_key exists in dim_dataset | CAT-011 | CAT-011 was added on 27 December 2026 with the owner's yes | open |
 | #2515 | Publish the KPIs deaths and employment_rate | KPI-008, KPI-009, KPI-010, KPI-011, KPI-013 |  | closed 27 December |
 | #2516 | Publish the KPIs population_density and live_births | KPI-008, KPI-009, KPI-010, KPI-011, KPI-013 |  | closed 27 December |
 | #2517 | Publish the KPIs average_gross_wage and dwellings_completed | KPI-008, KPI-009, KPI-010, KPI-011, KPI-013 |  | closed 27 December |
@@ -242,7 +242,7 @@ These drafts in .spec-engine/backlog/tickets are replaced and are not started.
 | 1589 | FETCH-012 |
 | 1590 | OPER-010 |
 | 1592 | OPER-010 |
-| 2217 | SRC-005, FACTS-005 |
+| 2217 | CAT-011 |
 | 2564 | PORT-014 |
 | 3580 | ACCESS-004, PORT-009 |
 | 3654 | FETCH-013 |
