@@ -1,0 +1,213 @@
+geography_key,name_en,name_pl,name,level,level_name,parent_key,iso2,iso3,nuts_code,terc_code,bdl_unit_id,wb_code,is_aggregate,nuts_relation,nuts_related_keys,country_key,wojewodztwo_key,powiat_key,teryt_unit_type,gmina_type_code,iso_3166_2,teryt_state_date,geography_sk,is_special,is_inferred
+BDL:011212000000,Krakowski,Krakowski,Krakowski,5,podregion,TERC:12,,,PL214,,011212000000,,False,current,,PL,TERC:12,,,,,,-7249740121399187506,False,False
+BDL:011212100000,Miasto Kraków,Miasto Kraków,Miasto Kraków,5,podregion,TERC:12,,,PL213,,011212100000,,False,current,,PL,TERC:12,,,,,,-6770343949099556601,False,False
+BDL:011212200000,Nowosądecki,Nowosądecki,Nowosądecki,5,podregion,TERC:12,,,PL218,,011212200000,,False,current,,PL,TERC:12,,,,,,8283699752901582958,False,False
+BDL:011212300000,Oświęcimski,Oświęcimski,Oświęcimski,5,podregion,TERC:12,,,PL21A,,011212300000,,False,current,,PL,TERC:12,,,,,,1280852243264052765,False,False
+BDL:011212400000,Tarnowski,Tarnowski,Tarnowski,5,podregion,TERC:12,,,PL217,,011212400000,,False,current,,PL,TERC:12,,,,,,9011467256623879909,False,False
+BDL:011216900000,Nowotarski,Nowotarski,Nowotarski,5,podregion,TERC:12,,,PL219,,011216900000,,False,current,,PL,TERC:12,,,,,,1323150116618108429,False,False
+BDL:012414400000,Bielski,Bielski,Bielski,5,podregion,TERC:24,,,PL225,,012414400000,,False,current,,PL,TERC:24,,,,,,3650985871694683234,False,False
+BDL:012414500000,Bytomski,Bytomski,Bytomski,5,podregion,TERC:24,,,PL228,,012414500000,,False,current,,PL,TERC:24,,,,,,-1593855390245167373,False,False
+BDL:012414600000,Częstochowski,Częstochowski,Częstochowski,5,podregion,TERC:24,,,PL224,,012414600000,,False,current,,PL,TERC:24,,,,,,7602850483182756447,False,False
+BDL:012414700000,Gliwicki,Gliwicki,Gliwicki,5,podregion,TERC:24,,,PL229,,012414700000,,False,current,,PL,TERC:24,,,,,,5438374640006971361,False,False
+BDL:012414800000,Katowicki,Katowicki,Katowicki,5,podregion,TERC:24,,,PL22A,,012414800000,,False,current,,PL,TERC:24,,,,,,4108640186253725897,False,False
+BDL:012414900000,Rybnicki,Rybnicki,Rybnicki,5,podregion,TERC:24,,,PL227,,012414900000,,False,current,,PL,TERC:24,,,,,,7176047533849274448,False,False
+BDL:012415000000,Sosnowiecki,Sosnowiecki,Sosnowiecki,5,podregion,TERC:24,,,PL22B,,012415000000,,False,current,,PL,TERC:24,,,,,,6190438053972867239,False,False
+BDL:012415100000,Tyski,Tyski,Tyski,5,podregion,TERC:24,,,PL22C,,012415100000,,False,current,,PL,TERC:24,,,,,,3798706408422290858,False,False
+BDL:020811300000,Gorzowski,Gorzowski,Gorzowski,5,podregion,TERC:08,,,PL431,,020811300000,,False,current,,PL,TERC:08,,,,,,-542619169371856698,False,False
+BDL:020811400000,Zielonogórski,Zielonogórski,Zielonogórski,5,podregion,TERC:08,,,PL432,,020811400000,,False,current,,PL,TERC:08,,,,,,-3731554462771176865,False,False
+BDL:023015700000,Kaliski,Kaliski,Kaliski,5,podregion,TERC:30,,,PL416,,023015700000,,False,current,,PL,TERC:30,,,,,,5426674647852720665,False,False
+BDL:023015800000,Koniński,Koniński,Koniński,5,podregion,TERC:30,,,PL414,,023015800000,,False,current,,PL,TERC:30,,,,,,4365252763135613699,False,False
+BDL:023015900000,Leszczyński,Leszczyński,Leszczyński,5,podregion,TERC:30,,,PL417,,023015900000,,False,current,,PL,TERC:30,,,,,,3663132166863876567,False,False
+BDL:023016000000,Pilski,Pilski,Pilski,5,podregion,TERC:30,,,PL411,,023016000000,,False,current,,PL,TERC:30,,,,,,-8585912318584402975,False,False
+BDL:023016100000,Poznański,Poznański,Poznański,5,podregion,TERC:30,,,PL418,,023016100000,,False,current,,PL,TERC:30,,,,,,-1326483954219455806,False,False
+BDL:023016200000,Miasto Poznań,Miasto Poznań,Miasto Poznań,5,podregion,TERC:30,,,PL415,,023016200000,,False,current,,PL,TERC:30,,,,,,-8862025739492917764,False,False
+BDL:023216300000,Koszaliński,Koszaliński,Koszaliński,5,podregion,TERC:32,,,PL426,,023216300000,,False,current,,PL,TERC:32,,,,,,-5267388560548614810,False,False
+BDL:023216400000,Szczecinecko-pyrzycki,Szczecinecko-pyrzycki,Szczecinecko-pyrzycki,5,podregion,TERC:32,,,PL427,,023216400000,,False,current,,PL,TERC:32,,,,,,8340251778473357479,False,False
+BDL:023216500000,Miasto Szczecin,Miasto Szczecin,Miasto Szczecin,5,podregion,TERC:32,,,PL424,,023216500000,,False,current,,PL,TERC:32,,,,,,5925321754351180844,False,False
+BDL:023216600000,Szczeciński,Szczeciński,Szczeciński,5,podregion,TERC:32,,,PL428,,023216600000,,False,current,,PL,TERC:32,,,,,,4074080093774752269,False,False
+BDL:030210100000,Jeleniogórski,Jeleniogórski,Jeleniogórski,5,podregion,TERC:02,,,PL515,,030210100000,,False,current,,PL,TERC:02,,,,,,-7911950024690332075,False,False
+BDL:030210200000,Legnicko-głogowski,Legnicko-głogowski,Legnicko-głogowski,5,podregion,TERC:02,,,PL516,,030210200000,,False,current,,PL,TERC:02,,,,,,4527446684645940619,False,False
+BDL:030210300000,Wałbrzyski,Wałbrzyski,Wałbrzyski,5,podregion,TERC:02,,,PL517,,030210300000,,False,current,,PL,TERC:02,,,,,,2833206987611984185,False,False
+BDL:030210400000,Wrocławski,Wrocławski,Wrocławski,5,podregion,TERC:02,,,PL518,,030210400000,,False,current,,PL,TERC:02,,,,,,2936806469720263817,False,False
+BDL:030210500000,Miasto Wrocław,Miasto Wrocław,Miasto Wrocław,5,podregion,TERC:02,,,PL514,,030210500000,,False,current,,PL,TERC:02,,,,,,-2576332723645579826,False,False
+BDL:031613100000,Nyski,Nyski,Nyski,5,podregion,TERC:16,,,PL523,,031613100000,,False,current,,PL,TERC:16,,,,,,-6536520697219655124,False,False
+BDL:031613200000,Opolski,Opolski,Opolski,5,podregion,TERC:16,,,PL524,,031613200000,,False,current,,PL,TERC:16,,,,,,-7371258278796969428,False,False
+BDL:040410600000,Bydgosko-toruński,Bydgosko-toruński,Bydgosko-toruński,5,podregion,TERC:04,,,PL613,,040410600000,,False,current,,PL,TERC:04,,,,,,4795326569984205224,False,False
+BDL:040410700000,Grudziądzki,Grudziądzki,Grudziądzki,5,podregion,TERC:04,,,PL616,,040410700000,,False,current,,PL,TERC:04,,,,,,-7171697893413904183,False,False
+BDL:040410800000,Włocławski,Włocławski,Włocławski,5,podregion,TERC:04,,,PL619,,040410800000,,False,current,,PL,TERC:04,,,,,,2896627442529663881,False,False
+BDL:040416700000,Inowrocławski,Inowrocławski,Inowrocławski,5,podregion,TERC:04,,,PL617,,040416700000,,False,current,,PL,TERC:04,,,,,,-3297469594429423474,False,False
+BDL:040416800000,Świecki,Świecki,Świecki,5,podregion,TERC:04,,,PL618,,040416800000,,False,current,,PL,TERC:04,,,,,,-5216910770548890049,False,False
+BDL:042214000000,Gdański,Gdański,Gdański,5,podregion,TERC:22,,,PL634,,042214000000,,False,current,,PL,TERC:22,,,,,,217484564267351363,False,False
+BDL:042214100000,Słupski,Słupski,Słupski,5,podregion,TERC:22,,,PL636,,042214100000,,False,current,,PL,TERC:22,,,,,,6014317713932304382,False,False
+BDL:042214200000,Starogardzki,Starogardzki,Starogardzki,5,podregion,TERC:22,,,PL638,,042214200000,,False,current,,PL,TERC:22,,,,,,-5454208798746800319,False,False
+BDL:042214300000,Trójmiejski,Trójmiejski,Trójmiejski,5,podregion,TERC:22,,,PL633,,042214300000,,False,current,,PL,TERC:22,,,,,,7155050081976075248,False,False
+BDL:042217200000,Chojnicki,Chojnicki,Chojnicki,5,podregion,TERC:22,,,PL637,,042217200000,,False,current,,PL,TERC:22,,,,,,-6707540043095331808,False,False
+BDL:042815400000,Elbląski,Elbląski,Elbląski,5,podregion,TERC:28,,,PL621,,042815400000,,False,current,,PL,TERC:28,,,,,,-6047353046988808767,False,False
+BDL:042815500000,Ełcki,Ełcki,Ełcki,5,podregion,TERC:28,,,PL623,,042815500000,,False,current,,PL,TERC:28,,,,,,-6087922646877460201,False,False
+BDL:042815600000,Olsztyński,Olsztyński,Olsztyński,5,podregion,TERC:28,,,PL622,,042815600000,,False,current,,PL,TERC:28,,,,,,1321157756982754592,False,False
+BDL:051011500000,Łódzki,Łódzki,Łódzki,5,podregion,TERC:10,,,PL712,,051011500000,,False,current,,PL,TERC:10,,,,,,1746365730286521872,False,False
+BDL:051011600000,Miasto Łódź,Miasto Łódź,Miasto Łódź,5,podregion,TERC:10,,,PL711,,051011600000,,False,current,,PL,TERC:10,,,,,,8049345947776314942,False,False
+BDL:051011700000,Piotrkowski,Piotrkowski,Piotrkowski,5,podregion,TERC:10,,,PL713,,051011700000,,False,current,,PL,TERC:10,,,,,,-8030190094451096824,False,False
+BDL:051011800000,Sieradzki,Sieradzki,Sieradzki,5,podregion,TERC:10,,,PL714,,051011800000,,False,current,,PL,TERC:10,,,,,,8950016350194638209,False,False
+BDL:051011900000,Skierniewicki,Skierniewicki,Skierniewicki,5,podregion,TERC:10,,,PL715,,051011900000,,False,current,,PL,TERC:10,,,,,,-2330050744938175331,False,False
+BDL:052615200000,Kielecki,Kielecki,Kielecki,5,podregion,TERC:26,,,PL721,,052615200000,,False,current,,PL,TERC:26,,,,,,-6330375651402244205,False,False
+BDL:052615300000,Sandomiersko-jędrzejowski,Sandomiersko-jędrzejowski,Sandomiersko-jędrzejowski,5,podregion,TERC:26,,,PL722,,052615300000,,False,current,,PL,TERC:26,,,,,,-6126843895376443583,False,False
+BDL:060610900000,Bialski,Bialski,Bialski,5,podregion,TERC:06,,,PL811,,060610900000,,False,current,,PL,TERC:06,,,,,,-3788694521204028015,False,False
+BDL:060611000000,Chełmsko-zamojski,Chełmsko-zamojski,Chełmsko-zamojski,5,podregion,TERC:06,,,PL812,,060611000000,,False,current,,PL,TERC:06,,,,,,3164681496861262510,False,False
+BDL:060611100000,Lubelski,Lubelski,Lubelski,5,podregion,TERC:06,,,PL814,,060611100000,,False,current,,PL,TERC:06,,,,,,-5459797020535693558,False,False
+BDL:060611200000,Puławski,Puławski,Puławski,5,podregion,TERC:06,,,PL815,,060611200000,,False,current,,PL,TERC:06,,,,,,-7480645303069557876,False,False
+BDL:061813300000,Krośnieński,Krośnieński,Krośnieński,5,podregion,TERC:18,,,PL821,,061813300000,,False,current,,PL,TERC:18,,,,,,-2020025998658700240,False,False
+BDL:061813400000,Przemyski,Przemyski,Przemyski,5,podregion,TERC:18,,,PL822,,061813400000,,False,current,,PL,TERC:18,,,,,,-5467551264528496,False,False
+BDL:061813500000,Rzeszowski,Rzeszowski,Rzeszowski,5,podregion,TERC:18,,,PL823,,061813500000,,False,current,,PL,TERC:18,,,,,,-3487127959241504061,False,False
+BDL:061813600000,Tarnobrzeski,Tarnobrzeski,Tarnobrzeski,5,podregion,TERC:18,,,PL824,,061813600000,,False,current,,PL,TERC:18,,,,,,-1410483017502493199,False,False
+BDL:062013700000,Białostocki,Białostocki,Białostocki,5,podregion,TERC:20,,,PL841,,062013700000,,False,current,,PL,TERC:20,,,,,,-8652373717772294182,False,False
+BDL:062013800000,Łomżyński,Łomżyński,Łomżyński,5,podregion,TERC:20,,,PL842,,062013800000,,False,current,,PL,TERC:20,,,,,,-873299521618715771,False,False
+BDL:062013900000,Suwalski,Suwalski,Suwalski,5,podregion,TERC:20,,,PL843,,062013900000,,False,current,,PL,TERC:20,,,,,,-1882212400078399002,False,False
+BDL:071412800000,Miasto Warszawa,Miasto Warszawa,Miasto Warszawa,5,podregion,TERC:14,,,PL911,,071412800000,,False,current,,PL,TERC:14,,,,,,-593974064834702929,False,False
+BDL:071412900000,Warszawski wschodni,Warszawski wschodni,Warszawski wschodni,5,podregion,TERC:14,,,PL912,,071412900000,,False,current,,PL,TERC:14,,,,,,-7511813905973299551,False,False
+BDL:071413000000,Warszawski zachodni,Warszawski zachodni,Warszawski zachodni,5,podregion,TERC:14,,,PL913,,071413000000,,False,current,,PL,TERC:14,,,,,,-4819270389005568351,False,False
+BDL:071422500000,Ciechanowski,Ciechanowski,Ciechanowski,5,podregion,TERC:14,,,PL922,,071422500000,,False,current,,PL,TERC:14,,,,,,-359290461564839004,False,False
+BDL:071422600000,Ostrołęcki,Ostrołęcki,Ostrołęcki,5,podregion,TERC:14,,,PL924,,071422600000,,False,current,,PL,TERC:14,,,,,,-3350993847087450402,False,False
+BDL:071422700000,Radomski,Radomski,Radomski,5,podregion,TERC:14,,,PL921,,071422700000,,False,current,,PL,TERC:14,,,,,,-7545827950660593096,False,False
+BDL:071427000000,Płocki,Płocki,Płocki,5,podregion,TERC:14,,,PL923,,071427000000,,False,current,,PL,TERC:14,,,,,,2627772585670590332,False,False
+BDL:071427100000,Siedlecki,Siedlecki,Siedlecki,5,podregion,TERC:14,,,PL925,,071427100000,,False,current,,PL,TERC:14,,,,,,9136315283904986050,False,False
+BDL:071427300000,Żyrardowski,Żyrardowski,Żyrardowski,5,podregion,TERC:14,,,PL926,,071427300000,,False,current,,PL,TERC:14,,,,,,8622718192060155180,False,False
+DE,Germany,,Germany,1,country,,DE,DEU,,,,DEU,False,,,DE,,,,,,,2321776846083845275,False,False
+EUROSTAT:EA20,Euro area - 20 countries,,Euro area - 20 countries,0,aggregate,,,,,,,,True,,,EUROSTAT:EA20,,,,,,,7654334151301564008,False,False
+EUROSTAT:EU,European Union,,European Union,0,aggregate,,,,,,,,True,,,EUROSTAT:EU,,,,,,,220527467333174629,False,False
+EUROSTAT:EU27_2020,European Union - 27 countries (from 2020),,European Union - 27 countries (from 2020),0,aggregate,,,,,,,,True,,,EUROSTAT:EU27_2020,,,,,,,-2232863644022129590,False,False
+GB,United Kingdom,,United Kingdom,1,country,,GB,,,,,,False,,,GB,,,,,,,4406351958976880907,False,False
+GR,Greece,,Greece,1,country,,GR,GRC,,,,GRC,False,,,GR,,,,,,,115778315461237166,False,False
+NUTS:DE1,Baden-Württemberg,,Baden-Württemberg,2,nuts1,DE,,,DE1,,,,False,,,DE,,,,,,,7325828461462862311,False,False
+NUTS:DE11,Stuttgart,,Stuttgart,3,nuts2,DE,,,DE11,,,,False,,,DE,,,,,,,-2617960039523768408,False,False
+NUTS:DE111,"Stuttgart, Stadtkreis",,"Stuttgart, Stadtkreis",5,nuts3,DE,,,DE111,,,,False,,,DE,,,,,,,-2388966918494948262,False,False
+NUTS:PL01,Dolnoslaskie (statistical region 2001),,Dolnoslaskie (statistical region 2001),3,former_nuts2,,,,PL01,,,,False,same_area,TERC:02,PL,,,,,,,2725071217035419356,False,False
+NUTS:PL02,Kujawsko-Pomorskie (statistical region 2001),,Kujawsko-Pomorskie (statistical region 2001),3,former_nuts2,,,,PL02,,,,False,same_area,TERC:04,PL,,,,,,,-5064208911798562482,False,False
+NUTS:PL03,Lubelskie (statistical region 2001),,Lubelskie (statistical region 2001),3,former_nuts2,,,,PL03,,,,False,same_area,TERC:06,PL,,,,,,,1284430602742496901,False,False
+NUTS:PL04,Lubuskie (statistical region 2001),,Lubuskie (statistical region 2001),3,former_nuts2,,,,PL04,,,,False,same_area,TERC:08,PL,,,,,,,3780851242379285189,False,False
+NUTS:PL05,Lódzkie (statistical region 2001),,Lódzkie (statistical region 2001),3,former_nuts2,,,,PL05,,,,False,same_area,TERC:10,PL,,,,,,,-6510161251089350017,False,False
+NUTS:PL06,Malopolskie (statistical region 2001),,Malopolskie (statistical region 2001),3,former_nuts2,,,,PL06,,,,False,same_area,TERC:12,PL,,,,,,,-4790620509154687307,False,False
+NUTS:PL07,Mazowieckie (statistical region 2001),,Mazowieckie (statistical region 2001),3,former_nuts2,,,,PL07,,,,False,same_area,TERC:14,PL,,,,,,,5172097806777370531,False,False
+NUTS:PL08,Opolskie (statistical region 2001),,Opolskie (statistical region 2001),3,former_nuts2,,,,PL08,,,,False,same_area,TERC:16,PL,,,,,,,-414645644399489038,False,False
+NUTS:PL09,Podkarpackie (statistical region 2001),,Podkarpackie (statistical region 2001),3,former_nuts2,,,,PL09,,,,False,same_area,TERC:18,PL,,,,,,,-1036158728238789184,False,False
+NUTS:PL0A,Podlaskie (statistical region 2001),,Podlaskie (statistical region 2001),3,former_nuts2,,,,PL0A,,,,False,same_area,TERC:20,PL,,,,,,,8261502989014422363,False,False
+NUTS:PL0B,Pomorskie (statistical region 2001),,Pomorskie (statistical region 2001),3,former_nuts2,,,,PL0B,,,,False,same_area,TERC:22,PL,,,,,,,-7494471597345202749,False,False
+NUTS:PL0C,Slaskie (statistical region 2001),,Slaskie (statistical region 2001),3,former_nuts2,,,,PL0C,,,,False,same_area,TERC:24,PL,,,,,,,630822755875430524,False,False
+NUTS:PL0D,Swietokrzyskie (statistical region 2001),,Swietokrzyskie (statistical region 2001),3,former_nuts2,,,,PL0D,,,,False,same_area,TERC:26,PL,,,,,,,1353313575314459419,False,False
+NUTS:PL0E,Warminsko-Mazurskie (statistical region 2001),,Warminsko-Mazurskie (statistical region 2001),3,former_nuts2,,,,PL0E,,,,False,same_area,TERC:28,PL,,,,,,,3485640316691157697,False,False
+NUTS:PL0F,Wielkopolskie (statistical region 2001),,Wielkopolskie (statistical region 2001),3,former_nuts2,,,,PL0F,,,,False,same_area,TERC:30,PL,,,,,,,3853354843401124814,False,False
+NUTS:PL0G,Zachodniopomorskie (statistical region 2001),,Zachodniopomorskie (statistical region 2001),3,former_nuts2,,,,PL0G,,,,False,same_area,TERC:32,PL,,,,,,,2372408248421062996,False,False
+NUTS:PL1,Region Centralny (NUTS 2013),,Region Centralny (NUTS 2013),2,former_nuts1,,,,PL1,,,,False,union,TERC:10 TERC:14,PL,,,,,,,1255032872595942091,False,False
+NUTS:PL11,Lódzkie (NUTS 2013),,Lódzkie (NUTS 2013),3,former_nuts2,,,,PL11,,,,False,same_area,TERC:10,PL,,,,,,,-2949235911584863470,False,False
+NUTS:PL111,Lódzki (NUTS 2003),,Lódzki (NUTS 2003),5,former_nuts3,,,,PL111,,,,False,within,TERC:10,PL,,,,,,,561908164274169911,False,False
+NUTS:PL112,Piotrkowsko-skierniewicki (NUTS 2003),,Piotrkowsko-skierniewicki (NUTS 2003),5,former_nuts3,,,,PL112,,,,False,within,TERC:10,PL,,,,,,,-3553140742479973789,False,False
+NUTS:PL113,Miasto Lódz (NUTS 2013),,Miasto Lódz (NUTS 2013),5,former_nuts3,,,,PL113,,,,False,within,TERC:10,PL,,,,,,,-4443956576398522327,False,False
+NUTS:PL114,Lódzki (NUTS 2013),,Lódzki (NUTS 2013),5,former_nuts3,,,,PL114,,,,False,within,TERC:10,PL,,,,,,,4685376143329197995,False,False
+NUTS:PL115,Piotrkowski (NUTS 2013),,Piotrkowski (NUTS 2013),5,former_nuts3,,,,PL115,,,,False,within,TERC:10,PL,,,,,,,-7552015837191588556,False,False
+NUTS:PL116,Sieradzki (NUTS 2013),,Sieradzki (NUTS 2013),5,former_nuts3,,,,PL116,,,,False,within,TERC:10,PL,,,,,,,7442566636483030334,False,False
+NUTS:PL117,Skierniewicki (NUTS 2013),,Skierniewicki (NUTS 2013),5,former_nuts3,,,,PL117,,,,False,within,TERC:10,PL,,,,,,,-8446963288435427505,False,False
+NUTS:PL12,Mazowieckie (NUTS 2013),,Mazowieckie (NUTS 2013),3,former_nuts2,,,,PL12,,,,False,same_area,TERC:14,PL,,,,,,,9005016201489051756,False,False
+NUTS:PL121,Ciechanowsko-plocki (NUTS 2010),,Ciechanowsko-plocki (NUTS 2010),5,former_nuts3,,,,PL121,,,,False,within,TERC:14,PL,,,,,,,-4264584547945186042,False,False
+NUTS:PL122,Ostrolecko-siedlecki (NUTS 2010),,Ostrolecko-siedlecki (NUTS 2010),5,former_nuts3,,,,PL122,,,,False,within,TERC:14,PL,,,,,,,-7051159104776899706,False,False
+NUTS:PL124,Radomski (NUTS 2003),,Radomski (NUTS 2003),5,former_nuts3,,,,PL124,,,,False,within,TERC:14,PL,,,,,,,-2771219659900115187,False,False
+NUTS:PL126,Warszawski (NUTS 2003),,Warszawski (NUTS 2003),5,former_nuts3,,,,PL126,,,,False,within,TERC:14,PL,,,,,,,9126622206927441788,False,False
+NUTS:PL127,Miasto Warszawa (NUTS 2013),,Miasto Warszawa (NUTS 2013),5,former_nuts3,,,,PL127,,,,False,within,TERC:14,PL,,,,,,,2689668461933447398,False,False
+NUTS:PL128,Radomski (NUTS 2013),,Radomski (NUTS 2013),5,former_nuts3,,,,PL128,,,,False,within,TERC:14,PL,,,,,,,9112951660089802720,False,False
+NUTS:PL129,Warszawski wschodni (NUTS 2013),,Warszawski wschodni (NUTS 2013),5,former_nuts3,,,,PL129,,,,False,within,TERC:14,PL,,,,,,,5573786366759785962,False,False
+NUTS:PL12A,Warszawski zachodni (NUTS 2013),,Warszawski zachodni (NUTS 2013),5,former_nuts3,,,,PL12A,,,,False,within,TERC:14,PL,,,,,,,-5921770836299875175,False,False
+NUTS:PL12B,Ciechanowski (NUTS 2013),,Ciechanowski (NUTS 2013),5,former_nuts3,,,,PL12B,,,,False,within,TERC:14,PL,,,,,,,-5322436393559280465,False,False
+NUTS:PL12C,Plocki (NUTS 2013),,Plocki (NUTS 2013),5,former_nuts3,,,,PL12C,,,,False,within,TERC:14,PL,,,,,,,8047666557055125000,False,False
+NUTS:PL12D,Ostrolecki (NUTS 2013),,Ostrolecki (NUTS 2013),5,former_nuts3,,,,PL12D,,,,False,within,TERC:14,PL,,,,,,,6961361003243519453,False,False
+NUTS:PL12E,Siedlecki (NUTS 2013),,Siedlecki (NUTS 2013),5,former_nuts3,,,,PL12E,,,,False,within,TERC:14,PL,,,,,,,-4512088643466575510,False,False
+NUTS:PL2,Makroregion południowy,Makroregion południowy,Makroregion południowy,2,makroregion,PL,,,PL2,,,,False,current,,PL,,,,,,,-7716546676871702277,False,False
+NUTS:PL211,Krakowsko-tarnowski (NUTS 2003),,Krakowsko-tarnowski (NUTS 2003),5,former_nuts3,,,,PL211,,,,False,within,TERC:12,PL,,,,,,,6387563499904253401,False,False
+NUTS:PL212,Nowosadecki (NUTS 2003),,Nowosadecki (NUTS 2003),5,former_nuts3,,,,PL212,,,,False,within,TERC:12,PL,,,,,,,-5441622353534804500,False,False
+NUTS:PL215,Nowosadecki (NUTS 2010),,Nowosadecki (NUTS 2010),5,former_nuts3,,,,PL215,,,,False,within,TERC:12,PL,,,,,,,6573849333438717119,False,False
+NUTS:PL216,Oswiecimski (NUTS 2010),,Oswiecimski (NUTS 2010),5,former_nuts3,,,,PL216,,,,False,within,TERC:12,PL,,,,,,,-3047468278552589545,False,False
+NUTS:PL226,Centralny slaski (NUTS 2003),,Centralny slaski (NUTS 2003),5,former_nuts3,,,,PL226,,,,False,within,TERC:24,PL,,,,,,,-1047956149699021847,False,False
+NUTS:PL3,Region Wschodni (NUTS 2013),,Region Wschodni (NUTS 2013),2,former_nuts1,,,,PL3,,,,False,union,TERC:06 TERC:18 TERC:20 TERC:26,PL,,,,,,,-5589765700212968695,False,False
+NUTS:PL31,Lubelskie (NUTS 2013),,Lubelskie (NUTS 2013),3,former_nuts2,,,,PL31,,,,False,same_area,TERC:06,PL,,,,,,,-4582289218889931088,False,False
+NUTS:PL311,Bialski (NUTS 2013),,Bialski (NUTS 2013),5,former_nuts3,,,,PL311,,,,False,within,TERC:06,PL,,,,,,,-288628843272106461,False,False
+NUTS:PL312,Chelmsko-zamojski (NUTS 2013),,Chelmsko-zamojski (NUTS 2013),5,former_nuts3,,,,PL312,,,,False,within,TERC:06,PL,,,,,,,-399852552949680264,False,False
+NUTS:PL313,Lubelski (NUTS 2003),,Lubelski (NUTS 2003),5,former_nuts3,,,,PL313,,,,False,within,TERC:06,PL,,,,,,,-7928169130334028170,False,False
+NUTS:PL314,Lubelski (NUTS 2013),,Lubelski (NUTS 2013),5,former_nuts3,,,,PL314,,,,False,within,TERC:06,PL,,,,,,,-4348582659005950639,False,False
+NUTS:PL315,Pulawski (NUTS 2013),,Pulawski (NUTS 2013),5,former_nuts3,,,,PL315,,,,False,within,TERC:06,PL,,,,,,,-2749815045117811698,False,False
+NUTS:PL32,Podkarpackie (NUTS 2013),,Podkarpackie (NUTS 2013),3,former_nuts2,,,,PL32,,,,False,same_area,TERC:18,PL,,,,,,,1845421847475193623,False,False
+NUTS:PL321,Rzeszowsko-tarnobrzeski (NUTS 2003),,Rzeszowsko-tarnobrzeski (NUTS 2003),5,former_nuts3,,,,PL321,,,,False,within,TERC:18,PL,,,,,,,7775252748454684221,False,False
+NUTS:PL322,Krosniensko-przemyski (NUTS 2003),,Krosniensko-przemyski (NUTS 2003),5,former_nuts3,,,,PL322,,,,False,within,TERC:18,PL,,,,,,,-8104385339757922737,False,False
+NUTS:PL323,Krosnienski (NUTS 2013),,Krosnienski (NUTS 2013),5,former_nuts3,,,,PL323,,,,False,within,TERC:18,PL,,,,,,,-4438637968196540710,False,False
+NUTS:PL324,Przemyski (NUTS 2013),,Przemyski (NUTS 2013),5,former_nuts3,,,,PL324,,,,False,within,TERC:18,PL,,,,,,,5361400079189473388,False,False
+NUTS:PL325,Rzeszowski (NUTS 2013),,Rzeszowski (NUTS 2013),5,former_nuts3,,,,PL325,,,,False,within,TERC:18,PL,,,,,,,-8232339921665207124,False,False
+NUTS:PL326,Tarnobrzeski (NUTS 2013),,Tarnobrzeski (NUTS 2013),5,former_nuts3,,,,PL326,,,,False,within,TERC:18,PL,,,,,,,8786663553379907331,False,False
+NUTS:PL33,Swietokrzyskie (NUTS 2013),,Swietokrzyskie (NUTS 2013),3,former_nuts2,,,,PL33,,,,False,same_area,TERC:26,PL,,,,,,,9088215026965199449,False,False
+NUTS:PL330,Swietokrzyski (NUTS 2003),,Swietokrzyski (NUTS 2003),5,former_nuts3,,,,PL330,,,,False,within,TERC:26,PL,,,,,,,6341501071664528327,False,False
+NUTS:PL331,Kielecki (NUTS 2013),,Kielecki (NUTS 2013),5,former_nuts3,,,,PL331,,,,False,within,TERC:26,PL,,,,,,,-8776380781826971619,False,False
+NUTS:PL332,Sandomiersko-jedrzejowski (NUTS 2013),,Sandomiersko-jedrzejowski (NUTS 2013),5,former_nuts3,,,,PL332,,,,False,within,TERC:26,PL,,,,,,,4101995491057994509,False,False
+NUTS:PL34,Podlaskie (NUTS 2013),,Podlaskie (NUTS 2013),3,former_nuts2,,,,PL34,,,,False,same_area,TERC:20,PL,,,,,,,-3123841945562588976,False,False
+NUTS:PL341,Bialostocko-suwalski (NUTS 2003),,Bialostocko-suwalski (NUTS 2003),5,former_nuts3,,,,PL341,,,,False,within,TERC:20,PL,,,,,,,370541616368314957,False,False
+NUTS:PL342,Lomzynski (NUTS 2003),,Lomzynski (NUTS 2003),5,former_nuts3,,,,PL342,,,,False,within,TERC:20,PL,,,,,,,3495143265971489692,False,False
+NUTS:PL343,Bialostocki (NUTS 2013),,Bialostocki (NUTS 2013),5,former_nuts3,,,,PL343,,,,False,within,TERC:20,PL,,,,,,,-7700333706038419464,False,False
+NUTS:PL344,Lomzynski (NUTS 2013),,Lomzynski (NUTS 2013),5,former_nuts3,,,,PL344,,,,False,within,TERC:20,PL,,,,,,,-7243610855927443420,False,False
+NUTS:PL345,Suwalski (NUTS 2013),,Suwalski (NUTS 2013),5,former_nuts3,,,,PL345,,,,False,within,TERC:20,PL,,,,,,,-8961996118334985771,False,False
+NUTS:PL4,Makroregion północno-zachodni,Makroregion północno-zachodni,Makroregion północno-zachodni,2,makroregion,PL,,,PL4,,,,False,current,,PL,,,,,,,-4651291368271477176,False,False
+NUTS:PL412,Poznanski (NUTS 2003),,Poznanski (NUTS 2003),5,former_nuts3,,,,PL412,,,,False,within,TERC:30,PL,,,,,,,-7464304186290389173,False,False
+NUTS:PL413,Kaliski (NUTS 2003),,Kaliski (NUTS 2003),5,former_nuts3,,,,PL413,,,,False,within,TERC:30,PL,,,,,,,-1117266981389569258,False,False
+NUTS:PL421,Szczecinski (NUTS 2003),,Szczecinski (NUTS 2003),5,former_nuts3,,,,PL421,,,,False,within,TERC:32,PL,,,,,,,-4026329083134930282,False,False
+NUTS:PL422,Koszalinski (NUTS 2010),,Koszalinski (NUTS 2010),5,former_nuts3,,,,PL422,,,,False,within,TERC:32,PL,,,,,,,7302941516471115973,False,False
+NUTS:PL423,Stargardzki (NUTS 2010),,Stargardzki (NUTS 2010),5,former_nuts3,,,,PL423,,,,False,within,TERC:32,PL,,,,,,,8965017172113019793,False,False
+NUTS:PL425,Szczecinski (NUTS 2010),,Szczecinski (NUTS 2010),5,former_nuts3,,,,PL425,,,,False,within,TERC:32,PL,,,,,,,2504770599650742951,False,False
+NUTS:PL5,Makroregion południowo-zachodni,Makroregion południowo-zachodni,Makroregion południowo-zachodni,2,makroregion,PL,,,PL5,,,,False,current,,PL,,,,,,,-2128659512444197935,False,False
+NUTS:PL511,Jeleniogórsko-walbrzyski (NUTS 2003),,Jeleniogórsko-walbrzyski (NUTS 2003),5,former_nuts3,,,,PL511,,,,False,within,TERC:02,PL,,,,,,,5397928269764002928,False,False
+NUTS:PL512,Legnicki (NUTS 2003),,Legnicki (NUTS 2003),5,former_nuts3,,,,PL512,,,,False,within,TERC:02,PL,,,,,,,446136594002891373,False,False
+NUTS:PL513,Wroclawski (NUTS 2003),,Wroclawski (NUTS 2003),5,former_nuts3,,,,PL513,,,,False,within,TERC:02,PL,,,,,,,3399207354533003214,False,False
+NUTS:PL520,Opolski (NUTS 2003),,Opolski (NUTS 2003),5,former_nuts3,,,,PL520,,,,False,within,TERC:16,PL,,,,,,,-2422337649488972680,False,False
+NUTS:PL521,Nyski (NUTS 2010),,Nyski (NUTS 2010),5,former_nuts3,,,,PL521,,,,False,within,TERC:16,PL,,,,,,,3376554577274470892,False,False
+NUTS:PL522,Opolski (NUTS 2010),,Opolski (NUTS 2010),5,former_nuts3,,,,PL522,,,,False,within,TERC:16,PL,,,,,,,1702159250039532312,False,False
+NUTS:PL6,Makroregion północny,Makroregion północny,Makroregion północny,2,makroregion,PL,,,PL6,,,,False,current,,PL,,,,,,,370264796618867094,False,False
+NUTS:PL611,Bydgoski (NUTS 2003),,Bydgoski (NUTS 2003),5,former_nuts3,,,,PL611,,,,False,within,TERC:04,PL,,,,,,,-8426702500049727317,False,False
+NUTS:PL612,Torunsko-wloclawski (NUTS 2003),,Torunsko-wloclawski (NUTS 2003),5,former_nuts3,,,,PL612,,,,False,within,TERC:04,PL,,,,,,,-1972569432319066007,False,False
+NUTS:PL614,Grudziadzki (NUTS 2010),,Grudziadzki (NUTS 2010),5,former_nuts3,,,,PL614,,,,False,within,TERC:04,PL,,,,,,,1431301609299418448,False,False
+NUTS:PL615,Wloclawski (NUTS 2010),,Wloclawski (NUTS 2010),5,former_nuts3,,,,PL615,,,,False,within,TERC:04,PL,,,,,,,-2870230595315093883,False,False
+NUTS:PL631,Slupski (NUTS 2010),,Slupski (NUTS 2010),5,former_nuts3,,,,PL631,,,,False,within,TERC:22,PL,,,,,,,8257236843835979196,False,False
+NUTS:PL632,Gdanski (NUTS 2003),,Gdanski (NUTS 2003),5,former_nuts3,,,,PL632,,,,False,within,TERC:22,PL,,,,,,,1315153783179387460,False,False
+NUTS:PL635,Starogardzki (NUTS 2010),,Starogardzki (NUTS 2010),5,former_nuts3,,,,PL635,,,,False,within,TERC:22,PL,,,,,,,-6249515893602581152,False,False
+NUTS:PL7,Makroregion centralny,Makroregion centralny,Makroregion centralny,2,makroregion,PL,,,PL7,,,,False,current,,PL,,,,,,,1255792116842603618,False,False
+NUTS:PL8,Makroregion wschodni,Makroregion wschodni,Makroregion wschodni,2,makroregion,PL,,,PL8,,,,False,current,,PL,,,,,,,-5378999617784958681,False,False
+NUTS:PL91,Warszawski stołeczny,Warszawski stołeczny,Warszawski stołeczny,4,region,TERC:14,,,PL91,,,,False,current,,PL,TERC:14,,,,,,-2896625217904445290,False,False
+NUTS:PL92,Mazowiecki regionalny,Mazowiecki regionalny,Mazowiecki regionalny,4,region,TERC:14,,,PL92,,,,False,current,,PL,TERC:14,,,,,,5875372969928227155,False,False
+NUTS:PLX,Not regionalised/Unknown NUTS 1,,Not regionalised/Unknown NUTS 1,2,not_regionalised,,,,PLX,,,,False,not_regionalised,PL,PL,,,,,,,7897809214040620045,False,False
+NUTS:PLXX,Not regionalised/Unknown NUTS 2,,Not regionalised/Unknown NUTS 2,3,not_regionalised,,,,PLXX,,,,False,not_regionalised,PL,PL,,,,,,,-1840156863689420747,False,False
+NUTS:PLXXX,Not regionalised/Unknown NUTS 3,,Not regionalised/Unknown NUTS 3,5,not_regionalised,,,,PLXXX,,,,False,not_regionalised,PL,PL,,,,,,,-7973628421718357976,False,False
+NUTS:PLZ,Extra-Regio NUTS 1,,Extra-Regio NUTS 1,2,extra_regio,,,,PLZ,,,,False,extra_regio,PL,PL,,,,,,,3268243111787784112,False,False
+NUTS:PLZZ,Extra-Regio NUTS 2,,Extra-Regio NUTS 2,3,extra_regio,,,,PLZZ,,,,False,extra_regio,PL,PL,,,,,,,-5984962362027216194,False,False
+NUTS:PLZZZ,Extra-Regio NUTS 3,,Extra-Regio NUTS 3,5,extra_regio,,,,PLZZZ,,,,False,extra_regio,PL,PL,,,,,,,-3660966325968929303,False,False
+OECD:A5M,Major five Asia economies,,Major five Asia economies,0,aggregate,,,,,,,,True,,,OECD:A5M,,,,,,,2074124757520968515,False,False
+OECD:EU,European Union (OECD composite),,European Union (OECD composite),0,aggregate,,,,,,,,True,,,OECD:EU,,,,,,,-214018049284947294,False,False
+OECD:G20,G20,,G20,0,aggregate,,,,,,,,True,,,OECD:G20,,,,,,,-2192814513373750015,False,False
+OECD:G4E,Major four European economies,,Major four European economies,0,aggregate,,,,,,,,True,,,OECD:G4E,,,,,,,1978966508418726954,False,False
+OECD:G7,G7,,G7,0,aggregate,,,,,,,,True,,,OECD:G7,,,,,,,8276530165861727758,False,False
+OECD:NAFTA,NAFTA,,NAFTA,0,aggregate,,,,,,,,True,,,OECD:NAFTA,,,,,,,4838398535425179552,False,False
+OECD:OECD,OECD total,,OECD total,0,aggregate,,,,,,,,True,,,OECD:OECD,,,,,,,-6728546095796815344,False,False
+OECD:OECDE,OECD Europe,,OECD Europe,0,aggregate,,,,,,,,True,,,OECD:OECDE,,,,,,,5149088385762488889,False,False
+OECD:OECDXEA,OECD excluding the euro area,,OECD excluding the euro area,0,aggregate,,,,,,,,True,,,OECD:OECDXEA,,,,,,,7788914418040616863,False,False
+PL,Poland,Polska,Polska,1,country,,PL,POL,,,,POL,False,,,PL,,,,,,,-846345215068474944,False,False
+TERC:02,Dolnośląskie,DOLNOŚLĄSKIE,DOLNOŚLĄSKIE,3,wojewodztwo,NUTS:PL5,,,PL51,02,,,False,current,,PL,TERC:02,,województwo,,PL-02,2026-01-01,8717643555604180743,False,False
+TERC:0201,bolesławiecki,bolesławiecki,bolesławiecki,6,powiat,TERC:02,,,,0201,,,False,,,PL,TERC:02,TERC:0201,powiat,,,2026-01-01,-4470488393892231468,False,False
+TERC:0201011,Bolesławiec,Bolesławiec,Bolesławiec,7,gmina,TERC:0201,,,,0201011,,,False,,,PL,TERC:02,TERC:0201,gmina miejska,1,,2026-01-01,6878328925326275671,False,False
+TERC:0201022,Bolesławiec,Bolesławiec,Bolesławiec,7,gmina,TERC:0201,,,,0201022,,,False,,,PL,TERC:02,TERC:0201,gmina wiejska,2,,2026-01-01,-4767293018774385119,False,False
+TERC:04,Kujawsko-pomorskie,KUJAWSKO-POMORSKIE,KUJAWSKO-POMORSKIE,3,wojewodztwo,NUTS:PL6,,,PL61,04,,,False,current,,PL,TERC:04,,województwo,,PL-04,2026-01-01,-5307371586255834808,False,False
+TERC:0461,Bydgoszcz,Bydgoszcz,Bydgoszcz,6,powiat,TERC:04,,,,0461,,,False,,,PL,TERC:04,TERC:0461,miasto na prawach powiatu,,,2026-01-01,-8442282736978176147,False,False
+TERC:0461011,Bydgoszcz,Bydgoszcz,Bydgoszcz,7,gmina,TERC:0461,,,,0461011,,,False,,,PL,TERC:04,TERC:0461,gmina miejska,1,,2026-01-01,7520484880439889374,False,False
+TERC:14,Makroregion województwo mazowieckie,MAZOWIECKIE,MAZOWIECKIE,3,wojewodztwo,PL,,,PL9,14,,,False,current,,PL,TERC:14,,województwo,,PL-14,2026-01-01,5476940811298475433,False,False
+TERC:1434,wołomiński,wołomiński,wołomiński,6,powiat,TERC:14,,,,1434,,,False,,,PL,TERC:14,TERC:1434,powiat,,,2026-01-01,-3169514432764867983,False,False
+TERC:1434152,Jasienica,Jasienica,Jasienica,7,gmina,TERC:1434,,,,1434152,,,False,,,PL,TERC:14,TERC:1434,gmina wiejska,2,,2026-01-01,-964909269733809566,False,False
+TERC:1465,Warszawa,Warszawa,Warszawa,6,powiat,TERC:14,,,,1465,,,False,,,PL,TERC:14,TERC:1465,"miasto stołeczne, na prawach powiatu",,,2026-01-01,-7793228936448979433,False,False
+TERC:1465011,Warszawa,Warszawa,Warszawa,7,gmina,TERC:1465,,,,1465011,,,False,,,PL,TERC:14,TERC:1465,"gmina miejska, miasto stołeczne",1,,2026-01-01,-4688367511209870495,False,False
+TERC:24,Śląskie,ŚLĄSKIE,ŚLĄSKIE,3,wojewodztwo,NUTS:PL2,,,PL22,24,,,False,current,,PL,TERC:24,,województwo,,PL-24,2026-01-01,8333053192548662370,False,False
+TERC:2402,bielski,bielski,bielski,6,powiat,TERC:24,,,,2402,,,False,,,PL,TERC:24,TERC:2402,powiat,,,2026-01-01,5225069960778815596,False,False
+TERC:2402052,Jasienica,Jasienica,Jasienica,7,gmina,TERC:2402,,,,2402052,,,False,,,PL,TERC:24,TERC:2402,gmina wiejska,2,,2026-01-01,-3090594952613340040,False,False
+WB:WLD,World,,World,0,aggregate,,,,,,,WLD,True,,,WB:WLD,,,,,,,-4022228538297068805,False,False
+_T,All areas,Wszystkie obszary,Wszystkie obszary,-1,special,,,,,,,,True,,,_T,,,,,,,2471872299870999288,True,False
+_U,Unknown,Nieznany,Nieznany,-1,special,,,,,,,,False,,,_U,,,,,,,5615455496774898207,True,False
+_X,Unknown or unmatched,Nieznany / niedopasowany,Nieznany / niedopasowany,-1,special,,,,,,,,False,,,_X,,,,,,,297715582348782053,True,False
+_Z,Not applicable,Nie dotyczy,Nie dotyczy,-1,special,,,,,,,,False,,,_Z,,,,,,,-8025757272682065792,True,False
