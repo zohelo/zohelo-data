@@ -51,7 +51,8 @@ instead of adding a new one.
 
 ## Workflows and activities
 
-Exactly six workflows (owner direction, 12 October 2026; branch cleanup added 27 October; batch labels by O47):
+Exactly seven workflows (owner direction, 12 October 2026; branch cleanup added 27 October; batch labels by O47;
+import of the backlog, 27 December):
 
 1. **Pipeline** (`pipeline.yml`) — the fixed dataflow, one job per activity
    (docs/operating.md). Runs only from `main`. Change it only when the dataflow
@@ -69,6 +70,8 @@ Exactly six workflows (owner direction, 12 October 2026; branch cleanup added 27
 
 6. **Batch labels** (`batch-labels.yml`, O47) — bilingual measure names through the Anthropic
    Message Batches API; manual dispatch from `main`.
+7. **Import backlog** (`import-backlog.yml`) — makes the GitHub issues of the approved backlog in
+   `.spec-engine/changes/zohelo-data/`; manual dispatch from `main`.
 
 Shared Pipeline job steps are in `.github/actions/activity/`.
 

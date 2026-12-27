@@ -1,0 +1,68 @@
+name: Import backlog
+
+# Makes one GitHub issue from every entry of the approved backlog (.spec-engine/changes/zohelo-data/03_BACKLOG.json),
+# with the import program of the framework (rutkala/spec-engine-template) at the version dev.yml pins. Issues that
+# exist already are left alone, so a run that stopped is simply started again. The issues get the label line:inbox;
+# nothing works on them yet. Written as the organisation's GitHub App, because the line trusts only its own issues.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: import-backlog
+  cancel-in-progress: false
+
+jobs:
+  import:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      BACKLOG: .spec-engine/changes/zohelo-data/03_BACKLOG.json
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version-file: .node-version
+      - name: Import program of the framework
+        run: |
+          set -euo pipefail
+          commit=$(sed -nE 's/^ *LINE_COMMIT: ([0-9a-f]{40})$/\1/p' .github/workflows/dev.yml)
+          line="$RUNNER_TEMP/line"
+          git init -q "$line"
+          git -C "$line" fetch -q --depth 1 https://github.com/rutkala/spec-engine-template "$commit"
+          git -C "$line" checkout -q FETCH_HEAD
+          cd "$line" && npm ci --ignore-scripts --no-audit --no-fund && npm run build
+      - name: App token
+        id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc  # v3.4.0
+        with:
+          client-id: ${{ vars.ORG_BOT_CLIENT_ID }}
+          private-key: ${{ secrets.ORG_BOT_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: zohelo-data
+          permission-issues: write
+      - name: Import
+        env:
+          APP_TOKEN: ${{ steps.app.outputs.token }}
+          APP_LOGIN: ${{ steps.app.outputs.app-slug }}[bot]
+        run: |
+          set -euo pipefail
+          export LINE_ACCOUNTS="$RUNNER_TEMP/line/agents.json"
+          # One round makes at most 60 issues; the pause keeps the run under GitHub's limits.
+          for round in $(seq 1 10); do
+            [ "$round" = 1 ] || sleep 90
+            result=$(node "$RUNNER_TEMP/line/dist/src/index.js" import "$BACKLOG")
+            echo "$result" | tr '\n' ' ' | sed "s/^/round $round: /"; echo
+            if echo "$result" | grep -qx 'remaining=0'; then
+              echo "::notice title=backlog imported::every entry has its issue"
+              exit 0
+            fi
+          done
+          echo "::error title=backlog import::entries are left; start the workflow again" >&2
+          exit 1
