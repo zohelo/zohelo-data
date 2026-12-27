@@ -1,4 +1,8 @@
-"""The group in which a table stands (OPER-034)."""
+"""The group in which a table stands (OPER-034).
+
+A trial names its groups in the environment variable WAREHOUSE_VARIABLES, the JSON of the dbt variables it builds with,
+for example {"gold_schema": "zz_dev_x"}. `name` is the name of the table, not of the file that builds it.
+"""
 
 from pathlib import Path
 
