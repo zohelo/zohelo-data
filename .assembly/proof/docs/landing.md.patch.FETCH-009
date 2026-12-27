@@ -1,0 +1,19 @@
+diff --git a/docs/landing.md b/docs/landing.md
+index 784f3555..1e065062 100644
+--- a/docs/landing.md
++++ b/docs/landing.md
+@@ -223,7 +223,13 @@ PLG-032.
+   Archive copy. Until then it is skipped. With `reduce`, the Archive holds the reduced bytes and the raw
+   drop is deleted once they are archived, the same as a URL file, whose raw download is never kept.
+ - **Left alone:** a file in `manual/` that no declared file matches, or one outside a `YYYY-MM-DD`
+-  folder, is reported as a warning and never moved, deleted or guessed at.
++  folder, is never moved, deleted or guessed at. The run goes on with the other files and says
++  `not used: "list.json", expected a name like "uokik*.json"`. A web page that was saved under the expected name is
++  refused in the same way: `refused: a web page, not JSON`.
++- **Alert:** these words are kept in `_control/state/own_download_<source>.json` with the state `waiting`, from which
++  the alert for the owner is made. The next run in which every file could be used sets the state to `good`.
++- **Page for the owner:** the part "Own download" of `docs/sources/<source>.md` has three steps: the address to open,
++  the file to take and the folder to put it in.
+ - **`landing: inspect`** lists, per entity, the drops waiting and the newest drop date without reading
+   them (`stale` = a drop is waiting); `landing: verify` is the shared check.
+ - **After the merge of a source on this route** the builder posts the exact download list for the owner

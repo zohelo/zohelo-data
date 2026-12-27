@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import contextlib
+from datetime import UTC, datetime
 import io
 import json
 import os
@@ -12,6 +13,7 @@ from unittest import mock
 
 import pyarrow as pa
 
+from ingestion.common import catalog_budget
 from ops import orphan_files, retire_tables, stored_copy
 from ops.proof.cases import Cases
 from ops.proof.store import Store
@@ -60,7 +62,7 @@ def harm(store: Store, tables: Any) -> None:
 def main() -> int:
     cases = Cases()
     with Store() as store:
-        from ingestion.common.r2 import catalog
+        from ingestion.common.r2 import catalog, storage_client
 
         tables = catalog()
         for name in TABLES:
@@ -68,10 +70,22 @@ def main() -> int:
         store.put("silver.empty", [], schema=DAY)
         tables.create_table("silver.never_filled", schema=DAY)
 
+        now = datetime.now(UTC)
+        catalog_budget.claim_full_build(catalog_budget.R2Store(), now, models=200)
+        words = "a copy waits when today's full build is taken"
+        cases.same("COPY-1", words, found=lambda: _refused("waits for tomorrow"), expected=True)
+        cases.same("COPY-1", "and marks nothing", found=stored_copy.open_copies, expected=[])
+        storage_client().delete_object(Bucket=os.environ["STORAGE_LAKEHOUSE_BUCKET_NAME"], Key=catalog_budget.STATE_KEY)
+
         size = {"tables": 7, "rows": 100}
         cases.same("COPY-1", "all tables are marked", found=lambda: copy("save"), expected=(0, size))
         cases.same("COPY-1", "nothing is lost yet", found=lambda: copy("check")[0], expected=0)
-        cases.same("COPY-1", "a second copy of the same name is refused", found=_refused, expected=True)
+        cases.same(
+            "COPY-1",
+            "a second copy of the same name is refused",
+            found=lambda: _refused("exists already"),
+            expected=True,
+        )
 
         harm(store, tables)
         code, seen = copy("check")
@@ -100,14 +114,19 @@ def main() -> int:
         cases.same("COPY-5", "no copy is open", found=stored_copy.open_copies, expected=[])
         marks = {mark for name in TABLES for mark in tables.load_table(name).metadata.refs}
         cases.same("COPY-5", "only the main branch is left", found=marks, expected={"main"})
+        with mock.patch.object(stored_copy, "state", side_effect=OSError("cut off")), contextlib.suppress(OSError):
+            copy("save")
+        cases.same(
+            "COPY-5", "a copy that broke off is ended too", found=lambda: copy("end")[1], expected={"tags_removed": 1}
+        )
     return cases.end()
 
 
-def _refused() -> bool:
+def _refused(why: str) -> bool:
     try:
         copy("save")
     except SystemExit as fault:
-        return "exists already" in str(fault)
+        return why in str(fault)
     return False
 
 

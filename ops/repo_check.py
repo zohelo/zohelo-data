@@ -48,6 +48,7 @@ ROOT_ALLOWED = {
 WORKFLOWS = [
     "batch-labels.yml",
     "branch-cleanup.yml",
+    "build.yml",
     "deploy-portal.yml",
     "dev.yml",
     "import-backlog.yml",
@@ -79,6 +80,7 @@ FORBIDDEN_SUFFIXES = {
 # Where a data file is committed: code lists (seeds, rows per source, rules of the parts), and stored samples of proofs.
 CODE_LISTS = (
     ".assembly/agreed/",
+    ".assembly/proof/warehouse/",  # finished lists that wait for the issue they belong to
     "ops/access/",
     "warehouse/clean_rules/",
     "warehouse/dimension_lists/",

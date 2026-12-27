@@ -1,0 +1,31 @@
+diff --git a/docs/sources/uokik_decisions.md b/docs/sources/uokik_decisions.md
+index 80d8c261..934a3ead 100644
+--- a/docs/sources/uokik_decisions.md
++++ b/docs/sources/uokik_decisions.md
+@@ -5,13 +5,20 @@
+ 2026 (Dev runs 45814788158 to 45838779384, 45922861093, 45924755912; O44: never gone around), so the owner exports the
+ index by hand and Landing never contacts the host.
+ 
++## Own download
++
++1. Open this address in a browser:
++   <https://decyzje.uokik.gov.pl/bp/dec_prez.nsf/WWW-wszystkie?ReadViewEntries&OutputFormat=JSON&ExpandView&Start=1&Count=30000>
++2. Save the answer unchanged as `uokik_2026.json`, with the year of the download. It begins with `{`; when it begins
++   with `<`, the page did not give the data, so try again later.
++3. Put the file into the folder `01_landing/uokik_decisions/manual/<YYYY-MM-DD>/` of the private Landing bucket. The
++   date is the day of the download; every download gets a new folder.
++
++## Route and contents
++
+ Route: the database of decisions of the President of UOKiK, https://decyzje.uokik.gov.pl/bp/dec_prez.nsf, a Lotus
+-Domino database. The owner opens its view `WWW-wszystkie` as JSON in a browser, in one request:
+-`https://decyzje.uokik.gov.pl/bp/dec_prez.nsf/WWW-wszystkie?ReadViewEntries&OutputFormat=JSON&ExpandView&Start=1&Count=30000`
+-(30 Nov 2026: decision years 2000-2026, 22,597 entries = 12 subject-area categories, 216 year rows, 22,369 decision entries), saves the answer
+-unchanged and uploads it to the private Landing bucket as
+-`01_landing/uokik_decisions/manual/<YYYY-MM-DD>/uokik.json` (the date of the export; a new folder per export, never
+-over an older one). Then `landing: extract` and the dataflow are dispatched by hand; there is no schedule. A few
++Domino database. The file is its view `WWW-wszystkie`, taken in one request (30 Nov 2026: decision years 2000-2026,
++22,597 entries = 12 subject-area categories, 216 year rows, 22,369 decision entries). After the upload `landing: extract` and the dataflow are dispatched by hand; there is no schedule. A few
+ exports a year, at the owner's choice. The first export (30 Nov 2026) was uploaded to
+ `01_landing/uokik_decisions/snapshot/data/uokik.json`, outside the drop folder: it is copied once to
+ `manual/2026-11-30/uokik.json` before the first `landing: extract`, and deleted when the Archive holds the landed copy.

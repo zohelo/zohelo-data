@@ -1,0 +1,24 @@
+# Why we may hold data about persons, and which fields are removed before a file is stored (ACCESS-003).
+# persons_removed: names of columns (CSV) or keys at any depth (JSON). A name with "?" at the end may be missing in a
+# file; every other one must be found, or the file is not stored. persons_kept: names of persons that stay.
+sejm:
+  persons_reason: Members of parliament hold public office; their names, clubs and votes belong to the office.
+  persons_removed: [birthDate, birthLocation, educationLevel, email, "profession?", "secondName?", "waiverDesc?"]
+  persons_kept: [firstName, lastName]
+senat:
+  persons_reason: Senators hold public office; their names, clubs and votes belong to the office.
+  persons_removed: []
+  persons_kept: [name, senator_name]
+ceidg:
+  persons_reason: Only counts of entries are held; the sample entry of an answer is a sole trader and is removed.
+  persons_removed: [firmy]
+  persons_kept: []
+ms_krs:
+  persons_reason: Only facts about the organisation are held; members of its bodies, partners and proxies are removed.
+  persons_removed: [dzial2, "wspolnicySpzoo?", "jedynyAkcjonariusz?", "komitetZalozycielski?", "dzial4?", "dzial5?", "likwidatorzy?",
+    "otwarcieLikwidacji?", "informacjaORozwiazaniuUniewaznieniu?"]
+  persons_kept: []
+nfz_contracts:
+  persons_reason: Contracts of a public body; providers who are natural persons are known only by the code of NFZ.
+  persons_removed: []
+  persons_kept: []

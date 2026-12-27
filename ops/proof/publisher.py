@@ -14,8 +14,8 @@ called through the module `time`) runs only while somebody sleeps.
 
 from __future__ import annotations
 
-from collections.abc import Callable
-from contextlib import AbstractContextManager
+from collections.abc import Callable, Iterator
+from contextlib import AbstractContextManager, contextmanager
 import io
 import itertools
 import threading
@@ -143,3 +143,13 @@ class Publisher(AbstractContextManager["Publisher"]):
 
 def _text(value: Any) -> str:
     return value.decode("latin-1") if isinstance(value, bytes) else str(value)
+
+
+@contextmanager
+def rules_of(source: str) -> Iterator[None]:
+    """The rules of ingestion/to_landing/patterns/http.py for this source, as long as the block runs."""
+    from ingestion.to_landing.patterns import http
+
+    with mock.patch.object(requests.Session, "send", requests.Session.send):
+        http.enforce(source)
+        yield
