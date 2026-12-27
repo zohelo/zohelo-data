@@ -2,132 +2,133 @@
 
 Made by script on 26 December 2026 from 212 open issues and 29 drafts of 23 December. The script stops when an issue has no fate, so none is left out.
 
-- 118 are covered: new issues of 03_BACKLOG.json do the work. The old issue is closed when the last of them is merged.
+- 118 are covered: new issues of 03_BACKLOG.json do the work. 84 of them, old plans, were closed on 27 December 2026 after the owner said yes, each with a comment that names the new GitHub issues.
+- 34 of the 118 stay open. 31 failure alerts and the security alert #3580 close when their problem is solved. #2217 (14 measures without a row in the list of datasets) and #2564 (nothing compares the accessibility program of the three repositories) also stay, because no new issue covers them fully.
 - 94 were closed on 26 December 2026 after the owner said yes, each with the reason beside it.
 - None is kept beside the new backlog.
 
 ## Covered by new issues
 
-| Open issue | Title | New issues | Remark |
-|---|---|---|---|
-| #316 | Eurostat [GL-001] | SRC-005, PORT-005, OPER-010 | A container for one source. The share of the source in Gold, its page and its days without a person now show the state |
-| #317 | GUS BDL [PLS-001] | SRC-005, PORT-005, OPER-010 | A container for one source. The share of the source in Gold, its page and its days without a person now show the state |
-| #318 | GUS DBW [PLS-002] | SRC-005, PORT-005, OPER-010 | A container for one source. The share of the source in Gold, its page and its days without a person now show the state |
-| #319 | NBP [PLG-001] | SRC-005, PORT-005, OPER-010 | A container for one source. The share of the source in Gold, its page and its days without a person now show the state |
-| #320 | World Bank WDI [GL-005] | SRC-005, PORT-005, OPER-010 | A container for one source. The share of the source in Gold, its page and its days without a person now show the state |
-| #321 | GUS TERYT [PLS-007] | SRC-005, PORT-005, OPER-010 | A container for one source. The share of the source in Gold, its page and its days without a person now show the state |
-| #322 | GUGiK PRG [PL-ENV-001] | SRC-005, PORT-005, OPER-010 | A container for one source. The share of the source in Gold, its page and its days without a person now show the state |
-| #323 | GLEIF [CD-015] | SRC-005, PORT-005, OPER-010 | A container for one source. The share of the source in Gold, its page and its days without a person now show the state |
-| #324 | MF VAT white list [PLG-011] | SRC-005, PORT-005, OPER-010 | A container for one source. The share of the source in Gold, its page and its days without a person now show the state |
-| #1046 | Sources · A International statistics | SRC-006 | A container of sources by family. The register of sources holds them, and one ordered list says what comes next |
-| #1047 | Sources · B Polish official statistics | SRC-006 | A container of sources by family. The register of sources holds them, and one ordered list says what comes next |
-| #1050 | Sources · C Central banks & supervisors | SRC-006 | A container of sources by family. The register of sources holds them, and one ordered list says what comes next |
-| #1051 | Sources · D Public finance & procurement | SRC-006 | A container of sources by family. The register of sources holds them, and one ordered list says what comes next |
-| #1052 | Sources · E Registers & reference data | SRC-006 | A container of sources by family. The register of sources holds them, and one ordered list says what comes next |
-| #1053 | Sources · F Law, politics & justice | SRC-006 | A container of sources by family. The register of sources holds them, and one ordered list says what comes next |
-| #1054 | Sources · G Environment, energy & geospatial | SRC-006 | A container of sources by family. The register of sources holds them, and one ordered list says what comes next |
-| #1055 | Sources · H Transport & mobility | SRC-006 | A container of sources by family. The register of sources holds them, and one ordered list says what comes next |
-| #1056 | Sources · I Markets & corporate disclosures | SRC-006 | A container of sources by family. The register of sources holds them, and one ordered list says what comes next |
-| #1057 | Sources · J Platforms, media & knowledge | SRC-006 | A container of sources by family. The register of sources holds them, and one ordered list says what comes next |
-| #1070 | Release-aware scheduling | SRC-001, SRC-002, OPER-018 |  |
-| #1071 | Metadata catalogue v1 | KPI-002, CAT-001, CAT-005 |  |
-| #1072 | Generated semantic manifest | KPI-002, CAT-001 | The lists are made from one place |
-| #1076 | Silver and Gold data-quality audit | QUAL-006 |  |
-| #1078 | Repo hygiene and security baseline | ACCESS-004 |  |
-| #1080 | Usage and quota monitoring | STORE-002, STORE-003 |  |
-| #1081 | Catalogue, lineage and runs pages | CAT-006, CAT-002, CAT-007, PORT-018, PORT-005 |  |
-| #1082 | Design shell adoption | PORT-002, PORT-014 | The screens approved on 26 December 2026 take the place of the old look |
-| #1084 | Published layer v1 | QUAL-008, CAT-001, CAT-005, CAT-010, PUBL-006, PORT-011, PORT-012, PORT-013 |  |
-| #1099 | Catalogue tables built in gold | FACTS-007, FACTS-008, CAT-004, CAT-001, CAT-005, CAT-010 |  |
-| #1100 | Source themes mapped to domains | DIM-006 |  |
-| #1101 | 40 KPIs published across ≥ 8 domains | KPI-008, KPI-009, KPI-010, KPI-011, KPI-013 |  |
-| #1109 | Independent value audit | QUAL-006 |  |
-| #1110 | Automated quality checks in the build | QUAL-001, DOCS-003, DOCS-012 |  |
-| #1117 | Repository rules and policies | DOCS-003 |  |
-| #1121 | Monthly usage report | STORE-002 |  |
-| #1123 | Lineage view | CAT-002, CAT-007 |  |
-| #1124 | Runs page | OPER-004, OPER-006, OPER-005, PORT-004 |  |
-| #1125 | Portal shell on the design system | PORT-002, PORT-014 | The screens approved on 26 December 2026 take the place of the old look |
-| #1136 | GLEIF · Data portal release | PORT-005 | One page per source replaces a check by hand |
-| #1146 | Eurostat · Gold | FACTS-004, SRC-005 | Every series is in Gold or has a written reason, counted per source |
-| #1147 | Eurostat · Semantic | KPI-002, KPI-013 | A KPI is complete or a draft, and a script decides what is published |
-| #1148 | Eurostat · Data portal release | PORT-005 | One page per source replaces a check by hand |
-| #1153 | World Bank WDI · Gold | FACTS-004, SRC-005 | Every series is in Gold or has a written reason, counted per source |
-| #1154 | World Bank WDI · Semantic | KPI-002, KPI-013 | A KPI is complete or a draft, and a script decides what is published |
-| #1155 | World Bank WDI · Data portal release | PORT-005 | One page per source replaces a check by hand |
-| #1160 | GUGiK PRG · Gold | FACTS-004, SRC-005 | Every series is in Gold or has a written reason, counted per source |
-| #1161 | GUGiK PRG · Data portal release | PORT-005 | One page per source replaces a check by hand |
-| #1162 | NBP · Source review | ACCESS-005 | Terms stand in one list |
-| #1166 | NBP · Gold | FACTS-004, SRC-005 | Every series is in Gold or has a written reason, counted per source |
-| #1167 | NBP · Semantic | KPI-002, KPI-013 | A KPI is complete or a draft, and a script decides what is published |
-| #1168 | NBP · Data portal release | PORT-005 | One page per source replaces a check by hand |
-| #1173 | MF VAT white list · Data portal release | PORT-005 | One page per source replaces a check by hand |
-| #1176 | GUS BDL · Ingestion (Landing) | FETCH-010, FETCH-012 | Long first loads go on where they stopped and are complete only when nothing is missing |
-| #1177 | GUS BDL · Schedule | FETCH-012, OPER-003 | The switch to the normal schedule follows when the first load is complete. Weekly, not daily, as decided earlier |
-| #1178 | GUS BDL · Gold | FACTS-004, SRC-005 | Every series is in Gold or has a written reason, counted per source |
-| #1179 | GUS BDL · Semantic | KPI-002, KPI-013 | A KPI is complete or a draft, and a script decides what is published |
-| #1180 | GUS BDL · Data portal release | PORT-005 | One page per source replaces a check by hand |
-| #1184 | GUS DBW · Schedule | OPER-010, OPER-007 | Good runs in a row are counted by script |
-| #1185 | GUS DBW · Gold | FACTS-004, SRC-005 | Every series is in Gold or has a written reason, counted per source |
-| #1186 | GUS DBW · Semantic | KPI-002, KPI-013 | A KPI is complete or a draft, and a script decides what is published |
-| #1187 | GUS DBW · Data portal release | PORT-005 | One page per source replaces a check by hand |
-| #1192 | GUS TERYT · Gold | FACTS-004, SRC-005 | Every series is in Gold or has a written reason, counted per source |
-| #1193 | GUS TERYT · Data portal release | PORT-005 | One page per source replaces a check by hand |
-| #1201 | Geography matched by code tables | DIM-001, DIM-002, DIM-017, DIM-008 |  |
-| #1566 | Ask the owner for squash-only merges and required checks | DOCS-003 |  |
-| #1583 | Ask NBP to confirm the reuse terms of its rates | SRC-007, ACCESS-005 | The question to NBP is one entry in the list of permissions to ask for |
-| #1584 | Complete the register review of NBP | ACCESS-005 | Terms stand in one list |
-| #1588 | Confirm the BDL initial load is complete | FETCH-012, FETCH-010 | A first load is complete only when a script finds nothing missing |
-| #1589 | Switch BDL to the steady-state daily schedule | FETCH-012, OPER-003 | The switch to the normal schedule follows when the first load is complete. Weekly, not daily, as decided earlier |
-| #1590 | Confirm green scheduled GUS BDL runs | OPER-010, OPER-007 | Good runs in a row are counted by script |
-| #1592 | Confirm green scheduled GUS DBW runs | OPER-010, OPER-007 | Good runs in a row are counted by script |
-| #2217 | Test that every dim_measure dataset_key exists in dim_dataset | SRC-005, FACTS-005 |  |
-| #2515 | Publish the KPIs deaths and employment_rate | KPI-008, KPI-009, KPI-010, KPI-011, KPI-013 |  |
-| #2516 | Publish the KPIs population_density and live_births | KPI-008, KPI-009, KPI-010, KPI-011, KPI-013 |  |
-| #2517 | Publish the KPIs average_gross_wage and dwellings_completed | KPI-008, KPI-009, KPI-010, KPI-011, KPI-013 |  |
-| #2564 | Shared a11y runner has no drift check across the three repos | PORT-014 |  |
-| #2731 | Keep first-release values of headline series (vintages) | KITS-003, KITS-005, KITS-001, KITS-002, KITS-008, STORE-001 |  |
-| #2816 | Publishing: per-series licence and attribution for share-alike sources (UNESCO UIS, CC BY-SA 4.0) | ACCESS-009 |  |
-| #2942 | Pipeline failed: eea · full dataflow: landing → bronze → silver → gold → portal | FETCH-006, OPER-009 | The publisher did not answer on the last run. The new rule: hold after 3 weeks, one alert per publisher |
-| #2991 | Senate data: build Landing → Gold under a web-route decision (PLG-025) | FACTS-012, FACTS-013 | Votes and sitting days of the Senate are in the tables for both chambers. The source itself stays parked until the Senate gives permission |
-| #3133 | R2 Class B reads: Landing receipts are read in full several times per run (GUS BDL about the whole bill) | FETCH-003, STORE-002, STORE-005 |  |
-| #3580 | Security alert: glob (medium) | ACCESS-004, PORT-009 |  |
-| #3649 | Gold redesign P3: combination dimensions replace breakdown_json, sex and age promotion maps | DIM-009, DIM-010, DIM-011, DIM-012, DIM-020, DIM-021, DIM-022, FACTS-007, FACTS-008 |  |
-| #3654 | Pipeline failed: sdds_calendar · full dataflow: landing → bronze → silver → gold → portal | FETCH-013 | The publisher changed the name of the file. The new name is an example in the issue |
-| #3656 | Pipeline failed: eea · landing: inspect | FETCH-006, OPER-009 | The publisher did not answer on the last run. The new rule: hold after 3 weeks, one alert per publisher |
-| #3661 | Coverage audit: every ready source in Bronze, Silver and Gold (9 Dec 2026) | SRC-005, FACTS-004, SRC-003, FETCH-009 |  |
-| #3665 | Gold redesign P4: subject-area facts per frequency | CLEAN-004, FACTS-004, FACTS-012, FACTS-013, FACTS-014, FACTS-015, FACTS-016, FACTS-017, FACTS-018, FACTS-019, FACTS-020, FACTS-021, FACTS-022 |  |
-| #3667 | Pipeline failed: gus_psr2020 · gold: observations | OPER-007, QUAL-003 | Stopped by hand on 22 December or on 9 December, not broken by the source. No later run yet in the 1,000 newest runs |
-| #3673 | Pipeline failed: companies_house · full dataflow: landing → bronze → silver → gold → portal | FETCH-008 | One broken line (52 fields, not 55) stops a file of millions of lines |
-| #3693 | Pipeline failed: knf_pensions · full dataflow: landing → bronze → silver → gold → portal | FETCH-006, OPER-009 | The publisher did not answer on the last run. The new rule: hold after 3 weeks, one alert per publisher |
-| #3697 | R2 cost-cap plan | STORE-002, STORE-003, OPER-011 | The limit that stops loading is built; what is left is the report by cause |
-| #3725 | Silver: add duplicate checks and grain descriptions where missing | CLEAN-001, CLEAN-003, CLEAN-010, CLEAN-011, FACTS-009 |  |
-| #3733 | Gold: derive a KPI's draft / published status by script | KPI-013, KPI-014 |  |
-| #3764 | Pipeline failed: gugik_bdot10k · full dataflow: landing → bronze → silver → gold → portal | FETCH-006, OPER-009 | The publisher did not answer on the last run. The new rule: hold after 3 weeks, one alert per publisher |
-| #3765 | Pipeline failed: knf_warnings · full dataflow: landing → bronze → silver → gold → portal | FETCH-006, OPER-009 | The publisher did not answer on the last run. The new rule: hold after 3 weeks, one alert per publisher |
-| #3766 | Pipeline failed: mf_biala_lista · full dataflow: landing → bronze → silver → gold → portal | FETCH-006, OPER-009 | The publisher did not answer on the last run. The new rule: hold after 3 weeks, one alert per publisher |
-| #3767 | Pipeline failed: gugik_egib · full dataflow: landing → bronze → silver → gold → portal | FETCH-006, OPER-009 | The publisher did not answer on the last run. The new rule: hold after 3 weeks, one alert per publisher |
-| #3768 | Pipeline failed: gugik_nmt · full dataflow: landing → bronze → silver → gold → portal | FETCH-006, OPER-009 | The publisher did not answer on the last run. The new rule: hold after 3 weeks, one alert per publisher |
-| #3769 | Pipeline failed: gugik_orto · full dataflow: landing → bronze → silver → gold → portal | FETCH-006, OPER-009 | The publisher did not answer on the last run. The new rule: hold after 3 weeks, one alert per publisher |
-| #3771 | Pipeline failed: knf_banking · full dataflow: landing → bronze → silver → gold → portal | FETCH-006, OPER-009 | The publisher did not answer on the last run. The new rule: hold after 3 weeks, one alert per publisher |
-| #3772 | Pipeline failed: pzh_epimeld · full dataflow: landing → bronze → silver → gold → portal | FETCH-006, OPER-009 | The publisher did not answer on the last run. The new rule: hold after 3 weeks, one alert per publisher |
-| #3773 | Pipeline failed: unece · full dataflow: landing → bronze → silver → gold → portal | FETCH-006, OPER-009 | The publisher did not answer on the last run. The new rule: hold after 3 weeks, one alert per publisher |
-| #3780 | Pipeline failed: ted_notices · full dataflow: landing → bronze → silver → gold → portal | FETCH-011 | The list changes while it is read: 440 notices, 439 different |
-| #3784 | Pipeline failed: sejm · full dataflow: landing → bronze → silver → gold → portal | OPER-007, QUAL-003 | Stopped by hand on 22 December or on 9 December, not broken by the source. No later run yet in the 1,000 newest runs |
-| #3785 | Pipeline failed: gddkia_mop · full dataflow: landing → bronze → silver → gold → portal | FETCH-006, OPER-009 | The publisher did not answer on the last run. The new rule: hold after 3 weeks, one alert per publisher |
-| #3789 | Pipeline failed: mrpips_unemployment · full dataflow: landing → bronze → silver → gold → portal | FETCH-005, SRC-003 | robots.txt closes the page. The source waits with a state of its own; you choose later between an own download and parking |
-| #3791 | Pipeline failed: sw_statistics · full dataflow: landing → bronze → silver → gold → portal | FETCH-004 | The certificate of the publisher cannot be checked |
-| #3793 | Pipeline failed: mf_treasury_debt · full dataflow: landing → bronze → silver → gold → portal | FETCH-006, OPER-009 | The publisher did not answer on the last run. The new rule: hold after 3 weeks, one alert per publisher |
-| #3794 | Pipeline failed: kprm_work_list · full dataflow: landing → bronze → silver → gold → portal | FETCH-006, OPER-009 | The publisher did not answer on the last run. The new rule: hold after 3 weeks, one alert per publisher |
-| #3803 | Pipeline failed: radon · full dataflow: landing → bronze → silver → gold → portal | OPER-007, QUAL-003 | Stopped by hand on 22 December or on 9 December, not broken by the source. No later run yet in the 1,000 newest runs |
-| #3804 | Pipeline failed: nfz_waiting_times · full dataflow: landing → bronze → silver → gold → portal | OPER-007, QUAL-003 | Stopped by hand on 22 December or on 9 December, not broken by the source. No later run yet in the 1,000 newest runs |
-| #3809 | Pipeline failed: bis · full dataflow: landing → bronze → silver → gold → portal | FETCH-006, OPER-009 | The publisher did not answer on the last run. The new rule: hold after 3 weeks, one alert per publisher |
-| #3820 | Pipeline failed: cez_registers · full dataflow: landing → bronze → silver → gold → portal | FETCH-006, OPER-009 | The publisher did not answer on the last run. The new rule: hold after 3 weeks, one alert per publisher |
-| #3863 | Pipeline failed: scheduler · schedule | OPER-007, QUAL-003 | Stopped by hand on 22 December or on 9 December, not broken by the source. No later run yet in the 1,000 newest runs |
-| #3866 | Pipeline failed: knf_espi · full dataflow: landing → bronze → silver → gold → portal | OPER-007, QUAL-003 | Stopped by hand on 22 December or on 9 December, not broken by the source. No later run yet in the 1,000 newest runs |
-| #3867 | Pipeline failed: mf_state_budget · full dataflow: landing → bronze → silver → gold → portal | OPER-007, QUAL-003 | Stopped by hand on 22 December. The error in its program was mended in PR 3878. No run since |
-| #3883 | Pipeline failed: scheduler · heartbeat | OPER-008 | The watch over the schedule failed on 23 December |
-| #3893 | Pipeline failed: cepik · full dataflow: landing → bronze → silver → gold → portal | FETCH-006, OPER-009 | The publisher did not answer on the last run. The new rule: hold after 3 weeks, one alert per publisher |
+| Old issue | Title | New issues | Remark | State |
+|---|---|---|---|---|
+| #316 | Eurostat [GL-001] | SRC-005, PORT-005, OPER-010 | A container for one source. The share of the source in Gold, its page and its days without a person now show the state | closed 27 December |
+| #317 | GUS BDL [PLS-001] | SRC-005, PORT-005, OPER-010 | A container for one source. The share of the source in Gold, its page and its days without a person now show the state | closed 27 December |
+| #318 | GUS DBW [PLS-002] | SRC-005, PORT-005, OPER-010 | A container for one source. The share of the source in Gold, its page and its days without a person now show the state | closed 27 December |
+| #319 | NBP [PLG-001] | SRC-005, PORT-005, OPER-010 | A container for one source. The share of the source in Gold, its page and its days without a person now show the state | closed 27 December |
+| #320 | World Bank WDI [GL-005] | SRC-005, PORT-005, OPER-010 | A container for one source. The share of the source in Gold, its page and its days without a person now show the state | closed 27 December |
+| #321 | GUS TERYT [PLS-007] | SRC-005, PORT-005, OPER-010 | A container for one source. The share of the source in Gold, its page and its days without a person now show the state | closed 27 December |
+| #322 | GUGiK PRG [PL-ENV-001] | SRC-005, PORT-005, OPER-010 | A container for one source. The share of the source in Gold, its page and its days without a person now show the state | closed 27 December |
+| #323 | GLEIF [CD-015] | SRC-005, PORT-005, OPER-010 | A container for one source. The share of the source in Gold, its page and its days without a person now show the state | closed 27 December |
+| #324 | MF VAT white list [PLG-011] | SRC-005, PORT-005, OPER-010 | A container for one source. The share of the source in Gold, its page and its days without a person now show the state | closed 27 December |
+| #1046 | Sources · A International statistics | SRC-006 | A container of sources by family. The register of sources holds them, and one ordered list says what comes next | closed 27 December |
+| #1047 | Sources · B Polish official statistics | SRC-006 | A container of sources by family. The register of sources holds them, and one ordered list says what comes next | closed 27 December |
+| #1050 | Sources · C Central banks & supervisors | SRC-006 | A container of sources by family. The register of sources holds them, and one ordered list says what comes next | closed 27 December |
+| #1051 | Sources · D Public finance & procurement | SRC-006 | A container of sources by family. The register of sources holds them, and one ordered list says what comes next | closed 27 December |
+| #1052 | Sources · E Registers & reference data | SRC-006 | A container of sources by family. The register of sources holds them, and one ordered list says what comes next | closed 27 December |
+| #1053 | Sources · F Law, politics & justice | SRC-006 | A container of sources by family. The register of sources holds them, and one ordered list says what comes next | closed 27 December |
+| #1054 | Sources · G Environment, energy & geospatial | SRC-006 | A container of sources by family. The register of sources holds them, and one ordered list says what comes next | closed 27 December |
+| #1055 | Sources · H Transport & mobility | SRC-006 | A container of sources by family. The register of sources holds them, and one ordered list says what comes next | closed 27 December |
+| #1056 | Sources · I Markets & corporate disclosures | SRC-006 | A container of sources by family. The register of sources holds them, and one ordered list says what comes next | closed 27 December |
+| #1057 | Sources · J Platforms, media & knowledge | SRC-006 | A container of sources by family. The register of sources holds them, and one ordered list says what comes next | closed 27 December |
+| #1070 | Release-aware scheduling | SRC-001, SRC-002, OPER-018 |  | closed 27 December |
+| #1071 | Metadata catalogue v1 | KPI-002, CAT-001, CAT-005 |  | closed 27 December |
+| #1072 | Generated semantic manifest | KPI-002, CAT-001 | The lists are made from one place | closed 27 December |
+| #1076 | Silver and Gold data-quality audit | QUAL-006 |  | closed 27 December |
+| #1078 | Repo hygiene and security baseline | ACCESS-004 |  | closed 27 December |
+| #1080 | Usage and quota monitoring | STORE-002, STORE-003 |  | closed 27 December |
+| #1081 | Catalogue, lineage and runs pages | CAT-006, CAT-002, CAT-007, PORT-018, PORT-005 |  | closed 27 December |
+| #1082 | Design shell adoption | PORT-002, PORT-014 | The screens approved on 26 December 2026 take the place of the old look | closed 27 December |
+| #1084 | Published layer v1 | QUAL-008, CAT-001, CAT-005, CAT-010, PUBL-006, PORT-011, PORT-012, PORT-013 |  | closed 27 December |
+| #1099 | Catalogue tables built in gold | FACTS-007, FACTS-008, CAT-004, CAT-001, CAT-005, CAT-010 |  | closed 27 December |
+| #1100 | Source themes mapped to domains | DIM-006 |  | closed 27 December |
+| #1101 | 40 KPIs published across ≥ 8 domains | KPI-008, KPI-009, KPI-010, KPI-011, KPI-013 |  | closed 27 December |
+| #1109 | Independent value audit | QUAL-006 |  | closed 27 December |
+| #1110 | Automated quality checks in the build | QUAL-001, DOCS-003, DOCS-012 |  | closed 27 December |
+| #1117 | Repository rules and policies | DOCS-003 |  | closed 27 December |
+| #1121 | Monthly usage report | STORE-002 |  | closed 27 December |
+| #1123 | Lineage view | CAT-002, CAT-007 |  | closed 27 December |
+| #1124 | Runs page | OPER-004, OPER-006, OPER-005, PORT-004 |  | closed 27 December |
+| #1125 | Portal shell on the design system | PORT-002, PORT-014 | The screens approved on 26 December 2026 take the place of the old look | closed 27 December |
+| #1136 | GLEIF · Data portal release | PORT-005 | One page per source replaces a check by hand | closed 27 December |
+| #1146 | Eurostat · Gold | FACTS-004, SRC-005 | Every series is in Gold or has a written reason, counted per source | closed 27 December |
+| #1147 | Eurostat · Semantic | KPI-002, KPI-013 | A KPI is complete or a draft, and a script decides what is published | closed 27 December |
+| #1148 | Eurostat · Data portal release | PORT-005 | One page per source replaces a check by hand | closed 27 December |
+| #1153 | World Bank WDI · Gold | FACTS-004, SRC-005 | Every series is in Gold or has a written reason, counted per source | closed 27 December |
+| #1154 | World Bank WDI · Semantic | KPI-002, KPI-013 | A KPI is complete or a draft, and a script decides what is published | closed 27 December |
+| #1155 | World Bank WDI · Data portal release | PORT-005 | One page per source replaces a check by hand | closed 27 December |
+| #1160 | GUGiK PRG · Gold | FACTS-004, SRC-005 | Every series is in Gold or has a written reason, counted per source | closed 27 December |
+| #1161 | GUGiK PRG · Data portal release | PORT-005 | One page per source replaces a check by hand | closed 27 December |
+| #1162 | NBP · Source review | ACCESS-005 | Terms stand in one list | closed 27 December |
+| #1166 | NBP · Gold | FACTS-004, SRC-005 | Every series is in Gold or has a written reason, counted per source | closed 27 December |
+| #1167 | NBP · Semantic | KPI-002, KPI-013 | A KPI is complete or a draft, and a script decides what is published | closed 27 December |
+| #1168 | NBP · Data portal release | PORT-005 | One page per source replaces a check by hand | closed 27 December |
+| #1173 | MF VAT white list · Data portal release | PORT-005 | One page per source replaces a check by hand | closed 27 December |
+| #1176 | GUS BDL · Ingestion (Landing) | FETCH-010, FETCH-012 | Long first loads go on where they stopped and are complete only when nothing is missing | closed 27 December |
+| #1177 | GUS BDL · Schedule | FETCH-012, OPER-003 | The switch to the normal schedule follows when the first load is complete. Weekly, not daily, as decided earlier | closed 27 December |
+| #1178 | GUS BDL · Gold | FACTS-004, SRC-005 | Every series is in Gold or has a written reason, counted per source | closed 27 December |
+| #1179 | GUS BDL · Semantic | KPI-002, KPI-013 | A KPI is complete or a draft, and a script decides what is published | closed 27 December |
+| #1180 | GUS BDL · Data portal release | PORT-005 | One page per source replaces a check by hand | closed 27 December |
+| #1184 | GUS DBW · Schedule | OPER-010, OPER-007 | Good runs in a row are counted by script | closed 27 December |
+| #1185 | GUS DBW · Gold | FACTS-004, SRC-005 | Every series is in Gold or has a written reason, counted per source | closed 27 December |
+| #1186 | GUS DBW · Semantic | KPI-002, KPI-013 | A KPI is complete or a draft, and a script decides what is published | closed 27 December |
+| #1187 | GUS DBW · Data portal release | PORT-005 | One page per source replaces a check by hand | closed 27 December |
+| #1192 | GUS TERYT · Gold | FACTS-004, SRC-005 | Every series is in Gold or has a written reason, counted per source | closed 27 December |
+| #1193 | GUS TERYT · Data portal release | PORT-005 | One page per source replaces a check by hand | closed 27 December |
+| #1201 | Geography matched by code tables | DIM-001, DIM-002, DIM-017, DIM-008 |  | closed 27 December |
+| #1566 | Ask the owner for squash-only merges and required checks | DOCS-003 |  | closed 27 December |
+| #1583 | Ask NBP to confirm the reuse terms of its rates | SRC-007, ACCESS-005 | The question to NBP is one entry in the list of permissions to ask for | closed 27 December |
+| #1584 | Complete the register review of NBP | ACCESS-005 | Terms stand in one list | closed 27 December |
+| #1588 | Confirm the BDL initial load is complete | FETCH-012, FETCH-010 | A first load is complete only when a script finds nothing missing | closed 27 December |
+| #1589 | Switch BDL to the steady-state daily schedule | FETCH-012, OPER-003 | The switch to the normal schedule follows when the first load is complete. Weekly, not daily, as decided earlier | closed 27 December |
+| #1590 | Confirm green scheduled GUS BDL runs | OPER-010, OPER-007 | Good runs in a row are counted by script | closed 27 December |
+| #1592 | Confirm green scheduled GUS DBW runs | OPER-010, OPER-007 | Good runs in a row are counted by script | closed 27 December |
+| #2217 | Test that every dim_measure dataset_key exists in dim_dataset | SRC-005, FACTS-005 |  | open |
+| #2515 | Publish the KPIs deaths and employment_rate | KPI-008, KPI-009, KPI-010, KPI-011, KPI-013 |  | closed 27 December |
+| #2516 | Publish the KPIs population_density and live_births | KPI-008, KPI-009, KPI-010, KPI-011, KPI-013 |  | closed 27 December |
+| #2517 | Publish the KPIs average_gross_wage and dwellings_completed | KPI-008, KPI-009, KPI-010, KPI-011, KPI-013 |  | closed 27 December |
+| #2564 | Shared a11y runner has no drift check across the three repos | PORT-014 |  | open |
+| #2731 | Keep first-release values of headline series (vintages) | KITS-003, KITS-005, KITS-001, KITS-002, KITS-008, STORE-001 |  | closed 27 December |
+| #2816 | Publishing: per-series licence and attribution for share-alike sources (UNESCO UIS, CC BY-SA 4.0) | ACCESS-009 |  | closed 27 December |
+| #2942 | Pipeline failed: eea · full dataflow: landing → bronze → silver → gold → portal | FETCH-006, OPER-009 | The publisher did not answer on the last run. The new rule: hold after 3 weeks, one alert per publisher | open |
+| #2991 | Senate data: build Landing → Gold under a web-route decision (PLG-025) | FACTS-012, FACTS-013 | Votes and sitting days of the Senate are in the tables for both chambers. The source itself stays parked until the Senate gives permission | closed 27 December |
+| #3133 | R2 Class B reads: Landing receipts are read in full several times per run (GUS BDL about the whole bill) | FETCH-003, STORE-002, STORE-005 |  | closed 27 December |
+| #3580 | Security alert: glob (medium) | ACCESS-004, PORT-009 |  | open |
+| #3649 | Gold redesign P3: combination dimensions replace breakdown_json, sex and age promotion maps | DIM-009, DIM-010, DIM-011, DIM-012, DIM-020, DIM-021, DIM-022, FACTS-007, FACTS-008 |  | closed 27 December |
+| #3654 | Pipeline failed: sdds_calendar · full dataflow: landing → bronze → silver → gold → portal | FETCH-013 | The publisher changed the name of the file. The new name is an example in the issue | open |
+| #3656 | Pipeline failed: eea · landing: inspect | FETCH-006, OPER-009 | The publisher did not answer on the last run. The new rule: hold after 3 weeks, one alert per publisher | open |
+| #3661 | Coverage audit: every ready source in Bronze, Silver and Gold (9 Dec 2026) | SRC-005, FACTS-004, SRC-003, FETCH-009 |  | closed 27 December |
+| #3665 | Gold redesign P4: subject-area facts per frequency | CLEAN-004, FACTS-004, FACTS-012, FACTS-013, FACTS-014, FACTS-015, FACTS-016, FACTS-017, FACTS-018, FACTS-019, FACTS-020, FACTS-021, FACTS-022 |  | closed 27 December |
+| #3667 | Pipeline failed: gus_psr2020 · gold: observations | OPER-007, QUAL-003 | Stopped by hand on 22 December or on 9 December, not broken by the source. No later run yet in the 1,000 newest runs | open |
+| #3673 | Pipeline failed: companies_house · full dataflow: landing → bronze → silver → gold → portal | FETCH-008 | One broken line (52 fields, not 55) stops a file of millions of lines | open |
+| #3693 | Pipeline failed: knf_pensions · full dataflow: landing → bronze → silver → gold → portal | FETCH-006, OPER-009 | The publisher did not answer on the last run. The new rule: hold after 3 weeks, one alert per publisher | open |
+| #3697 | R2 cost-cap plan | STORE-002, STORE-003, OPER-011 | The limit that stops loading is built; what is left is the report by cause | closed 27 December |
+| #3725 | Silver: add duplicate checks and grain descriptions where missing | CLEAN-001, CLEAN-003, CLEAN-010, CLEAN-011, FACTS-009 |  | closed 27 December |
+| #3733 | Gold: derive a KPI's draft / published status by script | KPI-013, KPI-014 |  | closed 27 December |
+| #3764 | Pipeline failed: gugik_bdot10k · full dataflow: landing → bronze → silver → gold → portal | FETCH-006, OPER-009 | The publisher did not answer on the last run. The new rule: hold after 3 weeks, one alert per publisher | open |
+| #3765 | Pipeline failed: knf_warnings · full dataflow: landing → bronze → silver → gold → portal | FETCH-006, OPER-009 | The publisher did not answer on the last run. The new rule: hold after 3 weeks, one alert per publisher | open |
+| #3766 | Pipeline failed: mf_biala_lista · full dataflow: landing → bronze → silver → gold → portal | FETCH-006, OPER-009 | The publisher did not answer on the last run. The new rule: hold after 3 weeks, one alert per publisher | open |
+| #3767 | Pipeline failed: gugik_egib · full dataflow: landing → bronze → silver → gold → portal | FETCH-006, OPER-009 | The publisher did not answer on the last run. The new rule: hold after 3 weeks, one alert per publisher | open |
+| #3768 | Pipeline failed: gugik_nmt · full dataflow: landing → bronze → silver → gold → portal | FETCH-006, OPER-009 | The publisher did not answer on the last run. The new rule: hold after 3 weeks, one alert per publisher | open |
+| #3769 | Pipeline failed: gugik_orto · full dataflow: landing → bronze → silver → gold → portal | FETCH-006, OPER-009 | The publisher did not answer on the last run. The new rule: hold after 3 weeks, one alert per publisher | open |
+| #3771 | Pipeline failed: knf_banking · full dataflow: landing → bronze → silver → gold → portal | FETCH-006, OPER-009 | The publisher did not answer on the last run. The new rule: hold after 3 weeks, one alert per publisher | open |
+| #3772 | Pipeline failed: pzh_epimeld · full dataflow: landing → bronze → silver → gold → portal | FETCH-006, OPER-009 | The publisher did not answer on the last run. The new rule: hold after 3 weeks, one alert per publisher | open |
+| #3773 | Pipeline failed: unece · full dataflow: landing → bronze → silver → gold → portal | FETCH-006, OPER-009 | The publisher did not answer on the last run. The new rule: hold after 3 weeks, one alert per publisher | open |
+| #3780 | Pipeline failed: ted_notices · full dataflow: landing → bronze → silver → gold → portal | FETCH-011 | The list changes while it is read: 440 notices, 439 different | open |
+| #3784 | Pipeline failed: sejm · full dataflow: landing → bronze → silver → gold → portal | OPER-007, QUAL-003 | Stopped by hand on 22 December or on 9 December, not broken by the source. No later run yet in the 1,000 newest runs | open |
+| #3785 | Pipeline failed: gddkia_mop · full dataflow: landing → bronze → silver → gold → portal | FETCH-006, OPER-009 | The publisher did not answer on the last run. The new rule: hold after 3 weeks, one alert per publisher | open |
+| #3789 | Pipeline failed: mrpips_unemployment · full dataflow: landing → bronze → silver → gold → portal | FETCH-005, SRC-003 | robots.txt closes the page. The source waits with a state of its own; you choose later between an own download and parking | open |
+| #3791 | Pipeline failed: sw_statistics · full dataflow: landing → bronze → silver → gold → portal | FETCH-004 | The certificate of the publisher cannot be checked | open |
+| #3793 | Pipeline failed: mf_treasury_debt · full dataflow: landing → bronze → silver → gold → portal | FETCH-006, OPER-009 | The publisher did not answer on the last run. The new rule: hold after 3 weeks, one alert per publisher | open |
+| #3794 | Pipeline failed: kprm_work_list · full dataflow: landing → bronze → silver → gold → portal | FETCH-006, OPER-009 | The publisher did not answer on the last run. The new rule: hold after 3 weeks, one alert per publisher | open |
+| #3803 | Pipeline failed: radon · full dataflow: landing → bronze → silver → gold → portal | OPER-007, QUAL-003 | Stopped by hand on 22 December or on 9 December, not broken by the source. No later run yet in the 1,000 newest runs | open |
+| #3804 | Pipeline failed: nfz_waiting_times · full dataflow: landing → bronze → silver → gold → portal | OPER-007, QUAL-003 | Stopped by hand on 22 December or on 9 December, not broken by the source. No later run yet in the 1,000 newest runs | open |
+| #3809 | Pipeline failed: bis · full dataflow: landing → bronze → silver → gold → portal | FETCH-006, OPER-009 | The publisher did not answer on the last run. The new rule: hold after 3 weeks, one alert per publisher | open |
+| #3820 | Pipeline failed: cez_registers · full dataflow: landing → bronze → silver → gold → portal | FETCH-006, OPER-009 | The publisher did not answer on the last run. The new rule: hold after 3 weeks, one alert per publisher | open |
+| #3863 | Pipeline failed: scheduler · schedule | OPER-007, QUAL-003 | Stopped by hand on 22 December or on 9 December, not broken by the source. No later run yet in the 1,000 newest runs | open |
+| #3866 | Pipeline failed: knf_espi · full dataflow: landing → bronze → silver → gold → portal | OPER-007, QUAL-003 | Stopped by hand on 22 December or on 9 December, not broken by the source. No later run yet in the 1,000 newest runs | open |
+| #3867 | Pipeline failed: mf_state_budget · full dataflow: landing → bronze → silver → gold → portal | OPER-007, QUAL-003 | Stopped by hand on 22 December. The error in its program was mended in PR 3878. No run since | open |
+| #3883 | Pipeline failed: scheduler · heartbeat | OPER-008 | The watch over the schedule failed on 23 December | open |
+| #3893 | Pipeline failed: cepik · full dataflow: landing → bronze → silver → gold → portal | FETCH-006, OPER-009 | The publisher did not answer on the last run. The new rule: hold after 3 weeks, one alert per publisher | open |
 
 ## Closed on 26 December 2026
 
