@@ -1,12 +1,8 @@
 """Scenario check of KPI-009: the key figures of prices and growth are complete.
 
-Written by the architect before the code. The rows of the lists are finished: they wait beside this check and are put in
-place by the assembly line (warehouse/seed_rows/kpi and kpi_measure, subject_economy.csv). What the coder writes:
-
-    warehouse/kpi_rules/key_figures.yaml: one more entry after "Core inflation": domain economy, figure "GDP growth,
-        quarter on quarter", kpi gdp_qoq_sa.
-    warehouse/kpi_rules/first_publisher.yaml: under "order" core_inflation is nbp_prices, then eurostat; under "names"
-        "Narodowy Bank Polski: NBP".
+Written by the architect before the code. Every file of this issue is finished: the lists wait beside this check and are
+put in place by the assembly line, so no model writes any of them. The files of warehouse/semantic_models/kpi were made
+from these lists by "python -m warehouse.semantic".
 
 The values of S-KPI-009-2 were read on 2026-12-27 from Eurostat and, for both
 measures of inflation, from the file core.xlsx of NBP.
@@ -18,10 +14,9 @@ from ops.proof.cases import Cases
 from ops.proof.key_kpis import equal, figure, first_series, lacks, not_loaded, says, twins, way
 
 PROVES = [
+    "warehouse/semantic_models/kpi/core_inflation.yml",
     "warehouse/seed_rows/kpi/subject_economy.csv",
     "warehouse/seed_rows/kpi_measure/subject_economy.csv",
-    "warehouse/kpi_rules/key_figures.yaml",
-    "warehouse/kpi_rules/first_publisher.yaml",
 ]
 VALUES = {
     "cpi_annual_rate": {"2001-01": 7.4, "2026-10": 2.8, "2026-11": 2.5},

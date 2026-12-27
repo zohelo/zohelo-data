@@ -2,7 +2,7 @@
 
 Written by the architect before the code. ops/access/terms_for.py holds the agreed name terms_for and takes the terms of
 the source from ops/access/terms.py (of_source, ACCESS-005; a stand-in gives them here). ops/access/terms_exceptions.csv
-is agreed: copy .assembly/agreed/ops/access/terms_exceptions.csv as it stands. The facts in it were read on 27 Dec 2026
+comes finished from the architect. The facts in it were read on 27 Dec 2026
 at Eurostat itself: the copyright notice allows commercial use of data of the EU, of EFTA and of official candidate
 countries, so of Turkey too, and not of other countries such as the United States or Japan; the owners of the datasets
 are the "source institutions" that Eurostat names for each dataset.
@@ -12,6 +12,9 @@ capital letters are the same), and the area fits. areas is empty (every area) or
 "not " in front turns it round. A row with areas does not count when no area is asked for. commercial of the answer is
 False when one of these rows says "false" or when "commercial_ok" of the source is not "true"; owner is the owner of the
 first of these rows that names one, else "". All other fields are those of the source.
+
+strictest(sources) is for our own calculations: terms that do not allow commercial use are stricter than those with
+share_alike "true", and these are stricter than all others. Of equally strict ones the first source counts.
 """
 
 from __future__ import annotations
@@ -26,15 +29,20 @@ from ops.proof.cases import Cases
 from ops.proof.stand_in import stand_in
 
 PROVES = ["ops/access/terms_for.py", "ops/access/terms_exceptions.csv"]
-OK = {"eurostat": "true", "nbp": "true", "gus_dbw": "false"}
+OK = {"eurostat": "true", "nbp": "true", "gus_dbw": "false", "osm": "true"}
 HEADER = ("source_system", "dataset", "areas", "commercial", "owner")
 
 
 def of_source(source: str, root: object = None) -> dict[str, Any] | None:
-    """The terms of three sources; None for any other."""
+    """The terms of four sources; None for any other."""
     if source not in OK:
         return None
-    return {"key": f"terms_{source}", "commercial_ok": OK[source], "share_alike": "false", "credit_en": source}
+    return {
+        "key": f"terms_{source}",
+        "commercial_ok": OK[source],
+        "share_alike": str(source == "osm").lower(),
+        "credit_en": source,
+    }
 
 
 def ask(*question: str, rows: tuple[tuple[str, ...], ...] = ()) -> Any:
@@ -49,6 +57,19 @@ def ask(*question: str, rows: tuple[tuple[str, ...], ...] = ()) -> Any:
             with path.open("w", encoding="utf-8", newline="") as file:
                 csv.writer(file).writerows([HEADER, *rows])
             return terms_for(*question, root=Path(place))
+
+
+def made_from(*sources: str) -> dict[str, Any] | None:
+    """The terms of a value made from these sources."""
+    with stand_in("ops.access.terms", of_source=of_source):
+        found = importlib.import_module("ops.access.terms_for").strictest(list(sources))
+        return dict(found) if found else None
+
+
+def made_words(*sources: str) -> str:
+    """The same in words."""
+    found = made_from(*sources)
+    return "none" if found is None else "allowed" if found["commercial"] else "not allowed"
 
 
 def allowed(*question: str, rows: tuple[tuple[str, ...], ...] = ()) -> str:
@@ -110,6 +131,21 @@ def main() -> int:
     cases.same(four, "TIPSBD10 of another source", found=lambda: allowed("nbp", "TIPSBD10", "US"), expected="allowed")
     cases.same(four, "a source that forbids it", found=lambda: allowed("gus_dbw", "x"), expected="not allowed")
     cases.same(four, "terms that are not settled", found=lambda: ask("lost", "x"), expected=None)
+
+    five = "S-ACCESS-006-5"
+    two_words = "NBP and a source that forbids commercial use"
+    cases.same(five, two_words, found=lambda: made_words("nbp", "gus_dbw"), expected="not allowed")
+    lost = "NBP and a source without settled terms"
+    cases.same(five, lost, found=lambda: made_words("nbp", "lost"), expected="none")
+    cases.same(
+        five,
+        "whose terms count",
+        found=lambda: [
+            (made_from(*sources) or {}).get("key")
+            for sources in (("nbp", "eurostat"), ("nbp", "osm"), ("osm", "gus_dbw"), ("nbp",), ())
+        ],
+        expected=["terms_nbp", "terms_osm", "terms_gus_dbw", "terms_nbp", None],
+    )
     return cases.end()
 
 

@@ -1,0 +1,49 @@
+# Permissions to ask for (requirement REG-08, ingestion/common/permissions.py, docs/sources/permissions.md).
+# Nothing is sent by the platform. The publisher stands in the register under the ids named here.
+# asked: the day the question was sent, 2027-01-05. answer: the words of the publisher; "no" first when it refuses.
+
+- register: [GL-035]
+  use: Show figures of IRENASTAT with their source on zohelo.com and bi.zohelo.com.
+  question: >-
+    May we show figures from IRENASTAT on renewable capacity and generation, with the credit "Source: IRENA (year),
+    IRENASTAT Online Data Query Tool", on a public website about economic data that may later earn money?
+  page: https://www.irena.org/terms-and-conditions
+  asked:
+  answer:
+
+- register: [GL-012, GL-013, GL-014]
+  use: Load three datasets of the IMF once a week by program and show their figures with their source.
+  question: >-
+    May a program load the datasets WEO, IFS and DOTS for Poland, the European Union and comparator countries from
+    api.imf.org once a week, one request at a time, and may we show the figures with the IMF as source on a public website
+    that may later earn money?
+  page: https://www.imf.org/en/about/copyright-and-terms
+  asked:
+  answer:
+
+- register: [GL-020]
+  use: Show figures of WTO Stats with their source on zohelo.com and bi.zohelo.com.
+  question: >-
+    May we show figures from the bulk files of WTO Stats, with the WTO as source, on a public website about economic data
+    that may later earn money?
+  page: https://www.wto.org/english/info_e/copyrights_permissions_e.htm
+  asked:
+  answer:
+
+- register: [GL-027]
+  use: Load figures about children in Poland and the European Union from the UNICEF service and show them.
+  question: >-
+    May a program load indicators about children in Poland and the European Union from the SDMX service of the UNICEF Data
+    Warehouse, and may we show them with UNICEF as source on a public website that may later earn money?
+  page: https://www.unicef.org/legal
+  asked:
+  answer:
+
+- register: [GL-033]
+  use: Load figures on crime, justice and drugs from the UNODC Data Portal and show them.
+  question: >-
+    May we load the figures on crime, justice and drugs from data.unodc.org and show them with UNODC as source on a public
+    website that may later earn money?
+  page: https://data.unodc.org/contactus
+  asked:
+  answer:

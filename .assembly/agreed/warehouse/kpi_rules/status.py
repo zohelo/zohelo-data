@@ -4,6 +4,7 @@ from pathlib import Path
 from typing import Any
 
 FILE = "_control/kpi_status.json"  # the kept answers of statuses(), in the lakehouse bucket
+FIRST = "_control/kpi_status_first.json"  # {"day", "changes"}: what the first run would change; it switches nothing
 CONDITIONS = ("definitions", "unit", "subject", "series", "range", "terms", "comparison", "held back")
 
 
@@ -19,5 +20,5 @@ def statuses(before: dict[str, Any], today: str, root: Path | None = None) -> di
 
 
 def published() -> set[str]:
-    """The KPIs that may be published now: by FILE, or by the column status of the list kpi while the script does not
-    decide yet (decides: false in held_back.yaml, or no FILE)."""
+    """The KPIs that may be published now: by FILE, or by the column status of the list kpi as long as there is no
+    FILE."""

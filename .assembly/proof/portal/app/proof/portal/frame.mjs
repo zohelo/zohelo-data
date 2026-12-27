@@ -13,7 +13,8 @@ Written by the architect before the code. The parts:
                         so the page stays empty and this check, which runs for every change of the portal, is red.
                         mainPlaces are the first four of the menu.
   src/shell/Frame.tsx   the default component, without props, inside the router of main.tsx. It shows <nav aria-label="Pages"> with
-                        one link per page of the menu, the open one with aria-current="page", and the page below it. A page that
+                        one link per page of the menu, the open one with aria-current="page", and below it one <main> with the page in it,
+                        also with the page of an unknown address. A page that
                         is not in the menu has no link. An address that no page has:   There is no page /abc.   and links to
                         mainPlaces. As long as no page has the address /, it leads to the first page of the menu.
   src/main.tsx          shows Frame where it shows Home today. Everything around it stays: the saved queries, the tabs.
@@ -56,6 +57,7 @@ await cases.same(
   },
   { menu: ["Health", "Explorer", "Files", "SQL", "Last"], open: "SQL", leads: "/sql" }
 );
+await cases.same("S-PORT-001-1", "every page stands in <main>, an unknown address too", async () => [await (await at("/files")).page.locator("main h1").count(), await (await at("/abc")).page.locator("main").count()], [1, 1]);
 await cases.same("S-PORT-001-1", "a page in a folder below a folder", async () => heading(await at("/explorer")), "This is Explorer");
 await cases.same("S-PORT-001-1", "a page with a name in its address", async () => heading(await at("/one/nbp")), "This is One");
 await cases.same(

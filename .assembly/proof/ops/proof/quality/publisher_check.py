@@ -31,14 +31,13 @@ What the coder also has to know about warehouse/quality/publisher_check.py:
     main(today: str = "")
                 Every KPI of the list kpi with the status "published" and every KPI of the .yaml that is due. One
                 without a way gets {"kpi", "date", "result": "by hand", "text": "the publisher offers no second way",
-                "values": [], "looked": ""}. Each result goes to FOLDER/<kpi>.json with r2.storage_client(). A
+                "values": []}. Each result goes to FOLDER/<kpi>.json with r2.storage_client(). A
                 publisher that does not answer (http.PublisherError) leaves the old file and is named in a
                 "::warning::". It
-                prints "by hand, look once: a, b" for all that wait for the first look of the owner ("looked" is ""),
-                also those of earlier runs, and "different, not to be published: c".
-    looked(kpi: str, day: str)
-                Writes the day into "looked" of a "by hand" file.
-                By hand: python -m warehouse.quality.publisher_check <kpi>
+                prints "by hand, not compared: a, b" for all without a second way, also those of earlier runs, and
+                "different, not to be published: c".
+    good(check) True for "equal" and for "by hand". Nobody is asked to look: a KPI without a second way may be
+                published, and the list names it.
 """
 
 from __future__ import annotations
@@ -133,7 +132,7 @@ def step(files: dict[str, Any], said: dict[str, Any] | None) -> tuple[dict[str, 
     """The files, the printed lines and the asked addresses of a weekly run; all other KPIs were compared yesterday."""
     fresh = {"date": "2026-12-26", "result": "equal", "text": "equal, 3 of 3", "values": []}
     held = {f"{FOLDER}{kpi}.json": fresh | {"kpi": kpi} for kpi in (*WAYS, "gdp_current_prices")}
-    by_hand = {"kpi": "fx_rate", "date": "2026-01-01", "result": "by hand", "text": "", "values": [], "looked": ""}
+    by_hand = {"kpi": "fx_rate", "date": "2026-01-01", "result": "by hand", "text": "", "values": []}
     held[f"{FOLDER}fx_rate.json"] = by_hand
     out = io.StringIO()
     with (
@@ -173,14 +172,6 @@ def theirs(form: str, said: dict[str, Any]) -> Values:
     """What is read from an answer of this form."""
     with publisher(said):
         return dict(module().theirs({"form": form, "address": "https://x.example"}))
-
-
-def look() -> str:
-    """The owner has looked at a KPI without a second way."""
-    entry = {"kpi": "fx_rate", "date": "2026-12-27", "result": "by hand", "text": "", "values": [], "looked": ""}
-    with bucket({f"{FOLDER}fx_rate.json": entry}) as kept:
-        module().looked("fx_rate", "2026-12-28")
-        return str(kept.json(f"{FOLDER}fx_rate.json")["looked"])
 
 
 def main() -> int:
@@ -254,18 +245,17 @@ def main() -> int:
             for check in (
                 {"result": "different"},
                 {"result": "equal"},
-                {"result": "by hand", "looked": ""},
-                {"result": "by hand", "looked": "2026-12-28"},
+                {"result": "by hand"},
                 None,
             )
         ],
-        expected=[False, True, False, True, False],
+        expected=[False, True, True, False],
     )
     cases.same(
         "S-QUAL-006-2",
         "it is named",
         found=lambda: step({RATE: None}, answer(OURS | {"2026-10": 5.2}))[1],
-        expected=["by hand, look once: fx_rate", "different, not to be published: unemployment_rate"],
+        expected=["by hand, not compared: fx_rate", "different, not to be published: unemployment_rate"],
     )
     cases.same(
         "S-QUAL-006-3",
@@ -313,18 +303,17 @@ def main() -> int:
     cases.same(
         "S-QUAL-006-5",
         "no address",
-        found=lambda: '"{result}", listed for the owner'.format(
+        found=lambda: '"{result}", listed as not compared'.format(
             **step({f"{FOLDER}gdp_current_prices.json": None}, answer(OURS))[0][f"{FOLDER}gdp_current_prices.json"]
         ),
-        expected='"by hand", listed for the owner',
+        expected='"by hand", listed as not compared',
     )
     cases.same(
         "S-QUAL-006-5",
-        "the list for the owner",
+        "the list of those without a second way",
         found=lambda: step({f"{FOLDER}gdp_current_prices.json": None}, answer(OURS))[1],
-        expected=["by hand, look once: fx_rate, gdp_current_prices"],
+        expected=["by hand, not compared: fx_rate, gdp_current_prices"],
     )
-    cases.same("S-QUAL-006-5", "the owner has looked", found=look, expected="2026-12-28")
     cases.same(
         "S-QUAL-006-5",
         "the list of ways",

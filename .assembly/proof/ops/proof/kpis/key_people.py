@@ -1,9 +1,8 @@
 """Scenario check of KPI-022: the key figures of fertility and life expectancy are complete.
 
-Written by the architect before the code. The rows of the lists are finished: they wait beside this check and are put in
-place by the assembly line (warehouse/seed_rows/kpi and kpi_measure, subject_other.csv). What the coder writes:
-
-    nothing: this issue changes only the two lists.
+Written by the architect before the code. Every file of this issue is finished: the lists wait beside this check and are
+put in place by the assembly line, so no model writes any of them. The file of warehouse/semantic_models/kpi was made
+from these lists by "python -m warehouse.semantic".
 
 The values of S-KPI-022-2 were read on 2026-12-27 from Eurostat.
 """
@@ -13,7 +12,11 @@ from __future__ import annotations
 from ops.proof.cases import Cases
 from ops.proof.key_kpis import equal, figure, first_series, lacks, not_loaded, says, twins, way
 
-PROVES = ["warehouse/seed_rows/kpi/subject_other.csv", "warehouse/seed_rows/kpi_measure/subject_other.csv"]
+PROVES = [
+    "warehouse/seed_rows/kpi/subject_other.csv",
+    "warehouse/seed_rows/kpi_measure/subject_other.csv",
+    "warehouse/semantic_models/kpi/life_expectancy.yml",
+]
 VALUES = {
     "total_fertility_rate": {"1990": 2.06, "2023": 1.2, "2024": 1.14},
     "life_expectancy": {"1990": 70.7, "2023": 78.2, "2024": 78.5},

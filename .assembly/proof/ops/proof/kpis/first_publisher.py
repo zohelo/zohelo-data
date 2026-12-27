@@ -5,13 +5,7 @@ Written by the architect before the code. The names of warehouse/kpi_rules/first
 
     first_publisher.yaml   order: <kpi>: [<source>, ...]  one source for each publisher, the first one first
                            names: <publisher>: <name>     how a publisher is called when it is not by its own name
-                           The first version of names is {European Commission: Eurostat}. The first version of order
-                           has a line for
-                           every KPI with two or more publishers in the list kpi_measure: of each publisher the
-                           source with
-                           the smallest priority, publishers in the order of these priorities, equal ones by the name
-                           of the
-                           source.
+                           The list is finished: it waits beside this check and is put in place by the assembly line.
     The publisher of a source is the column publisher of the list source; a source without a row is its own publisher.
     Sources of the same publisher (gus_bdl and gus_dbw) are one. The source with the smallest priority stands for a
     publisher of a KPI that has no line in the list.

@@ -5,7 +5,7 @@ What the scenario checks of the screens share. It stands directly in the folder 
 
   mount({ page, entry, files, answers, now, stopped, width, height, standIns, extra, visit })
       builds one page, or the program text `entry`, and opens it in Chromium on this machine. The frame around it and the
-      workspace of /sql are left out. A part of the shell that is not written yet gets a stand-in with its agreed name (.assembly/agreed/).
+      other pages are left out. A part of the shell that is not written yet gets a stand-in with its agreed name (.assembly/agreed/).
   portal({ files, answers, now, width, height, visit, engine, env })
       builds the whole portal the way it is put online and opens it.
 
@@ -17,8 +17,8 @@ What the scenario checks of the screens share. It stands directly in the folder 
              stands one second after `now` and moves only by clock.runFor(ms).
   visit      the address to open.
 
-Both give { page, address, requests, errors, text(), close() }: page is the one of Playwright, requests are the addresses
-that were asked for, text() is everything that can be read, with single spaces.
+Both give { page, address, requests, strangers, errors, text(), close() }: page is the one of Playwright, requests are the
+addresses that were asked for, strangers those of other servers, which are refused, text() is everything that can be read, with single spaces.
 */
 import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -28,6 +28,7 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { basename, dirname, extname, join, relative } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { brotliDecompressSync } from "node:zlib";
 
 export const APP = fileURLToPath(new URL("..", import.meta.url));
 export const ROOT = fileURLToPath(new URL("../../..", import.meta.url));
@@ -66,6 +67,9 @@ export class Cases {
     if (!right) console.log(`  expected ${JSON.stringify(expected)}, found ${JSON.stringify(value)}`);
   }
 
+  /** Closes what is open. */
+  close = () => closeAll();
+
   /** Prints the count, closes what is open and ends the check. */
   async end() {
     await closeAll();
@@ -101,7 +105,7 @@ const pages = new Set();
 /** Texts such as "=" or "}" that a slip in the program left on an open page; every case looks for them. */
 async function strays() {
   const found = await Promise.all([...pages].map((page) => page.evaluate(() => {
-    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, (n) => (n.parentElement.closest("script, style, pre, code, input, textarea, .monaco-editor") ? 2 : 1));
+    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, (n) => (n.parentElement.closest("script, style, pre, code, input, textarea, td, .monaco-editor") ? 2 : 1));
     const all = [];
     while (walk.nextNode()) if (/^\s*(=|[{}<>;]\s*$|undefined\b|null\b|NaN\b|\[object )/.test(walk.currentNode.data)) all.push(walk.currentNode.data.trim());
     return all;
@@ -155,31 +159,41 @@ export const standIns = {
     export default ({ what, progress, onStop }) => <div role="status">{what}{progress === undefined ? "" : " " + Math.round(progress * 100) + " percent"}
       {onStop && <button onClick={onStop}>Stop</button>}</div>;`,
   "shell/pages.ts": `export const pages = []; export const mainPlaces = [];`,
+  "catalogue/origin/Origin.tsx": `export default ({ name }) => <p>{"Origin of " + name}</p>;`,
   "explorer/Frame.tsx": `export default ({ children }) => <div>{children}</div>;`,
 };
 
 const PROGRAM = [".tsx", ".ts", "/index.ts"];
 /** Gives the stand-in for a file below src that does not exist yet. */
-const pretend = (texts, src, workspace) => ({
+const pretend = (texts, src, only) => ({
   name: "stand-ins",
   enforce: "pre",
   resolveId(name, from) {
     const base = name.startsWith("@/") ? join(src, name.slice(2)) : name.startsWith(".") && from ? join(dirname(from.split("?")[0]), name) : name;
     if (!base.startsWith(src)) return undefined;
-    if (!workspace && base === join(src, "pages/Home")) return `${base}.tsx?left-out`;
+    if (only && base === join(src, "pages/Home")) return `${base}.tsx?left-out`;
     const paths = ["", ...PROGRAM].map((ending) => base + ending);
     if (paths.some((p) => existsSync(p) && statSync(p).isFile())) return undefined;
     return paths.find((p) => texts[relative(src, p)] !== undefined);
   },
-  load: (id) => id.endsWith("?left-out") ? "export default () => null;" : (existsSync(id) ? undefined : texts[relative(src, id)]),
+  load(id) {
+    if (id.endsWith("?left-out")) return "export default () => null;";
+    // Of the other pages only the address and the name are needed, for the list of pages.
+    if (only && id.endsWith("/page.tsx") && !only.includes(relative(src, id)) && existsSync(id)) return `export const page = ${/export const page\b[^=]*=\s*(\{[\s\S]*?\})/.exec(readFileSync(id, "utf8"))?.[1] ?? "{}"}; export default () => null;`;
+    return existsSync(id) ? undefined : texts[relative(src, id)];
+  },
 });
 
-/** A copy of the portal with more files below src, for what is found by its place. */
-function copyWith(extra) {
+/**
+ * A copy of the portal with more files below src, for what is found by its place. With pages of its own (`alone`) it has only
+ * these, so that later pages change nothing.
+ */
+function copyWith(extra, alone) {
   const app = mkdtempSync(join(tmpdir(), "app-"));
   opened.push(async () => rmSync(app, { recursive: true, force: true }));
   for (const part of ["src", "package.json", "tsconfig.json", "tsconfig.app.json", "tsconfig.node.json"]) cpSync(join(APP, part), join(app, part), { recursive: true });
   symlinkSync(join(APP, "node_modules"), join(app, "node_modules"));
+  if (alone) for (const f of readdirSync(join(app, "src"), { recursive: true })) if (f.endsWith("page.tsx")) rmSync(join(app, "src", f));
   for (const [path, text] of Object.entries(extra)) {
     mkdirSync(dirname(join(app, "src", path)), { recursive: true });
     writeFileSync(join(app, "src", path), text);
@@ -208,9 +222,9 @@ createRoot(document.getElementById("root")!).render(
 );`;
 
 /** Builds a page or a program text into a folder of its own. */
-async function bundle(entry, texts, extra, workspace) {
+async function bundle(entry, texts, extra, only) {
   await ready();
-  const app = extra ? copyWith(extra) : APP.replace(/\/$/, "");
+  const app = extra ? copyWith(extra, !only && Object.keys(extra).some((f) => f.endsWith("page.tsx"))) : APP.replace(/\/$/, "");
   const src = join(app, "src");
   const { build } = await load("vite");
   const { default: tailwind } = await load("@tailwindcss/vite");
@@ -223,7 +237,7 @@ async function bundle(entry, texts, extra, workspace) {
       logLevel: "silent",
       publicDir: false,
       resolve: { alias: { "@": src } },
-      plugins: [pretend({ ...texts, "proof-entry.tsx": `import "@/index.css";\n${entry}` }, src, workspace), tailwind()],
+      plugins: [pretend({ ...texts, "proof-entry.tsx": `import "@/index.css";\n${entry}` }, src, only), tailwind()],
       define: DEFINE,
       esbuild: { jsx: "automatic" },
       build: { outDir: out, emptyOutDir: true, minify: false, target: "esnext", assetsInlineLimit: 0, reportCompressedSize: false, rollupOptions: { input: { screen: join(src, "proof-entry.tsx") }, output: { entryFileNames: "screen.js" } } },
@@ -239,7 +253,10 @@ async function bundle(entry, texts, extra, workspace) {
   return out;
 }
 
-/** The whole portal, built once for the same program files. */
+/** The extensions of DuckDB that a build asks for: Parquet is the real one, any other only says its address. */
+export const extension = (path) => (path.endsWith("/parquet.duckdb_extension.wasm") ? brotliDecompressSync(readFileSync(join(ROOT, "ops/proof/samples/duckdb/parquet.duckdb_extension.wasm.br"))) : Buffer.from(`stand-in of ${path}`));
+
+/** The whole portal, built once for the same program files. From PORT-013 on a build asks DUCK_UI_DUCKDB_EXTENSIONS_URL for extensions. */
 export async function built(env = {}) {
   await ready();
   const { build, loadConfigFromFile } = await load("vite");
@@ -250,7 +267,9 @@ export async function built(env = {}) {
   if (existsSync(join(out, "index.html"))) return out;
   const made = mkdtempSync(join(tmpdir(), "portal-new-"));
   const before = { ...process.env };
-  Object.assign(process.env, { DUCK_UI_BASEPATH: "/", DUCK_UI_R2_API_BASE: "/api", ...env });
+  const shop = createServer((incoming, outgoing) => outgoing.writeHead(200).end(extension(incoming.url)));
+  await new Promise((done) => shop.listen(0, "127.0.0.1", done));
+  Object.assign(process.env, { DUCK_UI_BASEPATH: "/", DUCK_UI_R2_API_BASE: "/api", DUCK_UI_DUCKDB_EXTENSIONS_URL: `http://127.0.0.1:${shop.address().port}`, ...env });
   try {
     const { config } = await loadConfigFromFile({ command: "build", mode: "production" }, join(APP, "vite.config.ts"));
     await build({ ...config, root: APP, configFile: false, logLevel: "silent", build: { ...config.build, outDir: made, emptyOutDir: true, minify: false, reportCompressedSize: false } });
@@ -259,6 +278,7 @@ export async function built(env = {}) {
     throw new Error(`the portal cannot be built: ${error.message.replaceAll(APP, "")}`, { cause: error });
   } finally {
     process.env = before;
+    shop.close();
   }
   mkdirSync(dirname(out), { recursive: true });
   if (existsSync(out)) rmSync(out, { recursive: true });
@@ -333,12 +353,28 @@ function functionFor(path) {
   return rest ? { file: join(PAGES, parts[0], rest), params: { [rest.slice(2, -5)]: parts.slice(1) } } : undefined;
 }
 
+const packed = {};
+const storages = new WeakMap();
+/** A function with all that it takes, loaded once for every storage: what it keeps in memory belongs to one server. */
+async function functionOf(file, storage) {
+  if (!storages.has(storage)) storages.set(storage, storages.count = (storages.count ?? 0) + 1);
+  packed[file] ??= (async () => {
+    const { rollup } = await load("rollup");
+    const out = join(mkdtempSync(join(tmpdir(), "function-")), "function.mjs");
+    opened.push(async () => rmSync(dirname(out), { recursive: true, force: true }));
+    const made = await rollup({ input: file, external: (id) => !/^[./]/.test(id), logLevel: "silent" });
+    await made.write({ file: out, format: "es", inlineDynamicImports: true });
+    return pathToFileURL(out).href;
+  })();
+  return import(`${await packed[file]}?storage=${storages.get(storage)}`);
+}
+
 /** What the server of the portal answers to one request, behind the door. */
 export async function ask(path, storage, init = {}, asked = []) {
   const url = new URL(path, "https://data.zohelo.com");
   const found = functionFor(url.pathname);
   if (!found) return new Response("no function for this address", { status: 404 });
-  const module = await import(`${pathToFileURL(found.file).href}?${statSync(found.file).mtimeMs}`);
+  const module = await functionOf(found.file, storage);
   const request = new Request(url, { ...init, headers: { "cf-access-authenticated-user-email": "owner@example.com", ...init.headers } });
   const method = `onRequest${request.method[0]}${request.method.slice(1).toLowerCase()}`;
   const handler = module[method] ?? (request.method === "HEAD" ? module.onRequestGet : undefined) ?? module.onRequest;
@@ -381,6 +417,8 @@ async function serve(folder, storage, answers, headers = {}) {
 }
 
 const browsers = {};
+/** What an engine was started with, for a program that starts it by itself. */
+export const launched = {};
 /** Chromium, Firefox or WebKit; Chromium also as the Chrome of this machine. */
 export async function browser(engine = ENGINE) {
   browsers[engine] ??= (async () => {
@@ -392,6 +430,7 @@ export async function browser(engine = ENGINE) {
     for (const more of tries) {
       try {
         const made = await type.launch({ ...args, ...more });
+        launched[engine] = { ...args, ...more };
         opened.push(() => made.close());
         return made;
       } catch (error) {
@@ -414,6 +453,13 @@ export async function open(server, { visit = "/", now, stopped, width = 1280, he
   const made = await browser(engine);
   const context = given ?? (await made.newContext({ viewport: { width, height }, locale: "en-GB", timezoneId: "Europe/Warsaw", colorScheme: dark ? "dark" : "light", reducedMotion: "reduce", ...((engine ?? ENGINE) !== "chromium" ? {} : { permissions: ["clipboard-read", "clipboard-write"] }) }));
   if (!given) opened.push(() => context.close());
+  // Nothing comes from the internet: a request to another server is written down and refused.
+  const strangers = [];
+  if (!given)
+    await context.route(
+      (url) => /^https?:$/.test(url.protocol) && url.hostname !== "localhost",
+      (route) => (strangers.push(route.request().url()), route.abort())
+    );
   const page = await context.newPage();
   pages.add(page);
   page.on("close", () => pages.delete(page));
@@ -427,6 +473,7 @@ export async function open(server, { visit = "/", now, stopped, width = 1280, he
     page,
     context,
     errors,
+    strangers,
     clock: page.clock,
     ...server,
     text: async () => plain(await page.locator("body").innerText()),
@@ -446,7 +493,7 @@ export async function open(server, { visit = "/", now, stopped, width = 1280, he
 /** One page of the portal, or the program text `entry`, without the frame around it. */
 export async function mount({ page, entry, files, landing, env, answers, standIns: more = {}, extra, ...how }) {
   if (page && !existsSync(join(APP, page))) throw new Error(`portal/app/${page} is missing`);
-  const out = await bundle(entry ?? entryOf(page), { ...standIns, ...more }, extra, !page);
+  const out = await bundle(entry ?? entryOf(page), { ...standIns, ...more }, extra, page && [page.replace(/^src\//, ""), ...Object.keys(extra ?? {})]);
   const again = async (other = {}) => open(await serve(out, { files: other.files ?? files, landing: other.landing ?? landing, env: other.env ?? env }, other.answers ?? answers), { ...how, ...other });
   return Object.assign(await again(), { again });
 }
@@ -456,6 +503,26 @@ export async function portal({ files = fileList(), landing, answers, env, header
   const out = await built(build);
   const again = async (other = {}) => open(await serve(out, { files: other.files ?? files, landing: other.landing ?? landing, env: other.env ?? env }, other.answers ?? answers, other.headers ?? headers), { ...how, ...other });
   return Object.assign(await again(), { again, folder: out });
+}
+
+/** For `answers`: the server never answers, so the page stays in the state of waiting. */
+export const silence = (path) => (path.startsWith("/api/") ? new Promise(() => undefined) : undefined);
+
+/**
+ * What keeps people from using a page (PORT-014): the rules of WCAG 2.2 A and AA that a script can check. With `narrow` the page must also fit into that width without sideways scrolling;
+ * a wide table scrolls by itself. Nothing found: [].
+ */
+export async function barriers({ page }, narrow) {
+  await page.locator("h1, [role=status]").first().waitFor({ state: "attached" }).catch(() => undefined);
+  await page.evaluate(readFileSync(need.resolve("axe-core/axe.min.js"), "utf8"));
+  const found = await page.evaluate(async (tags) => {
+    const { violations } = await window.axe.run(document, { runOnly: tags });
+    return [...violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.html.slice(0, 90)).join(" and ")}`)];
+  }, ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]);
+  if (!narrow) return found;
+  await page.setViewportSize({ width: narrow, height: 800 });
+  const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  return over > 0 ? [...found, `${over} pixels are cut at a width of ${narrow}`] : found;
 }
 
 const LANDING_BUCKET = "zohelo-landing-prod";
