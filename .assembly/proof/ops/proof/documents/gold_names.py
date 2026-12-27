@@ -14,8 +14,8 @@ gold_shape_violations in ops/checks/texts.py and seed_rows_problems in ops/check
   digits and _. In a file of a subject the column with the source may hold any declared source, and no other; in the
   file of a source it holds that source, as before.
 - The type of a table may also stand in the program file, config(meta={'table_type': ...}); the properties file wins
-  when both name one. A renamed table then breaks no rule, and the line with its old name in the list of old exceptions may
-  stay until FACTS-023: it has no effect.
+  when both name one. A renamed table then breaks no rule, and the line with its old name in the list of old exceptions
+  may stay until FACTS-023: it has no effect.
 """
 
 from __future__ import annotations
