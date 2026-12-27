@@ -3,7 +3,9 @@
   "spec": ".spec-engine/changes/zohelo-data",
   "commands": {
     "install": "python -m pip install -q --require-hashes --no-binary dbt-core-experimental-parser -r requirements.txt && python -m pip install -q --require-hashes -r ops/proof/requirements.txt",
-    "test": "python -m compileall -q run.py ops ingestion warehouse"
+    "test": "python -m compileall -q run.py ops ingestion warehouse",
+    "typecheck": "if grep -q '^portal/app/' <<<\"$CHANGED_FILES\"; then cd portal/app && npm ci --ignore-scripts --no-audit --no-fund && npm run typecheck; fi",
+    "data": "python -m ops.dbt_compile"
   },
   "data": {
     "storeEnv": { "STORAGE_ENDPOINT_URL": "http://127.0.0.1:9000" },
@@ -19,6 +21,12 @@
     "paths": ["portal/app/**", "portal/worker/**", "portal/cloudflare_setup.py", ".node-version"],
     "deploy": "deploy",
     "pages": [{ "url": "https://data.zohelo.com/", "text": "Cloudflare Access" }]
+  },
+  "oneRun": true,
+  "stored": {
+    "workflow": "ops.yml",
+    "inputs": { "script": "stored_copy", "args": "<action> --name <name>" },
+    "build": { "workflow": "pipeline.yml", "inputs": { "source": "platform", "run": "silver/gold: build models, then gold observations" } }
   },
   "undoTried": { "on": "2026-12-27", "proof": "https://github.com/zohelo/zohelo-data/actions/runs/52082459223" },
   "lineEnabledAt": "2026-12-27T00:00:00Z",

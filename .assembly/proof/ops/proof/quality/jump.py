@@ -33,8 +33,8 @@ import importlib
 import io
 from typing import Any
 
-from ops.proof.bucket import bucket
 from ops.proof.cases import Cases
+from ops.proof.small_files import bucket
 from ops.proof.stand_in import stand_in
 from ops.proof.step_line import step_line
 

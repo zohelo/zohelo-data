@@ -38,8 +38,8 @@ from pathlib import Path
 import tempfile
 from typing import Any
 
-from ops.proof.bucket import bucket
 from ops.proof.cases import Cases
+from ops.proof.small_files import bucket
 from ops.proof.step_line import step_line
 
 PROVES = ["warehouse/quality/sentences.py", "warehouse/quality/steps.yaml"]

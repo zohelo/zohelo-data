@@ -27,9 +27,9 @@ import io
 from typing import Any
 from unittest import mock
 
-from ops.proof.bucket import bucket
 from ops.proof.cases import Cases
 from ops.proof.lists import kpi, lists, series
+from ops.proof.small_files import bucket
 from ops.proof.stand_in import stand_in
 
 PROVES = ["warehouse/kpi_rules/grace.py", "warehouse/kpi_rules/status.py"]
