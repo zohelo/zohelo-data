@@ -19,8 +19,10 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 from contextlib import AbstractContextManager
+import csv
 from datetime import UTC, datetime
 from hashlib import sha256
+import io
 import json
 import os
 from pathlib import Path
@@ -40,6 +42,7 @@ TABLES_PORT = 8181
 IMAGE = "apache/iceberg-rest-fixture:1.10.0"
 CONTAINER = "proof-catalog"
 START_SECONDS = 120
+EXTENSIONS = ("httpfs", "avro", "iceberg", "icu", "spatial", "excel")  # parts of DuckDB the product loads when it runs
 BUCKETS = ("landing", "lake")
 NOWHERE = "http://127.0.0.1:9"  # a port where nothing listens: a request to another machine ends here
 KEPT = ("PATH", "HOME", "LANG", "LC_ALL", "TMPDIR", "VIRTUAL_ENV", "DOCKER_HOST")
@@ -128,6 +131,7 @@ class Store(AbstractContextManager["Store"]):
         if _answers(FILES_PORT) and _answers(TABLES_PORT):
             return  # another proof of this run started it and stops it
         (ROOT / "warehouse" / "target" / "partial_parse.msgpack").unlink(missing_ok=True)
+        self._install()
         server = shutil.which("moto_server") or str(Path(sys.executable).with_name("moto_server"))
         self._mine = subprocess.Popen(
             [server, "-H", "127.0.0.1", "-p", str(FILES_PORT)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
@@ -152,6 +156,15 @@ class Store(AbstractContextManager["Store"]):
         if started.returncode:
             raise ProofError(f"the catalog did not start: {started.stderr[-600:]}")
         self._wait()
+
+    def _install(self) -> None:
+        """The parts of DuckDB come from its own server, so they are fetched before the way out is closed."""
+        code = f"import duckdb\nfor name in {EXTENSIONS}: duckdb.execute('INSTALL ' + name)"
+        done = subprocess.run(
+            [sys.executable, "-c", code], env=self._before, capture_output=True, text=True, check=False
+        )
+        if done.returncode:
+            raise ProofError(f"DuckDB could not be prepared: {done.stderr[-600:]}")
 
     def _wait(self) -> None:
         end = time.monotonic() + START_SECONDS
@@ -262,12 +275,27 @@ class Store(AbstractContextManager["Store"]):
             tables.drop_table((namespace, name))
         tables.create_table((namespace, name), schema=data.schema).append(data)
 
+    def put_sample(self, table: str, source: str, name: str) -> str:
+        """Makes a table of another part from a stored CSV file; all columns are text. Gives what it did, in words."""
+        rows = list(csv.DictReader(io.StringIO(sample(source, name).decode("utf-8"))))
+        self.put(table, rows)
+        return f"{table} loaded from the sample folder, {len(rows)} rows"
+
+    def facts(self, source: str, blocks: str = "*") -> dict[str, Any]:
+        """Loads the blocks of a source into Gold as the pipeline does; gives the summary the loader prints."""
+        printed = self.step(source, "gold.observations", "--filter", blocks)
+        found = [line for line in printed.splitlines() if line.startswith("{") and "-gold-observations" in line]
+        if not found:
+            raise ProofError(f"the loader printed no summary\n{printed[-3000:]}")
+        return dict(json.loads(found[-1]))
+
     def rows(self, table: str, *columns: str) -> list[dict[str, Any]]:
-        """All rows of a table, with these columns only when some are named, in a fixed order."""
+        """All rows of a table, with these columns only when some are named, sorted by them from left to right."""
         from ingestion.common.r2 import catalog
 
         found = catalog().load_table(tuple(table.split("."))).scan(selected_fields=columns or ("*",)).to_arrow()
-        return sorted(found.to_pylist(), key=lambda row: [str(row[name]) for name in found.column_names])
+        found = found.select(columns or found.column_names)
+        return sorted(found.to_pylist(), key=lambda row: [str(value) for value in row.values()])
 
     def exists(self, table: str) -> bool:
         """Is there such a table?"""
