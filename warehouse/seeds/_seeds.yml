@@ -139,6 +139,8 @@ seeds:
       - name: evidence
         tests: [not_null]
   - name: release_calendar
+    description: >-
+      Release calendar of announced data releases per source and KPI (docs/model.md): one row per announcement.
     config: {column_types: {release_at: varchar}}
     columns:
       - name: release_at
@@ -148,6 +150,8 @@ seeds:
       - name: kpi_key
         tests: [{relationships: {arguments: {to: ref('kpi'), field: kpi_key}}}]
   - name: dimension_alias
+    description: >-
+      Dimension key aliases (docs/model.md): maps alternative dimension keys to canonical keys.
     columns:
       - name: dimension_key
         tests: [not_null, {relationships: {arguments: {to: ref('dimension'), field: dimension_key}}}]
