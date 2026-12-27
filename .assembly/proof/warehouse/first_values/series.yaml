@@ -1,0 +1,203 @@
+# The main series whose first published values are kept (KITS-001). Written by the architect.
+#
+# source   name of the source (ingestion/sources/<source>.yaml)
+# code     measure_key in Gold; of a measure only its total is kept, and only for Poland (geography_key PL)
+# reason   why the first value of this series is worth keeping
+# row      only for Eurostat: the codes of the row in its original file, all but geo and in any order. With them
+#          warehouse/first_values/fill.py finds earlier values in the Archive (KITS-002).
+
+# Growth and output
+- source: gus_dbw
+  code: "gus_dbw:1038_16_389_3:389"
+  reason: "GDP against the same quarter of the previous year; the flash estimate is corrected twice."
+- source: gus_dbw
+  code: "gus_dbw:1038_16_390_3:390"
+  reason: "GDP against the previous quarter, seasonally adjusted; every new quarter changes the older ones."
+- source: gus_dbw
+  code: "gus_dbw:1038_16_105_4:105"
+  reason: "GDP of the year in million PLN; corrected in October and with every benchmark revision."
+- source: eurostat
+  code: "eurostat:NAMQ_10_GDP:CLV_PCH_SM:B1GQ"
+  reason: "The same growth as Eurostat publishes it, comparable between countries."
+  row: ["Q", "CLV_PCH_SM", "B1GQ", "SCA"]
+- source: eurostat
+  code: "eurostat:NAMQ_10_GDP:CLV_PCH_PRE:B1GQ"
+  reason: "Growth against the previous quarter as Eurostat publishes it."
+  row: ["Q", "CLV_PCH_PRE", "B1GQ", "SCA"]
+- source: eurostat
+  code: "eurostat:NAMA_10_GDP:CLV_PCH_PRE:B1GQ"
+  reason: "Growth of the year, the number most papers use."
+  row: ["A", "CLV_PCH_PRE", "B1GQ"]
+- source: eurostat
+  code: "eurostat:NAMA_10_GDP:CP_MNAC:B1GQ"
+  reason: "GDP of the year in national currency, the base of most ratios."
+  row: ["A", "CP_MNAC", "B1GQ"]
+- source: eurostat
+  code: "eurostat:NAMQ_10_GDP:CLV_PCH_SM:P51G"
+  reason: "Investment, the most corrected part of GDP."
+  row: ["Q", "CLV_PCH_SM", "P51G", "SCA"]
+- source: gus_dbw
+  code: "gus_dbw:814_2_7_1:7"
+  reason: "Industrial production, the first monthly sign of growth."
+- source: eurostat
+  code: "eurostat:STS_INPR_M:PCH_SM:PRD"
+  reason: "Industrial production adjusted for working days."
+  row: ["M", "PCH_SM", "PRD", "B-D", "CA"]
+- source: gus_dbw
+  code: "gus_dbw:392_16_223_1:223"
+  reason: "Construction, corrected when late reports arrive."
+- source: eurostat
+  code: "eurostat:STS_COPR_M:PCH_SM:PRD"
+  reason: "Construction as Eurostat publishes it."
+  row: ["M", "PCH_SM", "PRD", "F", "CA"]
+- source: gus_dbw
+  code: "gus_dbw:109_849_7_1:7"
+  reason: "Retail sales in constant prices, the monthly sign of consumption."
+- source: eurostat
+  code: "eurostat:STS_TRTU_M:PCH_SM:VOL_SLS"
+  reason: "Volume of retail sales as Eurostat publishes it."
+  row: ["M", "PCH_SM", "VOL_SLS", "G47", "CA"]
+- source: eurostat
+  code: "eurostat:NAMQ_10_LP_ULC:PCH_SM:RLPR_PER"
+  reason: "Labour productivity, changes with every correction of GDP."
+  row: ["Q", "PCH_SM", "RLPR_PER", "SCA"]
+- source: eurostat
+  code: "eurostat:NAMQ_10_LP_ULC:PCH_SM:NULC_PER"
+  reason: "Unit labour cost, changes with GDP and with wages."
+  row: ["Q", "PCH_SM", "NULC_PER", "SCA"]
+
+# Prices
+- source: gus_dbw
+  code: "gus_dbw:305_1722_5_1:5"
+  reason: "Consumer prices; January is corrected in March with the new weights."
+- source: eurostat
+  code: "eurostat:PRC_HICP_MINR:RCH_A"
+  reason: "Harmonised inflation, the flash estimate comes two weeks earlier."
+  row: ["M", "RCH_A", "TOTAL"]
+- source: eurostat
+  code: "eurostat:PRC_HICP_MINR:RCH_A:TOT_X_NRG_FOOD"
+  reason: "Harmonised inflation without energy and food."
+  row: ["M", "RCH_A", "TOT_X_NRG_FOOD"]
+- source: nbp_prices
+  code: "nbp_prices:core_inflation:index_py_100:excl_food_energy_py_m"
+  reason: "Core inflation of NBP, corrected in March with the new weights."
+- source: eurostat
+  code: "eurostat:STS_INPP_M:PCH_SM:PRC_PRR"
+  reason: "Producer prices, corrected in the following months."
+  row: ["M", "PCH_SM", "PRC_PRR", "B-E36", "NSA"]
+
+# Work and wages
+- source: gus_dbw
+  code: "gus_dbw:875_143_95_1:95"
+  reason: "Registered unemployment rate; earlier months change when the number of the employed is counted again."
+- source: gus_dbw
+  code: "gus_dbw:1514_1360_95_3:95"
+  reason: "Unemployment rate of the labour force survey; changed back in time after a census."
+- source: gus_dbw
+  code: "gus_dbw:1513_1360_95_3:95"
+  reason: "Employment rate of the labour force survey; changed back in time after a census."
+- source: eurostat
+  code: "eurostat:UNE_RT_M:PC_ACT:TOTAL"
+  reason: "Monthly unemployment, seasonally adjusted; every new month changes the older ones."
+  row: ["M", "PC_ACT", "TOTAL", "SA", "T"]
+- source: eurostat
+  code: "eurostat:UNE_RT_Q:PC_ACT:Y15-74"
+  reason: "Quarterly unemployment as Eurostat publishes it."
+  row: ["Q", "PC_ACT", "Y15-74", "SA", "T"]
+- source: eurostat
+  code: "eurostat:UNE_RT_Q:PC_ACT:Y15-24"
+  reason: "Unemployment of the young, a small sample with large corrections."
+  row: ["Q", "PC_ACT", "Y15-24", "SA", "T"]
+- source: eurostat
+  code: "eurostat:LFSI_EMP_Q:PC_POP:EMP_LFS"
+  reason: "Quarterly employment rate, a goal of the EU."
+  row: ["Q", "PC_POP", "EMP_LFS", "SA", "T", "Y20-64"]
+- source: gus_dbw
+  code: "gus_dbw:376_2_243_1:243"
+  reason: "Average wage in enterprises, monthly."
+- source: gus_dbw
+  code: "gus_dbw:398_16_243_3:243"
+  reason: "Average wage in the national economy, the base of pensions and contributions."
+- source: gus_dbw
+  code: "gus_dbw:376_16_182_1:182"
+  reason: "Growth of real wages, changes with prices and with wages."
+
+# Public finance and interest
+- source: eurostat
+  code: "eurostat:GOV_10DD_EDPT1:PC_GDP:GD"
+  reason: "Public debt; notified in April and again in October."
+  row: ["A", "PC_GDP", "GD", "S13"]
+- source: eurostat
+  code: "eurostat:GOV_10DD_EDPT1:PC_GDP:B9"
+  reason: "Balance of public finance; notified in April and again in October."
+  row: ["A", "PC_GDP", "B9", "S13"]
+- source: eurostat
+  code: "eurostat:IRT_LT_MCBY_M:_Z:MCBY"
+  reason: "Yield of 10-year bonds; hardly ever corrected, a measure for the others."
+  row: ["M", "MCBY"]
+
+# Money and banks
+- source: nbp_monetary
+  code: "nbp_monetary:monetary:mln_pln:m3"
+  reason: "Money M3; the first number is preliminary."
+- source: nbp_monetary
+  code: "nbp_monetary:monetary:mln_pln:household_loans"
+  reason: "Loans to households; corrected when banks correct their reports."
+- source: nbp_monetary
+  code: "nbp_monetary:monetary:mln_pln:nfc_loans"
+  reason: "Loans to companies; corrected when banks correct their reports."
+- source: nbp_reserves
+  code: "nbp_reserves:reserve_assets:mln_eur:total_m"
+  reason: "Official reserves; hardly ever corrected."
+
+# Abroad
+- source: nbp_bop
+  code: "nbp_bop:bop_q:EUR:current_account"
+  reason: "Current account; corrected in September for up to two years back."
+- source: eurostat
+  code: "eurostat:BOP_GDP6_Q:PC_GDP:CA:BAL"
+  reason: "Current account in percent of GDP as Eurostat publishes it."
+  row: ["Q", "PC_GDP", "CA", "BAL", "NSA", "WRL_REST"]
+- source: eurostat
+  code: "eurostat:ERT_EFF_IC_M:I20:REER_IC42_CPI"
+  reason: "Real exchange rate, changes with the consumer prices of 42 partners."
+  row: ["M", "I20", "REER_IC42_CPI"]
+
+# Mood
+- source: gus_dbw
+  code: "gus_dbw:469_16_117_1:117"
+  reason: "Confidence of consumers, the survey of GUS."
+- source: eurostat
+  code: "eurostat:EI_BSCO_M:BAL:BS-CSMCI"
+  reason: "Confidence of consumers, seasonally adjusted, comparable between countries."
+  row: ["M", "BAL", "BS-CSMCI", "SA"]
+- source: eurostat
+  code: "eurostat:EI_BSIN_M_R2:BAL:BS-ICI"
+  reason: "Confidence of industry, seasonally adjusted."
+  row: ["M", "BAL", "BS-ICI", "SA"]
+
+# People and living
+- source: eurostat
+  code: "eurostat:DEMO_PJAN:NR"
+  reason: "Population on 1 January; changed back in time after a census."
+  row: ["A", "NR", "TOTAL", "T"]
+- source: eurostat
+  code: "eurostat:DEMO_FIND:_Z:TOTFERRT"
+  reason: "Fertility rate, changes with the number of women after a census."
+  row: ["A", "TOTFERRT"]
+- source: eurostat
+  code: "eurostat:LFSI_NEET_A:PC_POP"
+  reason: "Young people without work and school."
+  row: ["A", "PC_POP", "Y15-29", "T"]
+- source: eurostat
+  code: "eurostat:ILC_PEPS01N:PC:TOTAL"
+  reason: "Risk of poverty; one correction changed several years at once."
+  row: ["A", "PC", "TOTAL", "T"]
+- source: eurostat
+  code: "eurostat:ENV_AIR_GGE:THS_T:GHG"
+  reason: "Greenhouse gases; all years are calculated again every spring."
+  row: ["A", "THS_T", "GHG", "TOTX4_MEMO"]
+- source: eurostat
+  code: "eurostat:RD_E_GERDTOT:PC_GDP"
+  reason: "Money for research, preliminary for two years."
+  row: ["A", "PC_GDP", "TOTAL"]
