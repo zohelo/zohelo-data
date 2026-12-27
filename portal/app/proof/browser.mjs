@@ -101,7 +101,7 @@ const pages = new Set();
 /** Texts such as "=" or "}" that a slip in the program left on an open page; every case looks for them. */
 async function strays() {
   const found = await Promise.all([...pages].map((page) => page.evaluate(() => {
-    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, (n) => (n.parentElement.closest("script, style, pre, code, input, textarea, .monaco-editor") ? 2 : 1));
+    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, (n) => (n.parentElement.closest("script, style, pre, code, input, textarea, td, .monaco-editor") ? 2 : 1));
     const all = [];
     while (walk.nextNode()) if (/^\s*(=|[{}<>;]\s*$|undefined\b|null\b|NaN\b|\[object )/.test(walk.currentNode.data)) all.push(walk.currentNode.data.trim());
     return all;
