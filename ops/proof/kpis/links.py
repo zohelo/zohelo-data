@@ -1,4 +1,4 @@
-"""Scenario check of KPI-018: four documents about subjects name no document that will be removed."""
+"""Scenario check of KPI-018 and KPI-019: no document about a subject names a document that will be removed."""
 
 from __future__ import annotations
 
@@ -8,10 +8,12 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[3]
 FOLDER = ROOT / "docs" / "domains"
-NAMES = ["README.md", "business.md", "economy.md", "finance.md"]
+NAMES = sorted(path.name for path in FOLDER.glob("*.md"))
 # Written as docs/team.md, as a link from this folder (../team.md), or as the name of the file alone.
 OLD = re.compile(r"\bteam\.md\b|\bplaybook(?:\.md)?\b|\bdocs/standards\b|\.\./standards\b", re.IGNORECASE)
 EXPECTED = "0 matches"
+# The two documents of KPI-019; all others belong to KPI-018.
+LAST = {"labour.md", "population.md"}
 
 
 def search(name: str) -> str:
@@ -31,7 +33,7 @@ def main() -> int:
         found = search(name)
         right = found == EXPECTED
         failed += not right
-        print(f"{'ok' if right else 'FAILED'} S-KPI-018-1 docs/domains/{name}")
+        print(f"{'ok' if right else 'FAILED'} {'S-KPI-019-1' if name in LAST else 'S-KPI-018-1'} docs/domains/{name}")
         if not right:
             print(f"  expected {EXPECTED}, found {found}")
     print(f"{len(NAMES)} cases, {failed} failed")

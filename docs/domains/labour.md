@@ -1,6 +1,6 @@
 # Labour & income
 
-Knowledge file of the Domain expert for the `labour` domain (docs/team.md). Written for whoever defines, builds,
+What to know about the `labour` domain. Written for whoever defines, builds,
 reviews or writes about labour KPIs: how a labour-market analyst reads these numbers and which traps to avoid.
 
 ## 1. Scope
