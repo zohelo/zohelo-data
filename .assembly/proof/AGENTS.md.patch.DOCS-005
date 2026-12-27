@@ -1,0 +1,60 @@
+diff --git a/AGENTS.md b/AGENTS.md
+index 874fcda3..342d9334 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -103,6 +103,27 @@ the owner); else the API after testing it for a full load. Record the
+ decision and the production load (`snapshot`/`delta`, incremental policy, schedule)
+ in `ingestion/sources/<source>.yaml`. Landing layout and rules: docs/landing.md.
+ 
++## A source, from its publisher to Gold
++
++What a script checks stands in docs/quality.md; the steps are in docs/operating.md, docs/landing.md,
++docs/source-registration.md and docs/model.md. These rules need judgement:
++
++- Read the publisher's own documentation first: bulk files, API, limits, terms, rhythm of updates.
++- Taking files from a website by a browser session needs an owner decision for each source.
++- Never claim a licence the source does not state. Unknown terms are `unresolved`, and the source stays internal.
++- A technical problem is no reason to park a source. The reason is the first item of `research.blockers` in its entry.
++- The unit of work is the publisher's own unit (a dataset, a table, a file) in its newest version.
++- The receipt is written after the file, and unchanged bytes are not stored again.
++- Bronze holds one row per record of the source, with the values as text.
++- An unknown column, code or layout refuses the file with a reason; it is never guessed.
++- Try the largest real file before the first full load.
++- A second run of the same step writes nothing new; show it in the trial.
++- Silver keeps the source's codes as published; common codes are made in Gold.
++- A value that fits no rule is reported, never forced into one.
++- Update no faster than the publisher does, at a quiet time after the release.
++- Compare the newest value of a new KPI with the publisher's own page before the merge.
++- A source is done when its first full load is complete, its scheduled runs are green and it has no open alert.
++
+ ## Gold onboarding (owner approval 10 December 2026, #3674, D55)
+ 
+ A new source's Gold goes only into the agreed table types of docs/model.md "Gold structure and naming": facts of a
+@@ -151,7 +172,7 @@ Never add a side table to `gold` for it; `repo_check` `gold shape` fails one.
+ 
+ ## Autonomy
+ 
+-Work the [playbook](docs/playbook.md) without asking: research sources, write code,
++Work without asking, the way of [docs/flow.md](docs/flow.md): research sources, write code,
+ run Dev branch runs, open and merge pull requests, run and rerun Pipeline and Ops
+ activities, add sources, activities, schedules and retention policies, change the
+ model and the docs, and fix defects on the way. Follow up with scheduled sessions
+@@ -189,6 +210,18 @@ owner decision is needed; keep reports short.
+ - The `check` job is the only CI; do not restore removed tests, test workflows or
+   historical task queues.
+ 
++## Working on a change
++
++- Change only what the issue asks for, and format only files that the change touches.
++- Never force-push; bring a branch up to date by merging `main` into it.
++- A step of an issue that cannot be done as written stops the work; say so there, do not improvise around it.
++- A refusal by a permission or a safety rule is reported, never worked around.
++- Say what you ran, with the number of the run. A claim without a run behind it is a finding.
++- A review reads the change itself, not its summary, and names the commit it read.
++- Silent success on an empty input, half a download or a second run is a fault that stops a merge.
++- What people see is usable by keyboard, has labels and enough contrast (WCAG 2.2 AA), in Polish and English.
++- Every chart and table names its unit, its source and its period.
++
+ ## Deliver
+ 
+ Report what changed, what actually ran, whether it reached `main` and what remains.
