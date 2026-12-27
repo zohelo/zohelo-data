@@ -1,0 +1,82 @@
+diff --git a/docs/published-programs.md b/docs/published-programs.md
+new file mode 100644
+--- /dev/null
++++ b/docs/published-programs.md
+@@ -0,0 +1,77 @@
++# Access for programs and AI assistants
++
++A program or an AI assistant can do three things with the data: search the list of measures, look at one measure, and
++get its values. It can change nothing and send no SQL. The answers are JSON. A person uses the portal instead; other
++readers take the published files ([published.md](published.md)).
++
++| Thing | Address | Tool of an assistant |
++|---|---|---|
++| Search the list | `/api/programs/search` | `search` |
++| Look at one measure | `/api/programs/describe` | `describe` |
++| Get values | `/api/programs/values` | `get_values` |
++
++## Get a key
++
++Only the owner makes a key.
++
++1. Open Cloudflare One, then Access controls, Service credentials, Service Tokens, and create a token with a name that
++   says who uses it, for example `assistant-laptop`.
++2. Copy the Client ID and the Client Secret. The secret is shown only once. Neither belongs in this repository, in an
++   address or in a message.
++3. Add the Client ID to the secret `PROGRAM_KEYS` of the repository (several with a comma between) and run the workflow
++   that deploys the portal. A key that is not on this list is refused.
++
++Every request carries both parts in its headers, `CF-Access-Client-Id` and `CF-Access-Client-Secret`. The examples below
++take them from the variables `KEY_ID` and `KEY_SECRET`.
++
++## Withdraw a key
++
++Delete the token at the place where it was made. Cloudflare refuses it from then on. Then take its Client ID out of
++`PROGRAM_KEYS`. Do this at once when a key was seen by somebody else, and make a new one.
++
++## Search
++
++```sh
++curl -H "CF-Access-Client-Id: $KEY_ID" -H "CF-Access-Client-Secret: $KEY_SECRET" \
++  "https://data.zohelo.com/api/programs/search?q=bezrobocie"
++```
++
++Polish and English words are found, with or without Polish marks. Each measure has `id`, `name`, `name_pl`, `unit`,
++`publisher` and `years`. The `id` is used in the next two.
++
++## Describe
++
++```sh
++curl -H "CF-Access-Client-Id: $KEY_ID" -H "CF-Access-Client-Secret: $KEY_SECRET" \
++  "https://data.zohelo.com/api/programs/describe?measure=unemployment_rate"
++```
++
++The answer adds `subject`, `frequency` (`A` year, `Q` quarter, `M` month, `W` week, `D` day), `areas` (the levels) and
++`total`: the ways in which values of several areas may be added up, or the reason why they may not.
++
++## Get values
++
++```sh
++curl -H "CF-Access-Client-Id: $KEY_ID" -H "CF-Access-Client-Secret: $KEY_SECRET" \
++  "https://data.zohelo.com/api/programs/values?measure=unemployment_rate&area=PL&period=2026"
++```
++
++- `area`: one or more keys of areas with a comma between, such as `PL` or `TERC:02,TERC:04`.
++- `period`: `2026`, `2026-S1`, `2026-Q3`, `2026-11`, `2026-12-24`, or two of them as `2020..2026`.
++- `total`: `sum` or `average` gives one value for all areas together, and says how many areas are missing.
++
++Every value comes with `unit`, `period`, `area`, `status`, `date` (the day of our last check) and `source`.
++
++## An AI assistant
++
++The address is `https://data.zohelo.com/api/programs/mcp`, in the form "Model Context Protocol", transport "Streamable
++HTTP". The assistant must be able to send the two headers above with every request; one that knows only a sign-in by
++OAuth cannot use this address.
++
++## Limits
++
++- An answer holds at most 10,000 values. `in_all` says how many there are, and `next` is the address of the next part.
++- A wrong name is answered with the three nearest names.
++- 9 GB may be read in a month; a question counts as 10 MB or more, so this is enough for about 900 questions. After that
++  questions for values are refused until the next month, and the owner is told.
++- Published values can be corrected later. The rules for reusing the data are those of each publisher.

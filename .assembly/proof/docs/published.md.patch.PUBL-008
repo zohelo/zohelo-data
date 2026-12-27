@@ -1,0 +1,19 @@
+diff --git a/docs/published.md b/docs/published.md
+index 629b99f..fe15b90 100644
+--- a/docs/published.md
++++ b/docs/published.md
+@@ -695,3 +695,14 @@ The account of changed values (`warehouse/publish_parts/changes.py`; schema `v3/
+ one line for every published value that was changed later, the oldest first: `kpi`, `source`, `area`, `members`,
+ `period`, `old`, `new`, `date` and `reason`. The reason is `corrected by the publisher` or `corrected by us`. `new` is
+ `null` for a value that was taken back. No line is ever removed. A change made by a run is in the file of the next run.
++
++## How long a version lives
++
++This holds for v1, v2 and v3. The versions that live now stand in `warehouse/published/versions.yaml`.
++
++- New fields and new files may come at any time; readers pass over what they do not know.
++- A field that goes or gets another name needs a new version. The check of a pull request refuses it otherwise
++  (`warehouse/publish_parts/versions.py`).
++- A version ends 90 days after its notice at the earliest. The notice is a day in `versions.yaml`:
++  `v1: {notice: 2027-01-01}`. From the next run on every JSON file of v1 (or v2) says `"ends": "2027-04-01"`.
++- `versions.json` in the set of v3 lists all versions with `notice` and `ends`, so a reader needs to look at one place.

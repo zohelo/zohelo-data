@@ -1,0 +1,32 @@
+diff --git a/docs/published.md b/docs/published.md
+index c1d4b84..629b99f 100644
+--- a/docs/published.md
++++ b/docs/published.md
+@@ -671,3 +671,27 @@ Written last by every run (`warehouse/publish_parts/set.py`; schema `warehouse/p
+   for `set.json` again.
+ - A run that breaks off writes no list. Readers stay with the set before, which is complete.
+ - A file that left the list stays for 24 hours, so a reader who has the old list can finish.
++
++## kpi/<kpi_key>.json
++
++One file for each published KPI (`warehouse/publish_parts/kpi_v3.py`; schema `v3/kpi.schema.json`).
++
++- **What it is:** names and definitions in Polish and English, `unit`, and `decimals`, the number of decimals that the
++  publishers give.
++- **`sources[]`:** for each publisher and dataset the credit line to show (`credit_pl`, `credit_en`), the links to the
++  terms (`terms`) and to the publisher (`page`), and `quality`. A KPI without credit line, terms or page is not
++  published.
++- **`sources[].quality`:** newest period, date of the publisher, date of our last check, late or not, missing periods and
++  breaks. A fact that is not known is `null` and `why` gives the reason.
++- **`series[]`:** the values of one measure, area, set of members and frequency. `periods` and `values` have the same
++  order; `status` names only values that are not plain. `"commercial": false` marks values that must not be used for
++  business.
++
++Periods: `2026`, `2026-S1`, `2026-Q1`, `2026-01`, `2026-01-31`.
++
++## changes.json
++
++The account of changed values (`warehouse/publish_parts/changes.py`; schema `v3/changes.schema.json`). `changes[]` has
++one line for every published value that was changed later, the oldest first: `kpi`, `source`, `area`, `members`,
++`period`, `old`, `new`, `date` and `reason`. The reason is `corrected by the publisher` or `corrected by us`. `new` is
++`null` for a value that was taken back. No line is ever removed. A change made by a run is in the file of the next run.

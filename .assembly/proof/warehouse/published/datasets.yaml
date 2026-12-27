@@ -1,0 +1,9 @@
+# Datasets offered to other people. Only the owner adds the line approved_by_owner; without it nothing is offered.
+#
+# births_by_voivodeship:
+#   approved_by_owner: 2027-02-01
+#   version: 1.0.0          # a new number for every change of the columns or the choice of KPIs
+#   name_pl: Urodzenia według województw
+#   name_en: Births by voivodeship
+#   kpis: [births]          # keys of the list kpi; each must be a published one
+{}
