@@ -32,6 +32,7 @@ import sys
 
 import yaml
 
+from ops import steps
 from ops.run_parts.arguments import ORDER, RUNS, SOURCE_DATAFLOW, Params
 from ops.run_parts.check import _annotate_crash, _annotate_throttling, authorized
 from warehouse.declared import GOLD_NAMESPACES
@@ -44,16 +45,13 @@ PLATFORM_CONFIG = (ROOT / "warehouse" / "warehouse.yaml", ROOT / "portal" / "por
 
 
 def _refresh_index(p: Params) -> int:
-    from portal import publish_index
 
-    return publish_index.main() or 0
+    return steps.start("serving.refresh_index") or 0
 
 
 def _publish(p: Params) -> int:
-    from warehouse import publish
 
-    publish.main()
-    return 0
+    return steps.start("gold.publish") or 0
 
 
 def _observations(source: str, p: Params) -> int:
@@ -71,13 +69,19 @@ def _facts(p: Params) -> int:
     recipe changed). The budget leaves 15 minutes of the job for the last commits and the annotation."""
     from warehouse import facts
 
-    return facts.activity(p.budget_minutes - 15, p.filter)
+    code = facts.activity(p.budget_minutes - 15, p.filter)
+    if code == 0:
+        return steps.follow("gold.facts") or code
+    return code
 
 
 def _build(p: Params) -> int:
     from warehouse import build
 
-    return build.main(p.filter)
+    code = build.main(p.filter)
+    if code == 0:
+        return steps.follow("silver_gold.build") or code
+    return code
 
 
 def _per_source(p: Params) -> int:
@@ -267,9 +271,15 @@ def _bulk_file():
 
 def implemented(source: str) -> dict:
     if source == "platform":
-        return {**PLATFORM_ACTIVITIES, "gold.observations": _per_source}
+        code = {**PLATFORM_ACTIVITIES, "gold.observations": _per_source}
+        for name in steps.steps():
+            if name not in code:
+                code[name] = lambda p, n=name: steps.start(n) or 0
+        return code
     code = {}
-    kind = ((yaml.safe_load((SOURCES / f"{source}.yaml").read_text()) or {}).get("extraction") or {}).get("kind")
+    yaml_path = SOURCES / f"{source}.yaml"
+    cfg = yaml.safe_load(yaml_path.read_text()) if yaml_path.exists() else {}
+    kind = (cfg.get("extraction") or {}).get("kind")
     if kind == "bulk_file":  # common ingestion framework (docs/landing.md): no source package needed
         code.update(
             {
@@ -287,7 +297,7 @@ def implemented(source: str) -> dict:
         code.update(module.ACTIVITIES)
     if (ROOT / "warehouse" / "entity" / f"gold_{source}_build.sql").exists():  # a per-block Gold build stage
         code["gold.observations"] = lambda p: _observations(source, p)
-    declared = (yaml.safe_load((SOURCES / f"{source}.yaml").read_text()) or {}).get("bronze_latest_only")
+    declared = cfg.get("bronze_latest_only")
     if "bronze.load" in code and declared:  # latest version only (#845): a load replaces superseded versions
         code["bronze.load"] = lambda p, load=code["bronze.load"]: _load_latest_only(source, load, p)
     return code
@@ -336,7 +346,7 @@ def main(argv: list[str] | None = None) -> int:
     p_plan.add_argument("--parallel-jobs", type=int, default=1)
     p_act = sub.add_parser("activity", help="execute one activity")
     p_act.add_argument("--source", required=True)
-    p_act.add_argument("--activity", required=True, choices=ORDER)
+    p_act.add_argument("--activity", required=True)
     p_act.add_argument("--filter", default="")
     p_act.add_argument("--max-items", type=int, default=0)
     p_act.add_argument("--parallel-jobs", type=int, default=1)
@@ -359,7 +369,7 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps({"now": now.strftime("%Y-%m-%dT%H:%MZ"), "next": scheduler.next_runs(config, now)}))
             return 0
         if args.check:
-            problems = config_problems(config) + scheduler.validate(config, plan)
+            problems = config_problems(config) + scheduler.validate(config, plan) + steps.faults()
             print(json.dumps({"schedules": len(scheduler.entries(config)), "problems": problems}))
             return 1 if problems else 0
         return scheduler.main(config, plan)
@@ -367,15 +377,15 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "plan":
         if not 1 <= args.parallel_jobs <= 8:
             parser.error("parallel jobs must be 1-8")
-        steps = plan(args.source, args.run, config)
+        step_list = plan(args.source, args.run, config)
         # The per-block Gold load: the source itself, or every source with one in a platform run.
-        observation = [] if "gold.observations" not in steps else [args.source]
+        observation = [] if "gold.observations" not in step_list else [args.source]
         if observation == ["platform"]:
             observation = observation_sources(config) or ["platform"]
         print(
             json.dumps(
                 {
-                    "activities": steps,
+                    "activities": step_list,
                     "extract_matrix": list(range(args.parallel_jobs)),
                     "observation_sources": observation or ["none"],
                 }
@@ -385,7 +395,7 @@ def main(argv: list[str] | None = None) -> int:
 
     # Platform activities run only in a platform run; data-source activities must be authorized for that source.
     if args.source == "platform":
-        if args.activity not in authorized(config, "platform"):
+        if args.activity not in authorized(config, "platform") and args.activity not in steps.steps():
             parser.error(f"{args.activity} is not authorized for platform")
         if args.activity not in implemented("platform"):
             parser.error(f"{args.activity} is not a platform activity")
@@ -403,11 +413,12 @@ def main(argv: list[str] | None = None) -> int:
         args.filter, args.max_items, args.parallel_jobs, args.job_index, args.parallel_downloads, args.budget_minutes
     )
     print(json.dumps({"pipeline": args.source, "activity": args.activity, **vars(params)}), flush=True)
-    from ingestion.common import catalog_budget
+    if args.source != "platform" or args.activity in PLATFORM_ACTIVITIES or args.activity == "gold.observations":
+        from ingestion.common import catalog_budget
 
-    # R2 Data Catalog budget (#3695): the activity's ceiling, and a refusal near the cycle's free million.
-    if not catalog_budget.guard(args.source, args.activity):
-        return 3
+        # R2 Data Catalog budget (#3695): the activity's ceiling, and a refusal near the cycle's free million.
+        if not catalog_budget.guard(args.source, args.activity):
+            return 3
     declared = config["sources"].get(args.source) or {}
     if args.activity.startswith("landing.") and declared.get("reads_pages"):
         from ingestion.common import robots
