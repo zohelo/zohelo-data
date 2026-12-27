@@ -72,6 +72,15 @@ WAYS = {
         "gdp_volume_growth": "nama_10_gdp?geo=PL&unit=CLV_PCH_PRE&na_item=B1GQ",
         "gdp_per_capita": "nama_10_pc?geo=PL&unit=CP_EUR_HAB&na_item=B1GQ",
         "population": "demo_pjan?geo=PL&unit=NR&age=TOTAL&sex=T",
+        "gdp_qoq_sa": "namq_10_gdp?geo=PL&unit=CLV_PCH_PRE&s_adj=SCA&na_item=B1GQ",
+        "industrial_production": "sts_inpr_m?geo=PL&indic_bt=PRD&nace_r2=B-D&s_adj=CA&unit=PCH_SM",
+        "construction_output": "sts_copr_m?geo=PL&indic_bt=PRD&nace_r2=F&s_adj=CA&unit=PCH_SM",
+        "retail_sales": "sts_trtu_m?geo=PL&indic_bt=VOL_SLS&nace_r2=G47&s_adj=CA&unit=PCH_SM",
+        "business_climate": "ei_bsin_m_r2?geo=PL&indic=BS-ICI&s_adj=SA&unit=BAL",
+        "gg_debt_gdp": "gov_10dd_edpt1?geo=PL&unit=PC_GDP&sector=S13&na_item=GD",
+        "gg_balance_gdp": "gov_10dd_edpt1?geo=PL&unit=PC_GDP&sector=S13&na_item=B9",
+        "total_fertility_rate": "demo_find?geo=PL&indic_de=TOTFERRT",
+        "life_expectancy": "demo_mlexpec?geo=PL&sex=T&age=Y_LT1&unit=YR",
     }.items()
 }
 FOLDER = "_control/kpi_checks/"
