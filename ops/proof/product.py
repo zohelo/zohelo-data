@@ -135,3 +135,43 @@ def report(path: str, **found: Iterable[dict[str, Any]]) -> list[str]:
             db.execute(f"create table {schema}.{table} as select * from given")
             db.unregister("given")
         return list(rule.after_build(db))
+
+
+def reasons(store: stores.Store, product: Product, macro: str, table: str, rows: Iterable[dict[str, Any]]) -> str:
+    """What the rule before_replace__<macro> answers about these new rows of a table, called as OPER-030 calls it."""
+    from ingestion.common.r2 import catalog
+
+    group, name = table.split(".")
+    store.put("gold_stage.new_copy", rows)
+    relation = f"api.Relation.create(database=this.database, schema='{group}', identifier='{name}')"
+    product.write(
+        "warehouse/models/gold_stage/asked_rule.sql",
+        "{{ config(materialized='table') }}\n{% set copy = this.database ~ '.gold_stage.new_copy' %}\n"
+        f"select cast(reason as varchar) as reason from ({{{{ before_replace__{macro}({relation}, copy) }}}}) as a\n",
+    )
+    tables(store, "asked_rule")
+    found = [row["reason"] for row in store.rows("gold_stage.asked_rule")]
+    catalog().drop_table(("gold_stage", "asked_rule"))
+    return "; ".join(found)
+
+
+def described(product: Product, name: str, kind: str, columns: Iterable[str], keys: Iterable[str], rows: int) -> str:
+    """What the description file of a new Gold table lacks: _<name>.yml beside the model, with a text for the table and
+    each column, not_null and unique on the keys, and the settings table_type and rows_at_most (OPER-032)."""
+    import yaml
+
+    path = f"warehouse/models/gold/dimensions/_{name}.yml"
+    if not (product.root / path).exists():
+        raise stores.ProofError(f"no file {path}")
+    models = {model["name"]: model for model in yaml.safe_load(product.read(path))["models"]}
+    model = models[name]
+    meta = model.get("config", {}).get("meta", {})
+    texts = {column["name"]: column for column in model.get("columns", [])}
+    lacks = [column for column in columns if not texts.get(column, {}).get("description")]
+    for column in keys:
+        tests = texts.get(column, {}).get("tests") or texts.get(column, {}).get("data_tests") or []
+        lacks += [f"{test} of {column}" for test in ("not_null", "unique") if test not in tests]
+    lacks += [] if meta.get("table_type") == kind else ["table_type"]
+    lacks += [] if rows <= meta.get("rows_at_most", 0) <= max(10 * rows, 1_000_000) else ["rows_at_most"]
+    lacks += [] if model.get("description") else ["description of the table"]
+    return f"lacks {', '.join(lacks)}" if lacks else "complete"

@@ -1,0 +1,6 @@
+role_key,source_table,name_pl,name_en
+education_institution,rspo_institutions,szkoła lub placówka oświatowa,school or educational institution
+higher_education,radon_institutions,uczelnia lub instytucja naukowa,university or science institution
+supervised_by_knf,knf_entities_esma_entries,nadzorowana przez KNF,supervised by KNF
+report_issuer,xbrl_filings_filings,emitent raportów,issuer of reports
+research_organisation,openalex_institutions_pl,organizacja badawcza,research organisation

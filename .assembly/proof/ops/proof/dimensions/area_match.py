@@ -50,6 +50,7 @@ UNITS = [
     ("071412865011", "Warszawa, miasto stołeczne", 6),
     ("071412434152", "Jasienica (gmina wiejska)", 6),
     ("030210106999", "Commune that is gone", 6),
+    ("030210199011", "Bolesławiec (gmina miejska)", 6),
 ]
 WAITING = [
     "unctad_fdi_flows_stock", "unctad_merchandise_trade", "unctad_services_trade", "who_observations",
@@ -92,6 +93,7 @@ def main() -> int:
         ("S-DIM-001-1", "a county", "gus_bdl", "071412865000", "TERC:1465"),
         ("S-DIM-001-1", "the seven digits of the export", "gus_bdl", "1465011", "TERC:1465011 Warszawa"),
         ("S-DIM-001-1", "a code without an area", "gus_bdl", "030210106999", "_X"),
+        ("S-DIM-001-1", "an old code, the row of today stays", "gus_bdl", "030210199011", "TERC:0201011 Bolesławiec"),
         ("S-DIM-001-2", "Jasienica with a code", "gus_bdl", "071412434152", "TERC:1434152 Jasienica"),
         ("S-DIM-001-3", '"woj. śląskie"', "gus_culture", "woj. śląskie", "TERC:24"),
         ("S-DIM-001-3", "the other form of the name", "ms_krs", "województwo mazowieckie", "TERC:14"),
