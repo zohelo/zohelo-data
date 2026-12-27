@@ -1,0 +1,24 @@
+diff --git a/docs/quality.md b/docs/quality.md
+index b139ce42..94ef5606 100644
+--- a/docs/quality.md
++++ b/docs/quality.md
+@@ -90,6 +90,19 @@ and runnable by a person or another AI when Claude is not available. Rules marke
+ - Docs updated in the same PR when behaviour changes — [review].
+ - The reviewer records **PASS** or **FAIL with findings** on the PR; FAIL blocks merge.
+ 
++## 8. Corrections of published values
++
++1. After every publishing the step `quality.corrections` compares the published values with those of the run before. Each
++   value that changed or is no longer given is recorded in `_control/corrections/<day>.json`: KPI, source, area,
++   members, period, old value, new value, day and who corrected it. A new KPI, a new series and a new period are no corrections.
++2. The record says `publisher` when the source sent a new original file since the run before, else `we`: then the
++   change comes from our own rules or programs.
++3. When more than 20 percent of the values of a KPI change in one run, the owner gets one alert with the count and with
++   who changed them. The values stay published while the owner looks at them.
++4. A mistake of ours is corrected in the rule or the program, never in the published file, and the table is built again.
++   The correction then stands in the record with `we`.
++5. A record is never changed or removed.
++
+ ## Enforcement
+ 
+ 1. `check` job once per pull request, on the label `merge:check` (docs/flow.md, merge gate; from the owner's `dev.yml` change; until then the

@@ -19,8 +19,8 @@ import re
 from typing import Any
 
 from ops.proof.cases import Cases
+from ops.proof.filled import fill
 from ops.proof.store import ROOT, Store
-from ops.proof.tables import fill
 
 ROWS = 3
 PROGRAMS = {".py", ".sql", ".ts", ".tsx", ".mjs", ".json", ".csv"}

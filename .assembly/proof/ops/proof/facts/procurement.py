@@ -46,8 +46,8 @@ from typing import Any
 import yaml
 
 from ops.proof.cases import Cases
+from ops.proof.filled import fill
 from ops.proof.store import ROOT, Store
-from ops.proof.tables import fill
 
 PROVES = [
     "warehouse/models/gold/events/fact_procurement_notice.sql",

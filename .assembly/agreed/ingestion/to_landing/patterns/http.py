@@ -23,3 +23,12 @@ def ask(
 
     429, 500, 502, 503, 504 and a broken connection are tried again, 304 is an answer, every other answer of 400 and
     more raises PublisherError at once."""
+
+
+def speed(source: str) -> float:
+    """The number in the line `requests_per_second` of ingestion/sources/<source>.yaml, else REQUESTS_PER_SECOND."""
+
+
+def enforce(source: str) -> None:
+    """From now on every request of the package requests in this process follows the rules (FETCH-002); run.py calls it
+    before every step landing.* of a source. Called again, it takes the rules of the other source and counts anew."""

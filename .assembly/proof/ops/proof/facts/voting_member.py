@@ -38,8 +38,8 @@ from hashlib import md5
 from typing import Any
 
 from ops.proof.cases import Cases
+from ops.proof.filled import fill
 from ops.proof.store import Store
-from ops.proof.tables import fill
 
 PROVES = [
     "warehouse/models/gold/events/fact_parliament_voting_member.sql",
