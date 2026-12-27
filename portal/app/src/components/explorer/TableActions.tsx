@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useDuckStore } from "@/store";
 import { queueSqlInsert, selectAllFromRelation } from "@/lib/sqlTableActions";
+import { publishedRowCount } from "@/services/lakehouse/sqlReferenceResolver";
 
 export interface AdditionalTableAction {
   key: string;
@@ -39,9 +40,13 @@ export function TableActions({
   const activeTabType = useDuckStore(
     (state) => state.tabs.find((tab) => tab.id === state.activeTabId)?.type
   );
+  const lakehouseRelease = useDuckStore((state) => state.lakehouseRelease);
+  const releases = useDuckStore((state) => state.releases);
 
   const queryAsSelect = () => {
-    createTab("sql", selectAllFromRelation(relation), displayName);
+    const datasets = lakehouseRelease?.manifest?.datasets || releases[0]?.manifest?.datasets || [];
+    const total = publishedRowCount(relation, datasets);
+    createTab("sql", selectAllFromRelation(relation, total), displayName);
     onSqlAction?.();
   };
 
