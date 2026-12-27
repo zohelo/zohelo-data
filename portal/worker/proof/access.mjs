@@ -23,6 +23,8 @@ import { webcrypto } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
+const PROVES = ['portal/app/functions/*', 'portal/worker/src/access/*', 'portal/cloudflare_setup.py'];
+
 const ROOT = new URL('../../../', import.meta.url);
 const TEAM = 'team.example.cloudflareaccess.com';
 const ENV = { ACCESS_TEAM_DOMAIN: TEAM, ACCESS_APP_AUD: 'application-a', PORTAL_SIGNIN_ALLOWED_EMAILS: 'owner@example.com, second@example.com' };

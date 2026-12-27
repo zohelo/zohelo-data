@@ -755,21 +755,21 @@
    "acceptance_criteria_gherkin": [
     {
      "id": "S-FETCH-014-1",
-     "given": "five stored samples of files and lists",
-     "when": "they are fetched from the imitation publisher",
-     "then": "the results are the same before and after the division",
+     "given": "every statement of the file",
+     "when": "it is compared with the statements of the files after the division",
+     "then": "none is missing, double or changed",
      "examples": [
       {
-       "input": "5 samples",
+       "input": "all statements",
        "result": "0 differences"
       }
      ]
     },
     {
      "id": "S-FETCH-014-2",
-     "given": "the names that other programs take from the file",
-     "when": "they are used after the division",
-     "then": "they are found at the same place",
+     "given": "the names that other programs take from the file, and those its functions use",
+     "when": "they are looked up after the division",
+     "then": "each is found at its place",
      "examples": [
       {
        "input": "all names",
@@ -1447,37 +1447,37 @@
    "acceptance_criteria_gherkin": [
     {
      "id": "S-FACTS-001-1",
-     "given": "the sample block of OPER-002",
-     "when": "it is loaded before and after the division",
-     "then": "all tables are equal, byte by byte in their values",
+     "given": "every statement of the file",
+     "when": "it is compared with the statements of the files after the division",
+     "then": "none is missing, double or changed",
      "examples": [
       {
-       "input": "6 values",
+       "input": "all statements",
        "result": "0 differences"
       }
      ]
     },
     {
      "id": "S-FACTS-001-2",
-     "given": "the names other programs import from observations.py",
-     "when": "they are used after the division",
-     "then": "they are found at the same place",
+     "given": "the names that other programs take from the file, and those its functions use",
+     "when": "they are looked up after the division",
+     "then": "each is found at its place",
      "examples": [
       {
-       "input": "observations.activity, observations.SOURCES",
-       "result": "both found"
+       "input": "all names",
+       "result": "all found"
       }
      ]
     },
     {
      "id": "S-FACTS-001-3",
-     "given": "the two new files",
-     "when": "their length is counted",
-     "then": "each has at most 500 lines",
+     "given": "the new files",
+     "when": "their lines are counted",
+     "then": "none has more than 500",
      "examples": [
       {
-       "input": "blocks.py",
-       "result": "500 lines or fewer"
+       "input": "longest",
+       "result": "500 or fewer"
       }
      ]
     }
@@ -1508,13 +1508,15 @@
     "warehouse/observations_parts/plan.py",
     "warehouse/observations_parts/work.py",
     "warehouse/observations_parts/commit.py",
-    "warehouse/observations_parts/report.py"
+    "warehouse/observations_parts/report.py",
+    "ops/proof/facts/divided_rest.py"
    ],
    "new_files": [
     "warehouse/observations_parts/plan.py",
     "warehouse/observations_parts/work.py",
     "warehouse/observations_parts/commit.py",
-    "warehouse/observations_parts/report.py"
+    "warehouse/observations_parts/report.py",
+    "ops/proof/facts/divided_rest.py"
    ],
    "read": [],
    "uses": [
@@ -1523,37 +1525,37 @@
    "acceptance_criteria_gherkin": [
     {
      "id": "S-FACTS-002-1",
-     "given": "the sample block of OPER-002",
-     "when": "it is loaded before and after",
-     "then": "there is no difference",
+     "given": "every statement of the file",
+     "when": "it is compared with the statements of the files after the division",
+     "then": "none is missing, double or changed",
      "examples": [
       {
-       "input": "6 values",
+       "input": "all statements",
        "result": "0 differences"
       }
      ]
     },
     {
      "id": "S-FACTS-002-2",
-     "given": "all files of warehouse/observations_parts and observations.py",
-     "when": "their length is counted",
-     "then": "none has more than 500 lines",
+     "given": "the names that other programs take from the file, and those its functions use",
+     "when": "they are looked up after the division",
+     "then": "each is found at its place",
      "examples": [
       {
-       "input": "longest file",
-       "result": "500 lines or fewer"
+       "input": "all names",
+       "result": "all found"
       }
      ]
     },
     {
      "id": "S-FACTS-002-3",
-     "given": "a block that is refused",
-     "when": "it is loaded before and after",
-     "then": "the reason has the same words",
+     "given": "the files after the division",
+     "when": "their lines are counted",
+     "then": "none has more than 500",
      "examples": [
       {
-       "input": "period 9999",
-       "result": "same text"
+       "input": "longest",
+       "result": "500 or fewer"
       }
      ]
     }
@@ -1599,21 +1601,21 @@
    "acceptance_criteria_gherkin": [
     {
      "id": "S-FACTS-010-1",
-     "given": "the sample blocks of three subjects",
-     "when": "the facts are written",
-     "then": "the results are the same before and after the division",
+     "given": "every statement of the file",
+     "when": "it is compared with the statements of the files after the division",
+     "then": "none is missing, double or changed",
      "examples": [
       {
-       "input": "3 blocks",
+       "input": "all statements",
        "result": "0 differences"
       }
      ]
     },
     {
      "id": "S-FACTS-010-2",
-     "given": "the names that other programs take from the file",
-     "when": "they are used after the division",
-     "then": "they are found at the same place",
+     "given": "the names that other programs take from the file, and those its functions use",
+     "when": "they are looked up after the division",
+     "then": "each is found at its place",
      "examples": [
       {
        "input": "all names",
@@ -1926,21 +1928,21 @@
    "acceptance_criteria_gherkin": [
     {
      "id": "S-OPER-021-1",
-     "given": "every step in the settings",
-     "when": "run.py is asked to show its plan",
-     "then": "the results are the same before and after the division",
+     "given": "every statement of the file",
+     "when": "it is compared with the statements of the files after the division",
+     "then": "none is missing, double or changed",
      "examples": [
       {
-       "input": "all steps, plan only",
+       "input": "all statements",
        "result": "0 differences"
       }
      ]
     },
     {
      "id": "S-OPER-021-2",
-     "given": "the names that other programs take from the file",
-     "when": "they are used after the division",
-     "then": "they are found at the same place",
+     "given": "the names that other programs take from the file, and those its functions use",
+     "when": "they are looked up after the division",
+     "then": "each is found at its place",
      "examples": [
       {
        "input": "all names",
@@ -2761,21 +2763,21 @@
    "acceptance_criteria_gherkin": [
     {
      "id": "S-OPER-022-1",
-     "given": "a stored list of runs of one week",
-     "when": "the scheduler plans the next starts",
-     "then": "the results are the same before and after the division",
+     "given": "every statement of the file",
+     "when": "it is compared with the statements of the files after the division",
+     "then": "none is missing, double or changed",
      "examples": [
       {
-       "input": "1 week of runs",
+       "input": "all statements",
        "result": "0 differences"
       }
      ]
     },
     {
      "id": "S-OPER-022-2",
-     "given": "the names that other programs take from the file",
-     "when": "they are used after the division",
-     "then": "they are found at the same place",
+     "given": "the names that other programs take from the file, and those its functions use",
+     "when": "they are looked up after the division",
+     "then": "each is found at its place",
      "examples": [
       {
        "input": "all names",
@@ -4234,21 +4236,21 @@
    "acceptance_criteria_gherkin": [
     {
      "id": "S-OPER-023-1",
-     "given": "a stored count of 899,990 requests",
-     "when": "20 requests are counted",
-     "then": "the results are the same before and after the division",
+     "given": "every statement of the file",
+     "when": "it is compared with the statements of the files after the division",
+     "then": "none is missing, double or changed",
      "examples": [
       {
-       "input": "the stop at 900,000",
+       "input": "all statements",
        "result": "0 differences"
       }
      ]
     },
     {
      "id": "S-OPER-023-2",
-     "given": "the names that other programs take from the file",
-     "when": "they are used after the division",
-     "then": "they are found at the same place",
+     "given": "the names that other programs take from the file, and those its functions use",
+     "when": "they are looked up after the division",
+     "then": "each is found at its place",
      "examples": [
       {
        "input": "all names",
@@ -6297,7 +6299,7 @@
    "ticket_id": "PUBL-001",
    "title": "The publishing program is divided, part 1",
    "release": 1,
-   "objective": "warehouse/publish.py is divided without a change of behaviour and takes no rule from the check of the repository any more.",
+   "objective": "warehouse/publish.py is divided into parts of at most 500 lines. Nothing it does changes.",
    "module": "Published data and access",
    "feature": "Files for readers",
    "requirements": [
@@ -6309,13 +6311,13 @@
    ],
    "target_files": [
     "warehouse/publish.py",
-    "warehouse/publish_parts/__init__.py",
+    "warehouse/publish_parts/tables_v1.py",
     "warehouse/publish_parts/rules.py",
     "warehouse/publish_parts/files_v1.py",
     "ops/proof/published/divided.py"
    ],
    "new_files": [
-    "warehouse/publish_parts/__init__.py",
+    "warehouse/publish_parts/tables_v1.py",
     "warehouse/publish_parts/rules.py",
     "warehouse/publish_parts/files_v1.py",
     "ops/proof/published/divided.py"
@@ -6327,33 +6329,33 @@
    "acceptance_criteria_gherkin": [
     {
      "id": "S-PUBL-001-1",
-     "given": "the stored sample files of the first form",
-     "when": "they are written before and after",
-     "then": "they are the same byte by byte",
+     "given": "every statement of the file",
+     "when": "it is compared with the statements of the files after the division",
+     "then": "none is missing, double or changed",
      "examples": [
       {
-       "input": "all sample files",
+       "input": "all statements",
        "result": "0 differences"
       }
      ]
     },
     {
      "id": "S-PUBL-001-2",
-     "given": "the import lines",
-     "when": "they are read",
-     "then": "ops.repo_check is not named",
+     "given": "the names that other programs take from the file, and those its functions use",
+     "when": "they are looked up after the division",
+     "then": "each is found at its place",
      "examples": [
       {
-       "input": "import lines",
-       "result": "0 matches"
+       "input": "all names",
+       "result": "all found"
       }
      ]
     },
     {
      "id": "S-PUBL-001-3",
-     "given": "the files after the change",
-     "when": "their length is counted",
-     "then": "none has more than 500 lines",
+     "given": "the files after the division",
+     "when": "their lines are counted",
+     "then": "none has more than 500",
      "examples": [
       {
        "input": "longest",
@@ -6374,7 +6376,7 @@
    "ticket_id": "PUBL-002",
    "title": "The publishing program is divided, part 2",
    "release": 1,
-   "objective": "warehouse/publish_v2.py is divided the same way and uses the same rules.",
+   "objective": "warehouse/publish_v2.py is divided the same way and uses the same rules. Nothing it does changes.",
    "module": "Published data and access",
    "feature": "Files for readers",
    "requirements": [
@@ -6403,33 +6405,33 @@
    "acceptance_criteria_gherkin": [
     {
      "id": "S-PUBL-002-1",
-     "given": "the stored sample files of the second form",
-     "when": "they are written before and after",
-     "then": "they are the same byte by byte",
+     "given": "every statement of the file",
+     "when": "it is compared with the statements of the files after the division",
+     "then": "none is missing, double or changed",
      "examples": [
       {
-       "input": "all sample files",
+       "input": "all statements",
        "result": "0 differences"
       }
      ]
     },
     {
      "id": "S-PUBL-002-2",
-     "given": "the import lines",
-     "when": "they are read",
-     "then": "ops.repo_check is not named",
+     "given": "the names that other programs take from the file, and those its functions use",
+     "when": "they are looked up after the division",
+     "then": "each is found at its place",
      "examples": [
       {
-       "input": "import lines",
-       "result": "0 matches"
+       "input": "all names",
+       "result": "all found"
       }
      ]
     },
     {
      "id": "S-PUBL-002-3",
-     "given": "the files after the change",
-     "when": "their length is counted",
-     "then": "none has more than 500 lines",
+     "given": "the files after the division",
+     "when": "their lines are counted",
+     "then": "none has more than 500",
      "examples": [
       {
        "input": "longest",
@@ -8608,7 +8610,7 @@
    "ticket_id": "DOCS-001",
    "title": "The check of the repository is divided, part 1",
    "release": 1,
-   "objective": "ops/repo_check.py is divided without a change of behaviour: rules about sources and about Gold go into files of their own. The comment in the rules about sources that names backlog_sync is not taken over.",
+   "objective": "ops/repo_check.py is divided, part 1 (part 2 is DOCS-002): rules about sources and about Gold go into files of their own. Nothing it does changes.",
    "module": "Repository and documents",
    "feature": "Rules checked before a merge",
    "requirements": [
@@ -8635,33 +8637,33 @@
    "acceptance_criteria_gherkin": [
     {
      "id": "S-DOCS-001-1",
-     "given": "the repository as it is",
-     "when": "the check runs before and after",
-     "then": "both say the same",
+     "given": "every statement of the file",
+     "when": "it is compared with the statements of the files after the division",
+     "then": "none is missing, double or changed",
      "examples": [
       {
-       "input": "0 problems",
-       "result": "0 problems"
+       "input": "all statements",
+       "result": "0 differences"
       }
      ]
     },
     {
      "id": "S-DOCS-001-2",
-     "given": "the repository with 10 planted mistakes",
-     "when": "the check runs before and after",
-     "then": "both name the same 10",
+     "given": "the names that other programs take from the file, and those its functions use",
+     "when": "they are looked up after the division",
+     "then": "each is found at its place",
      "examples": [
       {
-       "input": "10 mistakes",
-       "result": "same 10 lines"
+       "input": "all names",
+       "result": "all found"
       }
      ]
     },
     {
      "id": "S-DOCS-001-3",
      "given": "the new files",
-     "when": "their length is counted",
-     "then": "none has more than 500 lines",
+     "when": "their lines are counted",
+     "then": "none has more than 500",
      "examples": [
       {
        "input": "longest",
@@ -8697,13 +8699,15 @@
     "ops/checks/published.py",
     "ops/checks/briefs.py",
     "ops/checks/lists.py",
-    "ops/checks/texts.py"
+    "ops/checks/texts.py",
+    "ops/proof/documents/divided_rest.py"
    ],
    "new_files": [
     "ops/checks/published.py",
     "ops/checks/briefs.py",
     "ops/checks/lists.py",
-    "ops/checks/texts.py"
+    "ops/checks/texts.py",
+    "ops/proof/documents/divided_rest.py"
    ],
    "read": [],
    "uses": [
@@ -8712,21 +8716,33 @@
    "acceptance_criteria_gherkin": [
     {
      "id": "S-DOCS-002-1",
-     "given": "the repository with 10 planted mistakes",
-     "when": "the check runs before and after",
-     "then": "both name the same 10",
+     "given": "every statement of the file",
+     "when": "it is compared with the statements of the files after the division",
+     "then": "none is missing, double or changed",
      "examples": [
       {
-       "input": "10 mistakes",
-       "result": "same 10 lines"
+       "input": "all statements",
+       "result": "0 differences"
       }
      ]
     },
     {
      "id": "S-DOCS-002-2",
-     "given": "all files of ops/checks and repo_check.py",
-     "when": "their length is counted",
-     "then": "none has more than 500 lines",
+     "given": "the names that other programs take from the file, and those its functions use",
+     "when": "they are looked up after the division",
+     "then": "each is found at its place",
+     "examples": [
+      {
+       "input": "all names",
+       "result": "all found"
+      }
+     ]
+    },
+    {
+     "id": "S-DOCS-002-3",
+     "given": "the files after the division",
+     "when": "their lines are counted",
+     "then": "none has more than 500",
      "examples": [
       {
        "input": "longest",
@@ -14598,6 +14614,7 @@
     "OPER-034"
    ],
    "target_files": [
+    "warehouse/publish_parts/tables_v1.py",
     "warehouse/publish_parts/files_v1.py",
     "warehouse/publish_parts/files_v2.py",
     "ops/proof/published/table_group.py"
@@ -14645,6 +14662,63 @@
       {
        "input": "(\"gold\", \"licence\")",
        "result": "0 matches"
+      }
+     ]
+    }
+   ],
+   "remove": [],
+   "divide": [],
+   "started_by": []
+  },
+  {
+   "ticket_id": "PUBL-017",
+   "title": "Publishing takes its rules from its own part",
+   "release": 2,
+   "objective": "The three parts of publishing that take a rule from ops/repo_check.py take it from ops/checks/published.py or ops/checks/briefs.py, where the rule stands since DOCS-002. Nothing else changes.",
+   "module": "Published data and access",
+   "feature": "Files for readers",
+   "requirements": [
+    "MNT-01"
+   ],
+   "depends_on": [
+    "PUBL-002",
+    "DOCS-002"
+   ],
+   "target_files": [
+    "warehouse/publish_parts/rules.py",
+    "warehouse/publish_parts/files_v2.py",
+    "warehouse/publish_parts/lists_v2.py",
+    "ops/proof/published/own_rules.py"
+   ],
+   "new_files": [
+    "ops/proof/published/own_rules.py"
+   ],
+   "read": [],
+   "uses": [
+    "tool: python"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-PUBL-017-1",
+     "given": "the program files of publishing",
+     "when": "their import lines are read",
+     "then": "ops.repo_check is not named",
+     "examples": [
+      {
+       "input": "import lines",
+       "result": "0 matches"
+      }
+     ]
+    },
+    {
+     "id": "S-PUBL-017-2",
+     "given": "the six rules that publishing takes: _schema_problems, published_v2_problems, brief_change, brief_change_unit, brief_extreme and period_ordinal",
+     "when": "each import line is run",
+     "then": "each rule is the same object as in ops/repo_check.py",
+     "examples": [
+      {
+       "input": "period_ordinal",
+       "result": "same object"
       }
      ]
     }
@@ -18733,21 +18807,21 @@
    "acceptance_criteria_gherkin": [
     {
      "id": "S-FETCH-015-1",
-     "given": "a stored list of 5 datasets",
-     "when": "they are fetched from the imitation publisher",
-     "then": "the results are the same before and after the division",
+     "given": "every statement of the file",
+     "when": "it is compared with the statements of the files after the division",
+     "then": "none is missing, double or changed",
      "examples": [
       {
-       "input": "5 datasets",
+       "input": "all statements",
        "result": "0 differences"
       }
      ]
     },
     {
      "id": "S-FETCH-015-2",
-     "given": "the names that other programs take from the file",
-     "when": "they are used after the division",
-     "then": "they are found at the same place",
+     "given": "the names that other programs take from the file, and those its functions use",
+     "when": "they are looked up after the division",
+     "then": "each is found at its place",
      "examples": [
       {
        "input": "all names",
@@ -18805,21 +18879,21 @@
    "acceptance_criteria_gherkin": [
     {
      "id": "S-FETCH-016-1",
-     "given": "the stored list of all datasets",
-     "when": "the inventory is made",
-     "then": "the results are the same before and after the division",
+     "given": "every statement of the file",
+     "when": "it is compared with the statements of the files after the division",
+     "then": "none is missing, double or changed",
      "examples": [
       {
-       "input": "1 list",
+       "input": "all statements",
        "result": "0 differences"
       }
      ]
     },
     {
      "id": "S-FETCH-016-2",
-     "given": "the names that other programs take from the file",
-     "when": "they are used after the division",
-     "then": "they are found at the same place",
+     "given": "the names that other programs take from the file, and those its functions use",
+     "when": "they are looked up after the division",
+     "then": "each is found at its place",
      "examples": [
       {
        "input": "all names",
@@ -18879,21 +18953,21 @@
    "acceptance_criteria_gherkin": [
     {
      "id": "S-FETCH-017-1",
-     "given": "two stored exports",
-     "when": "they are read",
-     "then": "the results are the same before and after the division",
+     "given": "every statement of the file",
+     "when": "it is compared with the statements of the files after the division",
+     "then": "none is missing, double or changed",
      "examples": [
       {
-       "input": "2 exports",
+       "input": "all statements",
        "result": "0 differences"
       }
      ]
     },
     {
      "id": "S-FETCH-017-2",
-     "given": "the names that other programs take from the file",
-     "when": "they are used after the division",
-     "then": "they are found at the same place",
+     "given": "the names that other programs take from the file, and those its functions use",
+     "when": "they are looked up after the division",
+     "then": "each is found at its place",
      "examples": [
       {
        "input": "all names",
@@ -18951,21 +19025,21 @@
    "acceptance_criteria_gherkin": [
     {
      "id": "S-FETCH-018-1",
-     "given": "10 stored answers of the register",
-     "when": "they are read",
-     "then": "the results are the same before and after the division",
+     "given": "every statement of the file",
+     "when": "it is compared with the statements of the files after the division",
+     "then": "none is missing, double or changed",
      "examples": [
       {
-       "input": "10 answers",
+       "input": "all statements",
        "result": "0 differences"
       }
      ]
     },
     {
      "id": "S-FETCH-018-2",
-     "given": "the names that other programs take from the file",
-     "when": "they are used after the division",
-     "then": "they are found at the same place",
+     "given": "the names that other programs take from the file, and those its functions use",
+     "when": "they are looked up after the division",
+     "then": "each is found at its place",
      "examples": [
       {
        "input": "all names",
@@ -19023,21 +19097,21 @@
    "acceptance_criteria_gherkin": [
     {
      "id": "S-FETCH-019-1",
-     "given": "three stored lists of reports",
-     "when": "they are read",
-     "then": "the results are the same before and after the division",
+     "given": "every statement of the file",
+     "when": "it is compared with the statements of the files after the division",
+     "then": "none is missing, double or changed",
      "examples": [
       {
-       "input": "3 lists",
+       "input": "all statements",
        "result": "0 differences"
       }
      ]
     },
     {
      "id": "S-FETCH-019-2",
-     "given": "the names that other programs take from the file",
-     "when": "they are used after the division",
-     "then": "they are found at the same place",
+     "given": "the names that other programs take from the file, and those its functions use",
+     "when": "they are looked up after the division",
+     "then": "each is found at its place",
      "examples": [
       {
        "input": "all names",
@@ -19159,21 +19233,21 @@
    "acceptance_criteria_gherkin": [
     {
      "id": "S-LOAD-010-1",
-     "given": "the stored samples of gus_dbw",
-     "when": "they are loaded into the temporary store",
-     "then": "the results are the same before and after the division",
+     "given": "every statement of the file",
+     "when": "it is compared with the statements of the files after the division",
+     "then": "none is missing, double or changed",
      "examples": [
       {
-       "input": "all sample files",
+       "input": "all statements",
        "result": "0 differences"
       }
      ]
     },
     {
      "id": "S-LOAD-010-2",
-     "given": "the names that other programs take from the file",
-     "when": "they are used after the division",
-     "then": "they are found at the same place",
+     "given": "the names that other programs take from the file, and those its functions use",
+     "when": "they are looked up after the division",
+     "then": "each is found at its place",
      "examples": [
       {
        "input": "all names",
@@ -19231,21 +19305,21 @@
    "acceptance_criteria_gherkin": [
     {
      "id": "S-LOAD-011-1",
-     "given": "the stored samples of gus_bdl",
-     "when": "they are loaded into the temporary store",
-     "then": "the results are the same before and after the division",
+     "given": "every statement of the file",
+     "when": "it is compared with the statements of the files after the division",
+     "then": "none is missing, double or changed",
      "examples": [
       {
-       "input": "all sample files",
+       "input": "all statements",
        "result": "0 differences"
       }
      ]
     },
     {
      "id": "S-LOAD-011-2",
-     "given": "the names that other programs take from the file",
-     "when": "they are used after the division",
-     "then": "they are found at the same place",
+     "given": "the names that other programs take from the file, and those its functions use",
+     "when": "they are looked up after the division",
+     "then": "each is found at its place",
      "examples": [
       {
        "input": "all names",
@@ -19303,21 +19377,21 @@
    "acceptance_criteria_gherkin": [
     {
      "id": "S-LOAD-012-1",
-     "given": "the stored samples of eurostat",
-     "when": "they are loaded into the temporary store",
-     "then": "the results are the same before and after the division",
+     "given": "every statement of the file",
+     "when": "it is compared with the statements of the files after the division",
+     "then": "none is missing, double or changed",
      "examples": [
       {
-       "input": "all sample files",
+       "input": "all statements",
        "result": "0 differences"
       }
      ]
     },
     {
      "id": "S-LOAD-012-2",
-     "given": "the names that other programs take from the file",
-     "when": "they are used after the division",
-     "then": "they are found at the same place",
+     "given": "the names that other programs take from the file, and those its functions use",
+     "when": "they are looked up after the division",
+     "then": "each is found at its place",
      "examples": [
       {
        "input": "all names",
@@ -22167,21 +22241,21 @@
    "acceptance_criteria_gherkin": [
     {
      "id": "S-OPER-024-1",
-     "given": "a stored state with 3 changed files",
-     "when": "the list of tables to build is made",
-     "then": "the results are the same before and after the division",
+     "given": "every statement of the file",
+     "when": "it is compared with the statements of the files after the division",
+     "then": "none is missing, double or changed",
      "examples": [
       {
-       "input": "3 changed files",
+       "input": "all statements",
        "result": "0 differences"
       }
      ]
     },
     {
      "id": "S-OPER-024-2",
-     "given": "the names that other programs take from the file",
-     "when": "they are used after the division",
-     "then": "they are found at the same place",
+     "given": "the names that other programs take from the file, and those its functions use",
+     "when": "they are looked up after the division",
+     "then": "each is found at its place",
      "examples": [
       {
        "input": "all names",
@@ -22244,21 +22318,21 @@
    "acceptance_criteria_gherkin": [
     {
      "id": "S-OPER-025-1",
-     "given": "the temporary store",
-     "when": "files and tables are written and read",
-     "then": "the results are the same before and after the division",
+     "given": "every statement of the file",
+     "when": "it is compared with the statements of the files after the division",
+     "then": "none is missing, double or changed",
      "examples": [
       {
-       "input": "10 files, 2 tables",
+       "input": "all statements",
        "result": "0 differences"
       }
      ]
     },
     {
      "id": "S-OPER-025-2",
-     "given": "the names that other programs take from the file",
-     "when": "they are used after the division",
-     "then": "they are found at the same place",
+     "given": "the names that other programs take from the file, and those its functions use",
+     "when": "they are looked up after the division",
+     "then": "each is found at its place",
      "examples": [
       {
        "input": "all names",
@@ -22391,21 +22465,21 @@
    "acceptance_criteria_gherkin": [
     {
      "id": "S-OPER-026-1",
-     "given": "a stored state",
-     "when": "the overview is made",
-     "then": "the results are the same before and after the division",
+     "given": "every statement of the file",
+     "when": "it is compared with the statements of the files after the division",
+     "then": "none is missing, double or changed",
      "examples": [
       {
-       "input": "1 overview",
+       "input": "all statements",
        "result": "0 differences"
       }
      ]
     },
     {
      "id": "S-OPER-026-2",
-     "given": "the names that other programs take from the file",
-     "when": "they are used after the division",
-     "then": "they are found at the same place",
+     "given": "the names that other programs take from the file, and those its functions use",
+     "when": "they are looked up after the division",
+     "then": "each is found at its place",
      "examples": [
       {
        "input": "all names",
