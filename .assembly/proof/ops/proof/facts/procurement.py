@@ -16,7 +16,8 @@ Columns, one row per notice
     title               BZP: order_object; TED: empty (not in the clean table)
     geography_key, geography_sk   the area of the buyer, by the rules of the models gold/uzp_bzp_notice.sql and
                         gold/ted_notice.sql. TED can name several buyers: one area is taken, several become 'PL', none
-                        is '_Z'. BZP: '_Z' without a province. A code that maps to nothing is '_X'
+                        is '_Z'; codes of other countries and PLZ do not count. BZP: '_Z' without a province. A code
+                        that maps to nothing is '_X'
     cpv_codes           list as in the clean table
     value, currency     BZP: contract_value and its currency, else estimated_value and its currency; TED: the estimated
                         value and its currency. Never converted, empty when not published
@@ -96,7 +97,7 @@ BZP_ROWS = [
     bzp("2026/BZP 1/01", order_object="Budowa mostu", organization_national_id="526-10-37-820",
         organization_name="Gmina Testowa", contract_value=1000.0, contract_value_currency="PLN",
         estimated_value=1200.0, estimated_value_currency="PLN"),
-    bzp("2026/BZP 2/01", order_object="Dostawa leków, ogłoszenie w Dz.U. UE nr 5001-2026", organization_name=HOSPITAL,
+    bzp("2026/BZP 2/01", order_object="Dostawa leków, ogłoszenie nr 5001-2026 (5001-2026)", organization_name=HOSPITAL,
         organization_national_id="9999999999", organization_province=None, estimated_value=500.0,
         estimated_value_currency="EUR"),
     bzp("2026/BZP 3/01", order_object="Umowa 15001-2026 i 5001-20261", organization_national_id="012345678",
@@ -112,6 +113,7 @@ TED_ROWS = [
     ted("5002-2026", ["PL911", "PL21"]),
     ted("5003-2026", []),
     ted("5004-2026", ["PL21", "PL213"]),
+    ted("5005-2026", ["PL21", "PLZZZ", "DE300"]),
 ]
 AREA_ROWS = [
     {"source_system": "uzp_bzp", "source_code": "PL14", "geography_key": "TERC:14", "matched": True},
@@ -186,7 +188,7 @@ def main() -> int:
     one, two, three, four = (f"S-FACTS-015-{number}" for number in (1, 2, 3, 4))
     with Store() as store:
         notices = Notices(store)
-        cases.same(one, "all notices of both sources", found=notices.build, expected="11 rows")
+        cases.same(one, "all notices of both sources", found=notices.build, expected="12 rows")
     first, second, tender = "uzp_bzp:2026/BZP 1/01", "uzp_bzp:2026/BZP 2/01", "ted_notices:5001-2026"
     cases.same(
         one,
@@ -227,9 +229,9 @@ def main() -> int:
         "areas: not given, not known, several, none, two codes of one area",
         found=lambda: [
             notices.says(name, "geography_key")
-            for name in (second, "uzp_bzp:2026/BZP 3/01", *(f"ted_notices:500{number}-2026" for number in (2, 3, 4)))
+            for name in (second, "uzp_bzp:2026/BZP 3/01", *(f"ted_notices:500{number}-2026" for number in (2, 3, 4, 5)))
         ],
-        expected=["_Z", "_X", "PL", "_Z", "TERC:12"],
+        expected=["_Z", "_X", "PL", "_Z", "TERC:12", "TERC:12"],
     )
     cases.same(
         one,
