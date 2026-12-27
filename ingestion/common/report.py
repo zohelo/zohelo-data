@@ -15,6 +15,14 @@ ANNOTATION_LIMIT = 3900
 
 def annotate(level: str, title: str, data) -> None:
     """Publish data as one annotation; level is notice, warning or error."""
+    run_facts = os.environ.get("RUN_FACTS")
+    if run_facts:
+        try:
+            line = json.dumps([level, title, data], default=str, separators=(",", ":"))
+            with open(run_facts, "a", encoding="utf-8") as handle:
+                handle.write(line + "\n")
+        except (OSError, ValueError):
+            pass
     message = json.dumps(data, default=str, separators=(",", ":"))
     if os.environ.get("GITHUB_ACTIONS") != "true":
         print(f"[{level}] {title}: {message}", flush=True)
