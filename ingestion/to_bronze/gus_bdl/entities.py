@@ -20,8 +20,7 @@ from __future__ import annotations
 
 import argparse
 from collections import defaultdict
-from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, ThreadPoolExecutor, wait
-from concurrent.futures.process import BrokenProcessPool
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from hashlib import sha256
 import json
@@ -38,6 +37,7 @@ import pyarrow.parquet as pq
 
 from ingestion.common import bronze_files as bf
 from ingestion.common import entity_tables as et
+from ingestion.common import workers
 from ingestion.common.r2 import catalog, get_with_backoff, req, s3
 from ingestion.common.report import annotate
 from ingestion.to_bronze.gus_bdl.decode import (
@@ -226,6 +226,30 @@ def work(task: dict[str, Any], paths: dict[str, str], memory: str, tmp_root: str
         out["seconds"] = round(time.monotonic() - started, 1)
 
 
+def _run_task(task: workers.Task) -> dict[str, Any]:
+    """Execute work for one BDL subgroup in a worker process."""
+    return _bdl_worker(task.data)
+
+
+def _bdl_worker(task: dict[str, Any]) -> dict[str, Any]:
+    """Execute work for one BDL subgroup in a worker process."""
+    sg = task[ENTITY]
+    try:
+        return work(task["task_def"], task["paths"], task["memory"], task["tmp_root"])
+    except (
+        OSError,
+        ValueError,
+        RuntimeError,
+        TypeError,
+        KeyError,
+        AttributeError,
+        LookupError,
+        ArithmeticError,
+        AssertionError,
+    ) as exc:
+        return {ENTITY: sg, "status": "failed", "error": f"{type(exc).__name__}: {exc}"}
+
+
 def refused_keys(cat, rejected_id: tuple[str, str], create: bool) -> set[str]:
     """Keys recorded as rejected: a part's Landing SHA-256 (decoder) or <recipe>.<tag> (Silver)."""
     from pyiceberg.exceptions import NoSuchTableError
@@ -400,43 +424,57 @@ def main(argv=None) -> int:
     def failure(task: dict[str, Any], exc: BaseException) -> dict[str, Any]:
         return {ENTITY: task[ENTITY], "status": "failed", "error": f"{type(exc).__name__}: {exc}"}
 
-    queue = sorted(p["todo"], key=lambda t: t["size"])
-    serial: list[dict[str, Any]] = []
-    while queue and time.monotonic() < deadline - (900 if serial else 0):
-        broken = False
-        with ProcessPoolExecutor(max_workers=args.workers) as pool:
-            running: dict = {}
-            while (queue or running) and not broken:
-                stop = deadline - (900 if serial else 0)  # killed subgroups keep time to run alone
-                while queue and len(running) < args.workers and time.monotonic() < stop:
-                    task = queue.pop(0)
-                    running[pool.submit(work, task, paths, args.memory, tmp_root)] = task
-                if not running:
-                    break
-                finished, _ = wait(running, timeout=60, return_when=FIRST_COMPLETED)
-                for f in finished:
-                    task = running.pop(f)
-                    try:
-                        account(f.result())
-                    except BrokenProcessPool:  # a worker was killed (memory): unknown which; retry alone
-                        serial.append(task)
-                        broken = True
-                    except Exception as exc:  # non-data failure of one subgroup: the next run retries it
-                        account(failure(task, exc))
-                if len(pending) >= COMMIT_EVERY or (pending and time.monotonic() - last > COMMIT_SECONDS):
-                    commit()
-            if broken:
-                serial += list(running.values())
-                pool.shutdown(wait=False, cancel_futures=True)
+    todo_map = {t[ENTITY]: t for t in p["todo"]}
+    sorted_todo = sorted(p["todo"], key=lambda t: t["size"])
+    small_tasks = [
+        {
+            ENTITY: t[ENTITY],
+            "task_def": t,
+            "paths": paths,
+            "memory": args.memory,
+            "tmp_root": tmp_root,
+        }
+        for t in sorted_todo
+        if t["size"] <= 50 << 20
+    ]
+    serial_tasks = [
+        {
+            ENTITY: t[ENTITY],
+            "task_def": t,
+            "paths": paths,
+            "memory": "10GB",
+            "tmp_root": tmp_root,
+        }
+        for t in sorted_todo
+        if t["size"] > 50 << 20
+    ]
+
+    def handle_bdl_res(res: dict[str, Any]) -> None:
+        for _sg, result in res.get("done", {}).items():
+            account(result)
+        for _sg, reason in res.get("refused", {}).items():
+            task = todo_map[_sg]
+            account(
+                {
+                    ENTITY: _sg,
+                    "status": "rejected",
+                    "raw_sha256": task["recipe"],
+                    "landing_key": f"subgroup {_sg}",
+                    "error": reason,
+                }
+            )
+
+    if small_tasks:
+        stop = deadline - (900 if serial_tasks else 0)
+        res_small = workers.run(_run_task, [workers.Task(t[ENTITY], t) for t in small_tasks], args.workers, stop)
+        handle_bdl_res(res_small)
         commit()
-    for task in serial:  # each in its own one-worker pool with the full memory: a kill fails that subgroup only
+
+    for task in serial_tasks:
         if time.monotonic() + 600 > deadline:
             continue
-        with ProcessPoolExecutor(max_workers=1) as alone:
-            try:
-                account(alone.submit(work, task, paths, "10GB", tmp_root).result())
-            except Exception as exc:
-                account(failure(task, exc))
+        res_serial = workers.run(_run_task, [workers.Task(task[ENTITY], task)], 1, deadline)
+        handle_bdl_res(res_serial)
         commit()
     left = len(p["todo"]) - totals["silver_written"] - len(rejected_now) - totals.get("published_without_data", 0)
     summary = {
