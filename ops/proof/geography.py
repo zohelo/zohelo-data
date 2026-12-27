@@ -110,6 +110,19 @@ def put_borders(store: Store, areas: list[tuple[str, str, str, float, bytes]]) -
     store.put("silver.prg_units", [{**dict(zip(names, area, strict=True)), **more} for area in areas])
 
 
+def put_wikidata(store: Store, values: list[dict[str, Any]]) -> None:
+    """silver.wikidata_terc_attributes: one row per unit and property."""
+    import pyarrow as pa
+
+    texts = ("terc_code", "unit_level", "qid", "property", "value_text", "unit_qid", "source_version", "raw_sha256")
+    numbers = ("value_number", "lon", "lat")
+    whole = ("candidates", "tied")
+    types = [(texts, pa.string()), (numbers, pa.float64()), (whole, pa.int64()), (("point_in_time",), pa.date32())]
+    schema = pa.schema([(name, kind) for names, kind in types for name in names])
+    basis = {"candidates": 1, "tied": 1, "source_version": "20260101T000000Z"}
+    store.put("silver.wikidata_terc_attributes", [{**basis, **value} for value in values], schema)
+
+
 def put_parents(
     store: Store,
     added: list[dict[str, Any]] | None = None,
@@ -117,7 +130,8 @@ def put_parents(
     units: list[tuple[str, str, int]] | None = None,
     teryt_units: list[tuple[str, str, str]] | None = None,
 ) -> None:
-    """The five tables which the list of areas reads. `units`: more units of BDL, as unit id, name and level."""
+    """The tables which the list of areas reads, also those that DIM-002 and DIM-017 add; put_borders and put_wikidata
+    replace the last two. `units`: more units of BDL, as unit id, name and level."""
     import pyarrow as pa
 
     codes = nuts(added)
@@ -140,3 +154,6 @@ def put_parents(
             for unit, name, level in [("000000000000", "POLSKA", 0), *regional, *(units or [])]
         ],
     )
+    put_borders(store, [("kraj", "0", "Polska", 31270500.0, square(19, 52))])
+    region = {"terc_code": "02", "unit_level": "wojewodztwo", "qid": "Q54150"}
+    put_wikidata(store, [{**region, "property": "qid", "value_text": "Q54150"}])  # DuckDB cannot read an empty table

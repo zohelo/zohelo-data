@@ -1,0 +1,2387 @@
+list,from_version,from_code,to_version,to_code,match_kind
+activity,2007,01,2025,01,partly
+activity,2007,01.1,2025,01.1,partly
+activity,2007,01.11,2025,01.11,the same
+activity,2007,01.12,2025,01.12,the same
+activity,2007,01.13,2025,01.13,partly
+activity,2007,01.14,2025,01.14,the same
+activity,2007,01.15,2025,01.15,the same
+activity,2007,01.16,2025,01.16,the same
+activity,2007,01.19,2025,01.13,partly
+activity,2007,01.19,2025,01.19,partly
+activity,2007,01.2,2025,01.1,partly
+activity,2007,01.2,2025,01.2,partly
+activity,2007,01.21,2025,01.21,the same
+activity,2007,01.22,2025,01.22,the same
+activity,2007,01.23,2025,01.23,the same
+activity,2007,01.24,2025,01.24,the same
+activity,2007,01.25,2025,01.25,the same
+activity,2007,01.26,2025,01.26,the same
+activity,2007,01.27,2025,01.27,the same
+activity,2007,01.28,2025,01.13,partly
+activity,2007,01.28,2025,01.28,partly
+activity,2007,01.29,2025,01.29,the same
+activity,2007,01.3,2025,01.3,the same
+activity,2007,01.30,2025,01.30,the same
+activity,2007,01.4,2025,01.4,partly
+activity,2007,01.41,2025,01.41,partly
+activity,2007,01.42,2025,01.41,partly
+activity,2007,01.42,2025,01.42,partly
+activity,2007,01.43,2025,01.43,the same
+activity,2007,01.44,2025,01.44,the same
+activity,2007,01.45,2025,01.45,the same
+activity,2007,01.46,2025,01.46,the same
+activity,2007,01.47,2025,01.47,partly
+activity,2007,01.49,2025,01.47,partly
+activity,2007,01.49,2025,01.48,partly
+activity,2007,01.5,2025,01.5,the same
+activity,2007,01.50,2025,01.50,the same
+activity,2007,01.6,2025,01.4,partly
+activity,2007,01.6,2025,01.6,partly
+activity,2007,01.61,2025,01.61,the same
+activity,2007,01.62,2025,01.47,partly
+activity,2007,01.62,2025,01.62,partly
+activity,2007,01.63,2025,01.63,narrower
+activity,2007,01.64,2025,01.63,narrower
+activity,2007,01.7,2025,01.7,the same
+activity,2007,01.70,2025,01.70,the same
+activity,2007,02,2025,02,the same
+activity,2007,02.1,2025,02.1,the same
+activity,2007,02.10,2025,02.10,the same
+activity,2007,02.2,2025,02.2,the same
+activity,2007,02.20,2025,02.20,the same
+activity,2007,02.3,2025,02.3,the same
+activity,2007,02.30,2025,02.30,the same
+activity,2007,02.4,2025,02.4,the same
+activity,2007,02.40,2025,02.40,the same
+activity,2007,03,2025,01,partly
+activity,2007,03,2025,03,partly
+activity,2007,03.1,2025,03.1,partly
+activity,2007,03.1,2025,03.3,partly
+activity,2007,03.11,2025,03.11,partly
+activity,2007,03.11,2025,03.30,partly
+activity,2007,03.12,2025,03.12,partly
+activity,2007,03.12,2025,03.30,partly
+activity,2007,03.2,2025,01.4,partly
+activity,2007,03.2,2025,03.2,partly
+activity,2007,03.2,2025,03.3,partly
+activity,2007,03.21,2025,03.21,partly
+activity,2007,03.21,2025,03.30,partly
+activity,2007,03.22,2025,01.48,partly
+activity,2007,03.22,2025,03.22,partly
+activity,2007,03.22,2025,03.30,partly
+activity,2007,05,2025,05,the same
+activity,2007,05.1,2025,05.1,the same
+activity,2007,05.10,2025,05.10,the same
+activity,2007,05.2,2025,05.2,the same
+activity,2007,05.20,2025,05.20,the same
+activity,2007,06,2025,06,the same
+activity,2007,06.1,2025,06.1,the same
+activity,2007,06.10,2025,06.10,the same
+activity,2007,06.2,2025,06.2,the same
+activity,2007,06.20,2025,06.20,the same
+activity,2007,07,2025,07,the same
+activity,2007,07.1,2025,07.1,the same
+activity,2007,07.10,2025,07.10,the same
+activity,2007,07.2,2025,07.2,the same
+activity,2007,07.21,2025,07.21,the same
+activity,2007,07.29,2025,07.29,the same
+activity,2007,08,2025,08,the same
+activity,2007,08.1,2025,08.1,the same
+activity,2007,08.11,2025,08.11,the same
+activity,2007,08.12,2025,08.12,the same
+activity,2007,08.9,2025,08.9,the same
+activity,2007,08.91,2025,08.91,the same
+activity,2007,08.92,2025,08.92,the same
+activity,2007,08.93,2025,08.93,the same
+activity,2007,08.99,2025,08.99,the same
+activity,2007,09,2025,09,the same
+activity,2007,09.1,2025,09.1,the same
+activity,2007,09.10,2025,09.10,the same
+activity,2007,09.9,2025,09.9,the same
+activity,2007,09.90,2025,09.90,the same
+activity,2007,10,2025,10,partly
+activity,2007,10,2025,11,partly
+activity,2007,10.1,2025,10.1,the same
+activity,2007,10.11,2025,10.11,the same
+activity,2007,10.12,2025,10.12,the same
+activity,2007,10.13,2025,10.13,the same
+activity,2007,10.2,2025,10.2,the same
+activity,2007,10.20,2025,10.20,the same
+activity,2007,10.3,2025,10.3,the same
+activity,2007,10.31,2025,10.31,the same
+activity,2007,10.32,2025,10.32,the same
+activity,2007,10.39,2025,10.39,the same
+activity,2007,10.4,2025,10.4,the same
+activity,2007,10.41,2025,10.41,the same
+activity,2007,10.42,2025,10.42,the same
+activity,2007,10.5,2025,10.5,the same
+activity,2007,10.51,2025,10.51,the same
+activity,2007,10.52,2025,10.52,the same
+activity,2007,10.6,2025,10.6,partly
+activity,2007,10.61,2025,10.61,partly
+activity,2007,10.62,2025,10.62,partly
+activity,2007,10.7,2025,10.7,partly
+activity,2007,10.71,2025,10.71,partly
+activity,2007,10.72,2025,10.72,partly
+activity,2007,10.73,2025,10.73,partly
+activity,2007,10.8,2025,10.6,partly
+activity,2007,10.8,2025,10.7,partly
+activity,2007,10.8,2025,10.8,partly
+activity,2007,10.8,2025,11.0,partly
+activity,2007,10.81,2025,10.81,the same
+activity,2007,10.82,2025,10.82,the same
+activity,2007,10.83,2025,10.83,the same
+activity,2007,10.84,2025,10.84,the same
+activity,2007,10.85,2025,10.85,the same
+activity,2007,10.86,2025,10.61,partly
+activity,2007,10.86,2025,10.62,partly
+activity,2007,10.86,2025,10.71,partly
+activity,2007,10.86,2025,10.72,partly
+activity,2007,10.86,2025,10.73,partly
+activity,2007,10.86,2025,10.86,partly
+activity,2007,10.89,2025,10.89,partly
+activity,2007,10.89,2025,11.07,partly
+activity,2007,10.9,2025,10.9,the same
+activity,2007,10.91,2025,10.91,the same
+activity,2007,10.92,2025,10.92,the same
+activity,2007,11,2025,11,partly
+activity,2007,11.0,2025,11.0,partly
+activity,2007,11.01,2025,11.01,the same
+activity,2007,11.02,2025,11.02,the same
+activity,2007,11.03,2025,11.03,the same
+activity,2007,11.04,2025,11.04,the same
+activity,2007,11.05,2025,11.05,the same
+activity,2007,11.06,2025,11.06,the same
+activity,2007,11.07,2025,11.07,partly
+activity,2007,12,2025,12,the same
+activity,2007,12.0,2025,12.0,the same
+activity,2007,12.00,2025,12.00,the same
+activity,2007,13,2025,13,partly
+activity,2007,13,2025,23,partly
+activity,2007,13.1,2025,13.1,the same
+activity,2007,13.10,2025,13.10,the same
+activity,2007,13.2,2025,13.2,partly
+activity,2007,13.2,2025,13.9,partly
+activity,2007,13.2,2025,23.9,partly
+activity,2007,13.20,2025,13.20,partly
+activity,2007,13.20,2025,13.96,partly
+activity,2007,13.20,2025,23.99,partly
+activity,2007,13.3,2025,13.3,partly
+activity,2007,13.30,2025,13.30,partly
+activity,2007,13.9,2025,13.9,partly
+activity,2007,13.91,2025,13.91,the same
+activity,2007,13.92,2025,13.92,partly
+activity,2007,13.92,2025,13.96,partly
+activity,2007,13.93,2025,13.93,the same
+activity,2007,13.94,2025,13.94,the same
+activity,2007,13.95,2025,13.95,the same
+activity,2007,13.96,2025,13.96,partly
+activity,2007,13.99,2025,13.99,the same
+activity,2007,14,2025,14,the same
+activity,2007,14.1,2025,14.1,partly
+activity,2007,14.1,2025,14.2,partly
+activity,2007,14.11,2025,14.24,narrower
+activity,2007,14.12,2025,14.23,the same
+activity,2007,14.13,2025,14.10,partly
+activity,2007,14.13,2025,14.21,partly
+activity,2007,14.14,2025,14.10,partly
+activity,2007,14.14,2025,14.21,partly
+activity,2007,14.14,2025,14.22,partly
+activity,2007,14.19,2025,14.10,partly
+activity,2007,14.19,2025,14.21,partly
+activity,2007,14.19,2025,14.22,partly
+activity,2007,14.19,2025,14.29,partly
+activity,2007,14.2,2025,14.2,partly
+activity,2007,14.20,2025,14.24,narrower
+activity,2007,14.3,2025,14.1,partly
+activity,2007,14.31,2025,14.10,partly
+activity,2007,14.39,2025,14.10,partly
+activity,2007,15,2025,15,partly
+activity,2007,15.1,2025,15.1,the same
+activity,2007,15.11,2025,15.11,the same
+activity,2007,15.12,2025,15.12,the same
+activity,2007,15.2,2025,15.2,partly
+activity,2007,15.20,2025,15.20,partly
+activity,2007,16,2025,15,partly
+activity,2007,16,2025,16,partly
+activity,2007,16.1,2025,16.1,the same
+activity,2007,16.10,2025,16.11,wider
+activity,2007,16.10,2025,16.12,wider
+activity,2007,16.2,2025,15.2,partly
+activity,2007,16.2,2025,16.2,partly
+activity,2007,16.21,2025,16.21,partly
+activity,2007,16.21,2025,16.27,partly
+activity,2007,16.22,2025,16.22,partly
+activity,2007,16.22,2025,16.27,partly
+activity,2007,16.23,2025,16.23,partly
+activity,2007,16.23,2025,16.25,partly
+activity,2007,16.23,2025,16.27,partly
+activity,2007,16.24,2025,16.24,partly
+activity,2007,16.24,2025,16.27,partly
+activity,2007,16.29,2025,15.20,partly
+activity,2007,16.29,2025,16.26,partly
+activity,2007,16.29,2025,16.27,partly
+activity,2007,16.29,2025,16.28,partly
+activity,2007,17,2025,17,the same
+activity,2007,17.1,2025,17.1,the same
+activity,2007,17.11,2025,17.11,the same
+activity,2007,17.12,2025,17.12,the same
+activity,2007,17.2,2025,17.2,the same
+activity,2007,17.21,2025,17.21,the same
+activity,2007,17.22,2025,17.22,the same
+activity,2007,17.23,2025,17.23,the same
+activity,2007,17.24,2025,17.24,the same
+activity,2007,17.29,2025,17.25,the same
+activity,2007,18,2025,13,partly
+activity,2007,18,2025,18,partly
+activity,2007,18.1,2025,13.3,partly
+activity,2007,18.1,2025,18.1,partly
+activity,2007,18.11,2025,18.11,the same
+activity,2007,18.12,2025,13.30,partly
+activity,2007,18.12,2025,18.12,partly
+activity,2007,18.13,2025,18.13,the same
+activity,2007,18.14,2025,18.14,the same
+activity,2007,18.2,2025,18.2,the same
+activity,2007,18.20,2025,18.20,the same
+activity,2007,19,2025,19,the same
+activity,2007,19.1,2025,19.1,the same
+activity,2007,19.10,2025,19.10,the same
+activity,2007,19.2,2025,19.2,the same
+activity,2007,19.20,2025,19.20,the same
+activity,2007,20,2025,20,partly
+activity,2007,20.1,2025,20.1,partly
+activity,2007,20.1,2025,20.5,partly
+activity,2007,20.11,2025,20.11,partly
+activity,2007,20.11,2025,20.14,partly
+activity,2007,20.12,2025,20.12,the same
+activity,2007,20.13,2025,20.13,the same
+activity,2007,20.14,2025,20.14,partly
+activity,2007,20.14,2025,20.51,partly
+activity,2007,20.15,2025,20.15,the same
+activity,2007,20.16,2025,20.16,partly
+activity,2007,20.17,2025,20.17,the same
+activity,2007,20.2,2025,20.2,the same
+activity,2007,20.20,2025,20.20,the same
+activity,2007,20.3,2025,20.3,the same
+activity,2007,20.30,2025,20.30,the same
+activity,2007,20.4,2025,20.4,the same
+activity,2007,20.41,2025,20.41,the same
+activity,2007,20.42,2025,20.42,the same
+activity,2007,20.5,2025,20.5,partly
+activity,2007,20.51,2025,20.59,partly
+activity,2007,20.52,2025,20.59,partly
+activity,2007,20.53,2025,20.59,partly
+activity,2007,20.59,2025,20.51,partly
+activity,2007,20.59,2025,20.59,partly
+activity,2007,20.6,2025,20.6,the same
+activity,2007,20.60,2025,20.60,the same
+activity,2007,21,2025,21,the same
+activity,2007,21.1,2025,21.1,the same
+activity,2007,21.10,2025,21.10,the same
+activity,2007,21.2,2025,21.2,the same
+activity,2007,21.20,2025,21.20,the same
+activity,2007,22,2025,15,partly
+activity,2007,22,2025,22,partly
+activity,2007,22,2025,23,partly
+activity,2007,22.1,2025,15.2,partly
+activity,2007,22.1,2025,22.1,partly
+activity,2007,22.11,2025,22.11,the same
+activity,2007,22.19,2025,15.20,partly
+activity,2007,22.19,2025,22.12,partly
+activity,2007,22.2,2025,15.2,partly
+activity,2007,22.2,2025,22.2,partly
+activity,2007,22.2,2025,23.6,partly
+activity,2007,22.21,2025,22.21,partly
+activity,2007,22.21,2025,22.25,partly
+activity,2007,22.22,2025,22.22,partly
+activity,2007,22.22,2025,22.25,partly
+activity,2007,22.23,2025,22.23,partly
+activity,2007,22.23,2025,22.24,partly
+activity,2007,22.23,2025,22.25,partly
+activity,2007,22.23,2025,23.66,partly
+activity,2007,22.29,2025,15.20,partly
+activity,2007,22.29,2025,22.21,partly
+activity,2007,22.29,2025,22.25,partly
+activity,2007,22.29,2025,22.26,partly
+activity,2007,23,2025,23,partly
+activity,2007,23,2025,29,partly
+activity,2007,23,2025,31,partly
+activity,2007,23.1,2025,23.1,partly
+activity,2007,23.1,2025,29.3,partly
+activity,2007,23.11,2025,23.11,the same
+activity,2007,23.12,2025,23.12,partly
+activity,2007,23.12,2025,29.32,partly
+activity,2007,23.13,2025,23.13,the same
+activity,2007,23.14,2025,23.14,the same
+activity,2007,23.19,2025,23.15,the same
+activity,2007,23.2,2025,23.2,the same
+activity,2007,23.20,2025,23.20,the same
+activity,2007,23.3,2025,23.3,the same
+activity,2007,23.31,2025,23.31,the same
+activity,2007,23.32,2025,23.32,the same
+activity,2007,23.4,2025,23.4,partly
+activity,2007,23.4,2025,31.0,partly
+activity,2007,23.41,2025,23.41,the same
+activity,2007,23.42,2025,23.42,partly
+activity,2007,23.42,2025,31.00,partly
+activity,2007,23.43,2025,23.43,the same
+activity,2007,23.44,2025,23.44,the same
+activity,2007,23.49,2025,23.45,the same
+activity,2007,23.5,2025,23.5,the same
+activity,2007,23.51,2025,23.51,the same
+activity,2007,23.52,2025,23.52,the same
+activity,2007,23.6,2025,23.6,partly
+activity,2007,23.6,2025,31.0,partly
+activity,2007,23.61,2025,23.61,the same
+activity,2007,23.62,2025,23.62,the same
+activity,2007,23.63,2025,23.63,the same
+activity,2007,23.64,2025,23.64,the same
+activity,2007,23.65,2025,23.65,the same
+activity,2007,23.69,2025,23.66,partly
+activity,2007,23.69,2025,31.00,partly
+activity,2007,23.7,2025,23.7,partly
+activity,2007,23.7,2025,31.0,partly
+activity,2007,23.70,2025,23.70,partly
+activity,2007,23.70,2025,31.00,partly
+activity,2007,23.9,2025,23.9,partly
+activity,2007,23.91,2025,23.91,the same
+activity,2007,23.99,2025,23.99,partly
+activity,2007,24,2025,24,the same
+activity,2007,24.1,2025,24.1,the same
+activity,2007,24.10,2025,24.10,the same
+activity,2007,24.2,2025,24.2,the same
+activity,2007,24.20,2025,24.20,the same
+activity,2007,24.3,2025,24.3,the same
+activity,2007,24.31,2025,24.31,the same
+activity,2007,24.32,2025,24.32,the same
+activity,2007,24.33,2025,24.33,the same
+activity,2007,24.34,2025,24.34,the same
+activity,2007,24.4,2025,24.4,the same
+activity,2007,24.41,2025,24.41,the same
+activity,2007,24.42,2025,24.42,the same
+activity,2007,24.43,2025,24.43,the same
+activity,2007,24.44,2025,24.44,the same
+activity,2007,24.45,2025,24.45,the same
+activity,2007,24.46,2025,24.46,the same
+activity,2007,24.5,2025,24.5,the same
+activity,2007,24.51,2025,24.51,the same
+activity,2007,24.52,2025,24.52,the same
+activity,2007,24.53,2025,24.53,partly
+activity,2007,24.53,2025,24.54,partly
+activity,2007,24.54,2025,24.54,partly
+activity,2007,25,2025,25,partly
+activity,2007,25,2025,28,partly
+activity,2007,25.1,2025,25.1,the same
+activity,2007,25.11,2025,25.11,the same
+activity,2007,25.12,2025,25.12,the same
+activity,2007,25.2,2025,25.2,partly
+activity,2007,25.2,2025,28.2,partly
+activity,2007,25.21,2025,25.21,partly
+activity,2007,25.21,2025,28.21,partly
+activity,2007,25.29,2025,25.22,the same
+activity,2007,25.3,2025,25.2,partly
+activity,2007,25.30,2025,25.21,partly
+activity,2007,25.4,2025,25.3,the same
+activity,2007,25.40,2025,25.30,the same
+activity,2007,25.5,2025,25.4,the same
+activity,2007,25.50,2025,25.40,the same
+activity,2007,25.6,2025,25.5,the same
+activity,2007,25.61,2025,25.51,partly
+activity,2007,25.61,2025,25.52,partly
+activity,2007,25.61,2025,25.53,partly
+activity,2007,25.62,2025,25.53,partly
+activity,2007,25.7,2025,25.6,the same
+activity,2007,25.71,2025,25.61,the same
+activity,2007,25.72,2025,25.62,the same
+activity,2007,25.73,2025,25.63,the same
+activity,2007,25.9,2025,25.9,the same
+activity,2007,25.91,2025,25.91,the same
+activity,2007,25.92,2025,25.92,the same
+activity,2007,25.93,2025,25.93,the same
+activity,2007,25.94,2025,25.94,the same
+activity,2007,25.99,2025,25.99,the same
+activity,2007,26,2025,26,partly
+activity,2007,26.1,2025,26.1,the same
+activity,2007,26.11,2025,26.11,the same
+activity,2007,26.12,2025,26.12,the same
+activity,2007,26.2,2025,26.2,partly
+activity,2007,26.2,2025,26.4,partly
+activity,2007,26.20,2025,26.20,partly
+activity,2007,26.20,2025,26.40,partly
+activity,2007,26.3,2025,26.3,partly
+activity,2007,26.3,2025,26.5,partly
+activity,2007,26.30,2025,26.30,partly
+activity,2007,26.30,2025,26.51,partly
+activity,2007,26.4,2025,26.4,partly
+activity,2007,26.40,2025,26.40,partly
+activity,2007,26.5,2025,26.5,partly
+activity,2007,26.51,2025,26.51,partly
+activity,2007,26.52,2025,26.52,the same
+activity,2007,26.6,2025,26.6,partly
+activity,2007,26.60,2025,26.60,partly
+activity,2007,26.7,2025,26.7,narrower
+activity,2007,26.70,2025,26.70,narrower
+activity,2007,26.8,2025,26.7,narrower
+activity,2007,26.80,2025,26.70,narrower
+activity,2007,27,2025,27,partly
+activity,2007,27,2025,29,partly
+activity,2007,27,2025,32,partly
+activity,2007,27.1,2025,27.1,partly
+activity,2007,27.1,2025,27.9,partly
+activity,2007,27.1,2025,29.1,partly
+activity,2007,27.11,2025,27.11,partly
+activity,2007,27.11,2025,29.10,partly
+activity,2007,27.12,2025,27.11,partly
+activity,2007,27.12,2025,27.12,partly
+activity,2007,27.12,2025,27.90,partly
+activity,2007,27.2,2025,27.2,the same
+activity,2007,27.20,2025,27.20,the same
+activity,2007,27.3,2025,27.3,the same
+activity,2007,27.31,2025,27.31,the same
+activity,2007,27.32,2025,27.32,the same
+activity,2007,27.33,2025,27.33,the same
+activity,2007,27.4,2025,27.4,the same
+activity,2007,27.40,2025,27.40,the same
+activity,2007,27.5,2025,27.5,the same
+activity,2007,27.51,2025,27.51,the same
+activity,2007,27.52,2025,27.52,the same
+activity,2007,27.9,2025,27.1,partly
+activity,2007,27.9,2025,27.9,partly
+activity,2007,27.9,2025,29.3,partly
+activity,2007,27.9,2025,32.9,partly
+activity,2007,27.90,2025,27.11,partly
+activity,2007,27.90,2025,27.90,partly
+activity,2007,27.90,2025,29.31,partly
+activity,2007,27.90,2025,32.99,partly
+activity,2007,28,2025,26,partly
+activity,2007,28,2025,27,partly
+activity,2007,28,2025,28,partly
+activity,2007,28,2025,29,partly
+activity,2007,28,2025,30,partly
+activity,2007,28.1,2025,28.1,partly
+activity,2007,28.1,2025,29.3,partly
+activity,2007,28.1,2025,30.9,partly
+activity,2007,28.11,2025,28.11,partly
+activity,2007,28.11,2025,29.32,partly
+activity,2007,28.11,2025,30.91,partly
+activity,2007,28.12,2025,28.12,the same
+activity,2007,28.13,2025,28.13,the same
+activity,2007,28.14,2025,28.14,the same
+activity,2007,28.15,2025,28.15,the same
+activity,2007,28.2,2025,26.2,partly
+activity,2007,28.2,2025,28.2,partly
+activity,2007,28.2,2025,28.9,partly
+activity,2007,28.2,2025,29.3,partly
+activity,2007,28.21,2025,28.21,partly
+activity,2007,28.21,2025,28.25,partly
+activity,2007,28.22,2025,28.22,the same
+activity,2007,28.23,2025,26.20,partly
+activity,2007,28.23,2025,28.23,partly
+activity,2007,28.24,2025,28.24,the same
+activity,2007,28.25,2025,28.25,partly
+activity,2007,28.25,2025,29.32,partly
+activity,2007,28.29,2025,28.29,partly
+activity,2007,28.29,2025,28.93,partly
+activity,2007,28.3,2025,28.3,partly
+activity,2007,28.30,2025,28.30,partly
+activity,2007,28.4,2025,27.9,partly
+activity,2007,28.4,2025,28.4,partly
+activity,2007,28.41,2025,28.41,partly
+activity,2007,28.49,2025,27.90,partly
+activity,2007,28.49,2025,28.41,partly
+activity,2007,28.49,2025,28.42,partly
+activity,2007,28.9,2025,28.3,partly
+activity,2007,28.9,2025,28.9,partly
+activity,2007,28.91,2025,28.91,the same
+activity,2007,28.92,2025,28.30,partly
+activity,2007,28.92,2025,28.92,partly
+activity,2007,28.93,2025,28.93,partly
+activity,2007,28.94,2025,28.94,the same
+activity,2007,28.95,2025,28.95,the same
+activity,2007,28.96,2025,28.96,partly
+activity,2007,28.96,2025,28.97,partly
+activity,2007,28.99,2025,28.97,partly
+activity,2007,28.99,2025,28.99,partly
+activity,2007,29,2025,29,partly
+activity,2007,29.1,2025,29.1,partly
+activity,2007,29.10,2025,29.10,partly
+activity,2007,29.2,2025,29.2,the same
+activity,2007,29.20,2025,29.20,the same
+activity,2007,29.3,2025,29.3,partly
+activity,2007,29.31,2025,29.31,partly
+activity,2007,29.32,2025,29.32,partly
+activity,2007,30,2025,30,partly
+activity,2007,30,2025,33,partly
+activity,2007,30.1,2025,30.1,the same
+activity,2007,30.11,2025,30.11,wider
+activity,2007,30.11,2025,30.13,wider
+activity,2007,30.12,2025,30.12,the same
+activity,2007,30.2,2025,30.2,the same
+activity,2007,30.20,2025,30.20,the same
+activity,2007,30.3,2025,30.3,the same
+activity,2007,30.30,2025,30.31,wider
+activity,2007,30.30,2025,30.32,wider
+activity,2007,30.4,2025,30.4,partly
+activity,2007,30.4,2025,33.1,partly
+activity,2007,30.40,2025,30.40,partly
+activity,2007,30.40,2025,33.18,partly
+activity,2007,30.9,2025,30.9,partly
+activity,2007,30.91,2025,30.91,partly
+activity,2007,30.91,2025,30.92,partly
+activity,2007,30.92,2025,30.92,partly
+activity,2007,30.99,2025,30.99,the same
+activity,2007,31,2025,31,partly
+activity,2007,31.0,2025,31.0,partly
+activity,2007,31.01,2025,31.00,partly
+activity,2007,31.02,2025,31.00,partly
+activity,2007,31.03,2025,31.00,partly
+activity,2007,31.09,2025,31.00,partly
+activity,2007,32,2025,20,partly
+activity,2007,32,2025,26,partly
+activity,2007,32,2025,32,partly
+activity,2007,32.1,2025,32.1,the same
+activity,2007,32.11,2025,32.11,the same
+activity,2007,32.12,2025,32.12,the same
+activity,2007,32.13,2025,32.13,the same
+activity,2007,32.2,2025,32.2,the same
+activity,2007,32.20,2025,32.20,the same
+activity,2007,32.3,2025,32.3,partly
+activity,2007,32.3,2025,32.9,partly
+activity,2007,32.30,2025,32.30,partly
+activity,2007,32.30,2025,32.99,partly
+activity,2007,32.4,2025,32.4,the same
+activity,2007,32.40,2025,32.40,the same
+activity,2007,32.5,2025,20.5,partly
+activity,2007,32.5,2025,26.6,partly
+activity,2007,32.5,2025,32.5,partly
+activity,2007,32.50,2025,20.59,partly
+activity,2007,32.50,2025,26.60,partly
+activity,2007,32.50,2025,32.50,partly
+activity,2007,32.9,2025,32.5,partly
+activity,2007,32.9,2025,32.9,partly
+activity,2007,32.91,2025,32.91,the same
+activity,2007,32.99,2025,32.50,partly
+activity,2007,32.99,2025,32.99,partly
+activity,2007,33,2025,03,partly
+activity,2007,33,2025,33,partly
+activity,2007,33,2025,91,partly
+activity,2007,33.1,2025,03.3,partly
+activity,2007,33.1,2025,33.1,partly
+activity,2007,33.1,2025,91.3,partly
+activity,2007,33.11,2025,03.30,partly
+activity,2007,33.11,2025,33.11,partly
+activity,2007,33.11,2025,33.17,partly
+activity,2007,33.12,2025,33.12,partly
+activity,2007,33.12,2025,33.15,partly
+activity,2007,33.12,2025,33.18,partly
+activity,2007,33.13,2025,33.13,the same
+activity,2007,33.14,2025,33.14,the same
+activity,2007,33.15,2025,33.15,partly
+activity,2007,33.15,2025,33.18,partly
+activity,2007,33.16,2025,33.16,partly
+activity,2007,33.16,2025,33.18,partly
+activity,2007,33.17,2025,33.17,partly
+activity,2007,33.19,2025,33.19,partly
+activity,2007,33.19,2025,91.30,partly
+activity,2007,33.2,2025,33.2,the same
+activity,2007,33.20,2025,33.20,the same
+activity,2007,35,2025,35,partly
+activity,2007,35.1,2025,35.1,partly
+activity,2007,35.1,2025,35.4,partly
+activity,2007,35.11,2025,35.11,wider
+activity,2007,35.11,2025,35.12,wider
+activity,2007,35.11,2025,35.16,wider
+activity,2007,35.12,2025,35.13,the same
+activity,2007,35.13,2025,35.14,the same
+activity,2007,35.14,2025,35.15,partly
+activity,2007,35.14,2025,35.40,partly
+activity,2007,35.2,2025,35.2,partly
+activity,2007,35.2,2025,35.4,partly
+activity,2007,35.21,2025,35.21,the same
+activity,2007,35.22,2025,35.22,the same
+activity,2007,35.23,2025,35.23,partly
+activity,2007,35.23,2025,35.40,partly
+activity,2007,35.3,2025,35.3,the same
+activity,2007,35.30,2025,35.30,the same
+activity,2007,36,2025,36,the same
+activity,2007,36.0,2025,36.0,the same
+activity,2007,36.00,2025,36.00,the same
+activity,2007,37,2025,37,the same
+activity,2007,37.0,2025,37.0,the same
+activity,2007,37.00,2025,37.00,the same
+activity,2007,38,2025,20,partly
+activity,2007,38,2025,38,partly
+activity,2007,38.1,2025,38.1,the same
+activity,2007,38.11,2025,38.11,the same
+activity,2007,38.12,2025,38.12,the same
+activity,2007,38.2,2025,38.2,partly
+activity,2007,38.2,2025,38.3,partly
+activity,2007,38.21,2025,38.21,partly
+activity,2007,38.21,2025,38.22,partly
+activity,2007,38.21,2025,38.23,partly
+activity,2007,38.21,2025,38.31,partly
+activity,2007,38.21,2025,38.32,partly
+activity,2007,38.21,2025,38.33,partly
+activity,2007,38.22,2025,38.22,partly
+activity,2007,38.22,2025,38.23,partly
+activity,2007,38.22,2025,38.31,partly
+activity,2007,38.22,2025,38.32,partly
+activity,2007,38.22,2025,38.33,partly
+activity,2007,38.3,2025,20.1,partly
+activity,2007,38.3,2025,38.2,partly
+activity,2007,38.31,2025,38.21,partly
+activity,2007,38.32,2025,20.16,partly
+activity,2007,38.32,2025,38.21,partly
+activity,2007,39,2025,39,the same
+activity,2007,39.0,2025,39.0,the same
+activity,2007,39.00,2025,39.00,the same
+activity,2007,41,2025,41,partly
+activity,2007,41,2025,43,partly
+activity,2007,41,2025,68,partly
+activity,2007,41,2025,91,partly
+activity,2007,41.1,2025,68.1,partly
+activity,2007,41.10,2025,68.12,partly
+activity,2007,41.2,2025,41.0,partly
+activity,2007,41.2,2025,43.9,partly
+activity,2007,41.2,2025,91.3,partly
+activity,2007,41.20,2025,41.00,partly
+activity,2007,41.20,2025,43.99,partly
+activity,2007,41.20,2025,91.30,partly
+activity,2007,42,2025,42,partly
+activity,2007,42,2025,43,partly
+activity,2007,42,2025,68,partly
+activity,2007,42.1,2025,42.1,partly
+activity,2007,42.1,2025,43.5,partly
+activity,2007,42.11,2025,42.11,partly
+activity,2007,42.11,2025,43.50,partly
+activity,2007,42.12,2025,42.12,the same
+activity,2007,42.13,2025,42.13,the same
+activity,2007,42.2,2025,42.2,the same
+activity,2007,42.21,2025,42.21,the same
+activity,2007,42.22,2025,42.22,the same
+activity,2007,42.9,2025,42.9,partly
+activity,2007,42.9,2025,68.1,partly
+activity,2007,42.91,2025,42.91,the same
+activity,2007,42.99,2025,42.99,partly
+activity,2007,42.99,2025,68.12,partly
+activity,2007,43,2025,42,partly
+activity,2007,43,2025,43,partly
+activity,2007,43,2025,81,partly
+activity,2007,43.1,2025,43.1,the same
+activity,2007,43.11,2025,43.11,the same
+activity,2007,43.12,2025,43.12,the same
+activity,2007,43.13,2025,43.13,the same
+activity,2007,43.2,2025,43.2,partly
+activity,2007,43.21,2025,43.21,the same
+activity,2007,43.22,2025,43.22,partly
+activity,2007,43.29,2025,43.23,partly
+activity,2007,43.29,2025,43.24,partly
+activity,2007,43.3,2025,43.2,partly
+activity,2007,43.3,2025,43.3,partly
+activity,2007,43.3,2025,81.2,partly
+activity,2007,43.31,2025,43.31,partly
+activity,2007,43.32,2025,43.32,partly
+activity,2007,43.33,2025,43.33,partly
+activity,2007,43.34,2025,43.34,partly
+activity,2007,43.39,2025,43.23,partly
+activity,2007,43.39,2025,43.31,partly
+activity,2007,43.39,2025,43.32,partly
+activity,2007,43.39,2025,43.33,partly
+activity,2007,43.39,2025,43.34,partly
+activity,2007,43.39,2025,43.35,partly
+activity,2007,43.39,2025,81.22,partly
+activity,2007,43.9,2025,42.9,partly
+activity,2007,43.9,2025,43.2,partly
+activity,2007,43.9,2025,43.3,partly
+activity,2007,43.9,2025,43.4,partly
+activity,2007,43.9,2025,43.5,partly
+activity,2007,43.9,2025,43.9,partly
+activity,2007,43.9,2025,81.2,partly
+activity,2007,43.91,2025,43.41,partly
+activity,2007,43.99,2025,42.99,partly
+activity,2007,43.99,2025,43.22,partly
+activity,2007,43.99,2025,43.23,partly
+activity,2007,43.99,2025,43.35,partly
+activity,2007,43.99,2025,43.41,partly
+activity,2007,43.99,2025,43.42,partly
+activity,2007,43.99,2025,43.50,partly
+activity,2007,43.99,2025,43.91,partly
+activity,2007,43.99,2025,43.99,partly
+activity,2007,43.99,2025,81.22,partly
+activity,2007,45,2025,46,partly
+activity,2007,45,2025,47,partly
+activity,2007,45,2025,95,partly
+activity,2007,45.1,2025,46.1,partly
+activity,2007,45.1,2025,46.7,partly
+activity,2007,45.1,2025,47.8,partly
+activity,2007,45.1,2025,47.9,partly
+activity,2007,45.11,2025,46.18,partly
+activity,2007,45.11,2025,46.71,partly
+activity,2007,45.11,2025,47.81,partly
+activity,2007,45.11,2025,47.92,partly
+activity,2007,45.19,2025,46.18,partly
+activity,2007,45.19,2025,46.71,partly
+activity,2007,45.19,2025,47.81,partly
+activity,2007,45.19,2025,47.92,partly
+activity,2007,45.2,2025,95.3,partly
+activity,2007,45.20,2025,95.31,the same
+activity,2007,45.3,2025,46.1,partly
+activity,2007,45.3,2025,46.7,partly
+activity,2007,45.3,2025,47.8,partly
+activity,2007,45.3,2025,47.9,partly
+activity,2007,45.31,2025,46.18,partly
+activity,2007,45.31,2025,46.72,partly
+activity,2007,45.32,2025,47.82,partly
+activity,2007,45.32,2025,47.92,partly
+activity,2007,45.4,2025,46.1,partly
+activity,2007,45.4,2025,46.4,partly
+activity,2007,45.4,2025,46.7,partly
+activity,2007,45.4,2025,47.6,partly
+activity,2007,45.4,2025,47.8,partly
+activity,2007,45.4,2025,47.9,partly
+activity,2007,45.4,2025,95.2,partly
+activity,2007,45.4,2025,95.3,partly
+activity,2007,45.40,2025,46.18,partly
+activity,2007,45.40,2025,46.49,partly
+activity,2007,45.40,2025,46.73,partly
+activity,2007,45.40,2025,47.63,partly
+activity,2007,45.40,2025,47.83,partly
+activity,2007,45.40,2025,47.92,partly
+activity,2007,45.40,2025,95.29,partly
+activity,2007,45.40,2025,95.32,partly
+activity,2007,46,2025,46,partly
+activity,2007,46.1,2025,46.1,partly
+activity,2007,46.11,2025,46.11,partly
+activity,2007,46.12,2025,46.12,partly
+activity,2007,46.13,2025,46.13,partly
+activity,2007,46.14,2025,46.14,partly
+activity,2007,46.15,2025,46.15,partly
+activity,2007,46.16,2025,46.16,partly
+activity,2007,46.17,2025,46.17,partly
+activity,2007,46.18,2025,46.18,partly
+activity,2007,46.19,2025,46.19,partly
+activity,2007,46.2,2025,46.2,the same
+activity,2007,46.21,2025,46.21,the same
+activity,2007,46.22,2025,46.22,the same
+activity,2007,46.23,2025,46.23,the same
+activity,2007,46.24,2025,46.24,the same
+activity,2007,46.3,2025,46.3,the same
+activity,2007,46.31,2025,46.31,the same
+activity,2007,46.32,2025,46.32,partly
+activity,2007,46.33,2025,46.33,the same
+activity,2007,46.34,2025,46.34,the same
+activity,2007,46.35,2025,46.35,the same
+activity,2007,46.36,2025,46.36,the same
+activity,2007,46.37,2025,46.37,the same
+activity,2007,46.38,2025,46.32,partly
+activity,2007,46.38,2025,46.38,partly
+activity,2007,46.39,2025,46.39,the same
+activity,2007,46.4,2025,46.4,partly
+activity,2007,46.4,2025,46.6,partly
+activity,2007,46.41,2025,46.41,the same
+activity,2007,46.42,2025,46.42,the same
+activity,2007,46.43,2025,46.43,partly
+activity,2007,46.43,2025,46.49,partly
+activity,2007,46.43,2025,46.64,partly
+activity,2007,46.44,2025,46.44,the same
+activity,2007,46.45,2025,46.45,the same
+activity,2007,46.46,2025,46.46,the same
+activity,2007,46.47,2025,46.47,narrower
+activity,2007,46.48,2025,46.48,the same
+activity,2007,46.49,2025,46.49,partly
+activity,2007,46.5,2025,46.5,partly
+activity,2007,46.51,2025,46.50,narrower
+activity,2007,46.52,2025,46.50,narrower
+activity,2007,46.6,2025,46.4,partly
+activity,2007,46.6,2025,46.5,partly
+activity,2007,46.6,2025,46.6,partly
+activity,2007,46.61,2025,46.61,the same
+activity,2007,46.62,2025,46.62,the same
+activity,2007,46.63,2025,46.63,the same
+activity,2007,46.64,2025,46.64,partly
+activity,2007,46.65,2025,46.47,narrower
+activity,2007,46.66,2025,46.50,narrower
+activity,2007,46.69,2025,46.64,partly
+activity,2007,46.7,2025,46.8,the same
+activity,2007,46.71,2025,46.81,the same
+activity,2007,46.72,2025,46.82,the same
+activity,2007,46.73,2025,46.83,the same
+activity,2007,46.74,2025,46.84,the same
+activity,2007,46.75,2025,46.85,the same
+activity,2007,46.76,2025,46.86,the same
+activity,2007,46.77,2025,46.87,the same
+activity,2007,46.9,2025,46.9,the same
+activity,2007,46.90,2025,46.90,the same
+activity,2007,47,2025,47,partly
+activity,2007,47,2025,60,partly
+activity,2007,47.1,2025,47.1,partly
+activity,2007,47.1,2025,47.9,partly
+activity,2007,47.11,2025,47.11,partly
+activity,2007,47.11,2025,47.91,partly
+activity,2007,47.19,2025,47.12,partly
+activity,2007,47.19,2025,47.91,partly
+activity,2007,47.2,2025,47.2,partly
+activity,2007,47.2,2025,47.9,partly
+activity,2007,47.21,2025,47.21,partly
+activity,2007,47.21,2025,47.92,partly
+activity,2007,47.22,2025,47.22,partly
+activity,2007,47.22,2025,47.92,partly
+activity,2007,47.23,2025,47.23,partly
+activity,2007,47.23,2025,47.92,partly
+activity,2007,47.24,2025,47.24,partly
+activity,2007,47.24,2025,47.92,partly
+activity,2007,47.25,2025,47.25,partly
+activity,2007,47.25,2025,47.92,partly
+activity,2007,47.26,2025,47.26,partly
+activity,2007,47.26,2025,47.92,partly
+activity,2007,47.29,2025,47.27,partly
+activity,2007,47.29,2025,47.92,partly
+activity,2007,47.3,2025,47.3,partly
+activity,2007,47.3,2025,47.9,partly
+activity,2007,47.30,2025,47.30,partly
+activity,2007,47.30,2025,47.92,partly
+activity,2007,47.4,2025,47.4,partly
+activity,2007,47.4,2025,47.9,partly
+activity,2007,47.41,2025,47.40,partly
+activity,2007,47.41,2025,47.92,partly
+activity,2007,47.42,2025,47.40,partly
+activity,2007,47.42,2025,47.92,partly
+activity,2007,47.43,2025,47.40,partly
+activity,2007,47.43,2025,47.92,partly
+activity,2007,47.5,2025,47.5,partly
+activity,2007,47.5,2025,47.6,partly
+activity,2007,47.5,2025,47.9,partly
+activity,2007,47.51,2025,47.51,partly
+activity,2007,47.51,2025,47.92,partly
+activity,2007,47.52,2025,47.52,partly
+activity,2007,47.52,2025,47.53,partly
+activity,2007,47.52,2025,47.92,partly
+activity,2007,47.53,2025,47.53,partly
+activity,2007,47.53,2025,47.92,partly
+activity,2007,47.54,2025,47.54,partly
+activity,2007,47.54,2025,47.92,partly
+activity,2007,47.59,2025,47.52,partly
+activity,2007,47.59,2025,47.55,partly
+activity,2007,47.59,2025,47.69,partly
+activity,2007,47.59,2025,47.92,partly
+activity,2007,47.6,2025,47.6,partly
+activity,2007,47.6,2025,47.9,partly
+activity,2007,47.61,2025,47.61,partly
+activity,2007,47.61,2025,47.92,partly
+activity,2007,47.62,2025,47.62,partly
+activity,2007,47.62,2025,47.92,partly
+activity,2007,47.63,2025,47.69,partly
+activity,2007,47.63,2025,47.92,partly
+activity,2007,47.64,2025,47.63,partly
+activity,2007,47.64,2025,47.92,partly
+activity,2007,47.65,2025,47.64,partly
+activity,2007,47.65,2025,47.92,partly
+activity,2007,47.7,2025,47.5,partly
+activity,2007,47.7,2025,47.6,partly
+activity,2007,47.7,2025,47.7,partly
+activity,2007,47.7,2025,47.9,partly
+activity,2007,47.71,2025,47.71,partly
+activity,2007,47.71,2025,47.92,partly
+activity,2007,47.72,2025,47.72,partly
+activity,2007,47.72,2025,47.92,partly
+activity,2007,47.73,2025,47.73,partly
+activity,2007,47.73,2025,47.92,partly
+activity,2007,47.74,2025,47.74,partly
+activity,2007,47.74,2025,47.92,partly
+activity,2007,47.75,2025,47.75,partly
+activity,2007,47.75,2025,47.92,partly
+activity,2007,47.76,2025,47.76,partly
+activity,2007,47.76,2025,47.92,partly
+activity,2007,47.77,2025,47.77,partly
+activity,2007,47.77,2025,47.92,partly
+activity,2007,47.78,2025,47.55,partly
+activity,2007,47.78,2025,47.63,partly
+activity,2007,47.78,2025,47.69,partly
+activity,2007,47.78,2025,47.74,partly
+activity,2007,47.78,2025,47.78,partly
+activity,2007,47.78,2025,47.92,partly
+activity,2007,47.79,2025,47.79,partly
+activity,2007,47.79,2025,47.91,partly
+activity,2007,47.79,2025,47.92,partly
+activity,2007,47.8,2025,47.1,partly
+activity,2007,47.8,2025,47.2,partly
+activity,2007,47.8,2025,47.4,partly
+activity,2007,47.8,2025,47.5,partly
+activity,2007,47.8,2025,47.6,partly
+activity,2007,47.8,2025,47.7,partly
+activity,2007,47.81,2025,47.11,partly
+activity,2007,47.81,2025,47.21,partly
+activity,2007,47.81,2025,47.22,partly
+activity,2007,47.81,2025,47.23,partly
+activity,2007,47.81,2025,47.24,partly
+activity,2007,47.81,2025,47.25,partly
+activity,2007,47.81,2025,47.26,partly
+activity,2007,47.81,2025,47.27,partly
+activity,2007,47.82,2025,47.12,partly
+activity,2007,47.82,2025,47.51,partly
+activity,2007,47.82,2025,47.71,partly
+activity,2007,47.82,2025,47.72,partly
+activity,2007,47.82,2025,47.79,partly
+activity,2007,47.89,2025,47.12,partly
+activity,2007,47.89,2025,47.40,partly
+activity,2007,47.89,2025,47.52,partly
+activity,2007,47.89,2025,47.53,partly
+activity,2007,47.89,2025,47.54,partly
+activity,2007,47.89,2025,47.55,partly
+activity,2007,47.89,2025,47.61,partly
+activity,2007,47.89,2025,47.62,partly
+activity,2007,47.89,2025,47.63,partly
+activity,2007,47.89,2025,47.64,partly
+activity,2007,47.89,2025,47.69,partly
+activity,2007,47.89,2025,47.74,partly
+activity,2007,47.89,2025,47.75,partly
+activity,2007,47.89,2025,47.76,partly
+activity,2007,47.89,2025,47.77,partly
+activity,2007,47.89,2025,47.78,partly
+activity,2007,47.89,2025,47.79,partly
+activity,2007,47.9,2025,47.1,partly
+activity,2007,47.9,2025,47.2,partly
+activity,2007,47.9,2025,47.4,partly
+activity,2007,47.9,2025,47.5,partly
+activity,2007,47.9,2025,47.6,partly
+activity,2007,47.9,2025,47.7,partly
+activity,2007,47.9,2025,47.9,partly
+activity,2007,47.9,2025,60.3,partly
+activity,2007,47.91,2025,47.11,partly
+activity,2007,47.91,2025,47.12,partly
+activity,2007,47.91,2025,47.21,partly
+activity,2007,47.91,2025,47.22,partly
+activity,2007,47.91,2025,47.23,partly
+activity,2007,47.91,2025,47.24,partly
+activity,2007,47.91,2025,47.25,partly
+activity,2007,47.91,2025,47.26,partly
+activity,2007,47.91,2025,47.27,partly
+activity,2007,47.91,2025,47.40,partly
+activity,2007,47.91,2025,47.51,partly
+activity,2007,47.91,2025,47.52,partly
+activity,2007,47.91,2025,47.53,partly
+activity,2007,47.91,2025,47.54,partly
+activity,2007,47.91,2025,47.55,partly
+activity,2007,47.91,2025,47.61,partly
+activity,2007,47.91,2025,47.62,partly
+activity,2007,47.91,2025,47.63,partly
+activity,2007,47.91,2025,47.64,partly
+activity,2007,47.91,2025,47.69,partly
+activity,2007,47.91,2025,47.71,partly
+activity,2007,47.91,2025,47.72,partly
+activity,2007,47.91,2025,47.73,partly
+activity,2007,47.91,2025,47.74,partly
+activity,2007,47.91,2025,47.75,partly
+activity,2007,47.91,2025,47.76,partly
+activity,2007,47.91,2025,47.77,partly
+activity,2007,47.91,2025,47.78,partly
+activity,2007,47.91,2025,47.79,partly
+activity,2007,47.91,2025,47.91,partly
+activity,2007,47.91,2025,47.92,partly
+activity,2007,47.91,2025,60.39,partly
+activity,2007,47.99,2025,47.11,partly
+activity,2007,47.99,2025,47.12,partly
+activity,2007,47.99,2025,47.21,partly
+activity,2007,47.99,2025,47.22,partly
+activity,2007,47.99,2025,47.23,partly
+activity,2007,47.99,2025,47.24,partly
+activity,2007,47.99,2025,47.25,partly
+activity,2007,47.99,2025,47.26,partly
+activity,2007,47.99,2025,47.27,partly
+activity,2007,47.99,2025,47.40,partly
+activity,2007,47.99,2025,47.51,partly
+activity,2007,47.99,2025,47.52,partly
+activity,2007,47.99,2025,47.53,partly
+activity,2007,47.99,2025,47.54,partly
+activity,2007,47.99,2025,47.55,partly
+activity,2007,47.99,2025,47.61,partly
+activity,2007,47.99,2025,47.62,partly
+activity,2007,47.99,2025,47.63,partly
+activity,2007,47.99,2025,47.64,partly
+activity,2007,47.99,2025,47.69,partly
+activity,2007,47.99,2025,47.71,partly
+activity,2007,47.99,2025,47.72,partly
+activity,2007,47.99,2025,47.74,partly
+activity,2007,47.99,2025,47.75,partly
+activity,2007,47.99,2025,47.76,partly
+activity,2007,47.99,2025,47.77,partly
+activity,2007,47.99,2025,47.78,partly
+activity,2007,47.99,2025,47.79,partly
+activity,2007,47.99,2025,47.91,partly
+activity,2007,47.99,2025,47.92,partly
+activity,2007,49,2025,49,partly
+activity,2007,49,2025,52,partly
+activity,2007,49.1,2025,49.1,partly
+activity,2007,49.10,2025,49.11,partly
+activity,2007,49.10,2025,49.12,partly
+activity,2007,49.2,2025,49.2,the same
+activity,2007,49.20,2025,49.20,the same
+activity,2007,49.3,2025,49.1,partly
+activity,2007,49.3,2025,49.3,partly
+activity,2007,49.3,2025,52.3,partly
+activity,2007,49.31,2025,49.12,partly
+activity,2007,49.31,2025,49.31,partly
+activity,2007,49.31,2025,49.34,partly
+activity,2007,49.32,2025,49.33,partly
+activity,2007,49.32,2025,52.32,partly
+activity,2007,49.39,2025,49.31,partly
+activity,2007,49.39,2025,49.32,partly
+activity,2007,49.39,2025,49.34,partly
+activity,2007,49.39,2025,49.39,partly
+activity,2007,49.4,2025,49.4,partly
+activity,2007,49.4,2025,52.2,partly
+activity,2007,49.41,2025,49.41,partly
+activity,2007,49.41,2025,52.24,partly
+activity,2007,49.42,2025,49.42,the same
+activity,2007,49.5,2025,49.5,the same
+activity,2007,49.50,2025,49.50,the same
+activity,2007,50,2025,50,the same
+activity,2007,50.1,2025,50.1,the same
+activity,2007,50.10,2025,50.10,the same
+activity,2007,50.2,2025,50.2,the same
+activity,2007,50.20,2025,50.20,the same
+activity,2007,50.3,2025,50.3,the same
+activity,2007,50.30,2025,50.30,the same
+activity,2007,50.4,2025,50.4,the same
+activity,2007,50.40,2025,50.40,the same
+activity,2007,51,2025,51,the same
+activity,2007,51.1,2025,51.1,the same
+activity,2007,51.10,2025,51.10,the same
+activity,2007,51.2,2025,51.2,the same
+activity,2007,51.21,2025,51.21,the same
+activity,2007,51.22,2025,51.22,the same
+activity,2007,52,2025,35,partly
+activity,2007,52,2025,52,partly
+activity,2007,52.1,2025,35.2,partly
+activity,2007,52.1,2025,52.1,partly
+activity,2007,52.10,2025,35.24,wider
+activity,2007,52.10,2025,52.10,wider
+activity,2007,52.2,2025,52.2,partly
+activity,2007,52.2,2025,52.3,partly
+activity,2007,52.21,2025,52.21,the same
+activity,2007,52.22,2025,52.22,the same
+activity,2007,52.23,2025,52.23,the same
+activity,2007,52.24,2025,52.24,partly
+activity,2007,52.29,2025,52.25,partly
+activity,2007,52.29,2025,52.26,partly
+activity,2007,52.29,2025,52.31,partly
+activity,2007,52.29,2025,52.32,partly
+activity,2007,53,2025,53,partly
+activity,2007,53.1,2025,53.1,the same
+activity,2007,53.10,2025,53.10,the same
+activity,2007,53.2,2025,53.2,partly
+activity,2007,53.20,2025,53.20,partly
+activity,2007,55,2025,55,partly
+activity,2007,55.1,2025,55.1,the same
+activity,2007,55.10,2025,55.10,the same
+activity,2007,55.2,2025,55.2,the same
+activity,2007,55.20,2025,55.20,the same
+activity,2007,55.3,2025,55.3,the same
+activity,2007,55.30,2025,55.30,the same
+activity,2007,55.9,2025,55.9,partly
+activity,2007,55.90,2025,55.90,partly
+activity,2007,56,2025,56,partly
+activity,2007,56.1,2025,56.1,the same
+activity,2007,56.10,2025,56.11,wider
+activity,2007,56.10,2025,56.12,wider
+activity,2007,56.2,2025,56.2,the same
+activity,2007,56.21,2025,56.21,the same
+activity,2007,56.29,2025,56.22,the same
+activity,2007,56.3,2025,56.3,the same
+activity,2007,56.30,2025,56.30,the same
+activity,2007,58,2025,58,the same
+activity,2007,58.1,2025,58.1,the same
+activity,2007,58.11,2025,58.11,the same
+activity,2007,58.12,2025,58.19,narrower
+activity,2007,58.13,2025,58.12,the same
+activity,2007,58.14,2025,58.13,the same
+activity,2007,58.19,2025,58.19,narrower
+activity,2007,58.2,2025,58.2,the same
+activity,2007,58.21,2025,58.21,the same
+activity,2007,58.29,2025,58.29,the same
+activity,2007,59,2025,59,the same
+activity,2007,59.1,2025,59.1,the same
+activity,2007,59.11,2025,59.11,the same
+activity,2007,59.12,2025,59.12,the same
+activity,2007,59.13,2025,59.13,the same
+activity,2007,59.14,2025,59.14,the same
+activity,2007,59.2,2025,59.2,the same
+activity,2007,59.20,2025,59.20,the same
+activity,2007,60,2025,60,partly
+activity,2007,60.1,2025,60.1,the same
+activity,2007,60.10,2025,60.10,the same
+activity,2007,60.2,2025,60.2,partly
+activity,2007,60.20,2025,60.20,partly
+activity,2007,61,2025,61,partly
+activity,2007,61.1,2025,61.1,partly
+activity,2007,61.10,2025,61.10,partly
+activity,2007,61.2,2025,61.1,partly
+activity,2007,61.2,2025,61.9,partly
+activity,2007,61.20,2025,61.10,partly
+activity,2007,61.20,2025,61.90,partly
+activity,2007,61.3,2025,61.1,partly
+activity,2007,61.30,2025,61.10,partly
+activity,2007,61.9,2025,61.2,partly
+activity,2007,61.9,2025,61.9,partly
+activity,2007,61.90,2025,61.20,partly
+activity,2007,61.90,2025,61.90,partly
+activity,2007,62,2025,62,the same
+activity,2007,62.0,2025,62.1,wider
+activity,2007,62.0,2025,62.2,wider
+activity,2007,62.0,2025,62.9,wider
+activity,2007,62.01,2025,62.10,the same
+activity,2007,62.02,2025,62.20,narrower
+activity,2007,62.03,2025,62.20,narrower
+activity,2007,62.09,2025,62.90,the same
+activity,2007,63,2025,60,partly
+activity,2007,63,2025,63,partly
+activity,2007,63.1,2025,60.2,partly
+activity,2007,63.1,2025,60.3,partly
+activity,2007,63.1,2025,63.1,partly
+activity,2007,63.1,2025,63.9,partly
+activity,2007,63.11,2025,60.20,partly
+activity,2007,63.11,2025,60.39,partly
+activity,2007,63.11,2025,63.10,partly
+activity,2007,63.12,2025,60.39,partly
+activity,2007,63.12,2025,63.91,partly
+activity,2007,63.9,2025,60.3,partly
+activity,2007,63.9,2025,63.9,partly
+activity,2007,63.91,2025,60.31,the same
+activity,2007,63.99,2025,63.92,the same
+activity,2007,64,2025,64,the same
+activity,2007,64.1,2025,64.1,the same
+activity,2007,64.11,2025,64.11,the same
+activity,2007,64.19,2025,64.19,the same
+activity,2007,64.2,2025,64.2,partly
+activity,2007,64.20,2025,64.21,the same
+activity,2007,64.3,2025,64.3,the same
+activity,2007,64.30,2025,64.31,wider
+activity,2007,64.30,2025,64.32,wider
+activity,2007,64.9,2025,64.2,partly
+activity,2007,64.9,2025,64.9,partly
+activity,2007,64.91,2025,64.91,the same
+activity,2007,64.92,2025,64.22,partly
+activity,2007,64.92,2025,64.92,partly
+activity,2007,64.99,2025,64.22,partly
+activity,2007,64.99,2025,64.92,partly
+activity,2007,64.99,2025,64.99,partly
+activity,2007,65,2025,65,the same
+activity,2007,65.1,2025,65.1,the same
+activity,2007,65.11,2025,65.11,the same
+activity,2007,65.12,2025,65.12,the same
+activity,2007,65.2,2025,65.2,the same
+activity,2007,65.20,2025,65.20,the same
+activity,2007,65.3,2025,65.3,the same
+activity,2007,65.30,2025,65.30,the same
+activity,2007,66,2025,66,the same
+activity,2007,66.1,2025,66.1,partly
+activity,2007,66.1,2025,66.3,partly
+activity,2007,66.11,2025,66.11,the same
+activity,2007,66.12,2025,66.12,the same
+activity,2007,66.19,2025,66.19,partly
+activity,2007,66.19,2025,66.30,partly
+activity,2007,66.2,2025,66.2,the same
+activity,2007,66.21,2025,66.21,the same
+activity,2007,66.22,2025,66.22,the same
+activity,2007,66.29,2025,66.29,the same
+activity,2007,66.3,2025,66.3,partly
+activity,2007,66.30,2025,66.30,partly
+activity,2007,68,2025,55,partly
+activity,2007,68,2025,68,partly
+activity,2007,68.1,2025,68.1,partly
+activity,2007,68.10,2025,68.11,the same
+activity,2007,68.2,2025,55.9,partly
+activity,2007,68.2,2025,68.2,partly
+activity,2007,68.20,2025,55.90,partly
+activity,2007,68.20,2025,68.20,partly
+activity,2007,68.3,2025,68.3,the same
+activity,2007,68.31,2025,68.31,partly
+activity,2007,68.31,2025,68.32,partly
+activity,2007,68.32,2025,68.32,partly
+activity,2007,69,2025,69,the same
+activity,2007,69.1,2025,69.1,the same
+activity,2007,69.10,2025,69.10,the same
+activity,2007,69.2,2025,69.2,the same
+activity,2007,69.20,2025,69.20,the same
+activity,2007,70,2025,70,partly
+activity,2007,70,2025,73,partly
+activity,2007,70.1,2025,70.1,the same
+activity,2007,70.10,2025,70.10,the same
+activity,2007,70.2,2025,70.2,wider
+activity,2007,70.2,2025,73.3,wider
+activity,2007,70.21,2025,73.30,the same
+activity,2007,70.22,2025,70.20,the same
+activity,2007,71,2025,71,the same
+activity,2007,71.1,2025,71.1,the same
+activity,2007,71.11,2025,71.11,the same
+activity,2007,71.12,2025,71.12,the same
+activity,2007,71.2,2025,71.2,the same
+activity,2007,71.20,2025,71.20,the same
+activity,2007,72,2025,72,the same
+activity,2007,72.1,2025,72.1,the same
+activity,2007,72.11,2025,72.10,narrower
+activity,2007,72.19,2025,72.10,narrower
+activity,2007,72.2,2025,72.2,the same
+activity,2007,72.20,2025,72.20,the same
+activity,2007,73,2025,73,partly
+activity,2007,73.1,2025,73.1,the same
+activity,2007,73.11,2025,73.11,the same
+activity,2007,73.12,2025,73.12,the same
+activity,2007,73.2,2025,73.2,the same
+activity,2007,73.20,2025,73.20,the same
+activity,2007,74,2025,18,partly
+activity,2007,74,2025,74,partly
+activity,2007,74,2025,80,partly
+activity,2007,74.1,2025,74.1,the same
+activity,2007,74.10,2025,74.11,wider
+activity,2007,74.10,2025,74.12,wider
+activity,2007,74.10,2025,74.13,wider
+activity,2007,74.10,2025,74.14,wider
+activity,2007,74.2,2025,18.1,partly
+activity,2007,74.2,2025,74.2,partly
+activity,2007,74.20,2025,18.12,partly
+activity,2007,74.20,2025,74.20,partly
+activity,2007,74.3,2025,74.3,the same
+activity,2007,74.30,2025,74.30,the same
+activity,2007,74.9,2025,74.9,partly
+activity,2007,74.9,2025,80.0,partly
+activity,2007,74.90,2025,74.91,partly
+activity,2007,74.90,2025,74.99,partly
+activity,2007,74.90,2025,80.09,partly
+activity,2007,75,2025,75,the same
+activity,2007,75.0,2025,75.0,the same
+activity,2007,75.00,2025,75.00,the same
+activity,2007,77,2025,77,partly
+activity,2007,77.1,2025,77.1,partly
+activity,2007,77.11,2025,77.11,partly
+activity,2007,77.12,2025,77.11,partly
+activity,2007,77.12,2025,77.12,partly
+activity,2007,77.2,2025,77.2,the same
+activity,2007,77.21,2025,77.21,the same
+activity,2007,77.22,2025,77.22,narrower
+activity,2007,77.29,2025,77.22,narrower
+activity,2007,77.3,2025,77.1,partly
+activity,2007,77.3,2025,77.3,partly
+activity,2007,77.31,2025,77.31,the same
+activity,2007,77.32,2025,77.32,the same
+activity,2007,77.33,2025,77.33,the same
+activity,2007,77.34,2025,77.34,the same
+activity,2007,77.35,2025,77.35,the same
+activity,2007,77.39,2025,77.11,partly
+activity,2007,77.39,2025,77.12,partly
+activity,2007,77.39,2025,77.39,partly
+activity,2007,77.4,2025,77.4,the same
+activity,2007,77.40,2025,77.40,the same
+activity,2007,78,2025,78,the same
+activity,2007,78.1,2025,78.1,the same
+activity,2007,78.10,2025,78.10,the same
+activity,2007,78.2,2025,78.2,narrower
+activity,2007,78.20,2025,78.20,narrower
+activity,2007,78.3,2025,78.2,narrower
+activity,2007,78.30,2025,78.20,narrower
+activity,2007,79,2025,52,partly
+activity,2007,79,2025,55,partly
+activity,2007,79,2025,56,partly
+activity,2007,79,2025,77,partly
+activity,2007,79,2025,79,partly
+activity,2007,79,2025,82,partly
+activity,2007,79.1,2025,52.3,partly
+activity,2007,79.1,2025,55.4,partly
+activity,2007,79.1,2025,77.5,partly
+activity,2007,79.1,2025,79.1,partly
+activity,2007,79.11,2025,52.32,partly
+activity,2007,79.11,2025,55.40,partly
+activity,2007,79.11,2025,77.51,partly
+activity,2007,79.11,2025,79.11,partly
+activity,2007,79.12,2025,79.12,the same
+activity,2007,79.9,2025,52.3,partly
+activity,2007,79.9,2025,55.4,partly
+activity,2007,79.9,2025,56.4,partly
+activity,2007,79.9,2025,77.5,partly
+activity,2007,79.9,2025,79.9,partly
+activity,2007,79.9,2025,82.4,partly
+activity,2007,79.90,2025,52.32,partly
+activity,2007,79.90,2025,55.40,partly
+activity,2007,79.90,2025,56.40,partly
+activity,2007,79.90,2025,77.51,partly
+activity,2007,79.90,2025,79.90,partly
+activity,2007,79.90,2025,82.40,partly
+activity,2007,80,2025,80,partly
+activity,2007,80.1,2025,80.0,partly
+activity,2007,80.10,2025,80.01,narrower
+activity,2007,80.2,2025,80.0,partly
+activity,2007,80.20,2025,80.09,partly
+activity,2007,80.3,2025,80.0,partly
+activity,2007,80.30,2025,80.01,narrower
+activity,2007,81,2025,81,partly
+activity,2007,81,2025,96,partly
+activity,2007,81.1,2025,81.1,the same
+activity,2007,81.10,2025,81.10,the same
+activity,2007,81.2,2025,81.2,partly
+activity,2007,81.2,2025,96.9,partly
+activity,2007,81.21,2025,81.21,partly
+activity,2007,81.21,2025,96.91,partly
+activity,2007,81.22,2025,81.22,partly
+activity,2007,81.29,2025,81.23,the same
+activity,2007,81.3,2025,81.3,the same
+activity,2007,81.30,2025,81.30,the same
+activity,2007,82,2025,18,partly
+activity,2007,82,2025,43,partly
+activity,2007,82,2025,46,partly
+activity,2007,82,2025,47,partly
+activity,2007,82,2025,53,partly
+activity,2007,82,2025,61,partly
+activity,2007,82,2025,77,partly
+activity,2007,82,2025,82,partly
+activity,2007,82,2025,85,partly
+activity,2007,82,2025,86,partly
+activity,2007,82,2025,87,partly
+activity,2007,82,2025,93,partly
+activity,2007,82,2025,95,partly
+activity,2007,82,2025,96,partly
+activity,2007,82.1,2025,18.1,partly
+activity,2007,82.1,2025,82.1,partly
+activity,2007,82.11,2025,82.10,partly
+activity,2007,82.19,2025,18.12,partly
+activity,2007,82.19,2025,82.10,partly
+activity,2007,82.2,2025,82.2,the same
+activity,2007,82.20,2025,82.20,the same
+activity,2007,82.3,2025,82.3,partly
+activity,2007,82.3,2025,93.2,partly
+activity,2007,82.30,2025,82.30,partly
+activity,2007,82.30,2025,93.29,partly
+activity,2007,82.9,2025,43.6,partly
+activity,2007,82.9,2025,46.1,partly
+activity,2007,82.9,2025,47.9,partly
+activity,2007,82.9,2025,53.3,partly
+activity,2007,82.9,2025,61.2,partly
+activity,2007,82.9,2025,77.5,partly
+activity,2007,82.9,2025,82.4,partly
+activity,2007,82.9,2025,82.9,partly
+activity,2007,82.9,2025,85.6,partly
+activity,2007,82.9,2025,86.9,partly
+activity,2007,82.9,2025,87.9,partly
+activity,2007,82.9,2025,95.4,partly
+activity,2007,82.9,2025,96.4,partly
+activity,2007,82.91,2025,82.91,partly
+activity,2007,82.92,2025,82.92,the same
+activity,2007,82.99,2025,43.60,partly
+activity,2007,82.99,2025,46.11,partly
+activity,2007,82.99,2025,46.12,partly
+activity,2007,82.99,2025,46.13,partly
+activity,2007,82.99,2025,46.14,partly
+activity,2007,82.99,2025,46.15,partly
+activity,2007,82.99,2025,46.16,partly
+activity,2007,82.99,2025,46.17,partly
+activity,2007,82.99,2025,46.18,partly
+activity,2007,82.99,2025,46.19,partly
+activity,2007,82.99,2025,47.91,partly
+activity,2007,82.99,2025,47.92,partly
+activity,2007,82.99,2025,53.30,partly
+activity,2007,82.99,2025,61.20,partly
+activity,2007,82.99,2025,77.51,partly
+activity,2007,82.99,2025,77.52,partly
+activity,2007,82.99,2025,82.40,partly
+activity,2007,82.99,2025,82.91,partly
+activity,2007,82.99,2025,82.99,partly
+activity,2007,82.99,2025,85.61,partly
+activity,2007,82.99,2025,86.97,partly
+activity,2007,82.99,2025,87.91,partly
+activity,2007,82.99,2025,95.40,partly
+activity,2007,82.99,2025,96.40,partly
+activity,2007,84,2025,84,the same
+activity,2007,84.1,2025,84.1,the same
+activity,2007,84.11,2025,84.11,the same
+activity,2007,84.12,2025,84.12,the same
+activity,2007,84.13,2025,84.13,the same
+activity,2007,84.2,2025,84.2,the same
+activity,2007,84.21,2025,84.21,the same
+activity,2007,84.22,2025,84.22,the same
+activity,2007,84.23,2025,84.23,the same
+activity,2007,84.24,2025,84.24,the same
+activity,2007,84.25,2025,84.25,the same
+activity,2007,84.3,2025,84.3,the same
+activity,2007,84.30,2025,84.30,the same
+activity,2007,85,2025,85,partly
+activity,2007,85,2025,93,partly
+activity,2007,85.1,2025,85.1,partly
+activity,2007,85.10,2025,85.10,partly
+activity,2007,85.2,2025,85.2,the same
+activity,2007,85.20,2025,85.20,the same
+activity,2007,85.3,2025,85.3,partly
+activity,2007,85.31,2025,85.31,the same
+activity,2007,85.32,2025,85.32,the same
+activity,2007,85.4,2025,85.3,partly
+activity,2007,85.4,2025,85.4,partly
+activity,2007,85.41,2025,85.33,the same
+activity,2007,85.42,2025,85.40,the same
+activity,2007,85.5,2025,85.5,partly
+activity,2007,85.5,2025,93.1,partly
+activity,2007,85.51,2025,85.51,partly
+activity,2007,85.51,2025,93.13,partly
+activity,2007,85.52,2025,85.52,the same
+activity,2007,85.53,2025,85.53,the same
+activity,2007,85.59,2025,85.59,the same
+activity,2007,85.6,2025,85.6,partly
+activity,2007,85.60,2025,85.69,the same
+activity,2007,86,2025,86,partly
+activity,2007,86.1,2025,86.1,the same
+activity,2007,86.10,2025,86.10,the same
+activity,2007,86.2,2025,86.2,the same
+activity,2007,86.21,2025,86.21,the same
+activity,2007,86.22,2025,86.22,the same
+activity,2007,86.23,2025,86.23,the same
+activity,2007,86.9,2025,86.9,partly
+activity,2007,86.90,2025,86.91,wider
+activity,2007,86.90,2025,86.92,wider
+activity,2007,86.90,2025,86.93,wider
+activity,2007,86.90,2025,86.94,wider
+activity,2007,86.90,2025,86.95,wider
+activity,2007,86.90,2025,86.96,wider
+activity,2007,86.90,2025,86.99,wider
+activity,2007,87,2025,87,partly
+activity,2007,87.1,2025,87.1,the same
+activity,2007,87.10,2025,87.10,the same
+activity,2007,87.2,2025,87.2,the same
+activity,2007,87.20,2025,87.20,the same
+activity,2007,87.3,2025,87.3,the same
+activity,2007,87.30,2025,87.30,the same
+activity,2007,87.9,2025,87.9,partly
+activity,2007,87.90,2025,87.99,the same
+activity,2007,88,2025,85,partly
+activity,2007,88,2025,88,partly
+activity,2007,88.1,2025,88.1,the same
+activity,2007,88.10,2025,88.10,the same
+activity,2007,88.9,2025,85.1,partly
+activity,2007,88.9,2025,88.9,partly
+activity,2007,88.91,2025,85.10,partly
+activity,2007,88.91,2025,88.91,partly
+activity,2007,88.99,2025,88.99,the same
+activity,2007,90,2025,90,partly
+activity,2007,90,2025,91,partly
+activity,2007,90.0,2025,90.1,partly
+activity,2007,90.0,2025,90.2,partly
+activity,2007,90.0,2025,90.3,partly
+activity,2007,90.0,2025,91.3,partly
+activity,2007,90.01,2025,90.20,the same
+activity,2007,90.02,2025,90.39,the same
+activity,2007,90.03,2025,90.11,partly
+activity,2007,90.03,2025,90.12,partly
+activity,2007,90.03,2025,90.13,partly
+activity,2007,90.03,2025,91.30,partly
+activity,2007,90.04,2025,90.31,the same
+activity,2007,91,2025,91,partly
+activity,2007,91.0,2025,91.1,wider
+activity,2007,91.0,2025,91.2,wider
+activity,2007,91.0,2025,91.4,wider
+activity,2007,91.01,2025,91.11,wider
+activity,2007,91.01,2025,91.12,wider
+activity,2007,91.02,2025,91.21,the same
+activity,2007,91.03,2025,91.22,the same
+activity,2007,91.04,2025,91.41,wider
+activity,2007,91.04,2025,91.42,wider
+activity,2007,92,2025,92,the same
+activity,2007,92.0,2025,92.0,the same
+activity,2007,92.00,2025,92.00,the same
+activity,2007,93,2025,93,partly
+activity,2007,93.1,2025,93.1,partly
+activity,2007,93.1,2025,93.2,partly
+activity,2007,93.11,2025,93.11,partly
+activity,2007,93.11,2025,93.12,partly
+activity,2007,93.11,2025,93.29,partly
+activity,2007,93.12,2025,93.12,partly
+activity,2007,93.13,2025,93.13,partly
+activity,2007,93.19,2025,93.19,partly
+activity,2007,93.19,2025,93.29,partly
+activity,2007,93.2,2025,93.1,partly
+activity,2007,93.2,2025,93.2,partly
+activity,2007,93.21,2025,93.21,partly
+activity,2007,93.21,2025,93.29,partly
+activity,2007,93.29,2025,93.11,partly
+activity,2007,93.29,2025,93.12,partly
+activity,2007,93.29,2025,93.19,partly
+activity,2007,93.29,2025,93.29,partly
+activity,2007,94,2025,94,the same
+activity,2007,94.1,2025,94.1,the same
+activity,2007,94.11,2025,94.11,the same
+activity,2007,94.12,2025,94.12,the same
+activity,2007,94.2,2025,94.2,the same
+activity,2007,94.20,2025,94.20,the same
+activity,2007,94.9,2025,94.9,the same
+activity,2007,94.91,2025,94.91,the same
+activity,2007,94.92,2025,94.92,the same
+activity,2007,94.99,2025,94.99,the same
+activity,2007,95,2025,95,partly
+activity,2007,95.1,2025,95.1,the same
+activity,2007,95.11,2025,95.10,narrower
+activity,2007,95.12,2025,95.10,narrower
+activity,2007,95.2,2025,95.2,partly
+activity,2007,95.21,2025,95.21,the same
+activity,2007,95.22,2025,95.22,the same
+activity,2007,95.23,2025,95.23,the same
+activity,2007,95.24,2025,95.24,the same
+activity,2007,95.25,2025,95.25,the same
+activity,2007,95.29,2025,95.29,partly
+activity,2007,96,2025,53,partly
+activity,2007,96,2025,96,partly
+activity,2007,96.0,2025,53.2,partly
+activity,2007,96.0,2025,96.1,partly
+activity,2007,96.0,2025,96.2,partly
+activity,2007,96.0,2025,96.3,partly
+activity,2007,96.0,2025,96.9,partly
+activity,2007,96.01,2025,53.20,partly
+activity,2007,96.01,2025,96.10,partly
+activity,2007,96.01,2025,96.91,partly
+activity,2007,96.02,2025,96.21,wider
+activity,2007,96.02,2025,96.22,wider
+activity,2007,96.03,2025,96.30,the same
+activity,2007,96.04,2025,96.23,the same
+activity,2007,96.09,2025,96.99,the same
+activity,2007,97,2025,97,the same
+activity,2007,97.0,2025,97.0,the same
+activity,2007,97.00,2025,97.00,the same
+activity,2007,98,2025,98,the same
+activity,2007,98.1,2025,98.1,the same
+activity,2007,98.10,2025,98.10,the same
+activity,2007,98.2,2025,98.2,the same
+activity,2007,98.20,2025,98.20,the same
+activity,2007,99,2025,99,the same
+activity,2007,99.0,2025,99.0,the same
+activity,2007,99.00,2025,99.00,the same
+activity,2007,A,2025,A,partly
+activity,2007,B,2025,B,the same
+activity,2007,C,2025,A,partly
+activity,2007,C,2025,C,partly
+activity,2007,C,2025,S,partly
+activity,2007,D,2025,D,partly
+activity,2007,E,2025,C,partly
+activity,2007,E,2025,E,partly
+activity,2007,F,2025,F,partly
+activity,2007,F,2025,M,partly
+activity,2007,F,2025,O,partly
+activity,2007,F,2025,S,partly
+activity,2007,G,2025,G,partly
+activity,2007,G,2025,J,partly
+activity,2007,G,2025,T,partly
+activity,2007,H,2025,D,partly
+activity,2007,H,2025,H,partly
+activity,2007,I,2025,I,partly
+activity,2007,J,2025,J,partly
+activity,2007,J,2025,K,partly
+activity,2007,K,2025,L,the same
+activity,2007,L,2025,I,partly
+activity,2007,L,2025,M,partly
+activity,2007,M,2025,C,partly
+activity,2007,M,2025,N,partly
+activity,2007,M,2025,O,partly
+activity,2007,N,2025,C,partly
+activity,2007,N,2025,F,partly
+activity,2007,N,2025,G,partly
+activity,2007,N,2025,H,partly
+activity,2007,N,2025,I,partly
+activity,2007,N,2025,K,partly
+activity,2007,N,2025,O,partly
+activity,2007,N,2025,Q,partly
+activity,2007,N,2025,R,partly
+activity,2007,N,2025,S,partly
+activity,2007,N,2025,T,partly
+activity,2007,O,2025,P,the same
+activity,2007,P,2025,Q,partly
+activity,2007,P,2025,S,partly
+activity,2007,Q,2025,Q,partly
+activity,2007,Q,2025,R,partly
+activity,2007,R,2025,S,partly
+activity,2007,S,2025,H,partly
+activity,2007,S,2025,T,partly
+activity,2007,T,2025,U,the same
+activity,2007,U,2025,V,the same
+spending_purpose,1999,01,2018,01,partly
+spending_purpose,1999,01.1,2018,01.1,partly
+spending_purpose,1999,01.1,2018,01.2,partly
+spending_purpose,1999,01.1.1,2018,01.1.1,partly
+spending_purpose,1999,01.1.1,2018,01.1.7,partly
+spending_purpose,1999,01.1.1,2018,01.1.9,partly
+spending_purpose,1999,01.1.1.1,2018,01.1.1.1,partly
+spending_purpose,1999,01.1.1.1,2018,01.1.9.1,partly
+spending_purpose,1999,01.1.1.2,2018,01.1.1.1,partly
+spending_purpose,1999,01.1.1.2,2018,01.1.1.2,partly
+spending_purpose,1999,01.1.1.3,2018,01.1.1.3,narrower
+spending_purpose,1999,01.1.1.4,2018,01.1.1.3,narrower
+spending_purpose,1999,01.1.1.5,2018,01.1.9.1,partly
+spending_purpose,1999,01.1.1.6,2018,01.1.1.5,partly
+spending_purpose,1999,01.1.1.6,2018,01.1.9.1,partly
+spending_purpose,1999,01.1.1.7,2018,01.1.1.4,the same
+spending_purpose,1999,01.1.1.8,2018,01.1.1.9,partly
+spending_purpose,1999,01.1.1.8,2018,01.1.7.9,partly
+spending_purpose,1999,01.1.2,2018,01.1.2,partly
+spending_purpose,1999,01.1.2,2018,01.1.9,partly
+spending_purpose,1999,01.1.2.1,2018,01.1.2.1,partly
+spending_purpose,1999,01.1.2.1,2018,01.1.2.2,partly
+spending_purpose,1999,01.1.2.2,2018,01.1.2.1,partly
+spending_purpose,1999,01.1.2.2,2018,01.1.2.2,partly
+spending_purpose,1999,01.1.2.2,2018,01.1.2.4,partly
+spending_purpose,1999,01.1.2.3,2018,01.1.2.1,partly
+spending_purpose,1999,01.1.2.3,2018,01.1.2.2,partly
+spending_purpose,1999,01.1.2.4,2018,01.1.2.1,partly
+spending_purpose,1999,01.1.2.4,2018,01.1.2.2,partly
+spending_purpose,1999,01.1.2.4,2018,01.1.2.4,partly
+spending_purpose,1999,01.1.2.5,2018,01.1.2.1,partly
+spending_purpose,1999,01.1.2.5,2018,01.1.2.2,partly
+spending_purpose,1999,01.1.2.6,2018,01.1.2.4,partly
+spending_purpose,1999,01.1.2.7,2018,01.1.2.3,the same
+spending_purpose,1999,01.1.2.8,2018,01.1.2.5,partly
+spending_purpose,1999,01.1.2.8,2018,01.1.9.1,partly
+spending_purpose,1999,01.1.3,2018,01.1.2,partly
+spending_purpose,1999,01.1.3,2018,01.1.3,partly
+spending_purpose,1999,01.1.3,2018,01.1.9,partly
+spending_purpose,1999,01.1.3.1,2018,01.1.3.1,narrower
+spending_purpose,1999,01.1.3.2,2018,01.1.3.1,narrower
+spending_purpose,1999,01.1.3.3,2018,01.1.2.1,partly
+spending_purpose,1999,01.1.3.3,2018,01.1.2.2,partly
+spending_purpose,1999,01.1.3.3,2018,01.1.3.4,partly
+spending_purpose,1999,01.1.3.4,2018,01.1.2.2,partly
+spending_purpose,1999,01.1.3.4,2018,01.1.3.4,partly
+spending_purpose,1999,01.1.3.4,2018,01.1.3.6,partly
+spending_purpose,1999,01.1.3.5,2018,01.1.3.2,wider
+spending_purpose,1999,01.1.3.5,2018,01.1.3.5,wider
+spending_purpose,1999,01.1.3.6,2018,01.1.3.3,partly
+spending_purpose,1999,01.1.3.6,2018,01.1.3.6,partly
+spending_purpose,1999,01.1.3.6,2018,01.1.3.7,partly
+spending_purpose,1999,01.1.3.6,2018,01.1.9.1,partly
+spending_purpose,1999,01.1.4,2018,01.1.4,the same
+spending_purpose,1999,01.1.4.1,2018,01.1.4.1,the same
+spending_purpose,1999,01.1.4.2,2018,01.1.4.2,the same
+spending_purpose,1999,01.1.4.3,2018,01.1.4.3,partly
+spending_purpose,1999,01.1.4.4,2018,01.1.4.6,partly
+spending_purpose,1999,01.1.4.5,2018,01.1.4.5,partly
+spending_purpose,1999,01.1.4.5,2018,01.1.4.6,partly
+spending_purpose,1999,01.1.4.6,2018,01.1.4.3,partly
+spending_purpose,1999,01.1.4.6,2018,01.1.4.4,partly
+spending_purpose,1999,01.1.4.6,2018,01.1.4.6,partly
+spending_purpose,1999,01.1.4.6,2018,01.1.4.7,partly
+spending_purpose,1999,01.1.4.6,2018,01.1.4.9,partly
+spending_purpose,1999,01.1.4.7,2018,01.1.4.8,the same
+spending_purpose,1999,01.1.5,2018,01.1.5,partly
+spending_purpose,1999,01.1.5,2018,01.1.8,partly
+spending_purpose,1999,01.1.5.1,2018,01.1.5.2,the same
+spending_purpose,1999,01.1.5.2,2018,01.1.5.3,wider
+spending_purpose,1999,01.1.5.2,2018,01.1.8.4,wider
+spending_purpose,1999,01.1.5.3,2018,01.1.5.1,narrower
+spending_purpose,1999,01.1.5.4,2018,01.1.5.1,narrower
+spending_purpose,1999,01.1.5.5,2018,01.1.5.9,the same
+spending_purpose,1999,01.1.6,2018,01.1.6,partly
+spending_purpose,1999,01.1.6,2018,01.1.9,partly
+spending_purpose,1999,01.1.6.1,2018,01.1.6.1,wider
+spending_purpose,1999,01.1.6.1,2018,01.1.6.2,wider
+spending_purpose,1999,01.1.6.1,2018,01.1.6.3,wider
+spending_purpose,1999,01.1.6.1,2018,01.1.6.4,wider
+spending_purpose,1999,01.1.6.1,2018,01.1.6.5,wider
+spending_purpose,1999,01.1.6.2,2018,01.1.6.6,the same
+spending_purpose,1999,01.1.6.3,2018,01.1.6.7,partly
+spending_purpose,1999,01.1.6.3,2018,01.1.6.8,partly
+spending_purpose,1999,01.1.6.3,2018,01.1.9.4,partly
+spending_purpose,1999,01.1.6.4,2018,01.1.6.9,the same
+spending_purpose,1999,01.1.7,2018,01.1.7,partly
+spending_purpose,1999,01.1.7.1,2018,01.1.7.1,wider
+spending_purpose,1999,01.1.7.1,2018,01.1.7.2,wider
+spending_purpose,1999,01.1.7.1,2018,01.1.7.3,wider
+spending_purpose,1999,01.1.7.1,2018,01.1.7.4,wider
+spending_purpose,1999,01.1.7.2,2018,01.1.7.8,partly
+spending_purpose,1999,01.1.7.3,2018,01.1.7.6,partly
+spending_purpose,1999,01.1.7.3,2018,01.1.7.7,partly
+spending_purpose,1999,01.1.7.3,2018,01.1.7.9,partly
+spending_purpose,1999,01.1.7.4,2018,01.1.7.5,partly
+spending_purpose,1999,01.1.7.4,2018,01.1.7.8,partly
+spending_purpose,1999,01.1.7.4,2018,01.1.7.9,partly
+spending_purpose,1999,01.1.7.5,2018,01.1.7.9,partly
+spending_purpose,1999,01.1.7.6,2018,01.1.7.5,partly
+spending_purpose,1999,01.1.7.6,2018,01.1.7.8,partly
+spending_purpose,1999,01.1.7.6,2018,01.1.7.9,partly
+spending_purpose,1999,01.1.8,2018,01.1.8,partly
+spending_purpose,1999,01.1.8.1,2018,01.1.8.1,the same
+spending_purpose,1999,01.1.8.2,2018,01.1.8.2,partly
+spending_purpose,1999,01.1.8.2,2018,01.1.8.3,partly
+spending_purpose,1999,01.1.8.2,2018,01.1.8.9,partly
+spending_purpose,1999,01.1.8.3,2018,01.1.8.5,partly
+spending_purpose,1999,01.1.8.4,2018,01.1.8.9,partly
+spending_purpose,1999,01.1.8.5,2018,01.1.8.6,the same
+spending_purpose,1999,01.1.8.6,2018,01.1.8.2,partly
+spending_purpose,1999,01.1.9,2018,01.1.9,partly
+spending_purpose,1999,01.1.9,2018,01.2.9,partly
+spending_purpose,1999,01.1.9.1,2018,01.1.9.3,partly
+spending_purpose,1999,01.1.9.2,2018,01.1.9.3,partly
+spending_purpose,1999,01.1.9.2,2018,01.1.9.4,partly
+spending_purpose,1999,01.1.9.3,2018,01.1.9.2,the same
+spending_purpose,1999,01.1.9.4,2018,01.1.9.1,partly
+spending_purpose,1999,01.1.9.9,2018,01.1.9.1,partly
+spending_purpose,1999,01.1.9.9,2018,01.1.9.9,partly
+spending_purpose,1999,01.1.9.9,2018,01.2.9.0,partly
+spending_purpose,1999,01.2,2018,01.1,partly
+spending_purpose,1999,01.2,2018,01.2,partly
+spending_purpose,1999,01.2.1,2018,01.1.8,partly
+spending_purpose,1999,01.2.1,2018,01.2.2,partly
+spending_purpose,1999,01.2.1,2018,01.2.3,partly
+spending_purpose,1999,01.2.1,2018,01.2.4,partly
+spending_purpose,1999,01.2.1.1,2018,01.2.2.0,the same
+spending_purpose,1999,01.2.1.2,2018,01.2.3.0,the same
+spending_purpose,1999,01.2.1.3,2018,01.1.8.5,partly
+spending_purpose,1999,01.2.1.3,2018,01.2.4.0,partly
+spending_purpose,1999,01.2.2,2018,01.2.1,partly
+spending_purpose,1999,01.2.2,2018,01.2.5,partly
+spending_purpose,1999,01.2.2,2018,01.2.6,partly
+spending_purpose,1999,01.2.2,2018,01.2.9,partly
+spending_purpose,1999,01.2.2.1,2018,01.2.5.0,partly
+spending_purpose,1999,01.2.2.1,2018,01.2.9.0,partly
+spending_purpose,1999,01.2.2.2,2018,01.2.6.0,partly
+spending_purpose,1999,01.2.2.2,2018,01.2.9.0,partly
+spending_purpose,1999,01.2.2.3,2018,01.2.1.0,partly
+spending_purpose,1999,01.2.2.3,2018,01.2.6.0,partly
+spending_purpose,1999,01.2.2.3,2018,01.2.9.0,partly
+spending_purpose,1999,02,2018,02,partly
+spending_purpose,1999,02.1,2018,02.1,the same
+spending_purpose,1999,02.1.1,2018,02.1.1,partly
+spending_purpose,1999,02.1.1,2018,02.1.9,partly
+spending_purpose,1999,02.1.1.1,2018,02.1.1.0,the same
+spending_purpose,1999,02.1.1.2,2018,02.1.9.0,narrower
+spending_purpose,1999,02.1.2,2018,02.1.2,the same
+spending_purpose,1999,02.1.2.1,2018,02.1.2.1,narrower
+spending_purpose,1999,02.1.2.2,2018,02.1.2.2,the same
+spending_purpose,1999,02.1.2.3,2018,02.1.2.1,narrower
+spending_purpose,1999,02.1.2.4,2018,02.1.2.1,narrower
+spending_purpose,1999,02.1.3,2018,02.1.3,partly
+spending_purpose,1999,02.1.3,2018,02.1.9,partly
+spending_purpose,1999,02.1.3.1,2018,02.1.3.0,narrower
+spending_purpose,1999,02.1.3.2,2018,02.1.3.0,narrower
+spending_purpose,1999,02.1.3.3,2018,02.1.3.0,narrower
+spending_purpose,1999,02.1.3.4,2018,02.1.9.0,narrower
+spending_purpose,1999,02.2,2018,02.3,the same
+spending_purpose,1999,02.2.0,2018,02.3.0,the same
+spending_purpose,1999,02.2.0.1,2018,02.3.0.1,the same
+spending_purpose,1999,02.2.0.2,2018,02.3.0.2,the same
+spending_purpose,1999,02.2.0.3,2018,02.3.0.9,the same
+spending_purpose,1999,02.3,2018,02.4,the same
+spending_purpose,1999,02.3.0,2018,02.4.0,the same
+spending_purpose,1999,02.3.0.0,2018,02.4.0.0,the same
+spending_purpose,1999,03,2018,03,partly
+spending_purpose,1999,03,2018,05,partly
+spending_purpose,1999,03,2018,07,partly
+spending_purpose,1999,03.1,2018,03.1,partly
+spending_purpose,1999,03.1,2018,03.2,partly
+spending_purpose,1999,03.1,2018,05.6,partly
+spending_purpose,1999,03.1,2018,07.2,partly
+spending_purpose,1999,03.1.1,2018,03.1.1,the same
+spending_purpose,1999,03.1.1.0,2018,03.1.1.0,the same
+spending_purpose,1999,03.1.2,2018,03.1.2,partly
+spending_purpose,1999,03.1.2,2018,03.2.1,partly
+spending_purpose,1999,03.1.2.1,2018,03.1.2.1,partly
+spending_purpose,1999,03.1.2.1,2018,03.1.2.4,partly
+spending_purpose,1999,03.1.2.2,2018,03.1.2.2,partly
+spending_purpose,1999,03.1.2.2,2018,03.1.2.4,partly
+spending_purpose,1999,03.1.2.3,2018,03.1.2.1,partly
+spending_purpose,1999,03.1.2.3,2018,03.1.2.2,partly
+spending_purpose,1999,03.1.2.3,2018,03.1.2.3,partly
+spending_purpose,1999,03.1.2.3,2018,03.1.2.4,partly
+spending_purpose,1999,03.1.2.3,2018,03.2.1.3,partly
+spending_purpose,1999,03.1.3,2018,03.1.3,partly
+spending_purpose,1999,03.1.3,2018,05.6.1,partly
+spending_purpose,1999,03.1.3,2018,07.2.1,partly
+spending_purpose,1999,03.1.3.1,2018,03.1.3.1,partly
+spending_purpose,1999,03.1.3.1,2018,05.6.1.9,partly
+spending_purpose,1999,03.1.3.1,2018,07.2.1.3,partly
+spending_purpose,1999,03.1.3.2,2018,03.1.3.2,the same
+spending_purpose,1999,03.1.4,2018,03.1.4,the same
+spending_purpose,1999,03.1.4.1,2018,03.1.4.1,the same
+spending_purpose,1999,03.1.4.2,2018,03.1.4.2,the same
+spending_purpose,1999,03.2,2018,03.2,partly
+spending_purpose,1999,03.2.1,2018,03.2.1,partly
+spending_purpose,1999,03.2.1.1,2018,03.2.1.1,the same
+spending_purpose,1999,03.2.1.2,2018,03.2.1.2,the same
+spending_purpose,1999,03.2.1.3,2018,03.2.1.3,partly
+spending_purpose,1999,03.2.2,2018,03.2.2,the same
+spending_purpose,1999,03.2.2.0,2018,03.2.2.0,the same
+spending_purpose,1999,04,2018,04,partly
+spending_purpose,1999,04.1,2018,04.1,the same
+spending_purpose,1999,04.1.1,2018,04.1.1,the same
+spending_purpose,1999,04.1.1.0,2018,04.1.1.0,the same
+spending_purpose,1999,04.1.2,2018,04.1.2,the same
+spending_purpose,1999,04.1.2.1,2018,04.1.2.1,the same
+spending_purpose,1999,04.1.2.2,2018,04.1.2.2,the same
+spending_purpose,1999,04.2,2018,04.2,the same
+spending_purpose,1999,04.2.1,2018,04.2.1,the same
+spending_purpose,1999,04.2.1.0,2018,04.2.1.0,the same
+spending_purpose,1999,04.2.2,2018,04.2.2,the same
+spending_purpose,1999,04.2.2.0,2018,04.2.2.0,the same
+spending_purpose,1999,04.3,2018,04.3,partly
+spending_purpose,1999,04.3.1,2018,04.3.1,partly
+spending_purpose,1999,04.3.1.0,2018,04.3.1.1,partly
+spending_purpose,1999,04.3.2,2018,04.3.2,partly
+spending_purpose,1999,04.3.2.1,2018,04.3.2.0,partly
+spending_purpose,1999,04.3.2.2,2018,04.3.2.0,partly
+spending_purpose,1999,04.3.2.3,2018,04.3.2.0,partly
+spending_purpose,1999,04.3.2.4,2018,04.3.2.0,partly
+spending_purpose,1999,04.3.2.5,2018,04.3.2.0,partly
+spending_purpose,1999,04.3.2.9,2018,04.3.2.0,partly
+spending_purpose,1999,04.4,2018,04.3,partly
+spending_purpose,1999,04.4,2018,04.4,partly
+spending_purpose,1999,04.4.1,2018,04.4.1,the same
+spending_purpose,1999,04.4.1.0,2018,04.4.1.1,wider
+spending_purpose,1999,04.4.1.0,2018,04.4.1.2,wider
+spending_purpose,1999,04.4.2,2018,04.4.2,the same
+spending_purpose,1999,04.4.2.0,2018,04.4.2.0,the same
+spending_purpose,1999,04.4.3,2018,04.4.3,the same
+spending_purpose,1999,04.4.3.0,2018,04.4.3.1,wider
+spending_purpose,1999,04.4.3.0,2018,04.4.3.2,wider
+spending_purpose,1999,04.4.4,2018,04.3.2,partly
+spending_purpose,1999,04.4.4,2018,04.4.4,partly
+spending_purpose,1999,04.4.4.1,2018,04.4.4.1,the same
+spending_purpose,1999,04.4.4.2,2018,04.3.2.0,partly
+spending_purpose,1999,04.4.4.9,2018,04.4.4.9,the same
+spending_purpose,1999,04.5,2018,04.5,the same
+spending_purpose,1999,04.5.1,2018,04.5.1,the same
+spending_purpose,1999,04.5.1.0,2018,04.5.1.0,the same
+spending_purpose,1999,04.5.2,2018,04.5.2,the same
+spending_purpose,1999,04.5.2.1,2018,04.5.2.1,the same
+spending_purpose,1999,04.5.2.2,2018,04.5.2.2,the same
+spending_purpose,1999,04.5.3,2018,04.5.3,the same
+spending_purpose,1999,04.5.3.0,2018,04.5.3.0,the same
+spending_purpose,1999,04.5.4,2018,04.5.4,the same
+spending_purpose,1999,04.5.4.1,2018,04.5.4.1,partly
+spending_purpose,1999,04.5.4.9,2018,04.5.4.1,partly
+spending_purpose,1999,04.5.4.9,2018,04.5.4.2,partly
+spending_purpose,1999,04.5.4.9,2018,04.5.4.3,partly
+spending_purpose,1999,04.5.4.9,2018,04.5.4.9,partly
+spending_purpose,1999,04.5.5,2018,04.5.5,the same
+spending_purpose,1999,04.5.5.0,2018,04.5.5.0,the same
+spending_purpose,1999,05,2018,04,partly
+spending_purpose,1999,05,2018,05,partly
+spending_purpose,1999,05,2018,07,partly
+spending_purpose,1999,05,2018,10,partly
+spending_purpose,1999,05.1,2018,04.3,partly
+spending_purpose,1999,05.1,2018,05.1,partly
+spending_purpose,1999,05.1,2018,07.4,partly
+spending_purpose,1999,05.1.1,2018,05.1.1,partly
+spending_purpose,1999,05.1.1,2018,07.4.9,partly
+spending_purpose,1999,05.1.1.1,2018,05.1.1.1,partly
+spending_purpose,1999,05.1.1.1,2018,07.4.9.2,partly
+spending_purpose,1999,05.1.1.2,2018,05.1.1.2,partly
+spending_purpose,1999,05.1.1.2,2018,07.4.9.2,partly
+spending_purpose,1999,05.1.1.3,2018,05.1.1.3,partly
+spending_purpose,1999,05.1.1.3,2018,07.4.9.2,partly
+spending_purpose,1999,05.1.1.9,2018,05.1.1.1,partly
+spending_purpose,1999,05.1.1.9,2018,05.1.1.4,partly
+spending_purpose,1999,05.1.1.9,2018,07.4.9.2,partly
+spending_purpose,1999,05.1.2,2018,04.3.1,partly
+spending_purpose,1999,05.1.2,2018,04.3.2,partly
+spending_purpose,1999,05.1.2,2018,05.1.1,partly
+spending_purpose,1999,05.1.2.1,2018,04.3.1.1,partly
+spending_purpose,1999,05.1.2.1,2018,05.1.1.4,partly
+spending_purpose,1999,05.1.2.2,2018,04.3.1.1,partly
+spending_purpose,1999,05.1.2.3,2018,04.3.2.0,partly
+spending_purpose,1999,05.1.3,2018,04.3.2,partly
+spending_purpose,1999,05.1.3,2018,05.1.2,partly
+spending_purpose,1999,05.1.3.0,2018,04.3.2.0,partly
+spending_purpose,1999,05.1.3.0,2018,05.1.2.0,partly
+spending_purpose,1999,05.2,2018,05.2,partly
+spending_purpose,1999,05.2.0,2018,05.2.1,partly
+spending_purpose,1999,05.2.0,2018,05.2.2,partly
+spending_purpose,1999,05.2.0.1,2018,05.2.1.1,the same
+spending_purpose,1999,05.2.0.2,2018,05.2.1.2,the same
+spending_purpose,1999,05.2.0.3,2018,05.2.1.3,the same
+spending_purpose,1999,05.2.0.4,2018,05.2.2.0,partly
+spending_purpose,1999,05.2.0.9,2018,05.2.1.9,the same
+spending_purpose,1999,05.3,2018,05.3,partly
+spending_purpose,1999,05.3.1,2018,05.3.1,the same
+spending_purpose,1999,05.3.1.1,2018,05.3.1.1,partly
+spending_purpose,1999,05.3.1.2,2018,05.3.1.1,partly
+spending_purpose,1999,05.3.1.2,2018,05.3.1.2,partly
+spending_purpose,1999,05.3.1.3,2018,05.3.1.1,partly
+spending_purpose,1999,05.3.1.4,2018,05.3.1.1,partly
+spending_purpose,1999,05.3.1.4,2018,05.3.1.3,partly
+spending_purpose,1999,05.3.1.5,2018,05.3.1.4,the same
+spending_purpose,1999,05.3.1.9,2018,05.3.1.9,the same
+spending_purpose,1999,05.3.2,2018,05.3.2,partly
+spending_purpose,1999,05.3.2.1,2018,05.3.2.1,partly
+spending_purpose,1999,05.3.2.2,2018,05.3.2.2,partly
+spending_purpose,1999,05.3.2.3,2018,05.3.2.9,partly
+spending_purpose,1999,05.3.2.4,2018,05.3.2.1,partly
+spending_purpose,1999,05.3.2.9,2018,05.3.2.1,partly
+spending_purpose,1999,05.3.2.9,2018,05.3.2.2,partly
+spending_purpose,1999,05.3.2.9,2018,05.3.2.9,partly
+spending_purpose,1999,05.3.3,2018,05.3.3,the same
+spending_purpose,1999,05.3.3.0,2018,05.3.3.0,the same
+spending_purpose,1999,05.4,2018,05.3,partly
+spending_purpose,1999,05.4,2018,05.4,partly
+spending_purpose,1999,05.4.0,2018,05.3.2,partly
+spending_purpose,1999,05.4.0,2018,05.4.0,partly
+spending_purpose,1999,05.4.0.1,2018,05.4.0.1,the same
+spending_purpose,1999,05.4.0.2,2018,05.4.0.2,the same
+spending_purpose,1999,05.4.0.3,2018,05.3.2.1,partly
+spending_purpose,1999,05.4.0.3,2018,05.3.2.2,partly
+spending_purpose,1999,05.4.0.3,2018,05.4.0.3,partly
+spending_purpose,1999,05.4.0.4,2018,05.4.0.4,the same
+spending_purpose,1999,05.5,2018,04.3,partly
+spending_purpose,1999,05.5,2018,05.5,partly
+spending_purpose,1999,05.5.1,2018,05.5.1,partly
+spending_purpose,1999,05.5.1,2018,05.5.3,partly
+spending_purpose,1999,05.5.1.1,2018,05.5.1.0,the same
+spending_purpose,1999,05.5.1.2,2018,05.5.3.0,narrower
+spending_purpose,1999,05.5.2,2018,04.3.1,partly
+spending_purpose,1999,05.5.2,2018,05.5.2,partly
+spending_purpose,1999,05.5.2,2018,05.5.3,partly
+spending_purpose,1999,05.5.2.1,2018,05.5.2.1,the same
+spending_purpose,1999,05.5.2.2,2018,04.3.1.1,partly
+spending_purpose,1999,05.5.2.2,2018,04.3.1.2,partly
+spending_purpose,1999,05.5.2.2,2018,05.5.2.2,partly
+spending_purpose,1999,05.5.2.3,2018,05.5.3.0,narrower
+spending_purpose,1999,05.6,2018,04.3,partly
+spending_purpose,1999,05.6,2018,05.1,partly
+spending_purpose,1999,05.6,2018,05.2,partly
+spending_purpose,1999,05.6,2018,05.6,partly
+spending_purpose,1999,05.6,2018,10.5,partly
+spending_purpose,1999,05.6.1,2018,04.3.1,partly
+spending_purpose,1999,05.6.1,2018,05.6.1,partly
+spending_purpose,1999,05.6.1.1,2018,05.6.1.1,partly
+spending_purpose,1999,05.6.1.1,2018,05.6.1.9,partly
+spending_purpose,1999,05.6.1.2,2018,04.3.1.2,partly
+spending_purpose,1999,05.6.1.2,2018,05.6.1.1,partly
+spending_purpose,1999,05.6.1.2,2018,05.6.1.9,partly
+spending_purpose,1999,05.6.2,2018,05.1.2,partly
+spending_purpose,1999,05.6.2,2018,05.2.2,partly
+spending_purpose,1999,05.6.2,2018,05.6.2,partly
+spending_purpose,1999,05.6.2,2018,10.5.0,partly
+spending_purpose,1999,05.6.2.1,2018,05.6.2.1,partly
+spending_purpose,1999,05.6.2.1,2018,10.5.0.1,partly
+spending_purpose,1999,05.6.2.2,2018,05.6.2.9,narrower
+spending_purpose,1999,05.6.2.3,2018,05.1.2.0,partly
+spending_purpose,1999,05.6.2.3,2018,05.2.2.0,partly
+spending_purpose,1999,05.6.2.9,2018,05.6.2.9,narrower
+spending_purpose,1999,06,2018,06,partly
+spending_purpose,1999,06.1,2018,06.1,partly
+spending_purpose,1999,06.1,2018,06.2,partly
+spending_purpose,1999,06.1.1,2018,06.1.1,partly
+spending_purpose,1999,06.1.1.0,2018,06.1.1.1,partly
+spending_purpose,1999,06.1.1.0,2018,06.1.1.2,partly
+spending_purpose,1999,06.1.2,2018,06.1.2,partly
+spending_purpose,1999,06.1.2.1,2018,06.1.2.1,partly
+spending_purpose,1999,06.1.2.1,2018,06.1.2.2,partly
+spending_purpose,1999,06.1.2.9,2018,06.1.2.1,partly
+spending_purpose,1999,06.1.2.9,2018,06.1.2.2,partly
+spending_purpose,1999,06.1.2.9,2018,06.1.2.3,partly
+spending_purpose,1999,06.1.3,2018,06.1.2,partly
+spending_purpose,1999,06.1.3,2018,06.1.3,partly
+spending_purpose,1999,06.1.3,2018,06.1.4,partly
+spending_purpose,1999,06.1.3,2018,06.2.2,partly
+spending_purpose,1999,06.1.3.1,2018,06.1.3.1,partly
+spending_purpose,1999,06.1.3.2,2018,06.1.3.2,the same
+spending_purpose,1999,06.1.3.3,2018,06.1.4.0,the same
+spending_purpose,1999,06.1.3.9,2018,06.1.2.1,partly
+spending_purpose,1999,06.1.3.9,2018,06.1.3.1,partly
+spending_purpose,1999,06.1.3.9,2018,06.1.3.3,partly
+spending_purpose,1999,06.1.3.9,2018,06.2.2.9,partly
+spending_purpose,1999,06.2,2018,06.2,partly
+spending_purpose,1999,06.2,2018,06.4,partly
+spending_purpose,1999,06.2.1,2018,06.2.1,partly
+spending_purpose,1999,06.2.1,2018,06.2.3,partly
+spending_purpose,1999,06.2.1.1,2018,06.2.1.1,partly
+spending_purpose,1999,06.2.1.1,2018,06.2.1.9,partly
+spending_purpose,1999,06.2.1.1,2018,06.2.3.1,partly
+spending_purpose,1999,06.2.1.1,2018,06.2.3.2,partly
+spending_purpose,1999,06.2.1.2,2018,06.2.1.9,partly
+spending_purpose,1999,06.2.1.2,2018,06.2.3.1,partly
+spending_purpose,1999,06.2.2,2018,06.2.2,partly
+spending_purpose,1999,06.2.2.0,2018,06.2.2.1,partly
+spending_purpose,1999,06.2.2.0,2018,06.2.2.9,partly
+spending_purpose,1999,06.2.3,2018,06.2.1,partly
+spending_purpose,1999,06.2.3,2018,06.2.3,partly
+spending_purpose,1999,06.2.3,2018,06.4.1,partly
+spending_purpose,1999,06.2.3,2018,06.4.2,partly
+spending_purpose,1999,06.2.3.1,2018,06.2.1.9,partly
+spending_purpose,1999,06.2.3.1,2018,06.2.3.2,partly
+spending_purpose,1999,06.2.3.1,2018,06.4.1.0,partly
+spending_purpose,1999,06.2.3.2,2018,06.2.3.1,partly
+spending_purpose,1999,06.2.3.2,2018,06.4.2.0,partly
+spending_purpose,1999,06.2.3.9,2018,06.2.3.1,partly
+spending_purpose,1999,06.3,2018,06.2,partly
+spending_purpose,1999,06.3,2018,06.3,partly
+spending_purpose,1999,06.3,2018,06.4,partly
+spending_purpose,1999,06.3.0,2018,06.2.1,partly
+spending_purpose,1999,06.3.0,2018,06.3.1,partly
+spending_purpose,1999,06.3.0,2018,06.3.2,partly
+spending_purpose,1999,06.3.0,2018,06.4.1,partly
+spending_purpose,1999,06.3.0,2018,06.4.2,partly
+spending_purpose,1999,06.3.0.0,2018,06.2.1.1,partly
+spending_purpose,1999,06.3.0.0,2018,06.2.1.9,partly
+spending_purpose,1999,06.3.0.0,2018,06.3.1.0,partly
+spending_purpose,1999,06.3.0.0,2018,06.3.2.0,partly
+spending_purpose,1999,06.3.0.0,2018,06.4.1.0,partly
+spending_purpose,1999,06.3.0.0,2018,06.4.2.0,partly
+spending_purpose,1999,07,2018,06,partly
+spending_purpose,1999,07,2018,07,partly
+spending_purpose,1999,07.1,2018,07.1,the same
+spending_purpose,1999,07.1.1,2018,07.1.1,the same
+spending_purpose,1999,07.1.1.1,2018,07.1.1.1,the same
+spending_purpose,1999,07.1.1.2,2018,07.1.1.2,the same
+spending_purpose,1999,07.1.2,2018,07.1.2,partly
+spending_purpose,1999,07.1.2,2018,07.1.3,partly
+spending_purpose,1999,07.1.2.0,2018,07.1.2.0,partly
+spending_purpose,1999,07.1.2.0,2018,07.1.3.0,partly
+spending_purpose,1999,07.1.3,2018,07.1.3,partly
+spending_purpose,1999,07.1.3.0,2018,07.1.3.0,partly
+spending_purpose,1999,07.1.4,2018,07.1.4,the same
+spending_purpose,1999,07.1.4.0,2018,07.1.4.0,the same
+spending_purpose,1999,07.2,2018,07.2,partly
+spending_purpose,1999,07.2.1,2018,07.2.1,partly
+spending_purpose,1999,07.2.1.1,2018,07.2.1.1,the same
+spending_purpose,1999,07.2.1.2,2018,07.2.1.2,the same
+spending_purpose,1999,07.2.1.3,2018,07.2.1.3,partly
+spending_purpose,1999,07.2.2,2018,07.2.2,the same
+spending_purpose,1999,07.2.2.1,2018,07.2.2.1,the same
+spending_purpose,1999,07.2.2.2,2018,07.2.2.2,the same
+spending_purpose,1999,07.2.2.3,2018,07.2.2.3,the same
+spending_purpose,1999,07.2.2.4,2018,07.2.2.4,the same
+spending_purpose,1999,07.2.3,2018,07.2.3,the same
+spending_purpose,1999,07.2.3.0,2018,07.2.3.0,the same
+spending_purpose,1999,07.2.4,2018,07.2.4,the same
+spending_purpose,1999,07.2.4.1,2018,07.2.4.1,partly
+spending_purpose,1999,07.2.4.1,2018,07.2.4.4,partly
+spending_purpose,1999,07.2.4.2,2018,07.2.4.1,partly
+spending_purpose,1999,07.2.4.2,2018,07.2.4.2,partly
+spending_purpose,1999,07.2.4.3,2018,07.2.4.3,the same
+spending_purpose,1999,07.3,2018,06.4,partly
+spending_purpose,1999,07.3,2018,07.3,partly
+spending_purpose,1999,07.3,2018,07.4,partly
+spending_purpose,1999,07.3.1,2018,07.3.1,the same
+spending_purpose,1999,07.3.1.1,2018,07.3.1.1,the same
+spending_purpose,1999,07.3.1.2,2018,07.3.1.2,the same
+spending_purpose,1999,07.3.2,2018,06.4.2,partly
+spending_purpose,1999,07.3.2,2018,07.3.2,partly
+spending_purpose,1999,07.3.2.1,2018,07.3.2.1,wider
+spending_purpose,1999,07.3.2.1,2018,07.3.2.3,wider
+spending_purpose,1999,07.3.2.2,2018,06.4.2.0,partly
+spending_purpose,1999,07.3.2.2,2018,07.3.2.2,partly
+spending_purpose,1999,07.3.2.2,2018,07.3.2.9,partly
+spending_purpose,1999,07.3.3,2018,06.4.2,partly
+spending_purpose,1999,07.3.3,2018,07.3.3,partly
+spending_purpose,1999,07.3.3.1,2018,06.4.2.0,partly
+spending_purpose,1999,07.3.3.1,2018,07.3.3.1,partly
+spending_purpose,1999,07.3.3.2,2018,06.4.2.0,partly
+spending_purpose,1999,07.3.3.2,2018,07.3.3.2,partly
+spending_purpose,1999,07.3.4,2018,06.4.2,partly
+spending_purpose,1999,07.3.4,2018,07.3.4,partly
+spending_purpose,1999,07.3.4.1,2018,06.4.2.0,partly
+spending_purpose,1999,07.3.4.1,2018,07.3.4.0,partly
+spending_purpose,1999,07.3.4.2,2018,07.3.4.0,partly
+spending_purpose,1999,07.3.5,2018,07.3.5,the same
+spending_purpose,1999,07.3.5.0,2018,07.3.5.0,the same
+spending_purpose,1999,07.3.6,2018,07.3.6,partly
+spending_purpose,1999,07.3.6,2018,07.4.9,partly
+spending_purpose,1999,07.3.6.1,2018,07.3.6.0,partly
+spending_purpose,1999,07.3.6.2,2018,07.3.6.0,partly
+spending_purpose,1999,07.3.6.2,2018,07.4.9.1,partly
+spending_purpose,1999,07.3.6.9,2018,07.3.6.0,partly
+spending_purpose,1999,08,2018,07,partly
+spending_purpose,1999,08,2018,08,partly
+spending_purpose,1999,08.1,2018,07.4,partly
+spending_purpose,1999,08.1.0,2018,07.4.1,the same
+spending_purpose,1999,08.1.0.1,2018,07.4.1.1,the same
+spending_purpose,1999,08.1.0.9,2018,07.4.1.2,the same
+spending_purpose,1999,08.2,2018,08.1,partly
+spending_purpose,1999,08.2,2018,08.3,partly
+spending_purpose,1999,08.2.0,2018,08.1.1,partly
+spending_purpose,1999,08.2.0,2018,08.1.2,partly
+spending_purpose,1999,08.2.0,2018,08.3.5,partly
+spending_purpose,1999,08.2.0.1,2018,08.1.1.0,narrower
+spending_purpose,1999,08.2.0.2,2018,08.1.2.0,the same
+spending_purpose,1999,08.2.0.3,2018,08.1.1.0,narrower
+spending_purpose,1999,08.2.0.4,2018,08.3.5.0,partly
+spending_purpose,1999,08.3,2018,08.3,partly
+spending_purpose,1999,08.3.0,2018,08.3.1,partly
+spending_purpose,1999,08.3.0,2018,08.3.2,partly
+spending_purpose,1999,08.3.0,2018,08.3.3,partly
+spending_purpose,1999,08.3.0,2018,08.3.4,partly
+spending_purpose,1999,08.3.0,2018,08.3.5,partly
+spending_purpose,1999,08.3.0,2018,08.3.9,partly
+spending_purpose,1999,08.3.0.1,2018,08.3.1.0,partly
+spending_purpose,1999,08.3.0.1,2018,08.3.5.0,partly
+spending_purpose,1999,08.3.0.2,2018,08.3.2.0,partly
+spending_purpose,1999,08.3.0.2,2018,08.3.5.0,partly
+spending_purpose,1999,08.3.0.3,2018,08.3.3.0,partly
+spending_purpose,1999,08.3.0.3,2018,08.3.5.0,partly
+spending_purpose,1999,08.3.0.4,2018,08.3.4.0,the same
+spending_purpose,1999,08.3.0.5,2018,08.3.5.0,partly
+spending_purpose,1999,08.3.0.5,2018,08.3.9.9,partly
+spending_purpose,1999,09,2018,08,partly
+spending_purpose,1999,09,2018,09,partly
+spending_purpose,1999,09,2018,13,partly
+spending_purpose,1999,09.1,2018,08.1,partly
+spending_purpose,1999,09.1,2018,08.2,partly
+spending_purpose,1999,09.1,2018,08.3,partly
+spending_purpose,1999,09.1,2018,09.1,partly
+spending_purpose,1999,09.1,2018,09.4,partly
+spending_purpose,1999,09.1,2018,09.5,partly
+spending_purpose,1999,09.1,2018,09.7,partly
+spending_purpose,1999,09.1.1,2018,08.1.4,partly
+spending_purpose,1999,09.1.1,2018,08.1.9,partly
+spending_purpose,1999,09.1.1.1,2018,08.1.4.0,partly
+spending_purpose,1999,09.1.1.1,2018,08.1.9.2,partly
+spending_purpose,1999,09.1.1.2,2018,08.1.4.0,partly
+spending_purpose,1999,09.1.1.3,2018,08.1.4.0,partly
+spending_purpose,1999,09.1.1.9,2018,08.1.4.0,partly
+spending_purpose,1999,09.1.1.9,2018,08.1.9.1,partly
+spending_purpose,1999,09.1.1.9,2018,08.1.9.2,partly
+spending_purpose,1999,09.1.2,2018,09.1.1,partly
+spending_purpose,1999,09.1.2.1,2018,09.1.1.1,the same
+spending_purpose,1999,09.1.2.2,2018,09.1.1.2,partly
+spending_purpose,1999,09.1.2.3,2018,09.1.1.3,the same
+spending_purpose,1999,09.1.3,2018,08.1.3,partly
+spending_purpose,1999,09.1.3,2018,08.1.9,partly
+spending_purpose,1999,09.1.3,2018,08.2.0,partly
+spending_purpose,1999,09.1.3.1,2018,08.1.3.1,partly
+spending_purpose,1999,09.1.3.2,2018,08.1.3.1,partly
+spending_purpose,1999,09.1.3.2,2018,08.1.3.2,partly
+spending_purpose,1999,09.1.3.2,2018,08.1.9.1,partly
+spending_purpose,1999,09.1.3.2,2018,08.1.9.2,partly
+spending_purpose,1999,09.1.3.3,2018,08.2.0.0,the same
+spending_purpose,1999,09.1.3.4,2018,08.1.3.2,partly
+spending_purpose,1999,09.1.4,2018,08.1.5,partly
+spending_purpose,1999,09.1.4,2018,09.1.1,partly
+spending_purpose,1999,09.1.4,2018,09.5.2,partly
+spending_purpose,1999,09.1.4,2018,09.7.1,partly
+spending_purpose,1999,09.1.4.1,2018,09.5.2.0,partly
+spending_purpose,1999,09.1.4.1,2018,09.7.1.1,partly
+spending_purpose,1999,09.1.4.1,2018,09.7.1.9,partly
+spending_purpose,1999,09.1.4.2,2018,08.1.5.0,partly
+spending_purpose,1999,09.1.4.9,2018,08.1.5.0,partly
+spending_purpose,1999,09.1.4.9,2018,09.1.1.2,partly
+spending_purpose,1999,09.1.5,2018,08.3.5,partly
+spending_purpose,1999,09.1.5,2018,09.4.1,partly
+spending_purpose,1999,09.1.5.0,2018,08.3.5.0,partly
+spending_purpose,1999,09.1.5.0,2018,09.4.1.0,partly
+spending_purpose,1999,09.2,2018,09.1,partly
+spending_purpose,1999,09.2,2018,09.4,partly
+spending_purpose,1999,09.2,2018,09.5,partly
+spending_purpose,1999,09.2,2018,09.6,partly
+spending_purpose,1999,09.2.1,2018,09.1.2,partly
+spending_purpose,1999,09.2.1.1,2018,09.1.2.1,the same
+spending_purpose,1999,09.2.1.2,2018,09.1.2.2,the same
+spending_purpose,1999,09.2.1.3,2018,09.1.2.3,partly
+spending_purpose,1999,09.2.1.4,2018,09.1.2.4,the same
+spending_purpose,1999,09.2.1.5,2018,09.1.2.3,partly
+spending_purpose,1999,09.2.1.5,2018,09.1.2.9,partly
+spending_purpose,1999,09.2.2,2018,09.1.2,partly
+spending_purpose,1999,09.2.2,2018,09.5.1,partly
+spending_purpose,1999,09.2.2.1,2018,09.5.1.0,the same
+spending_purpose,1999,09.2.2.2,2018,09.1.2.9,partly
+spending_purpose,1999,09.2.3,2018,09.4.2,partly
+spending_purpose,1999,09.2.3,2018,09.4.5,partly
+spending_purpose,1999,09.2.3,2018,09.6.9,partly
+spending_purpose,1999,09.2.3.0,2018,09.4.2.1,partly
+spending_purpose,1999,09.2.3.0,2018,09.4.2.2,partly
+spending_purpose,1999,09.2.3.0,2018,09.4.5.0,partly
+spending_purpose,1999,09.2.3.0,2018,09.6.9.0,partly
+spending_purpose,1999,09.3,2018,09.2,partly
+spending_purpose,1999,09.3,2018,09.3,partly
+spending_purpose,1999,09.3,2018,09.4,partly
+spending_purpose,1999,09.3,2018,13.2,partly
+spending_purpose,1999,09.3.1,2018,09.2.1,partly
+spending_purpose,1999,09.3.1,2018,09.4.3,partly
+spending_purpose,1999,09.3.1,2018,13.2.2,partly
+spending_purpose,1999,09.3.1.1,2018,09.2.1.1,partly
+spending_purpose,1999,09.3.1.1,2018,09.2.1.2,partly
+spending_purpose,1999,09.3.1.2,2018,09.2.1.2,partly
+spending_purpose,1999,09.3.1.2,2018,09.2.1.3,partly
+spending_purpose,1999,09.3.1.2,2018,09.4.3.2,partly
+spending_purpose,1999,09.3.1.2,2018,13.2.2.0,partly
+spending_purpose,1999,09.3.2,2018,09.2.2,partly
+spending_purpose,1999,09.3.2,2018,09.4.4,partly
+spending_purpose,1999,09.3.2.1,2018,09.2.2.1,partly
+spending_purpose,1999,09.3.2.1,2018,09.2.2.2,partly
+spending_purpose,1999,09.3.2.2,2018,09.2.2.2,partly
+spending_purpose,1999,09.3.2.3,2018,09.4.4.0,partly
+spending_purpose,1999,09.3.3,2018,09.2.1,partly
+spending_purpose,1999,09.3.3,2018,09.3.1,partly
+spending_purpose,1999,09.3.3.1,2018,09.3.1.1,the same
+spending_purpose,1999,09.3.3.2,2018,09.2.1.3,partly
+spending_purpose,1999,09.3.3.2,2018,09.3.1.2,partly
+spending_purpose,1999,09.3.4,2018,09.3.2,the same
+spending_purpose,1999,09.3.4.1,2018,09.3.2.1,the same
+spending_purpose,1999,09.3.4.2,2018,09.3.2.2,the same
+spending_purpose,1999,09.3.5,2018,09.4.5,partly
+spending_purpose,1999,09.3.5.0,2018,09.4.5.0,partly
+spending_purpose,1999,09.4,2018,08.3,partly
+spending_purpose,1999,09.4,2018,09.4,partly
+spending_purpose,1999,09.4,2018,09.6,partly
+spending_purpose,1999,09.4.1,2018,09.4.2,partly
+spending_purpose,1999,09.4.1,2018,09.4.3,partly
+spending_purpose,1999,09.4.1,2018,09.4.4,partly
+spending_purpose,1999,09.4.1,2018,09.4.6,partly
+spending_purpose,1999,09.4.1,2018,09.6.9,partly
+spending_purpose,1999,09.4.1.1,2018,09.4.6.1,partly
+spending_purpose,1999,09.4.1.1,2018,09.4.6.3,partly
+spending_purpose,1999,09.4.1.2,2018,09.4.2.2,partly
+spending_purpose,1999,09.4.1.2,2018,09.4.3.1,partly
+spending_purpose,1999,09.4.1.2,2018,09.4.4.0,partly
+spending_purpose,1999,09.4.1.2,2018,09.4.6.1,partly
+spending_purpose,1999,09.4.1.2,2018,09.4.6.2,partly
+spending_purpose,1999,09.4.1.2,2018,09.6.9.0,partly
+spending_purpose,1999,09.4.2,2018,08.3.9,partly
+spending_purpose,1999,09.4.2,2018,09.6.1,partly
+spending_purpose,1999,09.4.2,2018,09.6.2,partly
+spending_purpose,1999,09.4.2,2018,09.6.3,partly
+spending_purpose,1999,09.4.2,2018,09.6.9,partly
+spending_purpose,1999,09.4.2.1,2018,09.6.1.0,the same
+spending_purpose,1999,09.4.2.2,2018,09.6.2.0,the same
+spending_purpose,1999,09.4.2.3,2018,08.3.9.1,partly
+spending_purpose,1999,09.4.2.3,2018,08.3.9.2,partly
+spending_purpose,1999,09.4.2.4,2018,08.3.9.2,partly
+spending_purpose,1999,09.4.2.4,2018,08.3.9.9,partly
+spending_purpose,1999,09.4.2.5,2018,09.6.3.0,the same
+spending_purpose,1999,09.4.2.9,2018,09.6.9.0,partly
+spending_purpose,1999,09.4.3,2018,09.4.7,the same
+spending_purpose,1999,09.4.3.0,2018,09.4.7.0,the same
+spending_purpose,1999,09.5,2018,08.1,partly
+spending_purpose,1999,09.5,2018,09.6,partly
+spending_purpose,1999,09.5,2018,09.7,partly
+spending_purpose,1999,09.5.1,2018,09.6.9,partly
+spending_purpose,1999,09.5.1,2018,09.7.1,partly
+spending_purpose,1999,09.5.1.1,2018,09.7.1.9,partly
+spending_purpose,1999,09.5.1.2,2018,09.7.1.1,partly
+spending_purpose,1999,09.5.1.3,2018,09.7.1.9,partly
+spending_purpose,1999,09.5.1.4,2018,09.6.9.0,partly
+spending_purpose,1999,09.5.1.4,2018,09.7.1.9,partly
+spending_purpose,1999,09.5.2,2018,09.7.2,the same
+spending_purpose,1999,09.5.2.1,2018,09.7.2.1,the same
+spending_purpose,1999,09.5.2.2,2018,09.7.2.2,the same
+spending_purpose,1999,09.5.3,2018,09.7.3,the same
+spending_purpose,1999,09.5.3.0,2018,09.7.3.0,the same
+spending_purpose,1999,09.5.4,2018,08.1.3,partly
+spending_purpose,1999,09.5.4,2018,09.7.4,partly
+spending_purpose,1999,09.5.4.1,2018,09.7.4.0,partly
+spending_purpose,1999,09.5.4.9,2018,08.1.3.2,partly
+spending_purpose,1999,09.5.4.9,2018,09.7.4.0,partly
+spending_purpose,1999,09.6,2018,09.8,the same
+spending_purpose,1999,09.6.0,2018,09.8.0,the same
+spending_purpose,1999,09.6.0.1,2018,09.8.0.0,narrower
+spending_purpose,1999,09.6.0.2,2018,09.8.0.0,narrower
+spending_purpose,1999,10,2018,10,partly
+spending_purpose,1999,10.1,2018,10.1,the same
+spending_purpose,1999,10.1.0,2018,10.1.0,the same
+spending_purpose,1999,10.1.0.1,2018,10.1.0.1,the same
+spending_purpose,1999,10.1.0.2,2018,10.1.0.2,the same
+spending_purpose,1999,10.2,2018,10.2,the same
+spending_purpose,1999,10.2.0,2018,10.2.0,the same
+spending_purpose,1999,10.2.0.0,2018,10.2.0.0,the same
+spending_purpose,1999,10.3,2018,10.3,the same
+spending_purpose,1999,10.3.0,2018,10.3.0,the same
+spending_purpose,1999,10.3.0.0,2018,10.3.0.0,the same
+spending_purpose,1999,10.4,2018,10.4,the same
+spending_purpose,1999,10.4.0,2018,10.4.0,the same
+spending_purpose,1999,10.4.0.0,2018,10.4.0.0,the same
+spending_purpose,1999,10.5,2018,10.5,partly
+spending_purpose,1999,10.5.0,2018,10.5.0,partly
+spending_purpose,1999,10.5.0.0,2018,10.5.0.1,partly
+spending_purpose,1999,10.5.0.0,2018,10.5.0.9,partly
+spending_purpose,1999,11,2018,11,the same
+spending_purpose,1999,11.1,2018,11.1,the same
+spending_purpose,1999,11.1.1,2018,11.1.1,the same
+spending_purpose,1999,11.1.1.1,2018,11.1.1.1,the same
+spending_purpose,1999,11.1.1.2,2018,11.1.1.2,the same
+spending_purpose,1999,11.1.2,2018,11.1.2,the same
+spending_purpose,1999,11.1.2.0,2018,11.1.2.1,wider
+spending_purpose,1999,11.1.2.0,2018,11.1.2.9,wider
+spending_purpose,1999,11.2,2018,11.2,the same
+spending_purpose,1999,11.2.0,2018,11.2.0,the same
+spending_purpose,1999,11.2.0.1,2018,11.2.0.1,the same
+spending_purpose,1999,11.2.0.2,2018,11.2.0.2,the same
+spending_purpose,1999,11.2.0.3,2018,11.2.0.3,wider
+spending_purpose,1999,11.2.0.3,2018,11.2.0.9,wider
+spending_purpose,1999,12,2018,01,partly
+spending_purpose,1999,12,2018,02,partly
+spending_purpose,1999,12,2018,05,partly
+spending_purpose,1999,12,2018,06,partly
+spending_purpose,1999,12,2018,07,partly
+spending_purpose,1999,12,2018,08,partly
+spending_purpose,1999,12,2018,12,partly
+spending_purpose,1999,12,2018,13,partly
+spending_purpose,1999,12.1,2018,06.1,partly
+spending_purpose,1999,12.1,2018,13.1,partly
+spending_purpose,1999,12.1.1,2018,13.1.3,the same
+spending_purpose,1999,12.1.1.1,2018,13.1.3.1,narrower
+spending_purpose,1999,12.1.1.2,2018,13.1.3.1,narrower
+spending_purpose,1999,12.1.1.3,2018,13.1.3.2,the same
+spending_purpose,1999,12.1.2,2018,13.1.1,the same
+spending_purpose,1999,12.1.2.1,2018,13.1.1.1,the same
+spending_purpose,1999,12.1.2.2,2018,13.1.1.2,the same
+spending_purpose,1999,12.1.3,2018,06.1.1,partly
+spending_purpose,1999,12.1.3,2018,06.1.2,partly
+spending_purpose,1999,12.1.3,2018,13.1.2,partly
+spending_purpose,1999,12.1.3.1,2018,06.1.2.1,partly
+spending_purpose,1999,12.1.3.1,2018,13.1.2.0,partly
+spending_purpose,1999,12.1.3.2,2018,06.1.1.1,partly
+spending_purpose,1999,12.1.3.2,2018,13.1.2.0,partly
+spending_purpose,1999,12.2,2018,13.9,partly
+spending_purpose,1999,12.2.0,2018,13.9.0,partly
+spending_purpose,1999,12.2.0.0,2018,13.9.0.1,the same
+spending_purpose,1999,12.3,2018,05.1,partly
+spending_purpose,1999,12.3,2018,07.2,partly
+spending_purpose,1999,12.3,2018,13.2,partly
+spending_purpose,1999,12.3.1,2018,05.1.1,partly
+spending_purpose,1999,12.3.1,2018,13.2.1,partly
+spending_purpose,1999,12.3.1.1,2018,13.2.1.1,partly
+spending_purpose,1999,12.3.1.2,2018,05.1.1.4,partly
+spending_purpose,1999,12.3.1.2,2018,13.2.1.1,partly
+spending_purpose,1999,12.3.1.3,2018,13.2.1.2,the same
+spending_purpose,1999,12.3.2,2018,07.2.1,partly
+spending_purpose,1999,12.3.2,2018,13.2.9,partly
+spending_purpose,1999,12.3.2.1,2018,13.2.9.1,partly
+spending_purpose,1999,12.3.2.2,2018,07.2.1.3,partly
+spending_purpose,1999,12.3.2.2,2018,13.2.9.1,partly
+spending_purpose,1999,12.3.2.3,2018,13.2.9.2,partly
+spending_purpose,1999,12.3.2.9,2018,13.2.9.1,partly
+spending_purpose,1999,12.3.2.9,2018,13.2.9.2,partly
+spending_purpose,1999,12.4,2018,13.3,the same
+spending_purpose,1999,12.4.0,2018,13.3.0,the same
+spending_purpose,1999,12.4.0.1,2018,13.3.0.1,the same
+spending_purpose,1999,12.4.0.2,2018,13.3.0.2,the same
+spending_purpose,1999,12.4.0.3,2018,13.3.0.3,partly
+spending_purpose,1999,12.4.0.3,2018,13.3.0.9,partly
+spending_purpose,1999,12.4.0.4,2018,13.3.0.9,partly
+spending_purpose,1999,12.5,2018,12.1,the same
+spending_purpose,1999,12.5.1,2018,12.1.1,the same
+spending_purpose,1999,12.5.1.0,2018,12.1.1.0,the same
+spending_purpose,1999,12.5.2,2018,12.1.3,the same
+spending_purpose,1999,12.5.2.0,2018,12.1.3.0,the same
+spending_purpose,1999,12.5.3,2018,12.1.2,the same
+spending_purpose,1999,12.5.3.1,2018,12.1.2.0,narrower
+spending_purpose,1999,12.5.3.2,2018,12.1.2.0,narrower
+spending_purpose,1999,12.5.4,2018,12.1.4,the same
+spending_purpose,1999,12.5.4.1,2018,12.1.4.1,the same
+spending_purpose,1999,12.5.4.2,2018,12.1.4.2,the same
+spending_purpose,1999,12.5.5,2018,12.1.9,the same
+spending_purpose,1999,12.5.5.0,2018,12.1.9.0,the same
+spending_purpose,1999,12.6,2018,12.2,the same
+spending_purpose,1999,12.6.1,2018,12.2.1,the same
+spending_purpose,1999,12.6.1.0,2018,12.2.1.0,the same
+spending_purpose,1999,12.6.2,2018,12.2.2,wider
+spending_purpose,1999,12.6.2,2018,12.2.9,wider
+spending_purpose,1999,12.6.2.1,2018,12.2.2.0,partly
+spending_purpose,1999,12.6.2.1,2018,12.2.9.1,partly
+spending_purpose,1999,12.6.2.1,2018,12.2.9.9,partly
+spending_purpose,1999,12.6.2.2,2018,12.2.9.9,partly
+spending_purpose,1999,12.7,2018,02.2,partly
+spending_purpose,1999,12.7,2018,08.3,partly
+spending_purpose,1999,12.7,2018,13,partly
+spending_purpose,1999,12.7,2018,13.9,partly
+spending_purpose,1999,12.7.0,2018,01.3.0,partly
+spending_purpose,1999,12.7.0,2018,02.2.0,partly
+spending_purpose,1999,12.7.0,2018,08.3.3,partly
+spending_purpose,1999,12.7.0,2018,13.9.0,partly
+spending_purpose,1999,12.7.0.1,2018,13.9.0.9,partly
+spending_purpose,1999,12.7.0.2,2018,13.9.0.9,partly
+spending_purpose,1999,12.7.0.3,2018,13.9.0.9,partly
+spending_purpose,1999,12.7.0.4,2018,01.3.0.0,partly
+spending_purpose,1999,12.7.0.4,2018,02.2.0.0,partly
+spending_purpose,1999,12.7.0.4,2018,08.3.3.0,partly
+spending_purpose,1999,12.7.0.4,2018,13.9.0.2,partly
+spending_purpose,1999,12.7.0.4,2018,13.9.0.9,partly
