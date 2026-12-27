@@ -8,8 +8,8 @@
 
 It stands in for ingestion.common.r2.storage_client, so the program under proof must call it through its module:
 r2.storage_client(). It knows get_object, put_object, delete_object, head_object and list_objects_v2 (also through
-get_paginator); every bucket name reaches the same files. A missing file gives the error of the real storage. For the age,
-the size or the lock of files, or a program that makes its own client, there is ops/proof/bucket.py.
+get_paginator); every bucket name reaches the same files. A missing file gives the error of the real storage. For the
+age, the size or the lock of files, or a program that makes its own client, there is ops/proof/bucket.py.
 """
 
 from __future__ import annotations
