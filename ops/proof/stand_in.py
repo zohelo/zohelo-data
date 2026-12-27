@@ -45,6 +45,8 @@ def stand_in(module: str, **names: Any) -> Iterator[ModuleType]:
             mock.patch.object(holder, last, found, create=True) if holder else mock.patch.dict({}),
         ):
             yield found
-    for name in set(sys.modules) - before:
-        if name.split(".")[0] in {"ops", "warehouse", "ingestion"} and not name.startswith("ops.proof"):
-            del sys.modules[name]
+        imported = {name: sys.modules[name] for name in set(sys.modules) - before - set(parts)}
+    # patch.dict forgets everything new; a library such as duckdb cannot be loaded a second time, so it stays.
+    for name, held in imported.items():
+        if name.split(".")[0] not in {"ops", "warehouse", "ingestion"} or name.startswith("ops.proof"):
+            sys.modules[name] = held
