@@ -58,6 +58,8 @@ def notice(title: str, message: str) -> None:
 
 def pages_project(emails: list[str]) -> None:
     team_domain = cf("GET", f"{A}/access/organizations")["auth_domain"]
+    app = next((x for x in cf("GET", f"{A}/access/apps") or [] if x["name"] == APP_NAME), None)
+    app_aud = app["aud"] if app and "aud" in app else ""
     runtime = {
         "compatibility_date": "2026-09-30",
         "r2_buckets": {
@@ -67,8 +69,8 @@ def pages_project(emails: list[str]) -> None:
         "env_vars": {
             "PORTAL_SIGNIN_ALLOWED_EMAILS": {"type": "secret_text", "value": ",".join(emails)},
             "DOWNLOAD_SIGNING_KEY": {"type": "secret_text", "value": secrets.token_hex(32)},
-            # The API verifies Access tokens against this team's public keys.
             "ACCESS_TEAM_DOMAIN": {"type": "plain_text", "value": team_domain},
+            "ACCESS_APP_AUD": {"type": "plain_text", "value": app_aud},
         },
     }
     if cf("GET", f"{A}/pages/projects/{PROJECT}", allow_404=True) is None:
@@ -146,8 +148,8 @@ def main() -> None:
     parser.add_argument("--switch-dns", action="store_true", help="attach the custom domain and point DNS at Pages")
     args = parser.parse_args()
     emails = [e.strip() for e in env("PORTAL_SIGNIN_ALLOWED_EMAILS").split(",") if e.strip()]
-    pages_project(emails)
     access(emails)
+    pages_project(emails)
     if args.switch_dns:
         switch_dns()
 
