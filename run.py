@@ -24,97 +24,23 @@ failed run resumes.
 from __future__ import annotations
 
 import argparse
-from dataclasses import dataclass
 import importlib
 import json
 from pathlib import Path
 import re
 import sys
-import traceback
 
 import yaml
 
+from ops.run_parts.arguments import ORDER, RUNS, SOURCE_DATAFLOW, Params
+from ops.run_parts.check import _annotate_crash, _annotate_throttling, authorized
 from warehouse.declared import GOLD_NAMESPACES
 
 ROOT = Path(__file__).resolve().parent
+
 SOURCES = ROOT / "ingestion" / "sources"
+
 PLATFORM_CONFIG = (ROOT / "warehouse" / "warehouse.yaml", ROOT / "portal" / "portal.yaml")
-
-# Activity order is the dataflow order; the workflow has one job per activity.
-ORDER = (
-    "landing.inspect",
-    "landing.extract",
-    "landing.verify",
-    "bronze.load",
-    "bronze.verify",
-    "landing.archive",
-    "archive.prune",
-    "silver_gold.build",
-    "gold.facts",
-    "gold.publish",
-    "serving.refresh_index",
-    "gold.observations",
-)
-WRITES = {
-    "landing.extract",
-    "bronze.load",
-    "landing.archive",
-    "archive.prune",
-    "silver_gold.build",
-    "gold.facts",
-    "gold.publish",
-    "gold.observations",
-}
-
-# The full dataflow of a source ends with Silver (orchestrator order of 25 Nov, #3133: R2 Data Catalog operations):
-# the model build, the published files, the per-block Gold load and the portal index are platform runs, scheduled
-# once a week in warehouse/warehouse.yaml (O46). Its name is kept so the declared schedules and run history still match.
-SOURCE_DATAFLOW = "full dataflow: landing → bronze → silver → gold → portal"
-MODELS_RUN = "silver/gold: build models"
-MODELS_AND_OBSERVATIONS_RUN = "silver/gold: build models, then gold observations"
-RUNS = {
-    "landing: inspect": ["landing.inspect"],
-    "landing: extract": ["landing.extract"],
-    "landing: verify": ["landing.verify"],
-    "bronze: load": ["bronze.load"],
-    "bronze: verify": ["bronze.verify"],
-    "archive: move Bronze-loaded Landing": ["landing.archive"],
-    "archive: apply retention": ["archive.prune"],
-    SOURCE_DATAFLOW: [
-        "landing.inspect",
-        "landing.extract",
-        "landing.verify",
-        "bronze.load",
-        "bronze.verify",
-        "landing.archive",
-        "archive.prune",
-    ],
-    # Platform: the changed-only model build of every source whose inputs changed since the last build, the curated
-    # feed of the subject facts (gold.facts, P4 #3665), the published files, then the portal index; the weekly run
-    # (O46) also continues every source's per-block Gold load.
-    MODELS_RUN: ["silver_gold.build", "gold.facts", "gold.publish", "serving.refresh_index"],
-    MODELS_AND_OBSERVATIONS_RUN: [
-        "silver_gold.build",
-        "gold.facts",
-        "gold.publish",
-        "serving.refresh_index",
-        "gold.observations",
-    ],
-    "gold: facts": ["gold.facts"],
-    "gold: publish": ["gold.publish"],
-    "gold: observations": ["gold.observations"],
-    "serving: refresh portal index": ["serving.refresh_index"],
-}
-
-
-@dataclass
-class Params:
-    filter: str = ""
-    max_items: int = 0
-    parallel_jobs: int = 1
-    job_index: int = 0
-    parallel_downloads: int = 4
-    budget_minutes: float = 300.0
 
 
 def _refresh_index(p: Params) -> int:
@@ -204,10 +130,12 @@ SOURCE_KEYS = {
     "legacy_tables",
     "activities",
 }
-RESERVED_IDS = ("platform", "scheduler")  # Pipeline names that are not sources
-EXTRACTION_KEYS = {"initial", "production", "incremental_policy", "schedule", "kind", "bulk_file", "excluded"}
-KINDS = {"bulk_file"}  # implemented shared patterns (docs/landing.md, common ingestion framework)
 
+RESERVED_IDS = ("platform", "scheduler")  # Pipeline names that are not sources
+
+EXTRACTION_KEYS = {"initial", "production", "incremental_policy", "schedule", "kind", "bulk_file", "excluded"}
+
+KINDS = {"bulk_file"}  # implemented shared patterns (docs/landing.md, common ingestion framework)
 
 # What a Landing package that reads web pages uses; `url_from.page` says the same of a bulk_file declaration.
 PAGE_READER = re.compile(r"HTMLParser|page_links|report_lists|gus_publications|href=")
@@ -376,11 +304,6 @@ def _load_latest_only(source: str, load, p) -> int:
     return status
 
 
-def authorized(config: dict, source: str) -> list[str]:
-    entry = config["platform"] if source == "platform" else config["sources"][source]
-    return list(entry.get("activities") or [])
-
-
 def plan(source: str, run: str, config: dict) -> list[str]:
     if source != "platform" and source not in config["sources"]:
         raise SystemExit(f"unknown source {source!r}; sources: {sorted(config['sources'])}")
@@ -499,44 +422,6 @@ def main(argv: list[str] | None = None) -> int:
         raise
     finally:
         _annotate_throttling(args.source, args.activity)
-
-
-RECEIPTS_REPORTED = 1000  # receipt reads in one activity at or above which the counts are annotated
-
-
-def _annotate_throttling(source: str, activity: str) -> None:
-    """Storage requests R2 throttled in this activity (#2985): a notice when every one went through
-    after waiting, a warning when one was given up. Nothing when no request was throttled. Then the R2 Data
-    Catalog requests the activity sent, pyiceberg and DuckDB by kind, also added to the cycle's budget (#3695), and
-    the Landing receipts read from R2 and from memory, for an activity that read many (#3133)."""
-    r2 = sys.modules.get("ingestion.common.r2")
-    report = r2.THROTTLE.report() if r2 else {}
-    if report:
-        from ingestion.common.report import annotate
-
-        annotate("warning" if report["gave_up"] else "notice", f"{source} {activity} storage throttling", report)
-    if r2:  # R2 Data Catalog requests of this activity, pyiceberg and DuckDB (#3133, #3695), added to the budget
-        from ingestion.common import catalog_budget
-
-        catalog_budget.annotate_counts(source, activity)
-        catalog_budget.finish(source, activity)
-    reads = dict(r2.RECEIPT_READS) if r2 else {}
-    if sum(reads.values()) >= RECEIPTS_REPORTED:  # Landing receipts read once per process (#3133)
-        from ingestion.common.report import annotate
-
-        annotate("notice", f"{source} {activity} receipt reads", reads)
-
-
-def _annotate_crash(source: str, activity: str, error: BaseException) -> None:
-    """Publish an activity crash as an error annotation (#843): job logs are not readable by AI sessions."""
-    from ingestion.common.report import annotate
-
-    frames = traceback.extract_tb(error.__traceback__)
-    where = [f"{f.filename.rsplit('/', 1)[-1]}:{f.lineno} {f.name}" for f in frames[-3:]]
-    detail = error.code if isinstance(error, SystemExit) else str(error)
-    annotate(
-        "error", f"{source} {activity} crashed", {"error": type(error).__name__, "message": detail, "where": where}
-    )
 
 
 if __name__ == "__main__":
