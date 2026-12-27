@@ -427,13 +427,20 @@ def models(meta: dict[str, Any]) -> dict[str, dict[str, Any]]:
         parents = sorted(".".join(relation(nodes[p])) for p in upstream if p in nodes)
         listed = node.get("config", {}).get("meta", {}).get(SEED_ROWS)
         rows = [path.relative_to(PROJECT).as_posix() for path in seed_rows.files(listed)] if listed else []
+        list_file_path = node.get("config", {}).get("list_file")
+        list_file_paths = []
+        if list_file_path:
+            p = PROJECT / list_file_path
+            if not p.is_file():
+                raise RuntimeError(f"stopped: no file {Path(list_file_path).name}")
+            list_file_paths = [list_file_path]
         code = json.dumps(
             [
                 shared,
                 node["checksum"]["checksum"],
                 node.get("config", {}),
                 parents,
-                files_digest(per_source[uid] + rows),
+                files_digest(per_source[uid] + rows + list_file_paths),
             ],
             sort_keys=True,
             default=str,
