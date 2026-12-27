@@ -1760,7 +1760,8 @@ def module_docstrings(files: list[Path]) -> list[str]:
     return problems
 
 
-def main() -> int:
+def main(only: list[str]) -> int:
+    """Every rule, or only those named: the assembly line asks the quick ones after each answer of the coder."""
     files = tracked()
     checks = {
         "repository": lambda: repository(files),
@@ -1782,8 +1783,13 @@ def main() -> int:
         "gold shape": lambda: gold_shape(files),
         "gold namespaces": lambda: gold_namespaces(files),
     }
+    if unknown := set(only) - set(checks):
+        print(f"no such rule: {', '.join(sorted(unknown))}")
+        return 1
     failed = 0
     for name, check in checks.items():
+        if only and name not in only:
+            continue
         problems = check()
         print(f"{'FAIL' if problems else 'ok  '} {name}", flush=True)
         for problem in problems:
@@ -1793,4 +1799,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(main(sys.argv[1:]))

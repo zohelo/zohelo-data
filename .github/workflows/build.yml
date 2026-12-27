@@ -1,5 +1,5 @@
 # Written by the assembly line from the plan of the backlog (src/round/workflow.ts there). One run builds all of it:
-# 5 issues in 1 rounds. It is done when every issue is closed. A change of the backlog writes this file again.
+# 18 issues in 3 rounds. It is done when every issue is closed. A change of the backlog writes this file again.
 name: build the backlog
 on:
   workflow_dispatch:
@@ -11,41 +11,41 @@ concurrency:
   cancel-in-progress: false
 jobs:
   round1:
-    name: Round 1, 5 issues
-    uses: rutkala/spec-engine-template/.github/workflows/round.yml@2c3da10baeefcf2ea45db76558330c42237705d2  # version of the line
+    name: Round 1, 16 issues
+    uses: rutkala/spec-engine-template/.github/workflows/round.yml@318ba53c0a8ebabd4b23d6935bb887322df71988  # version of the line
     with:
-      line-ref: 2c3da10baeefcf2ea45db76558330c42237705d2
+      line-ref: 318ba53c0a8ebabd4b23d6935bb887322df71988
       app-client-id: ${{ vars.ORG_BOT_CLIENT_ID }}
       round: '01'
-      issues: '3933 3937 3939 3983 4011'
+      issues: '3933 4173 3928 3944 4056 3930 3937 3934 3942 3940 3951 3947 3968 3983 3927 4029'
       python: '3.12'
     secrets:
       APP_PRIVATE_KEY: ${{ secrets.ORG_BOT_PRIVATE_KEY }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
   round2:
-    name: Round 2, what is left
+    name: Round 2, 1 issues
     needs: round1
-    if: ${{ !cancelled() && needs.round1.result == 'success' && needs.round1.outputs.left != '' }}
-    uses: rutkala/spec-engine-template/.github/workflows/round.yml@2c3da10baeefcf2ea45db76558330c42237705d2  # version of the line
+    if: ${{ !cancelled() && needs.round1.result == 'success' }}
+    uses: rutkala/spec-engine-template/.github/workflows/round.yml@318ba53c0a8ebabd4b23d6935bb887322df71988  # version of the line
     with:
-      line-ref: 2c3da10baeefcf2ea45db76558330c42237705d2
+      line-ref: 318ba53c0a8ebabd4b23d6935bb887322df71988
       app-client-id: ${{ vars.ORG_BOT_CLIENT_ID }}
       round: '02'
-      issues: '${{ needs.round1.outputs.left }}'
+      issues: '${{ needs.round1.outputs.left }} 3936'
       python: '3.12'
     secrets:
       APP_PRIVATE_KEY: ${{ secrets.ORG_BOT_PRIVATE_KEY }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
   round3:
-    name: Round 3, what is left
+    name: Round 3, 1 issues
     needs: round2
-    if: ${{ !cancelled() && needs.round2.result == 'success' && needs.round2.outputs.left != '' }}
-    uses: rutkala/spec-engine-template/.github/workflows/round.yml@2c3da10baeefcf2ea45db76558330c42237705d2  # version of the line
+    if: ${{ !cancelled() && needs.round2.result == 'success' }}
+    uses: rutkala/spec-engine-template/.github/workflows/round.yml@318ba53c0a8ebabd4b23d6935bb887322df71988  # version of the line
     with:
-      line-ref: 2c3da10baeefcf2ea45db76558330c42237705d2
+      line-ref: 318ba53c0a8ebabd4b23d6935bb887322df71988
       app-client-id: ${{ vars.ORG_BOT_CLIENT_ID }}
       round: '03'
-      issues: '${{ needs.round2.outputs.left }}'
+      issues: '${{ needs.round2.outputs.left }} 3938'
       python: '3.12'
     secrets:
       APP_PRIVATE_KEY: ${{ secrets.ORG_BOT_PRIVATE_KEY }}
@@ -54,9 +54,9 @@ jobs:
     name: Round 4, what is left
     needs: round3
     if: ${{ !cancelled() && needs.round3.result == 'success' && needs.round3.outputs.left != '' }}
-    uses: rutkala/spec-engine-template/.github/workflows/round.yml@2c3da10baeefcf2ea45db76558330c42237705d2  # version of the line
+    uses: rutkala/spec-engine-template/.github/workflows/round.yml@318ba53c0a8ebabd4b23d6935bb887322df71988  # version of the line
     with:
-      line-ref: 2c3da10baeefcf2ea45db76558330c42237705d2
+      line-ref: 318ba53c0a8ebabd4b23d6935bb887322df71988
       app-client-id: ${{ vars.ORG_BOT_CLIENT_ID }}
       round: '04'
       issues: '${{ needs.round3.outputs.left }}'
@@ -64,14 +64,42 @@ jobs:
     secrets:
       APP_PRIVATE_KEY: ${{ secrets.ORG_BOT_PRIVATE_KEY }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+  round5:
+    name: Round 5, what is left
+    needs: round4
+    if: ${{ !cancelled() && needs.round4.result == 'success' && needs.round4.outputs.left != '' }}
+    uses: rutkala/spec-engine-template/.github/workflows/round.yml@318ba53c0a8ebabd4b23d6935bb887322df71988  # version of the line
+    with:
+      line-ref: 318ba53c0a8ebabd4b23d6935bb887322df71988
+      app-client-id: ${{ vars.ORG_BOT_CLIENT_ID }}
+      round: '05'
+      issues: '${{ needs.round4.outputs.left }}'
+      python: '3.12'
+    secrets:
+      APP_PRIVATE_KEY: ${{ secrets.ORG_BOT_PRIVATE_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+  round6:
+    name: Round 6, what is left
+    needs: round5
+    if: ${{ !cancelled() && needs.round5.result == 'success' && needs.round5.outputs.left != '' }}
+    uses: rutkala/spec-engine-template/.github/workflows/round.yml@318ba53c0a8ebabd4b23d6935bb887322df71988  # version of the line
+    with:
+      line-ref: 318ba53c0a8ebabd4b23d6935bb887322df71988
+      app-client-id: ${{ vars.ORG_BOT_CLIENT_ID }}
+      round: '06'
+      issues: '${{ needs.round5.outputs.left }}'
+      python: '3.12'
+    secrets:
+      APP_PRIVATE_KEY: ${{ secrets.ORG_BOT_PRIVATE_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
   end:
     name: Every issue is closed
-    needs: [round1, round2, round3, round4]
+    needs: [round1, round2, round3, round4, round5, round6]
     if: ${{ !cancelled() }}
-    uses: rutkala/spec-engine-template/.github/workflows/round-end.yml@2c3da10baeefcf2ea45db76558330c42237705d2  # version of the line
+    uses: rutkala/spec-engine-template/.github/workflows/round-end.yml@318ba53c0a8ebabd4b23d6935bb887322df71988  # version of the line
     with:
-      line-ref: 2c3da10baeefcf2ea45db76558330c42237705d2
+      line-ref: 318ba53c0a8ebabd4b23d6935bb887322df71988
       app-client-id: ${{ vars.ORG_BOT_CLIENT_ID }}
-      issues: '3933 3937 3939 3983 4011'
+      issues: '3933 4173 3928 3944 4056 3930 3937 3934 3942 3940 3951 3947 3968 3983 3927 4029 3936 3938'
     secrets:
       APP_PRIVATE_KEY: ${{ secrets.ORG_BOT_PRIVATE_KEY }}
