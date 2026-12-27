@@ -40,45 +40,43 @@ its file in Landing or the Archive).
 from __future__ import annotations
 
 from datetime import UTC, datetime
-from email.utils import parsedate_to_datetime
 import gzip
 from hashlib import sha256
-from html.parser import HTMLParser
-import importlib
 import json
-import os
 from pathlib import Path
-import re
 import tempfile
 import time
 from typing import Any
-from urllib.parse import urljoin
 import zipfile
 
 import requests
 import yaml
 
-from ingestion.common.r2 import archive_key, archived, get_with_backoff, remember_receipt, req, s3
+from ingestion.common.r2 import archive_key, archived, req, s3
 from ingestion.common.report import annotate, step_summary
 from ingestion.to_landing.patterns import manual_drop
+from ingestion.to_landing.patterns.file_check import PermanentError, check_format, reduce_file
+from ingestion.to_landing.patterns.file_list import CONTENT_TYPES as CONTENT_TYPES
+from ingestion.to_landing.patterns.file_list import (
+    EXTENSIONS,
+    landed,
+    links_matching,
+    prefix,
+    put_landed,
+    reduce_held,
+    server_version,
+    stamp,
+    url_of,
+)
+from ingestion.to_landing.patterns.file_list import newest as newest
 
 ROOT = Path(__file__).resolve().parents[3]
+
 USER_AGENT = "zohelo-data/1.0 (+https://github.com/zohelo/zohelo-data; public statistics platform)"
-EXTENSIONS = {"zip": "zip", "gzip": "gz", "7z": "7z", "json": "json", "pdf": "pdf", "raw": "bin"}
-CONTENT_TYPES = {
-    "zip": "application/zip",
-    "gzip": "application/gzip",
-    "7z": "application/x-7z-compressed",
-    "json": "application/json",
-    "pdf": "application/pdf",
-    "raw": "application/octet-stream",
-}
+
 RETRIES = 4
+
 RETRY_STATUSES = {408, 429}  # client errors worth retrying; other 4xx fail at once
-
-
-class PermanentError(RuntimeError):
-    """A download failure that retrying will not fix (a 4xx response)."""
 
 
 def declaration(source: str, today: datetime | None = None) -> list[dict[str, Any]]:
@@ -125,80 +123,6 @@ def single_entity(source: str) -> str:
     return entities[0]
 
 
-def newest(client: Any, bucket: str, source: str, entity: str) -> dict[str, Any]:
-    """Receipt of the newest landed copy of an entity; raises when nothing has landed."""
-    held = landed(client, bucket, prefix(source, entity))
-    if not held:
-        raise RuntimeError(f"{source}: no Landing receipts under {prefix(source, entity)}")
-    return held[-1]
-
-
-def prefix(source: str, entity: str, landing_root: str = "01_landing") -> str:
-    """Landing folder of one entity."""
-    return f"{landing_root}/{source}/snapshot/data/{entity}/"
-
-
-def landed(client: Any, bucket: str, folder: str) -> list[dict[str, Any]]:
-    """Receipts under a prefix, oldest landed first.
-
-    Ordered by ``ingested_at``, not ``version_token``: the token mixes two time bases (the
-    server's Last-Modified, or the download time when that header is missing), while a copy
-    lands only when its bytes changed, so the last one landed is the current one.
-    """
-    keys = []
-    for page in client.get_paginator("list_objects_v2").paginate(Bucket=bucket, Prefix=folder):
-        keys += [o["Key"] for o in page.get("Contents", []) if o["Key"].endswith(".receipt.json")]
-    rows = [{**json.loads(get_with_backoff(client, bucket, k)), "receipt_key": k} for k in keys]
-    return sorted(rows, key=lambda r: r["ingested_at"])
-
-
-def stamp(moment: datetime) -> str:
-    """Layout timestamp YYYYMMDDTHHMMSSZ (UTC)."""
-    return moment.astimezone(UTC).strftime("%Y%m%dT%H%M%SZ")
-
-
-def server_version(headers: dict[str, str]) -> str | None:
-    """The response's Last-Modified as a layout timestamp, if any."""
-    try:
-        return stamp(parsedate_to_datetime(headers["Last-Modified"]))
-    except (KeyError, TypeError, ValueError):
-        return None
-
-
-def url_of(spec: dict[str, Any]) -> str:
-    """The file's URL; with ``url_date``, ``{date}`` is today's date (YYYYMMDD) in that time zone."""
-    if not spec.get("url_date"):
-        return spec["url"]
-    from zoneinfo import ZoneInfo
-
-    return spec["url"].format(date=datetime.now(ZoneInfo(spec["url_date"])).strftime("%Y%m%d"))
-
-
-class _Links(HTMLParser):
-    """Collects the href of every <a> tag, in page order."""
-
-    def __init__(self) -> None:
-        super().__init__(convert_charrefs=True)
-        self.hrefs: list[str] = []
-
-    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-        if tag == "a":
-            self.hrefs += [value for name, value in attrs if name == "href" and value]
-
-
-def links_matching(html: str, page_url: str, pattern: str) -> list[str]:
-    """Absolute URLs of the page's <a href> links that match ``pattern`` (re.search), in page order, without repeats."""
-    parser = _Links()
-    parser.feed(html)
-    parser.close()
-    found: list[str] = []
-    for href in parser.hrefs:
-        url = urljoin(page_url, href.strip())
-        if re.search(pattern, url) and url not in found:
-            found.append(url)
-    return found
-
-
 def page_links(spec: dict[str, Any]) -> list[str]:
     """Every link on ``url_from.page`` matching ``url_from.pattern``, with retries like download()."""
     page, pattern = spec["url_from"]["page"], spec["url_from"]["pattern"]
@@ -228,61 +152,6 @@ def resolve_url(spec: dict[str, Any], links: list[str] | None = None) -> str:
     if not links:
         raise PermanentError(f"no link matches {spec['url_from']['pattern']!r} on {spec['url_from']['page']}")
     return links[-1] if spec["url_from"].get("pick", "first") == "last" else links[0]
-
-
-def check_format(path: Path, fmt: str) -> dict[str, Any]:
-    """Raise when the file is not a valid instance of its declared format; return details."""
-    if fmt == "zip":
-        with zipfile.ZipFile(path) as archive:
-            bad = archive.testzip()
-            if bad:
-                raise RuntimeError(f"ZIP member failed its CRC: {bad}")
-            return {"members": [(i.filename, i.file_size) for i in archive.infolist()]}
-    if fmt == "7z":  # the 7-Zip tool of the runner image tests every member's CRC
-        import shutil
-        import subprocess
-
-        tool = shutil.which("7z") or shutil.which("7za")
-        if not tool:
-            raise RuntimeError("7z is not installed")
-        try:
-            tested = subprocess.run(
-                [tool, "t", "-bd", str(path)], capture_output=True, text=True, errors="replace", timeout=1800
-            )
-        except subprocess.TimeoutExpired as exc:
-            raise RuntimeError("7z test took longer than 30 minutes") from exc
-        if tested.returncode != 0:
-            raise RuntimeError(f"7z archive failed its test: {(tested.stdout + tested.stderr)[-300:]}")
-        return {}
-    if fmt == "json":  # an API answer cut off mid-stream (HTTP 200, no Content-Length) is not landed
-        with path.open("rb") as handle:
-            head = handle.read(1024)
-        if head.lstrip().lower().startswith((b"<html", b"<!doctype")):
-            # An HTML page answered with 200 (a firewall's "Request Rejected", an error page) is not landed, nor
-            # retried: retrying a block only repeats the refused request (eli_pl, #3626).
-            title = re.search(rb"<title>([^<]{0,80})</title>", head, re.IGNORECASE)
-            support = re.search(rb"support ID is:\s*<?(\d{6,})", head, re.IGNORECASE)
-            raise PermanentError(
-                "an HTML page instead of JSON"
-                + (f": {title.group(1).decode(errors='replace').strip()}" if title else "")
-                + (f" (support ID {support.group(1).decode()})" if support else "")
-            )
-        try:
-            with path.open("rb") as handle:
-                json.load(handle)
-        except ValueError as exc:
-            raise RuntimeError(f"not a complete JSON document: {str(exc)[:120]}") from exc
-        return {}
-    if fmt == "pdf":  # an HTML page (an error or a bot challenge) answered with 200 is not landed, nor retried
-        with path.open("rb") as handle:
-            if handle.read(5) != b"%PDF-":
-                raise PermanentError("not a PDF (an HTML or challenge page?)")
-        return {}
-    if fmt == "gzip":
-        with gzip.open(path) as handle:
-            while handle.read(8 << 20):
-                pass
-    return {}
 
 
 def download(
@@ -377,72 +246,6 @@ def probe(url: str, method: str = "head") -> tuple[requests.Response | None, str
     return response, http
 
 
-def reducer(kind: str) -> Any:
-    """The function that keeps only the allowed part of a downloaded file (``reduce:`` in a file declaration):
-    ``news_feed``, or the name of a source's own Landing module ``ingestion/to_landing/<kind>/`` that exposes
-    ``reduce_landing(body: bytes) -> bytes`` (so a source adds no line here, D34)."""
-    if kind == "news_feed":
-        from ingestion.to_bronze.news_feeds.load import reduce_feed
-
-        return reduce_feed
-    if re.fullmatch(r"[a-z0-9_]+", kind or ""):
-        name = f"ingestion.to_landing.{kind}"
-        try:
-            module = importlib.import_module(name)
-        except ModuleNotFoundError as exc:
-            if exc.name != name:  # the module exists and lacks a dependency: say so, not "unknown"
-                raise
-            module = None
-        if callable(getattr(module, "reduce_landing", None)):
-            return module.reduce_landing
-    raise ValueError(f"unknown reduce: {kind!r}")
-
-
-def reduce_file(path: Path, kind: str) -> tuple[str, int]:
-    """Rewrite the downloaded file in place with only its allowed part; returns the new (sha256, size)."""
-    body = reducer(kind)(path.read_bytes())
-    path.write_bytes(body)
-    return sha256(body).hexdigest(), len(body)
-
-
-def reduce_held(client: Any, bucket: str, source: str, spec: dict[str, Any], landing_root: str) -> int:
-    """Rewrite copies landed before ``reduce:`` was declared (still in Landing) to their allowed part, under the same
-    key, and update their receipts; a copy already reduced is left alone. Returns the number rewritten."""
-    done = 0
-    for receipt in landed(client, bucket, prefix(source, spec["entity"], landing_root)):
-        if receipt.get("detail", {}).get("reduced"):
-            continue
-        key = receipt["object"]["key"]
-        try:
-            held = client.get_object(Bucket=bucket, Key=key)
-            body = held["Body"].read()
-        except client.exceptions.NoSuchKey:
-            continue  # moved to the Archive already; the Archive is handled by its retention
-        reduced = reducer(spec["reduce"])(body)
-        digest = sha256(reduced).hexdigest()
-        client.put_object(
-            Bucket=bucket,
-            Key=key,
-            Body=reduced,
-            ContentType=CONTENT_TYPES["raw"],
-            Metadata={"sha256": digest},
-            IfMatch=held["ETag"],
-        )
-        receipt_key = receipt.pop("receipt_key")
-        receipt.update({"sha256": digest, "size_bytes": len(reduced), "original_sha256": receipt["sha256"]})
-        receipt["detail"] = {
-            **receipt.get("detail", {}),
-            "reduced": spec["reduce"],
-            "reduced_at": stamp(datetime.now(UTC)),
-        }
-        rewritten = json.dumps(receipt, indent=2, sort_keys=True).encode()
-        etag = client.head_object(Bucket=bucket, Key=receipt_key)["ETag"]
-        client.put_object(Bucket=bucket, Key=receipt_key, ContentType="application/json", Body=rewritten, IfMatch=etag)
-        remember_receipt(bucket, receipt_key, rewritten)  # the receipt cache must not serve the replaced bytes
-        done += 1
-    return done
-
-
 def load_file(client: Any, bucket: str, source: str, spec: dict[str, Any], landing_root: str) -> dict[str, Any]:
     """Download one declared file and land it with a receipt unless its bytes are unchanged."""
     fmt = spec.get("format", "raw")
@@ -495,58 +298,6 @@ def load_file(client: Any, bucket: str, source: str, spec: dict[str, Any], landi
         "version": version,
         "download_seconds": seconds,
     }
-
-
-def put_landed(
-    client: Any,
-    bucket: str,
-    source: str,
-    spec: dict[str, Any],
-    path: Path,
-    held: list[dict[str, Any]],
-    file: dict[str, Any],
-    origin: dict[str, Any],
-    detail: dict[str, Any],
-    landing_root: str,
-) -> str:
-    """Upload a checked local file as the entity's new Landing copy, verify it, write its core receipt (schema 3);
-    returns the object key. ``file``: sha256, size_bytes, version_token, ingested_at; ``origin``: version_basis,
-    source_url, final_url; ``detail``: the pattern's own section (its first key names the pattern)."""
-    fmt = spec.get("format", "raw")
-    folder = prefix(source, spec["entity"], landing_root)
-    key = f"{folder}{file['version_token']}__{file['ingested_at']}.{EXTENSIONS[fmt]}"
-    client.upload_file(
-        str(path), bucket, key, ExtraArgs={"ContentType": CONTENT_TYPES[fmt], "Metadata": {"sha256": file["sha256"]}}
-    )
-    head = client.head_object(Bucket=bucket, Key=key)
-    if head["ContentLength"] != file["size_bytes"] or (head.get("Metadata") or {}).get("sha256") != file["sha256"]:
-        raise RuntimeError(f"Landing write could not be verified: {key}")
-    receipt = {
-        "schema_version": 3,
-        "kind": f"{source}_landing",
-        "source_id": source,
-        "entity": spec["entity"],
-        "content": "snapshot",
-        "area": "data",
-        "version_token": file["version_token"],
-        "version_basis": origin["version_basis"],
-        "ingested_at": file["ingested_at"],
-        "source_url": origin["source_url"],
-        "final_url": origin["final_url"],
-        "sha256": file["sha256"],
-        "size_bytes": file["size_bytes"],
-        "object": {"bucket": bucket, "key": key},
-        "replaces_sha256": held[-1]["sha256"] if held else None,
-        "code_sha": os.environ.get("GITHUB_SHA", ""),
-        "detail": {"format": fmt, **detail},
-    }
-    client.put_object(
-        Bucket=bucket,
-        Key=key.rsplit(".", 1)[0] + ".receipt.json",
-        ContentType="application/json",
-        Body=json.dumps(receipt, indent=2, sort_keys=True).encode(),
-    )
-    return key
 
 
 def main(
