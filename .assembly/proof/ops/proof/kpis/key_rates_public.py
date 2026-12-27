@@ -1,12 +1,7 @@
 """Scenario check of KPI-010: the key figures of rates and public money are complete.
 
-Written by the architect before the code. The rows of the lists are finished: they wait beside this check and are put in
-place by the assembly line (warehouse/seed_rows/kpi and kpi_measure, subject_finance.csv). What the coder writes:
-
-    warehouse/kpi_rules/key_figures.yaml: the entry "Real interest rate" gets kpi real_interest_rate in place of
-        "missing"; one more entry after "General government deficit and debt (EDP)": domain finance, figure "General
-        government balance", kpi gg_balance_gdp.
-    warehouse/kpi_rules/first_publisher.yaml: under "names" "Narodowy Bank Polski: NBP", unless it is there.
+Written by the architect before the code. Every file of this issue is finished: the lists wait beside this check and are
+put in place by the assembly line, so no model writes any of them.
 
 The values of S-KPI-010-2 were read on 2026-12-27 from NBP and Eurostat. Nobody
 publishes the real interest rate, so it has none; KPI-007 proves how it is calculated.
@@ -22,7 +17,6 @@ PROVES = [
     "warehouse/seed_rows/kpi/subject_finance.csv",
     "warehouse/seed_rows/kpi_measure/subject_finance.csv",
     "warehouse/kpi_rules/key_figures.yaml",
-    "warehouse/kpi_rules/first_publisher.yaml",
 ]
 VALUES = {
     "nbp_reference_rate": {"2023-10": 5.75, "2025-12": 4.0, "2026-03": 3.75},

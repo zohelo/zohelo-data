@@ -1,0 +1,9 @@
+diff --git a/docs/sources/dane_gov_pl.md b/docs/sources/dane_gov_pl.md
+index 299512b3..7b30454c 100644
+--- a/docs/sources/dane_gov_pl.md
++++ b/docs/sources/dane_gov_pl.md
+@@ -25,3 +25,3 @@ kept, `harvest_records` counting them), `dane_gov_pl_dataset_categories` (datase
+ `dane_gov_pl_distribution_months` (dataset × month of the distribution's last modification × format, with counts and
+-bytes; the per-distribution rows stay in Bronze, see the declaration). Gold: entity table `gold.open_data_datasets_pl`
++bytes; the per-distribution rows stay in Bronze, see the declaration). Gold: entity table `gold.dim_dane_gov_pl_dataset`
+ (one row per dataset: publisher's dane.gov.pl institution number and name, periodicity, numbers of themes and

@@ -1,0 +1,13 @@
+# Our own calculations are a source of their own (KPI-017); warehouse/kpi_rules/calculated.py reads this list.
+source_key: calculated
+name: {en: calculated, pl: obliczone}
+text: {en: "calculated from: {names}", pl: "obliczono z: {names}"}
+count: {en: "calculated from {count} sources", pl: "obliczono z {count} źródeł"}
+names:
+  GUS: {en: Statistics Poland, pl: GUS}
+  Narodowy Bank Polski: {en: NBP, pl: NBP}
+  European Commission: {en: Eurostat, pl: Eurostat}
+terms:
+  - {name: restricted, when: {commercial_ok: "false"}}
+  - {name: same terms, when: {share_alike: "true"}}
+  - {name: open, when: {}}

@@ -19,27 +19,7 @@ Written by the architect before the code. The names of warehouse/kpi_rules/key_f
                list, "economy, Exports: no KPI exports" and "economy, Exports: neither a KPI nor a reason".
     By hand: python -m warehouse.kpi_rules.key_figures prints "<domain>, <figure>: <text>" line by line.
 
-    The first version of the list, in this order. A name alone is the KPI, "missing:" begins a reason:
-      business    Sold production of industry = industrial_production; Construction-assembly output =
-      construction_output;
-                  Retail sales = retail_sales; Business climate indicator (koniunktura) = business_climate; Entities in
-                  REGON = missing: the series is not loaded; Registered VAT taxpayers = vat_whitelist_entries; LEIs of
-                  Polish entities = lei_issued; Dwellings completed = dwellings_completed
-      economy     GDP, current prices = gdp_current_prices; GDP volume growth = gdp_volume_growth; GDP per capita =
-                  gdp_per_capita; Inflation (headline) = cpi_annual_rate; Core inflation = core_inflation
-      finance     Average exchange rate (table A) = fx_rate; Average exchange rate (table B) = missing: one value a
-      week,
-                  kept only as clean data; Buy/sell rates (table C) = missing: kept only as clean data; Gold price =
-                  gold_price; NBP reference rate = nbp_reference_rate; General government deficit and debt (EDP) =
-                  gg_debt_gdp; State public debt (PDP) = missing: the series by the national definition is not loaded;
-                  10-year government bond yield = bond_yield_10y; M3 money supply = m3_growth; Real interest rate =
-                  missing: needs a calculated measure
-      labour      Unemployment rate (LFS, ILO) = unemployment_rate; Registered unemployment rate =
-                  registered_unemployment_rate; Employment rate = employment_rate; Average gross wage =
-                  average_gross_wage; Real wage growth = real_wage_growth; Activity rate = activity_rate
-      population  Population = population; Live births = live_births; Deaths = deaths; Natural change = missing: needs a
-                  calculated measure; Total fertility rate (TFR) = total_fertility_rate; Life expectancy at birth =
-                  life_expectancy; Net migration = net_migration; Population density = population_density
+    The list is finished: it waits beside this check and is put in place by the assembly line.
 """
 
 from __future__ import annotations

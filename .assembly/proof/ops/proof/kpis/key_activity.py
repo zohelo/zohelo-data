@@ -1,10 +1,8 @@
 """Scenario check of KPI-012: the monthly figures of industry, construction, shops and business climate are complete.
 
-Written by the architect before the code. The rows of the lists are finished: they wait beside this check and are put in
-place by the assembly line (warehouse/seed_rows/kpi and kpi_measure, subject_economy.csv). What the coder writes:
-
-    warehouse/kpi_rules/key_figures.yaml and first_publisher.yaml: nothing, when the four entries of the domain business
-        have their KPIs and no "lacks", and Eurostat stands first for each of them.
+Written by the architect before the code. Every file of this issue is finished: the lists wait beside this check and are
+put in place by the assembly line, so no model writes any of them. The files of warehouse/semantic_models/kpi were made
+from these lists by "python -m warehouse.semantic".
 
 The values of S-KPI-012-2 were read on 2026-12-27 from Eurostat.
 """
@@ -15,10 +13,8 @@ from ops.proof.cases import Cases
 from ops.proof.key_kpis import equal, figure, first_series, lacks, not_loaded, says, twins, way
 
 PROVES = [
+    "warehouse/semantic_models/kpi/retail_sales.yml",
     "warehouse/seed_rows/kpi/subject_economy.csv",
-    "warehouse/seed_rows/kpi_measure/subject_economy.csv",
-    "warehouse/kpi_rules/key_figures.yaml",
-    "warehouse/kpi_rules/first_publisher.yaml",
 ]
 VALUES = {
     "industrial_production": {"2001-01": 5.5, "2026-09": 4.0, "2026-10": 1.0},

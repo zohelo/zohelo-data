@@ -1,0 +1,119 @@
+# The key figures of docs/domains and the KPI of each, or the reason why there is none (KPI-008,
+# warehouse/kpi_rules/key_figures.py).
+- domain: business
+  figure: Sold production of industry
+  kpi: industrial_production
+- domain: business
+  figure: Construction-assembly output
+  kpi: construction_output
+- domain: business
+  figure: Retail sales
+  kpi: retail_sales
+- domain: business
+  figure: Business climate indicator (koniunktura)
+  kpi: business_climate
+- domain: business
+  figure: Entities in REGON
+  missing: the series is not loaded
+- domain: business
+  figure: Registered VAT taxpayers
+  kpi: vat_whitelist_entries
+- domain: business
+  figure: LEIs of Polish entities
+  kpi: lei_issued
+- domain: business
+  figure: Dwellings completed
+  kpi: dwellings_completed
+- domain: economy
+  figure: GDP, current prices
+  kpi: gdp_current_prices
+- domain: economy
+  figure: GDP volume growth
+  kpi: gdp_volume_growth
+- domain: economy
+  figure: GDP per capita
+  kpi: gdp_per_capita
+- domain: economy
+  figure: Inflation (headline)
+  kpi: cpi_annual_rate
+- domain: economy
+  figure: Core inflation
+  kpi: core_inflation
+- domain: economy
+  figure: GDP growth, quarter on quarter
+  kpi: gdp_qoq_sa
+- domain: finance
+  figure: Average exchange rate (table A)
+  kpi: fx_rate
+- domain: finance
+  figure: Average exchange rate (table B)
+  missing: one value a week, kept only as clean data
+- domain: finance
+  figure: Buy/sell rates (table C)
+  missing: kept only as clean data
+- domain: finance
+  figure: Gold price
+  kpi: gold_price
+- domain: finance
+  figure: NBP reference rate
+  kpi: nbp_reference_rate
+- domain: finance
+  figure: General government deficit and debt (EDP)
+  kpi: gg_debt_gdp
+- domain: finance
+  figure: General government balance
+  kpi: gg_balance_gdp
+- domain: finance
+  figure: State public debt (PDP)
+  missing: the series by the national definition is not loaded
+- domain: finance
+  figure: 10-year government bond yield
+  kpi: bond_yield_10y
+- domain: finance
+  figure: M3 money supply
+  kpi: m3_growth
+- domain: finance
+  figure: Real interest rate
+  kpi: real_interest_rate
+- domain: labour
+  figure: Unemployment rate (LFS, ILO)
+  kpi: unemployment_rate
+- domain: labour
+  figure: Registered unemployment rate
+  kpi: registered_unemployment_rate
+- domain: labour
+  figure: Employment rate
+  kpi: employment_rate
+- domain: labour
+  figure: Average gross wage
+  kpi: average_gross_wage
+- domain: labour
+  figure: Real wage growth
+  kpi: real_wage_growth
+- domain: labour
+  figure: Activity rate
+  kpi: activity_rate
+- domain: population
+  figure: Population
+  kpi: population
+- domain: population
+  figure: Live births
+  kpi: live_births
+- domain: population
+  figure: Deaths
+  kpi: deaths
+- domain: population
+  figure: Natural change
+  missing: needs a calculated measure
+- domain: population
+  figure: Total fertility rate (TFR)
+  kpi: total_fertility_rate
+- domain: population
+  figure: Life expectancy at birth
+  kpi: life_expectancy
+- domain: population
+  figure: Net migration
+  kpi: net_migration
+- domain: population
+  figure: Population density
+  kpi: population_density
