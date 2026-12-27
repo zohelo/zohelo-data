@@ -1,0 +1,21 @@
+diff --git a/docs/research-kit/reading.md b/docs/research-kit/reading.md
+new file mode 100644
+index 00000000..b27678e6
+--- /dev/null
++++ b/docs/research-kit/reading.md
+@@ -0,0 +1,15 @@
++# Reading list: differences between regions
++
++Each entry has its title, year, one sentence and a link.
++
++## Papers
++
++- **Convergence** (1992). Barro and Sala-i-Martin show how to measure whether poorer regions catch up, and find about two percent of the gap a year. https://doi.org/10.1086/261816
++- **Local Indicators of Spatial Association: LISA** (1995). Anselin shows how to find the places where neighbours are alike. https://doi.org/10.1111/j.1538-4632.1995.tb00338.x
++- **Growth in regions** (2014). Gennaioli and others follow more than 1,500 regions of the world and explain why they catch up slowly. https://doi.org/10.1007/s10887-014-9105-9
++- **Regional inequality in Europe: evidence, theory and policy implications** (2018). Iammarino and others describe why some regions of Europe fall behind and what policy can do. https://doi.org/10.1093/jeg/lby021
++
++## Datasets
++
++- **GDP at current market prices by NUTS 2 region** (2026). Eurostat gives the main measure of the first theme for all regions of the European Union. https://ec.europa.eu/eurostat/databrowser/view/nama_10r_2gdp/default/table
++- **Local Data Bank** (2026). Statistics Poland gives thousands of measures for voivodeships, powiats and gminas. https://bdl.stat.gov.pl/bdl/start

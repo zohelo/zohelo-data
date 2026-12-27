@@ -6,8 +6,9 @@ silver.releases. What it relies on:
     the columns     those of today in their order, without kpi_keys
     what is read    only bronze.release_calendar_items; the lists release_kpi and kpi_v2_map are not needed any more, so
                     the store of this check does not have them
-    the readers     topics_json of publishing and the calendar (PUBL-007) read gold.bridge_release_kpi. The field
-                    kpi_keys of the published files calendar.json and topics.json stays; it is not this column
+    the readers     read gold.bridge_release_kpi: topic_daily.sql (TOPIC-001) and publishing (PUBL-007). Publishing adds
+                    a field kpi_keys made from it to the rows of the releases, so its programs and the published files
+                    calendar.json and topics.json still have that name; it is not this column
 """
 
 from __future__ import annotations
@@ -86,16 +87,12 @@ def compared(rows: list[dict[str, Any]]) -> str:
 
 
 def in_python(path: Path) -> list[str]:
-    """The places of a program that read the old column: a query of the table, or a loop over its rows."""
+    """The queries of a program that ask the clean table for the old column."""
     found = []
     for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
         text = node.value if isinstance(node, ast.Constant) and isinstance(node.value, str) else ""
-        if "kpi_keys" in text and re.search(r"\b(from|join)\s+(silver\.)?releases\b", text, re.IGNORECASE):
+        if "kpi_keys" in text and re.search(r"\b(from|join)\s+silver\.releases\b", text, re.IGNORECASE):
             found.append(f"{path.name}:{node.lineno}")
-        if isinstance(node, ast.For) and "silver" in ast.unparse(node.iter):
-            for part in ast.walk(node):
-                if isinstance(part, ast.Subscript) and ast.unparse(part) == f"{ast.unparse(node.target)}['kpi_keys']":
-                    found.append(f"{path.name}:{part.lineno}")
     return found
 
 

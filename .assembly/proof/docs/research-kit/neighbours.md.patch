@@ -1,0 +1,38 @@
+diff --git a/docs/research-kit/neighbours.md b/docs/research-kit/neighbours.md
+new file mode 100644
+index 00000000..4616d02a
+--- /dev/null
++++ b/docs/research-kit/neighbours.md
+@@ -0,0 +1,32 @@
++# Neighbours
++
++`06_published/kit/neighbours.csv` lists for every voivodeship, powiat and gmina its neighbours of the same level. The
++step `kit.neighbours` makes it once a month from `gold.geo_neighbour` (boundaries of the PRG register).
++
++| column | meaning |
++|---|---|
++| area | the area, `TERC:<code>` |
++| neighbour | its neighbour; empty for an area that has none |
++| level | `wojewodztwo`, `powiat` or `gmina` |
++| border_km | length of the shared border in km, one decimal; 0 when they touch only in a corner |
++| touch | `line`, `corner`, or `none` for an area without a neighbour |
++
++Every pair stands in the file twice, once in each direction.
++
++There are two ways to count neighbours. They differ in few places, but say in a paper which one you used.
++
++## By a shared line
++
++Two areas are neighbours when they share a piece of border, however short. The books call it rook, after the piece of
++chess. Take the rows with `touch` equal to `line`.
++
++For example, four fields that meet in one point, like the squares of a chessboard: the upper left one has two
++neighbours, the one on its right and the one below it.
++
++## By a line or a corner
++
++Two areas are neighbours when they touch at all. The books call it queen. Take the rows with `touch` equal to `line`
++and those with `corner`.
++
++For example, the same four fields: the upper left one has three neighbours, because the lower right one touches it in
++the corner.

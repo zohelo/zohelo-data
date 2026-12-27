@@ -1,0 +1,34 @@
+diff --git a/docs/research-kit/trend.md b/docs/research-kit/trend.md
+new file mode 100644
+index 00000000..3b8388a5
+--- /dev/null
++++ b/docs/research-kit/trend.md
+@@ -0,0 +1,28 @@
++# Trend without the season
++
++    python -m warehouse.kit.trend kit.zip wages PL
++
++The last word, the area, is needed only when the file has more than one.
++
++## Question
++
++Does a series rise, fall or stay, when what repeats every year is taken out?
++
++## Method
++
++The trend is the mean over a whole year around each period. The season is what is left on average in each month or
++quarter, set so that it adds up to zero over a year. The change is the slope of a straight line through the values
++without the season. When it is not larger than twice its own error, the answer is "stays".
++
++## Data
++
++One monthly or quarterly variable of a kit file, for one area, without holes, over at least three full years.
++
++## Limits
++
++One straight line stands for the whole time, so a turn in the middle is not seen: look at the picture first. The season
++is taken as the same in every year. A strike, a pandemic or a new definition looks like a part of the trend.
++
++## Result
++
++The program answers with one sentence such as "rises by 1.0 a month".
