@@ -25,7 +25,7 @@ Written by the architect before the code. The parts:
                              decimal: 0 %, 2.1 %, and "under 0.1 %" for a share above 0 that would be shown as 0. A column
                              without the number has an empty cell. Numbers stand to the right.
 */
-import { BROKEN, Cases, mount, once, plain } from "../browser.mjs";
+import { barriers, BROKEN, Cases, mount, once, plain } from "../browser.mjs";
 
 const PROVES = ["portal/app/src/tablepage/*", "portal/app/functions/api/table.js"];
 
@@ -113,4 +113,5 @@ await cases.same("S-PORT-018-4", "a step that is opened leads to its page", asyn
 }, ["/table/silver.dbw", "/source/gus_bdl"]);
 await cases.same("S-PORT-018-4", "the whole list cannot be read", async () => (await visit({ [CATALOGUE]: BROKEN })).says("The table could not be read."), true);
 
+await cases.same("S-PORT-018-1", "everyone can use it: no barrier that a script finds, one <main> around the page", async () => barriers(await first()), []);
 await cases.end();

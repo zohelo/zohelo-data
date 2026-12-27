@@ -22,7 +22,7 @@ Written by the architect before the code. The parts:
       no file                 No report yet
       not readable            <Message what="The report could not be read." ...> with "Try again"
 */
-import { BROKEN, Cases, mount, once, plain } from "../browser.mjs";
+import { barriers, BROKEN, Cases, mount, once, plain } from "../browser.mjs";
 
 const PROVES = ["portal/app/src/health/cost/*", "portal/app/functions/api/cost.js"];
 
@@ -69,4 +69,5 @@ await cases.same("S-PORT-017-3", "both are there, with the note", async () => {
   return [text.includes(line), ["410,000", "470,000", "our count is 13 percent lower"].filter((w) => !text.includes(w))];
 }, [false, []]);
 
+await cases.same("S-PORT-017-1", "everyone can use it: no barrier that a script finds, one <main> around the page", async () => barriers(await first()), []);
 await cases.end();

@@ -17,8 +17,8 @@ What the scenario checks of the screens share. It stands directly in the folder 
              stands one second after `now` and moves only by clock.runFor(ms).
   visit      the address to open.
 
-Both give { page, address, requests, errors, text(), close() }: page is the one of Playwright, requests are the addresses
-that were asked for, text() is everything that can be read, with single spaces.
+Both give { page, address, requests, strangers, errors, text(), close() }: page is the one of Playwright, requests are the
+addresses that were asked for, strangers those of other servers, which are refused, text() is everything that can be read, with single spaces.
 */
 import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -28,6 +28,7 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, extname, join, relative } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { brotliDecompressSync } from "node:zlib";
 
 export const APP = fileURLToPath(new URL("..", import.meta.url));
 export const ROOT = fileURLToPath(new URL("../../..", import.meta.url));
@@ -199,9 +200,9 @@ import { ThemeProvider } from "@/components/theme/theme-provider";
 import Page, { page } from "@/${page.replace(/^src\//, "").replace(/\.tsx$/, "")}";
 const Other = () => { const at = useLocation(); return <p data-other>{"opened " + at.pathname + at.search}</p>; };
 createRoot(document.getElementById("root")!).render(
-  <BrowserRouter><ThemeProvider defaultTheme="light" storageKey="vite-ui-theme"><main><Routes>
+  <BrowserRouter><ThemeProvider defaultTheme="light" storageKey="vite-ui-theme"><div><Routes>
     <Route path={page.address} element={<Page />} /><Route path="*" element={<Other />} />
-  </Routes></main></ThemeProvider></BrowserRouter>
+  </Routes></div></ThemeProvider></BrowserRouter>
 );`;
 
 /** Builds a page or a program text into a folder of its own. */
@@ -236,7 +237,10 @@ async function bundle(entry, texts, extra, only) {
   return out;
 }
 
-/** The whole portal, built once for the same program files. */
+/** The extensions of DuckDB that a build asks for: Parquet is the real one, any other only says its address. */
+export const extension = (path) => (path.endsWith("/parquet.duckdb_extension.wasm") ? brotliDecompressSync(readFileSync(join(ROOT, "ops/proof/samples/duckdb/parquet.duckdb_extension.wasm.br"))) : Buffer.from(`stand-in of ${path}`));
+
+/** The whole portal, built once for the same program files. From PORT-013 on a build asks DUCK_UI_DUCKDB_EXTENSIONS_URL for extensions. */
 export async function built(env = {}) {
   await ready();
   const { build, loadConfigFromFile } = await load("vite");
@@ -247,7 +251,9 @@ export async function built(env = {}) {
   if (existsSync(join(out, "index.html"))) return out;
   const made = mkdtempSync(join(tmpdir(), "portal-new-"));
   const before = { ...process.env };
-  Object.assign(process.env, { DUCK_UI_BASEPATH: "/", DUCK_UI_R2_API_BASE: "/api", ...env });
+  const shop = createServer((incoming, outgoing) => outgoing.writeHead(200).end(extension(incoming.url)));
+  await new Promise((done) => shop.listen(0, "127.0.0.1", done));
+  Object.assign(process.env, { DUCK_UI_BASEPATH: "/", DUCK_UI_R2_API_BASE: "/api", DUCK_UI_DUCKDB_EXTENSIONS_URL: `http://127.0.0.1:${shop.address().port}`, ...env });
   try {
     const { config } = await loadConfigFromFile({ command: "build", mode: "production" }, join(APP, "vite.config.ts"));
     await build({ ...config, root: APP, configFile: false, logLevel: "silent", build: { ...config.build, outDir: made, emptyOutDir: true, minify: false, reportCompressedSize: false } });
@@ -256,6 +262,7 @@ export async function built(env = {}) {
     throw new Error(`the portal cannot be built: ${error.message.replaceAll(APP, "")}`, { cause: error });
   } finally {
     process.env = before;
+    shop.close();
   }
   mkdirSync(dirname(out), { recursive: true });
   if (existsSync(out)) rmSync(out, { recursive: true });
@@ -330,12 +337,28 @@ function functionFor(path) {
   return rest ? { file: join(PAGES, parts[0], rest), params: { [rest.slice(2, -5)]: parts.slice(1) } } : undefined;
 }
 
+const packed = {};
+const storages = new WeakMap();
+/** A function with all that it takes, loaded once for every storage: what it keeps in memory belongs to one server. */
+async function functionOf(file, storage) {
+  if (!storages.has(storage)) storages.set(storage, storages.count = (storages.count ?? 0) + 1);
+  packed[file] ??= (async () => {
+    const { rollup } = await load("rollup");
+    const out = join(mkdtempSync(join(tmpdir(), "function-")), "function.mjs");
+    opened.push(async () => rmSync(dirname(out), { recursive: true, force: true }));
+    const made = await rollup({ input: file, external: (id) => !/^[./]/.test(id), logLevel: "silent" });
+    await made.write({ file: out, format: "es", inlineDynamicImports: true });
+    return pathToFileURL(out).href;
+  })();
+  return import(`${await packed[file]}?storage=${storages.get(storage)}`);
+}
+
 /** What the server of the portal answers to one request, behind the door. */
 export async function ask(path, storage, init = {}, asked = []) {
   const url = new URL(path, "https://data.zohelo.com");
   const found = functionFor(url.pathname);
   if (!found) return new Response("no function for this address", { status: 404 });
-  const module = await import(`${pathToFileURL(found.file).href}?${statSync(found.file).mtimeMs}`);
+  const module = await functionOf(found.file, storage);
   const request = new Request(url, { ...init, headers: { "cf-access-authenticated-user-email": "owner@example.com", ...init.headers } });
   const method = `onRequest${request.method[0]}${request.method.slice(1).toLowerCase()}`;
   const handler = module[method] ?? (request.method === "HEAD" ? module.onRequestGet : undefined) ?? module.onRequest;
@@ -378,6 +401,8 @@ async function serve(folder, storage, answers, headers = {}) {
 }
 
 const browsers = {};
+/** What an engine was started with, for a program that starts it by itself. */
+export const launched = {};
 /** Chromium, Firefox or WebKit; Chromium also as the Chrome of this machine. */
 export async function browser(engine = "chromium") {
   browsers[engine] ??= (async () => {
@@ -389,6 +414,7 @@ export async function browser(engine = "chromium") {
     for (const more of tries) {
       try {
         const made = await type.launch({ ...args, ...more });
+        launched[engine] = { ...args, ...more };
         opened.push(() => made.close());
         return made;
       } catch (error) {
@@ -411,6 +437,13 @@ export async function open(server, { visit = "/", now, stopped, width = 1280, he
   const made = await browser(engine);
   const context = given ?? (await made.newContext({ viewport: { width, height }, locale: "en-GB", timezoneId: "Europe/Warsaw", colorScheme: dark ? "dark" : "light", reducedMotion: "reduce", ...(engine && engine !== "chromium" ? {} : { permissions: ["clipboard-read", "clipboard-write"] }) }));
   if (!given) opened.push(() => context.close());
+  // Nothing comes from the internet: a request to another server is written down and refused.
+  const strangers = [];
+  if (!given)
+    await context.route(
+      (url) => /^https?:$/.test(url.protocol) && url.hostname !== "localhost",
+      (route) => (strangers.push(route.request().url()), route.abort())
+    );
   const page = await context.newPage();
   pages.add(page);
   page.on("close", () => pages.delete(page));
@@ -424,6 +457,7 @@ export async function open(server, { visit = "/", now, stopped, width = 1280, he
     page,
     context,
     errors,
+    strangers,
     clock: page.clock,
     ...server,
     text: async () => plain(await page.locator("body").innerText()),
@@ -453,6 +487,19 @@ export async function portal({ files = fileList(), landing, answers, env, header
   const out = await built(build);
   const again = async (other = {}) => open(await serve(out, { files: other.files ?? files, landing: other.landing ?? landing, env: other.env ?? env }, other.answers ?? answers, other.headers ?? headers), { ...how, ...other });
   return Object.assign(await again(), { again, folder: out });
+}
+
+/**
+ * What keeps people from using a page (PORT-014): the rules of WCAG 2.2 A and AA that a script can check, and a page whose
+ * outermost element is not one <main>. Nothing found: [].
+ */
+export async function barriers({ page }) {
+  await page.evaluate(readFileSync(need.resolve("axe-core/axe.min.js"), "utf8"));
+  return page.evaluate(async (tags) => {
+    const { violations } = await window.axe.run(document, { runOnly: tags });
+    const mains = document.querySelectorAll("main").length;
+    return [...violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.html.slice(0, 90)).join(" and ")}`), ...(mains === 1 ? [] : [`${mains} elements <main>`])];
+  }, ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]);
 }
 
 const LANDING_BUCKET = "zohelo-landing-prod";

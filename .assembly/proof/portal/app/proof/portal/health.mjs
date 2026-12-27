@@ -27,7 +27,7 @@ Written by the architect before the code. The parts:
       The page asks again every 5 minutes and looks at the age every minute. It keeps the time of the last state in the
       browser (localStorage). When the state is not known, no source is shown as good: the parts say Not known.
 */
-import { BROKEN, Cases, cutOff, mount, once, plain } from "../browser.mjs";
+import { barriers, BROKEN, Cases, cutOff, mount, once, plain } from "../browser.mjs";
 
 const PROVES = ["portal/app/src/health/*", "portal/app/functions/api/health.js"];
 
@@ -145,4 +145,5 @@ await cases.same("S-PORT-003-6", "360 x 740 => verdict visible, no sideways scro
   return { visible: y >= 0 && y + height <= 740, cut: await cutOff(screen.page), "a table to scroll sideways": own };
 }, { visible: true, cut: [], "a table to scroll sideways": false });
 
+await cases.same("S-PORT-003-1", "everyone can use it: no barrier that a script finds, one <main> around the page", async () => barriers(await first()), []);
 await cases.end();
