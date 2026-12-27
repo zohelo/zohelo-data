@@ -3,12 +3,12 @@
 Written by the architect before the code. warehouse/models/gold/kpi/bridge_release_kpi.sql gives gold.bridge_release_kpi
 with two columns, release_id and kpi_key, one row for each pair. It reads silver.releases and the lists release_kpi (by
 title) and kpi_v2_map (Eurostat, by dataset code) with the same two rules as warehouse/models/silver/release_calendars/
-releases.sql, and never the old column kpi_keys. releases.sql stays as it is.
+releases.sql, and never the old column kpi_keys. releases.sql stays as it is until CLEAN-007 takes that column away;
+this check does not read it either, so that it holds before and after.
 
 Beside it _bridge_release_kpi.yml holds the description, "config: {meta: {table_type: bridge, rows_at_most: 100000}}",
-not_null for both columns and unique for "release_id || '|' || kpi_key". No test that points to the list kpi: the
-keys are
-those of release_kpi and kpi_v2_map.
+not_null for both columns and unique for "release_id || '|' || kpi_key". No test that points to the list kpi: the keys
+are those of release_kpi and kpi_v2_map.
 """
 
 from __future__ import annotations
@@ -35,6 +35,14 @@ RELEASES = (
     ("eurostat", "2026-12-16", "Industrial production in the euro area", "STS_INPR_M,STS_INPR_Q"),
     ("eurostat", "2026-12-17", "Young people without work", "UNE_RT_M"),
     ("ecb", "2026-12-20", "Industrial production in the euro area", "STS_INPR_M"),
+)
+OLD = (  # the KPIs of each release as the old column has them
+    ["cpi_annual_rate"],
+    ["avg_wage", "employment_enterprise"],
+    [],
+    ["industrial_production"],
+    ["youth_unemployment"],
+    [],
 )
 NAMES = "releases bridge_release_kpi"
 LISTS = {"release_kpi": "warehouse/seeds/release_kpi.csv", "kpi_v2_map": "warehouse/seed_rows/kpi_v2_map/*.csv"}
@@ -70,10 +78,13 @@ def in_words(found: list[str]) -> str:
 
 
 def differences(store: Store) -> str:
-    """The new table against the old column."""
-    old = {f"{r['publisher']}: {r['title']}": r["kpi_keys"].split(";") for r in store.rows("silver.releases")}
+    """The new table against what the old column says about the same releases."""
     new = keys(store)
-    wrong = [name for name in old if sorted(filter(None, old[name])) != new[name]]
+    wrong = [
+        f"{publisher}: {title}"
+        for (publisher, _, title, _), said in zip(RELEASES, OLD, strict=True)
+        if new[f"{publisher}: {title}"] != said
+    ]
     return f"{len(wrong)} differences"
 
 
@@ -112,7 +123,7 @@ def main() -> int:
         cases.same("S-KPI-015-2", "all releases", found=lambda: differences(store), expected="0 differences")
     cases.same(
         "S-KPI-015-2",
-        "the old column is not read, so that it can go later",
+        "the old column is not read",
         found=lambda: "kpi_keys" in re.sub(r"\{#.*?#\}|--[^\n]*", "", MODEL.read_text(encoding="utf-8"), flags=re.S),
         expected=False,
     )
