@@ -1,10 +1,12 @@
 # Why we may hold data about persons, and which fields are removed before a file is stored (ACCESS-003).
 # persons_removed: names of columns (CSV) or keys at any depth (JSON). A name with "?" at the end may be missing in a
 # file; every other one must be found, or the file is not stored. persons_kept: names of persons that stay.
+# persons_files: patterns for the names of the files with persons (FETCH-021); without the line every file has them.
 sejm:
   persons_reason: Members of parliament hold public office; their names, clubs and votes belong to the office.
-  persons_removed: [birthDate, birthLocation, educationLevel, email, "profession?", "secondName?", "waiverDesc?"]
+  persons_removed: [birthDate, birthLocation, educationLevel, "email?", "profession?", "secondName?", "waiverDesc?"]
   persons_kept: [firstName, lastName]
+  persons_files: ["term*_members"]
 senat:
   persons_reason: Senators hold public office; their names, clubs and votes belong to the office.
   persons_removed: []
