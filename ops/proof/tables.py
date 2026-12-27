@@ -16,6 +16,7 @@ from typing import Any
 
 import pyarrow as pa
 
+from ingestion.common.r2 import catalog
 from ops.proof.store import Store
 
 TYPES = {
@@ -51,4 +52,6 @@ def fill(store: Store, table: str, columns: str, rows: Iterable[dict[str, Any]] 
         if unknown := set(row) - set(words) - set(added):
             raise ValueError(f"{table} has no column {sorted(unknown)}")
         filled.append({**added, **{name: _value(words.get(name, "text"), value) for name, value in row.items()}})
-    store.put(table, filled, schema)
+    store.put(table, filled or [dict.fromkeys(schema.names)], schema)
+    if not filled:  # DuckDB cannot read a table whose only part is empty, so the one row goes again
+        catalog().load_table(table).delete()
