@@ -23,5 +23,5 @@ def light_file(entries: list[dict[str, Any]], steps: list[tuple[str, str]], made
       "reads" (from CAT-009 on): a sentence for the page, "0 reads in 90 days".
     column: "name" ("gold.fact_prices_monthly.value"), "table" ("gold.fact_prices_monthly"), "type" ("text", "number",
       "date", "time", "yes or no"), "empty": the share of empty values, 0 to 1. The columns stand in their order.
-    kpi: "sources", the names of its sources; "status"; "reads" (from CAT-009 on): "7 reads in 90 days: explorer 5, program
-      2; files: not counted"."""
+    kpi: "sources", the names of its sources; "status"; "reads" (from CAT-009 on): "7 reads in 90 days: explorer 5,
+      program 2; files: not counted"."""

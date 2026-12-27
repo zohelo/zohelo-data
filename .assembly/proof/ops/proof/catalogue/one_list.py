@@ -154,7 +154,9 @@ def main() -> int:
         found=lambda: differences() if gone else "publish() is still there",
         expected="0 differences",
     )
-    cases.same("S-CAT-010-3", "imports", found=loads, expected="0 errors")
+    cases.same(
+        "S-CAT-010-3", "imports", found=lambda: loads() if gone else "publish() is still there", expected="0 errors"
+    )
     return cases.end()
 
 
