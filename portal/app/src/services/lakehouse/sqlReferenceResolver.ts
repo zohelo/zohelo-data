@@ -116,3 +116,21 @@ export const resolvePublishedTableReferences = async (
 
   return [...selected.values()];
 };
+
+export function publishedRowCount(
+  relation: string,
+  tables: readonly { layer: string; table_name: string; row_count?: number }[]
+): number | null {
+  const match = /^"((?:[^"]|"")+)"\."((?:[^"]|"")+)"$/.exec(relation.trim());
+  if (!match) return null;
+  const layer = match[1].replace(/""/g, '"');
+  const tableName = match[2].replace(/""/g, '"');
+  const found = tables.find(
+    (table) =>
+      table.layer === layer &&
+      table.table_name === tableName &&
+      typeof table.row_count === "number" &&
+      Number.isFinite(table.row_count)
+  );
+  return found?.row_count ?? null;
+}
