@@ -57,6 +57,9 @@ schedule still fires while paused, so a run may fail with `Unauthorized` inside 
 and open an `alert` issue: close it with the note "rotation window" once that source's next
 run is green.
 
+**Steps with a time of their own.** Every hour at :20 the job `due` of `ops.yml` starts the steps whose time has come
+(`when:` in a `steps.yaml`, `ops/runs/due.py`), as soon as that program exists. Such a step needs no row in the table below.
+
 **Schedule table.** `ops.yml` also runs on `schedule`. Its first job `resolve` picks the script and
 arguments: for a manual dispatch the inputs, for a scheduled run the row of a `case "$CRON"` table that
 matches the cron (an unknown cron fails the run, so no schedule can silently run another schedule's

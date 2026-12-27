@@ -99,3 +99,49 @@ jobs:
         run: |
           set -euo pipefail
           gh release create "portal-$(date -u +%Y%m%d-%H%M)" --target "$GITHUB_SHA" --title "data.zohelo.com $(date -u +%Y-%m-%d)" --generate-notes
+
+  # The steps with "when: after a deploy" in the steps.yaml files (OPER-015, OPER-016); a failure opens an alert.
+  after-deploy:
+    needs: deploy
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      issues: write
+    env:
+      PYTHONPATH: .
+      # zohelo organisation credentials, under the same names in the code.
+      PLATFORM_ACCOUNT_ID: ${{ vars.PLATFORM_ACCOUNT_ID }}
+      STORAGE_LAKEHOUSE_CATALOG_WRITE_TOKEN: ${{ secrets.STORAGE_LAKEHOUSE_CATALOG_WRITE_TOKEN }}
+      STORAGE_LAKEHOUSE_CATALOG_URL: ${{ vars.STORAGE_LAKEHOUSE_CATALOG_URL }}
+      STORAGE_LAKEHOUSE_CATALOG_NAME: ${{ vars.STORAGE_LAKEHOUSE_CATALOG_NAME }}
+      STORAGE_WRITE_ACCESS_KEY: ${{ secrets.STORAGE_WRITE_ACCESS_KEY }}
+      STORAGE_WRITE_SECRET_KEY: ${{ secrets.STORAGE_WRITE_SECRET_KEY }}
+      STORAGE_ENDPOINT_URL: ${{ vars.STORAGE_ENDPOINT_URL }}
+      STORAGE_LANDING_BUCKET_NAME: ${{ vars.STORAGE_LANDING_BUCKET_NAME }}
+      STORAGE_LAKEHOUSE_BUCKET_NAME: ${{ vars.STORAGE_LAKEHOUSE_BUCKET_NAME }}
+      # R2 Data Catalog budget (#3695): the owner's repository variable lifts the cycle threshold.
+      CATALOG_BUDGET_OVERRIDE: ${{ vars.CATALOG_BUDGET_OVERRIDE }}
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version-file: .python-version
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Steps after a deploy
+        run: |
+          set -euo pipefail
+          [ -f ops/runs/due.py ] || exit 0
+          python -m pip install --quiet --require-hashes -r requirements.txt
+          python -m ops.runs.due "after a deploy"
+      - name: Open or update the alert issue
+        if: failure()
+        env:
+          RUN_SOURCE: ops
+          RUN_NAME: after a deploy
+        run: python -m ops.notify_failure

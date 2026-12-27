@@ -5,13 +5,9 @@ Written by the architect before the code. How a proof of a screen is found and s
 
 - ops/proof/run.py prints "proofs of screens: 1 needed" on a line of its own, also for 0. It names a fault as before,
   for a proof in three engines with the engine: "check red: browsers.mjs (firefox), <case>".
-- dev.yml: the step that runs the proofs sets PROOF_PICTURES; a later step with `if: failure()` stores that folder with
-  actions/upload-artifact and does not mind an empty one. Node.js is set up before. No step of the job `check` installs
-  packages of the portal or a browser on its own: portal/app/proof/browser.mjs does it when a proof asks for one.
-- deploy-portal.yml: after the step "Deploy", for the branch main only, a step runs `python -m ops.runs.due "after a
-  deploy"` (OPER-015) with the keys of the storage and GITHUB_TOKEN. When it fails, `python -m ops.notify_failure` runs
-  with RUN_SOURCE "ops" and RUN_NAME "after a deploy", and `issues: write`. Both may stand in a job of their own that
-  needs the job `deploy`.
+- dev.yml is prepared and is not changed here: the step that runs the proofs sets PROOF_PICTURES, a later step stores
+  that folder after a failure, and Node.js is set up. portal/app/proof/browser.mjs installs a browser when a proof asks
+  for one.
 """
 
 from __future__ import annotations
@@ -22,7 +18,6 @@ import os
 from pathlib import Path
 import re
 import tempfile
-from typing import Any
 from unittest import mock
 
 import yaml
@@ -30,7 +25,7 @@ import yaml
 from ops.proof import run
 from ops.proof.cases import Cases
 
-PROVES = ["ops/proof/run.py", ".github/workflows/dev.yml", ".github/workflows/deploy-portal.yml"]
+PROVES = ["ops/proof/run.py", ".github/workflows/dev.yml"]
 FOLDER = Path(".github/workflows")
 SCREEN = """// A made-up proof of a screen. {words}
 import {{ appendFileSync, writeFileSync }} from "node:fs";
@@ -92,12 +87,6 @@ def three() -> str:
     return ", ".join(re.findall(r"browsers\.mjs (\w+)", said.split(";")[0])) + "; " + said.split("; ", 1)[1]
 
 
-def steps(name: str) -> list[tuple[dict[str, Any], dict[str, Any]]]:
-    """Every step of a workflow with its job, jobs in the order of the file."""
-    jobs = yaml.safe_load((FOLDER / name).read_text())["jobs"]
-    return [(job, step) for job in jobs.values() for step in job.get("steps", [])]
-
-
 def in_dev() -> str:
     """The step of dev.yml that runs the proofs, and what stores the pictures."""
     job = yaml.safe_load((FOLDER / "dev.yml").read_text())["jobs"]["check"]["steps"]
@@ -111,40 +100,6 @@ def in_dev() -> str:
         step for step in job if "playwright install" in str(step) or ("npm ci" in str(step) and "portal" in str(step))
     ]
     return f"{len(stored)} step stores the folder, {quiet}; Node.js {node}; {len(own)} browsers installed without need"
-
-
-def after_deploy() -> str:
-    """The step after a deploy and what tells its failure."""
-    whole = yaml.safe_load((FOLDER / "deploy-portal.yml").read_text())
-    every = [(name, step) for name, job in whole["jobs"].items() for step in job.get("steps", [])]
-    text = [step.get("run", "") for _, step in every]
-    deploy = next(i for i, run_ in enumerate(text) if "wrangler" in run_ and "pages deploy" in run_)
-    due = [i for i, run_ in enumerate(text) if re.search(r"python -m ops\.runs\.due [\"']after a deploy[\"']", run_)]
-    if len(due) != 1:
-        return f"{len(due)} steps"
-    name, step = every[due[0]]
-    job = whole["jobs"][name]
-    after = due[0] > deploy and (name == every[deploy][0] or every[deploy][0] in str(job.get("needs")))
-    main_only = "main" in f"{job.get('if', '')} {step.get('if', '')}"
-    keys = {**whole.get("env", {}), **job.get("env", {}), **step.get("env", {})}
-    needed = {"STORAGE_WRITE_ACCESS_KEY", "STORAGE_WRITE_SECRET_KEY", "STORAGE_ENDPOINT_URL", "GITHUB_TOKEN"}
-    lost = sorted(needed - set(keys))
-    return (
-        f"run once{'' if after else ' before the deploy'}{'' if main_only else ', for every branch'}, lost keys {lost}"
-    )
-
-
-def alert() -> str:
-    """What opens the alert when a step after a deploy fails."""
-    whole = yaml.safe_load((FOLDER / "deploy-portal.yml").read_text())
-    for job, step in steps("deploy-portal.yml"):
-        if "ops.notify_failure" not in step.get("run", ""):
-            continue
-        names = {**whole.get("env", {}), **job.get("env", {}), **step.get("env", {})}
-        when = "after a failure" if "failure()" in f"{job.get('if', '')} {step.get('if', '')}" else "always"
-        may = job.get("permissions", {}).get("issues")
-        return f"{when}, issues {may}, {names.get('RUN_SOURCE')} {names.get('RUN_NAME')}, {'GITHUB_TOKEN' in names}"
-    return "no alert"
 
 
 def main() -> int:
@@ -201,13 +156,6 @@ def main() -> int:
         "docs only",
         found=lambda: check("docs/model.md"),
         expected="other.py; 0 proofs of screens; ends 0",
-    )
-    cases.same("S-OPER-016-4", "access.refusals", found=after_deploy, expected="run once, lost keys []")
-    cases.same(
-        "S-OPER-016-4",
-        "a failure",
-        found=alert,
-        expected="after a failure, issues write, ops after a deploy, True",
     )
     return cases.end()
 

@@ -60,7 +60,10 @@ runs:
         BUDGET_MINUTES: ${{ inputs.budget-minutes }}
         CONTINUE_ON_BUDGET: ${{ inputs.continue-on-budget }}
         DUCKDB_TEMP_DIRECTORY: /mnt/duckdb_tmp
+        # ingestion/common/report.py keeps what the run says here, for the record of the run (OPER-004)
+        RUN_FACTS: ${{ runner.temp }}/run_facts.jsonl
       run: |
+        echo "RUN_START=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_ENV"
         sudo mkdir -p "$DUCKDB_TEMP_DIRECTORY" && sudo chown "$(id -u)" "$DUCKDB_TEMP_DIRECTORY"
         # The sampler's stdout carries its live annotations (a killed runner skips the report below).
         python -m ops.runner_resources sample "$RUNNER_TEMP/runner_resources.log" \
@@ -85,3 +88,19 @@ runs:
       env:
         PYTHONPATH: .
       run: python -m ops.runner_resources report "$RUNNER_TEMP/runner_resources.log"
+    # One small file about the run, also after a failure or a stop (OPER-004). It never changes the result of the run.
+    - name: Record of the run
+      if: always()
+      shell: bash
+      env:
+        PYTHONPATH: .
+        SOURCE: ${{ inputs.source }}
+        ACTIVITY: ${{ inputs.activity }}
+        JOB_INDEX: ${{ inputs.job-index }}
+        PARALLEL_JOBS: ${{ inputs.parallel-jobs }}
+        JOB_STATUS: ${{ job.status }}
+        RUN_FACTS: ${{ runner.temp }}/run_facts.jsonl
+      run: |
+        if [ -f ops/runs/record.py ]; then
+          python -m ops.runs.record || echo "::warning title=record not written::ops/runs/record.py broke off"
+        fi
