@@ -1,0 +1,16 @@
+diff --git a/docs/gold-coverage.md b/docs/gold-coverage.md
+index 6d26cb3..d03f5f0 100644
+--- a/docs/gold-coverage.md
++++ b/docs/gold-coverage.md
+@@ -13,6 +13,11 @@ them. Register and reference sources (GLEIF, MF white list, TERYT, PRG) hold ent
+ observations: for them coverage means every loaded entity is in a Gold dimension or entity table,
+ keyed by its official identifier, and no observation is invented.
+ 
++Gold holds four kinds of tables and nothing else: facts (`fact_<subject>[_<part>][_<frequency>]`), shared
++dimensions (`dim_<name>`), dimensions of one source (`dim_<source>_<name>`) and bridges (`bridge_<from>_<to>`).
++There is no list of exceptions any more. The check of a pull request refuses any other table and names the four
++kinds; code lists, catalogue tables and working tables stand in the groups `meta` and `gold_stage`.
++
+ ## Sizes the design rests on
+ 
+ Hand activation (`poc_*_blocks()` macros, filters in `poc_src_*.py`) does not scale to the about

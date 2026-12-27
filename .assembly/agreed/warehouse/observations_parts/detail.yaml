@@ -1,0 +1,274 @@
+# At which detail each source with statistics is loaded into Gold, in four directions (FACTS-011). Read by detail.py.
+# A plain word: the finest detail this repository knows the publisher to give is loaded. Otherwise four words:
+#   {loaded: <word>, offered: <finer word>, why: <the reason>, lost: <what a reader cannot find in Gold>}
+# "none": the source has no such direction. The finest detail of any table of the source counts.
+sources:
+  bis:
+    area: country
+    period: month
+    sex: none
+    age: none
+  cez_ari:
+    area: powiat
+    period: week
+    sex: none
+    age: age groups
+  cez_care_reports:
+    area: powiat
+    period: year
+    sex: none
+    age: age groups
+  ecb:
+    area: country
+    period: day
+    sex: none
+    age: none
+  eea:
+    area: country
+    period: year
+    sex: none
+    age: none
+  entsog:
+    area: country
+    period:
+      loaded: day
+      offered: hour
+      why: only the daily flows are asked for (docs/sources/entsog.md, Left out)
+      lost: the course of a day
+    sex: none
+    age: none
+  eurostat:
+    area: NUTS 3
+    period: day
+    sex: women and men
+    age: single years
+  faostat:
+    area: country
+    period: year
+    sex: none
+    age: none
+  gddkia_gpr:
+    area:
+      loaded: voivodeship
+      offered: road section
+      why: the area of a value is a unit of the country, and a road section is none
+      lost: the traffic on a single section; it is in the clean table
+    period: year
+    sex: none
+    age: none
+  gdelt:
+    area: country
+    period: day
+    sex: none
+    age: none
+  gus_bdl:
+    area: gmina
+    period: month
+    sex: women and men
+    age: age groups
+  gus_dbw:
+    area:
+      loaded: powiat
+      offered: gmina
+      why: the publisher gives gminas and towns by name without a code, so they stay without an area
+      lost: the area of every value for a gmina, a town or a district; the value itself is kept
+    period: month
+    sex: women and men
+    age: age groups
+  gus_psr2020:
+    area: voivodeship
+    period: year
+    sex: none
+    age: none
+  ilostat:
+    area: country
+    period: month
+    sex: women and men
+    age: age groups
+  kgpsp_interventions:
+    area:
+      loaded: voivodeship
+      offered: gmina
+      why: the files up to 2022 are read by voivodeship, so the series stay the same
+      lost: the numbers of powiats and gminas; the gmina rows from 2023 are in the clean table
+    period: year
+    sex: none
+    age: none
+  knf_banking:
+    area: country
+    period: month
+    sex: none
+    age: none
+  kowr_markets:
+    area: country
+    period: day
+    sex: none
+    age: none
+  mf_jst_budgets:
+    area:
+      loaded: country
+      offered: single local government
+      why: >-
+        only the summaries by type of unit are loaded, not the reports of single units (Rb27S, Rb28S, RbNDS
+        and others)
+      lost: the budget of a single gmina, powiat or voivodeship
+    period: quarter
+    sex: none
+    age: none
+  mf_public_debt:
+    area: country
+    period: quarter
+    sex: none
+    age: none
+  mf_state_budget:
+    area: country
+    period: month
+    sex: none
+    age: none
+  mf_treasury_debt:
+    area: country
+    period: month
+    sex: none
+    age: none
+  nbp:
+    area: no area
+    period: day
+    sex: none
+    age: none
+  nbp_bop:
+    area: country
+    period: month
+    sex: none
+    age: none
+  nbp_monetary:
+    area: country
+    period: month
+    sex: none
+    age: none
+  nfz_services:
+    area: voivodeship
+    period: half-year
+    sex:
+      loaded: none
+      offered: women and men
+      why: the tables by sex are not loaded, because each costs one more request per service and year
+      lost: which part of the services went to women and which to men
+    age:
+      loaded: none
+      offered: age groups
+      why: the tables by age are not loaded, because each costs one more request per service and year
+      lost: the age of the patients
+  nfz_waiting_times:
+    area: voivodeship
+    period: month
+    sex: none
+    age: none
+  oecd:
+    area: country
+    period: month
+    sex: none
+    age: none
+  owid:
+    area: country
+    period: year
+    sex: none
+    age: none
+  pkw:
+    area:
+      loaded: gmina
+      offered: polling district
+      why: about 31,000 rows per election below the finest area of Gold
+      lost: the result of a single polling district
+    period: day
+    sex: none
+    age: none
+  un_wpp:
+    area: country
+    period: year
+    sex: women and men
+    age: 5-year groups
+  unctad:
+    area: country
+    period: month
+    sex: none
+    age: none
+  undata:
+    area: country
+    period: year
+    sex: women and men
+    age: none
+  undp_hdr:
+    area: country
+    period: year
+    sex: none
+    age: none
+  unece:
+    area: country
+    period: month
+    sex: women and men
+    age: age groups
+  unesco_uis:
+    area: country
+    period: year
+    sex: women and men
+    age: none
+  who:
+    area: country
+    period: year
+    sex: women and men
+    age: none
+  wikimedia_pageviews:
+    area: no area
+    period: day
+    sex: none
+    age: none
+  wipo_ip_stats:
+    area: country
+    period: year
+    sex: none
+    age: none
+  world_bank_edstats:
+    area: country
+    period: year
+    sex: women and men
+    age: none
+  world_bank_es:
+    area: country
+    period: year
+    sex: none
+    age: none
+  world_bank_findex:
+    area: country
+    period: year
+    sex: women and men
+    age: age groups
+  world_bank_gem:
+    area: country
+    period: month
+    sex: none
+    age: none
+  world_bank_icp:
+    area: country
+    period: year
+    sex: none
+    age: none
+  world_bank_ids:
+    area: country
+    period: year
+    sex: none
+    age: none
+  world_bank_wdi:
+    area: country
+    period: year
+    sex: none
+    age: none
+  world_bank_wgi:
+    area: country
+    period: year
+    sex: none
+    age: none
+  wto_stats:
+    area: country
+    period: year
+    sex: none
+    age: none

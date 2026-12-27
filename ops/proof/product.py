@@ -22,6 +22,7 @@ from unittest import mock
 from ops.proof import store as stores
 
 PARTS = ("warehouse", "ingestion", "ops")
+FILES = ("run.py", "portal/portal.yaml")
 LEFT_OUT = shutil.ignore_patterns("__pycache__", "target", ".duckdb_tmp", "logs", "samples")
 STAND_INS = {
     # OPER-036, in the form of .assembly/agreed/warehouse/macros/rules/operations/list_file.sql
@@ -43,7 +44,9 @@ class Product(AbstractContextManager["Product"]):
     def __enter__(self) -> Product:
         for part in PARTS:
             shutil.copytree(stores.ROOT / part, self.root / part, ignore=LEFT_OUT)
-        shutil.copy(stores.ROOT / "run.py", self.root / "run.py")
+        for path in FILES:
+            (self.root / path).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(stores.ROOT / path, self.root / path)
         for path, text in STAND_INS.items():
             if not (self.root / path).exists():
                 self.write(path, text)
