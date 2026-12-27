@@ -32,7 +32,8 @@ What the coder also has to know about warehouse/quality/publisher_check.py:
                 Every KPI of the list kpi with the status "published" and every KPI of the .yaml that is due. One
                 without a way gets {"kpi", "date", "result": "by hand", "text": "the publisher offers no second way",
                 "values": [], "looked": ""}. Each result goes to FOLDER/<kpi>.json with r2.storage_client(). A
-                publisher that does not answer (http.PublisherError) leaves the old file and is named in a "::warning::". It
+                publisher that does not answer (http.PublisherError) leaves the old file and is named in a
+                "::warning::". It
                 prints "by hand, look once: a, b" for all that wait for the first look of the owner ("looked" is ""),
                 also those of earlier runs, and "different, not to be published: c".
     looked(kpi: str, day: str)

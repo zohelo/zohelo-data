@@ -1,8 +1,10 @@
 """Scenario check of KPI-005, the decimals: a KPI has the number of decimals of its publisher.
 
 Written by the architect before the code. The names of warehouse/kpi_rules/decimals.py are agreed in
-.assembly/agreed/warehouse/kpi_rules/decimals.py. What the coder also has to know: values are texts as the publisher wrote
-them, with "." or "," before the decimals; a zero at the end counts ("5.10" has 2); an empty text and one that is no number
+.assembly/agreed/warehouse/kpi_rules/decimals.py. What the coder also has to know: values are texts as the publisher
+wrote
+them, with "." or "," before the decimals; a zero at the end counts ("5.10" has 2); an empty text and one that is no
+number
 (":", "-") are left out; without any number the answer is 0. of_unit() reads every .csv of
 warehouse/seed_rows/unit_decimals/ and raises LookupError("no decimals for the unit <unit>") for a unit without a row.
 """

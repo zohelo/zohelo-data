@@ -12,7 +12,8 @@ Written by the architect before the code. The names of warehouse/kpi_rules/grace
               "held back" by the owner has no 14 days: now counts at once.
     status.py puts every answer of statuses() through grace(). reason is the reasons of the failed conditions, joined by
               " and ". Its main(), when the script decides, also writes "_control/state/kpi_status.json", from which the
-              alerts are made: a list with {"source": "published", "table": "kpi:<kpi>", "state", "reason"} for every KPI
+              alerts are made: a list with {"source": "published", "table": "kpi:<kpi>", "state", "reason"} for every
+              KPI
               that was published in FILE and is not any more ("failed", "hidden: differs from the publisher") and every
               one in its 14 days ("late", its text). A KPI hidden today is named on this one day.
 """
@@ -44,7 +45,8 @@ def later(before: dict[str, Any], now: dict[str, Any], today: str) -> dict[str, 
 
 
 def days(*bad: bool) -> tuple[dict[str, Any], list[Any]]:
-    """The step on so many days from 1 January on; bad: the comparison fails on this day. The last file and the alerts."""
+    """The step on so many days from 1 January on; bad: the comparison fails on this day.
+    The last file and the alerts."""
     root = lists(
         {"kpi": [kpi("a", status="published")], "kpi_measure": [series("a", "gus:a")]},
         {

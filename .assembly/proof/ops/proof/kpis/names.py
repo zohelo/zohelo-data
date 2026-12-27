@@ -2,7 +2,8 @@
 
 Written by the architect before the code. The names of warehouse/kpi_rules/names.py are agreed in
 .assembly/agreed/warehouse/kpi_rules/names.py. What the coder also has to know: a name is only a code when it has a "_",
-or when it is one word with a digit, or one word without a small letter ("UNE_RT_M", "tps00001", "HICP"). The rows are those of every
+or when it is one word with a digit, or one word without a small letter ("UNE_RT_M", "tps00001", "HICP"). The rows
+are those of every
 .csv of warehouse/seed_rows/kpi/ below root; the texts come in the order of the files, English before Polish.
 """
 

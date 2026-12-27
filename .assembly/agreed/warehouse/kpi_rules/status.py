@@ -14,7 +14,8 @@ def conditions(kpi: str, root: Path | None = None) -> dict[str, str]:
 def statuses(before: dict[str, Any], today: str, root: Path | None = None) -> dict[str, dict[str, Any]]:
     """{"status", "text", "failed", "since"} for every KPI of the list kpi. status is "published" or "draft"; text is
     "published", "draft: range, terms" or, in its 14 days, "will be hidden on 15 Jan: differs from the publisher";
-    failed holds the names of the conditions; since is the day of this status, or of the first failure in the 14 days."""
+    failed holds the names of the conditions; since is the day of this status, or of the first failure in the 14
+    days."""
 
 
 def published() -> set[str]:

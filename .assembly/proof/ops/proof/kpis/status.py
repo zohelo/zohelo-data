@@ -4,22 +4,26 @@ Written by the architect before the code. The names of warehouse/kpi_rules/statu
 .assembly/agreed/warehouse/kpi_rules/status.py. What the coder also has to know:
 
     The eight conditions and the reason when one is not met:
-      definitions   complete.missing() names definition_pl, definition_en or question: "definition_pl is missing", several
+      definitions   complete.missing() names definition_pl, definition_en or question: "definition_pl is missing",
+      several
                     joined by " and "
       unit          it names unit or frequency: "unit is missing"
       subject       "subject is missing"
       series        "series is missing"
-      range         no file warehouse/macros/value_range/*.sql has a row that begins with ['<kpi>', : "no possible range"
+      range         no file warehouse/macros/value_range/*.sql has a row that begins with ['<kpi>', : "no possible
+      range"
       terms         ops.access.terms_for.terms_for(<source>) is None for every source_system of the KPI in the list
                     kpi_measure: "no source with settled terms"
       comparison    warehouse.quality.publisher_check.good(kept(<kpi>)) is False: "differs from the publisher" when the
-                    result is "different", "waits for the look of the owner" when it is "by hand", "not compared with the
+                    result is "different", "waits for the look of the owner" when it is "by hand", "not compared with
+                    the
                     publisher" when there is none
       held back     the KPI stands in held_back.yaml: its reason there, word for word
     warehouse/kpi_rules/held_back.yaml is
         decides: false        the script only shows its list; the owner's yes turns it into true
         held_back: {}         <kpi>: <reason>
-    main(today: str = "")     The daily step. before is FILE; while there is none, a KPI with the status "published" in the
+    main(today: str = "")     The daily step. before is FILE; while there is none, a KPI with the status "published"
+    in the
                               list kpi counts as published. It prints "<n> KPIs would change" and one line for each,
                               "a: draft -> published" or "b: published -> draft: range"; with decides: true "<n> KPIs
                               changed" instead. Only with decides: true it writes FILE, with r2.storage_client() (from

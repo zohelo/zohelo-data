@@ -3,7 +3,8 @@
 Written by the architect before the code. The names of warehouse/kpi_rules/adding_up.py are agreed in
 .assembly/agreed/warehouse/kpi_rules/adding_up.py. What the coder also has to know:
 
-    rule()      1. The unit is a rate (is_rate "true" in the list unit): no and no, "a rate cannot be added up", whatever
+    rule()      1. The unit is a rate (is_rate "true" in the list unit): no and no, "a rate cannot be added up",
+    whatever
                    else is stated. Shares, rates and indices all have such units.
                 2. Of the rows of the list indicator_additivity with this source the one with the longest
                    measure_key_pattern that fits counts; the pattern is one of SQL LIKE, "" fits everything:

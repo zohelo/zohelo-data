@@ -4,9 +4,11 @@ Written by the architect before the code. The names of warehouse/kpi_rules/compl
 .assembly/agreed/warehouse/kpi_rules/complete.py. What the coder also has to know:
 
     A part is there when   definition_pl, definition_en are not empty in the list kpi; "unit": unit_key is a row of the
-                           list unit; "frequency": frequency_default is one of A S Q M W D H; "subject": subgroup_key is a
+                           list unit; "frequency": frequency_default is one of A S Q M W D H; "subject": subgroup_key
+                           is a
                            domain_key of warehouse/seeds/domain.csv with a "."; "series": the list kpi_measure has a row
-                           of the KPI; "question": questions.csv has both languages, each one sentence with "?" at its end.
+                           of the KPI; "question": questions.csv has both languages, each one sentence with "?" at
+                           its end.
     The lists are read below root (the folder of the repository when it is None): every .csv of
     warehouse/seed_rows/<name>/, warehouse/seeds/domain.csv and warehouse/kpi_rules/questions.csv. missing() of a KPI
     that the list kpi does not have raises LookupError("no KPI <name>").

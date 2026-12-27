@@ -10,21 +10,25 @@ Written by the architect before the code. The names of warehouse/kpi_rules/key_f
         missing: <reason>
     An entry may name a figure that no table has.
     states()   "there: <kpi>" when the KPI has every part (complete.missing(kpi, root) of
-               warehouse/kpi_rules/complete.py is empty) and the entry has no lacks; else "draft: <kpi>, lacks <parts and
+               warehouse/kpi_rules/complete.py is empty) and the entry has no lacks; else "draft: <kpi>, lacks <parts
+               and
                then the words of lacks, joined by ", ">"; a KPI that the list kpi does not have (LookupError) is
                "missing: no KPI <name>"; an entry without a KPI is "missing: <reason>".
-    check_pull_request()   by domain and place in the table "economy, Exports: not in the list"; then, in the order of the
+    check_pull_request()   by domain and place in the table "economy, Exports: not in the list"; then, in the order
+    of the
                list, "economy, Exports: no KPI exports" and "economy, Exports: neither a KPI nor a reason".
     By hand: python -m warehouse.kpi_rules.key_figures prints "<domain>, <figure>: <text>" line by line.
 
     The first version of the list, in this order. A name alone is the KPI, "missing:" begins a reason:
-      business    Sold production of industry = industrial_production; Construction-assembly output = construction_output;
+      business    Sold production of industry = industrial_production; Construction-assembly output =
+      construction_output;
                   Retail sales = retail_sales; Business climate indicator (koniunktura) = business_climate; Entities in
                   REGON = missing: the series is not loaded; Registered VAT taxpayers = vat_whitelist_entries; LEIs of
                   Polish entities = lei_issued; Dwellings completed = dwellings_completed
       economy     GDP, current prices = gdp_current_prices; GDP volume growth = gdp_volume_growth; GDP per capita =
                   gdp_per_capita; Inflation (headline) = cpi_annual_rate; Core inflation = core_inflation
-      finance     Average exchange rate (table A) = fx_rate; Average exchange rate (table B) = missing: one value a week,
+      finance     Average exchange rate (table A) = fx_rate; Average exchange rate (table B) = missing: one value a
+      week,
                   kept only as clean data; Buy/sell rates (table C) = missing: kept only as clean data; Gold price =
                   gold_price; NBP reference rate = nbp_reference_rate; General government deficit and debt (EDP) =
                   gg_debt_gdp; State public debt (PDP) = missing: the series by the national definition is not loaded;

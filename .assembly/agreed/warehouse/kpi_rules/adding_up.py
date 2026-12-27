@@ -15,4 +15,5 @@ def rule(source: str, measure: str, unit: str, root: Path | None = None) -> Rule
 
 
 def refusal(rule: Rule, over: str) -> str:
-    """over is "areas" or "time": "" when the total may be made, else for example "refused: a rate cannot be added up"."""
+    """over is "areas" or "time": "" when the total may be made, else for example
+    "refused: a rate cannot be added up"."""

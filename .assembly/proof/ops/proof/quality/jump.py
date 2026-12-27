@@ -3,16 +3,19 @@
 Written by the architect before the code. The names of warehouse/quality/jump.py that others use are agreed in
 .assembly/agreed/warehouse/quality/jump.py. What the coder also has to know:
 
-    published()   reads 06_published/v2/kpi/<kpi>/series.json, described in docs/published.md, "kpi/<kpi_key>/series.json".
+    published()   reads 06_published/v2/kpi/<kpi>/series.json, described in docs/published.md,
+    "kpi/<kpi_key>/series.json".
     judge(values: dict[str, float], period: str) -> str
-                  Looks at the change from the period before to this one. "not judged" with fewer than 12 periods up to and
+                  Looks at the change from the period before to this one. "not judged" with fewer than 12 periods up
+                  to and
                   with this one; "check" when the change, up or down, is larger than every earlier change of the series;
                   else "no mark". Round changes to 9 decimals before comparing: 5.6 - 5.0 is not more than 0.6.
     marks()       Judges the periods that are new or have another value than in old; of a series that old does not have,
                   only the newest period. An entry of kept stays, with its "confirmed", as long as the series still has
                   the same value in that period; it is not judged again. The order: series, then period.
     confirm(series: str, period: str, day: str) -> int
-                  Writes the day into the entry of FILE and sets its mark to ""; 1 and a line when there is no such entry.
+                  Writes the day into the entry of FILE and sets its mark to ""; 1 and a line when there is no such
+                  entry.
     main()        old is the content of "_control/published_before/jump.json" ({} when there is none). Each new entry
                   also gets "link": warehouse.observations_parts.origin.origin(<kpi>, <area>, <period>)["address"], the
                   address of the original file. Writes FILE, then the published values to
@@ -84,7 +87,8 @@ def file(values: Values) -> dict[str, Any]:
 
 
 def step(files: dict[str, Any], after: Any = None) -> tuple[str, Any]:
-    """What the step prints and the file of marks, for a jump to 7.1; after: what else is done before the file is read."""
+    """What the step prints and the file of marks, for a jump to 7.1.
+    after: what else is done before the file is read."""
     out = io.StringIO()
     published = {
         "06_published/v2/kpi/unemployment_rate/series.json": file(year(7.1)),

@@ -4,7 +4,8 @@ Written by the architect before the code. The names of warehouse/quality/late.py
 .assembly/agreed/warehouse/quality/late.py. What the coder also has to know:
 
     state()     late from the first day after the limit: 45 days are good, 46 days are late since 1 day. "since" is the
-                last day of the allowed silence, so 1 day of lateness is yesterday. reason: "no new data for 50 days, the
+                last day of the allowed silence, so 1 day of lateness is yesterday. reason: "no new data for 50 days,
+                the
                 limit is 45"; "discontinued"; "replaced by nama_10_x"; "" when good. A mark of the publisher counts
                 before the silence. A replaced dataset without a day has "" in "since".
     main()      One entry for every approved entry of the register (ingestion.common.register.entries()) that has a
@@ -100,7 +101,8 @@ def main() -> int:
             "S-QUAL-003-1",
             "the step reads the names of the files",
             found=lambda: whole_file(store),
-            expected='good_one old_set: state "ended", 2026-06-30; good_one: good; late_one: state "late", since 5 days',
+            expected='good_one old_set: state "ended", 2026-06-30; good_one: good; '
+            'late_one: state "late", since 5 days',
         )
     cases.same(
         "S-QUAL-003-1",

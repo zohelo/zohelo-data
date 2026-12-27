@@ -9,7 +9,8 @@ Written by the architect before the code. warehouse/quality/sentences.py holds t
         problem() filled in, then "Prices stay as of 20 Dec." and "The maintainer has to act.", one space between. table
         comes as "gold.fact_prices_monthly" and is said without "gold.". The second sentence names the subject of a
         table fact_<subject>_<frequency>, by the column name_en of warehouse/seeds/subject_area.csv ("Labour market
-        stays", a name with an s at its end "stay"); of any other table it says "The table stays as of 20 Dec." last_good is "2026-12-20"; "" gives "The last content stays." With 1 row
+        stays", a name with an s at its end "stay"); of any other table it says "The table stays as of 20 Dec."
+        last_good is "2026-12-20"; "" gives "The last content stays." With 1 row
         the word after the number loses its s: "1 value twice" ("series" keeps it).
         A check without words says "<table> did not pass the check <check>."
     check_pull_request(root: Path) -> list[str]
@@ -83,7 +84,8 @@ SENTENCES: dict[str, str] = {
     "entsog_gas_day_final": "<table> has <n> gas days before their end.",
     "entsog_gas_days": "<table> has <n> records of more or less than one gas day.",
     "entsog_point_groups": "<table> has <n> points without a group.",
-    "esef_issuer_period_values_differ": "<table> has <n> values of companies with two different numbers for one period.",
+    "esef_issuer_period_values_differ": "<table> has <n> values of companies with two different numbers for one "
+    "period.",
     "eurostat_nuts_pl_current": "<table> has <n> present regions with a wrong key.",
     "eurostat_nuts_pl_former": "<table> has <n> former regions with the key of a present one.",
     "eurostat_nuts_pl_keys": "<table> has <n> regions with a key outside the list of areas.",
@@ -178,7 +180,8 @@ def main() -> int:
         "S-QUAL-004-1",
         "a table that is no fact, first days of a month",
         found=lambda: module().sentence("bis_series_not_empty", 1, "silver.bis_observations", "2026-12-03"),
-        expected="bis_observations has 1 series without values. The table stays as of 3 Dec. The maintainer has to act.",
+        expected="bis_observations has 1 series without values. The table stays as of 3 Dec. "
+        "The maintainer has to act.",
     )
     cases.same(
         "S-QUAL-004-1",

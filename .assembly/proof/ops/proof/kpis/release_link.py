@@ -6,7 +6,8 @@ title) and kpi_v2_map (Eurostat, by dataset code) with the same two rules as war
 releases.sql, and never the old column kpi_keys. releases.sql stays as it is.
 
 Beside it _bridge_release_kpi.yml holds the description, "config: {meta: {table_type: bridge, rows_at_most: 100000}}",
-not_null for both columns and unique for "release_id || '|' || kpi_key". No test that points to the list kpi: the keys are
+not_null for both columns and unique for "release_id || '|' || kpi_key". No test that points to the list kpi: the
+keys are
 those of release_kpi and kpi_v2_map.
 """
 

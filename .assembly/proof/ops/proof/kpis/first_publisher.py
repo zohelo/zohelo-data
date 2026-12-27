@@ -5,9 +5,12 @@ Written by the architect before the code. The names of warehouse/kpi_rules/first
 
     first_publisher.yaml   order: <kpi>: [<source>, ...]  one source for each publisher, the first one first
                            names: <publisher>: <name>     how a publisher is called when it is not by its own name
-                           The first version of names is {European Commission: Eurostat}. The first version of order has a line for
-                           every KPI with two or more publishers in the list kpi_measure: of each publisher the source with
-                           the smallest priority, publishers in the order of these priorities, equal ones by the name of the
+                           The first version of names is {European Commission: Eurostat}. The first version of order
+                           has a line for
+                           every KPI with two or more publishers in the list kpi_measure: of each publisher the
+                           source with
+                           the smallest priority, publishers in the order of these priorities, equal ones by the name
+                           of the
                            source.
     The publisher of a source is the column publisher of the list source; a source without a row is its own publisher.
     Sources of the same publisher (gus_bdl and gus_dbw) are one. The source with the smallest priority stands for a
@@ -15,10 +18,12 @@ Written by the architect before the code. The names of warehouse/kpi_rules/first
     order()                the line of the KPI; for a KPI with one publisher its source; [] for one without series.
     first_series()         periods in their order; the first source is the first of order() that has values at all.
     check_pull_request()   by the name of the KPI:
-                           "births: which comes first? GUS, Eurostat"   two or more publishers and no line, the names in the
+                           "births: which comes first? GUS, Eurostat"   two or more publishers and no line, the names
+                           in the
                                                                         order of their smallest priority
                            "births: Eurostat has no place"              a publisher that the line leaves out
-                           "births: x gives no series"                  a source of the line without a row in kpi_measure
+                           "births: x gives no series"                  a source of the line without a row in
+                           kpi_measure
                            "births: GUS stands twice"                   two sources of one publisher in the line
     Lists are read below root, every .csv of warehouse/seed_rows/<name>/.
 """

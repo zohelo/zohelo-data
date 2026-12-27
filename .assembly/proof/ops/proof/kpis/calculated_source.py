@@ -11,7 +11,8 @@ warehouse/kpi_rules/calculated.py (KPI-007) reads it. It holds, in this form:
       GUS: {en: Statistics Poland, pl: GUS}
       Narodowy Bank Polski: {en: NBP, pl: NBP}
       European Commission: {en: Eurostat, pl: Eurostat}
-    terms:                      the strictest first. "when" names columns of warehouse/seed_rows/licence with their value;
+    terms:                      the strictest first. "when" names columns of warehouse/seed_rows/licence with their
+    value;
                                 the terms of a value belong to the first line that fits
       - {name: restricted, when: {commercial_ok: "false"}}
       - {name: same terms, when: {share_alike: "true"}}

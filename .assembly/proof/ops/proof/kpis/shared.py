@@ -1,6 +1,7 @@
 """Scenario check of KPI-001: KPIs no longer import the publishing program.
 
-Written by the architect before the code. warehouse/kpi_rules/shared.py gives BUILD_WAIT_SECONDS and read_tables, the two
+Written by the architect before the code. warehouse/kpi_rules/shared.py gives BUILD_WAIT_SECONDS and read_tables, the
+two
 names that warehouse/kpi.py took from warehouse.publish. They are not written a second time: shared.py takes them from
 warehouse.publish_parts.tables_v1, where PUBL-001 put them. warehouse/kpi.py reads its tables with them and names
 warehouse.publish in no import line, also not inside a function. Nothing else changes.

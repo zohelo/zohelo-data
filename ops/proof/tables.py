@@ -7,7 +7,8 @@
 
 It stands in for ingestion.common.r2.catalog, so a program that asks for the catalog itself must call it through its
 module: r2.catalog(). It knows load_table, table_exists, list_tables and list_namespaces; a loaded table knows
-scan(row_filter, selected_fields, snapshot_id), with to_arrow and to_pandas, schema() and metadata.current_snapshot_id. A
+scan(row_filter, selected_fields, snapshot_id), with to_arrow and to_pandas, schema() and
+metadata.current_snapshot_id. A
 missing table gives the error of the real catalog. Nothing can be written.
 """
 

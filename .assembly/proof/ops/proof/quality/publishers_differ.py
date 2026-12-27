@@ -1,6 +1,7 @@
 """Scenario check of QUAL-007: publishers are compared with each other. Nothing is changed.
 
-Written by the architect before the code. warehouse/quality/differ_limits.yaml is LIMITS below: "default" is the limit in
+Written by the architect before the code. warehouse/quality/differ_limits.yaml is LIMITS below: "default" is the
+limit in
 percent for every KPI that is not named; a KPI may have its own number or the words "other definition".
 warehouse/quality/publishers_differ.py holds
 
@@ -12,11 +13,13 @@ warehouse/quality/publishers_differ.py holds
         series: as warehouse.quality.jump.published() answers, .assembly/agreed/warehouse/quality/jump.py. Two series
         belong together when KPI, area and members are equal and the source is not; every pair of sources is compared,
         in the periods that both have. A pair with a difference above the limit (equal to it is allowed) gives one
-        entry: {"kpi", "area", "members", "period", "percent", "periods", "values": {<source>: <value>, <source>: <value>}}.
+        entry: {"kpi", "area", "members", "period", "percent", "periods", "values": {<source>: <value>, <source>:
+        <value>}}.
         period is the newest one above the limit, percent and values are those of this period, periods counts how many
         are above it. The order: KPI, area, members, then the two sources.
     main()
-        Writes FILE with r2.storage_client() (from ingestion.common import r2) and prints "pairs of publishers that differ: 2".
+        Writes FILE with r2.storage_client() (from ingestion.common import r2) and prints "pairs of publishers that
+        differ: 2".
 
 warehouse/quality/steps.yaml: quality.publishers_differ: {run: "warehouse.quality.publishers_differ:main", when: weekly}
 """

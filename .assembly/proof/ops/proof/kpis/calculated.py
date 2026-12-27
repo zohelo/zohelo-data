@@ -13,20 +13,25 @@ Written by the architect before the code. The names of warehouse/kpi_rules/calcu
             wages: {fact: fact_labour_market_monthly, measures: ["gus_dbw:376_2_184_1:184"]}
             prices: {fact: fact_prices_monthly, measures: ["gus_dbw:305_739_5_1:5", "gus_dbw:305_1722_5_1:5"]}
     measures are values of measure_key, all of one source (the text before the first ":"); for an area and a period the
-    first one that has a value counts. The second entry is real_interest_rate: "rate - (prices - 100)", result value, with
+    first one that has a value counts. The second entry is real_interest_rate: "rate - (prices - 100)", result value,
+    with
     rate from fact_external_financial_monthly, nbp_interest_rates:ref, and the same prices.
 
-    sql() gives one dbt model that uses only {{ config(materialized='table') }} and {{ ref('<model>') }}: the facts above
-    and poc_dim_series. Of a fact it takes the rows of the measures, with the frequency of the entry, geography_key other
+    sql() gives one dbt model that uses only {{ config(materialized='table') }} and {{ ref('<model>') }}: the facts
+    above
+    and poc_dim_series. Of a fact it takes the rows of the measures, with the frequency of the entry, geography_key
+    other
     than '_X' and a series with is_total in poc_dim_series (series_key). A row stands for each KPI, area and period for
     which at least one input has a value:
         kpi_key, geography_key, date_key, frequency, value, unit_key, source_system ('calculated'), reason
     value is null where an input is missing or the result is no number, and reason says "no value: prices missing" ("no
-    value: rate, prices missing" in the order of the inputs), "no value: division by zero", or is '' when there is a value.
+    value: rate, prices missing" in the order of the inputs), "no value: division by zero", or is '' when there is a
+    value.
     value() uses the same words. The first line of the text is
         -- Written by python -m warehouse.kpi_rules.calculated from calculated.yaml. Do not change it by hand.
 
-    page()["terms"] is the key of terms (licence_key) of the first input among those with the strictest terms, by the order
+    page()["terms"] is the key of terms (licence_key) of the first input among those with the strictest terms, by the
+    order
     in calculated_source.yaml; the licence of a source stands in warehouse/seed_rows/source.
 
     Texts of check_pull_request(root):
@@ -286,7 +291,8 @@ def main() -> int:
         "S-KPI-007-4",
         "the first line of calculated.sql",
         found=lambda: module().sql(small()).splitlines()[0],
-        expected="-- Written by python -m warehouse.kpi_rules.calculated from calculated.yaml. Do not change it by hand.",
+        expected="-- Written by python -m warehouse.kpi_rules.calculated from calculated.yaml. "
+        "Do not change it by hand.",
     )
     cases.same(
         "S-KPI-007-4",

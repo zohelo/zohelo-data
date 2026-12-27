@@ -6,7 +6,8 @@ FOLDER = "_control/kpi_checks/"  # <kpi>.json in the lakehouse bucket, the newes
 
 
 def kept(kpi: str) -> dict[str, Any] | None:
-    """{"kpi", "date", "result", "text", "values"}; result is "equal", "different" or "by hand". None: never compared."""
+    """{"kpi", "date", "result", "text", "values"}; result is "equal", "different" or "by hand".
+    None: never compared."""
 
 
 def good(check: dict[str, Any] | None) -> bool:

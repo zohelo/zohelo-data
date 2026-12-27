@@ -30,7 +30,7 @@ PAGE = 1000
 class Files(dict[str, bytes]):
     """The files by name, with the calls of the storage client that the platform uses for small files."""
 
-    class exceptions:  # noqa: N801 - the name of the real client
+    class exceptions:
         """The errors as the real client names them."""
 
         NoSuchKey = ClientError
