@@ -1,6 +1,63 @@
 {
  "tickets": [
   {
+   "ticket_id": "LOAD-014",
+   "title": "Tables of an earlier program say so",
+   "release": 1,
+   "objective": "The 18 tables that an earlier program left behind have a description: that they are no longer loaded and which table to use. The texts stand in the check, written by the architect; copy them as they are.",
+   "module": "Loading",
+   "feature": "Load as published",
+   "requirements": [
+    "LOA-04"
+   ],
+   "depends_on": [],
+   "target_files": [
+    "warehouse/models/bronze/gugik_prg.yml",
+    "warehouse/models/bronze/gus_teryt.yml",
+    "warehouse/models/bronze/nbp.yml",
+    "warehouse/models/bronze/world_bank_wdi.yml",
+    "ops/proof/loading/old_tables.py"
+   ],
+   "new_files": [
+    "ops/proof/loading/old_tables.py"
+   ],
+   "read": [],
+   "uses": [
+    "tool: python",
+    "tool: dbt",
+    "format: yaml"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-LOAD-014-1",
+     "given": "the 18 tables without a description in the four files",
+     "when": "the change is made",
+     "then": "each says that it is no longer loaded and which table to use",
+     "examples": [
+      {
+       "input": "18 old tables",
+       "result": "18 of 18"
+      }
+     ]
+    },
+    {
+     "id": "S-LOAD-014-2",
+     "given": "the four files",
+     "when": "their tables are counted",
+     "then": "no table is without a description and none is gone",
+     "examples": [
+      {
+       "input": "the four files",
+       "result": "0 missing"
+      }
+     ]
+    }
+   ],
+   "remove": [],
+   "divide": [],
+   "started_by": []
+  },
+  {
    "ticket_id": "SRC-001",
    "title": "How often a publisher has news",
    "release": 1,
@@ -814,7 +871,6 @@
    ],
    "target_files": [
     "ingestion/to_landing/patterns/bulk_file.py",
-    "ingestion/common/landing_write.py",
     "ingestion/to_landing/patterns/changed_since.py",
     "ops/proof/fetching/changed_since.py"
    ],
@@ -881,8 +937,7 @@
    "remove": [],
    "divide": [],
    "started_by": [
-    "ingestion/to_landing/patterns/bulk_file.py",
-    "ingestion/common/landing_write.py"
+    "ingestion/to_landing/patterns/bulk_file.py"
    ]
   },
   {
@@ -1077,7 +1132,7 @@
    "ticket_id": "LOAD-001",
    "title": "A bad file never empties a table",
    "release": 1,
-   "objective": "When the newest file cannot be loaded, the rows of the last good version stay, and the source counts as late.",
+   "objective": "When the newest file cannot be loaded, the rows of the last good version stay, and the source counts as late. Which version of an item is the newest is decided for each table among the files that this table holds, never among all files in the receipts: prune and check_latest_only pass only those to keep_digests. An older file that stays because the newest one is not in the table counts under \"kept\" in both reports, and prune prints the warning for it.",
    "module": "Loading",
    "feature": "Keep the last good version",
    "requirements": [
@@ -1333,7 +1388,7 @@
      "examples": [
       {
        "input": "second kill",
-       "result": "refused: worker stopped twice"
+       "result": "refused: worker stopped twice (signal 11)"
       }
      ]
     },
@@ -1648,7 +1703,7 @@
    "ticket_id": "OPER-004",
    "title": "Every run leaves one record",
    "release": 1,
-   "objective": "The last step of every job writes one small file about the run, also when the job failed or was stopped.",
+   "objective": "The last step of every job writes one small file about the run, also when the job failed or was stopped. The action is prepared: it starts the new program as soon as the file exists, and is not changed here.",
    "module": "Operations",
    "feature": "Facts about every run",
    "requirements": [
@@ -1658,7 +1713,6 @@
     "OPER-001"
    ],
    "target_files": [
-    ".github/actions/activity/action.yml",
     "ingestion/common/report.py",
     "ops/runs/__init__.py",
     "ops/runs/record.py",
@@ -1670,7 +1724,8 @@
     "ops/proof/operations/record.py"
    ],
    "read": [
-    "ingestion/common/r2.py"
+    "ingestion/common/r2.py",
+    ".github/actions/activity/action.yml"
    ],
    "uses": [
     "tool: python",
@@ -1779,7 +1834,7 @@
      "id": "S-FETCH-010-1",
      "given": "the first load of GUS BDL with 2,423 groups of which 400 are stored",
      "when": "the run stops after its time",
-     "then": "the record says 400 of 2,423",
+     "then": "the state file parts_gus_bdl.json says 400 of 2,423",
      "examples": [
       {
        "input": "gus_bdl, 400 stored",
@@ -1972,6 +2027,126 @@
    ]
   },
   {
+   "ticket_id": "OPER-038",
+   "title": "The settings of a source may state its speed and its own way",
+   "release": 1,
+   "objective": "The check of the source files knows the lines requests_per_second and own_fetcher, and reads_pages: false is allowed. A line with a wrong value is refused with the name of the source.",
+   "module": "Operations",
+   "feature": "Order, retry and resume",
+   "requirements": [
+    "MNT-01"
+   ],
+   "depends_on": [
+    "OPER-021"
+   ],
+   "target_files": [
+    "ops/run_parts/check.py",
+    "ops/proof/operations/source_settings.py"
+   ],
+   "new_files": [
+    "ops/proof/operations/source_settings.py"
+   ],
+   "read": [],
+   "uses": [
+    "tool: python"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-OPER-038-1",
+     "given": "a source file with the line requests_per_second or own_fetcher",
+     "when": "the source check runs",
+     "then": "it accepts the line",
+     "examples": [
+      {
+       "input": "requests_per_second: 8",
+       "result": "0 refusals"
+      }
+     ]
+    },
+    {
+     "id": "S-OPER-038-2",
+     "given": "a speed that is not a number above 0 and at most 100, or an empty reason",
+     "when": "the source check runs",
+     "then": "it refuses the line and names the source",
+     "examples": [
+      {
+       "input": "requests_per_second: 0",
+       "result": "refused: requests_per_second"
+      }
+     ]
+    },
+    {
+     "id": "S-OPER-038-3",
+     "given": "a source that reads pages and says reads_pages: false or has no such line",
+     "when": "the source check runs",
+     "then": "it is accepted, because the program that asks finds such sources by itself",
+     "examples": [
+      {
+       "input": "reads_pages: false",
+       "result": "0 refusals"
+      }
+     ]
+    }
+   ],
+   "remove": [],
+   "divide": [],
+   "started_by": []
+  },
+  {
+   "ticket_id": "SRC-010",
+   "title": "nfz_contracts states its speed",
+   "release": 1,
+   "objective": "The settings of nfz_contracts say 8 requests a second; the publisher allows 10 for one address.",
+   "module": "Source register",
+   "feature": "One entry per candidate source",
+   "requirements": [
+    "MNT-01"
+   ],
+   "depends_on": [
+    "OPER-038"
+   ],
+   "target_files": [
+    "ingestion/sources/nfz_contracts.yaml",
+    "ops/proof/register/stated_speed.py"
+   ],
+   "new_files": [
+    "ops/proof/register/stated_speed.py"
+   ],
+   "read": [],
+   "uses": [
+    "tool: python"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-SRC-010-1",
+     "given": "the settings of nfz_contracts",
+     "when": "they are read",
+     "then": "they state the speed",
+     "examples": [
+      {
+       "input": "nfz_contracts",
+       "result": "requests_per_second 8"
+      }
+     ]
+    },
+    {
+     "id": "S-SRC-010-2",
+     "given": "all settings",
+     "when": "the source check runs",
+     "then": "the line is accepted and nothing else changed",
+     "examples": [
+      {
+       "input": "all settings",
+       "result": "requests_per_second 8, 0 refusals"
+      }
+     ]
+    }
+   ],
+   "remove": [],
+   "divide": [],
+   "started_by": []
+  },
+  {
    "ticket_id": "OPER-003",
    "title": "Steps are found by name",
    "release": 1,
@@ -2047,7 +2222,7 @@
      "examples": [
       {
        "input": "gold.publish twice",
-       "result": "refused: warehouse.yaml and warehouse/x/steps.yaml"
+       "result": "refused: warehouse/warehouse.yaml and warehouse/x/steps.yaml"
       }
      ]
     },
@@ -2099,7 +2274,9 @@
    "depends_on": [
     "FETCH-014",
     "FETCH-001",
-    "OPER-003"
+    "OPER-003",
+    "OPER-038",
+    "SRC-010"
    ],
    "target_files": [
     "ingestion/to_landing/patterns/http.py",
@@ -2161,6 +2338,63 @@
       {
        "input": "nfz_contracts: requests_per_second 8",
        "result": "8; all others without a line: 2"
+      }
+     ]
+    }
+   ],
+   "remove": [],
+   "divide": [],
+   "started_by": []
+  },
+  {
+   "ticket_id": "OPER-039",
+   "title": "The rules of asking start before every step that fetches",
+   "release": 1,
+   "objective": "run.py starts the rules of asking a publisher (enforce of ingestion/to_landing/patterns/http.py) with the name of the source before every step landing.*. The rules of robots.txt stay for the sources with reads_pages: true.",
+   "module": "Operations",
+   "feature": "Order, retry and resume",
+   "requirements": [
+    "MNT-01"
+   ],
+   "depends_on": [
+    "OPER-021",
+    "FETCH-002"
+   ],
+   "target_files": [
+    "run.py",
+    "ops/proof/operations/rules_start.py"
+   ],
+   "new_files": [
+    "ops/proof/operations/rules_start.py"
+   ],
+   "read": [
+    "ingestion/to_landing/patterns/http.py"
+   ],
+   "uses": [
+    "tool: python"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-OPER-039-1",
+     "given": "a step that fetches",
+     "when": "run.py starts it",
+     "then": "the rules of asking hold for this source before the step begins",
+     "examples": [
+      {
+       "input": "gus_dbw, landing.extract",
+       "result": "0: rules of gus_dbw, the step"
+      }
+     ]
+    },
+    {
+     "id": "S-OPER-039-2",
+     "given": "a step that does not fetch",
+     "when": "run.py starts it",
+     "then": "no rules of asking are started",
+     "examples": [
+      {
+       "input": "gus_dbw, bronze.load",
+       "result": "0: the step"
       }
      ]
     }
@@ -2275,7 +2509,9 @@
     "FET-09"
    ],
    "depends_on": [
-    "FETCH-004"
+    "FETCH-004",
+    "OPER-038",
+    "OPER-039"
    ],
    "target_files": [
     "ingestion/common/robots.py",
@@ -2693,7 +2929,7 @@
      "id": "S-OPER-012-1",
      "given": "a build of 40 changed tables that took 25 minutes",
      "when": "it ends",
-     "then": "the record holds the time of the build and of each table",
+     "then": "_control/state/build_times.json holds the time of the build and of each table",
      "examples": [
       {
        "input": "40 tables, 25 min",
@@ -2810,7 +3046,7 @@
    "ticket_id": "OPER-006",
    "title": "One file with the state of everything",
    "release": 1,
-   "objective": "The scheduler makes _control/health.json every 30 minutes from the records and from the state files that other parts write.",
+   "objective": "The scheduler makes _control/health.json every 30 minutes from the records and from the state files that other parts write. It also writes the list of the last runs, _control/runs.json.",
    "module": "Operations",
    "feature": "Facts about every run",
    "requirements": [
@@ -2936,10 +3172,10 @@
      "id": "S-LOAD-002-1",
      "given": "a file that is refused",
      "when": "the load ends",
-     "then": "_control/state/refused/nbp.json holds item, file, reason and date",
+     "then": "_control/state/refused/nbp_interest_rates.json holds item, file, reason and date",
      "examples": [
       {
-       "input": "nbp rates_archive, \"column added: comment\"",
+       "input": "nbp_interest_rates rates_archive, \"column added: comment\"",
        "result": "1 entry with date 2026-12-27"
       }
      ]
@@ -2975,7 +3211,7 @@
      "then": "both entries are there",
      "examples": [
       {
-       "input": "nbp and who",
+       "input": "nbp_interest_rates and who",
        "result": "2 files with 1 entry each"
       }
      ]
@@ -3020,7 +3256,7 @@
      "id": "S-LOAD-003-1",
      "given": "declared columns a, b, c and a file with a, b, c, d",
      "when": "it is loaded",
-     "then": "it is refused with \"1 column added: d\"",
+     "then": "it is refused with \"only new columns: d\"",
      "examples": [
       {
        "input": "a,b,c,d",
@@ -3077,7 +3313,7 @@
    "ticket_id": "OPER-015",
    "title": "A part says when its own steps run",
    "release": 1,
-   "objective": "The line \"when\" in a steps.yaml (hourly, daily, weekly, monthly, after a load, after a deploy) is enough to have a step started. A source on hold is not started. \"When: a pull request\" belongs to the check of pull requests and is not started here.",
+   "objective": "The line \"when\" in a steps.yaml (hourly, daily, weekly, monthly, after a load, after a deploy) is enough to have a step started. A source on hold is not started. \"When: a pull request\" belongs to the check of pull requests and is not started here. The two workflows are prepared: they start ops/runs/due.py every hour and after a deploy as soon as it exists, and are not changed here.",
    "module": "Operations",
    "feature": "Schedules",
    "requirements": [
@@ -3088,7 +3324,6 @@
     "OPER-006"
    ],
    "target_files": [
-    ".github/workflows/ops.yml",
     "ingestion/common/scheduler.py",
     "ops/runs/due.py",
     "ops/proof/operations/due.py"
@@ -3098,7 +3333,9 @@
     "ops/proof/operations/due.py"
    ],
    "read": [
-    "ops/steps.py"
+    "ops/steps.py",
+    ".github/workflows/ops.yml",
+    ".github/workflows/deploy-portal.yml"
    ],
    "uses": [
     "tool: python",
@@ -3164,12 +3401,25 @@
        "result": "started Monday 05:20"
       }
      ]
+    },
+    {
+     "id": "S-OPER-015-6",
+     "given": "a deploy of the portal",
+     "when": "it has ended",
+     "then": "the steps marked \"after a deploy\" run, and a failure opens an alert",
+     "examples": [
+      {
+       "input": "access.refusals",
+       "result": "run once"
+      }
+     ]
     }
    ],
    "remove": [],
    "divide": [],
    "started_by": [
     ".github/workflows/ops.yml",
+    ".github/workflows/deploy-portal.yml",
     "ingestion/common/scheduler.py"
    ]
   },
@@ -3329,6 +3579,189 @@
    "started_by": []
   },
   {
+   "ticket_id": "SRC-020",
+   "title": "Waiting for a permission: the Port of Gdańsk, financial documents, the Senate and PAP",
+   "release": 1,
+   "objective": "The register says of the Port of Gdańsk, financial documents, the Senate and PAP that they wait for a permission, and since when. The question to the publisher stands on the list of permissions (SRC-007). The files are finished, no code changes.",
+   "module": "Source register",
+   "feature": "Every approved source in all layers",
+   "requirements": [
+    "REG-06"
+   ],
+   "depends_on": [
+    "SRC-003"
+   ],
+   "target_files": [
+    "ingestion/register/pl-env-027.yaml",
+    "ingestion/register/plg-013.yaml",
+    "ingestion/register/plg-025.yaml",
+    "ingestion/register/tp-007.yaml",
+    "ops/proof/register/waits_gdansk.py"
+   ],
+   "new_files": [
+    "ops/proof/register/waits_gdansk.py"
+   ],
+   "read": [],
+   "uses": [
+    "tool: python",
+    "format: yaml"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-SRC-020-1",
+     "given": "the register",
+     "when": "the entries of these sources are read",
+     "then": "each waits for a permission and says since when",
+     "examples": [
+      {
+       "input": "4 sources",
+       "result": "4 wait for permission"
+      }
+     ]
+    }
+   ],
+   "remove": [],
+   "divide": [],
+   "started_by": []
+  },
+  {
+   "ticket_id": "SRC-019",
+   "title": "Waiting for a permission: IRENA, UNIDO, Otodom and the hydrogeological map",
+   "release": 1,
+   "objective": "The register says of IRENA, UNIDO, Otodom and the hydrogeological map that they wait for a permission, and since when. The question to the publisher stands on the list of permissions (SRC-007). The files are finished, no code changes.",
+   "module": "Source register",
+   "feature": "Every approved source in all layers",
+   "requirements": [
+    "REG-06"
+   ],
+   "depends_on": [
+    "SRC-003"
+   ],
+   "target_files": [
+    "ingestion/register/gl-035.yaml",
+    "ingestion/register/gl-040.yaml",
+    "ingestion/register/cd-033.yaml",
+    "ingestion/register/pl-env-016.yaml",
+    "ops/proof/register/waits_irena.py"
+   ],
+   "new_files": [
+    "ops/proof/register/waits_irena.py"
+   ],
+   "read": [],
+   "uses": [
+    "tool: python",
+    "format: yaml"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-SRC-019-1",
+     "given": "the register",
+     "when": "the entries of these sources are read",
+     "then": "each waits for a permission and says since when",
+     "examples": [
+      {
+       "input": "4 sources",
+       "result": "4 wait for permission"
+      }
+     ]
+    }
+   ],
+   "remove": [],
+   "divide": [],
+   "started_by": []
+  },
+  {
+   "ticket_id": "SRC-018",
+   "title": "Waiting for a permission: WHO, UNICEF, UNODC and IEA",
+   "release": 1,
+   "objective": "The register says of WHO, UNICEF, UNODC and IEA that they wait for a permission, and since when. The question to the publisher stands on the list of permissions (SRC-007). The files are finished, no code changes.",
+   "module": "Source register",
+   "feature": "Every approved source in all layers",
+   "requirements": [
+    "REG-06"
+   ],
+   "depends_on": [
+    "SRC-003"
+   ],
+   "target_files": [
+    "ingestion/register/gl-024.yaml",
+    "ingestion/register/gl-027.yaml",
+    "ingestion/register/gl-033.yaml",
+    "ingestion/register/gl-034.yaml",
+    "ops/proof/register/waits_who.py"
+   ],
+   "new_files": [
+    "ops/proof/register/waits_who.py"
+   ],
+   "read": [],
+   "uses": [
+    "tool: python",
+    "format: yaml"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-SRC-018-1",
+     "given": "the register",
+     "when": "the entries of these sources are read",
+     "then": "each waits for a permission and says since when",
+     "examples": [
+      {
+       "input": "4 sources",
+       "result": "4 wait for permission"
+      }
+     ]
+    }
+   ],
+   "remove": [],
+   "divide": [],
+   "started_by": []
+  },
+  {
+   "ticket_id": "SRC-017",
+   "title": "Waiting for a permission: three datasets of the IMF",
+   "release": 1,
+   "objective": "The register says of three datasets of the IMF that they wait for a permission, and since when. The question to the publisher stands on the list of permissions (SRC-007). The files are finished, no code changes.",
+   "module": "Source register",
+   "feature": "Every approved source in all layers",
+   "requirements": [
+    "REG-06"
+   ],
+   "depends_on": [
+    "SRC-003"
+   ],
+   "target_files": [
+    "ingestion/register/gl-012.yaml",
+    "ingestion/register/gl-013.yaml",
+    "ingestion/register/gl-014.yaml",
+    "ops/proof/register/waits_imf.py"
+   ],
+   "new_files": [
+    "ops/proof/register/waits_imf.py"
+   ],
+   "read": [],
+   "uses": [
+    "tool: python",
+    "format: yaml"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-SRC-017-1",
+     "given": "the register",
+     "when": "the entries of these sources are read",
+     "then": "each waits for a permission and says since when",
+     "examples": [
+      {
+       "input": "3 sources",
+       "result": "3 wait for permission"
+      }
+     ]
+    }
+   ],
+   "remove": [],
+   "divide": [],
+   "started_by": []
+  },
+  {
    "ticket_id": "OPER-005",
    "title": "Old records go after two years, missing ones are reported",
    "release": 1,
@@ -3406,26 +3839,25 @@
    "ticket_id": "OPER-016",
    "title": "Screens are proven in the check",
    "release": 1,
-   "objective": "The check of a pull request runs every proof of a screen in the engines of Chrome, Firefox and Safari; after a deploy the steps marked \"after a deploy\" run.",
+   "objective": "The check of a pull request runs every proof of a screen in the engines of Chrome, Firefox and Safari. The workflow is prepared: it stores the pictures of a failed proof, and is not changed here.",
    "module": "Operations",
    "feature": "Facts about every run",
    "requirements": [
     "MNT-01"
    ],
    "depends_on": [
-    "OPER-001",
-    "OPER-015"
+    "OPER-001"
    ],
    "target_files": [
-    ".github/workflows/dev.yml",
-    ".github/workflows/deploy-portal.yml",
     "ops/proof/run.py",
     "ops/proof/operations/screens.py"
    ],
    "new_files": [
     "ops/proof/operations/screens.py"
    ],
-   "read": [],
+   "read": [
+    ".github/workflows/dev.yml"
+   ],
    "uses": [
     "tool: python",
     "format: yaml",
@@ -3466,18 +3898,6 @@
       {
        "input": "docs only",
        "result": "0 proofs of screens"
-      }
-     ]
-    },
-    {
-     "id": "S-OPER-016-4",
-     "given": "a deploy of the portal",
-     "when": "it has ended",
-     "then": "the steps marked \"after a deploy\" run, and a failure opens an alert",
-     "examples": [
-      {
-       "input": "access.refusals",
-       "result": "run once"
       }
      ]
     }
@@ -3668,7 +4088,7 @@
    "ticket_id": "OPER-009",
    "title": "One cause has one alert",
    "release": 1,
-   "objective": "An alert is opened per cause (publisher, table or rule), says what to do and closes itself after the next good run.",
+   "objective": "An alert is opened per cause (publisher, table or rule), says what to do and closes itself after the next good run. The workflow is prepared: it starts the new program as soon as the file exists, and is not changed here.",
    "module": "Operations",
    "feature": "One alert per cause",
    "requirements": [
@@ -3679,7 +4099,6 @@
    ],
    "target_files": [
     "ops/notify_failure.py",
-    ".github/workflows/pipeline.yml",
     "ops/alerts/__init__.py",
     "ops/alerts/cause.py",
     "ops/proof/operations/alerts.py"
@@ -3690,7 +4109,8 @@
     "ops/proof/operations/alerts.py"
    ],
    "read": [
-    "ops/runs/health.py"
+    "ops/runs/health.py",
+    ".github/workflows/pipeline.yml"
    ],
    "uses": [
     "tool: python",
@@ -4111,29 +4531,31 @@
   },
   {
    "ticket_id": "OPER-017",
-   "title": "The workflows no longer start the old tools",
+   "title": "The check of a pull request has its own small programs",
    "release": 1,
-   "objective": "The two workflows stop starting the programs that made issues from files, wrote release notes and kept the project board. The rule that a pull request names an open issue gets its own small program, which dev.yml starts instead.",
+   "objective": "The rule that a pull request names an open issue gets its own small program, and another one starts the steps marked \"a pull request\". The two workflows are prepared: they start both as soon as the files exist, and from then on no longer start the programs that made issues from files, wrote release notes and kept the project board. They are not changed here.",
    "module": "Operations",
    "feature": "Schedules",
    "requirements": [
     "MNT-01"
    ],
    "depends_on": [
-    "OPER-009",
-    "OPER-016"
+    "OPER-003",
+    "OPER-004"
    ],
    "target_files": [
-    ".github/workflows/ops.yml",
-    ".github/workflows/dev.yml",
     "ops/proof/operations/workflows.py",
-    "ops/runs/linked_issue.py"
+    "ops/runs/linked_issue.py",
+    "ops/runs/pull_request.py"
    ],
    "new_files": [
     "ops/proof/operations/workflows.py",
-    "ops/runs/linked_issue.py"
+    "ops/runs/linked_issue.py",
+    "ops/runs/pull_request.py"
    ],
-   "read": [],
+   "read": [
+    ".github/workflows/dev.yml"
+   ],
    "uses": [
     "tool: python",
     "format: yaml"
@@ -4141,13 +4563,13 @@
    "acceptance_criteria_gherkin": [
     {
      "id": "S-OPER-017-1",
-     "given": "both workflows",
-     "when": "they are searched for backlog_sync, release_notes and ops.project",
-     "then": "nothing is found",
+     "given": "both workflows and the new program ops/runs/linked_issue.py",
+     "when": "a week passes, and each of the tools backlog_sync, release_notes and project is started by hand",
+     "then": "none of the three is started",
      "examples": [
       {
-       "input": "search",
-       "result": "0 matches"
+       "input": "a week, and each by hand",
+       "result": "0 started"
       }
      ]
     },
@@ -4199,7 +4621,6 @@
    "remove": [],
    "divide": [],
    "started_by": [
-    ".github/workflows/ops.yml",
     ".github/workflows/dev.yml"
    ]
   },
@@ -4312,7 +4733,7 @@
      "id": "S-OPER-011-1",
      "given": "a run of eurostat bronze.load that sent 721 requests",
      "when": "the run ends",
-     "then": "the month file holds 721 under eurostat, bronze.load",
+     "then": "the month file _control/cost/requests/<yyyy-mm>.json holds 721 under eurostat, bronze.load",
      "examples": [
       {
        "input": "721 requests",
@@ -4435,7 +4856,7 @@
    "ticket_id": "OPER-031",
    "title": "The next steps go on after a failed table",
    "release": 1,
-   "objective": "A build in which some tables failed writes their names and those of all tables made from them into the state file late_tables.json and lets loading of facts and publishing start. Only a failed shared list stops them. The shared lists are dim_geography, dim_unit, dim_source, dim_indicator, dim_calendar, kpi and kpi_measure; their names stand once, in warehouse/build_parts/late_tables.py.",
+   "objective": "A build in which some tables failed writes their names and those of all tables made from them into the state file late_tables.json and lets loading of facts and publishing start. Only a failed shared list stops them. The shared lists are dim_geography, dim_unit, dim_source, dim_indicator, dim_calendar, kpi and kpi_measure; their names stand once, in warehouse/build_parts/late_tables.py. The workflow is prepared: it lets publishing go on as soon as this file exists, and is not changed here.",
    "module": "Operations",
    "feature": "Order, retry and resume",
    "requirements": [
@@ -4447,7 +4868,6 @@
    ],
    "target_files": [
     "warehouse/build.py",
-    ".github/workflows/pipeline.yml",
     "warehouse/build_parts/late_tables.py",
     "ops/proof/operations/after_failure.py"
    ],
@@ -4455,7 +4875,9 @@
     "warehouse/build_parts/late_tables.py",
     "ops/proof/operations/after_failure.py"
    ],
-   "read": [],
+   "read": [
+    ".github/workflows/pipeline.yml"
+   ],
    "uses": [
     "tool: python",
     "format: yaml"
@@ -4601,7 +5023,7 @@
    "ticket_id": "OPER-032",
    "title": "A new Gold table brings its own settings",
    "release": 1,
-   "objective": "warehouse/declared.py finds the Gold tables that dbt builds from the program files, and their limit of rows from \"rows_at_most\" in the description file beside them. A name in an old list that no program builds any more has no effect.",
+   "objective": "warehouse/declared.py finds the Gold tables that dbt builds from the program files, and their limit of rows from \"rows_at_most\" under config: meta: in the description file beside them. A name in an old list that no program builds any more has no effect.",
    "module": "Operations",
    "feature": "Order, retry and resume",
    "requirements": [
@@ -5010,7 +5432,8 @@
    ],
    "depends_on": [
     "FETCH-002",
-    "OPER-037"
+    "OPER-037",
+    "OPER-038"
    ],
    "target_files": [
     "docs/landing.md",
@@ -5100,6 +5523,7 @@
    "target_files": [
     "ingestion/to_landing/patterns/manual_drop.py",
     "docs/landing.md",
+    "ingestion/to_landing/patterns/bulk_file.py",
     "ops/proof/fetching/own_download.py"
    ],
    "new_files": [
@@ -5174,7 +5598,8 @@
     "LOA-04"
    ],
    "depends_on": [
-    "OPER-037"
+    "OPER-037",
+    "LOAD-014"
    ],
    "target_files": [
     "warehouse/models/bronze/sources.yml",
@@ -5753,7 +6178,6 @@
     "OPER-037"
    ],
    "target_files": [
-    ".github/SECURITY.md",
     "ops/access/persons.py",
     "ops/access/persons.yaml",
     "ops/proof/access/persons.py"
@@ -7026,7 +7450,10 @@
    "new_files": [
     "portal/app/proof/portal/preview.mjs"
    ],
-   "read": [],
+   "read": [
+    "portal/app/src/store/types.ts",
+    "portal/app/src/services/lakehouse/types.ts"
+   ],
    "uses": [
     "tool: typescript"
    ],
@@ -8148,7 +8575,8 @@
    ],
    "depends_on": [
     "KITS-002",
-    "OPER-015"
+    "OPER-015",
+    "OPER-009"
    ],
    "target_files": [
     "ops/cost/__init__.py",
@@ -8547,66 +8975,6 @@
    ]
   },
   {
-   "ticket_id": "STORE-005",
-   "title": "Receipts and table descriptions are read once",
-   "release": 1,
-   "objective": "A run reads each receipt and each table description at most once.",
-   "module": "Storage and cost",
-   "feature": "No wasted requests",
-   "requirements": [
-    "STO-07"
-   ],
-   "depends_on": [
-    "OPER-011"
-   ],
-   "target_files": [
-    "ops/catalog_maintenance.py",
-    "ops/cost/waste.py",
-    "ops/proof/storage/waste.py"
-   ],
-   "new_files": [
-    "ops/cost/waste.py",
-    "ops/proof/storage/waste.py"
-   ],
-   "read": [
-    "ingestion/common/r2.py"
-   ],
-   "uses": [
-    "tool: python"
-   ],
-   "acceptance_criteria_gherkin": [
-    {
-     "id": "S-STORE-005-1",
-     "given": "a run of a source with 300 receipts and 5 steps",
-     "when": "it ends",
-     "then": "the report shows 300 reads, not 1,500",
-     "examples": [
-      {
-       "input": "300 receipts",
-       "result": "reads 300"
-      }
-     ]
-    },
-    {
-     "id": "S-STORE-005-2",
-     "given": "a run that reads a description twice",
-     "when": "it ends",
-     "then": "the report names the table and the step",
-     "examples": [
-      {
-       "input": "silver.x read twice",
-       "result": "\"silver.x: 2 reads, bronze.verify\""
-      }
-     ]
-    }
-   ],
-   "remove": [],
-   "divide": [],
-   "started_by": [
-    "ops/catalog_maintenance.py"
-   ]
-  },
-  {
    "ticket_id": "DOCS-001",
    "title": "The check of the repository is divided, part 1",
    "release": 1,
@@ -8837,7 +9205,6 @@
    "target_files": [
     "ops/README.md",
     "AGENTS.md",
-    "ops/checks/lists.py",
     "docs/backlog.md",
     "ops/proof/documents/old_ways.py"
    ],
@@ -8863,7 +9230,7 @@
     },
     {
      "id": "S-DOCS-004-2",
-     "given": "run.py, .github/workflows and the folders ops, ingestion, warehouse and portal",
+     "given": "run.py and the folders ops, ingestion, warehouse and portal",
      "when": "they are searched for backlog_sync and .github/backlog",
      "then": "nothing is found outside the proof itself",
      "examples": [
@@ -8984,7 +9351,7 @@
     "OPER-032"
    ],
    "target_files": [
-    "ops/checks/gold.py",
+    "ops/checks/texts.py",
     "ops/checks/lists.py",
     "ops/proof/documents/gold_names.py"
    ],
@@ -9194,6 +9561,396 @@
    "started_by": []
   },
   {
+   "ticket_id": "DIM-026",
+   "title": "The number of a DBW dataset loses the year in the list of measures",
+   "release": 2,
+   "objective": "Some files of the database DBW have the year inside their number. warehouse/entity/gold_gus_dbw_build.sql takes it out, but warehouse/models/gold/poc_dim_measure.sql does not, so the same dataset stands there once per year. The list of measures uses the same two rules. CAT-011 does it for the list of datasets.",
+   "module": "Shared dimensions",
+   "feature": "Subject tree",
+   "requirements": [
+    "MNT-01"
+   ],
+   "depends_on": [],
+   "target_files": [
+    "warehouse/models/gold/poc_dim_measure.sql",
+    "ops/proof/dimensions/measure_year.py"
+   ],
+   "new_files": [
+    "ops/proof/dimensions/measure_year.py"
+   ],
+   "read": [
+    "warehouse/entity/gold_gus_dbw_build.sql"
+   ],
+   "uses": [
+    "tool: dbt"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-DIM-026-1",
+     "given": "DBW files that are not activated and have the year inside their number",
+     "when": "the build ends",
+     "then": "they are one dataset without the year",
+     "examples": [
+      {
+       "input": "files 1_2_3_2023_45_pl and 1_2_3_2024_45_pl",
+       "result": "one row gus_dbw:1_2_3_45"
+      }
+     ]
+    },
+    {
+     "id": "S-DIM-026-2",
+     "given": "an activated dataset whose files have the year inside their number",
+     "when": "the build ends",
+     "then": "only its activated measures stand in the list",
+     "examples": [
+      {
+       "input": "measures of 5_6_7_8 and file 5_6_7_2023_8_pl",
+       "result": "1 row, activated"
+      }
+     ]
+    }
+   ],
+   "remove": [],
+   "divide": [],
+   "started_by": []
+  },
+  {
+   "ticket_id": "FACTS-035",
+   "title": "The list of datasets of dane.gov.pl says what kind of table it is",
+   "release": 2,
+   "objective": "CAT-008 gives this table its name of a list of one source. A table with such a name states its kind in its description file. The whole file is finished, so no model writes it.",
+   "module": "Facts",
+   "feature": "One table per subject and frequency",
+   "requirements": [
+    "MNT-01"
+   ],
+   "depends_on": [],
+   "target_files": [
+    "warehouse/models/gold/_dane_gov_pl.yml",
+    "ops/proof/facts/dane_gov_pl_type.py"
+   ],
+   "new_files": [
+    "ops/proof/facts/dane_gov_pl_type.py"
+   ],
+   "read": [],
+   "uses": [
+    "tool: dbt",
+    "format: yaml"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-FACTS-035-1",
+     "given": "the description of the table",
+     "when": "it is read",
+     "then": "it states the kind, and models and columns are as before",
+     "examples": [
+      {
+       "input": "open_data_datasets_pl",
+       "result": "source_dimension"
+      }
+     ]
+    }
+   ],
+   "remove": [],
+   "divide": [],
+   "started_by": []
+  },
+  {
+   "ticket_id": "FACTS-034",
+   "title": "The KPIs that we calculate have a possible range",
+   "release": 2,
+   "objective": "A KPI is published only when the values that are possible for it are written down. The real interest rate and the growth of real wages are calculated by us, so no source gives their range. One small file warehouse/macros/value_range/calculated.sql says it for both.",
+   "module": "Facts",
+   "feature": "Source, unit and status on every value",
+   "requirements": [
+    "MNT-01"
+   ],
+   "depends_on": [],
+   "target_files": [
+    "warehouse/macros/value_range/calculated.sql",
+    "ops/proof/facts/calculated_range.py"
+   ],
+   "new_files": [
+    "warehouse/macros/value_range/calculated.sql",
+    "ops/proof/facts/calculated_range.py"
+   ],
+   "read": [
+    "warehouse/macros/value_range/nbp_interest_rates.sql"
+   ],
+   "uses": [
+    "tool: dbt"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-FACTS-034-1",
+     "given": "the two calculated KPIs",
+     "when": "their possible range is read",
+     "then": "both have one",
+     "examples": [
+      {
+       "input": "real_interest_rate",
+       "result": "-30 to 30"
+      },
+      {
+       "input": "real_wage_growth",
+       "result": "-50 to 100"
+      }
+     ]
+    },
+    {
+     "id": "S-FACTS-034-2",
+     "given": "a real value and an impossible one",
+     "when": "they are compared with the range",
+     "then": "only the real one is inside",
+     "examples": [
+      {
+       "input": "6.75 - 18.4, February 2023",
+       "result": "inside"
+      },
+      {
+       "input": "45 percent",
+       "result": "outside"
+      }
+     ]
+    }
+   ],
+   "remove": [],
+   "divide": [],
+   "started_by": []
+  },
+  {
+   "ticket_id": "LOAD-015",
+   "title": "The table of GUS BDL has a column for the common code",
+   "release": 2,
+   "objective": "The clean values of GUS BDL get a last column value_code (text). A table that stands already gets a column that is new at the end of its loader, its old rows are empty there. Any other difference between a table and its loader stops the load as before, and the message names the first column that differs.",
+   "module": "Loading",
+   "feature": "Load as published",
+   "requirements": [
+    "LOA-03"
+   ],
+   "depends_on": [
+    "LOAD-004"
+   ],
+   "target_files": [
+    "ingestion/common/bronze_files.py",
+    "ingestion/to_bronze/gus_bdl/entities.py",
+    "ops/proof/loading/code_column.py"
+   ],
+   "new_files": [
+    "ops/proof/loading/code_column.py"
+   ],
+   "read": [],
+   "uses": [
+    "tool: python",
+    "package: pyiceberg",
+    "table: silver.*"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-LOAD-015-1",
+     "given": "the settings of the loader of GUS BDL",
+     "when": "its columns are read",
+     "then": "value_code is the last one",
+     "examples": [
+      {
+       "input": "gus_bdl",
+       "result": "value_code"
+      }
+     ]
+    },
+    {
+     "id": "S-LOAD-015-2",
+     "given": "a table with 2 rows that has all columns but the last",
+     "when": "the loader opens it",
+     "then": "the column is added and the old rows are there without a code",
+     "examples": [
+      {
+       "input": "2 old rows",
+       "result": "2 rows, value_code empty"
+      }
+     ]
+    },
+    {
+     "id": "S-LOAD-015-3",
+     "given": "a table whose columns differ in another way",
+     "when": "the loader opens it",
+     "then": "the load stops, the message names the first column that differs, and the table stays as it is",
+     "examples": [
+      {
+       "input": "a column with another name",
+       "result": "stopped: column 2 is value, not number"
+      }
+     ]
+    }
+   ],
+   "remove": [],
+   "divide": [],
+   "started_by": []
+  },
+  {
+   "ticket_id": "LOAD-016",
+   "title": "The tables of GUS DBW and Eurostat have a column for the common code",
+   "release": 2,
+   "objective": "The clean values of GUS DBW and Eurostat get a last column value_code (text), as those of GUS BDL. The other columns stay as they are.",
+   "module": "Loading",
+   "feature": "Load as published",
+   "requirements": [
+    "LOA-03"
+   ],
+   "depends_on": [
+    "LOAD-005",
+    "LOAD-015"
+   ],
+   "target_files": [
+    "ingestion/to_bronze/gus_dbw/entities.py",
+    "ingestion/to_bronze/eurostat/entities.py",
+    "ops/proof/loading/code_column_more.py"
+   ],
+   "new_files": [
+    "ops/proof/loading/code_column_more.py"
+   ],
+   "read": [],
+   "uses": [
+    "tool: python"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-LOAD-016-1",
+     "given": "the settings of the two loaders",
+     "when": "their columns are read",
+     "then": "value_code is the last one in each",
+     "examples": [
+      {
+       "input": "gus_dbw, eurostat",
+       "result": "value_code, value_code"
+      }
+     ]
+    }
+   ],
+   "remove": [],
+   "divide": [],
+   "started_by": []
+  },
+  {
+   "ticket_id": "QUAL-010",
+   "title": "The count of active members of the Sejm looks at term 10",
+   "release": 2,
+   "objective": "The data test sejm_mps_complete counts the active members of term 10 only, because the clean table also gets the members of the closed term 9.",
+   "module": "Data quality",
+   "feature": "Checks in the build",
+   "requirements": [
+    "QUA-02"
+   ],
+   "depends_on": [],
+   "target_files": [
+    "warehouse/tests/sejm_mps_complete.sql",
+    "ops/proof/quality/sejm_active.py"
+   ],
+   "new_files": [
+    "ops/proof/quality/sejm_active.py"
+   ],
+   "read": [],
+   "uses": [
+    "tool: python",
+    "tool: dbt"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-QUAL-010-1",
+     "given": "460 active members in term 10 and 459 in term 9",
+     "when": "the test runs",
+     "then": "it passes",
+     "examples": [
+      {
+       "input": "460 in term 10 and 459 in term 9",
+       "result": "passes"
+      }
+     ]
+    },
+    {
+     "id": "S-QUAL-010-2",
+     "given": "a list of term 10 that is cut off",
+     "when": "the test runs",
+     "then": "it fails, whatever term 9 holds",
+     "examples": [
+      {
+       "input": "430 in term 10 and 459 in term 9",
+       "result": "fails"
+      }
+     ]
+    }
+   ],
+   "remove": [],
+   "divide": [],
+   "started_by": []
+  },
+  {
+   "ticket_id": "SRC-011",
+   "title": "The Sejm source names the table with the members",
+   "release": 2,
+   "objective": "The settings of the source name bronze.sejm_members, and the limits of rows leave room for the members of terms 9 and 10. The page of the source is changed by the architect's text.",
+   "module": "Source register",
+   "feature": "One entry per candidate source",
+   "requirements": [
+    "MNT-01"
+   ],
+   "depends_on": [],
+   "target_files": [
+    "ingestion/sources/sejm.yaml",
+    "docs/sources/sejm.md",
+    "ops/proof/register/sejm_members.py"
+   ],
+   "new_files": [
+    "ops/proof/register/sejm_members.py"
+   ],
+   "read": [],
+   "uses": [
+    "tool: python",
+    "format: yaml"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-SRC-011-1",
+     "given": "the settings of the source",
+     "when": "the source check runs",
+     "then": "they name the new table beside those of today",
+     "examples": [
+      {
+       "input": "bronze.sejm_members",
+       "result": "1 new table"
+      }
+     ]
+    },
+    {
+     "id": "S-SRC-011-2",
+     "given": "974 members of two terms instead of 499 of one",
+     "when": "the limits of rows are read",
+     "then": "the clean table and the old Gold table may have 1,470 rows",
+     "examples": [
+      {
+       "input": "974 members",
+       "result": "1470 and 1470"
+      }
+     ]
+    },
+    {
+     "id": "S-SRC-011-3",
+     "given": "the page of the source",
+     "when": "it is read",
+     "then": "it says which names are stored and where",
+     "examples": [
+      {
+       "input": "docs/sources/sejm.md",
+       "result": "names are explained"
+      }
+     ]
+    }
+   ],
+   "remove": [],
+   "divide": [],
+   "started_by": []
+  },
+  {
    "ticket_id": "FETCH-022",
    "title": "Names and terms of the members of the Sejm are stored",
    "release": 2,
@@ -9268,7 +10025,7 @@
    "ticket_id": "LOAD-008",
    "title": "Names and terms of the members of the Sejm are loaded",
    "release": 2,
-   "objective": "One row per member and term with the name as the Sejm publishes it. The columns of today stay: is_active, club, district_num, district_name, voivodeship.",
+   "objective": "One row per member and term with the name as the Sejm publishes it, in the new table bronze.sejm_members with the columns mp_id, first_name, last_name, is_active, club, district_num, district_name, voivodeship. The table bronze.sejm_mps stays as it is.",
    "module": "Loading",
    "feature": "Load as published",
    "requirements": [
@@ -9276,12 +10033,14 @@
    ],
    "depends_on": [
     "FETCH-022",
-    "LOAD-006"
+    "LOAD-006",
+    "SRC-011"
    ],
    "target_files": [
     "ingestion/to_bronze/sejm/load.py",
     "ingestion/to_bronze/sejm/__init__.py",
     "ingestion/to_bronze/sejm/members.py",
+    "warehouse/models/bronze/sejm.yml",
     "ops/proof/loading/sejm_members.py"
    ],
    "new_files": [
@@ -9291,6 +10050,8 @@
    "read": [],
    "uses": [
     "tool: python",
+    "tool: dbt",
+    "format: yaml",
     "table: bronze.*"
    ],
    "acceptance_criteria_gherkin": [
@@ -9342,7 +10103,7 @@
    "ticket_id": "CLEAN-004",
    "title": "Times of Eurostat become minutes",
    "release": 2,
-   "objective": "A value that Eurostat writes as time, such as 1:35, becomes minutes and its unit says so. A text that is neither a number nor a time is listed. silver.eurostat_observations is built file by file by the loader, so the list is made by the function before_replace of time_values.py, which ops/runs/find_rules.py finds. It gets the new part and the original values of one file, answers \"yes: <texts that are neither>\" and \"yes\" for every other table.",
+   "objective": "A value that Eurostat writes as time, such as 1:35, becomes minutes and its unit says so. Eurostat has two units for times, TIME_SP (time spent) and PTP_TIME (participation time). Their rows get the unit MN (minute), and the unit of before becomes the last breakdown, \"unit\", so that both kinds stay apart. A text that is neither a number nor a time is listed. silver.eurostat_observations is built file by file by the loader, so the list is made by the function before_replace of time_values.py, which ops/runs/find_rules.py finds. It gets the new part and the original values of one file, answers \"yes: <texts that are neither>\" and \"yes\" for every other table.",
    "module": "Cleaning",
    "feature": "One clean table per kind of data",
    "requirements": [
@@ -9375,7 +10136,7 @@
    "acceptance_criteria_gherkin": [
     {
      "id": "S-CLEAN-004-1",
-     "given": "the value \"1:35\" with the unit HH_MN",
+     "given": "the value \"1:35\" with the unit TIME_SP",
      "when": "the table is built",
      "then": "the value is 95 and the unit is minutes",
      "examples": [
@@ -9405,7 +10166,7 @@
      "examples": [
       {
        "input": "1:75, once",
-       "result": "no value; \"yes: 1:75 (1)\""
+       "result": "no value; \"yes: 1:75 (1) in tus_20age\""
       }
      ]
     },
@@ -9548,7 +10309,7 @@
    "ticket_id": "CLEAN-006",
    "title": "The codes reach every value of GUS and Eurostat",
    "release": 2,
-   "objective": "The clean tables of the three largest sources carry the common code beside the code of the publisher.",
+   "objective": "The clean tables of the three largest sources carry the common code of warehouse/clean_rules/value_codes.csv in the last column, value_code, beside the code of the publisher. No code means a normal value.",
    "module": "Cleaning",
    "feature": "Missing is not zero",
    "requirements": [
@@ -9556,7 +10317,8 @@
    ],
    "depends_on": [
     "CLEAN-005",
-    "CLEAN-004"
+    "CLEAN-004",
+    "LOAD-016"
    ],
    "target_files": [
     "warehouse/entity/bdl_observations.sql",
@@ -9584,8 +10346,8 @@
      "then": "there is no number, the common code says secret and the sign of GUS stays beside it",
      "examples": [
       {
-       "input": "BDL sign \"#\"",
-       "result": "no value, secret, \"#\""
+       "input": "BDL sign \"x\"",
+       "result": "no value, secret, \"x\""
       }
      ]
     },
@@ -9630,7 +10392,8 @@
    ],
    "depends_on": [
     "LOAD-008",
-    "CLEAN-003"
+    "CLEAN-003",
+    "QUAL-010"
    ],
    "target_files": [
     "warehouse/models/silver/sejm/sejm_mps.sql",
@@ -9853,7 +10616,6 @@
     "OPER-037"
    ],
    "target_files": [
-    "warehouse/models/gold/poc_dim_geography.sql",
     "warehouse/models/gold_stage/poc_map_geography.sql",
     "warehouse/dimension_rules/area_names.csv",
     "warehouse/dimension_rules/area_match.py",
@@ -10833,7 +11595,7 @@
    "ticket_id": "DIM-004",
    "title": "Every regional series names its NUTS version",
    "release": 2,
-   "objective": "A series about regions says which version of the regions it uses. The lists and checks of series_version.py stand in its function after_build, which ops/runs/find_rules.py starts at the end of every build.",
+   "objective": "A series about regions says which version of the regions it uses. The lists and checks of series_version.py stand in its function after_build, which ops/runs/find_rules.py starts at the end of every build. The new column comes without a full build: the plan of the next build (warehouse/changed.py) sees that the code of this one model changed and makes its table anew from the stored build stages, in minutes and without a new download; later builds replace single blocks as before. The settings of the model stay as they are.",
    "module": "Shared dimensions",
    "feature": "Areas with official codes and validity",
    "requirements": [
@@ -10894,6 +11656,18 @@
       {
        "input": "country level",
        "result": "empty"
+      }
+     ]
+    },
+    {
+     "id": "S-DIM-004-4",
+     "given": "a stored table of series that has rows and lacks the column",
+     "when": "the plan makes this one table anew and the next build replaces one block",
+     "then": "every series has its version, and the second build changes no row",
+     "examples": [
+      {
+       "input": "table of before, then one block",
+       "result": "6 series with a version, the same rows"
       }
      ]
     }
@@ -11095,7 +11869,7 @@
    "ticket_id": "QUAL-006",
    "title": "Compare with the publisher",
    "release": 2,
-   "objective": "The newest value of a KPI and two older ones are read again from the publisher by a way that does not use our tables, and compared.",
+   "objective": "The newest value of a KPI and two older ones are read again from the publisher by a way that does not use our tables, and compared. Nobody is asked to look: a KPI whose publisher offers no second way may be published, and the list names it as not compared.",
    "module": "Data quality",
    "feature": "Comparison with the publisher",
    "requirements": [
@@ -11179,11 +11953,11 @@
      "id": "S-QUAL-006-5",
      "given": "a KPI for which the publisher offers no second way",
      "when": "the list is checked",
-     "then": "it says so and the owner is asked to look once by hand",
+     "then": "it is named in the list as not compared, and it may be published",
      "examples": [
       {
        "input": "no address",
-       "result": "\"by hand\", listed for the owner"
+       "result": "\"by hand\", listed as not compared"
       }
      ]
     }
@@ -11354,171 +12128,10 @@
    ]
   },
   {
-   "ticket_id": "OPER-018",
-   "title": "Calendar of releases for every KPI",
-   "release": 2,
-   "objective": "For every published KPI the calendar holds the planned and the real date of the next release, or says that the publisher announces none.",
-   "module": "Operations",
-   "feature": "Calendar of releases",
-   "requirements": [
-    "OPS-06"
-   ],
-   "depends_on": [
-    "OPER-005",
-    "QUAL-003"
-   ],
-   "target_files": [
-    "ops/runs/steps.yaml",
-    "ops/runs/releases.py",
-    "ops/proof/operations/releases.py"
-   ],
-   "new_files": [
-    "ops/runs/releases.py",
-    "ops/proof/operations/releases.py"
-   ],
-   "read": [],
-   "uses": [
-    "tool: python",
-    "format: yaml",
-    "table: silver.releases",
-    "format: json"
-   ],
-   "acceptance_criteria_gherkin": [
-    {
-     "id": "S-OPER-018-1",
-     "given": "a KPI with a release announced for 2026-12-30",
-     "when": "the step runs",
-     "then": "the calendar holds the planned date",
-     "examples": [
-      {
-       "input": "planned 2026-12-30",
-       "result": "planned 2026-12-30, real empty"
-      }
-     ]
-    },
-    {
-     "id": "S-OPER-018-2",
-     "given": "the new value arrives with a file of 2026-12-30",
-     "when": "the step runs",
-     "then": "the real date is filled in",
-     "examples": [
-      {
-       "input": "file of 2026-12-30",
-       "result": "real 2026-12-30"
-      }
-     ]
-    },
-    {
-     "id": "S-OPER-018-3",
-     "given": "a KPI whose publisher announces nothing",
-     "when": "the step runs",
-     "then": "the calendar says so",
-     "examples": [
-      {
-       "input": "GIOS",
-       "result": "\"no date announced\""
-      }
-     ]
-    },
-    {
-     "id": "S-OPER-018-4",
-     "given": "a planned date that is 3 days past without a new value",
-     "when": "the step runs",
-     "then": "the KPI is listed as waiting",
-     "examples": [
-      {
-       "input": "planned 27 Dec, today 30 Dec",
-       "result": "waiting 3 days"
-      }
-     ]
-    }
-   ],
-   "remove": [],
-   "divide": [],
-   "started_by": [
-    "ops/runs/steps.yaml"
-   ]
-  },
-  {
-   "ticket_id": "OPER-019",
-   "title": "Time from the release to our value",
-   "release": 2,
-   "objective": "For every published KPI the days from the release of the publisher to our published value are measured. The promise is 8 days for 95 percent.",
-   "module": "Operations",
-   "feature": "Facts about every run",
-   "requirements": [
-    "OPS-09",
-    "DAT-04"
-   ],
-   "depends_on": [
-    "OPER-018"
-   ],
-   "target_files": [
-    "ops/runs/steps.yaml",
-    "ops/runs/delay.py",
-    "ops/proof/operations/delay.py"
-   ],
-   "new_files": [
-    "ops/runs/delay.py",
-    "ops/proof/operations/delay.py"
-   ],
-   "read": [
-    "ops/runs/releases.py"
-   ],
-   "uses": [
-    "tool: python",
-    "format: yaml",
-    "format: json"
-   ],
-   "acceptance_criteria_gherkin": [
-    {
-     "id": "S-OPER-019-1",
-     "given": "a release of 21 December that we published on 25 December",
-     "when": "the step runs",
-     "then": "the delay is 4 days",
-     "examples": [
-      {
-       "input": "21 and 25 December",
-       "result": "4 days"
-      }
-     ]
-    },
-    {
-     "id": "S-OPER-019-2",
-     "given": "200 KPIs of which 188 are within 8 days",
-     "when": "the month ends",
-     "then": "the result is 94 percent and the 12 late ones are named with their step",
-     "examples": [
-      {
-       "input": "188 of 200",
-       "result": "\"94 percent, promise 95\", 12 names"
-      }
-     ]
-    },
-    {
-     "id": "S-OPER-019-3",
-     "given": "a KPI without an announced date",
-     "when": "the step runs",
-     "then": "it is not counted and the number of such KPIs is shown",
-     "examples": [
-      {
-       "input": "30 without a date",
-       "result": "\"30 not measured\""
-      }
-     ]
-    }
-   ],
-   "remove": [],
-   "divide": [],
-   "started_by": [
-    "ops/runs/steps.yaml"
-   ]
-  },
-  {
    "ticket_id": "OPER-020",
    "title": "A table is made again from original files, four times a year",
    "release": 2,
-   "objective": "Every three months one source is rebuilt beside the live tables and compared. The time it took is recorded.",
+   "objective": "Every three months one source is rebuilt beside the live tables and compared. The time it took is recorded. The copy is made in the temporary store of the proofs, on the machine of the run, and is gone at its end.",
    "module": "Operations",
    "feature": "Repair from original files",
    "requirements": [
@@ -11538,7 +12151,9 @@
     "ops/proof/operations/rebuild_trial.py"
    ],
    "read": [
-    "ops/restore_from_archive.py"
+    "ops/restore_from_archive.py",
+    "ops/proof/store.py",
+    "ingestion/common/r2.py"
    ],
    "uses": [
     "tool: python",
@@ -11783,7 +12398,7 @@
    "ticket_id": "DIM-008",
    "title": "Codes without a match are counted",
    "release": 2,
-   "objective": "Codes without a match keep their values, are marked as not matched and are counted per source. A member that arrives late replaces its placeholder in place. The counts stand in the table unmatched_code of the group meta, because they are a report and not a dimension. The lists and checks of unmatched.py stand in its function after_build, which ops/runs/find_rules.py starts at the end of every build.",
+   "objective": "Codes without a match keep their values, are marked as not matched and are counted per source. A member that arrives late replaces its placeholder in place. The counts stand in the table unmatched_code of the group meta, because they are a report and not a dimension. The lists and checks of unmatched.py stand in its function after_build, which ops/runs/find_rules.py starts at the end of every build. The new columns come without a full build: the plan of the next build (warehouse/changed.py) sees that the code of this one model changed and makes its table anew from the stored build stages, in minutes and without a new download; later builds replace single blocks as before. The settings of the model stay as they are.",
    "module": "Shared dimensions",
    "feature": "Mapping of codes",
    "requirements": [
@@ -11853,6 +12468,18 @@
        "result": "0"
       }
      ]
+    },
+    {
+     "id": "S-DIM-008-4",
+     "given": "a stored table of members that has rows and lacks the two columns",
+     "when": "the plan makes this one table anew and the next build replaces one block",
+     "then": "every member has both marks",
+     "examples": [
+      {
+       "input": "table of before, then one block",
+       "result": "0 members without a mark"
+      }
+     ]
     }
    ],
    "remove": [],
@@ -11865,7 +12492,7 @@
    "ticket_id": "ACCESS-006",
    "title": "Terms per dataset and area",
    "release": 2,
-   "objective": "Terms can differ inside a source. For Eurostat, data of other owners and of countries outside the EU is marked as not for commercial use.",
+   "objective": "Terms can differ inside a source. For Eurostat, data of other owners and of countries outside the EU is marked as not for commercial use. A value that we calculate has the strictest terms of its inputs; when the terms of one input are not settled, it has none.",
    "module": "Access, terms and privacy",
    "feature": "Terms and credit line",
    "requirements": [
@@ -11937,6 +12564,22 @@
       {
        "input": "NBP rates",
        "result": "terms of NBP"
+      }
+     ]
+    },
+    {
+     "id": "S-ACCESS-006-5",
+     "given": "a value calculated from two sources",
+     "when": "its terms are asked for",
+     "then": "the strictest terms of the two count, and there are none when one of the two has no settled terms",
+     "examples": [
+      {
+       "input": "NBP and a source that forbids commercial use",
+       "result": "not allowed"
+      },
+      {
+       "input": "NBP and a source without settled terms",
+       "result": "none"
       }
      ]
     }
@@ -12518,168 +13161,6 @@
    ]
   },
   {
-   "ticket_id": "KPI-013",
-   "title": "A script decides what is published",
-   "release": 2,
-   "objective": "A KPI is published when it has definitions, unit, subject, series, possible range, settled terms and a good comparison with the publisher. The owner can hold one back with a reason.",
-   "module": "Measures and KPIs",
-   "feature": "Status by rule",
-   "requirements": [
-    "KPI-10"
-   ],
-   "depends_on": [
-    "KPI-005",
-    "QUAL-006",
-    "ACCESS-006"
-   ],
-   "target_files": [
-    "warehouse/kpi_rules/status.py",
-    "warehouse/kpi_rules/held_back.yaml",
-    "warehouse/kpi_rules/steps.yaml",
-    "ops/proof/kpis/status.py"
-   ],
-   "new_files": [
-    "warehouse/kpi_rules/status.py",
-    "warehouse/kpi_rules/held_back.yaml",
-    "warehouse/kpi_rules/steps.yaml",
-    "ops/proof/kpis/status.py"
-   ],
-   "read": [
-    "warehouse/kpi_rules/complete.py"
-   ],
-   "uses": [
-    "tool: python",
-    "format: yaml",
-    "format: json"
-   ],
-   "acceptance_criteria_gherkin": [
-    {
-     "id": "S-KPI-013-1",
-     "given": "a KPI that meets every condition",
-     "when": "the script runs",
-     "then": "it is published",
-     "examples": [
-      {
-       "input": "8 of 8 conditions",
-       "result": "published"
-      }
-     ]
-    },
-    {
-     "id": "S-KPI-013-2",
-     "given": "a KPI without a possible range",
-     "when": "the script runs",
-     "then": "it is a draft and the condition is named",
-     "examples": [
-      {
-       "input": "no range",
-       "result": "draft: range"
-      }
-     ]
-    },
-    {
-     "id": "S-KPI-013-3",
-     "given": "a KPI held back by the owner with a reason",
-     "when": "the script runs",
-     "then": "it is a draft with that reason",
-     "examples": [
-      {
-       "input": "\"wait for the new base year\"",
-       "result": "draft: held back"
-      }
-     ]
-    },
-    {
-     "id": "S-KPI-013-4",
-     "given": "the first run",
-     "when": "the script ends",
-     "then": "it only shows the list; nothing is switched until the owner has said yes to it",
-     "examples": [
-      {
-       "input": "about 200 KPIs would change",
-       "result": "list shown, 0 switched"
-      }
-     ]
-    }
-   ],
-   "remove": [],
-   "divide": [],
-   "started_by": [
-    "warehouse/kpi_rules/steps.yaml"
-   ]
-  },
-  {
-   "ticket_id": "KPI-014",
-   "title": "A KPI that loses a condition gets 14 days",
-   "release": 2,
-   "objective": "A published KPI that no longer meets a condition stays visible for 14 days with a warning, is reported, and then becomes a draft.",
-   "module": "Measures and KPIs",
-   "feature": "Status by rule",
-   "requirements": [
-    "KPI-11"
-   ],
-   "depends_on": [
-    "KPI-013"
-   ],
-   "target_files": [
-    "warehouse/kpi_rules/status.py",
-    "warehouse/kpi_rules/grace.py",
-    "ops/proof/kpis/grace.py"
-   ],
-   "new_files": [
-    "warehouse/kpi_rules/grace.py",
-    "ops/proof/kpis/grace.py"
-   ],
-   "read": [],
-   "uses": [
-    "tool: python",
-    "format: json"
-   ],
-   "acceptance_criteria_gherkin": [
-    {
-     "id": "S-KPI-014-1",
-     "given": "a KPI whose comparison fails on 1 January",
-     "when": "the script runs on 10 January",
-     "then": "it is published with a warning",
-     "examples": [
-      {
-       "input": "day 9",
-       "result": "published, \"will be hidden on 15 Jan: differs from the publisher\""
-      }
-     ]
-    },
-    {
-     "id": "S-KPI-014-2",
-     "given": "the same KPI on 15 January",
-     "when": "the script runs",
-     "then": "it is a draft and the owner has one alert",
-     "examples": [
-      {
-       "input": "day 14",
-       "result": "draft, 1 alert"
-      }
-     ]
-    },
-    {
-     "id": "S-KPI-014-3",
-     "given": "the comparison is good again on 12 January",
-     "when": "the script runs",
-     "then": "the warning is gone",
-     "examples": [
-      {
-       "input": "good on day 11",
-       "result": "published, no warning"
-      }
-     ]
-    }
-   ],
-   "remove": [],
-   "divide": [],
-   "started_by": [
-    "warehouse/kpi_rules/status.py"
-   ]
-  },
-  {
    "ticket_id": "KPI-015",
    "title": "The link from a release to its KPIs moves to the KPIs",
    "release": 2,
@@ -12901,6 +13382,194 @@
    ]
   },
   {
+   "ticket_id": "KPI-013",
+   "title": "A script decides what is published",
+   "release": 2,
+   "objective": "A KPI is published when it meets eight conditions: definitions, unit, subject, series, possible range, settled terms, a good comparison with the publisher, and not held back. The owner can hold one back with a reason in held_back.yaml. Nobody is asked before the switch: the first run writes the list of what would change and a notice, and the next run on a later day switches it.",
+   "module": "Measures and KPIs",
+   "feature": "Status by rule",
+   "requirements": [
+    "KPI-10"
+   ],
+   "depends_on": [
+    "KPI-005",
+    "QUAL-006",
+    "ACCESS-006",
+    "KPI-007"
+   ],
+   "target_files": [
+    "warehouse/kpi_rules/status.py",
+    "warehouse/kpi_rules/held_back.yaml",
+    "warehouse/kpi_rules/steps.yaml",
+    "ops/proof/kpis/status.py"
+   ],
+   "new_files": [
+    "warehouse/kpi_rules/status.py",
+    "warehouse/kpi_rules/held_back.yaml",
+    "warehouse/kpi_rules/steps.yaml",
+    "ops/proof/kpis/status.py"
+   ],
+   "read": [
+    "warehouse/kpi_rules/complete.py",
+    "warehouse/kpi_rules/calculated.py"
+   ],
+   "uses": [
+    "tool: python",
+    "format: yaml",
+    "format: json"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-KPI-013-1",
+     "given": "a KPI that meets every condition",
+     "when": "the script runs",
+     "then": "it is published",
+     "examples": [
+      {
+       "input": "8 of 8 conditions",
+       "result": "published"
+      }
+     ]
+    },
+    {
+     "id": "S-KPI-013-2",
+     "given": "a KPI without a possible range",
+     "when": "the script runs",
+     "then": "it is a draft and the condition is named",
+     "examples": [
+      {
+       "input": "no range",
+       "result": "draft: range"
+      }
+     ]
+    },
+    {
+     "id": "S-KPI-013-3",
+     "given": "a KPI held back by the owner with a reason",
+     "when": "the script runs",
+     "then": "it is a draft with that reason",
+     "examples": [
+      {
+       "input": "\"wait for the new base year\"",
+       "result": "draft: held back"
+      }
+     ]
+    },
+    {
+     "id": "S-KPI-013-4",
+     "given": "the first run",
+     "when": "the script ends",
+     "then": "it keeps the list of what would change and gives a notice, and nothing is switched",
+     "examples": [
+      {
+       "input": "about 200 KPIs would change",
+       "result": "list shown, 0 switched"
+      }
+     ]
+    },
+    {
+     "id": "S-KPI-013-5",
+     "given": "the first run on a later day",
+     "when": "the script ends",
+     "then": "what meets every condition is published, what does not is a draft, and a KPI in held_back.yaml stays a draft",
+     "examples": [
+      {
+       "input": "the list of 27 December, the run of 28 December",
+       "result": "2 switched, the one held back stays a draft"
+      }
+     ]
+    },
+    {
+     "id": "S-KPI-013-6",
+     "given": "a calculated KPI with an input whose terms are not settled",
+     "when": "the script runs",
+     "then": "it is a draft and the condition is named",
+     "examples": [
+      {
+       "input": "wages with settled terms, prices without",
+       "result": "draft: terms"
+      }
+     ]
+    }
+   ],
+   "remove": [],
+   "divide": [],
+   "started_by": [
+    "warehouse/kpi_rules/steps.yaml"
+   ]
+  },
+  {
+   "ticket_id": "KPI-014",
+   "title": "A KPI that loses a condition gets 14 days",
+   "release": 2,
+   "objective": "A published KPI that no longer meets a condition stays visible for 14 days with a warning, is reported, and then becomes a draft.",
+   "module": "Measures and KPIs",
+   "feature": "Status by rule",
+   "requirements": [
+    "KPI-11"
+   ],
+   "depends_on": [
+    "KPI-013"
+   ],
+   "target_files": [
+    "warehouse/kpi_rules/status.py",
+    "warehouse/kpi_rules/grace.py",
+    "ops/proof/kpis/grace.py"
+   ],
+   "new_files": [
+    "warehouse/kpi_rules/grace.py",
+    "ops/proof/kpis/grace.py"
+   ],
+   "read": [],
+   "uses": [
+    "tool: python",
+    "format: json"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-KPI-014-1",
+     "given": "a KPI whose comparison fails on 1 January",
+     "when": "the script runs on 10 January",
+     "then": "it is published with a warning",
+     "examples": [
+      {
+       "input": "day 9",
+       "result": "published, \"will be hidden on 15 Jan: differs from the publisher\""
+      }
+     ]
+    },
+    {
+     "id": "S-KPI-014-2",
+     "given": "the same KPI on 15 January",
+     "when": "the script runs",
+     "then": "it is a draft and the owner has one alert",
+     "examples": [
+      {
+       "input": "day 14",
+       "result": "draft, 1 alert"
+      }
+     ]
+    },
+    {
+     "id": "S-KPI-014-3",
+     "given": "the comparison is good again on 12 January",
+     "when": "the script runs",
+     "then": "the warning is gone",
+     "examples": [
+      {
+       "input": "good on day 11",
+       "result": "published, no warning"
+      }
+     ]
+    }
+   ],
+   "remove": [],
+   "divide": [],
+   "started_by": [
+    "warehouse/kpi_rules/status.py"
+   ]
+  },
+  {
    "ticket_id": "KPI-020",
    "title": "The list kpi is divided by subject",
    "release": 2,
@@ -13029,7 +13698,7 @@
    "ticket_id": "KPI-009",
    "title": "Key figures: prices and growth",
    "release": 2,
-   "objective": "The existing drafts cpi_annual_rate, core_inflation and gdp_qoq_sa are completed and published. No second KPI with the same meaning is made.",
+   "objective": "The existing drafts cpi_annual_rate, core_inflation and gdp_qoq_sa are completed and published. No second KPI with the same meaning is made. Every file of this issue is finished, so no model writes one. The files of warehouse/semantic_models/kpi were written from the two lists by the program warehouse/semantic.py.",
    "module": "Measures and KPIs",
    "feature": "Key figures an expert expects",
    "requirements": [
@@ -13044,8 +13713,7 @@
    "target_files": [
     "warehouse/seed_rows/kpi_measure/subject_economy.csv",
     "warehouse/seed_rows/kpi/subject_economy.csv",
-    "warehouse/kpi_rules/key_figures.yaml",
-    "warehouse/kpi_rules/first_publisher.yaml",
+    "warehouse/semantic_models/kpi/core_inflation.yml",
     "ops/proof/kpis/key_prices_growth.py"
    ],
    "new_files": [
@@ -13114,7 +13782,7 @@
    "ticket_id": "KPI-010",
    "title": "Key figures: rates and public money",
    "release": 2,
-   "objective": "The existing KPIs for reference rate, deficit and public debt are completed; only the real interest rate is new, as a calculated measure.",
+   "objective": "The existing KPIs for reference rate, deficit and public debt are completed; only the real interest rate is new, as a calculated measure. Every file of this issue is finished, so no model writes one.",
    "module": "Measures and KPIs",
    "feature": "Key figures an expert expects",
    "requirements": [
@@ -13125,13 +13793,13 @@
     "KPI-006",
     "QUAL-006",
     "KPI-021",
-    "KPI-007"
+    "KPI-007",
+    "FACTS-034"
    ],
    "target_files": [
     "warehouse/seed_rows/kpi_measure/subject_finance.csv",
     "warehouse/seed_rows/kpi/subject_finance.csv",
     "warehouse/kpi_rules/key_figures.yaml",
-    "warehouse/kpi_rules/first_publisher.yaml",
     "ops/proof/kpis/key_rates_public.py"
    ],
    "new_files": [
@@ -13200,7 +13868,7 @@
    "ticket_id": "KPI-011",
    "title": "Key figures: work",
    "release": 2,
-   "objective": "The existing KPIs for real wages and registered unemployment (now monthly) are completed. No second KPI with the same meaning is made.",
+   "objective": "The existing KPIs for real wages and registered unemployment (now monthly) are completed. No second KPI with the same meaning is made. Every file of this issue is finished, so no model writes one. The files of warehouse/semantic_models/kpi were written from the two lists by the program warehouse/semantic.py.",
    "module": "Measures and KPIs",
    "feature": "Key figures an expert expects",
    "requirements": [
@@ -13211,13 +13879,15 @@
     "KPI-006",
     "QUAL-006",
     "KPI-021",
-    "KPI-007"
+    "KPI-007",
+    "FACTS-034"
    ],
    "target_files": [
     "warehouse/seed_rows/kpi_measure/subject_labour.csv",
     "warehouse/seed_rows/kpi/subject_labour.csv",
-    "warehouse/kpi_rules/key_figures.yaml",
     "warehouse/kpi_rules/first_publisher.yaml",
+    "warehouse/semantic_models/kpi/real_wage_growth.yml",
+    "warehouse/semantic_models/kpi/registered_unemployment_rate.yml",
     "ops/proof/kpis/key_work_people.py"
    ],
    "new_files": [
@@ -13282,7 +13952,7 @@
    "ticket_id": "KPI-012",
    "title": "Monthly activity figures",
    "release": 2,
-   "objective": "The existing drafts industrial_production, construction_output, retail_sales and business_climate are completed as monthly KPIs.",
+   "objective": "The existing drafts industrial_production, construction_output, retail_sales and business_climate are completed as monthly KPIs. Every file of this issue is finished, so no model writes one. The files of warehouse/semantic_models/kpi were written from the two lists by the program warehouse/semantic.py.",
    "module": "Measures and KPIs",
    "feature": "Key figures an expert expects",
    "requirements": [
@@ -13292,13 +13962,12 @@
     "KPI-008",
     "KPI-006",
     "QUAL-006",
-    "KPI-021"
+    "KPI-021",
+    "KPI-009"
    ],
    "target_files": [
-    "warehouse/seed_rows/kpi_measure/subject_economy.csv",
     "warehouse/seed_rows/kpi/subject_economy.csv",
-    "warehouse/kpi_rules/key_figures.yaml",
-    "warehouse/kpi_rules/first_publisher.yaml",
+    "warehouse/semantic_models/kpi/retail_sales.yml",
     "ops/proof/kpis/key_activity.py"
    ],
    "new_files": [
@@ -13367,7 +14036,7 @@
    "ticket_id": "KPI-022",
    "title": "Key figures: fertility and life expectancy",
    "release": 2,
-   "objective": "The existing KPIs total_fertility_rate and life_expectancy are completed; life expectancy is given by sex. No second KPI with the same meaning is made.",
+   "objective": "The existing KPIs total_fertility_rate and life_expectancy are completed; life expectancy is given by sex. No second KPI with the same meaning is made. Every file of this issue is finished, so no model writes one. The files of warehouse/semantic_models/kpi were written from the two lists by the program warehouse/semantic.py.",
    "module": "Measures and KPIs",
    "feature": "Key figures an expert expects",
    "requirements": [
@@ -13380,8 +14049,9 @@
     "KPI-021"
    ],
    "target_files": [
-    "warehouse/seed_rows/kpi/subject_other.csv",
     "warehouse/seed_rows/kpi_measure/subject_other.csv",
+    "warehouse/seed_rows/kpi/subject_other.csv",
+    "warehouse/semantic_models/kpi/life_expectancy.yml",
     "ops/proof/kpis/key_people.py"
    ],
    "new_files": [
@@ -13882,6 +14552,108 @@
    ]
   },
   {
+   "ticket_id": "PORT-023",
+   "title": "The server hands out the list of everything and the files of the explorer",
+   "release": 2,
+   "objective": "The search and the view \"made from and used for\" read the light list. One small function of the server hands out the file as it is, after sign-in. A second one does the same for the list of measures and the blocks of the explorer.",
+   "module": "Owner's portal",
+   "feature": "Files and tables of all layers",
+   "requirements": [
+    "POR-03"
+   ],
+   "depends_on": [
+    "CAT-005"
+   ],
+   "target_files": [
+    "portal/app/functions/api/catalogue.js",
+    "portal/app/functions/api/measures.js",
+    "portal/app/proof/portal/catalogue_file.mjs"
+   ],
+   "new_files": [
+    "portal/app/functions/api/catalogue.js",
+    "portal/app/functions/api/measures.js",
+    "portal/app/proof/portal/catalogue_file.mjs"
+   ],
+   "read": [],
+   "uses": [
+    "tool: typescript",
+    "tool: cloudflare-workers",
+    "format: json"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-PORT-023-1",
+     "given": "the file is in the storage",
+     "when": "/api/catalogue is asked",
+     "then": "the same file is answered",
+     "examples": [
+      {
+       "input": "/api/catalogue",
+       "result": "200, the same file"
+      }
+     ]
+    },
+    {
+     "id": "S-PORT-023-2",
+     "given": "the file is missing or the storage does not answer",
+     "when": "/api/catalogue is asked",
+     "then": "the answer says that the list could not be read",
+     "examples": [
+      {
+       "input": "missing file",
+       "result": "503"
+      }
+     ]
+    },
+    {
+     "id": "S-PORT-023-3",
+     "given": "the files of the explorer are in the storage",
+     "when": "the list of measures or one block is asked for",
+     "then": "the same file is answered",
+     "examples": [
+      {
+       "input": "/api/measures",
+       "result": "200, the same file"
+      },
+      {
+       "input": "/api/measures?block=gus_bdl:P2425.a-1",
+       "result": "200, the same file"
+      }
+     ]
+    },
+    {
+     "id": "S-PORT-023-4",
+     "given": "a block that is not there, or a name with other signs than letters, digits, \"_\", \"-\", \".\" and \":\"",
+     "when": "it is asked for",
+     "then": "the answer says that there is no such block",
+     "examples": [
+      {
+       "input": "?block=no_such",
+       "result": "404"
+      }
+     ]
+    },
+    {
+     "id": "S-PORT-023-5",
+     "given": "the list of measures is missing or the storage does not answer",
+     "when": "the list or a block is asked for",
+     "then": "the answer says that it could not be read",
+     "examples": [
+      {
+       "input": "measures.json is missing",
+       "result": "503"
+      }
+     ]
+    }
+   ],
+   "remove": [],
+   "divide": [],
+   "started_by": [
+    "CAT-006",
+    "EXPL-004"
+   ]
+  },
+  {
    "ticket_id": "CAT-006",
    "title": "One search for everything",
    "release": 2,
@@ -13893,7 +14665,8 @@
    ],
    "depends_on": [
     "CAT-005",
-    "PORT-002"
+    "PORT-002",
+    "PORT-023"
    ],
    "target_files": [
     "portal/app/src/catalogue/search/page.tsx",
@@ -13908,7 +14681,8 @@
     "portal/app/src/catalogue/speed.yaml"
    ],
    "read": [
-    "portal/app/src/shell/pages.ts"
+    "portal/app/src/shell/pages.ts",
+    "portal/app/functions/api/catalogue.js"
    ],
    "uses": [
     "tool: typescript",
@@ -14077,7 +14851,8 @@
     "CAT-02"
    ],
    "depends_on": [
-    "CAT-002"
+    "CAT-002",
+    "DIM-026"
    ],
    "target_files": [
     "warehouse/models/gold/dim_dataset.sql",
@@ -14272,7 +15047,8 @@
     "PUBL-003",
     "ACCESS-007",
     "KPI-013",
-    "KPI-005"
+    "KPI-005",
+    "OPER-034"
    ],
    "target_files": [
     "warehouse/publish_parts/steps.yaml",
@@ -14385,7 +15161,8 @@
    ],
    "depends_on": [
     "PUBL-004",
-    "QUAL-003"
+    "QUAL-003",
+    "OPER-034"
    ],
    "target_files": [
     "warehouse/published/schemas/v3/kpi.schema.json",
@@ -14555,10 +15332,11 @@
     "MNT-01"
    ],
    "depends_on": [
-    "KPI-015"
+    "KPI-015",
+    "PUBL-002"
    ],
    "target_files": [
-    "warehouse/publish_parts/lists_v2.py",
+    "warehouse/publish_parts/tables_v1.py",
     "ops/proof/published/release_link.py"
    ],
    "new_files": [
@@ -14611,7 +15389,9 @@
    ],
    "depends_on": [
     "PUBL-002",
-    "OPER-034"
+    "OPER-034",
+    "PUBL-007",
+    "PUBL-015"
    ],
    "target_files": [
     "warehouse/publish_parts/tables_v1.py",
@@ -14806,7 +15586,7 @@
    "ticket_id": "CAT-008",
    "title": "Catalogue tables leave Gold",
    "release": 2,
-   "objective": "dim_dataset and dim_dimension, which only describe our own tables, move from Gold to the group meta. The list of datasets of dane.gov.pl is data of a source: it stays in Gold as dim_dane_gov_pl_dataset.",
+   "objective": "dim_dataset and dim_dimension, which only describe our own tables, move from Gold to the group meta. The list of datasets of dane.gov.pl is data of a source: it stays in Gold as dim_dane_gov_pl_dataset. This issue changes only the three program files. The description of the list is changed before it by FACTS-035. The settings and pages that name the tables follow in SRC-016, OPER-043, FACTS-036 and FACTS-037.",
    "module": "Catalogue and origin",
    "feature": "One list for all readers",
    "requirements": [
@@ -14816,7 +15596,8 @@
     "CAT-003",
     "PUBL-016",
     "DOCS-010",
-    "OPER-032"
+    "OPER-032",
+    "FACTS-035"
    ],
    "target_files": [
     "warehouse/models/gold/dim_dataset.sql",
@@ -15149,7 +15930,8 @@
    ],
    "read": [
     "ops/proof/store.py",
-    "ops/proof/run.py"
+    "ops/proof/run.py",
+    "ops/proof/kpi_sample.py"
    ],
    "uses": [
     "tool: python"
@@ -15197,6 +15979,286 @@
    "started_by": [
     "ops/checks/steps.yaml"
    ]
+  },
+  {
+   "ticket_id": "OPER-018",
+   "title": "Calendar of releases for every KPI",
+   "release": 3,
+   "objective": "For every published KPI the calendar holds the planned and the real date of the next release, or says that the publisher announces none. Which KPIs a release brings is read from gold.bridge_release_kpi.",
+   "module": "Operations",
+   "feature": "Calendar of releases",
+   "requirements": [
+    "OPS-06"
+   ],
+   "depends_on": [
+    "OPER-005",
+    "QUAL-003",
+    "KPI-013",
+    "KPI-015"
+   ],
+   "target_files": [
+    "ops/runs/steps.yaml",
+    "ops/runs/releases.py",
+    "ops/proof/operations/releases.py"
+   ],
+   "new_files": [
+    "ops/runs/releases.py",
+    "ops/proof/operations/releases.py"
+   ],
+   "read": [
+    "ingestion/common/r2.py"
+   ],
+   "uses": [
+    "tool: python",
+    "format: yaml",
+    "table: silver.releases",
+    "format: json",
+    "table: gold.*"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-OPER-018-1",
+     "given": "a KPI with a release announced for 2026-12-30",
+     "when": "the step runs",
+     "then": "the calendar holds the planned date",
+     "examples": [
+      {
+       "input": "planned 2026-12-30",
+       "result": "planned 2026-12-30, real empty"
+      }
+     ]
+    },
+    {
+     "id": "S-OPER-018-2",
+     "given": "the new value arrives with a file of 2026-12-30",
+     "when": "the step runs",
+     "then": "the real date is filled in",
+     "examples": [
+      {
+       "input": "file of 2026-12-30",
+       "result": "real 2026-12-30"
+      }
+     ]
+    },
+    {
+     "id": "S-OPER-018-3",
+     "given": "a KPI whose publisher announces nothing",
+     "when": "the step runs",
+     "then": "the calendar says so",
+     "examples": [
+      {
+       "input": "GIOS",
+       "result": "\"no date announced\""
+      }
+     ]
+    },
+    {
+     "id": "S-OPER-018-4",
+     "given": "a planned date that is 3 days past without a new value",
+     "when": "the step runs",
+     "then": "the KPI is listed as waiting",
+     "examples": [
+      {
+       "input": "planned 27 Dec, today 30 Dec",
+       "result": "waiting 3 days"
+      }
+     ]
+    }
+   ],
+   "remove": [],
+   "divide": [],
+   "started_by": [
+    "ops/runs/steps.yaml"
+   ]
+  },
+  {
+   "ticket_id": "OPER-019",
+   "title": "Time from the release to our value",
+   "release": 3,
+   "objective": "For every published KPI the days from the release of the publisher to our published value are measured. The promise is 8 days for 95 percent.",
+   "module": "Operations",
+   "feature": "Facts about every run",
+   "requirements": [
+    "OPS-09",
+    "DAT-04"
+   ],
+   "depends_on": [
+    "OPER-018"
+   ],
+   "target_files": [
+    "ops/runs/steps.yaml",
+    "ops/runs/delay.py",
+    "ops/proof/operations/delay.py"
+   ],
+   "new_files": [
+    "ops/runs/delay.py",
+    "ops/proof/operations/delay.py"
+   ],
+   "read": [
+    "ops/runs/releases.py"
+   ],
+   "uses": [
+    "tool: python",
+    "format: yaml",
+    "format: json"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-OPER-019-1",
+     "given": "a release of 21 December that we published on 25 December",
+     "when": "the step runs",
+     "then": "the delay is 4 days",
+     "examples": [
+      {
+       "input": "21 and 25 December",
+       "result": "4 days"
+      }
+     ]
+    },
+    {
+     "id": "S-OPER-019-2",
+     "given": "200 KPIs of which 188 are within 8 days",
+     "when": "the month ends",
+     "then": "the result is 94 percent and the 12 late ones are named with their step",
+     "examples": [
+      {
+       "input": "188 of 200",
+       "result": "\"94 percent, promise 95\", 12 names"
+      }
+     ]
+    },
+    {
+     "id": "S-OPER-019-3",
+     "given": "a KPI without an announced date",
+     "when": "the step runs",
+     "then": "it is not counted and the number of such KPIs is shown",
+     "examples": [
+      {
+       "input": "30 without a date",
+       "result": "\"30 not measured\""
+      }
+     ]
+    }
+   ],
+   "remove": [],
+   "divide": [],
+   "started_by": [
+    "ops/runs/steps.yaml"
+   ]
+  },
+  {
+   "ticket_id": "OPER-043",
+   "title": "The shared settings name the two tables about our tables as they are called now",
+   "release": 3,
+   "objective": "CAT-008 moves dim_dataset and dim_dimension from Gold to the group meta. The list of tables in warehouse.yaml follows.",
+   "module": "Operations",
+   "feature": "Order, retry and resume",
+   "requirements": [
+    "MNT-01"
+   ],
+   "depends_on": [
+    "CAT-008",
+    "OPER-003",
+    "OPER-032"
+   ],
+   "target_files": [
+    "warehouse/warehouse.yaml",
+    "ops/proof/operations/catalogue_names.py"
+   ],
+   "new_files": [
+    "ops/proof/operations/catalogue_names.py"
+   ],
+   "read": [],
+   "uses": [
+    "tool: python",
+    "format: yaml"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-OPER-043-1",
+     "given": "the shared settings",
+     "when": "they are searched for the old names of the tables",
+     "then": "nothing is found",
+     "examples": [
+      {
+       "input": "gold.dim_dataset",
+       "result": "0 matches"
+      }
+     ]
+    },
+    {
+     "id": "S-OPER-043-2",
+     "given": "the shared settings",
+     "when": "they are read",
+     "then": "they name the tables as they are called now, and everything else in them is as before",
+     "examples": [
+      {
+       "input": "meta.dataset",
+       "result": "named"
+      }
+     ]
+    }
+   ],
+   "remove": [],
+   "divide": [],
+   "started_by": []
+  },
+  {
+   "ticket_id": "SRC-016",
+   "title": "Settings and page of dane.gov.pl name the list of datasets as it is called now",
+   "release": 3,
+   "objective": "CAT-008 gives the list of datasets of dane.gov.pl its new name. The settings and the page of the source follow. Both texts are finished, so no model writes them.",
+   "module": "Source register",
+   "feature": "One entry per candidate source",
+   "requirements": [
+    "MNT-01"
+   ],
+   "depends_on": [
+    "CAT-008",
+    "OPER-032"
+   ],
+   "target_files": [
+    "ingestion/sources/dane_gov_pl.yaml",
+    "docs/sources/dane_gov_pl.md",
+    "ops/proof/register/dataset_list_name.py"
+   ],
+   "new_files": [
+    "ops/proof/register/dataset_list_name.py"
+   ],
+   "read": [],
+   "uses": [
+    "tool: python",
+    "format: yaml"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-SRC-016-1",
+     "given": "the settings and the page of the source",
+     "when": "they are searched for the old names of the tables",
+     "then": "nothing is found",
+     "examples": [
+      {
+       "input": "gold.open_data_datasets_pl",
+       "result": "0 matches"
+      }
+     ]
+    },
+    {
+     "id": "S-SRC-016-2",
+     "given": "the settings and the page of the source",
+     "when": "they are read",
+     "then": "they name the tables as they are called now, and everything else in them is as before",
+     "examples": [
+      {
+       "input": "gold.dim_dane_gov_pl_dataset",
+       "result": "named"
+      }
+     ]
+    }
+   ],
+   "remove": [],
+   "divide": [],
+   "started_by": []
   },
   {
    "ticket_id": "ACCESS-008",
@@ -15268,6 +16330,122 @@
    "started_by": [
     "portal/app/functions/_middleware.js"
    ]
+  },
+  {
+   "ticket_id": "CAT-012",
+   "title": "The door counts what is read",
+   "release": 3,
+   "objective": "For every read of a table or KPI one small count is stored: what was read, the kind of reader and the day. No person, address or query text is recorded.",
+   "module": "Catalogue and origin",
+   "feature": "Is it used",
+   "requirements": [
+    "CAT-07"
+   ],
+   "depends_on": [
+    "ACCESS-008"
+   ],
+   "target_files": [
+    "portal/worker/src/catalogue/count.js",
+    "portal/app/proof/catalogue/reads.mjs"
+   ],
+   "new_files": [
+    "portal/worker/src/catalogue/count.js",
+    "portal/app/proof/catalogue/reads.mjs"
+   ],
+   "read": [],
+   "uses": [
+    "tool: typescript",
+    "tool: cloudflare-workers",
+    "format: json"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-CAT-012-1",
+     "given": "5 reads of one KPI by the explorer and 2 by a program",
+     "when": "the day ends",
+     "then": "the counts are 5 and 2",
+     "examples": [
+      {
+       "input": "5 and 2",
+       "result": "explorer 5, program 2"
+      }
+     ]
+    },
+    {
+     "id": "S-CAT-012-2",
+     "given": "one stored count",
+     "when": "it is looked at",
+     "then": "it holds the table, the kind of reader and the day, nothing else",
+     "examples": [
+      {
+       "input": "1 count",
+       "result": "3 fields"
+      }
+     ]
+    },
+    {
+     "id": "S-CAT-012-3",
+     "given": "an address that names no table or KPI",
+     "when": "it is read",
+     "then": "nothing is stored",
+     "examples": [
+      {
+       "input": "/api/catalogue",
+       "result": "0 files"
+      }
+     ]
+    }
+   ],
+   "remove": [],
+   "divide": [],
+   "started_by": [
+    "PORT-024"
+   ]
+  },
+  {
+   "ticket_id": "PORT-024",
+   "title": "The server loads the counter",
+   "release": 3,
+   "objective": "The server loads the file that counts reads, so that it is registered with the door. No answer changes.",
+   "module": "Owner's portal",
+   "feature": "Files and tables of all layers",
+   "requirements": [
+    "MNT-01"
+   ],
+   "depends_on": [
+    "PORT-019",
+    "CAT-012"
+   ],
+   "target_files": [
+    "portal/worker/src/index.js",
+    "portal/worker/proof/files/counter.mjs"
+   ],
+   "new_files": [
+    "portal/worker/proof/files/counter.mjs"
+   ],
+   "read": [
+    "portal/worker/src/catalogue/count.js"
+   ],
+   "uses": [
+    "tool: typescript"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-PORT-024-1",
+     "given": "the server is loaded",
+     "when": "a request comes",
+     "then": "the counter is registered once and the answers stay as they are",
+     "examples": [
+      {
+       "input": "the server is loaded",
+       "result": "1 counter registered"
+      }
+     ]
+    }
+   ],
+   "remove": [],
+   "divide": [],
+   "started_by": []
   },
   {
    "ticket_id": "KPI-004",
@@ -15343,7 +16521,7 @@
    "ticket_id": "CAT-009",
    "title": "How often is it read",
    "release": 3,
-   "objective": "The door of the portal counts reads per table and KPI and by kind of reader: portal, explorer, program. Files read directly from the storage do not pass the door; their number comes from the storage's own statistics, or the page says \"not counted\". No person, address or query text is recorded.",
+   "objective": "The counts that the door wrote are added up per table or KPI, day and kind of reader: portal, explorer, program. The pages of tables and KPIs get a sentence with the number of 90 days. Files read directly from the storage do not pass the door; the sentence says \"not counted\" as long as the storage gives no number.",
    "module": "Catalogue and origin",
    "feature": "Is it used",
    "requirements": [
@@ -15351,27 +16529,22 @@
    ],
    "depends_on": [
     "CAT-005",
-    "ACCESS-008"
+    "CAT-012"
    ],
    "target_files": [
     "warehouse/catalogue/steps.yaml",
     "warehouse/catalogue/reads.py",
-    "portal/worker/src/catalogue/count.js",
-    "ops/proof/catalogue/reads.py",
-    "portal/app/proof/catalogue/reads.mjs"
+    "warehouse/catalogue/light_file.py",
+    "ops/proof/catalogue/reads.py"
    ],
    "new_files": [
     "warehouse/catalogue/reads.py",
-    "portal/worker/src/catalogue/count.js",
-    "ops/proof/catalogue/reads.py",
-    "portal/app/proof/catalogue/reads.mjs"
+    "ops/proof/catalogue/reads.py"
    ],
    "read": [],
    "uses": [
     "tool: python",
-    "tool: typescript",
     "format: yaml",
-    "tool: cloudflare-workers",
     "format: json"
    ],
    "acceptance_criteria_gherkin": [
@@ -15389,18 +16562,6 @@
     },
     {
      "id": "S-CAT-009-2",
-     "given": "one stored count",
-     "when": "it is looked at",
-     "then": "it holds the table, the kind of reader and the day, nothing else",
-     "examples": [
-      {
-       "input": "1 count",
-       "result": "3 fields"
-      }
-     ]
-    },
-    {
-     "id": "S-CAT-009-3",
      "given": "a table nobody has read for 90 days",
      "when": "its page opens",
      "then": "it says 0 reads in 90 days",
@@ -15412,7 +16573,7 @@
      ]
     },
     {
-     "id": "S-CAT-009-4",
+     "id": "S-CAT-009-3",
      "given": "published files that were read directly and for which the storage gives no number",
      "when": "the page of the KPI opens",
      "then": "it says \"files: not counted\", not 0",
@@ -15968,7 +17129,8 @@
    "depends_on": [
     "EXPL-001",
     "PORT-002",
-    "CAT-006"
+    "CAT-006",
+    "PORT-023"
    ],
    "target_files": [
     "portal/app/src/explorer/list/page.tsx",
@@ -15985,7 +17147,8 @@
     "portal/app/src/explorer/Frame.tsx"
    ],
    "read": [
-    "portal/app/src/shell/pages.ts"
+    "portal/app/src/shell/pages.ts",
+    "portal/app/functions/api/measures.js"
    ],
    "uses": [
     "tool: typescript",
@@ -16059,7 +17222,8 @@
    ],
    "depends_on": [
     "EXPL-004",
-    "EXPL-002"
+    "EXPL-002",
+    "PORT-023"
    ],
    "target_files": [
     "portal/app/src/explorer/list/page.tsx",
@@ -16073,7 +17237,8 @@
     "portal/app/proof/explorer/about.mjs"
    ],
    "read": [
-    "portal/app/src/explorer/list/filters.ts"
+    "portal/app/src/explorer/list/filters.ts",
+    "portal/app/functions/api/measures.js"
    ],
    "uses": [
     "tool: typescript",
@@ -17339,6 +18504,93 @@
    "started_by": []
   },
   {
+   "ticket_id": "ACCESS-010",
+   "title": "The door knows the keys of programs",
+   "release": 4,
+   "objective": "A program or AI assistant comes in with a key that the owner made in Cloudflare Access, and only to the addresses below /api/programs/. The setting PROGRAM_KEYS lists the keys that are allowed; without it no key is.",
+   "module": "Access, terms and privacy",
+   "feature": "Sign-in",
+   "requirements": [
+    "SEC-01"
+   ],
+   "depends_on": [
+    "ACCESS-008"
+   ],
+   "target_files": [
+    "portal/worker/src/access/pass.js",
+    "portal/cloudflare_setup.py",
+    "portal/worker/proof/access/keys.mjs",
+    "ops/proof/access/setup.py"
+   ],
+   "new_files": [
+    "portal/worker/proof/access/keys.mjs",
+    "ops/proof/access/setup.py"
+   ],
+   "read": [],
+   "uses": [
+    "tool: typescript",
+    "tool: python",
+    "tool: cloudflare-workers"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-ACCESS-010-1",
+     "given": "a key on the list",
+     "when": "it asks for /api/programs/search",
+     "then": "it is let in",
+     "examples": [
+      {
+       "input": "key on the list",
+       "result": "200"
+      }
+     ]
+    },
+    {
+     "id": "S-ACCESS-010-2",
+     "given": "a key on the list",
+     "when": "it asks for another address",
+     "then": "it is refused",
+     "examples": [
+      {
+       "input": "/api/published/x",
+       "result": "403"
+      }
+     ]
+    },
+    {
+     "id": "S-ACCESS-010-3",
+     "given": "a key that is not on the list, or no list",
+     "when": "it asks for /api/programs/search",
+     "then": "it is refused",
+     "examples": [
+      {
+       "input": "unknown key",
+       "result": "403"
+      },
+      {
+       "input": "no list",
+       "result": "403"
+      }
+     ]
+    },
+    {
+     "id": "S-ACCESS-010-4",
+     "given": "the setup of the portal with one key",
+     "when": "it runs twice",
+     "then": "there is one rule for keys beside the one for persons, and the portal knows the key",
+     "examples": [
+      {
+       "input": "1 key, 2 runs",
+       "result": "2 rules, PROGRAM_KEYS set"
+      }
+     ]
+    }
+   ],
+   "remove": [],
+   "divide": [],
+   "started_by": []
+  },
+  {
    "ticket_id": "CLEAN-007",
    "title": "The clean table of releases knows no KPIs any more",
    "release": 4,
@@ -17349,7 +18601,10 @@
     "MNT-01"
    ],
    "depends_on": [
-    "CLEAN-003"
+    "CLEAN-003",
+    "PUBL-007",
+    "KPI-015",
+    "TOPIC-001"
    ],
    "target_files": [
     "warehouse/models/silver/release_calendars/releases.sql",
@@ -17410,7 +18665,8 @@
    ],
    "depends_on": [
     "PUBL-010",
-    "ACCESS-008"
+    "ACCESS-008",
+    "ACCESS-010"
    ],
    "target_files": [
     "portal/worker/src/programs/ask.js",
@@ -18658,7 +19914,11 @@
    "requirements": [
     "MNT-01"
    ],
-   "depends_on": [],
+   "depends_on": [
+    "OPER-038",
+    "ACCESS-003",
+    "SRC-011"
+   ],
    "target_files": [
     "ingestion/sources/sejm.yaml",
     "docs/sources/sejm.md",
@@ -19990,7 +21250,7 @@
    "ticket_id": "DIM-016",
    "title": "Old lists of organisations leave Gold",
    "release": 5,
-   "objective": "The five separate tables go when the shared list has all their rows and nobody reads them.",
+   "objective": "The seven separate tables go when the shared list has all their rows and nobody reads them.",
    "module": "Shared dimensions",
    "feature": "Organisations",
    "requirements": [
@@ -20018,7 +21278,7 @@
      "then": "none is missing",
      "examples": [
       {
-       "input": "5 tables",
+       "input": "7 tables",
        "result": "0 rows missing"
       }
      ]
@@ -20123,6 +21383,64 @@
     "warehouse/models/gold/geo_unit_wikidata.sql",
     "warehouse/models/gold/geo_unit.sql"
    ],
+   "divide": [],
+   "started_by": []
+  },
+  {
+   "ticket_id": "SRC-014",
+   "title": "The sources of borders and of Wikidata name the tables of areas of now",
+   "release": 5,
+   "objective": "DIM-017 removes geo_unit and geo_unit_wikidata and gives the table of neighbours the name of a bridge. The settings of two sources and one page follow.",
+   "module": "Source register",
+   "feature": "One entry per candidate source",
+   "requirements": [
+    "MNT-01"
+   ],
+   "depends_on": [
+    "DIM-017",
+    "OPER-032"
+   ],
+   "target_files": [
+    "ingestion/sources/gugik_prg.yaml",
+    "ingestion/sources/wikidata.yaml",
+    "docs/sources/wikidata.md",
+    "ops/proof/register/area_names.py"
+   ],
+   "new_files": [
+    "ops/proof/register/area_names.py"
+   ],
+   "read": [],
+   "uses": [
+    "tool: python",
+    "format: yaml"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-SRC-014-1",
+     "given": "the settings of both sources and the page of Wikidata",
+     "when": "they are searched for the old names of the tables",
+     "then": "nothing is found",
+     "examples": [
+      {
+       "input": "gold.geo_unit_wikidata",
+       "result": "0 matches"
+      }
+     ]
+    },
+    {
+     "id": "S-SRC-014-2",
+     "given": "the settings of both sources and the page of Wikidata",
+     "when": "they are read",
+     "then": "they name the tables as they are called now, and everything else in them is as before",
+     "examples": [
+      {
+       "input": "gold.dim_geography",
+       "result": "named"
+      }
+     ]
+    }
+   ],
+   "remove": [],
    "divide": [],
    "started_by": []
   },
@@ -20236,13 +21554,129 @@
     },
     {
      "id": "S-DIM-018-2",
-     "given": "the program files",
+     "given": "the programs",
      "when": "a script looks who reads the old names",
-     "then": "nobody does",
+     "then": "nobody does; the settings and documents follow in SRC-012, SRC-013 and FACTS-032",
      "examples": [
       {
        "input": "old names",
        "result": "0 readers"
+      }
+     ]
+    }
+   ],
+   "remove": [],
+   "divide": [],
+   "started_by": []
+  },
+  {
+   "ticket_id": "SRC-013",
+   "title": "The pages of four sources name their lists as they are called now",
+   "release": 5,
+   "objective": "DIM-018 gives four lists new names. The pages of their sources follow.",
+   "module": "Source register",
+   "feature": "One entry per candidate source",
+   "requirements": [
+    "MNT-01"
+   ],
+   "depends_on": [
+    "DIM-018"
+   ],
+   "target_files": [
+    "docs/sources/gus_teryt.md",
+    "docs/sources/gugik_prng.md",
+    "docs/sources/gdos_crfop.md",
+    "docs/sources/wody_polskie_apgw.md",
+    "ops/proof/register/list_pages.py"
+   ],
+   "new_files": [
+    "ops/proof/register/list_pages.py"
+   ],
+   "read": [],
+   "uses": [
+    "tool: python"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-SRC-013-1",
+     "given": "the pages of the four sources",
+     "when": "they are searched for the old names of the tables",
+     "then": "nothing is found",
+     "examples": [
+      {
+       "input": "gold.prng_object",
+       "result": "0 matches"
+      }
+     ]
+    },
+    {
+     "id": "S-SRC-013-2",
+     "given": "the pages of the four sources",
+     "when": "they are read",
+     "then": "they name the tables as they are called now, and everything else in them is as before",
+     "examples": [
+      {
+       "input": "gold.dim_gugik_prng_object",
+       "result": "named"
+      }
+     ]
+    }
+   ],
+   "remove": [],
+   "divide": [],
+   "started_by": []
+  },
+  {
+   "ticket_id": "SRC-012",
+   "title": "The settings of four sources name their lists as they are called now",
+   "release": 5,
+   "objective": "DIM-018 gives four lists new names. The list of Gold tables in the settings of their sources follows.",
+   "module": "Source register",
+   "feature": "One entry per candidate source",
+   "requirements": [
+    "MNT-01"
+   ],
+   "depends_on": [
+    "DIM-018",
+    "OPER-032"
+   ],
+   "target_files": [
+    "ingestion/sources/gus_teryt.yaml",
+    "ingestion/sources/gugik_prng.yaml",
+    "ingestion/sources/gdos_crfop.yaml",
+    "ingestion/sources/wody_polskie_apgw.yaml",
+    "ops/proof/register/list_names.py"
+   ],
+   "new_files": [
+    "ops/proof/register/list_names.py"
+   ],
+   "read": [],
+   "uses": [
+    "tool: python",
+    "format: yaml"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-SRC-012-1",
+     "given": "the settings of the four sources",
+     "when": "they are searched for the old names of the tables",
+     "then": "nothing is found",
+     "examples": [
+      {
+       "input": "gold.teryt_locality",
+       "result": "0 matches"
+      }
+     ]
+    },
+    {
+     "id": "S-SRC-012-2",
+     "given": "the settings of the four sources",
+     "when": "they are read",
+     "then": "they name the tables as they are called now, and everything else in them is as before",
+     "examples": [
+      {
+       "input": "gold.dim_gus_teryt_locality",
+       "result": "named"
       }
      ]
     }
@@ -22049,6 +23483,65 @@
    "started_by": []
   },
   {
+   "ticket_id": "SRC-015",
+   "title": "Two sources of companies no longer name removed tables",
+   "release": 5,
+   "objective": "FACTS-029 removes krs_entity and company_uk_poland_origin; their companies stand in the shared list of organisations. The settings and pages of both sources follow.",
+   "module": "Source register",
+   "feature": "One entry per candidate source",
+   "requirements": [
+    "MNT-01"
+   ],
+   "depends_on": [
+    "FACTS-029",
+    "OPER-032"
+   ],
+   "target_files": [
+    "ingestion/sources/companies_house.yaml",
+    "ingestion/sources/ms_krs.yaml",
+    "docs/sources/companies_house.md",
+    "docs/sources/ms_krs.md",
+    "ops/proof/register/company_names.py"
+   ],
+   "new_files": [
+    "ops/proof/register/company_names.py"
+   ],
+   "read": [],
+   "uses": [
+    "tool: python",
+    "format: yaml"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-SRC-015-1",
+     "given": "the settings and pages of both sources",
+     "when": "they are searched for the old names of the tables",
+     "then": "nothing is found",
+     "examples": [
+      {
+       "input": "gold.krs_entity",
+       "result": "0 matches"
+      }
+     ]
+    },
+    {
+     "id": "S-SRC-015-2",
+     "given": "the settings and pages of both sources",
+     "when": "they are read",
+     "then": "they name the tables as they are called now, and everything else in them is as before",
+     "examples": [
+      {
+       "input": "gold.dim_organisation",
+       "result": "named"
+      }
+     ]
+    }
+   ],
+   "remove": [],
+   "divide": [],
+   "started_by": []
+  },
+  {
    "ticket_id": "OPER-027",
    "title": "Everything back within 7 days",
    "release": 5,
@@ -22362,6 +23855,142 @@
    ]
   },
   {
+   "ticket_id": "OPER-041",
+   "title": "Receipts are read once, reads of tables are counted",
+   "release": 5,
+   "module": "Operations",
+   "feature": "Facts about every run",
+   "requirements": [
+    "PER-05"
+   ],
+   "read": [],
+   "remove": [],
+   "divide": [],
+   "started_by": [],
+   "objective": "The receipts of a source are kept in one file of the storage, so that the steps of a run read each receipt at most once. The program also counts how often it asks for the description of each table.",
+   "depends_on": [
+    "OPER-025"
+   ],
+   "target_files": [
+    "ingestion/common/r2.py",
+    "ingestion/common/r2_parts/files.py",
+    "ops/proof/operations/receipts.py"
+   ],
+   "new_files": [
+    "ops/proof/operations/receipts.py"
+   ],
+   "uses": [
+    "tool: python",
+    "format: json"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-OPER-041-1",
+     "given": "a run of a source with 300 receipts and 5 steps",
+     "when": "it ends",
+     "then": "each receipt was read once, not 5 times",
+     "examples": [
+      {
+       "input": "300 receipts",
+       "result": "reads 300"
+      }
+     ]
+    },
+    {
+     "id": "S-OPER-041-2",
+     "given": "a receipt that is new since the last step",
+     "when": "the next step runs",
+     "then": "only this receipt is read",
+     "examples": [
+      {
+       "input": "1 new receipt",
+       "result": "1 read, 1 new, 4 known"
+      }
+     ]
+    },
+    {
+     "id": "S-OPER-041-3",
+     "given": "a file of receipts that is cut off",
+     "when": "the next step runs",
+     "then": "all receipts are read again and the file is good",
+     "examples": [
+      {
+       "input": "broken file",
+       "result": "3 read, 0 new, 3 known, then 0"
+      }
+     ]
+    },
+    {
+     "id": "S-OPER-041-4",
+     "given": "a program that asks for the description of a table twice",
+     "when": "its count is read",
+     "then": "it names the table",
+     "examples": [
+      {
+       "input": "silver.x read twice",
+       "result": "silver.x: 2"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ticket_id": "OPER-042",
+   "title": "Repeated reads stand in the file of the month",
+   "release": 5,
+   "module": "Operations",
+   "feature": "Facts about every run",
+   "requirements": [
+    "PER-05"
+   ],
+   "read": [],
+   "remove": [],
+   "divide": [],
+   "started_by": [],
+   "objective": "The file of the month also holds how many receipts a step read one by one and which table descriptions it read more than once.",
+   "depends_on": [
+    "OPER-011",
+    "OPER-041"
+   ],
+   "target_files": [
+    "ingestion/common/catalog_budget.py",
+    "ops/proof/operations/reads.py"
+   ],
+   "new_files": [
+    "ops/proof/operations/reads.py"
+   ],
+   "uses": [
+    "tool: python",
+    "format: json"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-OPER-042-1",
+     "given": "a step that reads the description of a table twice",
+     "when": "it ends",
+     "then": "the file of the month names the table and the step",
+     "examples": [
+      {
+       "input": "silver.x read twice",
+       "result": "{\"nbp\":{\"bronze.verify\":{\"silver.x\":2}}}"
+      }
+     ]
+    },
+    {
+     "id": "S-OPER-042-2",
+     "given": "a step that reads 300 receipts one by one and sends nothing to the catalogue",
+     "when": "it ends",
+     "then": "the file of the month holds the number",
+     "examples": [
+      {
+       "input": "300 receipts",
+       "result": "{\"nbp\":{\"landing.verify\":300}}"
+      }
+     ]
+    }
+   ]
+  },
+  {
    "ticket_id": "OPER-028",
    "title": "Another provider, tried with one source",
    "release": 5,
@@ -22385,7 +24014,8 @@
    ],
    "read": [
     "ingestion/common/r2_parts/files.py",
-    "ingestion/common/r2_parts/tables.py"
+    "ingestion/common/r2_parts/tables.py",
+    "ops/check_credentials.py"
    ],
    "uses": [
     "tool: python",
@@ -22395,8 +24025,8 @@
     {
      "id": "S-OPER-028-1",
      "given": "all program files",
-     "when": "they are searched for the names of the storage and catalogue parts",
-     "then": "only the two parts import them",
+     "when": "they are searched for a call that opens the storage or the catalogue",
+     "then": "only the two parts do it, beside the four files that the program lists with a reason: the check of the keys and three models that run inside dbt",
      "examples": [
       {
        "input": "imports",
@@ -22520,7 +24150,9 @@
    ],
    "depends_on": [
     "OPER-032",
-    "OPER-034"
+    "OPER-034",
+    "PUBL-016",
+    "KPI-023"
    ],
    "target_files": [
     "warehouse/dbt_project.yml",
@@ -22553,12 +24185,12 @@
     },
     {
      "id": "S-OPER-033-2",
-     "given": "every table that uses one of them",
+     "given": "gold.bridge_kpi_measure, which is made from four of the lists",
      "when": "a build ends",
      "then": "it has the same rows as before",
      "examples": [
       {
-       "input": "all tables",
+       "input": "bridge_kpi_measure",
        "result": "0 differences"
       }
      ]
@@ -22615,7 +24247,9 @@
     "MNT-01"
    ],
    "depends_on": [
-    "OPER-033"
+    "OPER-033",
+    "KPI-023",
+    "DIM-026"
    ],
    "target_files": [
     "warehouse/models/gold/poc_dim_measure.sql",
@@ -22667,6 +24301,294 @@
       {
        "input": "12 requests",
        "result": "stops"
+      }
+     ]
+    }
+   ],
+   "remove": [],
+   "divide": [],
+   "started_by": []
+  },
+  {
+   "ticket_id": "FACTS-033",
+   "title": "The page about loaded sources names the list of measures of now",
+   "release": 5,
+   "objective": "DIM-024 writes dim_measure to gold_stage. The page docs/gold-coverage.md follows.",
+   "module": "Facts",
+   "feature": "One table per subject and frequency",
+   "requirements": [
+    "MNT-01"
+   ],
+   "depends_on": [
+    "DIM-024",
+    "FACTS-026",
+    "FACTS-011"
+   ],
+   "target_files": [
+    "docs/gold-coverage.md",
+    "ops/proof/facts/measure_name.py"
+   ],
+   "new_files": [
+    "ops/proof/facts/measure_name.py"
+   ],
+   "read": [],
+   "uses": [
+    "tool: python"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-FACTS-033-1",
+     "given": "docs/gold-coverage.md",
+     "when": "they are searched for the old names of the tables",
+     "then": "nothing is found",
+     "examples": [
+      {
+       "input": "gold.dim_measure",
+       "result": "0 matches"
+      }
+     ]
+    },
+    {
+     "id": "S-FACTS-033-2",
+     "given": "docs/gold-coverage.md",
+     "when": "they are read",
+     "then": "they name the tables as they are called now, and everything else in them is as before",
+     "examples": [
+      {
+       "input": "gold_stage.dim_measure",
+       "result": "named"
+      }
+     ]
+    }
+   ],
+   "remove": [],
+   "divide": [],
+   "started_by": []
+  },
+  {
+   "ticket_id": "FACTS-037",
+   "title": "The page about loaded sources names the list of datasets as it is called now",
+   "release": 5,
+   "objective": "CAT-008 moves dim_dataset from Gold to the group meta. The page docs/gold-coverage.md follows. The change is finished, so no model writes it.",
+   "module": "Facts",
+   "feature": "One table per subject and frequency",
+   "requirements": [
+    "MNT-01"
+   ],
+   "depends_on": [
+    "CAT-008",
+    "FACTS-033"
+   ],
+   "target_files": [
+    "docs/gold-coverage.md",
+    "ops/proof/facts/dataset_name.py"
+   ],
+   "new_files": [
+    "ops/proof/facts/dataset_name.py"
+   ],
+   "read": [],
+   "uses": [
+    "tool: python"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-FACTS-037-1",
+     "given": "docs/gold-coverage.md",
+     "when": "they are searched for the old names of the tables",
+     "then": "nothing is found",
+     "examples": [
+      {
+       "input": "dim_dataset",
+       "result": "0 matches"
+      }
+     ]
+    },
+    {
+     "id": "S-FACTS-037-2",
+     "given": "docs/gold-coverage.md",
+     "when": "they are read",
+     "then": "they name the tables as they are called now, and everything else in them is as before",
+     "examples": [
+      {
+       "input": "meta.dataset",
+       "result": "named"
+      }
+     ]
+    }
+   ],
+   "remove": [],
+   "divide": [],
+   "started_by": []
+  },
+  {
+   "ticket_id": "FACTS-032",
+   "title": "The texts about Gold name the tables of now",
+   "release": 5,
+   "objective": "DIM-017, DIM-018, DIM-024 and FACTS-029 rename, move or remove tables. The page about the model of Gold, one description and one comment follow.",
+   "module": "Facts",
+   "feature": "One table per subject and frequency",
+   "requirements": [
+    "MNT-01"
+   ],
+   "depends_on": [
+    "DIM-017",
+    "DIM-018",
+    "DIM-024",
+    "FACTS-025",
+    "FACTS-029"
+   ],
+   "target_files": [
+    "docs/model.md",
+    "warehouse/models/gold/_gdos_crfop.yml",
+    "warehouse/macros/sources/ms_krs.sql",
+    "ops/proof/facts/list_names.py"
+   ],
+   "new_files": [
+    "ops/proof/facts/list_names.py"
+   ],
+   "read": [],
+   "uses": [
+    "tool: python",
+    "tool: dbt",
+    "format: yaml"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-FACTS-032-1",
+     "given": "the page, the description and the comment",
+     "when": "they are searched for the old names of the tables",
+     "then": "nothing is found",
+     "examples": [
+      {
+       "input": "geo_unit, teryt_locality",
+       "result": "0 matches"
+      }
+     ]
+    },
+    {
+     "id": "S-FACTS-032-2",
+     "given": "the page, the description and the comment",
+     "when": "they are read",
+     "then": "they name the tables as they are called now, and everything else in them is as before",
+     "examples": [
+      {
+       "input": "bridge_geography_neighbour, dim_gus_teryt_locality",
+       "result": "named"
+      }
+     ]
+    }
+   ],
+   "remove": [],
+   "divide": [],
+   "started_by": []
+  },
+  {
+   "ticket_id": "FACTS-036",
+   "title": "The page about the model of Gold names the catalogue tables as they are called now",
+   "release": 5,
+   "objective": "CAT-008 moves two tables out of Gold and renames a third. The page docs/model.md follows. The change is finished, so no model writes it.",
+   "module": "Facts",
+   "feature": "One table per subject and frequency",
+   "requirements": [
+    "MNT-01"
+   ],
+   "depends_on": [
+    "CAT-008",
+    "FACTS-032"
+   ],
+   "target_files": [
+    "docs/model.md",
+    "ops/proof/facts/catalogue_names.py"
+   ],
+   "new_files": [
+    "ops/proof/facts/catalogue_names.py"
+   ],
+   "read": [],
+   "uses": [
+    "tool: python"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-FACTS-036-1",
+     "given": "docs/model.md",
+     "when": "they are searched for the old names of the tables",
+     "then": "nothing is found",
+     "examples": [
+      {
+       "input": "dim_dataset",
+       "result": "0 matches"
+      }
+     ]
+    },
+    {
+     "id": "S-FACTS-036-2",
+     "given": "docs/model.md",
+     "when": "they are read",
+     "then": "they name the tables as they are called now, and everything else in them is as before",
+     "examples": [
+      {
+       "input": "meta.dataset",
+       "result": "named"
+      }
+     ]
+    }
+   ],
+   "remove": [],
+   "divide": [],
+   "started_by": []
+  },
+  {
+   "ticket_id": "OPER-040",
+   "title": "The shared settings name the tables of areas and measures of now",
+   "release": 5,
+   "objective": "DIM-017 and DIM-024 rename, move or remove three tables that warehouse.yaml lists. The list, one limit of rows and one page follow.",
+   "module": "Operations",
+   "feature": "Order, retry and resume",
+   "requirements": [
+    "MNT-01"
+   ],
+   "depends_on": [
+    "DIM-017",
+    "DIM-024",
+    "OPER-003",
+    "OPER-027",
+    "OPER-032"
+   ],
+   "target_files": [
+    "warehouse/warehouse.yaml",
+    "docs/operating.md",
+    "ops/proof/operations/table_names.py"
+   ],
+   "new_files": [
+    "ops/proof/operations/table_names.py"
+   ],
+   "read": [],
+   "uses": [
+    "tool: python",
+    "format: yaml"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-OPER-040-1",
+     "given": "warehouse.yaml and docs/operating.md",
+     "when": "they are searched for the old names of the tables",
+     "then": "nothing is found",
+     "examples": [
+      {
+       "input": "gold.geo_unit",
+       "result": "0 matches"
+      }
+     ]
+    },
+    {
+     "id": "S-OPER-040-2",
+     "given": "warehouse.yaml and docs/operating.md",
+     "when": "they are read",
+     "then": "they name the tables as they are called now, and everything else in them is as before",
+     "examples": [
+      {
+       "input": "gold.bridge_geography_neighbour",
+       "result": "named"
       }
      ]
     }
@@ -22858,6 +24780,122 @@
    "divide": [],
    "started_by": [
     "PUBL-014"
+   ]
+  },
+  {
+   "ticket_id": "PUBL-018",
+   "title": "The description of the published files names the tables of now",
+   "release": 5,
+   "objective": "DIM-017 and DIM-024 rename, move or remove three tables that docs/published.md names. The page follows.",
+   "module": "Published data and access",
+   "feature": "Files for readers",
+   "requirements": [
+    "MNT-01"
+   ],
+   "depends_on": [
+    "DIM-017",
+    "DIM-024",
+    "PUBL-003"
+   ],
+   "target_files": [
+    "docs/published.md",
+    "ops/proof/published/area_names.py"
+   ],
+   "new_files": [
+    "ops/proof/published/area_names.py"
+   ],
+   "read": [],
+   "uses": [
+    "tool: python"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-PUBL-018-1",
+     "given": "docs/published.md",
+     "when": "they are searched for the old names of the tables",
+     "then": "nothing is found",
+     "examples": [
+      {
+       "input": "gold.geo_neighbour",
+       "result": "0 matches"
+      }
+     ]
+    },
+    {
+     "id": "S-PUBL-018-2",
+     "given": "docs/published.md",
+     "when": "they are read",
+     "then": "they name the tables as they are called now, and everything else in them is as before",
+     "examples": [
+      {
+       "input": "gold.bridge_geography_neighbour",
+       "result": "named"
+      }
+     ]
+    }
+   ],
+   "remove": [],
+   "divide": [],
+   "started_by": []
+  },
+  {
+   "ticket_id": "STORE-005",
+   "title": "A report on what was read twice",
+   "release": 5,
+   "objective": "A report lists what was read more than once in the month: the receipts read one by one and the descriptions of tables, from the file of the month.",
+   "module": "Storage and cost",
+   "feature": "No wasted requests",
+   "requirements": [
+    "STO-07"
+   ],
+   "depends_on": [
+    "OPER-041",
+    "OPER-042"
+   ],
+   "target_files": [
+    "ops/catalog_maintenance.py",
+    "ops/cost/waste.py",
+    "ops/proof/storage/waste.py"
+   ],
+   "new_files": [
+    "ops/cost/waste.py",
+    "ops/proof/storage/waste.py"
+   ],
+   "read": [],
+   "uses": [
+    "tool: python",
+    "format: json"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-STORE-005-1",
+     "given": "a month in which the 5 steps of a source read 300 receipts",
+     "when": "the report is made",
+     "then": "it shows 300 reads, not 1,500",
+     "examples": [
+      {
+       "input": "300 receipts",
+       "result": "reads 300"
+      }
+     ]
+    },
+    {
+     "id": "S-STORE-005-2",
+     "given": "a month in which a step read a description twice",
+     "when": "the report is made",
+     "then": "it names the table and the step",
+     "examples": [
+      {
+       "input": "silver.x read twice",
+       "result": "\"silver.x: 2 reads, bronze.verify\""
+      }
+     ]
+    }
+   ],
+   "remove": [],
+   "divide": [],
+   "started_by": [
+    "ops/catalog_maintenance.py"
    ]
   },
   {
@@ -23218,7 +25256,7 @@
    "ticket_id": "DOCS-007",
    "title": "The specification stays true",
    "release": 5,
-   "objective": "A change of behaviour changes the requirement in the same pull request; a script finds program files that no requirement names.",
+   "objective": "A change of behaviour changes the requirement in the same pull request; a script finds program files that no requirement names. A pull request that the assembly line opens (its branch begins with \"line/\") is not asked.",
    "module": "Repository and documents",
    "feature": "Documents and decisions",
    "requirements": [
@@ -23292,9 +25330,9 @@
   },
   {
    "ticket_id": "DOCS-008",
-   "title": "A short form and an answer in plain words",
+   "title": "An answer in plain words",
    "release": 5,
-   "objective": "The owner reports a problem or wish in a form with three questions and gets an answer in plain words: what was found, what will happen, what the owner has to do.",
+   "objective": "The owner gets an answer in plain words to a problem or wish: what was found, what will happen, what the owner has to do. The two forms with three questions exist.",
    "module": "Repository and documents",
    "feature": "Answers in plain words",
    "requirements": [
@@ -23304,8 +25342,6 @@
     "DOCS-005"
    ],
    "target_files": [
-    ".github/ISSUE_TEMPLATE/1-problem.yml",
-    ".github/ISSUE_TEMPLATE/2-request.yml",
     "ops/checks/plain_answer.py",
     "docs/answers.md",
     "ops/proof/documents/plain_answer.py"
@@ -23322,18 +25358,6 @@
     "format: markdown"
    ],
    "acceptance_criteria_gherkin": [
-    {
-     "id": "S-DOCS-008-1",
-     "given": "the form for a problem",
-     "when": "it is opened",
-     "then": "it asks at most three questions, none of them technical",
-     "examples": [
-      {
-       "input": "form",
-       "result": "3 questions"
-      }
-     ]
-    },
     {
      "id": "S-DOCS-008-2",
      "given": "an answer without the part \"What you have to do\"",
