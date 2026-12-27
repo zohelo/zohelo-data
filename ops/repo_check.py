@@ -44,7 +44,15 @@ ROOT_ALLOWED = {
     ".python-version",
     ".node-version",
 }
-WORKFLOWS = ["batch-labels.yml", "branch-cleanup.yml", "deploy-portal.yml", "dev.yml", "ops.yml", "pipeline.yml"]
+WORKFLOWS = [
+    "batch-labels.yml",
+    "branch-cleanup.yml",
+    "deploy-portal.yml",
+    "dev.yml",
+    "import-backlog.yml",
+    "ops.yml",
+    "pipeline.yml",
+]
 FORBIDDEN_SUFFIXES = {
     ".parquet",
     ".ipynb",
@@ -65,6 +73,18 @@ FORBIDDEN_SUFFIXES = {
     ".key",
     ".p12",
 }
+# Where a data file is committed: code lists (seeds, rows per source, rules of the parts), and stored samples of proofs.
+CODE_LISTS = (
+    "ops/access/",
+    "warehouse/clean_rules/",
+    "warehouse/dimension_lists/",
+    "warehouse/dimension_rules/",
+    "warehouse/kpi_rules/",
+    "warehouse/seed_rows/",
+    "warehouse/seeds/",
+)
+SAMPLES = "ops/proof/samples/"
+SAMPLE_SUFFIXES = {".csv", ".tsv", ".zip", ".gz", ".xls", ".xlsx"}
 MAX_BYTES = 1_000_000
 USES_LINE = re.compile(r"^\s*-?\s*uses:")
 PINNED_ACTION = re.compile(r"uses:\s*(\./\S+|[\w./-]+@[0-9a-f]{40}\s+#\s*v\S+)")
@@ -106,9 +126,11 @@ def repository(files: list[Path]) -> list[str]:
             problems.append(f"{f}: {size:,} bytes is above 1 MB")
         if size == 0 and f.name != "__init__.py":
             problems.append(f"{f}: empty file")
-        # Code lists: dbt seeds and the lists kept as rows per source (warehouse/seed_rows.py).
-        seed = f.suffix.lower() == ".csv" and f.as_posix().startswith(("warehouse/seeds/", "warehouse/seed_rows/"))
-        if f.suffix.lower() in FORBIDDEN_SUFFIXES and not seed:
+        suffix, path = f.suffix.lower(), f.as_posix()
+        allowed = (suffix == ".csv" and path.startswith(CODE_LISTS)) or (
+            suffix in SAMPLE_SUFFIXES and path.startswith(SAMPLES)
+        )
+        if suffix in FORBIDDEN_SUFFIXES and not allowed:
             problems.append(f"{f}: {f.suffix} files are not committed")
         if f.name.startswith(".env") and f.name != ".env.example":
             problems.append(f"{f}: environment files are not committed (only .env.example)")
