@@ -6,6 +6,7 @@ source_system: senat
 status: parked
 family: F
 kpi: false
+persons: true
 geography: Poland
 provider_type: national-public
 domains: [state]
