@@ -20,6 +20,7 @@ import subprocess
 import sys
 import tempfile
 
+PROVES = ["ops/repo_check.py", "ops/checks/*.py"]
 ROOT = Path(__file__).resolve().parents[3]
 PLACES = {
     "ops.checks.sources": ["register", "schedule_reasons", "source_declarations", "optional_parents"],

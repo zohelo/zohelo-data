@@ -28,6 +28,7 @@ import subprocess
 import sys
 import tempfile
 
+PROVES = ["ingestion/common/register.py"]
 REPOSITORY = Path(__file__).resolve().parents[3]
 MONTHLY = "id: PLS-001\nstatus: approved\nreleases: monthly\n"
 
