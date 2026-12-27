@@ -4,8 +4,8 @@ What the scenario checks of the screens share. It stands directly in the folder 
   import { Cases, mount, portal, standIns } from "../browser.mjs";
 
   mount({ page, entry, files, answers, now, stopped, width, height, standIns, extra, visit })
-      builds one page, or the program text `entry`, and opens it in Chromium on this machine. The frame around it is left
-      out. A part of the shell that is not written yet gets a stand-in with its agreed name (.assembly/agreed/).
+      builds one page, or the program text `entry`, and opens it in Chromium on this machine. The frame around it and the
+      workspace of /sql are left out. A part of the shell that is not written yet gets a stand-in with its agreed name (.assembly/agreed/).
   portal({ files, answers, now, width, height, visit, engine, env })
       builds the whole portal the way it is put online and opens it.
 
@@ -38,6 +38,9 @@ const need = createRequire(join(APP, "package.json"));
 /** The content of a file in the storage that is there and cannot be read. */
 export const BROKEN = Symbol("cannot be read");
 
+/** The errors that the opened pages wrote; the last one is printed with a case that broke. */
+const faults = [];
+
 /** Collects the cases and prints them the way the line reads them; `found` is a value or a function that gives it. */
 export class Cases {
   count = 0;
@@ -49,8 +52,11 @@ export class Cases {
     try {
       value = typeof found === "function" ? await found() : found;
     } catch (error) {
-      value = `broke: ${String(error?.message ?? error).split("\n").slice(0, 4).join(" ").slice(0, 700)}`;
+      value = `broke: ${String(error?.message ?? error).split("\n").slice(0, 4).join(" ").replace(/\u001b\[\d+m/g, "").slice(0, 700)}`;
+      if (faults.length) value += ` The page wrote: ${faults.at(-1).slice(0, 300)}`;
     }
+    const signs = await strays();
+    if (signs.length) value = { value, "signs of the program that stand on the page": signs };
     const right = JSON.stringify(value) === JSON.stringify(expected);
     if (!right) this.failed += 1;
     console.log(`${right ? "ok" : "FAILED"} ${scenario} ${words}`);
@@ -73,6 +79,32 @@ export function once(make) {
 
 /** "a b" for a text with line breaks and several spaces. */
 export const plain = (text) => String(text ?? "").replace(/[\s\u00a0\u202f]+/g, " ").trim();
+
+/** What sticks out of the window: the width of the page when it can be scrolled sideways, and the texts that are cut. */
+export const cutOff = (page) =>
+  page.evaluate(() => {
+    const wide = document.documentElement.scrollWidth > window.innerWidth ? [`the page is ${document.documentElement.scrollWidth} wide`] : [];
+    const cut = [...document.querySelectorAll("body *")].filter((e) => {
+      if (e.childElementCount || !e.textContent.trim() || !e.checkVisibility()) return false;
+      for (let p = e; p; p = p.parentElement) if (p.offsetWidth <= 1 || p.offsetHeight <= 1) return false; // for screen readers only
+      for (let p = e.parentElement; p; p = p.parentElement) if (/auto|scroll/.test(getComputedStyle(p).overflowX) && p !== document.documentElement) return false; // a table with its own bar
+      const box = e.getBoundingClientRect();
+      return box.right > window.innerWidth + 0.5 || box.left < -0.5;
+    });
+    return [...wide, ...cut.map((e) => e.textContent.trim()).slice(0, 5)];
+  });
+
+const pages = new Set();
+/** Texts such as "=" or "}" that a slip in the program left on an open page; every case looks for them. */
+async function strays() {
+  const found = await Promise.all([...pages].map((page) => page.evaluate(() => {
+    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, (n) => (n.parentElement.closest("script, style, pre, code, input, textarea, .monaco-editor") ? 2 : 1));
+    const all = [];
+    while (walk.nextNode()) if (/^\s*(=|[{}<>;]\s*$|undefined\b|null\b|NaN\b|\[object )/.test(walk.currentNode.data)) all.push(walk.currentNode.data.trim());
+    return all;
+  }).catch(() => [])));
+  return [...new Set(found.flat())];
+}
 
 const opened = [];
 async function closeAll() {
@@ -116,17 +148,18 @@ export const standIns = {
 
 const PROGRAM = [".tsx", ".ts", "/index.ts"];
 /** Gives the stand-in for a file below src that does not exist yet. */
-const pretend = (texts, src) => ({
+const pretend = (texts, src, workspace) => ({
   name: "stand-ins",
   enforce: "pre",
   resolveId(name, from) {
     const base = name.startsWith("@/") ? join(src, name.slice(2)) : name.startsWith(".") && from ? join(dirname(from.split("?")[0]), name) : name;
     if (!base.startsWith(src)) return undefined;
+    if (!workspace && base === join(src, "pages/Home")) return `${base}.tsx?left-out`;
     const paths = ["", ...PROGRAM].map((ending) => base + ending);
     if (paths.some((p) => existsSync(p) && statSync(p).isFile())) return undefined;
     return paths.find((p) => texts[relative(src, p)] !== undefined);
   },
-  load: (id) => (existsSync(id) ? undefined : texts[relative(src, id)]),
+  load: (id) => id.endsWith("?left-out") ? "export default () => null;" : (existsSync(id) ? undefined : texts[relative(src, id)]),
 });
 
 /** A copy of the portal with more files below src, for what is found by its place. */
@@ -150,6 +183,7 @@ const DEFINE = {
 };
 
 const entryOf = (page) => `
+import "@/shell/pages";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router";
 import { ThemeProvider } from "@/components/theme/theme-provider";
@@ -162,7 +196,7 @@ createRoot(document.getElementById("root")!).render(
 );`;
 
 /** Builds a page or a program text into a folder of its own. */
-async function bundle(entry, texts, extra) {
+async function bundle(entry, texts, extra, workspace) {
   await ready();
   const app = extra ? copyWith(extra) : APP.replace(/\/$/, "");
   const src = join(app, "src");
@@ -177,7 +211,7 @@ async function bundle(entry, texts, extra) {
       logLevel: "silent",
       publicDir: false,
       resolve: { alias: { "@": src } },
-      plugins: [pretend({ ...texts, "proof-entry.tsx": `import "@/index.css";\n${entry}` }, src), tailwind()],
+      plugins: [pretend({ ...texts, "proof-entry.tsx": `import "@/index.css";\n${entry}` }, src, workspace), tailwind()],
       define: DEFINE,
       esbuild: { jsx: "automatic" },
       build: { outDir: out, emptyOutDir: true, minify: false, target: "esnext", assetsInlineLimit: 0, reportCompressedSize: false, rollupOptions: { input: { screen: join(src, "proof-entry.tsx") }, output: { entryFileNames: "screen.js" } } },
@@ -369,11 +403,13 @@ export async function open(server, { visit = "/", now, stopped, width = 1280, he
   const context = given ?? (await made.newContext({ viewport: { width, height }, locale: "en-GB", timezoneId: "Europe/Warsaw", colorScheme: dark ? "dark" : "light", reducedMotion: "reduce", ...(engine && engine !== "chromium" ? {} : { permissions: ["clipboard-read", "clipboard-write"] }) }));
   if (!given) opened.push(() => context.close());
   const page = await context.newPage();
-  page.setDefaultTimeout(8000);
+  pages.add(page);
+  page.on("close", () => pages.delete(page));
+  page.setDefaultTimeout(5000);
   if (now) await page.clock.install({ time: new Date(now) });
   if (stopped) await page.clock.pauseAt(new Date(Date.parse(now) + 1000));
   const errors = [];
-  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("pageerror", (error) => (errors.push(error.message), faults.push(error.message)));
   await page.goto(server.address + visit, { waitUntil: "load" });
   return {
     page,
@@ -382,10 +418,10 @@ export async function open(server, { visit = "/", now, stopped, width = 1280, he
     clock: page.clock,
     ...server,
     text: async () => plain(await page.locator("body").innerText()),
-    /** Waits until the text can be read and answers true; after 8 seconds it answers what can be read instead. */
+    /** Waits until the text can be read and answers true; after 5 seconds it answers what can be read instead. */
     says: async (words) => {
       try {
-        await page.waitForFunction((w) => document.body.innerText.replace(/[\s\u00a0\u202f]+/g, " ").includes(w), words, { timeout: 8000, polling: 50 });
+        await page.waitForFunction((w) => document.body.innerText.replace(/[\s\u00a0\u202f]+/g, " ").includes(w), words, { timeout: 5000, polling: 50 });
         return true;
       } catch {
         return `the page says: ${plain(await page.locator("body").innerText()).slice(0, 500)}`;
@@ -398,7 +434,7 @@ export async function open(server, { visit = "/", now, stopped, width = 1280, he
 /** One page of the portal, or the program text `entry`, without the frame around it. */
 export async function mount({ page, entry, files, landing, env, answers, standIns: more = {}, extra, ...how }) {
   if (page && !existsSync(join(APP, page))) throw new Error(`portal/app/${page} is missing`);
-  const out = await bundle(entry ?? entryOf(page), { ...standIns, ...more }, extra);
+  const out = await bundle(entry ?? entryOf(page), { ...standIns, ...more }, extra, !page);
   const again = async (other = {}) => open(await serve(out, { files: other.files ?? files, landing: other.landing ?? landing, env: other.env ?? env }, other.answers ?? answers), { ...how, ...other });
   return Object.assign(await again(), { again });
 }
