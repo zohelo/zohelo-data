@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 from contextlib import nullcontext
 from fnmatch import fnmatchcase
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -36,11 +37,13 @@ SECONDS = 900  # one proof
 def proofs(root: Path) -> dict[str, list[str] | None]:
     """Each proof with the patterns of the files it proves; None when it names none."""
     found: dict[str, list[str] | None] = {}
-    for path in sorted((root / FOLDER).glob("*/**/*")):
-        name = path.relative_to(root).as_posix()
-        if path.suffix in (".py", ".mjs") and not name.startswith(f"{SAMPLES}/") and path.name != "__init__.py":
-            named = PATTERNS.search(path.read_text(encoding="utf-8"))
-            found[name] = (WORD.findall(named.group(1)) or None) if named else None
+    for folder in [FOLDER, "portal/app/proof"]:
+        if (root / folder).exists():
+            for path in sorted((root / folder).glob("*/**/*")):
+                name = path.relative_to(root).as_posix()
+                if path.suffix in (".py", ".mjs") and not name.startswith(f"{SAMPLES}/") and path.name != "__init__.py":
+                    named = PATTERNS.search(path.read_text(encoding="utf-8"))
+                    found[name] = (WORD.findall(named.group(1)) or None) if named else None
     return found
 
 
@@ -63,7 +66,9 @@ def needed(root: Path, name: str, patterns: list[str], changed: list[str]) -> bo
             return True
         if file.startswith(f"{SAMPLES}/") and re.search(rf"\b{re.escape(parts[3])}\b", text):
             return True
-        if file.startswith(f"{FOLDER}/") and len(parts) == 3:
+        if (file.startswith(f"{FOLDER}/") and len(parts) == 3) or (
+            file.startswith("portal/app/proof/") and len(parts) == 4
+        ):
             return True
     return False
 
@@ -74,21 +79,28 @@ def changed_files(base: str) -> list[str]:
     return subprocess.run(command, cwd=ROOT, capture_output=True, text=True, check=True).stdout.splitlines()
 
 
-def run(root: Path, name: str) -> list[str]:
+def run(root: Path, name: str, engine: str | None = None) -> list[str]:
     """Runs one proof, prints what it printed and gives its faults."""
     program = "node" if name.endswith(".mjs") else sys.executable
     print(f"\n{name}", flush=True)
+    env = {**os.environ, **environment()}
+    if engine:
+        env["PROOF_ENGINE"] = engine
     try:
         done = subprocess.run(
-            [program, name], cwd=root, env=environment(), capture_output=True, text=True, timeout=SECONDS, check=False
+            [program, name], cwd=root, env=env, capture_output=True, text=True, timeout=SECONDS, check=False
         )
     except subprocess.TimeoutExpired:
         return [f"check red: {Path(name).name}, no result in {SECONDS} seconds"]
     print(done.stdout + done.stderr, end="", flush=True)
-    failed = [line.split(" ", 2)[2] for line in done.stdout.splitlines() if re.match(r"FAILED \S+ ", line)]
+    failed = []
+    for line in done.stdout.splitlines():
+        if line.startswith("FAILED "):
+            parts = line.split(" ", 2)
+            failed.append(parts[2] if len(parts) > 2 else parts[1])
     if done.returncode and not failed:
         failed = [f"ended with {done.returncode} without naming a case"]
-    return [f"check red: {Path(name).name}, {words}" for words in failed]
+    return [f"check red: {Path(name).name}{f' ({engine})' if engine else ''}, {words}" for words in failed]
 
 
 def main(arguments: list[str] | None = None) -> int:
@@ -110,13 +122,22 @@ def main(arguments: list[str] | None = None) -> int:
     changed = changed_files(given.base) if given.base else given.changed or []
     chosen = [name for name, named in known.items() if named and (given.all or needed(root, name, named, changed))]
     print(f"proofs: {len(chosen)} of {len(known)} needed", flush=True)
+    screen_proofs = [name for name in chosen if name.startswith("portal/app/proof/")]
+    print(f"proofs of screens: {len(screen_proofs)} needed", file=sys.stderr)
+
     stored = [name for name in chosen if "ops.proof.store" in (root / name).read_text(encoding="utf-8")]
     if not stored:
         print("no store is started", flush=True)
     if not faults:
         with Store() if stored else nullcontext():
             for name in chosen:
-                faults += run(root, name)
+                engines: list[str | None] = [None]
+                if name.startswith("portal/app/proof/"):
+                    engines = ["chromium"]
+                    if "// engines: all" in (root / name).read_text(encoding="utf-8"):
+                        engines = ["chromium", "firefox", "webkit"]
+                for engine in engines:
+                    faults += run(root, name, engine=engine)
     print("\n".join(["", *faults]) if faults else "\nproofs: all passed", flush=True)
     return 1 if faults else 0
 
