@@ -24,26 +24,55 @@ from pyiceberg.expressions import And, EqualTo, In
 
 from ingestion.common.bronze_files import SHA_RE, SOURCE_TABLES, loaded_hashes, read_columns, retry
 from ingestion.common.r2 import catalog, landing_objects, req, s3
+from ingestion.common.report import annotate
 
 CHUNK = 300  # raw SHA-256 values per delete commit
 
 
-def keep_digests(meta: dict[str, dict[str, Any]]) -> set[str]:
+def _latest_by_entity(
+    meta: dict[str, dict[str, Any]], only: set[str] | None = None
+) -> dict[tuple[str, str], tuple[str, set[str]]]:
+    """Newest ingest stamp and its SHA-256 digests per (area, entity), optionally limited to ``only``."""
+    best: dict[tuple[str, str], tuple[str, set[str]]] = {}
+    for digest, item in meta.items():
+        if only is not None and digest not in only:
+            continue
+        paths = item.get("snapshot_paths")
+        if not isinstance(paths, list):
+            continue
+        for path in paths:
+            key = (path["area"], path["entity"])
+            ingested = path["ingested"]
+            held = best.get(key)
+            if held is None or ingested > held[0]:
+                best[key] = (ingested, {digest})
+            elif ingested == held[0]:
+                held[1].add(digest)
+    return best
+
+
+def keep_digests(meta: dict[str, dict[str, Any]], held: set[str] | None = None) -> set[str]:
     """SHA-256 of every file of the newest download of each (area, entity) in the snapshot layout.
 
     Newest = latest ingest stamp (YYYYMMDDTHHMMSSZ, sortable). Version tokens are not compared:
     their shapes differ between sources and even within one (Last-Modified vs download time,
-    "noversion", sanitized hashes). Files of one ingest (parts) are all kept."""
-    best: dict[tuple[str, str], tuple[str, set[str]]] = {}
-    for digest, item in meta.items():
-        for path in item.get("snapshot_paths", []):
-            key = (path["area"], path["entity"])
-            held = best.get(key)
-            if held is None or path["ingested"] > held[0]:
-                best[key] = (path["ingested"], {digest})
-            elif path["ingested"] == held[0]:
-                held[1].add(digest)
+    "noversion", sanitized hashes). Files of one ingest (parts) are all kept. When ``held`` is
+    given, only the files that table holds are considered, so a refused newest file keeps the
+    previous version."""
+    best = _latest_by_entity(meta, held)
     return set().union(*(digests for _, digests in best.values())) if best else set()
+
+
+def _kept_older(meta: dict[str, dict[str, Any]], held: set[str]) -> dict[tuple[str, str], str]:
+    """(area, entity) -> ingest stamp of the kept version when a newer download exists but is not held."""
+    newest = _latest_by_entity(meta)
+    present = _latest_by_entity(meta, held)
+    return {key: stamp for key, (stamp, _) in present.items() if stamp < newest[key][0]}
+
+
+def _format_day(ingested: str) -> str:
+    """ISO calendar date (YYYY-MM-DD) from an ingest stamp (YYYYMMDDTHHMMSSZ)."""
+    return f"{ingested[:4]}-{ingested[4:6]}-{ingested[6:8]}"
 
 
 def superseded_rows(table, hashes: set[str]) -> int:
@@ -203,7 +232,7 @@ def prune(source: str, apply: bool) -> dict[str, Any]:
     # Only snapshot-layout files can be superseded; content-addressed files of the earlier layout
     # have no entity or version, so they are kept and reported.
     known = {d for d, item in meta.items() if item.get("snapshot_paths")}
-    keep = keep_digests(meta)
+    newest = keep_digests(meta)
     cat = catalog()
     report: dict[str, Any] = {}
     for table_id in SOURCE_TABLES[source][0]:
@@ -211,12 +240,20 @@ def prune(source: str, apply: bool) -> dict[str, Any]:
         with contextlib.suppress(NoSuchTableError):
             table = retry(lambda table_id=table_id: cat.load_table(table_id), f"load {name}")
             held = loaded_hashes(table)
+            keep = keep_digests(meta, held)
             old = sorted((held & known) - keep)
+            for (_, entity), stamp in sorted(_kept_older(meta, held).items()):
+                annotate(
+                    "warning",
+                    f"{source} latest version refused",
+                    f"{entity}: newest file refused, version of {_format_day(stamp)} stays",
+                )
             entry = {
                 "files": len(held),
                 "superseded": len(old),
                 "superseded_rows_in_named_files": superseded_rows(table, set(old)),
                 "unknown_kept": len(held - known),  # not in the receipts, or earlier content-addressed layout
+                "kept": len((held & keep) - newest),
             }
             if apply and old:
                 entry["removed"] = remove(cat, table_id, table, old)

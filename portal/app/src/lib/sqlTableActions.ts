@@ -22,6 +22,16 @@ export function setSqlRelationDragData(dataTransfer: DataTransfer, relation: str
   dataTransfer.setData("text/plain", relation);
 }
 
-export function selectAllFromRelation(relation: string): string {
-  return `SELECT * FROM ${relation} LIMIT 100;`;
+const PREVIEW_ROW_LIMIT = 100;
+
+export function selectAllFromRelation(relation: string, total?: number | null): string {
+  let header = `-- First ${PREVIEW_ROW_LIMIT} rows, total not known`;
+  if (typeof total === "number" && Number.isFinite(total) && total >= 0) {
+    const formatted = total.toLocaleString("en-US");
+    header =
+      total <= PREVIEW_ROW_LIMIT
+        ? `-- All ${formatted} rows`
+        : `-- First ${PREVIEW_ROW_LIMIT} of ${formatted} rows`;
+  }
+  return `${header}\nSELECT * FROM ${relation} LIMIT ${PREVIEW_ROW_LIMIT};`;
 }
