@@ -1018,6 +1018,7 @@
         "portal/app/functions/api/catalogue.js",
         "portal/app/functions/api/cost.js",
         "portal/app/functions/api/health.js",
+        "portal/app/functions/api/measures.js",
         "portal/app/functions/api/runs.js",
         "portal/app/functions/api/source.js",
         "portal/app/functions/api/speed.js",
