@@ -27,7 +27,7 @@
   "stored": {
     "workflow": "ops.yml",
     "inputs": { "script": "stored_copy", "args": "<action> --name <name>" },
-    "build": { "workflow": "pipeline.yml", "inputs": { "source": "platform", "run": "silver/gold: build models, then gold observations" } }
+    "build": { "workflow": "pipeline.yml", "inputs": { "source": "platform", "run": "silver/gold: build models" } }
   },
   "undoTried": { "on": "2026-12-27", "proof": "https://github.com/zohelo/zohelo-data/actions/runs/52082459223" },
   "lineEnabledAt": "2026-12-27T00:00:00Z",
