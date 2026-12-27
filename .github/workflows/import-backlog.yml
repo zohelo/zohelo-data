@@ -51,6 +51,7 @@ jobs:
         env:
           APP_TOKEN: ${{ steps.app.outputs.token }}
           APP_LOGIN: ${{ steps.app.outputs.app-slug }}[bot]
+          ISSUE_TYPE: Task
         run: |
           set -euo pipefail
           export LINE_ACCOUNTS="$RUNNER_TEMP/line/agents.json"

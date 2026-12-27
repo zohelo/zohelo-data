@@ -23,6 +23,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 ROOT_ALLOWED = {
+    ".assembly",  # settings of the assembly line, and scenario checks that wait for their issue
     ".claude",  # project agents only (.claude/agents/*.md); everything else there is git-ignored
     ".github",
     ".spec-engine",  # baseline specs (brownfield audit): docs and their inventory scripts, not product code
@@ -50,6 +51,8 @@ WORKFLOWS = [
     "deploy-portal.yml",
     "dev.yml",
     "import-backlog.yml",
+    "line-stop.yml",
+    "line.yml",
     "ops.yml",
     "pipeline.yml",
 ]
