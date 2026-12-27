@@ -1,0 +1,52 @@
+diff --git a/docs/research-kit/regions.md b/docs/research-kit/regions.md
+new file mode 100644
+index 00000000..8fc837d8
+--- /dev/null
++++ b/docs/research-kit/regions.md
+@@ -0,0 +1,46 @@
++# What explains the differences between regions
++
++The first theme of the research kit: regions in Poland and in the European Union.
++
++    python -m warehouse.kit.regions kit.zip gdp_per_capita_pps neighbours.csv
++
++## Question
++
++Do poorer regions catch up with richer ones, are neighbours alike, and which measures go with the difference?
++
++## Measures
++
++GDP per person in purchasing power standards is the measure of the difference. Beside it a kit file may hold what could
++explain it: employment rate, share of people with higher education, money for research, population density, investment.
++Purchasing power is known for countries, not for regions, so rich cities look richer than life in them is.
++
++## Method
++
++For every region the yearly growth between the first and the last period is set against the logarithm of the first
++value. When regions that began lower grew faster, and this is more than twice its own error, they grow closer, and the
++number of years after which half of the gap is gone is calculated. The likeness of neighbours is measured by Moran's I,
++beside the range that chance alone gives. The other measures are compared by their correlation in the last period.
++
++## Data
++
++A kit file with one value per region for at least two periods and at least ten regions, all of one version of the
++regions (NUTS 2021 or NUTS 2024), and the file of [neighbours](neighbours.md) for Polish regions.
++
++## Limits
++
++Growing closer on average does not mean that every region catches up: the capital may run away while the others move
++together. A region is not a person: people who commute make GDP in one region and live in another. Regions that lie
++beside each other are not independent, so the errors are a little too small. None of this proves a cause.
++
++## Result
++
++The program answers with a sentence such as "closer, half of the gap in 35 years", followed by the likeness of
++neighbours and the measures that go with the difference.
++
++## Papers
++
++- Barro and Sala-i-Martin, Convergence (1992): https://doi.org/10.1086/261816
++- Gennaioli and others, Growth in regions (2014): https://doi.org/10.1007/s10887-014-9105-9
++- Iammarino and others, Regional inequality in Europe (2018): https://doi.org/10.1093/jeg/lby021
++
++More stands on the [reading list](reading.md).

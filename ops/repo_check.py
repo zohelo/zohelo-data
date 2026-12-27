@@ -117,6 +117,9 @@ SAMPLES = "ops/proof/samples/"
 
 SAMPLE_SUFFIXES = {".csv", ".tsv", ".zip", ".gz", ".xls", ".xlsx"}
 
+# The starter notebook of the research kit, stored without results, and its waiting copy.
+NOTEBOOKS = ("docs/research-kit/start.ipynb", ".assembly/proof/docs/research-kit/start.ipynb")
+
 MAX_BYTES = 1_000_000
 
 USES_LINE = re.compile(r"^\s*-?\s*uses:")
@@ -164,8 +167,10 @@ def repository(files: list[Path]) -> list[str]:
         if size == 0 and f.name != "__init__.py":
             problems.append(f"{f}: empty file")
         suffix, path = f.suffix.lower(), f.as_posix()
-        allowed = (suffix == ".csv" and path.startswith(CODE_LISTS)) or (
-            suffix in SAMPLE_SUFFIXES and path.startswith(SAMPLES)
+        allowed = (
+            path in NOTEBOOKS
+            or (suffix == ".csv" and path.startswith(CODE_LISTS))
+            or (suffix in SAMPLE_SUFFIXES and path.startswith(SAMPLES))
         )
         if suffix in FORBIDDEN_SUFFIXES and not allowed:
             problems.append(f"{f}: {f.suffix} files are not committed")

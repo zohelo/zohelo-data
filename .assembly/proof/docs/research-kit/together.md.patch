@@ -1,0 +1,34 @@
+diff --git a/docs/research-kit/together.md b/docs/research-kit/together.md
+new file mode 100644
+index 00000000..cd8b0ed0
+--- /dev/null
++++ b/docs/research-kit/together.md
+@@ -0,0 +1,28 @@
++# Do two series move together
++
++    python -m warehouse.kit.together kit.zip wages prices PL
++
++## Question
++
++When one series changes, does the other one change too, at the same time or some months later?
++
++## Method
++
++The season is taken out and the changes from one period to the next are compared, not the levels: two series that both
++rise look alike even when they have nothing to do with each other. The correlation of the changes is taken for every
++delay up to a year. The strongest one counts when it is above 3.5 divided by the root of the number of pairs. This
++bound is higher than the usual 2, because many delays are tried and one of them may fit by chance.
++
++## Data
++
++Two monthly or two quarterly variables of a kit file, for one area, with at least three full years in common.
++
++## Limits
++
++A link is no cause: a third thing may move both, and the later one may only be published later. Corrected data can make
++a link that was not there on the day of the decision. Links that are not straight lines are not found.
++
++## Result
++
++The program answers with a sentence such as "strongest 3 months later: 0.81", followed by the reminder that this is no
++proof of a cause.
