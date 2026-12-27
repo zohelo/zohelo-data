@@ -59,7 +59,7 @@ const counted = (relation, tables = TABLES) => (resolver.publishedRowCount ? res
 const handsOver = /selectAllFromRelation\(\s*relation\s*,/.test(text) && /publishedRowCount\(\s*relation\s*,/.test(text);
 
 const cases = [
-  ['S-PORT-006-1 18,000,000 rows => 100 rows and that line', opened(18000000), `-- First 100 of 18,000,000 rows\n${SELECT}`],
+  ['S-PORT-006-1 18,000,000 rows => 100 rows, "First 100 of 18,000,000 rows"', opened(18000000), `-- First 100 of 18,000,000 rows\n${SELECT}`],
   ['S-PORT-006-1 101 rows', opened(101), `-- First 100 of 101 rows\n${SELECT}`],
   ['S-PORT-006-1 the number of a table of the release', counted(RELATION), 18000000],
   ['S-PORT-006-1 the button hands the number over', handsOver, true],
@@ -68,7 +68,7 @@ const cases = [
   ['S-PORT-006-2 no rows', opened(0), `-- All 0 rows\n${SELECT}`],
   ['S-PORT-006-2 the number of a table of another layer', counted('"02_bronze"."nbp"'), 40],
   ['S-PORT-006-2 the number of an empty table', counted('"02_bronze"."empty"'), 0],
-  ['S-PORT-006-3 no count => that line', opened(), `-- First 100 rows, total not known\n${SELECT}`],
+  ['S-PORT-006-3 no count => "First 100 rows, total not known"', opened(), `-- First 100 rows, total not known\n${SELECT}`],
   ['S-PORT-006-3 the number is null', opened(null), `-- First 100 rows, total not known\n${SELECT}`],
   ['S-PORT-006-3 a table whose number is not written', counted('"04_gold"."dim_day"'), null],
   ['S-PORT-006-3 a table that is not in the list', counted('"main"."observations"'), null],
