@@ -12,7 +12,7 @@ concurrency:
 jobs:
   round1:
     name: Round 1, 5 issues
-    uses: rutkala/spec-engine-template/.github/workflows/round.yml@059ac37b30f545ed977fa196dc936796e6d1dc02
+    uses: rutkala/spec-engine-template/.github/workflows/round.yml@059ac37b30f545ed977fa196dc936796e6d1dc02  # version of the line
     with:
       line-ref: 059ac37b30f545ed977fa196dc936796e6d1dc02
       app-client-id: ${{ vars.ORG_BOT_CLIENT_ID }}
@@ -26,7 +26,7 @@ jobs:
     name: Round 2, what is left
     needs: round1
     if: ${{ !cancelled() && needs.round1.result == 'success' && needs.round1.outputs.left != '' }}
-    uses: rutkala/spec-engine-template/.github/workflows/round.yml@059ac37b30f545ed977fa196dc936796e6d1dc02
+    uses: rutkala/spec-engine-template/.github/workflows/round.yml@059ac37b30f545ed977fa196dc936796e6d1dc02  # version of the line
     with:
       line-ref: 059ac37b30f545ed977fa196dc936796e6d1dc02
       app-client-id: ${{ vars.ORG_BOT_CLIENT_ID }}
@@ -40,7 +40,7 @@ jobs:
     name: Round 3, what is left
     needs: round2
     if: ${{ !cancelled() && needs.round2.result == 'success' && needs.round2.outputs.left != '' }}
-    uses: rutkala/spec-engine-template/.github/workflows/round.yml@059ac37b30f545ed977fa196dc936796e6d1dc02
+    uses: rutkala/spec-engine-template/.github/workflows/round.yml@059ac37b30f545ed977fa196dc936796e6d1dc02  # version of the line
     with:
       line-ref: 059ac37b30f545ed977fa196dc936796e6d1dc02
       app-client-id: ${{ vars.ORG_BOT_CLIENT_ID }}
@@ -54,7 +54,7 @@ jobs:
     name: Round 4, what is left
     needs: round3
     if: ${{ !cancelled() && needs.round3.result == 'success' && needs.round3.outputs.left != '' }}
-    uses: rutkala/spec-engine-template/.github/workflows/round.yml@059ac37b30f545ed977fa196dc936796e6d1dc02
+    uses: rutkala/spec-engine-template/.github/workflows/round.yml@059ac37b30f545ed977fa196dc936796e6d1dc02  # version of the line
     with:
       line-ref: 059ac37b30f545ed977fa196dc936796e6d1dc02
       app-client-id: ${{ vars.ORG_BOT_CLIENT_ID }}
@@ -68,7 +68,7 @@ jobs:
     name: Every issue is closed
     needs: [round1, round2, round3, round4]
     if: ${{ !cancelled() }}
-    uses: rutkala/spec-engine-template/.github/workflows/round-end.yml@059ac37b30f545ed977fa196dc936796e6d1dc02
+    uses: rutkala/spec-engine-template/.github/workflows/round-end.yml@059ac37b30f545ed977fa196dc936796e6d1dc02  # version of the line
     with:
       line-ref: 059ac37b30f545ed977fa196dc936796e6d1dc02
       app-client-id: ${{ vars.ORG_BOT_CLIENT_ID }}
