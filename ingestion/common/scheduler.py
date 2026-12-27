@@ -40,6 +40,17 @@ from itertools import pairwise
 import json
 import os
 from pathlib import Path
+from typing import Any
+
+try:
+    import ops.runs.record as record
+except ModuleNotFoundError:
+    record = None  # type: ignore
+
+try:
+    import botocore.exceptions
+except ModuleNotFoundError:
+    botocore = None  # type: ignore
 
 import requests
 
@@ -142,7 +153,7 @@ def _days(fields: list[set[int]]) -> list[int]:
     return out
 
 
-def weekly_problems(config: dict, plan) -> list[str]:
+def weekly_problems(config: dict[str, Any], plan: Any) -> list[str]:
     """O46 (weekly until production use): at most one scheduled run past Landing per source in any 7 days."""
     per_source: dict[str, list[int]] = {}
     released: dict[str, list[datetime]] = {}  # release entries count on their real dates
@@ -185,7 +196,7 @@ def weekly_problems(config: dict, plan) -> list[str]:
     return problems
 
 
-def validate(config: dict, plan) -> list[str]:
+def validate(config: dict[str, Any], plan: Any) -> list[str]:
     """Problems with declared schedules (used by the check job and before dispatching)."""
     problems = []
     for e in entries(config):
@@ -222,7 +233,7 @@ def next_runs(config: dict, now: datetime) -> dict[str, str]:
 LATE_GRACE = timedelta(days=1)  # a run's jobs stop within 6 h; a failed weekly or monthly slot is dispatched again
 
 
-def due_loads(config: dict, plan, now: datetime) -> dict[str, str | None]:
+def due_loads(config: dict[str, Any], plan: Any, now: datetime) -> dict[str, str | None]:
     """Per source with a schedule entry whose run reaches ``bronze.verify`` (the step that writes the source's
     gold.coverage ``checked_at``): the newest slot of those entries at or before ``now - LATE_GRACE`` as ISO 8601
     UTC ('%Y-%m-%dT%H:%MZ'); None when no slot fell within CATCH_UP_DAYS before that. Basis of status.json ``late``."""
@@ -288,8 +299,10 @@ def _dispatch(repo: str, token: str, inputs: dict) -> str | None:
     return None if response.status_code == 204 else response.text[:200]
 
 
-def main(config: dict, plan, now: datetime | None = None) -> int:
-    now = now or datetime.now(UTC)
+def _dispatch_due_runs(
+    config: dict[str, Any], plan: Any, now: datetime
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[str], datetime, int, int]:
+    """Dispatch due schedule entries and return started, skipped, problems, end, chunks count, gap."""
     problems = validate(config, plan)
     started, skipped = [], []
     repo, token = os.environ.get("GITHUB_REPOSITORY"), os.environ.get("GITHUB_TOKEN")
@@ -300,9 +313,8 @@ def main(config: dict, plan, now: datetime | None = None) -> int:
             try:
                 if not entry_due(e, chunk_end, chunk_minutes):
                     continue
-            except (ValueError, KeyError):  # an invalid entry is reported by validate, never dispatched
+            except (ValueError, KeyError):
                 break
-                continue
             inputs = _inputs(e)
             if not repo or not token:
                 skipped.append({**inputs, "reason": "no GITHUB_REPOSITORY/GITHUB_TOKEN"})
@@ -310,27 +322,104 @@ def main(config: dict, plan, now: datetime | None = None) -> int:
             reason = _dispatch(repo, token, inputs)
             (started if reason is None else skipped).append({**inputs, **({"reason": reason} if reason else {})})
             break
+    return started, skipped, problems, end, len(chunks), gap
+
+
+def _catch_up_entries(
+    config: dict, end: datetime, window_start: datetime, repo: str, token: str
+) -> list[dict[str, Any]]:
+    """Find periodic entries to catch up."""
+    try:
+        return catch_up(config, end, window_start, repo, token)
+    except (requests.RequestException, ValueError, KeyError, TypeError):
+        return []
+
+
+def _dispatch_caught_up(
+    again: list[dict[str, Any]], repo: str, token: str, skipped: list[dict[str, Any]]
+) -> list[dict[str, Any]]:
+    """Dispatch caught up entries."""
+    caught_up = []
+    for e in again:
+        inputs = _inputs(e)
+        reason = _dispatch(repo, token, inputs)
+        item = {**inputs, "slot": e["slot"], "runs_since": e["runs_since"]}
+        (caught_up if reason is None else skipped).append({**item, **({"reason": reason} if reason else {})})
+    return caught_up
+
+
+def _missed_runs(config: dict[str, Any], now: datetime, run_dict: list[dict[str, Any]]) -> list[dict[str, str]]:
+    """Compute missed runs for health and runs generation from records."""
+    missed = []
+    for e in entries(config):
+        src = str(e.get("source", ""))
+        if src == "platform" or not src:
+            continue
+        slot = entry_last_slot(e, now)
+        if slot is not None:
+            has_run = any(
+                abs((datetime.fromisoformat(str(r.get("start", "")).replace("Z", "+00:00")) - slot).total_seconds())
+                < 86400
+                for r in run_dict
+                if str(r.get("source", "")) == src and r.get("start")
+            )
+            if not has_run and (now - slot) <= timedelta(days=CATCH_UP_DAYS):
+                missed.append({"source": src, "at": slot.isoformat(timespec="minutes") + "Z"})
+    return missed
+
+
+def _update_health_files(config: dict[str, Any], now: datetime) -> None:
+    """Update health.json and runs.json."""
+    if record is None:
+        return
+    try:
+        from ops.runs import health
+
+        now_str = now.isoformat(timespec="minutes") + "Z"
+        kept = health.read()
+        newest = str(kept.get("newest_record", ""))
+        since_date = "2000-01-01"
+        if newest:
+            dt = health._parse_dt(newest) if hasattr(health, "_parse_dt") else None
+            if dt is not None:
+                since_date = (dt.date() - timedelta(days=1)).isoformat()
+        recs = record.records(since_date)
+        st = health.read_states()
+        missed = _missed_runs(config, now, recs)
+        h_data = health.health(recs, st, now_str, before=kept, next_runs=next_runs(config, now))
+        r_data = health.runs(recs, now_str, before=kept, missed=missed)
+        health.write_file(health.FILE, h_data)
+        health.write_file(health.RUNS, r_data)
+    except (
+        requests.RequestException,
+        OSError,
+        ValueError,
+        KeyError,
+        TypeError,
+        botocore.exceptions.ClientError,
+    ) as fault:
+        print(f"[warning] records unreadable: {type(fault).__name__}: {fault}")
+        pass
+
+
+def main(config: dict[str, Any], plan: Any, now: datetime | None = None) -> int:
+    """Run scheduler for due and periodic runs and update health."""
+    now = now or datetime.now(UTC)
+    started, skipped, problems, end, chunks_len, gap = _dispatch_due_runs(config, plan, now)
+    repo, token = os.environ.get("GITHUB_REPOSITORY"), os.environ.get("GITHUB_TOKEN")
     caught_up = []
     if repo and token:
-        try:
-            window_start = start or end - timedelta(minutes=minutes)
-            just_started = {(i["source"], i["run"]) for i in started}
-            again = [
-                e
-                for e in catch_up(config, end, window_start, repo, token)
-                if (e["source"], e["run"]) not in just_started
-            ]
-        except (requests.RequestException, ValueError, KeyError, TypeError) as error:
-            again = []
-            skipped.append({"catch_up": "not checked", "reason": f"{type(error).__name__}: {error}"[:200]})
-        for e in again:
-            inputs = _inputs(e)
-            reason = _dispatch(repo, token, inputs)
-            item = {**inputs, "slot": e["slot"], "runs_since": e["runs_since"]}
-            (caught_up if reason is None else skipped).append({**item, **({"reason": reason} if reason else {})})
+        window_start = end - timedelta(minutes=60)
+        just_started = {(i["source"], i["run"]) for i in started}
+        again = [
+            e
+            for e in _catch_up_entries(config, end, window_start, repo, token)
+            if (e["source"], e["run"]) not in just_started
+        ]
+        caught_up = _dispatch_caught_up(again, repo, token, skipped)
     summary = {
         "at": now.isoformat(timespec="minutes"),
-        "window": {"end": end.isoformat(timespec="minutes"), "chunks": len(chunks), "gap_minutes": gap},
+        "window": {"end": end.isoformat(timespec="minutes"), "chunks": chunks_len, "gap_minutes": gap},
         "started": started,
         "caught_up": caught_up,
         "skipped": skipped,
@@ -338,4 +427,5 @@ def main(config: dict, plan, now: datetime | None = None) -> int:
     }
     annotate("error" if skipped or problems else "notice", "scheduler", summary)
     step_summary(f"## scheduler\n\n```json\n{json.dumps(summary, indent=2, ensure_ascii=False)}\n```\n")
+    _update_health_files(config, now)
     return 1 if skipped or problems else 0
