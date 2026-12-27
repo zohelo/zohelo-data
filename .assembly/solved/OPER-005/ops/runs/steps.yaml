@@ -1,0 +1,3 @@
+runs.audit:
+  run: ops.runs.audit:main
+  when: daily

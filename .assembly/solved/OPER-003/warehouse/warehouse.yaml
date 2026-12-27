@@ -1,0 +1,147 @@
+# Warehouse activities the Pipeline may run (source "platform"); owner authorization.
+#   silver_gold.build     dbt build of the SQL project (models/), optional --select from the run filter
+#   gold.facts            the curated feed of the subject facts: every registered build stage (gold_stage.build_*)
+#                         as one block curated:<block model> of gold.fact_<subject_area>_<frequency> (warehouse/facts.py)
+#   gold.publish          writes 06_published/v1/ from Gold (warehouse/publish.py)
+#   gold.observations     continues the per-block Gold load of every source that has one and authorizes it in its
+#                         own YAML (one job per source, warehouse/observations.py; a first load is the source's own run)
+activities: [silver_gold.build, gold.facts, gold.publish, gold.observations]
+steps:
+  gold.publish: warehouse.publish:main
+  serving.refresh_index: portal.publish_index:main
+
+# Published contract v2 for zohelo-bi (docs/published.md, "Published layer contract v2"): gold.publish writes
+# 06_published/v2/ (warehouse/publish_v2.py) after the v1 files; v1 is unchanged and zohelo.com reads v1 only.
+# Only KPIs with status published in the kpi list (seed_rows/kpi/) reach v2. false: v2 is not written.
+published_v2: true
+# Release briefs (docs/published.md, "briefs.json"): written with v2. A KPI × geography gets a brief when its
+# latest.json period is newer than in the previously published latest.json (same source and frequency); the brief
+# stays for window_days after it was first detected. extreme: highest/lowest for at least extreme_min_periods observed values back.
+briefs: {window_days: 45, extreme_min_periods: 12, geographies: [PL, EU27]}
+# Declared schedules (UTC), dispatched by run.py schedule. Source runs end with Bronze or Silver; Gold is built and
+# published once a week, Sunday, after the week's source runs (Monday to Saturday), for every source whose inputs
+# changed since the last build, then the per-block Gold loads continue (O46, weekly until production use; #3133: R2
+# Data Catalog operations, about 30 builds a day before).
+schedule:
+  - {cron: "41 9 * * 0", run: "silver/gold: build models, then gold observations"}
+
+# Transient catalog errors: a build whose failed models all failed on HTTP 429 from the R2 Data
+# Catalog or on Iceberg commit failures (#2574) is resumed with `dbt retry` (its failed and skipped
+# nodes) after each of these waits, in seconds; a failing data test does not prevent it (#2789).
+rate_limit_retry_waits: [60, 180, 420]
+rate_limit_retry_threads: 2     # fewer parallel catalog calls than the build's 4
+# After those waits, the last wait again while each retry re-runs fewer nodes than the one before (#2618), at most
+# this many retries in all (8 until #3695), and none whose wait would end after the deadline (minutes from the start
+# of the build step; the job's own limit is 180 minutes, pipeline.yml).
+rate_limit_retry_max: 4
+# No `dbt retry` re-runs more failed and skipped nodes than this (#3695): one failing test before a shared model
+# skipped about 240 nodes, and each retry re-ran them all (Nov 2026, R2 Data Catalog operations over the free tier).
+retry_max_nodes: 60
+rate_limit_retry_deadline_minutes: 140
+commit_retry_threads: 1         # after an Iceberg commit failure: no concurrent commits
+
+# Topics layer (owner decision O32, docs/topics.md): heat score weights, windows and thresholds, passed to every
+# build as the dbt var `topics` (warehouse/macros/topics.sql). `publish: false` keeps topics.json unwritten
+# until the owner switches the portals on after the internal review period (>= two weeks).
+topics:
+  publish: false
+  weights: {news: 0.5, volume: 0.3, attention: 0.2}   # a missing signal drops out; the others are rescaled
+  release: {day: 1.0, day_before: 0.5}                 # added on the release day of a main KPI and the day before
+  baseline_days: 90       # robust z-scores against the topic's own trailing 90 days (median, MAD)
+  min_baseline_days: 7    # fewer observed days in the baseline: no z-score for that signal
+  mad_floor: 1
+  volume_per: 100000      # GDELT volume as matching articles per 100,000 monitored
+  history_days: 455       # topic_daily: the year window plus its 90-day baseline
+  periods: {day: 1, week: 7, month: 30, quarter: 91, year: 365}
+  min_headlines: {day: 2, other: 3}   # matched headlines in the window to enter a period's list
+  year_hot_threshold: 1   # year score = mean heat x share of days with heat above this
+  trend_flat: 0.25        # |score - previous window's score| at or below: flat
+  max_topics: 10          # topics.json: per period
+  max_headlines: 5        # topics.json: per topic, newest first
+  freshness_hours: {warn: 48, fail: 168}   # gold.topic_quality: newest headline per outlet
+  matched_share: {min: 0.10, max: 0.90}    # gold.topic_quality: share of last 7 days' headlines matched (warn outside)
+
+# Shared Gold built by the dbt project (conformed dimensions and facts across sources). A source's own Gold tables
+# (its build stage) are in its ingestion/sources/<source>.yaml `gold:` (warehouse/declared.py, docs/source-registration.md).
+gold: [gold.frequency,  # seed warehouse/seeds/frequency.csv
+       gold.nuts_pl,  # seed warehouse/seeds/nuts_pl.csv: every Polish NUTS code of Eurostat (D47), read by dim_geography
+       gold.domain,  # seed warehouse/seeds/domain.csv (subject_area per group, Gold redesign P4, #3668)
+       gold.subject_area,  # seed warehouse/seeds/subject_area.csv: the bus-matrix subject areas (P4, #3665)
+       gold.fact_part,  # seed warehouse/seeds/fact_part.csv: approved splits of a subject area into facts (D55, #3674)
+       gold.kpi_dimension,  # catalogue: dimensions per KPI and measure
+       gold.kpi, gold.kpi_measure, gold.unit, gold.unit_map,  # code lists kept as rows per source: warehouse/seed_rows/<name>/ (D36; units D33)
+       gold.sex,  # seed warehouse/seeds/sex.csv (SDMX CL_SEX)
+       gold.age, gold.dim_age,  # seed warehouse/seeds/age.csv (CL_AGE-style intervals) and its dimension (Gold redesign P3, #3649)
+       gold_stage.map_sex, gold_stage.map_age,  # promotion maps warehouse/seed_rows/map_sex/, map_age/ (D36; P3, #3649)
+       gold.licence, gold.source,  # warehouse/seed_rows/licence/, source/ (D36)
+       gold.release_calendar,  # seed release_calendar.csv
+       gold.kpi_v2_map,  # warehouse/seed_rows/kpi_v2_map/ (D36): zohelo-bi first slice, v2 key → concept and source (#2584)
+       gold.geography_v2, gold.unit_decimals, gold.kpi_member,  # code lists of published contract v2 (docs/published.md); unit_decimals in warehouse/seed_rows/
+       gold.measure_name,  # warehouse/seed_rows/measure_name/ (D36): bilingual measure names of batch-labels.yml (O47)
+       gold.measure_catalog,  # dim_measure with the names of gold.measure_name; read by zohelo-bi's catalogue
+       gold.dim_indicator, gold.indicator_additivity,  # indicator dimension with additivity; warehouse/seed_rows/indicator_additivity/ (D36; Gold redesign P2, #3633)
+       gold.indicator_subject,  # warehouse/seed_rows/indicator_subject/ (D36): measure → domain → subject area (P4, #3668)
+       gold.news_outlet,  # seed news_outlet.csv: outlets of the news feeds (topics, O32)
+       gold.topic, gold.topic_kpi, gold.topic_keyword, gold.topic_signal, gold.release_kpi,  # topic seeds (O32, docs/topics.md)
+       gold.topic_matches, gold.topic_daily, gold.topic_rank, gold.topic_quality,  # topics Gold (O32, docs/topics.md)
+       gold.geo_unit, gold.geo_neighbour,  # PRG/TERYT geography blocks (#2739): areas, centroids, contiguity
+       gold.coverage,   # coverage: not dbt, each source's bronze.verify writes its rows (ingestion/common/coverage.py)
+       gold.dim_dataset,  # catalogue: one row per source block (from gold.coverage)
+       gold.dimension, gold.dimension_alias, gold.dim_dimension,  # catalogue: axes
+       gold_stage.build_check, gold_stage.grain_check, gold_stage.build_public_finance, gold.bridge_kpi_measure, gold.dim_calendar, gold.dim_concept, gold.dim_frequency, gold.dim_geography, gold.dim_measure, gold.dim_observation_status, gold.dim_series, gold.dim_breakdown, gold.dim_breakdown_slot, gold.dim_breakdown_member, gold.dim_sex, gold.dim_source, gold.dim_unit, gold_stage.map_geography, gold.measure_dimensions]  # Gold v1 (warehouse/models/gold, docs/model.md)
+demo_namespaces: [demo_bronze, demo_silver, demo_gold]  # phase 2 demo warehouse (program plan §3.3); never in the public catalogue
+
+# Full-rebuild models (not incremental) and their row ceilings (owner policy #822: only tables
+# below ~1M rows are rebuilt in full; #868). repo_check fails on a model missing here or a ceiling
+# above 1M without an exception issue; a prod build warns above the ceiling and fails above twice it.
+# A source's Silver models and its build stage have their ceilings in its own
+# ingestion/sources/<source>.yaml `full_rebuild:` (warehouse/declared.py).
+full_rebuild:   # model: {rows: ceiling}
+  topic_matches: {rows: 500000}  # topics Gold: ~150,000 headlines in 400 days, about 1.5 topics each
+  topic_daily: {rows: 50000}  # 35 topics × 456 days
+  topic_rank: {rows: 1000}  # 5 periods × 35 topics
+  topic_quality: {rows: 1000}
+  # Gold v1 (warehouse/models/gold; model names keep the poc_ prefix): rebuilt in full
+  # poc_dim_series and poc_dim_breakdown, _slot, _member (P3 PR 3, #3659) are incremental per Gold block (#3204 PR B,
+  # D39): no ceiling here. The five frequency facts were too until P4 PR 7 (#3665) retired them.
+  poc_build_check: {rows: 1000}
+  poc_grain_check: {rows: 10000}
+  poc_build_public_finance: {rows: 8600}  # 5,727 (Dev trial 43099813876)
+  bridge_kpi_measure: {rows: 1500}  # KPI × activated measure (Gold redesign P1, #3609)
+  poc_dim_calendar: {rows: 110000}  # 73,414 (Dev run 43285255495, 12 Nov)
+  poc_dim_concept: {rows: 1000}
+  poc_dim_frequency: {rows: 1000}
+  poc_dim_geography: {rows: 120000}
+  poc_dim_measure: {rows: 40000}
+  poc_measure_catalog: {rows: 40000}  # one row per dim_measure row
+  poc_dim_indicator: {rows: 16500}  # 10,814 rows (Dev trial 48218259277, 9 Dec 2026) x 1.5
+  poc_dim_observation_status: {rows: 1000}
+  poc_dim_sex: {rows: 1000}  # seed sex (7 rows) and inferred keys of dim_series
+  poc_dim_age: {rows: 1000}  # seed age (551 rows, 9 Dec 2026) x 1.5, plus inferred keys of map_age (none)
+  poc_dim_source: {rows: 1000}
+  poc_dim_unit: {rows: 1000}
+  poc_map_geography: {rows: 150000}
+  poc_measure_dimensions: {rows: 34000}  # 22,748 (prod build 47943963184, 8 Dec); 1.5 x
+  kpi_dimension: {rows: 10000}
+  # every source per slice KPI (O31, #2592)
+  geo_unit: {rows: 4300}  # 2,876 (Dev trial 43099545187)
+  geo_neighbour: {rows: 25000}  # 16,224 (Dev trial 43099545187)
+  # World Bank WGI, Findex, ICP (#2736)
+  # slice needs-block rows (O36, #2743)
+  dim_dataset: {rows: 40000}
+  # Code lists kept as rows per source (warehouse/seed_rows/, D36): they grow with every source by review, not
+  # with data, so the ceilings are far above today's rows (13 Nov: 50, 42, 138, 265, 192, 67, 211, 67).
+  source: {rows: 2000}
+  licence: {rows: 2000}
+  kpi: {rows: 10000}
+  kpi_measure: {rows: 30000}
+  kpi_v2_map: {rows: 10000}
+  unit: {rows: 3000}
+  unit_map: {rows: 30000}
+  unit_decimals: {rows: 3000}
+  map_sex: {rows: 30000}  # 1,014 rows on 9 Dec 2026 (P3, #3649); grows with the sources by review, not with data
+  map_age: {rows: 30000}  # 2,306 rows on 9 Dec 2026
+  indicator_additivity: {rows: 30000}  # 90 rows on 9 Dec (the measures of the sum KPIs); P4 adds the rest per source
+  indicator_subject: {rows: 13000}  # 8,593 rows on 10 Dec 2026 (P4 PR 2b, #3670), ~1.5x (D28); grows by review
+  measure_name: {rows: 100000}  # one row per named measure (gold.dim_measure: about 20,000 on 27 Nov)
+  dim_dimension: {rows: 1000}
