@@ -18,7 +18,7 @@ from ops import orphan_files, retire_tables, stored_copy
 from ops.proof.cases import Cases
 from ops.proof.store import Store
 
-PROVES = ["ops/stored_copy.py", "ops/orphan_files.py", "ops/retire_tables.py"]
+PROVES = ["ops/stored_copy.py", "ops/orphan_files.py", "ops/retire_tables.py", "ingestion/common/catalog_budget.yaml"]
 NAME = "trial-1"
 ROWS = [{"day": f"2026-01-{n:02}", "value": n} for n in range(1, 21)]
 DAY = pa.schema([("day", pa.string())])
@@ -71,8 +71,9 @@ def main() -> int:
         tables.create_table("silver.never_filled", schema=DAY)
 
         now = datetime.now(UTC)
-        catalog_budget.claim_full_build(catalog_budget.R2Store(), now, models=200)
-        words = "a copy waits when today's full build is taken"
+        for _ in range(int(catalog_budget.config()["full_builds_per_day"])):
+            catalog_budget.claim_full_build(catalog_budget.R2Store(), now, models=200)
+        words = "a copy waits when today's full builds are taken"
         cases.same("COPY-1", words, found=lambda: _refused("waits for tomorrow"), expected=True)
         cases.same("COPY-1", "and marks nothing", found=stored_copy.open_copies, expected=[])
         storage_client().delete_object(Bucket=os.environ["STORAGE_LAKEHOUSE_BUCKET_NAME"], Key=catalog_budget.STATE_KEY)
