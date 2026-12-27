@@ -2,7 +2,7 @@
 
 Written by the architect before the code. It runs the step landing.extract of sejm against a stand-in for the server
 (ops/proof/sejm.py) and a store of the check. The settings about persons (ACCESS-003) are a stand-in with the lines of
-.assembly/agreed/ops/access/persons.yaml. What it relies on:
+.assembly/proof/ops/access/persons.yaml. What it relies on:
 
     the new names     term9_members and term10_members, from /sejm/term9/MP and /sejm/term10/MP
     what is stored    a JSON list with one entry per member that has the eight fields of the issue and no other; the

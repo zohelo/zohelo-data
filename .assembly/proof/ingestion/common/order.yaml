@@ -1,0 +1,68 @@
+# The words by which the three points of a source are found (ingestion/common/order.py, requirement REG-07).
+# Each word stands in "entities" or "domains" of an entry of ingestion/register/.
+# The first point needs no words: it is given for a domain with a page in docs/domains/.
+
+areas:  # the publisher gives values or objects below the country
+  - NFZ branch
+  - NUTS region
+  - address
+  - address point
+  - borehole
+  - building
+  - cadastral unit
+  - city
+  - city with county rights
+  - constituency
+  - county
+  - forest compartment
+  - gmina
+  - locality
+  - location
+  - monitoring point
+  - monitoring station
+  - monitoring-site
+  - municipality
+  - named place
+  - parcel
+  - polling district
+  - powiat
+  - region
+  - road section
+  - school-location aggregate
+  - service location
+  - station
+  - stop
+  - street
+  - surface-water monitoring point
+  - territorial unit
+  - voivodeship
+
+high_value:  # the six kinds of Commission Implementing Regulation (EU) 2023/138, annex
+  geospatial:
+    - address
+    - address point
+    - administrative unit
+    - building
+    - cadastral unit
+    - geographic object
+    - named place
+    - parcel
+  earth observation and environment:
+    - environment
+  meteorological:
+    - monitoring station
+    - station
+  statistics:
+    - economy
+    - labour
+    - population
+  companies and company ownership:
+    - business
+    - enterprise
+    - legal-entity
+  mobility:
+    - road
+    - road section
+    - route
+    - stop
+    - transport
