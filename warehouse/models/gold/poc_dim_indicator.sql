@@ -70,7 +70,7 @@ declared as (
 subjects as (
     select
         m.measure_key,
-        s.domain_key
+        coalesce(s.domain_key, tm.domain_key) as domain_key
     from measures as m
     left join lateral (
         select arg_max(isub.domain_key, length(coalesce(isub.measure_key_pattern, ''))) as domain_key
@@ -79,6 +79,16 @@ subjects as (
             isub.source_system = m.source_system
             and m.measure_key like coalesce(nullif(isub.measure_key_pattern, ''), '%')
     ) as s on true
+    left join lateral (
+        select tm.domain_key
+        from read_csv('{{ invocation_args_dict["project_dir"] }}/dimension_lists/theme_map.csv') as tm
+        where
+            tm.source_system = m.source_system
+            and m.block_id is not null
+            and m.block_id = any(string_split(tm.block_ids, ' '))
+        order by tm.domain_key
+        limit 1
+    ) as tm on true
 ),
 
 resolved as (
