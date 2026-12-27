@@ -105,6 +105,7 @@ jobs:
     permissions:
       contents: read
       actions: write
+      issues: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -123,6 +124,15 @@ jobs:
         run: |
           for attempt in 1 2 3; do python -m pip install --quiet --require-hashes -r requirements.txt && break; [ "$attempt" = 3 ] && exit 1; sleep $((attempt * 20)); done
           python run.py schedule
+      - name: Alerts
+        # One alert per cause, from the state of the platform (ops/alerts/cause.py, OPER-009)
+        if: always()
+        env:
+          PYTHONPATH: .
+          GITHUB_TOKEN: ${{ github.token }}
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          if [ -f ops/alerts/cause.py ]; then python ops/notify_failure.py --states; fi
   plan:
     # Production data runs only from main; experiments use Dev · branch runs.
     if: >-
@@ -135,6 +145,7 @@ jobs:
       activities: ${{ steps.plan.outputs.activities }}
       extract_matrix: ${{ steps.plan.outputs.extract_matrix }}
       observation_sources: ${{ steps.plan.outputs.observation_sources }}
+      late_tables: ${{ steps.plan.outputs.late_tables }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -171,6 +182,9 @@ jobs:
           echo "activities=$(jq -c .activities <<<"$plan")" >> "$GITHUB_OUTPUT"
           echo "extract_matrix=$(jq -c .extract_matrix <<<"$plan")" >> "$GITHUB_OUTPUT"
           echo "observation_sources=$(jq -c .observation_sources <<<"$plan")" >> "$GITHUB_OUTPUT"
+          # "true" as soon as the build keeps the list of late tables (OPER-031): publishing then goes on after a block
+          # of facts that failed
+          echo "late_tables=$([ -f warehouse/build_parts/late_tables.py ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
           echo "::notice title=pipeline plan::$(jq -c '{source: env.SOURCE, run: env.RUN, activities}' <<<"$plan")"
 
   landing-inspect:
@@ -424,8 +438,9 @@ jobs:
     # Not in a run whose model build another run does (covered), and not after a build that a newer queued build
     # replaced (result cancelled): that run would publish while the other build rewrites the tables, and the
     # other run publishes after its own build (#2834; the condition of #2877 was lost in a merge, #2932). Not after
-    # a failed curated feed (gold-facts): publish waits for a run whose facts are accepted.
-    if: "${{ !cancelled() && !failure() && needs.build-queue.outputs.decision != 'covered' && needs.silver-gold-build.result != 'cancelled' && needs.gold-facts.result != 'cancelled' && contains(fromJSON(needs.plan.outputs.activities), 'gold.publish') }}"
+    # a failed curated feed (gold-facts), until the build keeps the list of late tables (OPER-031): then the late ones
+    # are known and the others are published.
+    if: "${{ !cancelled() && (!failure() || (needs.plan.outputs.late_tables == 'true' && needs.gold-facts.result == 'failure')) && needs.build-queue.outputs.decision != 'covered' && needs.silver-gold-build.result != 'cancelled' && needs.gold-facts.result != 'cancelled' && contains(fromJSON(needs.plan.outputs.activities), 'gold.publish') }}"
     name: gold.publish
     # warehouse/publish.py is the only writer of 06_published/v1/ (docs/published.md): one at a time; a newer
     # queued publish replaces an older queued one (cancelled by design, not an alert).
@@ -446,11 +461,11 @@ jobs:
           activity: gold.publish
 
   serving-refresh-index:
-    needs: [plan, build-queue, gold-publish]
+    needs: [plan, build-queue, gold-facts, gold-publish]
     # Not in a run whose build is covered by another run: that run refreshes the index after its build. Covered
     # runs of one scheduler batch refreshed it at the same time and failed on R2's limit of concurrent requests for
     # one object (#2947).
-    if: "${{ !cancelled() && !failure() && needs.build-queue.outputs.index != 'covered' && contains(fromJSON(needs.plan.outputs.activities), 'serving.refresh_index') }}"
+    if: "${{ !cancelled() && (!failure() || (needs.gold-facts.result == 'failure' && needs.gold-publish.result == 'success')) && needs.build-queue.outputs.index != 'covered' && contains(fromJSON(needs.plan.outputs.activities), 'serving.refresh_index') }}"
     name: serving.refresh_index
     # One refresh at a time. `queue: max` keeps every waiting job (up to 100) and runs them one after another;
     # without it GitHub keeps one waiting job per group and cancels the older one, which would end its run

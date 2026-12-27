@@ -1,9 +1,9 @@
 """Scenario check of OPER-015: the line "when" in a steps.yaml starts a step.
 
 Written by the architect before the code. ops/runs/due.py and the files of publishers on hold are described in
-.assembly/agreed/ops/runs/due.py. The steps (OPER-003) and the records (OPER-004) are stand-ins here. In ops.yml a job
-of its own runs `python -m ops.runs.due` every hour, with the keys of the storage, GITHUB_TOKEN and `issues: write`; the
-table of the old tasks stays, and the hour of the new job does not end in its "no schedule table row".
+.assembly/agreed/ops/runs/due.py. The steps (OPER-003) and the records (OPER-004) are stand-ins here. ops.yml and
+deploy-portal.yml are prepared and are not changed here: a job of its own starts `python -m ops.runs.due` every hour,
+and one after a deploy starts it with "after a deploy", as soon as the file exists.
 """
 
 from __future__ import annotations
@@ -13,20 +13,20 @@ from datetime import UTC, datetime
 import importlib
 import io
 import json
-import os
-from pathlib import Path
-import subprocess
-import tempfile
 from typing import Any, NamedTuple
-
-import yaml
 
 from ops.proof.cases import Cases
 from ops.proof.github import GitHub
 from ops.proof.memory import Memory
 from ops.proof.stand_in import stand_in
+from ops.proof.workflow import run, starts, steps, workflow
 
-PROVES = ["ops/runs/due.py", "ingestion/common/scheduler.py", ".github/workflows/ops.yml"]
+PROVES = [
+    "ops/runs/due.py",
+    "ingestion/common/scheduler.py",
+    ".github/workflows/ops.yml",
+    ".github/workflows/deploy-portal.yml",
+]
 OLD = {
     "40 4 * * 1": "expire_snapshots --apply",
     "20 5 * * 1": "orphan_files --delete --min-age-hours 48",
@@ -166,25 +166,16 @@ def late_catch_up() -> str:
         return f"{len(github.started())} starts"
 
 
-def workflow() -> dict[Any, Any]:
-    """ops.yml; its "on" is read as True by the library."""
-    return dict(yaml.safe_load(Path(".github/workflows/ops.yml").read_text()))
-
-
 def picked(cron: str) -> str:
     """What the table of ops.yml starts at this time."""
-    step = next(step for step in workflow()["jobs"]["resolve"]["steps"] if step.get("id") == "pick")
-    with tempfile.NamedTemporaryFile("r") as out:
-        env = {**os.environ, "GITHUB_OUTPUT": out.name, "EVENT": "schedule", "CRON": cron}
-        env |= {"INPUT_SCRIPT": "", "INPUT_ARGS": ""}
-        ended = subprocess.run(["bash", "-c", step["run"]], env=env, capture_output=True, text=True, check=False)
-        said = dict(line.split("=", 1) for line in out.read().splitlines())
-    return f"{said.get('script', '')} {said.get('args', '')}".strip() if ended.returncode == 0 else "refused"
+    [step] = steps("ops.yml", "script=$INPUT_SCRIPT")
+    code, _, said = run(step, EVENT="schedule", CRON=cron, INPUT_SCRIPT="", INPUT_ARGS="")
+    return f"{said.get('script', '')} {said.get('args', '')}".strip() if code == 0 else "refused"
 
 
 def old_tasks() -> str:
     """The old tasks that start at another time or with other words."""
-    crons = [item["cron"] for item in workflow()[True]["schedule"]]
+    crons = [item["cron"] for item in workflow("ops.yml")[True]["schedule"]]
     other = [task for cron, task in OLD.items() if cron not in crons or picked(cron) != task]
     hourly = [cron for cron in crons if cron.split()[1:] == ["*", "*", "*", "*"]]
     return f"{len(OLD) - len(other)} as before, {len(hourly)} hourly time"
@@ -192,27 +183,42 @@ def old_tasks() -> str:
 
 def monday() -> str:
     """What starts on Monday at 05:20."""
-    crons = [item["cron"] for item in workflow()[True]["schedule"]]
+    crons = [item["cron"] for item in workflow("ops.yml")[True]["schedule"]]
     return (
         "started Monday 05:20" if "20 5 * * 1" in crons and picked("20 5 * * 1") == OLD["20 5 * * 1"] else "not started"
     )
 
 
-def job() -> str:
-    """The job that looks for steps that are due."""
-    jobs = workflow()["jobs"]
-    found = [
-        job for job in jobs.values() if any("ops.runs.due" in step.get("run", "") for step in job.get("steps", []))
-    ]
-    if len(found) != 1:
-        return f"{len(found)} jobs"
-    step = next(step for step in found[0]["steps"] if "ops.runs.due" in step.get("run", ""))
-    names = {**found[0].get("env", {}), **step.get("env", {})}
-    keys = {"STORAGE_WRITE_ACCESS_KEY", "STORAGE_ENDPOINT_URL", "STORAGE_LAKEHOUSE_BUCKET_NAME", "GITHUB_TOKEN"}
-    crons = [item["cron"] for item in workflow()[True]["schedule"]]
-    hourly = next((cron for cron in crons if cron.split()[1:] == ["*", "*", "*", "*"]), "")
-    apart = "needs" not in found[0] or picked(hourly) != "refused"
-    return f"keys {sorted(keys - set(names))}, issues {found[0]['permissions'].get('issues')}, {apart}"
+STORAGE = {"STORAGE_WRITE_ACCESS_KEY", "STORAGE_WRITE_SECRET_KEY", "STORAGE_ENDPOINT_URL", "GITHUB_TOKEN"}
+STORAGE |= {"STORAGE_LAKEHOUSE_BUCKET_NAME"}
+
+
+def job(file: str) -> str:
+    """What the job that looks for steps starts, the keys it lacks and what it may do."""
+    [step] = steps(file, "ops.runs.due")
+    names = {**step["job"].get("env", {}), **step.get("env", {})}
+    may = step["job"]["permissions"].get("issues")
+    return f"{', '.join(starts(step)) or 'nothing'}; keys {sorted(STORAGE - set(names))}, issues {may}"
+
+
+def hourly() -> str:
+    """Only the new job runs at the hourly time."""
+    [due], [table] = steps("ops.yml", "ops.runs.due"), steps("ops.yml", "script=$INPUT_SCRIPT")
+    crons = [item["cron"] for item in workflow("ops.yml")[True]["schedule"]]
+    cron = next(cron for cron in crons if cron.split()[1:] == ["*", "*", "*", "*"])
+    own = f"github.event.schedule == '{cron}'" in due["job"]["if"]
+    apart = f"github.event.schedule != '{cron}'" in str(table["job"].get("if"))
+    return f"the new job {own}, the old table {not apart}, starts {len(starts(due))}"
+
+
+def deploy() -> str:
+    """The job after a deploy: its order, its branch and its alert."""
+    [due], [alert] = steps("deploy-portal.yml", "ops.runs.due"), steps("deploy-portal.yml", "ops.notify_failure")
+    names = {**alert["job"].get("env", {}), **alert.get("env", {})}
+    same = due["job"]["name"] == alert["job"]["name"]
+    when = "for main" if "refs/heads/main" in due["job"]["if"] else "for every branch"
+    told = f"{alert.get('if')} {names.get('RUN_SOURCE')} {names.get('RUN_NAME')}"
+    return f"after {due['job'].get('needs')}, {when}, {len(starts(due))} time, {told}, {same}"
 
 
 def main() -> int:
@@ -316,7 +322,31 @@ def main() -> int:
     cases.same("S-OPER-015-4", "an older time of the source", found=late_catch_up, expected="0 starts")
     cases.same("S-OPER-015-5", "weekly orphan_files", found=monday, expected="started Monday 05:20")
     cases.same("S-OPER-015-5", "the old table", found=old_tasks, expected="6 as before, 1 hourly time")
-    cases.same("S-OPER-015-5", "the new job", found=job, expected="keys [], issues write, True")
+    cases.same(
+        "S-OPER-015-5",
+        "the new job",
+        found=lambda: job("ops.yml"),
+        expected="python -m ops.runs.due; keys [], issues write",
+    )
+    cases.same("S-OPER-015-5", "its time", found=hourly, expected="the new job True, the old table False, starts 1")
+    cases.same(
+        "S-OPER-015-6",
+        "access.refusals",
+        found=lambda: "run once" if len(starts(steps("deploy-portal.yml", "ops.runs.due")[0])) == 1 else "not run",
+        expected="run once",
+    )
+    cases.same(
+        "S-OPER-015-6",
+        "how it is started",
+        found=lambda: job("deploy-portal.yml"),
+        expected="python -m ops.runs.due after a deploy; keys [], issues write",
+    )
+    cases.same(
+        "S-OPER-015-6",
+        "a failure",
+        found=deploy,
+        expected="after deploy, for main, 1 time, failure() ops after a deploy, True",
+    )
     return cases.end()
 
 

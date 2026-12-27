@@ -9,13 +9,15 @@ Written by the architect before the code. warehouse/build_parts/late_tables.py i
   build did not choose. A failed data test makes every table late that it reads.
 - The build then ends with 0 and a warning instead of an error, unless a shared list is late for an error of its own.
   dbt ending badly without any result, and a table with more than twice its limit of rows, still end it with 1.
-- pipeline.yml: gold.publish starts after a failed gold.facts too. A failed build still keeps both from starting, and so
-  does a cancelled run, a cancelled build, a build that another run covers, and a plan without the step.
+- pipeline.yml is prepared and is not changed here: as soon as late_tables.py exists, gold.publish starts after a failed
+  gold.facts too. A failed build still keeps both from starting, and so does a cancelled run, a cancelled build, a build
+  that another run covers, and a plan without the step.
 """
 
 from __future__ import annotations
 
 from contextlib import redirect_stdout
+from functools import cache
 import importlib
 import io
 import json
@@ -25,10 +27,9 @@ import tempfile
 from typing import Any
 from unittest import mock
 
-import yaml
-
 from ops.proof.cases import Cases
 from ops.proof.memory import Memory
+from ops.proof.workflow import run, steps, workflow
 
 PROVES = ["warehouse/build.py", "warehouse/build_parts/late_tables.py", ".github/workflows/pipeline.yml"]
 ROOT = Path(__file__).resolve().parents[3]
@@ -145,7 +146,18 @@ def first_day() -> str:
 
 def job(name: str) -> dict[str, Any]:
     """A job of pipeline.yml."""
-    return dict(yaml.safe_load((ROOT / ".github/workflows/pipeline.yml").read_text())["jobs"][name])
+    return dict(workflow("pipeline.yml")["jobs"][name])
+
+
+@cache
+def planned() -> dict[str, str]:
+    """The outputs of the plan."""
+    [step] = steps("pipeline.yml", "run.py plan")
+    code, _, said = run(
+        step, SOURCE="platform", RUN="x", FILTER="", MAX_ITEMS="0", PARALLEL_DOWNLOADS="4", PARALLEL_JOBS="1"
+    )
+    assert code == 0, "the plan broke off"
+    return said
 
 
 def starts(
@@ -157,7 +169,7 @@ def starts(
     needs = job(name)["needs"]
     needed = [needs] if isinstance(needs, str) else needs
     outputs = {
-        "plan": {"activities": json.dumps(plan or ("silver_gold.build", "gold.facts", "gold.publish"))},
+        "plan": {**planned(), "activities": json.dumps(plan or ("silver_gold.build", "gold.facts", "gold.publish"))},
         "build-queue": {"decision": decision},
     }
     # A job that is not reached counts for failure() only when it is before this one.
@@ -308,6 +320,13 @@ def main() -> int:
         "only A built",
         found=lambda: Platform(silver__a=late, silver__b=late).build(a="success", c="success").names(),
         expected="_control/state/late_tables.json: B",
+    )
+    after = {"gold_facts": "failure", "gold_publish": "success", "plan": ("serving.refresh_index",)}
+    cases.same(
+        "S-OPER-031-2",
+        "the index of what was published",
+        found=lambda: f"started {starts('serving-refresh-index', **after)}",
+        expected="started True",
     )
     return cases.end()
 

@@ -4,8 +4,8 @@ Written by the architect before the code. ops/alerts/cause.py is described in .a
 file of states in .assembly/agreed/ops/runs/health.py. Settled here for the coder:
 
 - `python ops/notify_failure.py --states` makes the open alerts equal to _control/health.json (cause.sync of
-  health.read). pipeline.yml runs it as a step of the job `scheduler` after `run.py schedule`, also when that failed
-  (`if: always()`), with the variable JOB_STATUS (`job.status`), and gives the job `issues: write`. With JOB_STATUS
+  health.read). pipeline.yml is prepared and is not changed here: as soon as ops/alerts/cause.py exists, the job
+  `scheduler` runs it after `run.py schedule`, also when that failed, with the variable JOB_STATUS. With JOB_STATUS
   "success" it also closes the alert of the scheduler itself.
 - The other ways to start it and their exit codes stay. The scheduler (no RUN_SOURCE, or RUN_NAME "scheduler: dispatch
   due runs") has the cause "platform:scheduler". Any other run whose RUN_SOURCE is a file of ingestion/sources or
@@ -22,16 +22,14 @@ import importlib
 import io
 import json
 import os
-from pathlib import Path
 import re
 from typing import Any
 from unittest import mock
 
-import yaml
-
 from ops.proof.cases import Cases
 from ops.proof.github import HOME, GitHub
 from ops.proof.memory import Memory
+from ops.proof.workflow import starts, steps, workflow
 
 PROVES = ["ops/notify_failure.py", "ops/alerts/cause.py", ".github/workflows/pipeline.yml"]
 FIVE = ("fao", "ilo", "oecd", "undp", "who")
@@ -240,18 +238,17 @@ def command(*options: str, source: str = "", name: str = "", jobs: dict[str, str
         return f"ends {code}, open: {', '.join(names) or 'none'}"
 
 
-def workflow() -> str:
+def scheduled() -> str:
     """The step of the scheduler that makes the alerts."""
-    job = yaml.safe_load(Path(".github/workflows/pipeline.yml").read_text())["jobs"]["scheduler"]
-    runs = [step.get("run", "") for step in job["steps"]]
-    first = next(n for n, words in enumerate(runs) if "run.py schedule" in words)
-    step = next((s for s in job["steps"][first:] if "notify_failure.py --states" in s.get("run", "")), None)
-    if step is None:
-        return "no step"
-    always = "always()" in str(step.get("if", ""))
-    token = "github.token" in json.dumps({**job.get("env", {}), **step.get("env", {})})
-    rights, status = job["permissions"].get("issues"), "job.status" in json.dumps(step)
-    return f"always {always}, issues {rights}, token {token}, status {status}"
+    jobs = workflow("pipeline.yml")["jobs"]["scheduler"]
+    runs = [step.get("run", "") for step in jobs["steps"]]
+    [step] = steps("pipeline.yml", "notify_failure.py --states")
+    after = step["job"]["name"] == "scheduler" and runs.index(step["run"]) > next(
+        n for n, words in enumerate(runs) if "run.py schedule" in words
+    )
+    token = "github.token" in json.dumps({**jobs.get("env", {}), **step.get("env", {})})
+    rights, status = jobs["permissions"].get("issues"), "job.status" in json.dumps(step.get("env"))
+    return f"{', '.join(starts(step)) or 'nothing'}; after {after}, {step.get('if')}, {rights}, {token}, {status}"
 
 
 def main() -> int:
@@ -351,7 +348,10 @@ def main() -> int:
         expected="ends 0, open: publisher:stat.example",
     )
     cases.same(
-        "S-OPER-009-1", "the workflow", found=workflow, expected="always True, issues write, token True, status True"
+        "S-OPER-009-1",
+        "the workflow",
+        found=scheduled,
+        expected="python ops/notify_failure.py --states; after True, always(), write, True, True",
     )
     jobs = {"landing.extract · 1": "failure", "bronze.load": "success"}
     check = ("--check-jobs",)

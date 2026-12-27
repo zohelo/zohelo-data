@@ -3,10 +3,10 @@
 Written by the architect before the code. It runs the steps of .github/actions/activity/action.yml from the step with
 the id "activity" on, as GitHub does, with stand-ins for the program run.py and for the storage. What it relies on:
 
-- ops/runs/record.py has the functions of .assembly/agreed/ops/runs/record.py, and its `main` is started by
-  `python -m ops.runs.record` in the last step of the action, which has `if: always()` and always ends with 0.
+- ops/runs/record.py has the functions of .assembly/agreed/ops/runs/record.py. The action is prepared and is not changed
+  here: its last step starts `python -m ops.runs.record` as soon as the file exists, also after a failure or a stop.
 - The run says nothing to the record itself. ingestion/common/report.py keeps every annotation as one line of JSON in a
-  file whose name the action gives in an environment variable; without that variable nothing is kept. The record
+  file whose name the action gives in the variable RUN_FACTS; without that variable nothing is kept. The record
   takes from it: files = sum of "appended_files", rows = sum of "rows_added", requests = "total" of the
   annotation "<source> <step> catalog calls", reason = "message" of the annotation "<source> <step> crashed".
 - The expressions in the action are plain ones: ${{ inputs.x }}, ${{ job.status }}, ${{ github.x }}, ${{ runner.temp }},

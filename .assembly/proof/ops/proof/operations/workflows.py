@@ -1,4 +1,4 @@
-"""Scenario check of OPER-017: the two workflows no longer start the old tools.
+"""Scenario check of OPER-017: the rule about the linked issue has its own program, and the old tools end.
 
 Written by the architect before the code. Settled here for the coder:
 
@@ -6,10 +6,9 @@ Written by the architect before the code. Settled here for the coder:
   until its own removal: the same words that link an issue, an open issue of type Task or Bug without the label
   verify-only, none needed for Dependabot. It reads GITHUB_EVENT_PATH, GITHUB_REPOSITORY and GITHUB_TOKEN, asks GitHub
   with the library `requests`, and does not import backlog_sync. The step "Linked task" of dev.yml starts it.
-- The steps with "when: a pull request" are started by ops/runs/pull_request.py (.assembly/agreed/ops/runs/): one step
-  of the job `check` in dev.yml runs `python -m ops.runs.pull_request`, without any `secrets.` around it.
-- In ops.yml the lines of the two old tools leave the table, their times leave `schedule`, and what was there only for
-  them (tokens, two checkouts, the own job of the release notes) goes with them.
+- The steps with "when: a pull request" are started by ops/runs/pull_request.py (.assembly/agreed/ops/runs/).
+- dev.yml and ops.yml are prepared and are not changed here: they start both programs as soon as these exist, and stop
+  starting backlog_sync, release_notes and project as soon as ops/runs/linked_issue.py exists.
 """
 
 from __future__ import annotations
@@ -21,16 +20,14 @@ import json
 import os
 from pathlib import Path
 import re
-import subprocess
 import tempfile
 from typing import Any, NamedTuple
 from unittest import mock
 
-import yaml
-
 from ops.proof.cases import Cases
 from ops.proof.github import HOME, GitHub
 from ops.proof.stand_in import stand_in
+from ops.proof.workflow import run, starts, steps, workflow
 
 PROVES = [
     "ops/runs/linked_issue.py",
@@ -38,7 +35,6 @@ PROVES = [
     ".github/workflows/ops.yml",
     ".github/workflows/dev.yml",
 ]
-FOLDER = Path(".github/workflows")
 TASKS = {
     "40 4 * * 1": "expire_snapshots --apply",
     "20 5 * * 1": "orphan_files --delete --min-age-hours 48",
@@ -47,6 +43,7 @@ TASKS = {
     "5 6 * * *": "scheduler_trigger heartbeat",
     "10 6 * * 0": "codeql",
 }
+OLD = ("backlog_sync", "release_notes", "project")
 TASK = {"number": 12, "state": "open", "type": {"name": "Task"}, "labels": []}
 
 
@@ -61,16 +58,13 @@ class Step(NamedTuple):
     at: str = ""
 
 
-def workflow(name: str) -> dict[Any, Any]:
-    """A workflow; its "on" is read as True by the library."""
-    return dict(yaml.safe_load((FOLDER / name).read_text()))
-
-
-def search() -> str:
-    """The old tools in the two workflows."""
-    words = r"backlog_sync|release_notes|\bops[./]project\b|script == 'project'"
-    text = "".join((FOLDER / name).read_text() for name in ("ops.yml", "dev.yml"))
-    return f"{len(re.findall(words, text))} matches"
+def old_tools() -> str:
+    """The starts of an old tool: at its time, by hand, and in the check of a pull request."""
+    crons = [item["cron"] for item in workflow("ops.yml")[True]["schedule"]]
+    picks = [picked(cron) for cron in crons] + [picked(script=name) for name in OLD]
+    found = [task for task in picks if task.split()[:1] and task.split()[0] in OLD]
+    found += [line for step in steps("dev.yml", "python") for line in starts(step) if any(name in line for name in OLD)]
+    return f"{len(found)} started {', '.join(found)}".strip()
 
 
 def linked(body: str | None, author: str = "somebody", **issue: Any) -> str:
@@ -98,26 +92,23 @@ def linked(body: str | None, author: str = "somebody", **issue: Any) -> str:
 
 def starts_it() -> str:
     """The step of the check that asks for the linked issue."""
-    steps = workflow("dev.yml")["jobs"]["check"]["steps"]
-    found = [step for step in steps if "ops.runs.linked_issue" in step.get("run", "")]
-    return f"{len(found)} step, {'with' if found and 'GITHUB_TOKEN' in found[0].get('env', {}) else 'without'} its key"
+    found = steps("dev.yml", "ops.runs.linked_issue")
+    key = "with" if found and "GITHUB_TOKEN" in found[0].get("env", {}) else "without"
+    return f"{', '.join(starts(found[0])) if found else 'nothing'}, {key} its key"
 
 
-def picked(cron: str) -> str:
-    """What the table of ops.yml starts at this time."""
-    step = next(step for step in workflow("ops.yml")["jobs"]["resolve"]["steps"] if step.get("id") == "pick")
-    with tempfile.NamedTemporaryFile("r") as out:
-        env = {**os.environ, "GITHUB_OUTPUT": out.name, "EVENT": "schedule", "CRON": cron}
-        env |= {"INPUT_SCRIPT": "", "INPUT_ARGS": ""}
-        ended = subprocess.run(["bash", "-c", step["run"]], env=env, capture_output=True, text=True, check=False)
-        said = dict(line.split("=", 1) for line in out.read().splitlines())
-    return f"{said.get('script', '')} {said.get('args', '')}".strip() if ended.returncode == 0 else ""
+def picked(cron: str = "", script: str = "") -> str:
+    """What the table of ops.yml starts at this time, or for a start by hand."""
+    [step] = steps("ops.yml", "script=$INPUT_SCRIPT")
+    event = "schedule" if cron else "workflow_dispatch"
+    code, _, said = run(step, EVENT=event, CRON=cron, INPUT_SCRIPT=script, INPUT_ARGS="")
+    return f"{said.get('script', '')} {said.get('args', '')}".strip() if code == 0 else ""
 
 
 def week() -> str:
     """The timed tasks of a week, each at its old time with its old words, and no other."""
     crons = [item["cron"] for item in workflow("ops.yml")[True]["schedule"]]
-    tasks = {cron: task for cron in crons if (task := picked(cron))}
+    tasks = {cron: task for cron in crons if (task := picked(cron)) and task != "none"}
     jobs = workflow("ops.yml")["jobs"]
     runs = [job for job in jobs.values() for step in job.get("steps", []) if "ops/$SCRIPT.py" in step.get("run", "")]
     codeql = [job for job in jobs.values() if "script == 'codeql'" in str(job.get("if"))]
@@ -130,7 +121,7 @@ def week() -> str:
 
 def tokens() -> str:
     """The programs that need a key of their own still get it."""
-    text = (FOLDER / "ops.yml").read_text()
+    text = str(workflow("ops.yml"))
     needed = ("tracker", "security_alerts", "scheduler_trigger", "check_credentials", "gold_keys")
     lost = [name for name in needed if f"script == '{name}'" not in text]
     return f"{len(lost)} without its key {lost or ''}".strip()
@@ -176,13 +167,14 @@ def without_keys() -> str:
     if len(found) != 1:
         return f"{len(found)} steps"
     around = [whole.get("env", {}), job.get("env", {}), found[0]]
-    return f"1 step, {'a key' if 'secrets.' in str(around) else 'no key'}, {found[0].get('if', 'always')}"
+    key = "a key" if "secrets." in str(around) else "no key"
+    return f"{', '.join(starts(found[0])) or 'nothing'}, {key}, {found[0].get('if', 'always')}"
 
 
 def main() -> int:
     """All scenarios of OPER-017."""
     cases = Cases()
-    cases.same("S-OPER-017-1", "search", found=search, expected="0 matches")
+    cases.same("S-OPER-017-1", "a week, and each by hand", found=old_tools, expected="0 started")
     cases.same("S-OPER-017-2", "no issue", found=lambda: linked("Better words. See #12."), expected="refused")
     cases.same("S-OPER-017-2", "no text at all", found=lambda: linked(None), expected="refused")
     cases.same("S-OPER-017-2", "closed issue", found=lambda: linked("Closes #13"), expected="refused")
@@ -220,7 +212,7 @@ def main() -> int:
     cases.same(
         "S-OPER-017-2", "an update by Dependabot", found=lambda: linked("", "dependabot[bot]"), expected="passes"
     )
-    cases.same("S-OPER-017-2", "in dev.yml", found=starts_it, expected="1 step, with its key")
+    cases.same("S-OPER-017-2", "in dev.yml", found=starts_it, expected="python -m ops.runs.linked_issue, with its key")
     cases.same("S-OPER-017-3", "6 tasks", found=week, expected="6 with a record")
     cases.same("S-OPER-017-3", "their keys", found=tokens, expected="0 without its key")
     cases.same(
@@ -247,7 +239,9 @@ def main() -> int:
         found=lambda: in_the_check({"a": None, "b": 0}),
         expected="summary: nothing; started a, b; ends 0",
     )
-    cases.same("S-OPER-017-4", "in dev.yml", found=without_keys, expected="1 step, no key, always")
+    cases.same(
+        "S-OPER-017-4", "in dev.yml", found=without_keys, expected="python -m ops.runs.pull_request, no key, always"
+    )
     return cases.end()
 
 
