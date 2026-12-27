@@ -5,9 +5,10 @@ tables. What the coder also has to know:
 
     warehouse/models/gold/dim_dataset.sql
         The number of a DBW file loses the year by the two regexp_replace of warehouse/entity/gold_gus_dbw_build.sql,
-        the one for a year inside first. A dataset_key of {{ ref('poc_dim_measure') }} without a row gets one: source_key =
-        source_system, code = block_id, name = any block_name (an empty name becomes "<source name_en> · <code>" as for
-        all rows), status 'not in coverage', files 0, every other column null. The columns and their types stay.
+        the one for a year inside first. A dataset_key of {{ ref('poc_dim_measure') }} without a row gets one:
+        source_key = source_system, code = block_id, name = any block_name (an empty name becomes
+        "<source name_en> · <code>" as for all rows), status 'not in coverage', files 0,
+        every other column null. The columns and their types stay.
     warehouse/catalogue/measure_dataset.py
         main() -> int    Reads the column dataset_key of both tables with r2.catalog() (from ingestion.common import
         r2). Where they stand it asks links.models(ROOT) (from warehouse.catalogue import links, agreed in
