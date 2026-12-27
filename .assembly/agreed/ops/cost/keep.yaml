@@ -1,0 +1,15 @@
+# How long each layer of the storage is kept (STORE-006). Nothing here deletes an original file: that needs a yes per
+# source in ingestion/common/retention_yes.yaml.
+layers:
+  01_landing: Until the file is loaded; then it moves to 05_archive. Its receipt stays.
+  02_bronze: The newest file of each item; publishers that send only changes, every file.
+  03_silver: The present state of each table.
+  04_gold: The present state of each table.
+  05_archive: Every version, until the owner says yes to a rule for the source.
+report_keep_last: 12  # the rule for which the report counts what it would free, when a source has no yes
+young_days: 90  # an original file younger than this is never deleted
+for_good:  # kept for good, no program deletes them
+  receipts: Where and when we fetched each original file, and its checksum.
+  first values: The values of the main series as they were published first.
+  decisions: Every decision of the owner, in docs/decisions.md.
+  comparisons: The results of comparing our numbers with those of the publisher.
