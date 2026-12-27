@@ -1,6 +1,6 @@
 # Population
 
-Knowledge file of the Domain expert for the `population` domain (docs/team.md). Written for whoever defines, builds,
+What to know about the `population` domain. Written for whoever defines, builds,
 reviews or writes about population KPIs: how a demographer reads these numbers and which traps to avoid.
 
 ## 1. Scope
