@@ -1,4 +1,8 @@
-"""The terms of one dataset and area (ACCESS-006): ops/access/terms_exceptions.csv before the terms of the source."""
+"""The terms of one dataset and area (ACCESS-006): ops/access/terms_exceptions.csv before the terms of the source.
+
+Columns of the list: source_system, dataset, areas, commercial, owner. An empty dataset means every dataset. areas is
+empty (every area) or beginnings of codes divided by spaces; with "not " in front the row is about all other areas.
+A row about areas counts only when an area is asked for. commercial is "true" or "false"."""
 
 from pathlib import Path
 from typing import Any
