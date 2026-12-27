@@ -6,5 +6,6 @@ FOLDER = "_control/corrections/"  # <YYYY-MM-DD>.json in the lakehouse bucket, a
 
 
 def records(since: str = "") -> list[dict[str, Any]]:
-    """{"kpi", "source", "area", "period", "old", "new", "date", "by"} of every correction from that day on, the oldest
-    first. by is "publisher" or "we"; new is None for a value that is no longer published."""
+    """{"kpi", "source", "area", "members", "period", "old", "new", "date", "by"} of every correction from that day on,
+    the oldest day first. members is "" or "age=Y0,sex=F". by is "publisher" or "we". new is None for a value that is no
+    longer published though its series still is."""

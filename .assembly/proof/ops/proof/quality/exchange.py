@@ -174,7 +174,9 @@ def main() -> int:
         found=lambda: judged(rows(200), rows(200) + changed(rows(201), 200, unit_key="persons")[200:]),
         expected="exchanged",
     )
-    cases.same("S-QUAL-001-4", "10,000 then 10,120 rows", found=lambda: judged(full, rows(10_120)), expected="exchanged")
+    cases.same(
+        "S-QUAL-001-4", "10,000 then 10,120 rows", found=lambda: judged(full, rows(10_120)), expected="exchanged"
+    )
     cases.same(
         "S-QUAL-001-4",
         "one key twice, and every other fault named after it",
