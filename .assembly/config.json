@@ -2,7 +2,7 @@
   "kind": "data",
   "spec": ".spec-engine/changes/zohelo-data",
   "commands": {
-    "install": "python -m pip install -q --require-hashes --no-binary dbt-core-experimental-parser -r requirements.txt && python -m pip install -q --require-hashes -r ops/proof/requirements.txt && python -m pip install -q yamllint==1.38.0",
+    "install": "python -m pip install -q --require-hashes --no-binary dbt-core-experimental-parser -r requirements.txt && python -m pip install -q --require-hashes -r ops/proof/requirements.txt && python -m pip install -q yamllint==1.38.0 && (test -d portal/app/node_modules || (cd portal/app && npm ci --ignore-scripts --no-audit --no-fund --silent))",
     "lint": "python -m ops.repo_check repository compile 'module docstrings' 'ruff check' 'ruff format' yamllint sqlfluff 'model headers'",
     "test": "python -m ops.repo_check",
     "typecheck": "if grep -q '^portal/app/' <<<\"$CHANGED_FILES\"; then cd portal/app && npm ci --ignore-scripts --no-audit --no-fund && npm run typecheck; fi",
@@ -27,7 +27,7 @@
   "stored": {
     "workflow": "ops.yml",
     "inputs": { "script": "stored_copy", "args": "<action> --name <name>" },
-    "build": { "workflow": "pipeline.yml", "inputs": { "source": "platform", "run": "silver/gold: build models, then gold observations" } }
+    "build": { "workflow": "pipeline.yml", "inputs": { "source": "platform", "run": "silver/gold: build models" } }
   },
   "undoTried": { "on": "2026-12-27", "proof": "https://github.com/zohelo/zohelo-data/actions/runs/52082459223" },
   "lineEnabledAt": "2026-12-27T00:00:00Z",

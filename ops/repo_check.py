@@ -553,7 +553,9 @@ def published_contract() -> list[str]:
                     problems.append(f"{rel}: feature {i} level {level!r} is not {fixture.stem!r}")
     # D26: every published KPI outside publish.SKIP has a latest.json fixture. SKIP is read with ast
     # because warehouse.publish imports duckdb.
-    tree = ast.parse((ROOT / "warehouse" / "publish.py").read_text(encoding="utf-8"))
+    # The program is being divided (PUBL-001 and on), so its parts are read as one.
+    parts = [ROOT / "warehouse" / "publish.py", *sorted((ROOT / "warehouse" / "publish_parts").glob("*.py"))]
+    tree = ast.Module([n for p in parts for n in ast.parse(p.read_text(encoding="utf-8")).body], [])
     skip = next(
         set(ast.literal_eval(node.value))
         for node in tree.body
