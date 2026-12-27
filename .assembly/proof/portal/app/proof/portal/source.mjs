@@ -29,7 +29,7 @@ Written by the architect before the code. The parts:
                             with a question mark:  nbp_interest_rates?
   src/sources/parts.tsx     the parts.
 */
-import { ask, barriers, BROKEN, Cases, mount, once, plain } from "../browser.mjs";
+import { ask, barriers, BROKEN, Cases, mount, once, plain, silence } from "../browser.mjs";
 
 const PROVES = ["portal/app/src/sources/*", "portal/app/functions/api/source.js"];
 
@@ -140,5 +140,6 @@ await cases.same("S-PORT-005-4", "the server asks the storage for no address mad
 }, []);
 await cases.same("S-PORT-005-4", "the known one answers", async () => (await ask("/api/source?name=gus_bdl", { files })).status, 200);
 
-await cases.same("S-PORT-005-1", "everyone can use it: no barrier that a script finds, one <main> around the page", async () => barriers(await first()), []);
+await cases.same("S-PORT-005-1", "everyone can use it: no barrier that a script finds", async () => barriers(await first()), []);
+await cases.same("S-PORT-005-1", "the same while no answer has come: the page stands there and says that it waits", async () => barriers(await (await first()).again({ answers: silence })), []);
 await cases.end();

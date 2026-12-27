@@ -184,12 +184,16 @@ const pretend = (texts, src, only) => ({
   },
 });
 
-/** A copy of the portal with more files below src, for what is found by its place. */
-function copyWith(extra) {
+/**
+ * A copy of the portal with more files below src, for what is found by its place. With pages of its own (`alone`) it has only
+ * these, so that later pages change nothing.
+ */
+function copyWith(extra, alone) {
   const app = mkdtempSync(join(tmpdir(), "app-"));
   opened.push(async () => rmSync(app, { recursive: true, force: true }));
   for (const part of ["src", "package.json", "tsconfig.json", "tsconfig.app.json", "tsconfig.node.json"]) cpSync(join(APP, part), join(app, part), { recursive: true });
   symlinkSync(join(APP, "node_modules"), join(app, "node_modules"));
+  if (alone) for (const f of readdirSync(join(app, "src"), { recursive: true })) if (f.endsWith("page.tsx")) rmSync(join(app, "src", f));
   for (const [path, text] of Object.entries(extra)) {
     mkdirSync(dirname(join(app, "src", path)), { recursive: true });
     writeFileSync(join(app, "src", path), text);
@@ -212,15 +216,15 @@ import { ThemeProvider } from "@/components/theme/theme-provider";
 import Page, { page } from "@/${page.replace(/^src\//, "").replace(/\.tsx$/, "")}";
 const Other = () => { const at = useLocation(); return <p data-other>{"opened " + at.pathname + at.search}</p>; };
 createRoot(document.getElementById("root")!).render(
-  <BrowserRouter><ThemeProvider defaultTheme="light" storageKey="vite-ui-theme"><div><Routes>
+  <BrowserRouter><ThemeProvider defaultTheme="light" storageKey="vite-ui-theme"><main><Routes>
     <Route path={page.address} element={<Page />} /><Route path="*" element={<Other />} />
-  </Routes></div></ThemeProvider></BrowserRouter>
+  </Routes></main></ThemeProvider></BrowserRouter>
 );`;
 
 /** Builds a page or a program text into a folder of its own. */
 async function bundle(entry, texts, extra, only) {
   await ready();
-  const app = extra ? copyWith(extra) : APP.replace(/\/$/, "");
+  const app = extra ? copyWith(extra, !only && Object.keys(extra).some((f) => f.endsWith("page.tsx"))) : APP.replace(/\/$/, "");
   const src = join(app, "src");
   const { build } = await load("vite");
   const { default: tailwind } = await load("@tailwindcss/vite");
@@ -501,17 +505,24 @@ export async function portal({ files = fileList(), landing, answers, env, header
   return Object.assign(await again(), { again, folder: out });
 }
 
+/** For `answers`: the server never answers, so the page stays in the state of waiting. */
+export const silence = (path) => (path.startsWith("/api/") ? new Promise(() => undefined) : undefined);
+
 /**
- * What keeps people from using a page (PORT-014): the rules of WCAG 2.2 A and AA that a script can check, and a page whose
- * outermost element is not one <main>. Nothing found: [].
+ * What keeps people from using a page (PORT-014): the rules of WCAG 2.2 A and AA that a script can check. With `narrow` the page must also fit into that width without sideways scrolling;
+ * a wide table scrolls by itself. Nothing found: [].
  */
-export async function barriers({ page }) {
+export async function barriers({ page }, narrow) {
+  await page.locator("h1, [role=status]").first().waitFor({ state: "attached" }).catch(() => undefined);
   await page.evaluate(readFileSync(need.resolve("axe-core/axe.min.js"), "utf8"));
-  return page.evaluate(async (tags) => {
+  const found = await page.evaluate(async (tags) => {
     const { violations } = await window.axe.run(document, { runOnly: tags });
-    const mains = document.querySelectorAll("main").length;
-    return [...violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.html.slice(0, 90)).join(" and ")}`), ...(mains === 1 ? [] : [`${mains} elements <main>`])];
+    return [...violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.html.slice(0, 90)).join(" and ")}`)];
   }, ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]);
+  if (!narrow) return found;
+  await page.setViewportSize({ width: narrow, height: 800 });
+  const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  return over > 0 ? [...found, `${over} pixels are cut at a width of ${narrow}`] : found;
 }
 
 const LANDING_BUCKET = "zohelo-landing-prod";

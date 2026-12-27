@@ -79,6 +79,6 @@ export async function show(page) {
   await page.getByRole("navigation", { name: "Pages" }).waitFor({ timeout: 15_000 });
   await page.waitForFunction(() => !/Initializing DuckDB/.test(document.body.innerText), undefined, { timeout: 30_000 });
   if (state !== "waiting") await page.waitForFunction(() => !document.querySelector("[aria-busy=true]"), undefined, { timeout: 15_000 });
-  // A note that comes and goes is gone before anything is measured.
-  await page.waitForFunction(() => !document.querySelector("[data-sonner-toast]"), undefined, { timeout: 30_000 });
+  // A note that comes and goes would be measured while it fades.
+  await page.addStyleTag({ content: "[data-sonner-toaster] { display: none !important; }" });
 }

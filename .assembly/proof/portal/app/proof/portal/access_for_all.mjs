@@ -10,11 +10,13 @@ gets other settings:
                              [1280, 390], those of the others [1280].
         widths               [1280, 390]
         prepare              show, which gives the page the answers of its state
-        ready                "main": every page stands in one <main>
+        ready                "main", which Frame.tsx puts around every page
         root, spa, api, ignoreResponses      as they are
   a11y/a11y-baseline.json    {}      no old exceptions are left
+  src/components/explorer/LakehouseExplorer.tsx    the small button before a table that opens its files has no name: aria-label "Files of
+                             <table>" and aria-expanded. Nothing else changes there.
 
-  When a page breaks a rule, that is the fault of its own code: say so and name the page, the rule and the element. Neither an
+  When another page breaks a rule, that is the fault of its own code: say so and name the page, the rule and the element. Neither an
   exception nor a left out page is a repair.
 */
 import { spawn } from "node:child_process";
@@ -24,7 +26,7 @@ import { join } from "node:path";
 import { APP, Cases, browser, built, launched, plain, portal } from "../browser.mjs";
 import { FILES, NOW, PAGES, STATES, address } from "../pages.mjs";
 
-const PROVES = ["portal/app/a11y/a11y.config.mjs", "portal/app/a11y/a11y-baseline.json"];
+const PROVES = ["portal/app/a11y/a11y.config.mjs", "portal/app/a11y/a11y-baseline.json", "portal/app/src/components/explorer/LakehouseExplorer.tsx"];
 
 /** Runs the accessibility check on a built portal and gives how it ended with its report. */
 async function a11y(folder, dir = join(APP, "a11y")) {
