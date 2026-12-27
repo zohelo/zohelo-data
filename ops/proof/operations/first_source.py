@@ -24,7 +24,9 @@ from ops.proof.cases import Cases
 from ops.proof.store import Store, sample
 
 PROVES = [
-    "ops/proof/*.py",
+    "ops/proof/cases.py",
+    "ops/proof/run.py",
+    "ops/proof/store.py",
     "ops/repo_check.py",
     "warehouse/profiles.yml",
     "warehouse/build.py",

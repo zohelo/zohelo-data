@@ -20,6 +20,8 @@ of the table the owner sees. The parts:
 import { existsSync, readFileSync } from 'node:fs';
 import { register } from 'node:module';
 
+const PROVES = ['portal/app/src/*'];
+
 const APP = new URL('../../', import.meta.url);
 
 /** Imports are written as in the app: "@/lib/name", without the ending of the file. */

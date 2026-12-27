@@ -173,7 +173,7 @@ A module may use every core part, and the modules named here. No core part may u
 | :--- | :--- | :--- | :--- | :--- |
 | Measures and KPIs | definitions, rules for adding up, status by rule | `warehouse/kpi.py`, `semantic.py`, `semantic_models`, `seed_rows/kpi*` | `warehouse/kpi_rules`, `warehouse/kpi_tests`, `models/gold/kpi` | |
 | Catalogue and origin | the one list, search, origin, effect of a change | `warehouse/catalog.py` | `warehouse/catalogue`, `warehouse/models/meta`, `portal/app/src/catalogue` | Measures and KPIs, Owner's portal |
-| Published data and access | published files, access for programs | `warehouse/publish.py`, `publish_v2.py`, `warehouse/published` | `warehouse/publish_parts`, `portal/worker/src/published`, `.../programs` | Measures and KPIs, Catalogue |
+| Published data and access | published files, access for programs | `warehouse/publish.py`, `publish_v2.py`, `warehouse/published` | `warehouse/publish_parts`, `portal/worker/src/published`, `.../programs` | Measures and KPIs, Catalogue, Repository and documents |
 | Owner's portal | frame of all pages, health, files, SQL, shared screen parts | `portal/app`, `portal/worker/src/index.js` | `portal/app/src/shell`, `health`, `sources`, `runs`, `tablepage`, `portal/worker/src/files` | |
 | Data explorer | list, table, comparison, export | none | `portal/app/src/explorer`, `warehouse/explorer` | Measures and KPIs, Catalogue, Published data, Owner's portal |
 | Topics | headlines, counts, ranks, page | `warehouse/models/gold/topics`, `seeds/topic*.csv` | `portal/app/src/topics`, `warehouse/topic_tests` | Measures and KPIs, Published data, Owner's portal |
