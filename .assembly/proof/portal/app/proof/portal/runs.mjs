@@ -28,7 +28,7 @@ Written by the architect before the code. The parts:
                           A link "Log" leads to https://github.com/zohelo/zohelo-data/actions/runs/77
   src/health/page.tsx     shows Grid as its last part.
 */
-import { ask, BROKEN, Cases, mount, once, plain } from "../browser.mjs";
+import { ask, barriers, BROKEN, Cases, mount, once, plain } from "../browser.mjs";
 
 const PROVES = ["portal/app/src/runs/*", "portal/app/functions/api/runs.js", "portal/app/src/health/page.tsx"];
 
@@ -163,4 +163,5 @@ await cases.same("S-PORT-004-4", "Escape leads back; down, left three times, up 
   return [back[0], await screen.page.getByRole("dialog").count(), way];
 }, ["nbp, week of 19 Oct: Good", 0, ["who, 19 Oct: Good", "who, 12 Oct: Good", "who, 5 Oct: Good", "who, 5 Oct: Good", "nbp, 5 Oct: Good", "nbp, 5 Oct: Good"]]);
 
+await cases.same("S-PORT-004-1", "everyone can use the grid, and the page fits a phone of 360 pixels", async () => barriers(await (await first()).again(), 360), []);
 await cases.end();
