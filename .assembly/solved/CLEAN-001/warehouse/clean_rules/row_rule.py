@@ -120,16 +120,16 @@ def _read(text: str, where: str = "") -> Key:
     """The columns in the text of a test."""
     columns: dict[str, bool] = {}
     depth, inside, last = 0, 0, ""
-    for token in TOKENS.findall(text):
-        if token == "(":
+    for piece in TOKENS.findall(text):
+        if piece == "(":
             depth += 1
             inside = inside or (depth if last == "coalesce" else 0)
-        elif token == ")":
+        elif piece == ")":
             inside = 0 if inside == depth else inside
             depth -= 1
-        elif token[0] != "'" and token.lower() not in WORDS:
-            columns[token] = columns.get(token, False) or inside > 0
-        last = token.lower()
+        elif piece[0] != "'" and piece.lower() not in WORDS:
+            columns[piece] = columns.get(piece, False) or inside > 0
+        last = piece.lower()
     return Key(list(columns), [name for name, optional in columns.items() if optional], where)
 
 

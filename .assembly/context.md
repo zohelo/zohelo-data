@@ -22,3 +22,9 @@ Layers in order, each reads only the one before it: Landing (original files), Br
 - Where an example gives the exact words of a message or the order of its parts, write exactly these.
 - No commented-out code, no unused import, no option nobody asked for.
 - A document says in plain words what is true now. Change only the part the issue is about.
+
+# What the outside looks like in a test
+- GitHub is asked only with the package `requests`, storage only with a client of `ingestion/common/r2.py` (`s3()`, `catalog()`). The tests answer these two; anything else, such as `urllib`, gets no answer. A refusal is raised with `response.raise_for_status()`, never turned into an empty list.
+- dbt reads a macro twice. While it only reads the project, `config.get(...)` and `graph` are empty, so whatever needs them stands inside `{% if execute %}`. In a macro only `modules.re`, `modules.datetime`, `modules.pytz` and `modules.itertools` exist: no file can be opened there, a query such as `select file from glob('...')` finds one.
+- DuckDB: `db.execute(sql).fetchall()`. Rows have no order without `order by`.
+- A program that adds to a kept file may see the same record twice; the second time changes nothing.
