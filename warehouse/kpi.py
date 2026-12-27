@@ -44,6 +44,8 @@ import duckdb
 import pyarrow as pa
 import pyarrow.compute as pc
 
+from warehouse.kpi_rules.shared import BUILD_WAIT_SECONDS, read_tables
+
 PROJECT = Path(__file__).resolve().parent
 FEED = "curated:"  # gold_block prefix of the curated feed's blocks in the subject facts (warehouse/facts.py)
 FACT_MODELS = Path(__file__).resolve().parent / "models" / "gold" / "facts"
@@ -294,8 +296,6 @@ def read(cat, namespace: str, concepts: set[str], waits=None) -> dict[str, Any]:
     ``absent_facts`` and ``unmodelled_facts`` (see those functions) and
     ``attempts``. Every table feeds live files, so every one is waited for, except a subject fact that does not exist
     (``absent_facts``: its rows are left out and gold.publish warns)."""
-    from warehouse.publish import BUILD_WAIT_SECONDS, read_tables
-
     waits = BUILD_WAIT_SECONDS if waits is None else waits
     bridge_key, indicator_key = (namespace, BRIDGE), (namespace, INDICATOR)
     first = [bridge_key, indicator_key]
