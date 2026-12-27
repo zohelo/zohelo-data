@@ -47,3 +47,86 @@
   page: https://data.unodc.org/contactus
   asked:
   answer:
+
+- register: [GL-024]
+  use: Load the health indicators of the WHO that are not on data.who.int and show them.
+  question: >-
+    May a program load the indicators of the Global Health Observatory that are not on data.who.int, and may we show
+    them, also as charts and in other units, with the WHO as source on a public website that may later earn money?
+  page: https://www.who.int/about/policies/publishing/data-policy/terms-and-conditions
+  asked:
+  answer:
+
+- register: [GL-034]
+  use: Load named datasets of the IEA and show their figures.
+  question: >-
+    What are the terms and the price of a licence that lets a program load the World Energy Balances and the Monthly
+    Electricity Statistics and lets us show figures for Poland and the European Union with the IEA as source on a
+    public website that may later earn money?
+  page: https://www.iea.org/terms/terms-of-use-for-non-cc-material
+  asked:
+  answer:
+
+- register: [GL-040]
+  use: Load the free INDSTAT data of UNIDO by program.
+  question: >-
+    May a program load the free INDSTAT data from stat.unido.org a few times a year, and which route may it use, as
+    the site refuses programs today?
+  page: https://stat.unido.org/
+  asked:
+  answer:
+
+- register: [CD-033]
+  use: Store and show the monthly figures of Otodom.
+  question: >-
+    May we store the monthly average asking prices and rents of the Dane Otodom reports and show them with Otodom as
+    source on a public website that may later earn money?
+  page: https://www.otodom.pl/regulamin/
+  asked:
+  answer:
+
+- register: [PL-ENV-016]
+  use: Get the files of the hydrogeological map and show figures made from them.
+  question: >-
+    May we get the data of the hydrogeological map of Poland as files (extent, yield and vulnerability of the main
+    aquifer for each sheet) and show figures made from them with PIG-PIB as source on a public website that may later
+    earn money?
+  page: https://www.pgi.gov.pl/psh/dane-hydrogeologiczne-psh/8850-jak-zamowic-dane-hydrogeologiczne.html
+  asked:
+  answer:
+
+- register: [PL-ENV-027]
+  use: Show the quarterly cargo, container and passenger figures of the Port of Gdańsk.
+  question: >-
+    May we take the quarterly figures on cargo, containers and passengers from your press releases and show them with
+    the Port of Gdańsk as source on a public website that may later earn money?
+  page: https://www.portgdansk.pl/en/business/general-information/facts-and-figures/
+  asked:
+  answer:
+
+- register: [PLG-013]
+  use: Load the financial statements of companies from the repository of financial documents.
+  question: >-
+    Is there a way to get the financial statements of the repository of financial documents in bulk, or may a program
+    read them slowly, and may we show totals for each company with the Ministry of Justice as source?
+  page: https://rdf-przegladarka.ms.gov.pl/
+  asked:
+  answer:
+
+- register: [PLG-025]
+  use: Load the sittings, votes and members of the Senate once a week.
+  question: >-
+    May a program read the pages on sittings, votes and members of the Senate once a week, slowly, or can we get this
+    information as files, and may we show it with the Chancellery of the Senate as source?
+  page: https://www.senat.gov.pl/ponowne-wykorzystywanie-informacji-sektora-publicznego/
+  asked:
+  answer:
+
+- register: [TP-007]
+  use: Read the free news feed of PAP every three hours.
+  question: >-
+    May a program read the free news feed https://www.pap.pl/rss.xml every three hours, and may we show the headlines
+    with a link to your page?
+  page: https://www.pap.pl/
+  asked:
+  answer:
