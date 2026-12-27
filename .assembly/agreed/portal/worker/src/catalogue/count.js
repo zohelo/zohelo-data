@@ -1,6 +1,6 @@
 /**
- * Counts what is read (CAT-012). Loading the file registers count with ../access/after.js; the door loads it
- * (ACCESS-012). An address below /api/ is counted when it names what is read by a part "kpi" or "table" and the name
+ * Counts what is read (CAT-012). Loading the file registers count with ../access/after.js; the server loads it
+ * (PORT-024). An address below /api/ is counted when it names what is read by a part "kpi" or "table" and the name
  * after it: /api/published/v1/kpi/unemployment_rate/latest.json, /api/programs/values/table/gold.dim_sex. An address
  * that names it only behind "?" is not counted.
  */
