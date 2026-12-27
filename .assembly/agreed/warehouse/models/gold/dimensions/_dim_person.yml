@@ -1,0 +1,24 @@
+# Agreed names, written by the architect. DIM-007 makes the table; FACTS-013 reads it; later issues may add columns.
+version: 2
+models:
+  - name: dim_person
+    description: >-
+      One row per office of a person: a member of the Sejm in one term, a senator in one term. Two people of the same
+      name stay two people. The row "unknown" has person_key '_U'.
+    columns:
+      - name: person_sk
+        description: "poc_sk('person', [chamber, term, member_number]); the unknown person poc_sk('person', [\"'_U'\"])."
+      - name: person_key
+        description: "Text that joins the offices of one person; '_U' for the unknown person."
+      - name: chamber
+        description: "'sejm' or 'senat'."
+      - name: term
+        description: "Number of the term (integer); the Senate's term XI is 11."
+      - name: member_number
+        description: "Text: the number of the member at the Sejm (mp_id) or the Senate (senator_id)."
+      - name: name
+        description: "Name as printed."
+      - name: office_from
+        description: "First day of the office."
+      - name: office_to
+        description: "Last day of the office, empty while it lasts."
