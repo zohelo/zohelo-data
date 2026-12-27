@@ -28,6 +28,7 @@ PROVES = ["warehouse/clean_rules/origin_rule.py", "warehouse/macros/rules/cleani
 ROOT = Path(__file__).resolve().parents[3]
 MACRO = "macros/rules/cleaning/origin.sql"
 FOUR = ["eurostat_codes", "nfz_contracts_providers", "nfz_waiting_times_providers", "ulc_airports_airports"]
+TODAY = "4 tables listed: eurostat_codes, nfz_contracts_providers, nfz_waiting_times_providers, ulc_airports_airports"
 WITHOUT = "select '{0}' as version, {1} as value"
 WITH = WITHOUT + ", 'ab' as raw_sha256"
 SOURCE = "nbp_interest_rates"
@@ -143,7 +144,7 @@ def main() -> int:
             ),
             expected="old table kept",
         )
-    cases.same("S-CLEAN-003-2", "today", found=today, expected=f"4 tables listed: {', '.join(FOUR)}")
+    cases.same("S-CLEAN-003-2", "today", found=today, expected=TODAY)
     cases.same(
         "S-CLEAN-003-2",
         "gtfs_gdansk_stops, column from a macro",
