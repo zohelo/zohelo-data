@@ -1015,6 +1015,7 @@
         "portal/app/components.json",
         "portal/app/eslint.config.js",
         "portal/app/functions/api/[[path]].js",
+        "portal/app/functions/api/catalogue.js",
         "portal/app/functions/api/cost.js",
         "portal/app/functions/api/health.js",
         "portal/app/functions/api/runs.js",
