@@ -15,6 +15,7 @@ needed to bring it back. Original files in Landing are not part of a copy: nothi
 from __future__ import annotations
 
 import argparse
+from datetime import UTC, datetime
 import json
 import re
 from typing import Any
@@ -22,6 +23,7 @@ from typing import Any
 from pyiceberg.exceptions import NoSuchNamespaceError, NoSuchTableError
 from pyiceberg.table.update import SetCurrentSchemaUpdate, SetDefaultSpecUpdate, SetSnapshotRefUpdate
 
+from ingestion.common import catalog_budget
 from ingestion.common.bronze_files import retry
 from ingestion.common.r2 import catalog, req, storage_client
 from ingestion.common.report import annotate
@@ -99,10 +101,21 @@ def open_copies() -> list[str]:
     return [item["Key"].removeprefix(FOLDER).removesuffix(".json") for item in listed.get("Contents", [])]
 
 
+def build_used(now: datetime | None = None) -> bool:
+    """Whether today's (UTC) full build is taken. A change of stored data needs it, so its copy waits for tomorrow."""
+    now = now or datetime.now(UTC)
+    state = catalog_budget.current(catalog_budget.R2Store().read()[0], catalog_budget.cycle_start(now))
+    today = now.date().isoformat()
+    built = sum(b["at"].startswith(today) for b in state["full_builds"])
+    return state.get("no_retry_on") == today or built >= int(catalog_budget.config()["full_builds_per_day"])
+
+
 def save(cat: Any, name: str) -> dict[str, Any]:
     """Tags every table and writes down what it holds. The control file stands before the first tag is set."""
     if name in open_copies():
         raise SystemExit(f"the copy {name} exists already")
+    if build_used():
+        raise SystemExit("today's full build is taken, so the change waits for tomorrow (UTC)")
     storage_client().put_object(**_place(name), Body=b"{}", ContentType="application/json")
     found = {}
     for identifier in names(cat):
@@ -174,13 +187,10 @@ def _facts(found: dict[str, Any] | None) -> Any:
 
 
 def end(cat: Any, name: str) -> dict[str, Any]:
-    """Takes the tags away and then the control file."""
+    """Takes the tags away and then the control file. It asks the tables, so a copy that broke off is ended too."""
     removed = 0
-    for table_name in read(name):
-        try:
-            table = retry(lambda t=table_name: cat.load_table(tuple(t.split(".", 1))), f"load {table_name}")
-        except NoSuchTableError:
-            continue
+    for identifier in names(cat):
+        table = retry(lambda i=identifier: cat.load_table(i), f"load {identifier}")
         if tag(name) in table.metadata.refs:
             table.manage_snapshots().remove_tag(tag(name)).commit()
             removed += 1
