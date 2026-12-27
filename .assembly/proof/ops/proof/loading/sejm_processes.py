@@ -1,4 +1,4 @@
-"""Scenario check of LOAD-016: the steps of laws are loaded.
+"""Scenario check of LOAD-017: the steps of laws are loaded.
 
 Written by the architect before the code. It lands answers of the server (ops/proof/laws.py) in the temporary store and
 runs bronze.load of sejm. What it relies on:
@@ -70,9 +70,9 @@ def described() -> str:
 
 
 def main() -> int:
-    """All scenarios of LOAD-016."""
+    """All scenarios of LOAD-017."""
     cases = Cases()
-    one, two = "S-LOAD-016-1", "S-LOAD-016-2"
+    one, two = "S-LOAD-017-1", "S-LOAD-017-2"
     with Store() as store:
         land(store, "term10_process_471", process(10, 471, act="DU/2026/1248", rcl="RM-0610-43-24", stages=STEPS))
         land(store, "term9_process_12-A", process(9, "12-A"))

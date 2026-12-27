@@ -1,6 +1,6 @@
 """Scenario check of CLEAN-012: one clean table of the steps of laws.
 
-Written by the architect before the code. It fills bronze.sejm_processes and bronze.sejm_acts (LOAD-016) in the
+Written by the architect before the code. It fills bronze.sejm_processes and bronze.sejm_acts (LOAD-017) in the
 temporary store and builds silver.sejm_processes with its data tests. What it relies on:
 
     the columns       those agreed in .assembly/agreed/warehouse/models/silver/sejm/_sejm_processes.yml

@@ -13,6 +13,9 @@ gold_shape_violations in ops/checks/texts.py and seed_rows_problems in ops/check
 - A file of a list kept as rows is named after a declared source or subject_<name>.csv, the name in small letters,
   digits and _. In a file of a subject the column with the source may hold any declared source, and no other; in the
   file of a source it holds that source, as before.
+- The type of a table may also stand in the program file, config(meta={'table_type': ...}); the properties file wins
+  when both name one. A renamed table then breaks no rule, and the line with its old name in the list of old exceptions may
+  stay until FACTS-023: it has no effect.
 """
 
 from __future__ import annotations
@@ -35,7 +38,7 @@ HEADER = "kpi_key,source_system,measure_key_pattern\n"
 KPI = "kpi_key,name_en\n"
 
 
-def broken(name: str, sql: str = "select 1", folder: str = GOLD, **properties: Any) -> str:
+def broken(name: str, sql: str = "select 1", folder: str = GOLD, source: str = "nbp", **properties: Any) -> str:
     """The rules that one file of Gold breaks, by its name."""
     texts = importlib.import_module("ops.checks.texts")
     suffix, kind = (".csv", "seeds") if folder == SEEDS else (".sql", "models")
@@ -47,7 +50,8 @@ def broken(name: str, sql: str = "select 1", folder: str = GOLD, **properties: A
         (root / file).write_text(sql)
         (root / settings).write_text(yaml.safe_dump({"version": 2, kind: [entry]}))
         with mock.patch.object(texts, "ROOT", root):
-            found = texts.gold_shape_violations([file, settings], SPEC["official_identifiers"], {}, {}, SPEC)
+            files = [file, settings, Path(f"ingestion/sources/{source}.yaml")]
+            found = texts.gold_shape_violations(files, SPEC["official_identifiers"], {}, {}, SPEC)
     rules = sorted(rule for rule, names in found.items() if name in names)
     return f"refused: {', '.join(rules)}" if rules else "passes"
 
@@ -173,6 +177,26 @@ def main() -> int:
         expected="refused",
     )
     cases.same(fifth, "a source with its own", found=lambda: rows("kpi_measure", nbp="a,nbp,x\n"), expected="passes")
+    kind = "{{{{ config(alias='{}', meta={{'table_type': '{}'}}) }}}}\nselect 1"
+    new, own, sixth = "dim_cez_registers_pharmacy", {"columns": [{"name": "lei"}]}, "S-DOCS-010-6"
+    cases.same(
+        sixth,
+        "cez_pharmacy renamed to dim_cez_registers_pharmacy, old line still there",
+        found=lambda: broken("cez_pharmacy", kind.format(new, "source_dimension"), source="cez_registers", **own),
+        expected="passes",
+    )
+    cases.same(
+        sixth,
+        "table_type: source_dimension only in the .sql",
+        found=lambda: broken("dim_nbp_table", "{{ config(meta={'table_type': 'source_dimension'}) }}\nselect 1"),
+        expected="passes",
+    )
+    cases.same(
+        sixth,
+        "another type than the name has",
+        found=lambda: broken("dim_nbp_table", kind.format("dim_nbp_table", "bridge")),
+        expected="refused: table_type",
+    )
     return cases.end()
 
 

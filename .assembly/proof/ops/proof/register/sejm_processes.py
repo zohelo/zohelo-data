@@ -1,9 +1,9 @@
-"""Scenario check of SRC-017: the Sejm source also states the steps of laws.
+"""Scenario check of SRC-021: the Sejm source also states the steps of laws.
 
 Written by the architect before the change. What it relies on:
 
     ingestion/sources/sejm.yaml   names bronze.sejm_processes and bronze.sejm_acts under bronze and
-                         silver.sejm_processes under silver; the tables come with LOAD-016 and CLEAN-012, a named table
+                         silver.sejm_processes under silver; the tables come with LOAD-017 and CLEAN-012, a named table
                          that is not there yet stops nothing
     the new files        are named in the comment under "Extraction strategy" by their patterns: term<t>_processes,
                          term<t>_process_<number> and act_<publisher>_<year>_<number>
@@ -60,11 +60,11 @@ def page() -> str:
 
 
 def main() -> int:
-    """All scenarios of SRC-017."""
+    """All scenarios of SRC-021."""
     cases = Cases()
-    cases.same("S-SRC-017-1", "sejm", found=stated, expected="3 new file kinds, 2 loaded tables, 1 clean table")
-    cases.same("S-SRC-017-1", "the limit of rows", found=limit, expected="at most 3200 rows")
-    cases.same("S-SRC-017-2", "docs/sources/sejm.md", found=page, expected="2 tables named, processes loaded")
+    cases.same("S-SRC-021-1", "sejm", found=stated, expected="3 new file kinds, 2 loaded tables, 1 clean table")
+    cases.same("S-SRC-021-1", "the limit of rows", found=limit, expected="at most 3200 rows")
+    cases.same("S-SRC-021-2", "docs/sources/sejm.md", found=page, expected="2 tables named, processes loaded")
     return cases.end()
 
 

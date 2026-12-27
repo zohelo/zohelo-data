@@ -1,5 +1,5 @@
 # Agreed names, written by the architect. FACTS-014 reads the table, CLEAN-012 makes it from bronze.sejm_processes and
-# bronze.sejm_acts (FETCH-025, LOAD-016).
+# bronze.sejm_acts (FETCH-025, LOAD-017).
 version: 2
 models:
   - name: sejm_processes
