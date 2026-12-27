@@ -12,9 +12,9 @@ concurrency:
 jobs:
   round1:
     name: Round 1, 16 issues
-    uses: rutkala/spec-engine-template/.github/workflows/round.yml@318ba53c0a8ebabd4b23d6935bb887322df71988  # version of the line
+    uses: rutkala/spec-engine-template/.github/workflows/round.yml@77e7b12c5868aa95d958bcdb8f43f512a145cdb4  # version of the line
     with:
-      line-ref: 318ba53c0a8ebabd4b23d6935bb887322df71988
+      line-ref: 77e7b12c5868aa95d958bcdb8f43f512a145cdb4
       app-client-id: ${{ vars.ORG_BOT_CLIENT_ID }}
       round: '01'
       issues: '3933 4173 3928 3944 4056 3930 3937 3934 3942 3940 3951 3947 3968 3983 3927 4029'
@@ -26,9 +26,9 @@ jobs:
     name: Round 2, 1 issues
     needs: round1
     if: ${{ !cancelled() && needs.round1.result == 'success' }}
-    uses: rutkala/spec-engine-template/.github/workflows/round.yml@318ba53c0a8ebabd4b23d6935bb887322df71988  # version of the line
+    uses: rutkala/spec-engine-template/.github/workflows/round.yml@77e7b12c5868aa95d958bcdb8f43f512a145cdb4  # version of the line
     with:
-      line-ref: 318ba53c0a8ebabd4b23d6935bb887322df71988
+      line-ref: 77e7b12c5868aa95d958bcdb8f43f512a145cdb4
       app-client-id: ${{ vars.ORG_BOT_CLIENT_ID }}
       round: '02'
       issues: '${{ needs.round1.outputs.left }} 3936'
@@ -40,9 +40,9 @@ jobs:
     name: Round 3, 1 issues
     needs: round2
     if: ${{ !cancelled() && needs.round2.result == 'success' }}
-    uses: rutkala/spec-engine-template/.github/workflows/round.yml@318ba53c0a8ebabd4b23d6935bb887322df71988  # version of the line
+    uses: rutkala/spec-engine-template/.github/workflows/round.yml@77e7b12c5868aa95d958bcdb8f43f512a145cdb4  # version of the line
     with:
-      line-ref: 318ba53c0a8ebabd4b23d6935bb887322df71988
+      line-ref: 77e7b12c5868aa95d958bcdb8f43f512a145cdb4
       app-client-id: ${{ vars.ORG_BOT_CLIENT_ID }}
       round: '03'
       issues: '${{ needs.round2.outputs.left }} 3938'
@@ -54,9 +54,9 @@ jobs:
     name: Round 4, what is left
     needs: round3
     if: ${{ !cancelled() && needs.round3.result == 'success' && needs.round3.outputs.left != '' }}
-    uses: rutkala/spec-engine-template/.github/workflows/round.yml@318ba53c0a8ebabd4b23d6935bb887322df71988  # version of the line
+    uses: rutkala/spec-engine-template/.github/workflows/round.yml@77e7b12c5868aa95d958bcdb8f43f512a145cdb4  # version of the line
     with:
-      line-ref: 318ba53c0a8ebabd4b23d6935bb887322df71988
+      line-ref: 77e7b12c5868aa95d958bcdb8f43f512a145cdb4
       app-client-id: ${{ vars.ORG_BOT_CLIENT_ID }}
       round: '04'
       issues: '${{ needs.round3.outputs.left }}'
@@ -68,9 +68,9 @@ jobs:
     name: Round 5, what is left
     needs: round4
     if: ${{ !cancelled() && needs.round4.result == 'success' && needs.round4.outputs.left != '' }}
-    uses: rutkala/spec-engine-template/.github/workflows/round.yml@318ba53c0a8ebabd4b23d6935bb887322df71988  # version of the line
+    uses: rutkala/spec-engine-template/.github/workflows/round.yml@77e7b12c5868aa95d958bcdb8f43f512a145cdb4  # version of the line
     with:
-      line-ref: 318ba53c0a8ebabd4b23d6935bb887322df71988
+      line-ref: 77e7b12c5868aa95d958bcdb8f43f512a145cdb4
       app-client-id: ${{ vars.ORG_BOT_CLIENT_ID }}
       round: '05'
       issues: '${{ needs.round4.outputs.left }}'
@@ -82,9 +82,9 @@ jobs:
     name: Round 6, what is left
     needs: round5
     if: ${{ !cancelled() && needs.round5.result == 'success' && needs.round5.outputs.left != '' }}
-    uses: rutkala/spec-engine-template/.github/workflows/round.yml@318ba53c0a8ebabd4b23d6935bb887322df71988  # version of the line
+    uses: rutkala/spec-engine-template/.github/workflows/round.yml@77e7b12c5868aa95d958bcdb8f43f512a145cdb4  # version of the line
     with:
-      line-ref: 318ba53c0a8ebabd4b23d6935bb887322df71988
+      line-ref: 77e7b12c5868aa95d958bcdb8f43f512a145cdb4
       app-client-id: ${{ vars.ORG_BOT_CLIENT_ID }}
       round: '06'
       issues: '${{ needs.round5.outputs.left }}'
@@ -96,9 +96,9 @@ jobs:
     name: Every issue is closed
     needs: [round1, round2, round3, round4, round5, round6]
     if: ${{ !cancelled() }}
-    uses: rutkala/spec-engine-template/.github/workflows/round-end.yml@318ba53c0a8ebabd4b23d6935bb887322df71988  # version of the line
+    uses: rutkala/spec-engine-template/.github/workflows/round-end.yml@77e7b12c5868aa95d958bcdb8f43f512a145cdb4  # version of the line
     with:
-      line-ref: 318ba53c0a8ebabd4b23d6935bb887322df71988
+      line-ref: 77e7b12c5868aa95d958bcdb8f43f512a145cdb4
       app-client-id: ${{ vars.ORG_BOT_CLIENT_ID }}
       issues: '3933 4173 3928 3944 4056 3930 3937 3934 3942 3940 3951 3947 3968 3983 3927 4029 3936 3938'
     secrets:

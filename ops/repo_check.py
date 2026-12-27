@@ -68,6 +68,7 @@ ROOT_ALLOWED = {
 WORKFLOWS = [
     "batch-labels.yml",
     "branch-cleanup.yml",
+    "build-go-on.yml",
     "build.yml",
     "deploy-portal.yml",
     "dev.yml",

@@ -144,7 +144,7 @@ def twice() -> str:
     text = refused(
         {"gold.publish": "zz_part.keep:main"}, **{"warehouse/x/steps.yaml": {"gold.publish": "zz_part.keep:main"}}
     )
-    start = "gold.publish twice: warehouse/"
+    start = "gold.publish twice: "
     return f"refused: {text.removeprefix(start)}" if text.startswith(start) else text
 
 
@@ -223,7 +223,10 @@ def main() -> int:
         expected="0 faults, portal.publish_index:main",
     )
     cases.same(
-        "S-OPER-003-4", "gold.publish twice", found=twice, expected="refused: warehouse.yaml and warehouse/x/steps.yaml"
+        "S-OPER-003-4",
+        "gold.publish twice",
+        found=twice,
+        expected="refused: warehouse/warehouse.yaml and warehouse/x/steps.yaml",
     )
     cases.same("S-OPER-003-5", "import lines", found=imports, expected="0 matches")
     cases.same("S-OPER-003-6", "two wait", found=lambda: after("main"), expected="gold.publish, first, second")

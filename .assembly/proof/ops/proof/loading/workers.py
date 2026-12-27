@@ -183,12 +183,11 @@ def main() -> int:
         expected="{'b': 'no such column: x'}",
     )
     cases.same("S-LOAD-004-1", "no more processes than workers", found=few, expected=True)
-    twice = "refused: worker stopped twice"
     cases.same(
         "S-LOAD-004-2",
         "second kill",
-        found=lambda: refused(dies_at_b).replace("{'b': 'worker stopped twice (signal 9)'}", twice),
-        expected="refused: worker stopped twice",
+        found=lambda: refused(dies_at_b).replace("{'b': '", "refused: ").removesuffix("'}"),
+        expected="refused: worker stopped twice (signal 11)",
     )
     cases.same(
         "S-LOAD-004-2",
@@ -209,9 +208,9 @@ def main() -> int:
 
 
 def dies_at_b(item: str) -> str:
-    """The worker of b is killed from outside, as the system does when the memory is full."""
+    """The file b kills its worker, at every try."""
     if item == "b":
-        os.kill(os.getpid(), signal.SIGKILL)
+        os.kill(os.getpid(), signal.SIGSEGV)
     return item
 
 
