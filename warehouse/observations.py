@@ -96,610 +96,105 @@ from ingestion.common import catalog_budget
 from ingestion.common import entity_tables as et
 from ingestion.common.r2 import THROTTLE, catalog, req, s3
 from ingestion.common.report import annotate
+from warehouse.observations_parts.blocks import (
+    ENTITY,
+    MAP_DIGEST,
+    ROW_GROUP,
+    ensure_fact,
+    ensure_table,
+    fact_frequencies,
+    fact_state,
+    fact_tables,
+    gold_block,
+    load_order,
+    load_swapped,
+    recipe_of_file,
+    remapped_blocks,
+    scan_local,
+    silver_blocks,
+    statistical_subjects,
+    table_ids,
+    without_geography,
+)
+from warehouse.observations_parts.blocks import dbt_table_files as dbt_table_files
+from warehouse.observations_parts.blocks import fact_names as fact_names
+from warehouse.observations_parts.blocks import table_rows as table_rows
+from warehouse.observations_parts.settings import (
+    ASSIGNMENT,
+    COMBINATIONS,
+    EMPTY,
+    FACT_COLUMNS,
+    FACT_PARTITION,
+    FACT_SORT,
+    SOURCES,
+    TABLES,
+)
 
 MODELS = Path(__file__).parent / "entity"
-ENTITY = "block_id"
+
 REJECTED = ("gold", "observations_rejected")
+
 COMMIT_EVERY = 200  # blocks
+
 COMMIT_SECONDS = 600
+
 BIG_ROWS = 50_000_000  # blocks with more Silver rows are built alone, with the full memory limit
-# The Parquet writer buffers a row group per thread; with names and JSON on every row, 1 M-row groups
-# took more than 10 GB on one dataset (NAIO_10_FCP_U3, Dev trial 43202733905).
-ROW_GROUP = 100_000
+
 MAX_REMOVE_SHARE = 0.05  # of the blocks Gold holds; at least MIN_REMOVABLE may always go
+
 MIN_REMOVABLE = 10
+
 # A block built alone is started only when its estimate fits the time left. Silver bytes, not rows: rows
 # count empty cells, which cost little (AVIA_TF_ACA: 3,633 M Silver rows, 241 MB, built in 26 min;
 # AVIA_TF_ACC: 92 MB in 13 min; Dev runs 43268232691, 43202733905). 6 MB a minute is below both.
 SERIAL_BYTES_PER_MINUTE = 6_000_000
+
 # Storage requests of one block sent at once (downloads of its files, uploads of its four Gold files). With
 # 3 workers at most 12 requests are open at once.
 IO_THREADS = 4
+
 COMMIT_THREADS = 4  # tables committed side by side (the subject facts and the per-block tables before measures)
-MAP_DIGEST = "zohelo.geography_map_digest"  # on gold.<source>_geography: the map its rows were last checked against
-# A DBW file id is <indicator>_<cross-section>_<presentation>_<periodicity>[_<year>]_pl; 570 yearly files
-# are named <indicator>_<cross-section>_<presentation>_<year>_282_pl instead (282 is the period "rok").
-DBW_YEAR_INSIDE = re.compile(r"^([0-9]+_[0-9]+_[0-9]+)_[0-9]{4}(_[0-9]{1,3})_pl$")
-DBW_FILE_END = re.compile(r"(_[0-9]{4})?_pl$")
+
 # Load order (O43). Areas of dim_geography below the country level carry a prefix; the Polish ones are
 # TERC: (voivodeship and below), BDL: (podregion) and NUTS:PL (makroregion, region).
 GROUPS = ("Polish regions", "countries and aggregates", "other")
+
 NOT_READ = "group not read"  # reported apart: ordered with group 1, but no geography decided it
-POLISH_REGION_KEYS = ("TERC:", "BDL:", "NUTS:PL")
-REGION_KEYS = ("TERC:", "BDL:", "NUTS:")
-PROBE_FILES = 200  # Silver files per query when the geography codes of waiting blocks are read
+
 PROBE_SHARE = 0.1  # of the run's time budget; blocks not read in that time are ordered as group 2
 
-# Subject facts (Gold redesign P4, #3665 choices 3 and 4): gold.fact_<subject_area>_<frequency>, one Iceberg table per
-# statistical subject area of seeds/subject_area.csv and frequency word of ops/gold_shape.yaml subject_fact_frequencies,
-# shared by every source and feed and partitioned by gold_block (rule:<source>:<block> here; curated:<block model> for
-# the curated feed), so each feed replaces only its own blocks. The block's fact rows (gold_observations.sql) are split
-# by the subject area of their measure (gold_measures.sql, gold_measure_assignment.sql): a measure with a subject area
-# and a frequency word goes to its fact, any other stays in gold.<source>_observations; a row lives in one table.
-FACT_PARTITION = "gold_block"
-FACT_PREFIX = "rule"  # gold_block = rule:<source>:<block>
-FACT_COLUMNS: list[tuple[str, str]] = [
-    ("date_key", "DATE"),
-    ("value", "DOUBLE"),
-    ("unit_key", "VARCHAR"),
-    ("observation_status_key", "VARCHAR"),
-    ("series_key", "VARCHAR"),
-    ("measure_key", "VARCHAR"),
-    ("geography_key", "VARCHAR"),
-    ("indicator_sk", "BIGINT"),
-    ("geography_sk", "BIGINT"),
-    ("breakdown_sk", "BIGINT"),
-    ("source_sk", "BIGINT"),
-    ("unit_sk", "BIGINT"),
-    ("source_system", "VARCHAR"),
-    ("block_id", "VARCHAR"),
-    ("gold_block", "VARCHAR"),
-    ("frequency", "VARCHAR"),
-    ("period_label", "VARCHAR"),
-    ("source_version", "VARCHAR"),
-    ("raw_sha256", "VARCHAR"),
-]
-FACT_SORT = ("breakdown_sk", "measure_key", "geography_key", "series_key", "date_key")
-SUBJECT_AREAS = Path(__file__).parent / "seeds" / "subject_area.csv"
-GOLD_SHAPE = Path(__file__).parent.parent / "ops" / "gold_shape.yaml"
-ASSIGNMENT = "gold_measure_assignment"  # the subject area and additivity of each measure (prepared before measures)
 ASSIGNMENT_DIGEST = "zohelo.assignment_digest"  # on gold.<source>_measures, as MAP_DIGEST on _geography
-# Columns of the Gold tables, in the order their models select them. A table written before a column was added keeps
-# its columns and gets the new ones appended (ensure_table), so `observations` keeps its first twelve columns in place.
-TABLES: dict[str, dict[str, Any]] = {
-    "observations": {
-        "model": "gold_observations",
-        # split from the block's fact rows (gold_observations.sql): only the rows no subject fact takes, so a block
-        # whose every measure has a subject area holds no file here
-        "split": True,
-        "may_be_empty": True,
-        "relations": ("combinations", "measures", "subject_areas", "fact_frequency"),
-        "unique_key": ("series_key", "date_key"),
-        "not_null": (
-            "series_key",
-            "measure_key",
-            "geography_key",
-            "date_key",
-            "frequency",
-            "value",
-            "breakdown_sk",
-            "indicator_sk",
-            "geography_sk",
-            "source_sk",
-            "unit_sk",
-            "fact_table",
-        ),
-        # a rule key ends `@<frequency>` and a curated hand key never does, so the two feeds of one dataset never share
-        # a series_key in a subject fact (cross-feed collision rule; tests/dim_measure_hand_key_feed.sql)
-        "reject_if": "not ends_with(measure_key, '@' || frequency)",
-        "columns": [
-            ("series_key", "VARCHAR"),
-            ("measure_key", "VARCHAR"),
-            ("geography_key", "VARCHAR"),
-            ("date_key", "DATE"),
-            ("frequency", "VARCHAR"),
-            ("value", "DOUBLE"),
-            ("observation_status_key", "VARCHAR"),
-            ("source_system", "VARCHAR"),
-            ("block_id", "VARCHAR"),
-            ("period_label", "VARCHAR"),
-            ("source_version", "VARCHAR"),
-            ("raw_sha256", "VARCHAR"),
-            # P4 (#3665): the fact columns the table did not have, appended
-            ("unit_key", "VARCHAR"),
-            ("indicator_sk", "BIGINT"),
-            ("geography_sk", "BIGINT"),
-            ("breakdown_sk", "BIGINT"),
-            ("source_sk", "BIGINT"),
-            ("unit_sk", "BIGINT"),
-            ("gold_block", "VARCHAR"),
-        ],
-    },
-    "series": {
-        "model": "gold_series",
-        "relations": ("combinations",),
-        "unique_key": ("series_key",),
-        "not_null": ("series_key", "measure_key", "geography_key", "sex_key", "is_total", "breakdown_sk"),
-        # breakdown_sk last: a table written before P3 (#3649) keeps its two JSON columns (LEGACY_COLUMNS) until
-        # every block is rewritten, and gets breakdown_sk appended, so its columns without them are these
-        "columns": [
-            ("series_key", "VARCHAR"),
-            ("measure_key", "VARCHAR"),
-            ("geography_key", "VARCHAR"),
-            ("source_system", "VARCHAR"),
-            ("block_id", "VARCHAR"),
-            ("frequency", "VARCHAR"),
-            ("unit_key", "VARCHAR"),
-            ("sex_key", "VARCHAR"),
-            ("is_total", "BOOLEAN"),
-            ("first_date", "DATE"),
-            ("last_date", "DATE"),
-            ("points", "BIGINT"),
-            ("geography_source_code", "VARCHAR"),
-            ("source_version", "VARCHAR"),
-            ("raw_sha256", "VARCHAR"),
-            ("breakdown_sk", "BIGINT"),
-        ],
-    },
-    "measures": {
-        "model": "gold_measures",
-        "prepare": {"assignment": ASSIGNMENT},  # the subject area and additivity of each measure
-        "relations": ("subject_rows", "domains", "additivity_rows", "unit_rows", "units"),
-        "unique_key": ("measure_key",),
-        "not_null": (
-            "measure_key",
-            "unit_key",
-            "frequency",
-            "indicator_sk",
-            "source_sk",
-            "unit_sk",
-            "additivity",
-            "additivity_basis",
-            "domain_key",
-            "subject_area",
-        ),
-        # two pattern rows of the same, longest length (the rule of the dbt tests *_pattern_ties for curated measures)
-        "reject_if": "subject_area = '!tie' or additivity = '!tie'",
-        "columns": [
-            ("measure_key", "VARCHAR"),
-            ("dataset_key", "VARCHAR"),
-            ("source_system", "VARCHAR"),
-            ("block_id", "VARCHAR"),
-            ("block_name", "VARCHAR"),
-            ("measure_name", "VARCHAR"),
-            ("measure_codes", "VARCHAR"),
-            ("unit_key", "VARCHAR"),
-            ("unit_name", "VARCHAR"),
-            ("frequency", "VARCHAR"),
-            ("first_date", "DATE"),
-            ("last_date", "DATE"),
-            ("series", "BIGINT"),
-            ("points", "BIGINT"),
-            ("areas", "BIGINT"),
-            ("points_geography_unmatched", "BIGINT"),
-            ("points_total_series", "BIGINT"),
-            ("source_version", "VARCHAR"),
-            ("raw_sha256", "VARCHAR"),
-            # P4 (#3665 choice 5): the indicator dimension's columns, as gold.dim_indicator; appended
-            ("indicator_sk", "BIGINT"),
-            ("source_sk", "BIGINT"),
-            ("unit_sk", "BIGINT"),
-            ("additivity", "VARCHAR"),
-            ("additivity_basis", "VARCHAR"),
-            ("domain_key", "VARCHAR"),
-            ("subject_area", "VARCHAR"),
-        ],
-    },
-}
 
-TABLES["geography"] = {
-    "model": "gold_geography",
-    "unique_key": ("geography_source_code",),
-    "not_null": ("block_id", "geography_key"),
-    "reject_if": "geography_keys > 1",  # one source code mapped to two areas
-    "columns": [
-        ("block_id", "VARCHAR"),
-        ("geography_source_code", "VARCHAR"),
-        ("geography_key", "VARCHAR"),
-        ("geography_keys", "BIGINT"),
-        ("points", "BIGINT"),
-    ],
-}
-
-# The source combination dimension of a block (Gold redesign P3, #3649; docs/model.md "Source-specific dimensions on
-# subject facts"): one row per distinct breakdown, its slots, and the codes of its slots. They are made from the
-# block's combinations (COMBINATIONS, a local file of the block), never from another block: no table unions them
-# across datasets.
-SLOTS = 8
-TABLES["breakdown"] = {
-    "model": "gold_breakdown",
-    "input": "combinations",
-    "unique_key": ("breakdown_sk",),
-    "not_null": (
-        "breakdown_sk",
-        "source_system",
-        "dataset_key",
-        "block_id",
-        "sex_key",
-        "sex_sk",
-        "age_key",
-        "age_sk",
-        "is_total",
-    ),
-    "columns": [
-        ("breakdown_sk", "BIGINT"),
-        ("source_system", "VARCHAR"),
-        ("dataset_key", "VARCHAR"),
-        ("block_id", "VARCHAR"),
-        *((f"slot_{n}_{part}", "VARCHAR") for n in range(1, SLOTS + 1) for part in ("code", "label")),
-        ("sex_key", "VARCHAR"),
-        ("sex_sk", "BIGINT"),
-        ("age_key", "VARCHAR"),
-        ("age_sk", "BIGINT"),
-        ("is_total", "BOOLEAN"),
-    ],
-}
-TABLES["breakdown_slot"] = {
-    "model": "gold_breakdown_slot",
-    "input": "combinations",
-    "labels": True,  # reads `breakdown_labels`, the source's names of dimensions and codes
-    # a block without breakdown dimensions has no slot and no member: no file (an empty file names no block_id)
-    "may_be_empty": True,
-    "relations": ("promotion",),  # the maps name the promoted dimensions (combinations keep only codes)
-    "unique_key": ("dataset_key", "slot"),
-    "not_null": ("dataset_key", "slot", "dimension_id"),
-    "reject_if": f"slot > {SLOTS}",
-    "columns": [
-        ("source_system", "VARCHAR"),
-        ("dataset_key", "VARCHAR"),
-        ("block_id", "VARCHAR"),
-        ("slot", "BIGINT"),
-        ("dimension_id", "VARCHAR"),
-        ("dimension_label", "VARCHAR"),
-        ("promoted_to", "VARCHAR"),
-        ("codes", "BIGINT"),
-    ],
-}
-TABLES["breakdown_member"] = {
-    "model": "gold_breakdown_member",
-    "input": "combinations",
-    "labels": True,
-    "may_be_empty": True,
-    "relations": ("promotion", "qualifier"),
-    "unique_key": ("dataset_key", "dimension_id", "code"),
-    "not_null": ("member_sk", "dataset_key", "dimension_id", "code", "is_total"),
-    "columns": [
-        ("member_sk", "BIGINT"),
-        ("source_system", "VARCHAR"),
-        ("dataset_key", "VARCHAR"),
-        ("block_id", "VARCHAR"),
-        ("slot", "BIGINT"),
-        ("dimension_id", "VARCHAR"),
-        ("code", "VARCHAR"),
-        ("label", "VARCHAR"),
-        ("is_total", "BOOLEAN"),
-        ("promoted_to", "VARCHAR"),
-        ("conformed_key", "VARCHAR"),
-        ("match_type", "VARCHAR"),
-    ],
-}
-# The block's combinations: the input of gold_series.sql, gold_observations.sql and of the three tables above, made
-# from the build stage. One row per dataset and breakdown text, so a repeated breakdown_sk is two breakdowns that one
-# key cannot tell apart (the key must be as fine as series_key); with a pair without code or dimension id, a dimension
-# id twice in one breakdown, more than SLOTS dimensions in a dataset, or a dataset key outside the block, the block is
-# rejected.
-COMBINATIONS = {
-    "model": "gold_breakdown_combinations",
-    "unique_key": ("breakdown_sk",),
-    "not_null": ("breakdown_sk", "dataset_key", "canonical", "sex_key", "age_key", "is_total"),
-    "reject_if": f"bad_pairs > 0 or repeated_dimensions > 0 or slots > {SLOTS} or bad_dataset",
-}
 # The dataset of the combination dimension (docs/model.md "Source-specific dimensions on subject facts", rule 1): the
 # block, or a finer part of it a source declares (SOURCES `breakdown_dataset`: an expression over the build stage's
 # columns, constant within a series, whose value starts with `<source_system>:<block_id>:`; checked per combination,
 # bad_dataset). The models that read it hold the marked default; work() puts the declared expression in its place, or,
 # for a source that declares none, the block's key as a literal (one value per block: no text built per row).
 DATASET_MARK = "/* breakdown_dataset */ source_system || ':' || block_id"
+
 DATASET_MODELS = (COMBINATIONS["model"], "gold_series", "gold_observations")
+
 LABELS = "gold_breakdown_labels"  # a source without a code list of its breakdowns (SOURCES `breakdown_labels`)
-# Columns a table written before P3 holds and new files do not: kept until every block is rewritten (P3 PR 5 drops
-# them); a file without them reads them as null.
-LEGACY_COLUMNS = {"series": ("breakdown_json", "breakdown_label_json")}
+
 # Promotion maps (D50 rule 5): the conformed dimension -> its gold_stage map and key column. A map row is keyed by
 # source_system, source_dimension (the breakdown's dimension id; a source with SOURCES `map_scope: block` writes
 # `<block>:<dimension>`) and source_code; only `exact` rows put the key on gold.<source>_breakdown.
 PROMOTIONS = {"sex": ("gold_stage", "map_sex", "sex_key"), "age": ("gold_stage", "map_age", "age_key")}
+
 # Pairs that make an exact promotion of another dimension inexact in the combinations that hold them: source ->
 # (dimension id, code, promoted dimension, match type). Eurostat agedef=REACH counts the age reached during the year,
 # while the exact map_age rows read the code as completed age (#3649, PR 2 review).
 QUALIFIERS: dict[str, tuple[tuple[str, str, str, str], ...]] = {"eurostat": (("agedef", "REACH", "age", "partial"),)}
+
 PROMOTION_DIGEST = "zohelo.promotion_map_digest"  # on gold.<source>_breakdown_member, as MAP_DIGEST on _geography
-
-
-def dbw_block(entity: str) -> str:
-    """The block of a GUS DBW file: its id without the language and the year, wherever the year stands
-    (the same two replacements as warehouse/entity/gold_gus_dbw_build.sql `block_id`)."""
-    return DBW_FILE_END.sub("", DBW_YEAR_INSIDE.sub(r"\1\2_pl", entity))
-
 
 # A block that builds no row because every Silver row with a value sits on a period the calendar cannot place
 # (gold-coverage decisions 6 and 10; #3689: Eurostat NAP `9999`) is recorded in the rejected table, keyed like a
 # rejection (a new Silver version, rule or map retries it), with an error that starts with EXCLUDED: an explained
 # exclusion, reported apart from the rejections. Its row count ends the error (EXCLUDED_ROWS).
 EXCLUDED = "excluded: "
+
 EXCLUDED_ROWS = re.compile(r"(\d+) rows with a value$")
-EMPTY = "no row with a value and a period the calendar can place"
-# The periods gold_eurostat_build.sql places: the conditions of its `date_key` case (keep the two in step).
-EUROSTAT_PLACED = (
-    "case freq_code"
-    r" when 'A' then regexp_matches(time_period, '^\d{4}$')"
-    r" when 'S' then regexp_matches(time_period, '^\d{4}-S[12]$')"
-    r" when 'Q' then regexp_matches(time_period, '^\d{4}-Q[1-4]$')"
-    r" when 'M' then regexp_matches(time_period, '^\d{4}-(0[1-9]|1[0-2])$')"
-    r" when 'W' then regexp_matches(time_period, '^\d{4}-W\d{2}$')"
-    " and try_strptime(time_period || '-1', '%G-W%V-%u') is not null"
-    " when 'D' then try_cast(time_period as date) is not null"
-    " else false end"
-)
-
-# Per source: the Silver entity table and how its entities group into blocks, the build stage, and the
-# small tables the build stage reads (relation -> (namespace, table, columns, filter); the filter keeps
-# the rows of one source: a value of `source_system`, or (column, value); the column is then dropped).
-# Optional: `map_model` (a model run once per run over the lookups; its rows replace `geo_map`, so a
-# source can map its codes by rule and the build stage and the changed-map check read the same map; `map_views`
-# names models created as views for it, view -> model: a shared code list such as gold_iso3166_numeric.sql),
-# `local_input` (the block's Silver files, and its files of the `with` tables, are downloaded once and
-# every step reads the local copy: one GET per file instead of range requests from each step),
-# `not_loaded` (a model that counts the Silver rows the build stage leaves out, by reason, for the run
-# summary), `load_order` (lookup, block column, rank column, ranks: the load-order group of a block comes
-# from this lookup instead of the geography codes of its Silver files, so nothing is read for it; `groups`
-# names the three groups), `breakdown_labels` (a model over the lookups, the `with` files and `combinations` that
-# names the block's breakdown dimensions and codes: kind, dimension_id, code, label; default LABELS, none),
-# `map_scope: block` (the promotion maps name a dimension `<block>:<dimension>`), `breakdown_dataset` (DATASET_MARK),
-# `unplaced` (how to tell, in the source's Silver rows, the value, whether the calendar places the period, and the
-# period kind: {"value", "placed", "kind"}, SQL over the Silver columns; a block that builds no row and whose every
-# row with a value sits on a period the calendar cannot place is an explained exclusion, EXCLUDED, not a rejection;
-# without it such a block is a rejection).
-SOURCES: dict[str, dict[str, Any]] = {
-    "eurostat": {
-        "silver": ("silver", "eurostat_observations"),
-        "block_of": str.upper,  # Eurostat spells a dataset id in either case
-        "build": "gold_eurostat_build",
-        # steps before the build, each kept as a table it reads (table -> model)
-        "prepare": {"dimension_sets": "gold_eurostat_dimension_sets", "measure_names": "gold_eurostat_measure_names"},
-        "lookups": {
-            "geo_map": ("gold_stage", "map_geography", ("source_system", "source_code", "geography_key"), "eurostat"),
-            "flows": ("silver", "eurostat_dataflows", ("dataset_id", "name_en"), None),
-            "dims": ("silver", "eurostat_dimensions", ("dataset_id", "dimension_id", "codelist_id"), None),
-            "codes": ("silver", "eurostat_codes", ("codelist_id", "code", "name_en"), None),
-        },
-        "keyed_by": ("geo_map",),  # lookups that decide keys: their content is part of the recipe
-        "geography_column": "geo_code",  # of the Silver table: decides the load order (O43)
-        # lookup, block column, dimension column, the geography dimension: a block the structure gives no
-        # geography dimension holds no area, and its Silver files are not read for the load order
-        "geography_dimension": ("dims", "dataset_id", "dimension_id", "geo"),
-        "polish_code": "PL",  # an unmatched code that starts with it and is longer is a Polish region
-        "breakdown_labels": "gold_eurostat_breakdown_labels",  # names of the breakdown codes (P3, #3649)
-        # the periods gold_eurostat_build.sql places (its `date_key`); any other (NAP `9999`) is not loaded (decision 6)
-        "unplaced": {"value": "value", "placed": EUROSTAT_PLACED, "kind": "freq_code"},
-    },
-    "gus_bdl": {
-        "silver": ("silver", "bdl_observations"),
-        "block_of": str,  # a subgroup id (P####)
-        "build": "gold_gus_bdl_build",
-        # steps before the build, in this order
-        "prepare": {
-            "signs": "gold_gus_bdl_signs",
-            "labels": "gold_gus_bdl_labels",
-            "units": "gold_gus_bdl_units",
-            "cells": "gold_gus_bdl_cells",
-        },
-        "lookups": {
-            "geo_map": ("gold_stage", "map_geography", ("source_system", "source_code", "geography_key"), "gus_bdl"),
-            "bdl_units": ("silver", "bdl_units", ("unit_id", "name", "level"), None),
-            "names": ("gold", "coverage", ("source", "block_id", "block_name"), ("source", "gus_bdl")),
-            "levels": ("silver", "bdl_variables", ("subgroup_id", "level"), None),
-        },
-        "keyed_by": ("geo_map",),
-        "map_model": "gold_gus_bdl_map",  # unit ids by the TERYT code they carry
-        "local_input": True,
-        "not_loaded": "gold_gus_bdl_not_loaded",
-        # O43: Poland and voivodeships first, then powiats, then gminas. A subgroup is built whole, so the
-        # order is by the lowest territorial level its variables have (BDL levels 0–7: to 4 Poland,
-        # macroregions, voivodeships, regions and subregions; 5 powiat; 6 gmina; 7 statistical locality).
-        "load_order": ("levels", "subgroup_id", "level", ((4, 0), (5, 1), (7, 2))),
-        "groups": ("to voivodeships and subregions", "to powiats", "to gminas and below, or level unknown"),
-        # label positions have no dimension id: a promotion map row names `<subgroup>:n<k>` (P3, #3649)
-        "map_scope": "block",
-    },
-    # GUS DBW: a block is indicator × cross-section × presentation × periodicity; its Silver files are one
-    # per year (or one file), and each has its own dictionary file in Bronze (the labels of its ids).
-    "gus_dbw": {
-        "silver": ("silver", "dbw_observations"),
-        "block_of": dbw_block,
-        "build": "gold_gus_dbw_build",
-        "prepare": {
-            "labels": "gold_gus_dbw_labels",
-            "periods": "gold_gus_dbw_periods",
-            "areas": "gold_gus_dbw_areas",
-            "shape": "gold_gus_dbw_shape",
-            "twins": "gold_gus_dbw_twins",
-        },
-        "lookups": {
-            "geo_map": ("gold_stage", "map_geography", ("source_system", "source_code", "geography_key"), "gus_dbw"),
-        },
-        "keyed_by": ("geo_map",),
-        # the files of the block's entities in another table, read with the block (relation -> table)
-        "with": {"dictionary": ("bronze", "dbw_dictionary_items")},
-        # an area's source code is `<NAME> #<position id>`; the map is keyed by the name, and by the whole code for
-        # a unit whose name is not one unit (seed dbw_area, D46), which is looked up first
-        "map_code": lambda code: code.rsplit(" #", 1)[0],
-        # several steps read the Silver and dictionary files: each is downloaded once, then read locally
-        "local_input": True,
-        "not_loaded": "gold_gus_dbw_not_loaded",
-        "breakdown_labels": "gold_gus_dbw_breakdown_labels",  # names of dimensions and positions (P3, #3649)
-    },
-}
-
-
-def _area_map(source: str) -> dict[str, tuple]:
-    """The lookup of a source's rows of gold_stage.map_geography (source_code -> geography_key)."""
-    return {"geo_map": ("gold_stage", "map_geography", ("source_system", "source_code", "geography_key"), source)}
-
-
-# Sources whose Silver is dbt tables, not per-entity files (docs/gold-coverage.md, decision 2), declare their entry
-# in their own ingestion/sources/<source>.yaml (`gold_observations:`, docs/source-registration.md), so a new source
-# adds no line here. `tables` replaces `silver`, `block_of` and `build`. Each Silver table is one block (block id ->
-# (table, build stage)): its files are the table's current data files, read from the table's file list, so the block
-# is rebuilt when dbt rebuilt the table. A source's first table has the build stage gold_<source>_build.sql (run.py
-# and ops/repo_check.py know the source by it); a further table of another shape has gold_<source>_build_<x>.sql.
-# No `geography_column`: with a handful of blocks the load order needs no read.
-DECLARED_KEYS = {"tables", "geo_map", "lookups", "map_model", "map_views", "breakdown_dataset"}
-
-
-def declared_entry(source: str, spec: dict[str, Any]) -> dict[str, Any]:
-    """The builder's entry of a source from its `gold_observations:` declaration:
-    ``tables`` (Silver table = block id -> build stage), ``geo_map`` (true: the source's rows of
-    gold_stage.map_geography decide the areas, as lookup ``geo_map``), ``lookups`` (name -> [namespace, table,
-    [columns]]), ``map_model`` / ``map_views`` as above, and ``breakdown_dataset`` (a dataset of the combination
-    dimension finer than the block, DATASET_MARK)."""
-    unknown = set(spec) - DECLARED_KEYS
-    if unknown or not spec.get("tables"):
-        raise ValueError(f"{source}: gold_observations needs `tables` and takes only {sorted(DECLARED_KEYS)}")
-    entry: dict[str, Any] = {
-        "tables": {table: (("silver", table), str(stage)) for table, stage in spec["tables"].items()},
-        "lookups": {
-            **(_area_map(source) if spec.get("geo_map") else {}),
-            **{
-                name: (str(ns), str(table), tuple(columns), None)
-                for name, (ns, table, columns) in (spec.get("lookups") or {}).items()
-            },
-        },
-        "keyed_by": ("geo_map",) if spec.get("geo_map") else (),
-    }
-    if spec.get("map_model"):
-        entry["map_model"] = str(spec["map_model"])
-    if spec.get("map_views"):
-        entry["map_views"] = dict(spec["map_views"])
-    if spec.get("breakdown_dataset"):
-        entry["breakdown_dataset"] = " ".join(str(spec["breakdown_dataset"]).split())
-    return entry
-
-
-def _declared() -> dict[str, dict[str, Any]]:
-    """The entries the sources declare in their YAML files; a source both here and in its YAML is an error."""
-    from warehouse import declared
-
-    found = {
-        source: declared_entry(source, config["gold_observations"])
-        for source, config in declared.sources().items()
-        if config.get("gold_observations")
-    }
-    twice = sorted(set(found) & set(SOURCES))
-    if twice:
-        raise ValueError(f"gold_observations declared in warehouse/observations.py and in the source YAML: {twice}")
-    return found
-
-
-SOURCES.update(_declared())
-
-
-def table_ids(source: str, namespace: str = "gold") -> dict[str, tuple[str, str]]:
-    return {name: (namespace, f"{source}_{name}") for name in TABLES}
-
-
-def fact_frequencies() -> dict[str, str]:
-    """Frequency code -> the word of a subject fact's name (ops/gold_shape.yaml subject_fact_frequencies, the names
-    ops/repo_check.py `gold shape` accepts)."""
-    import yaml
-
-    return {
-        str(k): str(v)
-        for k, v in yaml.safe_load(GOLD_SHAPE.read_text(encoding="utf-8"))["subject_fact_frequencies"].items()
-    }
-
-
-def statistical_subjects() -> list[str]:
-    """The subject areas a per-block measure can go to: the statistical (periodic snapshot) rows of
-    seeds/subject_area.csv."""
-    import csv
-
-    with SUBJECT_AREAS.open(encoding="utf-8", newline="") as handle:
-        return [r["subject_area"] for r in csv.DictReader(handle) if r["kind"] == "statistical"]
-
-
-def fact_names() -> list[str]:
-    """Every subject fact a block can write to: fact_<subject_area>_<frequency word>."""
-    return [f"fact_{subject}_{word}" for subject in statistical_subjects() for word in fact_frequencies().values()]
-
-
-def gold_block(source: str, block: str) -> str:
-    """The partition of a block in a subject fact (choice 3): rule:<source>:<block>."""
-    return f"{FACT_PREFIX}:{source}:{block}"
-
-
-def fact_state(table, source: str) -> dict[str, dict[str, Any]]:
-    """Block -> its files in a subject fact (the partitions rule:<source>:<block>), from the file list only."""
-    prefix = gold_block(source, "")
-    if table is None:
-        return {}
-    return {k.removeprefix(prefix): v for k, v in et.state(table, FACT_PARTITION).items() if k and k.startswith(prefix)}
-
-
-def fact_tables(cat, namespace: str) -> dict[str, Any]:
-    """The subject facts that exist in the namespace: name -> table (one listing of the namespace)."""
-    names = set(fact_names())
-    listed = (
-        bf.retry(lambda: cat.list_tables(namespace), "list_tables") if (namespace,) in cat.list_namespaces() else []
-    )
-    return {
-        name: bf.retry(lambda n=name: cat.load_table((namespace, n)), "load_table")
-        for _, name in listed
-        if name in names
-    }
-
-
-def ensure_fact(cat, table_id: tuple[str, str]):
-    """A subject fact, created when absent (columns FACT_COLUMNS, partition gold_block, compaction off as every block
-    table); a table with other columns stops the run (appended columns are accepted, as ensure_table does).
-    The creation is retried when the catalogue answers that it limits write requests (TooManyRequestsError, HTTP 429:
-    the first run creates many facts between commits, Dev run 48489582446): ensure_table loads the table first, so a
-    retry after a creation whose next request was refused finds the table and only sets the name mapping it lacks."""
-    from pyiceberg.exceptions import NoSuchTableError
-
-    try:
-        table = bf.retry(lambda: cat.load_table(table_id), "fact")
-    except NoSuchTableError:
-        table = create_retried(cat, table_id, FACT_COLUMNS, FACT_PARTITION, "fact")
-        et.configure(table_id)
-        return table
-    return evolve(table, table_id, FACT_COLUMNS, (), "fact")
-
-
-def create_retried(cat, table_id: tuple[str, str], columns, partition, name: str):
-    """bf.ensure_table retried on a refused write request (TooManyRequestsError, HTTP 429): it loads the table first, so
-    a retry after a creation whose next request was refused finds the table; the name mapping it may then lack is set
-    here (Dev runs 48489582446 for a fact, 48547071329 for a block table). A table another writer created between our
-    load and our create (TableAlreadyExistsError, HTTP 409) is loaded and used as created by us."""
-    from pyiceberg.exceptions import TableAlreadyExistsError
-
-    def create():
-        try:
-            return bf.ensure_table(cat, table_id, columns, partition)
-        except TableAlreadyExistsError:
-            return bf.ensure_table(cat, table_id, columns, partition)  # loads the other writer's table
-
-    table = bf.retry(create, f"create {name}")
-    if "schema.name-mapping.default" not in table.properties:
-
-        def name_mapping():
-            current = cat.load_table(table_id)
-            with current.transaction() as tx:
-                tx.set_properties(**{"schema.name-mapping.default": current.schema().name_mapping.model_dump_json()})
-            return cat.load_table(table_id)
-
-        table = bf.retry(name_mapping, f"{name} name mapping")
-    return table
 
 
 def export_assignment(source: str, directory: Path) -> tuple[dict[str, str], str]:
@@ -911,48 +406,6 @@ def promotion_remapped(table, promotion: dict[str, Any]) -> tuple[set[str], str]
     return changed, digest
 
 
-def ensure_table(cat, name: str, table_id: tuple[str, str]):
-    """The block table ``name`` (TABLES), created when absent; an older table is evolved (``evolve``)."""
-    from pyiceberg.exceptions import NoSuchTableError
-
-    try:
-        table = bf.retry(lambda: cat.load_table(table_id), name)
-    except NoSuchTableError:
-        return create_retried(cat, table_id, TABLES[name]["columns"], ENTITY, name)
-    return evolve(table, table_id, TABLES[name]["columns"], LEGACY_COLUMNS.get(name, ()), name)
-
-
-def evolve(table, table_id: tuple[str, str], columns: list[tuple[str, str]], legacy: tuple[str, ...], name: str):
-    """Legacy tolerance: a table written before columns were added holds the columns of its time, which are the first
-    columns of ``columns`` in order (and its ``legacy`` columns, which new files no longer write); the missing ones are
-    appended, optional, so its older files read them as null. Any other difference stops the run."""
-    held = [f.name for f in table.schema().fields]
-    kept = [c for c in held if c not in legacy]
-    wanted = [c for c, _ in columns]
-    if kept != wanted and kept == wanted[: len(kept)]:
-        with table.update_schema() as update:
-            for column, kind in columns[len(kept) :]:
-                update.add_column(column, bf.TYPES[kind])
-        table = bf.retry(lambda: table.refresh(), name)
-        kept = [c for c in (f.name for f in table.schema().fields) if c not in legacy]
-    if kept != wanted:
-        raise RuntimeError(f"{'.'.join(table_id)} schema differs from warehouse/observations.py ({name})")
-    return table
-
-
-def expected_area(geo_map: dict[str, str], code: str | None) -> str | None:
-    """The geography_key the build stage gives a source code: no code `_Z`, unmatched `_X`.
-    A code written ``<code>#<area>[#<name>]`` is a unit that maps to ``<area>`` but does not hold it in its
-    block (the source's rule, gold_gus_bdl_units.sql): it is stored as `_X` while the map still says
-    ``<area>`` for ``<code>``; None (no stored key equals it) once the map says something else."""
-    if code is None:
-        return "_Z"
-    if "#" in code:
-        base, area = code.split("#", 2)[:2]
-        return "_X" if geo_map.get(base, "_X") == area else None
-    return geo_map.get(code, "_X")
-
-
 def load_ranks(source: str, lookups: dict[str, str]) -> dict[str, int]:
     """Block -> its place in the load order (decision O43), from the lookup the source names: the rank
     of the highest value the block has in the rank column (ranks: ascending (upper bound, rank) pairs).
@@ -972,11 +425,6 @@ def load_ranks(source: str, lookups: dict[str, str]) -> dict[str, int]:
         SOURCES[source]["block_of"](str(block)): next((rank for bound, rank in ranks if value <= bound), ranks[-1][1])
         for block, value in highest.items()
     }
-
-
-def recipe_of_file(path: str) -> str:
-    """The recipe in a Gold file name: ``<recipe>.<content>.parquet`` -> ``<recipe>``."""
-    return et.recipe_of(path).rsplit(".", 1)[0]
 
 
 def upload_new(client, bucket: str, key: str, path: Path, recipe: str) -> str:
@@ -1029,104 +477,6 @@ def build_stage(source: str, block: str) -> str:
     return stages[block] if block in stages else stages[None]
 
 
-SWAP_WAIT_SECONDS = 540
-
-
-def load_swapped(cat, table_id: tuple[str, str]):
-    """A Silver table that dbt builds. A model build of another run replaces such a table (drop and
-    rename), so a table not found is read again every 30 s for up to 9 minutes, as gold.publish does
-    (#2834); still missing, the run stops (nothing is built or removed)."""
-    from pyiceberg.exceptions import NoSuchTableError
-
-    deadline = time.monotonic() + SWAP_WAIT_SECONDS
-    while True:
-        try:
-            return bf.retry(lambda: cat.load_table(table_id), "silver_table")
-        except NoSuchTableError:
-            if time.monotonic() > deadline:
-                raise
-            time.sleep(30)
-
-
-def silver_blocks(cat, source: str) -> dict[str, dict[str, Any]]:
-    """Block -> its Silver files, their size and rows, and the digest of their names, from file lists only.
-    An entity source: the partitions of its Silver table. A source of dbt tables: each declared table is
-    one block holding all the table's data files (dbt writes new files when it rebuilds a table, so their
-    names tell a rebuild); an incremental model's delete files count in the recipe too, and such a block is read
-    through an Iceberg scan (D44). A declared table that is missing or holds no file stops the run: it is a fault
-    of the build, never a block that left the source, so nothing is removed from Gold for it."""
-    spec = SOURCES[source]
-    if "tables" not in spec:
-        silver = bf.retry(lambda: cat.load_table(spec["silver"]), "silver_table")
-        with_states = {}
-        for relation, table_id in spec.get("with", {}).items():  # file lists only, as for Silver
-            other = bf.retry(lambda t=table_id: cat.load_table(t), relation)
-            with_states[relation] = et.state(other, other.spec().fields[0].name)
-        return blocks_of(source, et.state(silver, silver.spec().fields[0].name), with_states)
-    out: dict[str, dict[str, Any]] = {}
-    for block, (table_id, _) in spec["tables"].items():
-        table = load_swapped(cat, table_id)
-        data, deletes = dbt_table_files(table)
-        item: dict[str, Any] = {
-            "paths": sorted(data),
-            "bytes": sum(data.values()),
-            "rows": table_rows(table),
-        }
-        if not item["paths"]:
-            raise RuntimeError(f"{source}: {'.'.join(table_id)} holds no data file; nothing is built or removed")
-        names = "\n".join(et.recipe_of(p) for p in sorted([*data, *deletes]))
-        item["silver_recipe"] = sha256(names.encode()).hexdigest()[:16]
-        if deletes:
-            # An incremental model (strategy silver_units, D44) replaced some of its units: its data files still
-            # hold the deleted rows, so the block is read through an Iceberg scan of this snapshot (work()).
-            item["scan"] = {"table": list(table_id), "snapshot_id": table.current_snapshot().snapshot_id}
-        out[block] = item
-    return out
-
-
-def dbt_table_files(table) -> tuple[dict[str, int], list[str]]:
-    """The live files of a dbt Silver table, from its file list only: data file -> bytes, and the delete files
-    (position or equality deletes, which an incremental model's replacements write; D44)."""
-    if table.current_snapshot() is None:
-        return {}, []
-    files = table.inspect.files()
-    data: dict[str, int] = {}
-    deletes: list[str] = []
-    for path, content, size in zip(  # noqa: B905 - columns of one arrow table
-        files.column("file_path").to_pylist(),
-        files.column("content").to_pylist(),
-        files.column("file_size_in_bytes").to_pylist(),
-    ):
-        if content == 0:
-            data[path] = size
-        else:
-            deletes.append(path)
-    return data, deletes
-
-
-def table_rows(table) -> int:
-    """Rows of a table's current snapshot, net of position deletes, from its summary (no file read)."""
-    snapshot = table.current_snapshot()
-    summary = snapshot.summary if snapshot and snapshot.summary else None
-    if summary is None:
-        return 0
-    return int(summary["total-records"] or 0) - int(summary["total-position-deletes"] or 0)
-
-
-def scan_local(scan: dict[str, Any], directory: Path) -> list[str]:
-    """A block whose dbt Silver table has delete files (silver_blocks): the table's planned snapshot read through
-    pyiceberg, which applies the deletes, written to one local Parquet file."""
-    import pyarrow.parquet as pq
-
-    from ingestion.common.r2 import catalog
-
-    table = load_swapped(catalog(), tuple(scan["table"]))
-    data = bf.retry(lambda: table.scan(snapshot_id=scan["snapshot_id"]).to_arrow(), "silver_scan")
-    path = directory / "silver-scan.parquet"
-    pq.write_table(data, path, row_group_size=ROW_GROUP)
-    return [str(path)]
-
-
 def model_digest(source: str) -> str:
     """Digest of the Gold SQL of the source: with the Silver files and the block's geography mapping it
     decides a block's Gold files."""
@@ -1150,149 +500,6 @@ def model_digest(source: str) -> str:
         json.dumps([sorted(fact_frequencies().items()), FACT_COLUMNS, FACT_SORT, statistical_subjects()]).encode()
     )
     return digest.hexdigest()[:12]
-
-
-def blocks_of(
-    source: str,
-    silver_state: dict[str, dict[str, Any]],
-    with_states: dict[str, dict[str, dict[str, Any]]] | None = None,
-) -> dict[str, dict[str, Any]]:
-    """Block -> its Silver files, their size, and the digest of their names. ``with_states`` (relation ->
-    the state of another table with the same entities, SOURCES ``with``) adds each entity's files there:
-    they are read with the block and their names are part of the digest; an entity without one is listed
-    under ``missing`` and the block is rejected until the file exists."""
-    block_of = SOURCES[source]["block_of"]
-    out: dict[str, dict[str, Any]] = {}
-    for entity, held in silver_state.items():
-        if entity is None:
-            continue
-        item = out.setdefault(block_of(str(entity)), {"paths": [], "bytes": 0, "rows": 0})
-        item["paths"] += held["paths"]
-        item["bytes"] += held["bytes"]
-        item["rows"] += held["rows"]
-        for relation, state in (with_states or {}).items():
-            found = state.get(entity, {}).get("paths", [])
-            item.setdefault("with", {}).setdefault(relation, []).extend(found)
-            if not found:
-                item.setdefault("missing", []).append(f"{relation}:{entity}")
-    for item in out.values():
-        item["paths"].sort()
-        names = "\n".join(et.recipe_of(p) for p in item["paths"])
-        for relation, paths in sorted(item.get("with", {}).items()):
-            paths.sort()
-            names += f"\n{relation}\n" + "\n".join(et.recipe_of(p) for p in paths)
-        item["silver_recipe"] = sha256(names.encode()).hexdigest()[:16]
-    return out
-
-
-def remapped_blocks(table, geo_map: dict[str, str], map_code=None) -> tuple[set[str], str]:
-    """Blocks holding a geography code whose mapping differs from the map now, and the map's digest.
-    The table's rows are read only when the map changed since they were last checked (table property).
-    ``map_code`` (SOURCES ``map_code``) gives the map's key of a source code that carries more than it; a code the map
-    lists whole is looked up whole."""
-    digest = sha256(json.dumps(sorted(geo_map.items())).encode()).hexdigest()[:16]
-    if table.properties.get(MAP_DIGEST) == digest or table.current_snapshot() is None:
-        return set(), digest
-    held = table.scan(selected_fields=("block_id", "geography_source_code", "geography_key")).to_arrow()
-    rows = zip(  # noqa: B905 - columns of one arrow table
-        held.column("block_id").to_pylist(),
-        held.column("geography_source_code").to_pylist(),
-        held.column("geography_key").to_pylist(),
-    )
-    in_map = map_code or (lambda code: code)
-
-    def expected(code: str | None) -> str | None:
-        if map_code and code is not None and code in geo_map:  # listed whole (gus_dbw: seed dbw_area, D46)
-            return geo_map[code]
-        return expected_area(geo_map, code if code is None else in_map(code))
-
-    changed = {block for block, code, key in rows if expected(code) != key}
-    return changed, digest
-
-
-def area_group(source: str, geo_map: dict[str, str], codes: set[str]) -> int:
-    """The load-order group (index of GROUPS) of a block that holds these geography codes."""
-    polish = SOURCES[source].get("polish_code", "")
-    group = 2
-    for code in codes:
-        key = geo_map.get(code, "_X")
-        if key.startswith(POLISH_REGION_KEYS) or (
-            key == "_X" and polish and code.startswith(polish) and code != polish
-        ):
-            return 0
-        if key not in ("_X", "_Z") and not key.startswith(REGION_KEYS):
-            group = 1
-    return group
-
-
-def without_geography(source: str, lookups: dict[str, str]) -> set[str] | None:
-    """Blocks whose structure has no geography dimension (upper case), from the source's structure lookup;
-    None when the source declares no such lookup. A block the lookup does not list is not in the set."""
-    import pyarrow.parquet as pq
-
-    spec = SOURCES[source].get("geography_dimension")
-    if not spec:
-        return None
-    lookup, block_column, dimension_column, dimension = spec
-    table = pq.read_table(lookups[lookup], columns=[block_column, dimension_column])
-    listed: dict[str, bool] = {}
-    for block, held in zip(table.column(0).to_pylist(), table.column(1).to_pylist(), strict=True):
-        if block is not None:
-            listed[block.upper()] = listed.get(block.upper(), False) or str(held).lower() == dimension
-    return {block for block, has in listed.items() if not has}
-
-
-def load_order(
-    source: str, todo: list[dict[str, Any]], geo_map: dict[str, str], seconds: float, no_area: set[str] | None = None
-) -> tuple[dict[str, int], set[str]]:
-    """Block -> load-order group, and the blocks whose group was decided. A block without a geography dimension
-    (``no_area``, from the structure) is group 2 and nothing is read for it. For the others the group comes from
-    the geography column of the Silver files of the blocks to build (one column; nothing is read for a block that
-    needs no build). A block whose files were not read (the source names no geography column, or not within
-    ``seconds``) is ordered with the countries (group 1) but is not decided: the run reports it apart."""
-    import duckdb
-
-    from warehouse import entity
-
-    column = SOURCES[source].get("geography_column")
-    groups = {c["block"]: 2 if c["block"] in (no_area or ()) else 1 for c in todo}
-    decided = {c["block"] for c in todo if c["block"] in (no_area or ())}
-    todo = [c for c in todo if c["block"] not in (no_area or ())]
-    if not column or not todo:
-        return groups, decided
-    # DuckDB names a file as it was given; the scheme is dropped in case a version spells it another way
-    block_of_path = {path.split("://", 1)[-1]: c["block"] for c in todo for path in c["paths"]}
-    codes: dict[str, set[str]] = {c["block"]: set() for c in todo}
-    read: set[str] = set()
-    paths = [path for c in sorted(todo, key=lambda c: c["rows"]) for path in c["paths"]]
-    deadline = time.monotonic() + seconds
-    con = duckdb.connect()
-    try:
-        if any(path.startswith("s3://") for path in paths):
-            entity._remote(con)
-        for start in range(0, len(paths), PROBE_FILES):
-            if time.monotonic() > deadline:
-                break
-            batch = paths[start : start + PROBE_FILES]
-            files = ", ".join("'" + path.replace("'", "''") + "'" for path in batch)
-            try:
-                rows = con.execute(
-                    f"SELECT DISTINCT filename, {column} FROM read_parquet([{files}], filename = true)"
-                ).fetchall()
-            except duckdb.Error:  # the order is a preference: a batch that cannot be read keeps group 1
-                continue
-            named = [(path.split("://", 1)[-1], code) for path, code in rows]
-            if any(path not in block_of_path for path, _ in named):  # not one of the files asked for
-                continue
-            for path, code in named:
-                if code is not None:
-                    codes[block_of_path[path]].add(code)
-            read.update(block_of_path[path.split("://", 1)[-1]] for path in batch)
-    finally:
-        con.close()
-    for block in read:
-        groups[block] = area_group(source, geo_map, codes[block])
-    return groups, decided | read
 
 
 def matches(only: set[str] | None, block: str) -> bool:
