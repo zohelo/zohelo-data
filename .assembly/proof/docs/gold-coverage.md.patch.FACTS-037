@@ -1,0 +1,9 @@
+diff --git a/docs/gold-coverage.md b/docs/gold-coverage.md
+index fa459466..3eec1fdd 100644
+--- a/docs/gold-coverage.md
++++ b/docs/gold-coverage.md
+@@ -148,3 +148,3 @@ object per table. A source may have a block's Silver files downloaded once per r
+ - **Not per frequency:** `frequency` is a column and part of the measure key (decision 6).
+-- **Not per domain:** a block's domain is catalogue data (`dim_dataset`) and changes without the data.
++- **Not per domain:** a block's domain is catalogue data (`meta.dataset`) and changes without the data.
+ - **Dimensions are shared, not copied:** `geography_key`, `date_key`, `observation_status_key` and

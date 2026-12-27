@@ -1,12 +1,8 @@
 """Scenario check of KPI-011: the key figures of work are complete.
 
-Written by the architect before the code. The rows of the lists are finished: they wait beside this check and are put in
-place by the assembly line (warehouse/seed_rows/kpi and kpi_measure, subject_labour.csv). What the coder writes:
-
-    warehouse/kpi_rules/first_publisher.yaml: under "order" registered_unemployment_rate is gus_dbw, then
-        mrpips_unemployment; real_wage_growth is calculated, then gus_dbw.
-    warehouse/kpi_rules/key_figures.yaml: nothing, when the entries "Registered unemployment rate" and "Real wage
-        growth" have their KPIs and no "lacks".
+Written by the architect before the code. Every file of this issue is finished: the lists wait beside this check and are
+put in place by the assembly line, so no model writes any of them. The files of warehouse/semantic_models/kpi were made
+from these lists by "python -m warehouse.semantic".
 
 The values of S-KPI-011-2 were read on 2026-12-27 from the Local Data Bank of
 GUS (variable 461690). real_wage_growth is our own calculation and has none; KPI-007 proves how it is calculated.
@@ -18,9 +14,10 @@ from ops.proof.cases import Cases
 from ops.proof.key_kpis import equal, figure, first_series, lacks, not_loaded, says, twins, way
 
 PROVES = [
+    "warehouse/semantic_models/kpi/real_wage_growth.yml",
+    "warehouse/semantic_models/kpi/registered_unemployment_rate.yml",
     "warehouse/seed_rows/kpi/subject_labour.csv",
     "warehouse/seed_rows/kpi_measure/subject_labour.csv",
-    "warehouse/kpi_rules/key_figures.yaml",
     "warehouse/kpi_rules/first_publisher.yaml",
 ]
 VALUES = {"registered_unemployment_rate": {"2024-11": 5.0, "2025-11": 5.6, "2026-11": 5.8}}

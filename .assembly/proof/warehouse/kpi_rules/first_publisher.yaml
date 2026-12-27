@@ -1,0 +1,219 @@
+# Which publisher comes first when several give the same KPI (KPI-006, warehouse/kpi_rules/first_publisher.py).
+# order: one source for each publisher, the first one first. names: a publisher that is not called by its own name.
+names:
+  European Commission: Eurostat
+  Narodowy Bank Polski: NBP
+order:
+  activity_rate:
+  - eurostat
+  - gus_dbw
+  - world_bank_wdi
+  - ilostat
+  adult_learning:
+  - eurostat
+  - gus_bdl
+  area:
+  - gus_bdl
+  - world_bank_wdi
+  - faostat
+  - gugik_prg
+  arope_rate:
+  - eurostat
+  - gus_dbw
+  bank_nonfinancial_deposits:
+  - knf_banking
+  - nbp_banking
+  bank_total_assets:
+  - knf_banking
+  - nbp_banking
+  bank_total_capital_ratio:
+  - knf_banking
+  - nbp_banking
+  bond_yield_10y:
+  - eurostat
+  - ecb
+  construction_output:
+  - eurostat
+  - gus_dbw
+  consumer_confidence:
+  - eurostat
+  - gus_dbw
+  core_inflation:
+  - nbp_prices
+  - eurostat
+  cpi_annual_rate:
+  - gus_dbw
+  - world_bank_wdi
+  - unece
+  current_account_components:
+  - eurostat
+  - nbp_bop
+  current_account_gdp:
+  - eurostat
+  - world_bank_wdi
+  doctors_working:
+  - gus_health
+  - mz_health_bulletin
+  employment_rate:
+  - eurostat
+  - gus_dbw
+  - world_bank_wdi
+  - ilostat
+  exports_services:
+  - nbp_bop
+  - unctad
+  - wto_stats
+  fdi_inflow:
+  - eurostat
+  - world_bank_wdi
+  - unctad
+  - nbp_bop
+  fx_rate:
+  - nbp
+  - ecb
+  gdp_current_prices:
+  - eurostat
+  - world_bank_wdi
+  - gus_dbw
+  - undata
+  gdp_per_capita:
+  - eurostat
+  - world_bank_wdi
+  - undata
+  - owid
+  gdp_per_capita_pps:
+  - eurostat
+  - world_bank_wdi
+  gdp_qoq_sa:
+  - eurostat
+  - gus_dbw
+  gdp_regional_growth:
+  - eurostat
+  - gus_bdl
+  gdp_volume_growth:
+  - eurostat
+  - world_bank_wdi
+  - gus_dbw
+  - undata
+  gerd_gdp:
+  - eurostat
+  - world_bank_wdi
+  - unesco_uis
+  - undata
+  gfcf_rate:
+  - eurostat
+  - world_bank_wdi
+  gg_balance_gdp:
+  - eurostat
+  - world_bank_wdi
+  gg_debt_gdp:
+  - eurostat
+  - mf_public_debt
+  ghg_emissions:
+  - eurostat
+  - world_bank_wdi
+  - faostat
+  - eea
+  gini:
+  - eurostat
+  - world_bank_wdi
+  hospital_beds:
+  - gus_health
+  - mz_health_bulletin
+  imports_services:
+  - nbp_bop
+  - wto_stats
+  industrial_production:
+  - eurostat
+  - gus_dbw
+  - unece
+  inflation:
+  - eurostat
+  - world_bank_wdi
+  - ecb
+  internet_users:
+  - itu_datahub
+  - undata
+  life_expectancy:
+  - eurostat
+  - world_bank_wdi
+  - gus_bdl
+  - un_wpp
+  - who
+  - undp_hdr
+  live_births:
+  - eurostat
+  - gus_bdl
+  long_term_unemployment:
+  - eurostat
+  - gus_dbw
+  m3_growth:
+  - ecb
+  - nbp_monetary
+  neet_rate:
+  - eurostat
+  - world_bank_wdi
+  - ilostat
+  net_migration:
+  - eurostat
+  - world_bank_wdi
+  nurses_working:
+  - gus_health
+  - mz_health_bulletin
+  old_age_dependency:
+  - eurostat
+  - gus_bdl
+  - world_bank_wdi
+  - un_wpp
+  population:
+  - gus_bdl
+  - eurostat
+  - world_bank_wdi
+  - unece
+  ppi_annual_rate:
+  - eurostat
+  - unece
+  reer:
+  - eurostat
+  - world_bank_wdi
+  - bis
+  registered_unemployed:
+  - gus_bdl
+  - mrpips_unemployment
+  registered_unemployment_rate:
+  - gus_bdl
+  - mrpips_unemployment
+  retail_sales:
+  - eurostat
+  - gus_dbw
+  scheduled_transit_trips:
+  - gtfs_gdansk
+  - gtfs_krakow
+  - gtfs_poznan
+  - gtfs_wroclaw
+  tertiary_attainment:
+  - eurostat
+  - world_bank_wdi
+  - unesco_uis
+  total_fertility_rate:
+  - eurostat
+  - gus_bdl
+  - world_bank_wdi
+  - un_wpp
+  unemployment_rate:
+  - eurostat
+  - world_bank_wdi
+  - gus_dbw
+  - ilostat
+  - unece
+  unemployment_rate_monthly_sa:
+  - eurostat
+  - world_bank_gem
+  - unece
+  youth_unemployment:
+  - eurostat
+  - world_bank_wdi
+  - ilostat
+  zus_pension_avg:
+  - gus_bdl
+  - zus_psz

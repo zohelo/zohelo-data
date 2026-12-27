@@ -1,0 +1,18 @@
+diff --git a/docs/model.md b/docs/model.md
+index 6edbbf07..6687ec4b 100644
+--- a/docs/model.md
++++ b/docs/model.md
+@@ -99,5 +99,5 @@ holds 0 rows after P4's catch-up (`observations.py`, `ops/gold_keys.py`).
+ | `transit_stops_gtfs_<city>`, `transit_routes_gtfs_<city>` (8) | `dim_transit_stop`, `dim_transit_route` | P5 |
+-| `cez_*`, `nfz_contracts_*`, `nid_monument_register`, `pig_*`, `wody_polskie_*`, `gddkia_mop_rest_area`, `radon_study_programme`, `open_data_datasets_pl` | `dim_<source>_<entity>` | P5 |
++| `cez_*`, `nfz_contracts_*`, `nid_monument_register`, `pig_*`, `wody_polskie_*`, `gddkia_mop_rest_area`, `radon_study_programme` | `dim_<source>_<entity>` | P5 |
+ | `poc_dim_*` | `dim_*` renamed (`poc_dim_measure` into `dim_indicator`; frequency, observation status, concept, series and the dbt sources' breakdown tables by architect decision) | P6 |
+-| `poc_measure_*`, `dim_dataset`, `dim_dimension`, `kpi_dimension`, the code lists of `models/gold/seed_rows/`; `gold.observations_rejected`, `gold.dbw_area` in `gold:` lists | `meta` (or `gold_stage`) | P6 |
++| `poc_measure_*`, `kpi_dimension`, the code lists of `models/gold/seed_rows/`; `gold.observations_rejected`, `gold.dbw_area` in `gold:` lists | `meta` (or `gold_stage`) | P6 |
+ | `topic_matches`, `topic_daily`, `topic_rank`, `topic_quality` (O32) | by architect decision | P6 |
+@@ -314,3 +314,4 @@ tables and the `poc` namespace stay until the retire Task drops them.
+ | `bridge_geography_neighbour` | from the PRG boundaries (`silver.prg_units`): contiguity pairs of units of the same level (voivodeships, powiats, gminas), both directions, with the shared border in km (EPSG:2180) and `rook` / `queen` — the spatial weight matrices of the research kit are pivots of it. The area in km2 (the country row includes sea waters, `area_includes_sea`) and the centroid are columns of `dim_geography`. The geometry itself stays in Silver (published simplified as `geo/<level>.geojson`) |
+-| `dim_gus_teryt_locality`, `dim_gugik_prng_object`, `dim_gdos_crfop_protected_area`, `dim_wody_polskie_apgw_planning_unit` | lists of one source each: localities of TERYT (SIMC), named objects of PRNG, protected areas of CRFOP, planning units of the water plans; one row per code of the source |
++| `dim_gus_teryt_locality`, `dim_gugik_prng_object`, `dim_gdos_crfop_protected_area`, `dim_wody_polskie_apgw_planning_unit`, `dim_dane_gov_pl_dataset` | lists of one source each: localities of TERYT (SIMC), named objects of PRNG, protected areas of CRFOP, planning units of the water plans, datasets of dane.gov.pl; one row per code of the source |
++| `meta.dataset`, `meta.dimension_usage` | about our own tables, so in the group `meta` and not in Gold: one row per dataset of a source with its state, and one row per dimension a measure can be cut by, with the number of measures |
+ | `dim_unit`, `dim_frequency`, `dim_source`, `dim_observation_status`, `dim_sex` | conformed units, frequencies, sources, observation flags and sex (seed `sex`), each with its surrogate key `<dim>_sk` (`poc_sk`; never published), `is_special` and `is_inferred`; special members `_Z`, `_U` (unit), `_U` (source), `_T`, `_Z`, `_U`, `_X` (sex), none for frequency and flags; inferred rows for a source of an activated measure missing from `source.csv` and a `sex_key` of `dim_series` missing from the seed (none expected); `catalog/dim_source.parquet` keeps the seed's rows and columns |
