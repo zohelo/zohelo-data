@@ -7,8 +7,8 @@
 
 It stands in for ingestion.common.r2.catalog, so a program that asks for the catalog itself must call it through its
 module: r2.catalog(). It knows load_table, table_exists, list_tables and list_namespaces; a loaded table knows
-scan(row_filter, selected_fields, snapshot_id), with to_arrow and to_pandas, schema(), current_snapshot().summary and
-metadata.current_snapshot_id. A missing table gives the error of the real catalog. Nothing can be written.
+scan(row_filter, selected_fields, snapshot_id), with to_arrow, to_pandas and plan_files, schema(),
+current_snapshot().summary and metadata.current_snapshot_id. A missing table gives the error of the real catalog. Nothing can be written.
 """
 
 from __future__ import annotations
@@ -16,10 +16,12 @@ from __future__ import annotations
 from collections.abc import Iterator
 from contextlib import contextmanager
 from datetime import date
+import hashlib
 from typing import Any
 from unittest import mock
 
 import pyarrow as pa
+import pyarrow.compute as pc
 from pyiceberg.exceptions import NoSuchTableError
 from pyiceberg.schema import Schema
 
@@ -53,6 +55,21 @@ class Scan:
     def to_pandas(self) -> Any:
         """The same as a data frame."""
         return self.to_arrow().to_pandas()
+
+    def plan_files(self) -> list[Any]:
+        """The data files that hold these rows, one for each gold_block, as the observations are kept in Gold. The name
+        of a file follows its content, so changed rows stand in another file."""
+        rows = Scan(self.table, self.row_filter, ("*",)).to_arrow()
+        files = []
+        for block in sorted(set(rows["gold_block"].to_pylist())):
+            whole = self.table.filter(pc.equal(self.table["gold_block"], block))
+            content = hashlib.sha256(repr(whole.to_pydict()).encode()).hexdigest()[:12]
+            name = f"s3://lake/04_gold/{block.replace(':', '/')}/made.{content}.parquet"
+            size = 1000 + 10 * whole.num_rows
+            files.append(
+                mock.Mock(file=mock.Mock(file_path=name, file_size_in_bytes=size, record_count=whole.num_rows))
+            )
+        return files
 
 
 class Table:
