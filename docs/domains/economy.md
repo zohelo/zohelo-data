@@ -1,6 +1,6 @@
 # Economy
 
-What to know about the `economy` domain. Written for whoever defines, builds,
+Knowledge file of the Domain expert for the `economy` domain (docs/team.md). Written for whoever defines, builds,
 reviews or writes about economy KPIs: how a macro analyst reads these numbers and which traps to avoid.
 
 ## 1. Scope

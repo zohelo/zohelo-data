@@ -1,6 +1,6 @@
 # Finance
 
-What to know about the `finance` domain. Written for whoever defines, builds,
+Knowledge file of the Domain expert for the `finance` domain (docs/team.md). Written for whoever defines, builds,
 reviews or writes about finance KPIs: how a treasury, banking or public-finance analyst reads these numbers and which
 traps to avoid.
 
