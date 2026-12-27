@@ -99,15 +99,18 @@ def check_latest_only(meta: dict[str, dict[str, Any]], held: dict[str, set[str]]
     from ingestion.common.latest import keep_digests
 
     known = {d for d, item in meta.items() if item.get("snapshot_paths")}
-    keep = keep_digests(meta)
+    newest = keep_digests(meta)
     report: dict[str, Any] = {}
     for name, hashes in held.items():
+        keep = keep_digests(meta, hashes)
         old = (hashes & known) - keep
+        kept = len((hashes & keep) - newest)
         report[name] = {
             "files": len(hashes),
             "superseded": len(old),
             "superseded_sample": sorted(old)[:5],
             "unknown_kept": len(hashes - known),
+            "kept": kept,
         }
     return all(entry["superseded"] == 0 for entry in report.values()), report
 
