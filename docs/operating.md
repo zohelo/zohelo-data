@@ -94,7 +94,7 @@ on the 16th; Cloudflare rounds up), so the 900,000 stop holds a cycle to one $9 
 - *Refused*: a guarded activity (model build, `gold.facts`, `gold.publish`, the portal index, `gold.observations`,
   Dev runs, the Ops scripts that read the catalog) does not start once the cycle's total reaches `refuse_at`
   (900,000). Nor does data loading (`loading`: the Bronze activities, `landing.archive`, `archive.prune`); downloading
-  to Landing keeps running, and what it lands is loaded in the next cycle (D58). And at most one full shared model build runs per UTC day, so a failed one is not rebuilt the same day:
+  to Landing keeps running, and what it lands is loaded in the next cycle (D58). And only as many full shared model builds run per UTC day as `full_builds_per_day` in that file says:
   `fqn:*`, or a changed-only build whose plan rebuilds at least `full_build_models` (150) models. The slot is taken
   just before dbt runs; a smaller plan, or a run that fails before dbt (parse, plan, stalled models), takes none, so
   a same-day rerun after such a failure needs no override. The job fails (exit 3) with the error annotation

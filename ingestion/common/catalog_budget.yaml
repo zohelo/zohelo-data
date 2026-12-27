@@ -32,11 +32,12 @@ ceilings:
   serving.refresh_index: 5000
   dev: 20000
 hard_stop_factor: 1.2
-# At most this many full shared model builds run per UTC day, so a failed one is not rebuilt the same day (Nov: every
+# At most this many full shared model builds run per UTC day (Nov: every
 # source run rebuilt about 210 models after one failing test). A full build: `fqn:*`, or a changed-only build whose
 # plan rebuilds at least full_build_models models (a shared-code change rebuilds all of them). The slot is taken
 # just before dbt runs (warehouse/build.py): a plan of fewer models, or a run that fails before dbt (parse, plan,
-# stalled models), takes none. After a full build that failed, or one refused, the changed-only build is refused for
-# the rest of the day before it plans (planning reads every table). The override lifts it.
-full_builds_per_day: 1
+# stalled models), takes none. Once the day's builds are used, the changed-only build is refused for the rest of the
+# day before it plans (planning reads every table). The override lifts it. 3 while the line brings the backlog live
+# (owner, 27 Dec 2026), then 1 again.
+full_builds_per_day: 3
 full_build_models: 150

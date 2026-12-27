@@ -307,7 +307,10 @@ def budget_cases() -> list[str]:
         state["cycle_start"] == "2027-01-16" and state["total"] == 5 and state["previous_cycle"]["total"] >= refuse_at,
     )
 
-    # one full shared build a day, claimed just before dbt runs; the override lifts it; a guarded check takes no slot
+    # with a limit of one full shared build a day: claimed just before dbt runs; the override lifts it; a guarded
+    # check takes no slot
+    limit = config()["full_builds_per_day"]
+    config()["full_builds_per_day"] = 1
     store = MemoryStore()
     day = _at("2026-12-17T09:41")
     expect("the build's start check takes no slot", check(store, "silver_gold.build", day)["allowed"])
@@ -340,12 +343,21 @@ def budget_cases() -> list[str]:
         failed = MemoryStore()
         full_build_failed(many - 1, failed, day)
         expect("a failed small build blocks nothing", scheduled_build_open(failed, day))
+        claim_full_build(failed, day, run="1", models=many)
         full_build_failed(many, failed, day)
         expect("a failed full build is not planned again", not _quiet(scheduled_build_open, failed, day))
+        config()["full_builds_per_day"] = 2
+        two = MemoryStore()
+        for run in ("1", "2"):
+            expect(f"build {run} of two a day runs", claim_full_build(two, day, run=run, models=many)["allowed"])
+            full_build_failed(many, two, day)
+            open_now = scheduled_build_open(two, day) if run == "1" else _quiet(scheduled_build_open, two, day)
+            expect(f"after failed build {run} of two", open_now == (run == "1"))
         _activity[:] = ["dev"]
         expect("a Dev build takes no slot", full_build_slot("fqn:*", 0, MemoryStore(fail_reads=True), day))
     finally:
         _activity[:] = saved
+        config()["full_builds_per_day"] = limit
 
     expect("unreadable state refuses", not check(MemoryStore(fail_reads=True), "gold.facts", now)["allowed"])
     expect("unreadable state, override", check(MemoryStore(fail_reads=True), "gold.facts", now, lifted=True)["allowed"])

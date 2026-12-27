@@ -234,9 +234,15 @@ def claim_full_build(store, now: datetime, run: str = "", lifted: bool = False, 
 
 
 def block_retries(store, now: datetime) -> None:
-    """No further scheduled changed-only build today: it would be refused, or repeat a full build that failed."""
+    """No further scheduled changed-only build today once the day's full builds are used: it would be refused."""
     today = now.astimezone(UTC).date().isoformat()
-    _update(store, lambda state: state.update(no_retry_on=today), now)
+    limit = int(config()["full_builds_per_day"])
+
+    def block(state: dict) -> None:
+        if sum(b["at"].startswith(today) for b in state["full_builds"]) >= limit:
+            state["no_retry_on"] = today
+
+    _update(store, block, now)
 
 
 def retry_blocked(store, now: datetime) -> bool:
