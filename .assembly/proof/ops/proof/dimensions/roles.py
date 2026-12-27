@@ -72,6 +72,7 @@ RADON = [
     ("u-3", "Spółka Trzecia", "333333333", "3333333333", None),
     ("u-4", "Podwójna Szkoła", None, "4444444444", None),
     ("u-5", "Instytut bez numeru", None, None, None),
+    ("u-6", "Podwójna A", "444444444", None, None),
 ]
 KNF = [
     ("ae1", "Bank Próbny S.A.", BANK, None),
@@ -211,9 +212,9 @@ def main() -> int:
         higher = "|higher_education|"
         cases.same(
             "S-DIM-015-2",
-            "universities by KRS, by nothing, by NIP, by a NIP of two companies, and without a number",
+            "universities by KRS, nothing, NIP, a NIP of two companies, without a number, and by REGON",
             found=lambda: [
-                row for uuid in range(1, 6) for row in found.told("register_numbers", f"POLON:u-{uuid}", *numbers)
+                row for uuid in range(1, 7) for row in found.told("register_numbers", f"POLON:u-{uuid}", *numbers)
             ],
             expected=[
                 ("KRS:0000000002", "UCZELNIA PRÓBNA SP. Z O.O.", "222222222", "2222222222", "|POLON:u-1|", higher,
@@ -222,6 +223,7 @@ def main() -> int:
                 ("KRS:0000000003", "SPÓŁKA TRZECIA", "333333333", "3333333333", "|POLON:u-3|", higher, None),
                 ("NIP:4444444444", "Podwójna Szkoła", None, "4444444444", "|POLON:u-4|", higher, None),
                 ("POLON:u-5", "Instytut bez numeru", None, None, "|POLON:u-5|", higher, None),
+                ("KRS:0000000004", "PODWÓJNA A", "444444444", "4444444444", "|POLON:u-6|", higher, None),
             ],
         )  # fmt: skip
         cases.same(
@@ -241,7 +243,7 @@ def main() -> int:
                 sorted(row["organisation_key"] for row in found.rows if row["roles"] is None),
                 list(found.rows[0])[-1],
             ),
-            expected=(17, 17, ["GB-COH:01234567", "KRS:0000000004", "KRS:0000000005", "_U"], "roles"),
+            expected=(17, 17, ["GB-COH:01234567", "KRS:0000000005", "_U"], "roles"),
         )
         put_institutions(store, RSPO, RADON, KNF, ESEF, OPENALEX)
         cases.same(
