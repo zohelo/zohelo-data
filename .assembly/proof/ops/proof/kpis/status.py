@@ -12,22 +12,24 @@ Written by the architect before the code. The names of warehouse/kpi_rules/statu
       series        "series is missing"
       range         no file warehouse/macros/value_range/*.sql has a row that begins with ['<kpi>', : "no possible
       range"
-      terms         ops.access.terms_for.terms_for(<source>) is None for every source_system of the KPI in the list
-                    kpi_measure: "no source with settled terms"
+      terms         "no source with settled terms", when none of the source_systems of the KPI in the list kpi_measure
+                    has them: ops.access.terms_for.terms_for(<source>) is None. The source "calculated" has the terms
+                    of its inputs: ops.access.terms_for.strictest(<sources>), with the part before the first ":" of the
+                    measures of every input in warehouse.kpi_rules.calculated.measures()[<kpi>]["inputs"]
       comparison    warehouse.quality.publisher_check.good(kept(<kpi>)) is False: "differs from the publisher" when the
-                    result is "different", "waits for the look of the owner" when it is "by hand", "not compared with
-                    the
-                    publisher" when there is none
+                    result is "different", "not compared with the publisher" when there is none
       held back     the KPI stands in held_back.yaml: its reason there, word for word
-    warehouse/kpi_rules/held_back.yaml is
-        decides: false        the script only shows its list; the owner's yes turns it into true
-        held_back: {}         <kpi>: <reason>
+    warehouse/kpi_rules/held_back.yaml is "held_back: {}", with <kpi>: <reason> for a KPI that stays a draft.
     main(today: str = "")     The daily step. before is FILE; while there is none, a KPI with the status "published"
     in the
-                              list kpi counts as published. It prints "<n> KPIs would change" and one line for each,
-                              "a: draft -> published" or "b: published -> draft: range"; with decides: true "<n> KPIs
-                              changed" instead. Only with decides: true it writes FILE, with r2.storage_client() (from
-                              ingestion.common import r2). The list kpi is never changed.
+                              list kpi counts as published. The list kpi is never changed. Nobody is asked:
+        the first run         there is no FILE, and no FIRST or one of today. It switches nothing. It prints "<n> KPIs
+                              would change", one line for each, "a: draft -> published" or "b: published -> draft:
+                              range", and "::notice title=KPI status::<n> KPIs will change with the first run after
+                              2026-12-27". It writes FIRST: {"day": today, "changes": {"a": "draft -> published"}}.
+        every run after it    (FIRST of an earlier day, or FILE) prints "<n> KPIs changed" and the same lines, and
+                              writes FILE. Files are read and written with r2.storage_client() (from ingestion.common
+                              import r2).
     A status that stays keeps its "since", a new one has today. The lists are read below root as in complete.py.
 
 warehouse/kpi_rules/steps.yaml: kpi.status: {run: "warehouse.kpi_rules.status:main", when: daily}
@@ -52,24 +54,27 @@ from ops.proof.step_line import step_line
 
 PROVES = ["warehouse/kpi_rules/status.py", "warehouse/kpi_rules/held_back.yaml", "warehouse/kpi_rules/steps.yaml"]
 ROOT = Path(__file__).resolve().parents[3]
-FILE = "_control/kpi_status.json"
+FILE, FIRST = "_control/kpi_status.json", "_control/kpi_status_first.json"
 HELD = "warehouse/kpi_rules/held_back.yaml"
-KEYS = ("good", "no_range", "no_terms", "no_words", "differs", "by_hand", "new", "held")
+KEYS = ("good", "no_range", "no_terms", "no_words", "differs", "by_hand", "new", "held", "made")
 LACKS = {"no_words": ["definition_pl", "frequency", "subject", "series", "question"]}
-CHECKS = {"differs": {"result": "different"}, "by_hand": {"result": "by hand", "looked": ""}, "new": None}
+INPUTS = {"wages": {"measures": ["gus:1"]}, "prices": {"measures": ["nbp:1", "nbp:2"]}}
+CHECKS = {"differs": {"result": "different"}, "by_hand": {"result": "by hand"}, "new": None}
 
 
 @contextlib.contextmanager
-def around(decides: bool = False, status: str = "draft") -> Any:
-    """The program with eight KPIs, one for each reason, and the parts of the platform that it asks."""
+def around(status: str = "draft", inputs: Any = None) -> Any:
+    """The program with nine KPIs, one for each reason, and the parts of the platform that it asks."""
     root = lists(
         {
             "kpi": [kpi(key, status=status) for key in KEYS],
-            "kpi_measure": [series(key, "nbp:x" if key == "no_terms" else f"gus:{key}") for key in KEYS]
+            "kpi_measure": [
+                series(key, {"no_terms": "nbp:x", "made": "calculated:made"}.get(key, f"gus:{key}")) for key in KEYS
+            ]
             + [series("good", "nbp:y", 2)],
         },
         {
-            HELD: {"decides": decides, "held_back": {"held": "wait for the new base year"}},
+            HELD: {"held_back": {"held": "wait for the new base year"}},
             "warehouse/macros/value_range/gus.sql": "{% set bounds = [\n"
             + "\n".join(f"    ['{key}', '%', '0', '1e2']," for key in KEYS if key != "no_range")
             + "\n    ['no_range_at_all', '%', '0', '1'],\n] %}\n",
@@ -80,12 +85,19 @@ def around(decides: bool = False, status: str = "draft") -> Any:
         return LACKS.get(key, [])
 
     def good(check: dict[str, Any] | None) -> bool:
-        return bool(check) and check["result"] == "equal"
+        return bool(check) and check["result"] in {"equal", "by hand"}
+
+    def terms(source: str, *_: Any, **__: Any) -> dict[str, str] | None:
+        return {"key": "a"} if source == "gus" else None
+
+    def strictest(sources: Any, *_: Any, **__: Any) -> dict[str, str] | None:
+        return {"key": "a"} if set(sources) == {"gus"} else None
 
     with (
         stand_in("warehouse.kpi_rules.complete", missing=missing, drafts=lambda _root=None: LACKS),
         stand_in("warehouse.quality.publisher_check", kept=lambda key: CHECKS.get(key, {"result": "equal"}), good=good),
-        stand_in("ops.access.terms_for", terms_for=lambda source, *_, **__: {"key": "a"} if source == "gus" else None),
+        stand_in("ops.access.terms_for", terms_for=terms, strictest=strictest),
+        stand_in("warehouse.kpi_rules.calculated", measures=lambda _root=None: {"made": {"inputs": inputs or INPUTS}}),
     ):
         module = importlib.import_module("warehouse.kpi_rules.status")
         with mock.patch.object(module, "ROOT", root):
@@ -104,12 +116,13 @@ def reasons() -> dict[str, list[str]]:
         return {key: [reason for reason in module.conditions(key).values() if reason] for key in KEYS}
 
 
-def run(decides: bool, files: dict[str, Any] | None = None, status: str = "draft") -> tuple[list[str], Any, set[str]]:
-    """What the step prints, what it keeps and what may be published after it."""
+def run(day: str, files: dict[str, Any] | None = None, status: str = "draft") -> tuple[list[str], Any, set[str]]:
+    """What the step prints on this day, what it keeps (FILE and FIRST) and what may be published after it."""
     out = io.StringIO()
-    with around(decides, status) as module, bucket(files) as held, contextlib.redirect_stdout(out):
-        module.main("2026-12-27")
-        return out.getvalue().strip().splitlines(), held.json(FILE) if FILE in held else None, module.published()
+    with around(status) as module, bucket(files) as held, contextlib.redirect_stdout(out):
+        module.main(day)
+        kept = {name: held.json(name) for name in (FILE, FIRST) if name in held}
+        return out.getvalue().strip().splitlines(), kept, module.published()
 
 
 def main() -> int:
@@ -162,36 +175,80 @@ def main() -> int:
                 "series is missing",
             ],
             "differs": ["differs from the publisher"],
-            "by_hand": ["waits for the look of the owner"],
+            "by_hand": [],
             "new": ["not compared with the publisher"],
             "held": ["wait for the new base year"],
+            "made": ["no source with settled terms"],
         },
     )
     cases.same("S-KPI-013-3", '"wait for the new base year"', found=lambda: told("held"), expected="draft: held back")
 
+    changes = ["by_hand: draft -> published", "good: draft -> published"]
+    shown = {"day": "2026-12-27", "changes": dict.fromkeys(("by_hand", "good"), "draft -> published")}
+
     def first_run() -> str:
-        lines, kept, published = run(False)
-        shown = "list shown" if lines == ["1 KPIs would change", "good: draft -> published"] else str(lines)
-        return f"{shown}, {len(published) if kept is None else 'all'} switched"
+        lines, kept, published = run("2026-12-27")
+        listed = lines[0] == "2 KPIs would change" and sorted(lines[1:3]) == changes
+        return f"{'list shown' if listed else lines}, {'all' if FILE in kept else len(published)} switched"
 
     cases.same("S-KPI-013-4", "about 200 KPIs would change", found=first_run, expected="list shown, 0 switched")
     cases.same(
         "S-KPI-013-4",
+        "the notice and the kept list",
+        found=lambda: (run("2026-12-27")[0][3:], run("2026-12-27")[1]),
+        expected=(
+            ["::notice title=KPI status::2 KPIs will change with the first run after 2026-12-27"],
+            {FIRST: shown},
+        ),
+    )
+    cases.same(
+        "S-KPI-013-4",
+        "a second run on the same day",
+        found=lambda: list(run("2026-12-27", {FIRST: shown})[1]),
+        expected=[FIRST],
+    )
+    cases.same(
+        "S-KPI-013-4",
         "until then the list kpi counts",
-        found=lambda: run(False, {FILE: {}}, status="published")[2] == set(KEYS),
+        found=lambda: run("2026-12-27", status="published")[2] == set(KEYS),
         expected=True,
     )
 
-    def after_yes() -> Any:
-        lines, kept, published = run(True)
-        return lines, len(kept), kept["good"]["status"], published
+    def next_day() -> str:
+        lines, kept, published = run("2026-12-28", {FIRST: shown})
+        switched = len(published) if lines[0] == "2 KPIs changed" and sorted(lines[1:]) == changes else lines
+        return f"{switched} switched, the one held back stays a {kept[FILE]['held']['status']}"
 
     cases.same(
-        "S-KPI-013-4",
-        "after the yes of the owner",
-        found=after_yes,
-        expected=(["1 KPIs changed", "good: draft -> published"], 8, "published", {"good"}),
+        "S-KPI-013-5",
+        "the list of 27 December, the run of 28 December",
+        found=next_day,
+        expected="2 switched, the one held back stays a draft",
     )
+    cases.same(
+        "S-KPI-013-5",
+        "a published KPI that is held back",
+        found=lambda: run("2026-12-28", {FIRST: shown}, status="published")[2],
+        expected={"good", "by_hand"},
+    )
+    cases.same(
+        "S-KPI-013-5",
+        "every day after it",
+        found=lambda: (run("2026-12-29", {FILE: {}})[0][0], len(run("2026-12-29", {FILE: {}})[1][FILE])),
+        expected=("2 KPIs changed", len(KEYS)),
+    )
+    cases.same(
+        "S-KPI-013-6",
+        "wages with settled terms, prices without",
+        found=lambda: told("made"),
+        expected="draft: terms",
+    )
+
+    def settled() -> str:
+        with around(inputs={"wages": INPUTS["wages"]}) as module:
+            return str(module.statuses({}, "2026-12-27")["made"]["text"])
+
+    cases.same("S-KPI-013-6", "all inputs with settled terms", found=settled, expected="published")
 
     def settings() -> tuple[set[str], str]:
         with around():
@@ -202,7 +259,7 @@ def main() -> int:
         "S-KPI-013-4",
         "the settings of the first version",
         found=settings,
-        expected=({"decides", "held_back"}, "warehouse.kpi_rules.status:main, when: daily"),
+        expected=({"held_back"}, "warehouse.kpi_rules.status:main, when: daily"),
     )
     return cases.end()
 

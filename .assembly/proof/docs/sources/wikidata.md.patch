@@ -1,0 +1,12 @@
+diff --git a/docs/sources/wikidata.md b/docs/sources/wikidata.md
+index af62104a..5168908c 100644
+--- a/docs/sources/wikidata.md
++++ b/docs/sources/wikidata.md
+@@ -13,4 +13,5 @@ statement chosen by preferred rank, latest point in time, statement id as the la
+ `tests/wikidata_terc_several_items.sql` warns on each such code). Landing parses each JSON answer before it lands
+-(`format: json`); queries are ordered by every variable so unchanged data gives the same bytes. Gold `gold.geo_unit_wikidata` (one row per `TERC:<code>`: QID, labels
+-pl/en, population and its date, area as published, coordinates, website, Wikipedia articles pl/en): attributes,
++(`format: json`); queries are ordered by every variable so unchanged data gives the same bytes. Gold: the QID,
++population and its date, website and Wikipedia articles pl/en are columns of the shared list of areas
++`gold.dim_geography` (by `TERC:<code>`); labels, coordinates and the area as published stay in Silver. Attributes,
+ not a KPI block; GUS and PRG stay the statistical sources. Dev trial 43288241509: 6 files (11.8 MB), 21,028

@@ -12,3 +12,8 @@ def terms_for(source: str, dataset: str = "", area: str = "", root: Path | None 
     """The terms as ops/access/terms.py gives them, with "commercial" (True or False) and "owner" (the owner of the
     data when it is not the source, else ""). None when the terms of the source are not settled. area is the code of
     the publisher, for example "PL" or "TR"."""
+
+
+def strictest(sources: list[str], root: Path | None = None) -> dict[str, Any] | None:
+    """The terms of a value made from these sources: the strictest of theirs, as terms_for() gives them. None when the
+    terms of one of them are not settled, or without any source."""

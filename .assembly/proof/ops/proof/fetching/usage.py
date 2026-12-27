@@ -6,7 +6,7 @@ Written by the architect before the code. It runs the rule on small repositories
                                              and prints the list
     shared way    the settings of the source (ingestion/sources/<source>.yaml) say "kind: bulk_file" under extraction
     own way       every other source; its reason is the line "own_fetcher: <reason>" at the top level of the settings,
-                  which the check of the settings in run.py knows
+                  which the check of the settings knows since OPER-038
     refused       an own way without a reason, when the pull request brings the source or changes a file in its folder
                   ingestion/to_landing/<source>/
     changed       what differs from the point where the branch left origin/main, or origin/<GITHUB_BASE_REF> when
@@ -108,12 +108,6 @@ def real() -> str:
     return f"{total - int(words[0]) - int(words[2])} sources missing"
 
 
-def known_setting() -> str:
-    """The check of the settings knows the line."""
-    keys = importlib.import_module("run").SOURCE_KEYS
-    return "known" if "own_fetcher" in keys else "unknown key"
-
-
 def main() -> int:
     """All scenarios of FETCH-007."""
     cases = Cases()
@@ -130,7 +124,6 @@ def main() -> int:
     cases.same("S-FETCH-007-1", "an empty reason", found=lambda: len(run(empty)[0]), expected=1)
     shared = {settings("new"): SHARED.format("new"), program("new"): "A = 1\n"}
     cases.same("S-FETCH-007-1", "a new source on the shared way", found=lambda: run(shared)[0], expected=[])
-    cases.same("S-FETCH-007-1", "the line in the settings", found=known_setting, expected="known")
     cases.same(
         "S-FETCH-007-2",
         "gus_dbw, not changed",

@@ -11,4 +11,5 @@ def kept(kpi: str) -> dict[str, Any] | None:
 
 
 def good(check: dict[str, Any] | None) -> bool:
-    """May the KPI be published by this comparison? "equal", or "by hand" with the day the owner looked in "looked"."""
+    """May the KPI be published by this comparison? "equal", or "by hand": then the publisher has no second way,
+    there is nothing to compare, and the list says so. Not when it was never compared."""

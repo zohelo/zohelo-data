@@ -43,6 +43,7 @@ class Bucket:
         self._files: dict[tuple[str, str], dict[str, Any]] = {}
         self._locks: list[tuple[str, str, timedelta]] = []
         self._asked: list[tuple[str, str]] = []
+        self.clock = lambda: datetime.now(UTC)  # a proof may put another time
         self.meta = mock.MagicMock()  # the client's own settings, which programs only add to
         self.exceptions = mock.Mock(ClientError=ClientError, NoSuchKey=ClientError)
 
@@ -53,7 +54,7 @@ class Bucket:
         self._files[place, key] = {
             "Body": body,
             "Size": len(body) if size is None else size,
-            "LastModified": datetime.now(UTC) - timedelta(days=days),
+            "LastModified": self.clock() - timedelta(days=days),
             "ETag": f'"{md5(body, usedforsecurity=False).hexdigest()}"',
             **more,
         }
@@ -76,7 +77,7 @@ class Bucket:
 
     def _locked(self, place: str, key: str) -> bool:
         held = self._files.get((place, key))
-        age = datetime.now(UTC) - held["LastModified"] if held else None
+        age = self.clock() - held["LastModified"] if held else None
         return age is not None and any(
             place == where and key.startswith(prefix) and age < days for where, prefix, days in self._locks
         )

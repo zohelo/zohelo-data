@@ -1,0 +1,71 @@
+# Where the publisher gives the values of a KPI by a second way (QUAL-006, warehouse/quality/publisher_check.py).
+unemployment_rate:
+  source: eurostat
+  area: PL
+  form: json-stat
+  address: https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/une_rt_a?geo=PL&age=Y15-74&sex=T&unit=PC_ACT
+inflation:
+  source: eurostat
+  area: PL
+  form: json-stat
+  address: https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_minr?geo=PL&unit=RCH_A&coicop18=TOTAL
+gdp_volume_growth:
+  source: eurostat
+  area: PL
+  form: json-stat
+  address: https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10_gdp?geo=PL&unit=CLV_PCH_PRE&na_item=B1GQ
+gdp_per_capita:
+  source: eurostat
+  area: PL
+  form: json-stat
+  address: https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10_pc?geo=PL&unit=CP_EUR_HAB&na_item=B1GQ
+population:
+  source: eurostat
+  area: PL
+  form: json-stat
+  address: https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/demo_pjan?geo=PL&unit=NR&age=TOTAL&sex=T
+gdp_qoq_sa:
+  source: eurostat
+  area: PL
+  form: json-stat
+  address: https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/namq_10_gdp?geo=PL&unit=CLV_PCH_PRE&s_adj=SCA&na_item=B1GQ
+industrial_production:
+  source: eurostat
+  area: PL
+  form: json-stat
+  address: https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/sts_inpr_m?geo=PL&indic_bt=PRD&nace_r2=B-D&s_adj=CA&unit=PCH_SM
+construction_output:
+  source: eurostat
+  area: PL
+  form: json-stat
+  address: https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/sts_copr_m?geo=PL&indic_bt=PRD&nace_r2=F&s_adj=CA&unit=PCH_SM
+retail_sales:
+  source: eurostat
+  area: PL
+  form: json-stat
+  address: https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/sts_trtu_m?geo=PL&indic_bt=VOL_SLS&nace_r2=G47&s_adj=CA&unit=PCH_SM
+business_climate:
+  source: eurostat
+  area: PL
+  form: json-stat
+  address: https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/ei_bsin_m_r2?geo=PL&indic=BS-ICI&s_adj=SA&unit=BAL
+gg_debt_gdp:
+  source: eurostat
+  area: PL
+  form: json-stat
+  address: https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/gov_10dd_edpt1?geo=PL&unit=PC_GDP&sector=S13&na_item=GD
+gg_balance_gdp:
+  source: eurostat
+  area: PL
+  form: json-stat
+  address: https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/gov_10dd_edpt1?geo=PL&unit=PC_GDP&sector=S13&na_item=B9
+total_fertility_rate:
+  source: eurostat
+  area: PL
+  form: json-stat
+  address: https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/demo_find?geo=PL&indic_de=TOTFERRT
+life_expectancy:
+  source: eurostat
+  area: PL
+  form: json-stat
+  address: https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/demo_mlexpec?geo=PL&sex=T&age=Y_LT1&unit=YR

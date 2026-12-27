@@ -5,6 +5,9 @@ models:
     description: >-
       One row per office of a person: a member of the Sejm in one term, a senator in one term. Two people of the same
       name stay two people. The row "unknown" has person_key '_U'.
+    config:
+      meta:
+        table_type: conformed_dimension
     columns:
       - name: person_sk
         description: "poc_sk('person', [chamber, term, member_number]); the unknown person poc_sk('person', [\"'_U'\"])."

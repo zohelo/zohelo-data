@@ -1,7 +1,7 @@
 """Scenario check of STORE-006: how long each layer is kept, and what a rule would free.
 
 Written by the architect before the code. ops/cost/keep.py holds the agreed names rule, yes, frees and main;
-ops/cost/keep.yaml is agreed: copy .assembly/agreed/ops/cost/keep.yaml as it stands. The versions of the originals of a
+ops/cost/keep.yaml comes finished from the architect. The versions of the originals of a
 source come from landing_objects and archived of ingestion/common/r2.py: each entry of "snapshot_paths" is one version
 ("version", then "ingested") of an item ("area" and "entity"). "keep the last 12" keeps the 12 newest versions of each
 item; a file with the same content as a kept version stays, one that no receipt names stays too.

@@ -38,15 +38,25 @@ def stand_in(module: str, **names: Any) -> Iterator[ModuleType]:
             folder = ModuleType(parent)
             folder.__path__ = [str(ROOT / parent.replace(".", "/"))]
             parts[parent] = folder
-    with mock.patch.dict(sys.modules, parts):
-        holder = sys.modules.get(package)
-        with (
-            mock.patch.multiple(found, create=True, **changed) if changed else mock.patch.dict({}),
-            mock.patch.object(holder, last, found, create=True) if holder else mock.patch.dict({}),
-        ):
-            yield found
-        imported = {name: sys.modules[name] for name in set(sys.modules) - before - set(parts)}
-    # patch.dict forgets everything new; a library such as duckdb cannot be loaded a second time, so it stays.
-    for name, held in imported.items():
-        if name.split(".")[0] not in {"ops", "warehouse", "ingestion"} or name.startswith("ops.proof"):
-            sys.modules[name] = held
+    held = dict(sys.modules)
+    try:
+        with mock.patch.dict(sys.modules, parts):
+            holder = sys.modules.get(package)
+            with (
+                mock.patch.multiple(found, create=True, **changed) if changed else mock.patch.dict({}),
+                mock.patch.object(holder, last, found, create=True) if holder else mock.patch.dict({}),
+            ):
+                try:
+                    yield found
+                finally:
+                    held = dict(sys.modules)
+    finally:
+        for name in set(held) - before - set(parts):
+            # patch.dict forgets everything new; a library such as duckdb cannot be loaded a second time, so it stays.
+            if name.split(".")[0] not in {"ops", "warehouse", "ingestion"} or name.startswith("ops.proof"):
+                sys.modules[name] = held[name]
+                continue
+            parent, _, short = name.rpartition(".")
+            folder = sys.modules.get(parent)
+            if folder is not None and getattr(folder, short, None) is held[name]:
+                delattr(folder, short)  # "from <folder> import <file>" looks at the folder first

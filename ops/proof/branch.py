@@ -49,6 +49,11 @@ class Branch(AbstractContextManager["Branch"]):
         """Adds or changes one file on the branch."""
         self._save({name: text})
 
+    def remove(self, name: str) -> None:
+        """Takes one file away on the branch."""
+        (self.root / name).unlink()
+        self._save({})
+
     def _save(self, files: dict[str, str]) -> None:
         for name, text in files.items():
             path = self.root / name

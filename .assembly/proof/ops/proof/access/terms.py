@@ -7,7 +7,7 @@ check_pull_request; root is the folder of the repository, left out for this one.
                                        licence_key,name,url,attribution_text,commercial_ok,share_alike
   warehouse/seed_rows/source/*.csv     the sources; source_key and licence_key link a source to its terms
   ops/access/credit_terms.csv          licence_key,credit_pl,credit_en,changes_must_be_stated ("true" or "false").
-                                       Copy it as it stands in .assembly/agreed/ops/access/credit_terms.csv
+                                       It comes finished from the architect
   ingestion/register/*.yaml            the register. Under "licence" only "notes" may stand (how the terms were found);
                                        any other field there repeats the terms
 

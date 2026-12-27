@@ -1,0 +1,17 @@
+# The calculated measures (KPI-007); warehouse/kpi_rules/calculated.py writes calculated.sql from this list.
+real_wage_growth:
+  formula: wages / prices
+  result: change
+  unit: pct
+  frequency: M
+  inputs:
+    wages: {fact: fact_labour_market_monthly, measures: ["gus_dbw:376_2_184_1:184"]}
+    prices: {fact: fact_prices_monthly, measures: ["gus_dbw:305_739_5_1:5", "gus_dbw:305_1722_5_1:5"]}
+real_interest_rate:
+  formula: rate - (prices - 100)
+  result: value
+  unit: pct
+  frequency: M
+  inputs:
+    rate: {fact: fact_external_financial_monthly, measures: ["nbp_interest_rates:ref"]}
+    prices: {fact: fact_prices_monthly, measures: ["gus_dbw:305_739_5_1:5", "gus_dbw:305_1722_5_1:5"]}
