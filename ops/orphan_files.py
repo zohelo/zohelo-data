@@ -25,6 +25,7 @@ from urllib.parse import urlsplit
 from ingestion.common.bronze_files import retry
 from ingestion.common.r2 import catalog, req, s3
 from ingestion.common.report import annotate
+from ops.stored_copy import open_copies
 
 LAYERS = ("02_bronze/", "03_silver/", "04_gold/", "__r2_data_catalog/")
 
@@ -159,6 +160,9 @@ def main(argv=None) -> int:
     if args.delete and args.min_age_hours < MIN_DELETE_AGE_HOURS:
         parser.error(f"--delete needs --min-age-hours >= {MIN_DELETE_AGE_HOURS}")
     client, bucket = s3(), req("STORAGE_LAKEHOUSE_BUCKET_NAME")
+    if args.delete and (copies := open_copies()):  # a dropped table can only come back while its files are there
+        annotate("notice", "orphan files kept", {"open_copies": copies, "note": "only listed, nothing is deleted"})
+        args.delete = False
     keys, folders, skipped = referenced_files(catalog())
     cutoff = datetime.now(UTC) - timedelta(hours=args.min_age_hours)
 
