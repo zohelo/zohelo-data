@@ -14,13 +14,14 @@
   "dataPaths": [],
   "releaseFiles": ["portal/worker/wrangler*", "portal/cloudflare_setup.py"],
   "testPaths": ["ops/repo_check.py", "portal/app/a11y/**"],
-  "pullRequest": { "labels": ["merge:check"], "checks": ["check"], "workflows": ["Dev · branch runs"] },
+  "pullRequest": { "labels": ["merge:check"], "checks": ["check"], "workflows": ["Dev · branch runs", "Pipeline"] },
   "live": {
     "paths": ["portal/app/**", "portal/worker/**", "portal/cloudflare_setup.py", ".node-version"],
     "deploy": "deploy",
     "pages": [{ "url": "https://data.zohelo.com/", "text": "Cloudflare Access" }]
   },
   "undoTried": { "on": "2026-12-27", "proof": "https://github.com/zohelo/zohelo-data/actions/runs/52082459223" },
+  "atOnce": 5,
   "lineEnabledAt": "2026-12-27T00:00:00Z",
   "auditedAreas": []
 }
