@@ -15,11 +15,11 @@ its own usual share that is:
                       Below min_baseline_days days with this signal there is no usual share.
     z_news, z_volume, z_attention   share / usual share: 1 is the usual level, 3 is three times as much; null without
                       one of the two. They keep their names, because publishing reads them.
-    times             the mean of the three by the setting weights; a missing signal drops out, as today
-    heat              times + release, as today
+    heat              the mean of the three by the setting weights; a missing signal drops out, as today. It is 1 at the
+                      usual level. release is no longer added, it stays as a column only.
     news, volume and attention stay as they are. A day without any headline at all has no share_news.
-topic_rank.sql gets the column times, the mean of times over the days of the window; everything else stays, so score is
-made from heat, and trend compares it with the window before.
+topic_rank.sql: score is the mean heat over the days of the window, in the year too (without the share of hot days), so
+it says how many times its usual level a topic had. trend compares it with the window before, as today.
 The KPIs of a release come from ref('bridge_release_kpi') (release_id, kpi_key) with the day from ref('releases')
 (release_id, release_date) and no longer from the column kpi_keys of releases; the list release_calendar stays as the
 fallback by hand, as today.
@@ -126,12 +126,12 @@ def main() -> int:
 
     def above() -> str:
         held = topics(lambda ago: 6 if ago == 0 else 2, lambda _: 100)
-        share, times, whole = daily(held, "share_news, z_news, times")
+        share, times, whole = daily(held, "share_news, z_news, heat")
         held.build("topic_rank")
-        trend, rank_times = held.rows("select trend, times from topic_rank where period = 'day'")[0]
+        trend, score = held.rows("select trend, score from topic_rank where period = 'day'")[0]
         # 3 times by headlines (0.5), 1 by articles (0.3) and page views (0.2)
-        right = (share, times, whole, round(rank_times, 3)) == (0.06, 3.0, 2.0, 2.0)
-        return f"above, trend {trend}" if right else f"{share}, {times}, {whole}, {rank_times}, {trend}"
+        right = (share, times, whole, round(score, 3)) == (0.06, 3.0, 2.0, 2.0)
+        return f"above, trend {trend}" if right else f"{share}, {times}, {whole}, {score}, {trend}"
 
     cases.same(two, "2 then 6 percent", found=above, expected="above, trend up")
     cases.same(
@@ -143,24 +143,24 @@ def main() -> int:
     cases.same(
         two,
         "no usual level after 5 days",
-        found=lambda: daily(topics(lambda _: 2, lambda ago: 100 if ago < 6 else 0), "z_news, times"),
+        found=lambda: daily(topics(lambda _: 2, lambda ago: 100 if ago < 6 else 0), "z_news, heat"),
         expected=(None, 1.0),
     )
 
     def ranks() -> str:
         held = topics(lambda _: 5, lambda _: 100, days=460)
         held.build("topic_daily", "topic_rank")
-        found = {row[0] for row in held.rows("select period from topic_rank where rank = 1 and times is not null")}
-        return str(len(found)) if found == set(PERIODS) else f"{found}"
+        found = held.rows("select period, round(score, 3) from topic_rank where rank = 1 order by period")
+        return str(len(found)) if found == [(period, 1.0) for period in sorted(PERIODS)] else f"{found}"
 
     cases.same(three, "periods", found=ranks, expected="5")
 
     def link() -> str:
         held = topics(lambda _: 5, lambda _: 100, release=0)
-        found = daily(held, "release, times, heat")
+        found = daily(held, "release, heat")
         text = re.sub(r"\{#.*?#\}|--[^\n]*", "", (ROOT / FOLDER / "topic_daily.sql").read_text("utf-8"), flags=re.S)
         old = "kpi_keys" in text
-        right = found == (1.0, 1.0, 2.0) and "bridge_release_kpi" in held.asked["topic_daily"] and not old
+        right = found == (1.0, 1.0) and "bridge_release_kpi" in held.asked["topic_daily"] and not old
         return "gold.bridge_release_kpi" if right else f"{found}, the old column is read: {old}"
 
     cases.same(four, "the release link", found=link, expected="gold.bridge_release_kpi")
@@ -168,7 +168,7 @@ def main() -> int:
         four,
         "the day before a release",
         found=lambda: daily(topics(lambda _: 5, lambda _: 100, release=1), "release, heat"),
-        expected=(0.5, 1.5),
+        expected=(0.5, 1.0),
     )
 
     def explained() -> list[bool]:

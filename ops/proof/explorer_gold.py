@@ -51,7 +51,14 @@ def _entries(more: list[str]) -> list[dict[str, str]]:
         entry("measure", BIRTHS, {"source": "gus"}, **gus, **births),
         entry("measure", RATE, {"source": "gus"}, **gus, **rate, subject="labour"),
         entry("measure", PRICE, {"source": "zz_open"}, **other, name_pl="Cena", unit="zł", subject="prices"),
-        entry("kpi", KPI, {"status": "published", "sources": ["gus"]}, **gus, **rate, subject="labour")
+        entry(
+            "kpi",
+            KPI,
+            {"status": "published", "sources": ["gus"]},
+            **gus,
+            **rate,
+            subject="labour.employment.registered",
+        )
         | {"description": "Share of the labour force."},
         entry("kpi", "not_ready", {"status": "draft", "sources": ["gus"]}, **gus, name_en="A draft"),
     ]

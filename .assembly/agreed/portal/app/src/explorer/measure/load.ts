@@ -29,6 +29,11 @@ export interface Block {
   breakdowns: { name: string; name_pl: string; name_en: string; total: string; members: { key: string; name_pl: string; name_en: string }[] }[];
   /** For a member of a breakdown that does not have values in every period: "sex=M" to its first and last period. */
   limits: Record<string, [string, string]>;
+  /** The measure keys of Gold whose rows are the values, each with the number the values are multiplied by, mostly 1. Of a
+   * KPI those of its first publisher. */
+  keys: Record<string, number>;
+  /** breakdown_sk of Gold as text to its members: { "812": { "sex": "M" } }; {} for a row without a breakdown. */
+  combinations: Record<string, Record<string, string>>;
   /** The data files of Gold that hold the values. */
   files: { key: string; bytes: number }[];
 }

@@ -6,8 +6,9 @@ What the scenario checks of the screens share. It stands directly in the folder 
   mount({ page, entry, files, answers, now, stopped, width, height, standIns, extra, visit })
       builds one page, or the program text `entry`, and opens it in Chromium on this machine. The frame around it and the
       other pages are left out. A part of the shell that is not written yet gets a stand-in with its agreed name (.assembly/agreed/).
-  portal({ files, answers, now, width, height, visit, engine, env })
-      builds the whole portal the way it is put online and opens it.
+  portal({ files, answers, now, width, height, visit, engine, env, more })
+      builds the whole portal the way it is put online and opens it. `more` is program text that is added to src/main.tsx in a
+      copy, so that a check can call a function that no page uses yet.
 
   files      the storage of the lakehouse, address to content: { "_control/health.json": {...} }. `landing` holds the
              original files. The functions in portal/app/functions/api answer from it. BROKEN as content: cannot be read.
@@ -257,25 +258,33 @@ async function bundle(entry, texts, extra, only) {
 export const extension = (path) => (path.endsWith("/parquet.duckdb_extension.wasm") ? brotliDecompressSync(readFileSync(join(ROOT, "ops/proof/samples/duckdb/parquet.duckdb_extension.wasm.br"))) : Buffer.from(`stand-in of ${path}`));
 
 /** The whole portal, built once for the same program files. From PORT-013 on a build asks DUCK_UI_DUCKDB_EXTENSIONS_URL for extensions. */
-export async function built(env = {}) {
+export async function built(env = {}, more = "") {
   await ready();
   const { build, loadConfigFromFile } = await load("vite");
-  const hash = createHash("sha256").update(JSON.stringify(env));
+  let root = APP;
+  const hash = createHash("sha256").update(JSON.stringify([env, more]));
   const files = readdirSync(APP, { recursive: true }).filter((f) => !/^(node_modules|dist|proof|a11y)(\/|$)/.test(f) && statSync(join(APP, f)).isFile());
   for (const f of files.sort()) hash.update(f).update(readFileSync(join(APP, f)));
   const out = join(tmpdir(), `portal-${hash.digest("hex").slice(0, 20)}`);
   if (existsSync(join(out, "index.html"))) return out;
   const made = mkdtempSync(join(tmpdir(), "portal-new-"));
+  if (more) {
+    root = mkdtempSync(join(tmpdir(), "app-"));
+    opened.push(async () => rmSync(root, { recursive: true, force: true }));
+    for (const f of files) cpSync(join(APP, f), join(root, f));
+    symlinkSync(join(APP, "node_modules"), join(root, "node_modules"));
+    writeFileSync(join(root, "src/main.tsx"), `${readFileSync(join(APP, "src/main.tsx"), "utf8")}\n${more}`);
+  }
   const before = { ...process.env };
   const shop = createServer((incoming, outgoing) => outgoing.writeHead(200).end(extension(incoming.url)));
   await new Promise((done) => shop.listen(0, "127.0.0.1", done));
   Object.assign(process.env, { DUCK_UI_BASEPATH: "/", DUCK_UI_R2_API_BASE: "/api", DUCK_UI_DUCKDB_EXTENSIONS_URL: `http://127.0.0.1:${shop.address().port}`, ...env });
   try {
-    const { config } = await loadConfigFromFile({ command: "build", mode: "production" }, join(APP, "vite.config.ts"));
-    await build({ ...config, root: APP, configFile: false, logLevel: "silent", build: { ...config.build, outDir: made, emptyOutDir: true, minify: false, reportCompressedSize: false } });
+    const { config } = await loadConfigFromFile({ command: "build", mode: "production" }, join(root, "vite.config.ts"));
+    await build({ ...config, root, configFile: false, logLevel: "silent", build: { ...config.build, outDir: made, emptyOutDir: true, minify: false, reportCompressedSize: false } });
   } catch (error) {
     rmSync(made, { recursive: true, force: true });
-    throw new Error(`the portal cannot be built: ${error.message.replaceAll(APP, "")}`, { cause: error });
+    throw new Error(`the portal cannot be built: ${error.message.replaceAll(root, "").replaceAll(APP, "")}`, { cause: error });
   } finally {
     process.env = before;
     shop.close();
@@ -499,8 +508,8 @@ export async function mount({ page, entry, files, landing, env, answers, standIn
 }
 
 /** The whole portal, as it is put online. `again` opens it with other files, answers or another address. */
-export async function portal({ files = fileList(), landing, answers, env, headers, build, ...how } = {}) {
-  const out = await built(build);
+export async function portal({ files = fileList(), landing, answers, env, headers, build, more, ...how } = {}) {
+  const out = await built(build, more);
   const again = async (other = {}) => open(await serve(out, { files: other.files ?? files, landing: other.landing ?? landing, env: other.env ?? env }, other.answers ?? answers, other.headers ?? headers), { ...how, ...other });
   return Object.assign(await again(), { again, folder: out });
 }

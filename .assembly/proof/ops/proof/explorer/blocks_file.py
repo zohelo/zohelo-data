@@ -29,6 +29,10 @@ blanks between the parts, ContentType "application/json"). Its names are those o
                   else the name itself. members: the codes with a value, by code; names of sex from
                   warehouse/seeds/sex.csv by conformed_key, others the label of gold.dim_breakdown_member in both
                   languages. total: the member with is_total, "" when there is none
+        keys      the measures of the line, for a KPI those of the first name in "sources", each with ratio of
+                  gold.bridge_kpi_measure (1 for a measure, and when ratio is empty)
+        combinations   every breakdown_sk of these rows as text to its members by the names above, {} when all slots are
+                  empty
         limits    a member that has no value in the first or last period of the measure: "sex=M" to its own first and
                   last period
 
@@ -53,6 +57,7 @@ from ops.proof.tables import tables
 
 PROVES = ["warehouse/explorer/blocks_file.py", "warehouse/explorer/steps.yaml"]
 BLOCKS = "06_published/portal/v1/blocks/"
+NAMES = ("measure", "definition_en", "periods", "breakdowns", "keys", "combinations")
 MANY = 300  # measures beside the three; each stands in a block of its own
 
 
@@ -133,6 +138,7 @@ def main() -> int:
                 }
             ]
         }
+        | {"keys": {BIRTHS: 1}, "combinations": {"2": {"sex": "F"}, "3": {"sex": "M"}}}
         | {
             "areas": {"key": "TERC:12", "name_pl": "Województwo 12", "name_en": "Voivodeship 12"}
             | {"level": "voivodeship", "parent": ""}
@@ -141,8 +147,8 @@ def main() -> int:
     cases.same(
         "S-EXPL-002-1",
         "a KPI has its definition",
-        found=lambda: [block(gold(), KPI)[name] for name in ("measure", "definition_en", "periods", "breakdowns")],
-        expected=[KPI, "Share of the labour force.", ["2024", "2025", "2026"], []],
+        found=lambda: [block(gold(), KPI)[name] for name in NAMES],
+        expected=[KPI, "Share of the labour force.", ["2024", "2025", "2026"], [], {RATE: 1}, {"1": {}}],
     )
 
     def without() -> str:

@@ -4,7 +4,8 @@ Written by the architect before the code. The names of warehouse/explorer/measur
 agreed in .assembly/agreed/warehouse/explorer/measures_file.py. What the coder also has to know:
 
     measures()  connection is r2.catalog() (from ingestion.common import r2). Texts come from meta.catalogue_entry
-                (.assembly/agreed/warehouse/catalogue/entries.py): name_en, name_pl, unit, subject, publisher.
+                (.assembly/agreed/warehouse/catalogue/entries.py): name_en, name_pl, unit, publisher, and
+                subject, of which only the part before the first "." is kept ("labour.employment" is "labour").
       a measure  one line per row of gold.dim_indicator that is not is_special; "id" is its measure_key. "frequency":
                  the finest of `frequencies` ("|A|M|"), in the order H, D, W, M, Q, S, A. "areas": the members of its
                  row "geography" in gold.measure_dimensions, country to "country", wojewodztwo to "voivodeship", powiat
@@ -140,9 +141,11 @@ def main() -> int:
     cases.same(
         "S-EXPL-001-4",
         "a KPI stands on its measures, a draft has no line",
-        found=lambda: [one(KPI)[name] for name in ("kpi", "table", "firstYear", "lastYear", "block", "keys")],
+        found=lambda: [
+            one(KPI)[name] for name in ("kpi", "subject", "table", "firstYear", "lastYear", "block", "keys")
+        ],
         expected=[
-            *(True, "gold.fact_labour_market_annual", 2024, 2026, KPI),
+            *(True, "labour", "gold.fact_labour_market_annual", 2024, 2026, KPI),
             {RATE: {"publisher": "GUS", "unit": "percent", "checked": NEWEST}},
         ],
     )
