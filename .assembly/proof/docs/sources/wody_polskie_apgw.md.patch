@@ -1,0 +1,9 @@
+diff --git a/docs/sources/wody_polskie_apgw.md b/docs/sources/wody_polskie_apgw.md
+index c546ba31..6edc4e72 100644
+--- a/docs/sources/wody_polskie_apgw.md
++++ b/docs/sources/wody_polskie_apgw.md
+@@ -62,3 +62,3 @@ Gold, one row per Silver row, every Silver attribute as published; no observatio
+ `gold.wody_polskie_apgw_surface_water_body` (plan_cycle × JCWP code), `gold.wody_polskie_apgw_groundwater_body`
+-(plan_cycle × JCWPd code) and `gold.wody_polskie_apgw_planning_unit` (plan_cycle × unit kind × code: river basin
++(plan_cycle × JCWPd code) and `gold.dim_wody_polskie_apgw_planning_unit` (plan_cycle × unit kind × code: river basin
+ districts, water regions, RZGW areas). Territory: a surface water body gets `voivodeship_key` (TERC, mapped through

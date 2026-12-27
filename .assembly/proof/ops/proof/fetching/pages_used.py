@@ -12,7 +12,7 @@ What it relies on, in ingestion/to_landing/patterns/pages_used.py:
     the printed list     `python ingestion/to_landing/patterns/pages_used.py` prints "reads pages: <n>", then a line for
                          each name, "says no: <n>", then "<name>: <reason>" per line, and ends with 0
     the run              http.enforce(<source>) asks robots.txt before every request of a source in the first list.
-                         run.py no longer needs the mark; its check of the source files no longer asks for it either
+                         run.py calls it since OPER-039, and since OPER-038 no source needs the mark
     a closed address     raises Disallowed with "<address>: closed by robots.txt: use the owner's own download or
                          park the source"
 """
@@ -178,23 +178,12 @@ def unchecked() -> str:
     return f"{len(publisher.asked)} request"
 
 
-def no_mark() -> list[str]:
-    """The check of the source files without any mark."""
-    import run
-
-    config = run.load_config()
-    for declared in config["sources"].values():
-        declared.pop("reads_pages", None)
-    return [text for text in run.config_problems(config) if "reads_pages" in text]
-
-
 def main() -> int:
     """All scenarios of FETCH-005."""
     cases = Cases()
     one = "1 request for robots.txt, then the page"
     cases.same("S-FETCH-005-1", "zus_psz", found=first, expected=one)
     cases.same("S-FETCH-005-1", "a source without pages", found=unchecked, expected="1 request")
-    cases.same("S-FETCH-005-1", "no mark is asked for", found=no_mark, expected=[])
     cases.same("S-FETCH-005-2", "all sources", found=of_all, expected="2 lists, every source in at most one")
     names = ["by_code", "by_mark", "by_settings", "no_reason"]
     others = {"a_no_too": "no page at all", "says_no": "the page is a list for people only"}

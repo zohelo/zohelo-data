@@ -1,0 +1,11 @@
+diff --git a/docs/sources/companies_house.md b/docs/sources/companies_house.md
+index 537f68a7..594c7c04 100644
+--- a/docs/sources/companies_house.md
++++ b/docs/sources/companies_house.md
+@@ -42,4 +42,4 @@ checks it against Bronze and against the Gold model built from it.
+ 
+-Gold: `gold.company_uk_poland_origin` (entity table keyed `GB-COH:<company number>`; no KRS, NIP, REGON or LEI in
+-the file, so a join to GLEIF goes through GLEIF's own registration-authority fields, never by name) and
++Gold: the companies stand in the shared list `gold.dim_organisation`, with `GB-COH:<company number>` in
++`register_numbers` (no KRS, NIP, REGON or LEI in the file, so a join to GLEIF goes through GLEIF's own registration-authority fields, never by name) and
+ `gold_stage.build_companies_house` (monthly, geography GB, period = the month the snapshot closes):
