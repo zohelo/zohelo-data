@@ -7,9 +7,10 @@ also has to know:
     light_file()  Takes the rows of meta.catalogue_entry in the order of their keys. An entry is the row without "key"
                   and "written"; the names inside "details" stand beside the others, and a name whose value is "" is
                   left out. Nothing else is changed: numbers stay numbers, an empty list stays.
+                  "steps" are the pairs of meta.catalogue_link (from_name, to_name) in the order of the alphabet.
     main(now: str = "") -> int
-                  Reads the table with r2.catalog() and writes FILE as plain JSON (ensure_ascii=False, no blanks between
-                  the parts, ContentType "application/json") with r2.storage_client() to the bucket
+                  Reads both tables with r2.catalog() and writes FILE as plain JSON (ensure_ascii=False, no blanks
+                  between the parts, ContentType "application/json") with r2.storage_client() to the bucket
                   STORAGE_LAKEHOUSE_BUCKET_NAME (from ingestion.common import r2). "made" is now, the present time in
                   UTC when left out. The size is that of gzip.compress(...). It may be at most LIMIT = 1_000_000 bytes.
                   A larger file is written without the entries of the kind column, and
@@ -41,6 +42,8 @@ FILE = "06_published/portal/v1/catalogue.json"
 NOW = "2026-12-27T03:42:00Z"
 NAMES = ("key", "kind", "name", "name_en", "name_pl", "description", "state", "unit", "subject", "publisher", "link")
 NAMES += ("terms", "terms_link", "details", "written")
+STEPS = [["bronze.t", "silver.t"], ["silver.t", "gold.fact_prices_monthly"]]
+LINKS = [{"from_name": old, "to_name": new} for old, new in reversed(STEPS)]
 CHANCE = random.Random(5)  # the same words in every run
 
 
@@ -75,7 +78,11 @@ def rows(columns: int = 60, words: int = 5, sources: int = 1) -> list[dict[str, 
 def run(held: list[dict[str, str]], files: dict[str, Any] | None = None) -> tuple[int, str, Any]:
     """The step: its answer, what it prints and the files."""
     out = io.StringIO()
-    with bucket(files) as stored, tables({"meta.catalogue_entry": held}), contextlib.redirect_stdout(out):
+    with (
+        bucket(files) as stored,
+        tables({"meta.catalogue_entry": held, "meta.catalogue_link": LINKS}),
+        contextlib.redirect_stdout(out),
+    ):
         code = importlib.import_module("warehouse.catalogue.light_file").main(NOW)
     return code, out.getvalue(), stored
 
@@ -102,6 +109,7 @@ def main() -> int:
         body = files[FILE]
         file = json.loads(body)  # read as any program would, without ours
         whole_list = code == 0 and not said.count("::") and len(file["entries"]) == len(held) and file["made"] == NOW
+        whole_list = whole_list and file["steps"] == STEPS
         return "under 1 MB" if whole_list and len(gzip.compress(body)) < 1_000_000 else f"{code} {said} {file}"[:300]
 
     cases.same("S-CAT-005-1", "all entries", found=whole, expected="under 1 MB")
@@ -115,7 +123,9 @@ def main() -> int:
         "S-CAT-005-1",
         "the form of the file",
         found=lambda: importlib.import_module("warehouse.catalogue.light_file").light_file(
-            [row("source", "s0000", {"freshness": {"late_after_days": 21}}, description="x"), rows()[-1]], NOW
+            [row("source", "s0000", {"freshness": {"late_after_days": 21}}, description="x"), rows()[-1]],
+            [("silver.t", "gold.fact_prices_monthly"), ("bronze.t", "silver.t")],
+            NOW,
         ),
         expected={
             "made": NOW,
@@ -124,6 +134,7 @@ def main() -> int:
                 {"kind": "table", "name": "gold.fact_prices_monthly", "state": "good", "rows": 0, "sources": []}
                 | {"dates": {"data": "2026-11", "checked": "2026-12-24", "changed": "2026-12-17"}},
             ],
+            "steps": STEPS,
         },
     )
 
