@@ -22,11 +22,13 @@ import json
 from pathlib import Path
 import subprocess
 import time
+from typing import Any
 
 import yaml
 
 from ingestion.common.report import ANNOTATION_LIMIT, annotate, step_summary
 from warehouse import declared
+from warehouse.build_parts import places
 
 PROJECT = Path(__file__).resolve().parent
 _RETRY = yaml.safe_load((PROJECT / "warehouse.yaml").read_text())
@@ -56,6 +58,7 @@ def main(select: str = "", target: str = "prod", variables: dict | None = None) 
 
 
 def _main(select: str, target: str, variables: dict | None) -> int:
+    places.before_plan()
     selectors = [s.strip() for s in select.replace(",", " ").split() if s.strip()]
     if not selectors and target == "prod":
         return changed_only(target, variables)
@@ -85,11 +88,9 @@ def changed_only(target: str, variables: dict | None) -> int:
         annotate("error", "warehouse dbt build: stalled models, nothing built", _stalled(plan["stalled"]))
         return 1
     if not plan["select"]:
-        from warehouse import catalog as data_catalog
-
+        places.end({})
         # Descriptions, tests and metrics can change without a rebuild; the parse's manifest is current.
-        published = data_catalog.publish()
-        summary = {"target": target, "changed_only": {"rebuilt": 0, **_why(plan)}, "catalog": published}
+        summary = {"target": target, "changed_only": {"rebuilt": 0, **_why(plan)}}
         annotate("notice", "warehouse dbt build", summary)
         return 0
     # A plan of many models (a shared-code change rebuilds them all) takes the day's full-build slot, just before dbt
@@ -428,10 +429,32 @@ def build_once(
             summary["row_ceilings"] = {"above_twice": [], "errors": [f"{type(exc).__name__}: {str(exc)[:200]}"]}
         if summary["row_ceilings"]["above_twice"] and returncode == 0:
             returncode = 1
-    if returncode == 0 and target == "prod":
-        from warehouse import catalog
-
-        summary["catalog"] = catalog.publish()
+    manifest: dict[str, Any] = {}
+    manifest_path = PROJECT / "target" / "manifest.json"
+    if manifest_path.exists():
+        try:
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as fault:
+            print(f"[warning] manifest not read: {fault}")
+    nodes = manifest.get("nodes", {})
+    end_results: dict[str, str] = {}
+    for r in results:
+        uid = r["unique_id"]
+        if uid.startswith("test."):
+            continue
+        node = nodes.get(uid)
+        if node is None:
+            continue
+        table_name = f"{node.get('schema')}.{node.get('alias') or node.get('name')}"
+        status = r["status"]
+        if status == "success":
+            end_results[table_name] = "built"
+        elif status in FAILED:
+            end_results[table_name] = "failed"
+            places.table_failed(table_name, str(r.get("message", "")))
+        elif status == "skipped":
+            end_results[table_name] = "skipped"
+    places.end(end_results)
     level = "notice" if returncode == 0 else "error"
     ceilings = summary.get("row_ceilings") or {}
     if level == "notice" and (ceilings.get("over") or ceilings.get("unlisted") or ceilings.get("errors")):
