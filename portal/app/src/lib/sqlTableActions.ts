@@ -22,6 +22,14 @@ export function setSqlRelationDragData(dataTransfer: DataTransfer, relation: str
   dataTransfer.setData("text/plain", relation);
 }
 
-export function selectAllFromRelation(relation: string): string {
-  return `SELECT * FROM ${relation} LIMIT 100;`;
+export function selectAllFromRelation(relation: string, total?: number | null): string {
+  let prefix = "-- First 100 rows, total not known";
+  if (typeof total === "number" && !Number.isNaN(total)) {
+    if (total <= 100) {
+      prefix = `-- All ${total} rows`;
+    } else {
+      prefix = `-- First 100 of ${total.toLocaleString("en-US")} rows`;
+    }
+  }
+  return `${prefix}\nSELECT * FROM ${relation} LIMIT 100;`;
 }

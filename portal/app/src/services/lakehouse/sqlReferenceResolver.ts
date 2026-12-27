@@ -116,3 +116,12 @@ export const resolvePublishedTableReferences = async (
 
   return [...selected.values()];
 };
+
+export const publishedRowCount = (relation: string, tables: readonly { layer: string; table_name: string; row_count?: number }[]): number | null => {
+  const match = relation.match(/^"([^"]+)"\."([^"]+)"$/);
+  if (!match) return null;
+  const [, layer, tableName] = match;
+  const found = tables.find((t) => t.layer === layer && t.table_name === tableName);
+  if (!found || typeof found.row_count !== "number") return null;
+  return found.row_count;
+};
