@@ -5,7 +5,7 @@ What the scenario checks of the screens share. It stands directly in the folder 
 
   mount({ page, entry, files, answers, now, stopped, width, height, standIns, extra, visit })
       builds one page, or the program text `entry`, and opens it in Chromium on this machine. The frame around it and the
-      workspace of /sql are left out. A part of the shell that is not written yet gets a stand-in with its agreed name (.assembly/agreed/).
+      other pages are left out. A part of the shell that is not written yet gets a stand-in with its agreed name (.assembly/agreed/).
   portal({ files, answers, now, width, height, visit, engine, env })
       builds the whole portal the way it is put online and opens it.
 
@@ -62,6 +62,9 @@ export class Cases {
     console.log(`${right ? "ok" : "FAILED"} ${scenario} ${words}`);
     if (!right) console.log(`  expected ${JSON.stringify(expected)}, found ${JSON.stringify(value)}`);
   }
+
+  /** Closes what is open. */
+  close = () => closeAll();
 
   /** Prints the count, closes what is open and ends the check. */
   async end() {
@@ -143,23 +146,29 @@ export const standIns = {
     export default ({ what, progress, onStop }) => <div role="status">{what}{progress === undefined ? "" : " " + Math.round(progress * 100) + " percent"}
       {onStop && <button onClick={onStop}>Stop</button>}</div>;`,
   "shell/pages.ts": `export const pages = []; export const mainPlaces = [];`,
+  "catalogue/origin/Origin.tsx": `export default ({ name }) => <p>{"Origin of " + name}</p>;`,
   "explorer/Frame.tsx": `export default ({ children }) => <div>{children}</div>;`,
 };
 
 const PROGRAM = [".tsx", ".ts", "/index.ts"];
 /** Gives the stand-in for a file below src that does not exist yet. */
-const pretend = (texts, src, workspace) => ({
+const pretend = (texts, src, only) => ({
   name: "stand-ins",
   enforce: "pre",
   resolveId(name, from) {
     const base = name.startsWith("@/") ? join(src, name.slice(2)) : name.startsWith(".") && from ? join(dirname(from.split("?")[0]), name) : name;
     if (!base.startsWith(src)) return undefined;
-    if (!workspace && base === join(src, "pages/Home")) return `${base}.tsx?left-out`;
+    if (only && base === join(src, "pages/Home")) return `${base}.tsx?left-out`;
     const paths = ["", ...PROGRAM].map((ending) => base + ending);
     if (paths.some((p) => existsSync(p) && statSync(p).isFile())) return undefined;
     return paths.find((p) => texts[relative(src, p)] !== undefined);
   },
-  load: (id) => id.endsWith("?left-out") ? "export default () => null;" : (existsSync(id) ? undefined : texts[relative(src, id)]),
+  load(id) {
+    if (id.endsWith("?left-out")) return "export default () => null;";
+    // Of the other pages only the address and the name are needed, for the list of pages.
+    if (only && id.endsWith("/page.tsx") && !only.includes(relative(src, id)) && existsSync(id)) return `export const page = ${/export const page\b[^=]*=\s*(\{[\s\S]*?\})/.exec(readFileSync(id, "utf8"))?.[1] ?? "{}"}; export default () => null;`;
+    return existsSync(id) ? undefined : texts[relative(src, id)];
+  },
 });
 
 /** A copy of the portal with more files below src, for what is found by its place. */
@@ -196,7 +205,7 @@ createRoot(document.getElementById("root")!).render(
 );`;
 
 /** Builds a page or a program text into a folder of its own. */
-async function bundle(entry, texts, extra, workspace) {
+async function bundle(entry, texts, extra, only) {
   await ready();
   const app = extra ? copyWith(extra) : APP.replace(/\/$/, "");
   const src = join(app, "src");
@@ -211,7 +220,7 @@ async function bundle(entry, texts, extra, workspace) {
       logLevel: "silent",
       publicDir: false,
       resolve: { alias: { "@": src } },
-      plugins: [pretend({ ...texts, "proof-entry.tsx": `import "@/index.css";\n${entry}` }, src, workspace), tailwind()],
+      plugins: [pretend({ ...texts, "proof-entry.tsx": `import "@/index.css";\n${entry}` }, src, only), tailwind()],
       define: DEFINE,
       esbuild: { jsx: "automatic" },
       build: { outDir: out, emptyOutDir: true, minify: false, target: "esnext", assetsInlineLimit: 0, reportCompressedSize: false, rollupOptions: { input: { screen: join(src, "proof-entry.tsx") }, output: { entryFileNames: "screen.js" } } },
@@ -434,7 +443,7 @@ export async function open(server, { visit = "/", now, stopped, width = 1280, he
 /** One page of the portal, or the program text `entry`, without the frame around it. */
 export async function mount({ page, entry, files, landing, env, answers, standIns: more = {}, extra, ...how }) {
   if (page && !existsSync(join(APP, page))) throw new Error(`portal/app/${page} is missing`);
-  const out = await bundle(entry ?? entryOf(page), { ...standIns, ...more }, extra, !page);
+  const out = await bundle(entry ?? entryOf(page), { ...standIns, ...more }, extra, page && [page.replace(/^src\//, ""), ...Object.keys(extra ?? {})]);
   const again = async (other = {}) => open(await serve(out, { files: other.files ?? files, landing: other.landing ?? landing, env: other.env ?? env }, other.answers ?? answers), { ...how, ...other });
   return Object.assign(await again(), { again });
 }
