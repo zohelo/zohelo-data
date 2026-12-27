@@ -1,0 +1,480 @@
+"""The series and newest values of a KPI in the second form.
+
+Moved here from warehouse/publish_v2.py by PUBL-002.
+Holds, unchanged: SHOWN, DAILY, FLAGS, MEAN_DIGITS, v2_kpis, dimension_key, _measure_lookup, _like, _PATTERNS, _GEO,
+_UNPLACED, gold_rows, _breakdown, _series_frequency, kpi_cells, period_frequency, series_json, series_periods,
+source_order, year_ago, latest_values, gold_index, compare_series, compare_latest, _in_gold.
+"""
+
+from __future__ import annotations
+
+from collections import defaultdict
+import json
+import math
+import re
+from typing import Any
+
+import duckdb
+import pyarrow as pa
+
+from warehouse.publish import licensed_sources, period_label, seed
+
+SHOWN = ("M", "Q", "A")  # frequencies a v2 KPI or series can have, finest first
+
+DAILY = ("D", "B")  # published as the monthly mean (frequency M)
+
+# gold.dim_observation_status → v2 flag letter (SDMX/Eurostat letters); other statuses carry no flag.
+FLAGS = {
+    "provisional": "p",
+    "estimated": "e",
+    "break": "b",
+    "forecast": "f",
+    "low_reliability": "u",
+    "definition_differs": "d",
+    "not_significant": "n",
+    "confidential": "c",
+}
+
+MEAN_DIGITS = 6  # monthly means of daily values are rounded to this many decimals
+
+
+def v2_kpis(
+    kpis: list[dict[str, str]], v2map: list[dict[str, str]], licensed: set[str] | None = None
+) -> list[dict[str, Any]]:
+    """The v2 KPI candidates: one entry per v2 key with one concept and at least one ready source that is licensed
+    (``licensed``: source_keys of publish.licensed_sources; None = the seeds' own), with those sources and the
+    measure patterns of each; the concept's status (draft or published) does not gate v2 (O37). Whether a candidate
+    has Gold series is decided by ``build``. Pure apart from reading the source and licence seeds when ``licensed``
+    is None. ValueError when a v2 key has several concepts or differing frequency, aggregation or polarity across
+    its rows."""
+    if licensed is None:
+        licensed = licensed_sources(seed("source"), seed("licence"))
+    by_concept = {k["kpi_key"]: k for k in kpis}
+    rows_by_key: dict[str, list[dict[str, str]]] = defaultdict(list)
+    for row in v2map:
+        rows_by_key[row["v2_key"]].append(row)
+    entries = []
+    for key, rows in sorted(rows_by_key.items()):
+        concepts = {r["concept_key"] for r in rows if r["concept_key"]}
+        if len(concepts) > 1:
+            raise ValueError(f"kpi_v2_map: {key} has several concepts {sorted(concepts)}")
+        if not concepts:
+            continue
+        concept = concepts.pop()
+        kpi = by_concept[concept]
+        fixed = {}
+        for field in ("frequency", "aggregation", "polarity"):
+            values = {r[field] for r in rows}
+            if len(values) != 1:
+                raise ValueError(f"kpi_v2_map: {key} has several {field} values {sorted(values)}")
+            fixed[field] = values.pop()
+        if fixed["frequency"] not in SHOWN:
+            raise ValueError(f"kpi_v2_map: {key} frequency {fixed['frequency']} is not one of {SHOWN}")
+        ready = [
+            r for r in rows if r["status"] == "ready" and r["concept_key"] == concept and r["source_key"] in licensed
+        ]
+        if not ready:  # needs-block / needs-source only, or no licensed source: nothing to publish
+            continue
+        sources = {r["source_key"]: [p for p in r["measure_key_pattern"].split(";") if p] for r in ready}
+        # A non-geographic row (Gold `_Z`, e.g. the NBP rates against the zloty) belongs to the one geography the
+        # map names for its source, when it names exactly one.
+        unplaced = {
+            r["source_key"]: r["geographies"] for r in ready if r["geographies"] and ";" not in r["geographies"]
+        }
+        entries.append(
+            {"kpi_key": key, "concept": concept, "kpi": kpi, "sources": sources, "unplaced": unplaced, **fixed}
+        )
+    return entries
+
+
+def dimension_key(source_system: str, raw: str, aliases: dict[tuple[str, str], str]) -> str:
+    """A breakdown key of breakdown_json as a v2 dimension key: dimension_alias.csv, else lower case with every
+    other character than [a-z0-9_] as '_' (as v1 series.parquet)."""
+    alias = aliases.get((source_system, raw))
+    if alias:
+        return alias
+    return "".join(c if c in "abcdefghijklmnopqrstuvwxyz0123456789_" else "_" for c in raw.lower())
+
+
+def _measure_lookup(measures: list[dict[str, str]], concept: str, unit_key: str):
+    """(source, measure_key) → (priority, unit_key) of the best kpi_measure.csv row of the concept matching the
+    measure (999 and the KPI's unit when none), as v1 kpi_latest."""
+    own = [m for m in measures if m["kpi_key"] == concept]
+    cache: dict[tuple[str, str], tuple[int, str]] = {}
+
+    def lookup(source: str, measure_key: str) -> tuple[int, str]:
+        if (source, measure_key) not in cache:
+            best: tuple[int, str] | None = None
+            for m in own:
+                if m["source_system"] == source and _like(measure_key, m["measure_key_pattern"]):
+                    candidate = (int(m["priority"]), m.get("unit_key") or unit_key)
+                    best = candidate if best is None or candidate[0] < best[0] else best
+            cache[(source, measure_key)] = best or (999, unit_key)
+        return cache[(source, measure_key)]
+
+    return lookup
+
+
+def _like(value: str, pattern: str) -> bool:
+    """SQL LIKE (``%`` any characters, ``_`` one character, case-sensitive) as DuckDB evaluates it."""
+    regex = "".join(".*" if c == "%" else "." if c == "_" else re.escape(c) for c in pattern)
+    return re.fullmatch(regex, value, flags=re.DOTALL) is not None
+
+
+def gold_rows(metrics: pa.Table, entry: dict[str, Any], geo: dict[str, str]) -> list[dict[str, Any]]:
+    """The KPI rows of a concept (warehouse/kpi.py) that can reach v2: a value, a v2 geography, a ready source of
+    the map and a measure matching that source's patterns, at a v2 frequency (M, Q, A, or daily for the monthly mean).
+    Rows of every frequency are read: a source without the shown frequency gets a series of its own (O31)."""
+    patterns = [(s, p) for s, ps in entry["sources"].items() for p in ps]
+    frequencies = [*SHOWN, *DAILY]
+    con = duckdb.connect()
+    con.register("metrics", metrics)
+    con.register(
+        "patterns",
+        pa.table({"source": [s for s, _ in patterns], "pattern": [p for _, p in patterns]}, schema=_PATTERNS),
+    )
+    con.register("geo", pa.table({"gold_key": list(geo), "v2_key": list(geo.values())}, schema=_GEO))
+    unplaced = entry.get("unplaced", {})
+    con.register("unplaced", pa.table({"source": list(unplaced), "v2_key": list(unplaced.values())}, schema=_UNPLACED))
+    rows = con.execute(
+        """
+        select distinct m.source_system, m.measure_key, m.geography_key, coalesce(g.v2_key, u.v2_key) as v2_key,
+            m.date_key, m.frequency, cast(m.value as double) as value, m.observation_status_key, m.breakdown_json
+        from metrics m
+        left join geo g on m.geography_key = g.gold_key
+        left join unplaced u on m.geography_key = '_Z' and m.source_system = u.source
+        where m.value is not null and m.frequency in (select unnest(?))
+            and coalesce(g.v2_key, u.v2_key) in (select v2_key from geo)
+            and exists (select 1 from patterns p where p.source = m.source_system and m.measure_key like p.pattern)
+        order by all
+        """,
+        [frequencies],
+    ).fetchall()
+    columns = ["source", "measure", "gold_geo", "geography", "date_key", "frequency", "value", "status", "breakdown"]
+    return [dict(zip(columns, r, strict=True)) for r in rows]
+
+
+_PATTERNS = pa.schema([("source", pa.string()), ("pattern", pa.string())])
+
+_GEO = pa.schema([("gold_key", pa.string()), ("v2_key", pa.string())])
+
+_UNPLACED = pa.schema([("source", pa.string()), ("v2_key", pa.string())])
+
+
+def _breakdown(row: dict[str, Any], aliases: dict[tuple[str, str], str]) -> dict[str, str]:
+    raw = json.loads(row["breakdown"]) if row["breakdown"] else {}
+    return {dimension_key(row["source"], k, aliases): str(v) for k, v in raw.items() if v is not None}
+
+
+def _series_frequency(row: dict[str, Any]) -> str:
+    """The v2 frequency a gold row feeds: its own, daily rows as M (the monthly mean)."""
+    return "M" if row["frequency"] in DAILY else row["frequency"]
+
+
+def kpi_cells(
+    rows: list[dict[str, Any]],
+    curated: dict[str, set[str]],
+    aliases: dict[tuple[str, str], str],
+) -> tuple[list[dict[str, Any]], list[str]]:
+    """Cells (source, geography, members, measure, period → value and flags) of one v2 KPI from its gold rows, and
+    the KPI's dimension keys; pure.
+
+    The KPI rows hold total series, so a breakdown key is a dimension only where it splits the rows of one measure
+    at one frequency (daily counting as M; more than one value, a missing key counting as '_T'), e.g. the currency
+    of the NBP rates; a key that differs only between frequencies (seasonally adjusted quarterly, unadjusted annual
+    rows) is not a dimension, so rows of another frequency never change the shown series. Where kpi_member.csv
+    lists members of a dimension, rows of other members are dropped. A dimension left with one value is not a
+    dimension (members {}). Daily rows become the monthly mean per series."""
+    parsed = [(row, _breakdown(row, aliases), _series_frequency(row)) for row in rows]
+    keys_by_measure: dict[tuple[str, str], set[str]] = defaultdict(set)
+    for row, breakdown, frequency in parsed:
+        keys_by_measure[(row["measure"], frequency)].update(breakdown)
+    values_by_measure: dict[tuple[str, str, str], set[str]] = defaultdict(set)
+    for row, breakdown, frequency in parsed:
+        for key in keys_by_measure[(row["measure"], frequency)]:
+            values_by_measure[(row["measure"], frequency, key)].add(breakdown.get(key, "_T"))
+    split = {(m, f, k) for (m, f, k), values in values_by_measure.items() if len(values) > 1}
+    kept = []
+    for row, breakdown, frequency in parsed:
+        members = {k: breakdown.get(k, "_T") for (m, f, k) in split if (m, f) == (row["measure"], frequency)}
+        if any(k in breakdown and breakdown[k] not in allowed for k, allowed in curated.items()):
+            continue
+        if any(k in members and members[k] not in allowed for k, allowed in curated.items()):
+            continue
+        kept.append((row, members))
+    distinct: dict[str, set[str]] = defaultdict(set)
+    for _, members in kept:
+        for k, v in members.items():
+            distinct[k].add(v)
+    dims = sorted(k for k, values in distinct.items() if len(values) > 1)
+    grouped: dict[tuple, list[tuple[float, str | None]]] = defaultdict(list)
+    for row, members in kept:
+        shown = {k: v for k, v in members.items() if k in dims and v != "_T"}
+        frequency = _series_frequency(row)
+        key = (
+            row["source"],
+            row["geography"],
+            tuple(sorted(shown.items())),
+            row["measure"],
+            period_label(row["date_key"], frequency),
+            row["frequency"] in DAILY,
+        )
+        grouped[key].append((row["value"], FLAGS.get(row["status"] or "")))
+    cells = []
+    for (source, geography, members, measure, period, daily), items in grouped.items():
+        flags = {f for _, f in items if f}
+        values = [v for v, _ in items]
+        cells.append(
+            {
+                "source": source,
+                "geography": geography,
+                "members": members,
+                "measure": measure,
+                "frequency": "M" if daily else period_frequency(period),
+                "period": period,
+                "values": [round(sum(values) / len(values), MEAN_DIGITS)] if daily else values,
+                "flags": "".join(sorted(flags)),
+            }
+        )
+    return cells, dims
+
+
+def period_frequency(period: str) -> str:
+    """'2025' → A, '2025-Q3' → Q, '2025-09' → M."""
+    return "A" if len(period) == 4 else "Q" if "Q" in period else "M"
+
+
+def series_json(
+    entry: dict[str, Any],
+    cells: list[dict[str, Any]],
+    measures: list[dict[str, str]],
+    geo_order: dict[str, int],
+) -> tuple[dict[str, Any], list[str]]:
+    """kpi/<kpi_key>/series.json of one v2 KPI from its cells, and the problems found (a period with two different
+    values in one series); pure. One series per geography × source × members: the KPI's shown frequency when that
+    series has it, else the finest other frequency it has (then the series carries its own ``frequency`` and follows
+    ``periods_by_frequency``); within that frequency the measure with the best kpi_measure.csv priority, then the
+    lowest measure key; its unit is the measure's unit, else the KPI's."""
+    unit_key = entry["kpi"]["unit_key"]
+    shown_frequency = entry["frequency"]
+    lookup = _measure_lookup(measures, entry["concept"], unit_key)
+    order = source_order(entry, measures)
+    rank = {f: (f != shown_frequency, SHOWN.index(f)) for f in SHOWN}
+    frequency_of: dict[tuple, str] = {}
+    for c in cells:
+        series_key = (c["source"], c["geography"], c["members"])
+        current = frequency_of.get(series_key)
+        if current is None or rank[c["frequency"]] < rank[current]:
+            frequency_of[series_key] = c["frequency"]
+    chosen: dict[tuple, str] = {}
+    for c in cells:
+        series_key = (c["source"], c["geography"], c["members"])
+        if c["frequency"] != frequency_of[series_key]:
+            continue
+        current = chosen.get(series_key)
+        candidate = (lookup(c["source"], c["measure"])[0], c["measure"])
+        if current is None or candidate < (lookup(c["source"], current)[0], current):
+            chosen[series_key] = c["measure"]
+    problems = []
+    data: dict[tuple, dict[str, tuple[float, str]]] = defaultdict(dict)
+    for c in cells:
+        series_key = (c["source"], c["geography"], c["members"])
+        if c["frequency"] != frequency_of[series_key] or chosen[series_key] != c["measure"]:
+            continue
+        distinct = sorted(set(c["values"]))
+        if len(distinct) > 1:
+            problems.append(
+                f"{entry['kpi_key']} {c['source']} {c['geography']} {dict(c['members'])} {c['period']}: "
+                f"several values {distinct[:3]}"
+            )
+            continue
+        data[series_key][c["period"]] = (distinct[0], c["flags"])
+    axes: dict[str, set[str]] = defaultdict(set)
+    for series_key, values in data.items():
+        axes[frequency_of[series_key]].update(values)
+    axis = {f: sorted(periods) for f, periods in axes.items()}
+    series = []
+    for series_key in sorted(data, key=lambda k: (geo_order[k[1]], order.index(k[0]), k[2])):
+        source, geography, members = series_key
+        frequency = frequency_of[series_key]
+        periods = axis[frequency]
+        values = data[series_key]
+        entry_series: dict[str, Any] = {
+            "geography": geography,
+            "source_key": source,
+            "unit_key": lookup(source, chosen[series_key])[1],
+            "members": dict(members),
+        }
+        if frequency != shown_frequency:
+            entry_series["frequency"] = frequency
+        entry_series["values"] = [values[p][0] if p in values else None for p in periods]
+        flags = {p: values[p][1] for p in periods if p in values and values[p][1]}
+        if flags:
+            entry_series["flags"] = flags
+        series.append(entry_series)
+    doc: dict[str, Any] = {
+        "kpi_key": entry["kpi_key"],
+        "frequency": shown_frequency,
+        "unit_key": unit_key,
+        "periods": axis.get(shown_frequency, []),
+    }
+    others = {f: axis[f] for f in SHOWN if f in axis and f != shown_frequency}
+    if others:
+        doc["periods_by_frequency"] = others
+    doc["series"] = series
+    return doc, problems
+
+
+def series_periods(doc: dict[str, Any], series: dict[str, Any]) -> list[str]:
+    """The periods a series' values follow: ``periods_by_frequency`` of its own ``frequency``, else ``periods``."""
+    if "frequency" in series:
+        return doc.get("periods_by_frequency", {}).get(series["frequency"], [])
+    return doc["periods"]
+
+
+def source_order(entry: dict[str, Any], measures: list[dict[str, str]]) -> list[str]:
+    """The v2 KPI's ready sources, preferred first: best kpi_measure.csv priority of the concept, then map order."""
+    priority = {}
+    for m in measures:
+        if m["kpi_key"] == entry["concept"]:
+            priority[m["source_system"]] = min(priority.get(m["source_system"], 999), int(m["priority"]))
+    sources = list(entry["sources"])
+    return sorted(sources, key=lambda s: (priority.get(s, 999), sources.index(s)))
+
+
+def year_ago(period: str, frequency: str) -> str | None:
+    """The same period a year earlier ('2025-09' → '2024-09', '2025-Q3' → '2024-Q3'); None for annual."""
+    if frequency == "A":
+        return None
+    return f"{int(period[:4]) - 1}{period[4:]}"
+
+
+def latest_values(
+    series_doc: dict[str, Any],
+    sources: list[str],
+    checked_at: dict[str, str],
+    generated_at: str,
+    daily: frozenset[tuple[str, str]] = frozenset(),
+) -> list[dict[str, Any]]:
+    """latest.json values[] of one v2 KPI: per geography (totals only) the preferred source with data, its newest
+    period and value, the period before with data, the value a year earlier (M and Q) and flags; pure. Only series
+    of the shown frequency count (a series with its own ``frequency`` never reaches latest.json): a geography
+    without a shown-frequency value of its preferred source falls back to the next source that has one, else has no
+    entry. A series fed by daily rows (``daily``: source × geography) skips the month of generated_at, whose mean
+    is still incomplete; series.json keeps it."""
+    periods = series_doc["periods"]
+    current = generated_at[:7]
+
+    def filled_of(s: dict[str, Any]) -> list[int]:
+        partial = (s["source_key"], s["geography"]) in daily
+        # Only monthly periods compare with the month of generated_at: as text '2026-Q1' >= '2026-11' (#2728).
+        return [
+            i
+            for i, v in enumerate(s["values"])
+            if v is not None and not (partial and period_frequency(periods[i]) == "M" and periods[i] >= current)
+        ]
+
+    index = {p: i for i, p in enumerate(periods)}
+    totals = [s for s in series_doc["series"] if not s["members"] and "frequency" not in s]
+    result = []
+    for geography in dict.fromkeys(s["geography"] for s in totals):
+        candidates = [s for s in totals if s["geography"] == geography and filled_of(s)]
+        if not candidates:
+            continue
+        shown = min(candidates, key=lambda s: sources.index(s["source_key"]))
+        filled = filled_of(shown)
+        last = filled[-1]
+        previous = filled[-2] if len(filled) > 1 else None
+        ago = year_ago(periods[last], series_doc["frequency"])
+        flags = (shown.get("flags") or {}).get(periods[last], "")
+        result.append(
+            {
+                "kpi_key": series_doc["kpi_key"],
+                "geography": geography,
+                "source_key": shown["source_key"],
+                "unit_key": shown["unit_key"],
+                "period": periods[last],
+                "value": shown["values"][last],
+                "previous_period": periods[previous] if previous is not None else None,
+                "previous_value": shown["values"][previous] if previous is not None else None,
+                "year_ago_value": shown["values"][index[ago]] if ago in index else None,
+                "flags": list(flags),
+                "checked_at": checked_at.get(shown["source_key"], generated_at),
+            }
+        )
+    return result
+
+
+def gold_index(
+    rows: list[dict[str, Any]], aliases: dict[tuple[str, str], str]
+) -> dict[tuple[str, str, str], list[tuple[dict[str, str], float]]]:
+    """Read-back index straight from the gold rows: (source, v2 geography, period) → (breakdown, value) pairs, daily
+    rows as the mean of each month per measure, geography and breakdown."""
+    index: dict[tuple[str, str, str], list[tuple[dict[str, str], float]]] = defaultdict(list)
+    days: dict[tuple, list[float]] = defaultdict(list)
+    for row in rows:
+        breakdown = _breakdown(row, aliases)
+        if row["frequency"] in DAILY:
+            month = row["date_key"].strftime("%Y-%m")
+            frozen = tuple(sorted(breakdown.items()))
+            days[(row["source"], row["geography"], month, row["measure"], row["gold_geo"], frozen)].append(row["value"])
+            continue
+        period = period_label(row["date_key"], row["frequency"])
+        index[(row["source"], row["geography"], period)].append((breakdown, row["value"]))
+    for (source, geography, month, _, _, frozen), values in days.items():
+        index[(source, geography, month)].append((dict(frozen), sum(values) / len(values)))
+    return index
+
+
+def compare_series(
+    doc: dict[str, Any], index: dict[tuple[str, str, str], list], curated: dict[str, set[str]]
+) -> list[str]:
+    """Numbers of series.json that are not in Gold for their source, geography, period and members (each series on
+    its own periods: ``periods``, or ``periods_by_frequency`` of its ``frequency``); pure."""
+    problems = []
+    for s in doc["series"]:
+        periods = series_periods(doc, s)
+        if len(periods) != len(s["values"]):
+            problems.append(
+                f"{doc['kpi_key']} {s['source_key']} {s['geography']} {s['members']}: {len(s['values'])} values for "
+                f"{len(periods)} periods of frequency {s.get('frequency', doc['frequency'])}"
+            )
+            continue
+        for period, value in zip(periods, s["values"], strict=True):
+            if value is not None and not _in_gold(
+                index, s["source_key"], s["geography"], period, s["members"], value, curated
+            ):
+                problems.append(
+                    f"{doc['kpi_key']} {s['source_key']} {s['geography']} {s['members']} {period}: {value} not in Gold"
+                )
+    return problems
+
+
+def compare_latest(
+    latest: dict[str, Any], indexes: dict[str, dict], curated: dict[str, dict[str, set[str]]], frequency: dict[str, str]
+) -> list[str]:
+    """Values, previous values and year-ago values of latest.json that are not in Gold; pure."""
+    problems = []
+    for v in latest["values"]:
+        index = indexes[v["kpi_key"]]
+        pairs = [(v["period"], v["value"]), (v["previous_period"], v["previous_value"])]
+        pairs.append((year_ago(v["period"], frequency[v["kpi_key"]]), v["year_ago_value"]))
+        for period, value in pairs:
+            if value is None:
+                continue
+            if not _in_gold(index, v["source_key"], v["geography"], period, {}, value, curated[v["kpi_key"]]):
+                problems.append(
+                    f"latest {v['kpi_key']} {v['source_key']} {v['geography']} {period}: {value} not in Gold"
+                )
+    return problems
+
+
+def _in_gold(index, source, geography, period, members, value, curated) -> bool:
+    for breakdown, gold_value in index.get((source, geography, period), []):
+        if any(breakdown.get(k, "_T") != m for k, m in members.items()):
+            continue
+        if any(k in breakdown and breakdown[k] not in allowed for k, allowed in curated.items()):
+            continue
+        if math.isclose(gold_value, value, rel_tol=1e-9, abs_tol=10**-MEAN_DIGITS):
+            return True
+    return False
