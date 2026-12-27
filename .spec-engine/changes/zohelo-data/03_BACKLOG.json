@@ -73,9 +73,9 @@
   },
   {
    "ticket_id": "SRC-002",
-   "title": "The two values for all approved sources",
+   "title": "A script proposes the two values for approved sources",
    "release": 1,
-   "objective": "A script proposes both values for every approved source from the dates of its original files, and they are written into one settings file that belongs to the entries, by their number.",
+   "objective": "\"python -m ingestion.common.rhythm --propose\" goes through the approved entries and proposes both values from the dates of the original files, one line per entry in the form of ingestion/common/rhythm.yaml, which belongs to the entries by their number. The rule: the rhythm is the first word of the list in rhythm.py, from short to long, whose days are at least the middle gap between two dates; the silence is one and a half times the middle gap, rounded down to whole 5 days, but never less than the longest gap or the days of the rhythm. The dates come from landing_objects of ingestion/common/r2.py; \"--dates FILE\" takes them from a file instead, so that the check needs no storage. entries() of register.py adds the two values of rhythm.yaml to an entry that has none. The function check_pull_request of rhythm.py gives back the faults of all approved entries, and none while rhythm.yaml has no line. The file begins with a comment about its form and without a line; the values are not part of this issue, SRC-009 brings them.",
    "module": "Source register",
    "feature": "One entry per candidate source",
    "requirements": [
@@ -86,6 +86,7 @@
    ],
    "target_files": [
     "ingestion/common/rhythm.py",
+    "ingestion/common/register.py",
     "ingestion/common/rhythm.yaml",
     "ops/proof/register/rhythm_all.py"
    ],
@@ -94,7 +95,7 @@
     "ops/proof/register/rhythm_all.py"
    ],
    "read": [
-    "ingestion/common/scheduler.py"
+    "ingestion/common/r2.py"
    ],
    "uses": [
     "tool: python",
@@ -108,32 +109,114 @@
      "then": "it proposes monthly and 45 days",
      "examples": [
       {
-       "input": "gaps 29, 31, 30, 32",
-       "result": "monthly, 45"
+       "input": "PLS-001, gaps 29, 31, 30, 32",
+       "result": "PLS-001: {releases: monthly, longest_silence_days: 45}"
       }
      ]
     },
     {
      "id": "S-SRC-002-2",
-     "given": "a source with fewer than 3 new files",
+     "given": "a source of working days with a weekend between",
      "when": "the script runs",
-     "then": "it takes the written rhythm of the publisher and marks it as not measured",
+     "then": "the silence is not shorter than the longest gap",
      "examples": [
       {
-       "input": "1 file",
-       "result": "\"yearly, 400, not measured\""
+       "input": "PLS-002, gaps 1, 1, 1, 1, 3",
+       "result": "PLS-002: {releases: daily, longest_silence_days: 3}"
       }
      ]
     },
     {
      "id": "S-SRC-002-3",
-     "given": "all approved sources",
-     "when": "the check runs",
-     "then": "none lacks the two values",
+     "given": "a source with fewer than 3 dates",
+     "when": "the script runs",
+     "then": "nothing is proposed and the words of the entry about its updates are shown",
      "examples": [
       {
-       "input": "approved entries",
-       "result": "0 missing"
+       "input": "PLS-003, 1 date, updates: Once a year in June.",
+       "result": "# PLS-003: not measured, 1 date. Once a year in June."
+      }
+     ]
+    },
+    {
+     "id": "S-SRC-002-4",
+     "given": "an approved entry without the two values and a line for it in rhythm.yaml",
+     "when": "the register is read",
+     "then": "the entry has the values of that line",
+     "examples": [
+      {
+       "input": "PLS-001: {releases: monthly, longest_silence_days: 45}",
+       "result": "PLS-001 {\"releases\":\"monthly\",\"silence\":45}"
+      }
+     ]
+    },
+    {
+     "id": "S-SRC-002-5",
+     "given": "a rhythm.yaml without a line, and one with lines that lacks an approved entry",
+     "when": "check_pull_request is asked",
+     "then": "the first has no fault, the second names the entry",
+     "examples": [
+      {
+       "input": "0 lines",
+       "result": "0 faults"
+      },
+      {
+       "input": "rhythm.yaml without PLS-004",
+       "result": "PLS-004: releases; PLS-004: longest_silence_days"
+      }
+     ]
+    }
+   ],
+   "remove": [],
+   "divide": [],
+   "started_by": []
+  },
+  {
+   "ticket_id": "SRC-009",
+   "title": "The two values of all approved sources are written down",
+   "release": 1,
+   "objective": "ingestion/common/rhythm.yaml holds both values for every approved source. This issue is not for the coder: the architect starts the script of SRC-002 in a run that may read the storage, compares each proposal with what the publisher says about its updates, and writes the values for sources that could not be measured, each of these with the address of the page that says so.",
+   "module": "Source register",
+   "feature": "One entry per candidate source",
+   "requirements": [
+    "REG-02"
+   ],
+   "depends_on": [
+    "SRC-002"
+   ],
+   "target_files": [
+    "ingestion/common/rhythm.yaml"
+   ],
+   "new_files": [],
+   "read": [
+    "ingestion/common/rhythm.py",
+    "ingestion/common/register.py"
+   ],
+   "uses": [
+    "format: yaml"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-SRC-009-1",
+     "given": "all approved entries of the register",
+     "when": "\"python -m ingestion.common.register --check\" runs",
+     "then": "none lacks a value",
+     "examples": [
+      {
+       "input": "172 approved entries",
+       "result": "172 approved entries, 0 refused"
+      }
+     ]
+    },
+    {
+     "id": "S-SRC-009-2",
+     "given": "a value that was not measured",
+     "when": "the file is read",
+     "then": "the line above it names the page of the publisher",
+     "examples": [
+      {
+       "input": "PLS-003, not measured",
+       "result": "# https:// address, then the line of PLS-003"
       }
      ]
     }
@@ -3100,7 +3183,7 @@
    ],
    "depends_on": [
     "OPER-015",
-    "SRC-001",
+    "SRC-009",
     "QUAL-001"
    ],
    "target_files": [
@@ -6689,7 +6772,7 @@
      "examples": [
       {
        "input": "148 good",
-       "result": "that sentence"
+       "result": "\"Everything is all right. Nothing waits for you.\""
       }
      ]
     },
@@ -6954,7 +7037,7 @@
      "examples": [
       {
        "input": "18,000,000 rows",
-       "result": "100 rows and that line"
+       "result": "100 rows, \"First 100 of 18,000,000 rows\""
       }
      ]
     },
@@ -6978,7 +7061,7 @@
      "examples": [
       {
        "input": "no count",
-       "result": "that line"
+       "result": "\"First 100 rows, total not known\""
       }
      ]
     }
@@ -12623,7 +12706,7 @@
      "then": "it is linked to cpi_annual_rate",
      "examples": [
       {
-       "input": "GUS, that title",
+       "input": "GUS, \"Wskaźniki cen towarów i usług konsumpcyjnych\"",
        "result": "1 row: cpi_annual_rate"
       }
      ]
@@ -15943,7 +16026,7 @@
      "examples": [
       {
        "input": "no definition",
-       "result": "that sentence and a link"
+       "result": "\"The publisher gives no definition here\", 1 link to the publisher"
       }
      ]
     },
