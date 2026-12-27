@@ -27,6 +27,7 @@ from ingestion.common.bronze_files import retry
 from ingestion.common.r2 import catalog, sources
 from ingestion.common.report import annotate, step_summary
 from ops.platform_inventory import SCRATCH, tables
+from ops.stored_copy import open_copies
 from ops.tracker import ROOT, classify
 from warehouse.declared import gold as declared_gold
 
@@ -93,6 +94,9 @@ def main(argv=None) -> int:
     parser.add_argument("--expect", type=int, default=None)
     parser.add_argument("--class", dest="classes", action="append", choices=RETIRED, help="limit to these classes")
     args = parser.parse_args(argv)
+    if args.apply and (copies := open_copies()):  # a purge deletes the files a stored copy needs
+        annotate("error", "retire refused", {"open_copies": copies})
+        return 1
     cat = catalog()
     found = tables(cat)
     names = candidates(found, tuple(args.classes or RETIRED))
