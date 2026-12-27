@@ -44,7 +44,6 @@ from pathlib import Path
 import requests
 
 from ingestion.common.report import annotate, step_summary
-from ops.runs import health
 from ops.scheduler_parts.due_runs import CATCH_UP_DAYS, due, last_slot, next_slot, parse, periodic
 from ops.scheduler_parts.starts import DISPATCH_RUN as DISPATCH_RUN
 from ops.scheduler_parts.starts import _minute, _windows, pipeline_runs, window
@@ -352,5 +351,7 @@ def main(config: dict, plan, now: datetime | None = None) -> int:
     }
     annotate("error" if skipped or problems else "notice", "scheduler", summary)
     step_summary(f"## scheduler\n\n```json\n{json.dumps(summary, indent=2, ensure_ascii=False)}\n```\n")
+    from ops.runs import health  # loaded late: the check of the schedules runs without the packages of the storage
+
     health.main(now.strftime("%Y-%m-%dT%H:%MZ"), next_runs(config, now), planned_times(config, now))
     return 1 if skipped or problems else 0

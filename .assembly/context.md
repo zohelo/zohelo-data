@@ -28,3 +28,5 @@ Layers in order, each reads only the one before it: Landing (original files), Br
 - dbt reads a macro twice. While it only reads the project, `config.get(...)` and `graph` are empty, so whatever needs them stands inside `{% if execute %}`. In a macro only `modules.re`, `modules.datetime`, `modules.pytz` and `modules.itertools` exist: no file can be opened there, a query such as `select file from glob('...')` finds one.
 - DuckDB: `db.execute(sql).fetchall()`. Rows have no order without `order by`.
 - A program that adds to a kept file may see the same record twice; the second time changes nothing.
+- `ingestion/common/workers.py`: an item is a name (a text), never a dict. The function that runs in the worker stands at the top of its module and gets the rows by `functools.partial(function, {name: row, ...})`; `ingestion/to_bronze/gus_dbw/entities.py` shows it.
+- A name that a check prints is the one in the rows given to the test. Read the lists through the root or the arguments the test gives, never from the repository.
