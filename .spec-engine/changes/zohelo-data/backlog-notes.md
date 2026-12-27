@@ -1,6 +1,6 @@
 # Notes of the independent reading
 
-Three readings on 26 December 2026 by AI sessions that did not write the issues, the first two by one session, the third by another. Each note has the answer of the architect. CAT-011 was written on 27 December 2026, after the three readings; the scripts have checked it, no AI has read it. The quoted words are those of the issue at the time of the reading.
+Three readings on 26 December 2026 by AI sessions that did not write the issues, the first two by one session, the third by another. Each note has the answer of the architect. CAT-011 was written on 27 December 2026, after the three readings; the scripts have checked it, no AI has read it. The same holds for the repairs of 27 December 2026: SRC-002 divided into SRC-002 and SRC-009, and new texts in QUAL-003, PORT-003, PORT-006, EXPL-005 and KPI-015. The quoted words are those of the issue at the time of the reading.
 
 ## First reading
 
