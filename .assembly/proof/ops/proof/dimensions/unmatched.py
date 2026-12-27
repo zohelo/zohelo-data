@@ -11,6 +11,10 @@ two columns at its end:
     is_inferred  boolean  true while the source gives no name for the code (label is empty): the row is a placeholder.
                           When the name comes, the row gets it, with the same member_sk
 
+No full build and no step for the stored table is needed: the plan of a build sees that the code of this one model
+changed and makes its table anew from the stored build stages (full_refresh_models in warehouse/changed.py). So the
+settings of the model stay as they are. The check begins with a table of before that has rows and lacks the columns.
+
 unmatched_code.sql makes the table meta.unmatched_code (schema='meta' in its config), a report and not a dimension: one
 row per source of ref('poc_dim_source') without the special ones, and per kind 'age', 'area' and 'sex', also when there
 is nothing to count. Columns:
@@ -34,7 +38,7 @@ from __future__ import annotations
 from typing import Any
 
 from ops.proof.cases import Cases
-from ops.proof.observations import observation, put_observations
+from ops.proof.observations import HOLDER, observation, put_observations
 from ops.proof.product import Product, described, key, report, tables
 from ops.proof.store import ProofError, Store
 
@@ -79,13 +83,18 @@ class Lists:
             ],
         )
 
-    def build(self, *rows: dict[str, Any]) -> None:
+    def of_before(self) -> None:
+        """The stored table before this issue: rows, and none of the new columns."""
+        row = {**dict.fromkeys(OLD, "before"), "member_sk": 1, "slot": 1, "is_total": False, "gold_block": HOLDER}
+        self.store.put("gold.dim_breakdown_member", [row])
+
+    def build(self, *rows: dict[str, Any], **planned: Any) -> None:
         beside = observation(
             "eurostat", block_id="LFSA", breakdown_json='{"age": "Y15-24"}', breakdown_label_json='{"age": "15-24"}'
         )
         waiting = put_observations(self.store, [*rows, beside, observation("nbp", block_id="gold")])
         models = ["poc_dim_series", "poc_dim_breakdown", "poc_dim_breakdown_member"]
-        tables(self.store, *models, waiting_blocks=waiting)
+        tables(self.store, *models, waiting_blocks=waiting, **planned)
         if (root() / FOLDER / "unmatched_code.sql").exists():
             tables(self.store, "unmatched_code")
 
@@ -132,11 +141,19 @@ def root() -> Any:
     return stores.ROOT
 
 
+def marked(row: dict[str, Any]) -> bool:
+    """A member has the mark of a placeholder, and that of a match when its dimension is a shared one."""
+    return row.get("is_inferred") is not None and (row.get("is_matched") is None) == (row["promoted_to"] is None)
+
+
 def main() -> int:
     cases = Cases()
     with Store() as store, Product() as product:
         lists = Lists(store)
-        lists.build(seen("AGE_X", value=17.5), seen("AGE_15-24", "15 to 24"), seen("AGE_16-24", "16 to 24"))
+        lists.of_before()
+        models = ["poc_dim_series", "poc_dim_breakdown", "poc_dim_breakdown_member"]
+        first = [seen("AGE_X", value=17.5), seen("AGE_15-24", "15 to 24"), seen("AGE_16-24", "16 to 24")]
+        lists.build(*first, full_refresh_models=models, changed_blocks=[])
         cases.same(
             "S-DIM-008-1",
             "ilostat, code AGE_X",
@@ -170,6 +187,7 @@ def main() -> int:
             seen("AGE_X", block="other"),
             seen("AGE_OLD", "of old"),
             seen("AGE_15-24", "15 to 24"),
+            changed_blocks=[HOLDER],  # as on the next days: only the rows of this block are replaced
         )
 
         def named() -> str:
@@ -189,6 +207,14 @@ def main() -> int:
             "a name in one block names no code of another, and a code is counted once",
             found=lambda: (lists.member("AGE_X", "other")["is_inferred"], lists.counted("ilostat", "age")),
             expected=(True, "2"),
+        )
+        cases.same(
+            "S-DIM-008-4",
+            "table of before, then one block",
+            found=lambda: (
+                f"{sum(not marked(row) for row in store.rows('gold.dim_breakdown_member'))} members without a mark"
+            ),
+            expected="0 members without a mark",
         )
         cases.same(
             "S-DIM-008-1",

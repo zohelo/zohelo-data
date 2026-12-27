@@ -1,0 +1,9 @@
+diff --git a/docs/sources/gdos_crfop.md b/docs/sources/gdos_crfop.md
+index dcf99806..c81fc520 100644
+--- a/docs/sources/gdos_crfop.md
++++ b/docs/sources/gdos_crfop.md
+@@ -38,3 +38,3 @@ nature-landscape complexes 277, documentation sites 190, landscape parks 126, na
+ 
+-Gold: dimension `gold.dim_protected_area` (Kimball target, docs/model.md), surrogate key `protected_area_sk` (poc_sk, D52), natural key `crfop_inspire_id`, with `crfop_fop_id` and `natura2000_site_code`
++Gold: dimension `gold.dim_gdos_crfop_protected_area` (Kimball target, docs/model.md), surrogate key `protected_area_sk` (poc_sk, D52), natural key `crfop_inspire_id`, with `crfop_fop_id` and `natura2000_site_code`
+ (official identifiers in `ops/gold_shape.yaml`). No geography key: the export names no administrative unit.

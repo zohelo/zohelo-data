@@ -1,6 +1,6 @@
-"""Scenario check of DIM-016: the five old lists of organisations can go, once the shared list has all their rows.
+"""Scenario check of DIM-016: the seven old lists of organisations can go, once the shared list has all their rows.
 
-Written by the architect; this file is the whole issue, there is nothing else to write. It builds the five tables and
+Written by the architect; this file is the whole issue, there is nothing else to write. It builds the seven tables and
 gold.dim_organisation (DIM-014, DIM-015) from the same rows, looks for old rows that the shared list lacks and for
 program files that still read an old table, and prints what follows for each table. It deletes nothing: a removal needs
 the approval of the architect and is an issue of its own."""
@@ -21,13 +21,15 @@ from ops.proof.store import ROOT, ProofError, Store
 PROVES = ["ops/proof/dimensions/old_organisations.py"]
 STORE = "ops.proof.store"  # the runner of the proofs starts it once for all
 SHARED = "gold.dim_organisation"
-# old table: its key, and the sign of that number in register_numbers (a LEI has a column of its own)
+# old table: its key, and the sign of that number in register_numbers, or the column that holds it
 OLD = {
     "rspo_institution": ("rspo_number", "RSPO:"),
     "radon_institution": ("institution_uuid", "POLON:"),
     "knf_supervised_entity": ("entry_id", "KNF:"),
-    "esef_issuer": ("lei", ""),
+    "esef_issuer": ("lei", "lei"),
     "institution_openalex": ("institution_id", "OPENALEX:"),
+    "krs_entity": ("krs_number", "krs"),
+    "company_uk_poland_origin": ("company_number", "GB-COH:"),
 }
 KRS = [("0000000001", "BANK PRÓBNY S.A.", "1111111111", "11111111100000", True)]
 GLEIF = [("LEI00000000000000B01", "Bank Próbny", "GENERAL", "PL", "PL", "RA000484", "0000000001")]
@@ -44,11 +46,18 @@ OPENALEX = [("I1", "Institute"), ("I2", "Uczelnia")]
 
 def missing(table: str, old: Iterable[dict[str, Any]], shared: Iterable[dict[str, Any]]) -> list[str]:
     """The keys of an old table that the shared list does not have."""
-    column, sign = OLD[table]
-    numbers: set[str] = set()
-    for row in shared:
-        numbers |= {str(row["lei"])} if not sign else set((row["register_numbers"] or "").strip("|").split("|"))
-    return sorted(str(row[column]) for row in old if f"{sign}{row[column]}" not in numbers)
+    column = OLD[table][0]
+    numbers = {number for row in shared for number in numbers_of(row, table)}
+    return sorted(str(row[column]) for row in old if str(row[column]) not in numbers)
+
+
+def numbers_of(row: dict[str, Any], table: str) -> list[str]:
+    """The numbers of an organisation in the register of an old table."""
+    sign = OLD[table][1]
+    if not sign.endswith(":"):
+        return [str(row[sign])]
+    numbers = (row["register_numbers"] or "").strip("|").split("|")
+    return [number.removeprefix(sign) for number in numbers if number.startswith(sign)]
 
 
 def readers(table: str, root: Path = ROOT) -> list[str]:
@@ -103,13 +112,7 @@ class Lists:
         if not self.shared:
             raise ProofError(f"no table {SHARED}")
         last = self.old[name][-1]
-        column, sign = OLD[name]
-        kept = [
-            row
-            for row in self.shared
-            if last[column] not in (row["lei"], None)
-            and f"|{sign}{last[column]}|" not in (row["register_numbers"] or "")
-        ]
+        kept = [row for row in self.shared if str(last[OLD[name][0]]) not in numbers_of(row, name)]
         return missing(name, [last], kept)
 
 
@@ -119,7 +122,7 @@ def main() -> int:
         lists = Lists(store)
         cases.same(
             "S-DIM-016-1",
-            "5 tables",
+            "7 tables",
             found=lambda: f"{sum(len(lists.lacks(name)) for name in OLD)} rows missing",
             expected="0 rows missing",
         )
@@ -127,13 +130,13 @@ def main() -> int:
             "S-DIM-016-1",
             "the rows that were compared",
             found=lambda: [len(rows) for rows in lists.old.values()] if lists.shared else "no shared list",
-            expected=[2, 2, 2, 2, 2],
+            expected=[2, 2, 2, 2, 2, 1, 1],
         )
         cases.same(
             "S-DIM-016-1",
             "one organisation taken out of the shared list",
             found=lambda: [len(lists.without(name)) for name in OLD],
-            expected=[1, 1, 1, 1, 1],
+            expected=[1] * 7,
         )
         name = "institution_openalex"
         cases.same(

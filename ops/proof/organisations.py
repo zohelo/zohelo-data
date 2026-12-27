@@ -33,16 +33,21 @@ def put_companies(store: stores.Store, krs: Rows, gleif: Rows, uk: Rows) -> None
     """silver.ms_krs_entities (number, name, nip, regon, has a current extract), silver.gleif_legal_entities (lei,
     name, category, jurisdiction, country of the head office, authority, number there) and
     silver.companies_house_poland_origin (number, name)."""
-    more = {"register": "P", "legal_form": "SPÓŁKA", "seat_country": "POLSKA", "registered_on": date(2010, 1, 1)}
+    texts = "seat_voivodeship seat_powiat seat_gmina seat_town share_capital_currency main_pkd_code"
+    days = {"registered_on": date(2010, 1, 1), "last_entry_on": date(2020, 1, 1), "requested_on": date(2026, 1, 1)}
+    flags = {"in_liquidation": False, "in_bankruptcy": False, "has_opp_status": False, "share_capital": 5000.0}
+    more = {"register": "P", "legal_form": "SPÓŁKA", "seat_country": "POLSKA", **dict.fromkeys(texts.split())}
     _put(
         store,
         "silver.ms_krs_entities",
-        _rows("krs_number name nip regon has_current_extract", krs, **more),
+        _rows("krs_number name nip regon has_current_extract", krs, **more, **days, **flags),
     )
     names = """lei legal_name entity_category legal_jurisdiction hq_address_country registration_authority_id
         registration_authority_entity_id"""
     _put(store, "silver.gleif_legal_entities", _rows(names, gleif, entity_status="ACTIVE"))
-    more = {"country_of_origin": "POLAND", "company_status": "Active", "snapshot_date": date(2026, 1, 1)}
+    texts = "company_category sic_text_1 sic_text_2 sic_text_3 sic_text_4 post_town address_country"
+    days = {"snapshot_date": date(2026, 1, 1), "incorporation_date": date(2010, 1, 1)}
+    more = {"country_of_origin": "POLAND", "company_status": "Active", **dict.fromkeys(texts.split()), **days}
     _put(store, "silver.companies_house_poland_origin", _rows("company_number company_name", uk, **more))
 
 

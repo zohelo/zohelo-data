@@ -13,6 +13,10 @@ wrote (the column geography_source_code of gold.dim_series):
 gold.bridge_nuts_version is made by the model bridge_nuts_version (DIM-003) with the columns from_version, from_code,
 to_version, to_code, match_kind, from_key, to_key; the versions are text. Its codes stand there several times.
 
+No full build and no step for the stored table is needed: the plan of a build sees that the code of this one model
+changed and makes its table anew from the stored build stages (full_refresh_models in warehouse/changed.py). So the
+settings of the model stay as they are. The check begins with a table of before that has rows and lacks the column.
+
 warehouse/dimension_rules/series_version.py has after_build(db). It reads gold.dim_series alone and returns one text per
 source, in their order, for series without a version whose geography_source_code is a Polish region: three to five
 characters (capital letters and digits) that begin with PL, but not PLR, the southern polar regions:
@@ -26,7 +30,7 @@ from datetime import date
 from typing import Any
 
 from ops.proof.cases import Cases
-from ops.proof.observations import observation, put_observations
+from ops.proof.observations import HOLDER, observation, put_observations
 from ops.proof.product import report, tables
 from ops.proof.store import Store
 
@@ -60,6 +64,13 @@ OLD = [
 ]  # fmt: skip
 
 
+def of_before() -> dict[str, Any]:
+    """A row of the stored table before this issue."""
+    texts = {name: "before" for name in OLD}
+    other = {"breakdown_sk": 1, "is_total": True, "points": 2, "gold_block": HOLDER}
+    return {**texts, **other, "first_date": date(2024, 1, 1), "last_date": date(2025, 1, 1)}
+
+
 def rows_of(code: str, area: str, year: int, measure: str = "value") -> list[dict[str, Any]]:
     """Two yearly values of a series."""
     return [
@@ -82,7 +93,9 @@ def main() -> int:
         store.put("gold.bridge_nuts_version", links)
         rows = [row for one in SERIES for row in rows_of(*one)]
         waiting = put_observations(store, [*rows, *rows_of("PL21", "TERC:12", 2027, "later")])
-        tables(store, "poc_dim_series", waiting_blocks=waiting)
+        store.put("gold.dim_series", [of_before()])
+        planned = {"waiting_blocks": waiting, "full_refresh_models": ["poc_dim_series"], "changed_blocks": []}
+        tables(store, "poc_dim_series", **planned)
         found = {(row["geography_source_code"], row["last_date"].year): row for row in store.rows("gold.dim_series")}
 
         def version(code: str, year: int) -> str:
@@ -106,6 +119,21 @@ def main() -> int:
             "one row per series, the columns of before and the new one",
             found=lambda: (len(found), {row["points"] for row in found.values()}, list(found["PL", 2027])),
             expected=(len(SERIES) + 1, {2}, [*OLD, "nuts_version"]),
+        )
+
+        def next_day() -> str:
+            """The next build replaces only the rows of one block, in the table that has the column now."""
+            before = store.rows("gold.dim_series")
+            tables(store, "poc_dim_series", waiting_blocks=waiting, changed_blocks=[HOLDER])
+            after = store.rows("gold.dim_series")
+            filled = sum(row["nuts_version"] is not None for row in after)
+            return f"{filled} series with a version, {'the same' if after == before else 'other'} rows"
+
+        cases.same(
+            "S-DIM-004-4",
+            "table of before, then one block",
+            found=next_day,
+            expected="6 series with a version, the same rows",
         )
         other = {**found["PL11", 2010], "geography_source_code": "PLX9"}
         cases.same(
