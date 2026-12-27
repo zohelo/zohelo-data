@@ -1,0 +1,40 @@
+diff --git a/docs/architecture/zohelo-data.md b/docs/architecture/zohelo-data.md
+index 8f4bbdb2..d308dfeb 100644
+--- a/docs/architecture/zohelo-data.md
++++ b/docs/architecture/zohelo-data.md
+@@ -1,8 +1,8 @@
+ # zohelo-data: architecture
+ 
+ The data platform in the repository [zohelo/zohelo-data](https://github.com/zohelo/zohelo-data): ingestion, the
+-lakehouse, the published layer and the internal portal data.zohelo.com. This view is the Architect's (docs/team.md,
+-Architect; O20): current state, target state, the gap, and the fitness checks that keep the platform on the target.
++lakehouse, the published layer and the internal portal data.zohelo.com. This document describes
++the current state, the target state, the gap, and the fitness checks that keep the platform on the target.
+ The overview of stages and layers is [../architecture.md](../architecture.md); activities and workflows are in
+ [../operating.md](../operating.md); the contract readers build against is [../published.md](../published.md).
+ 
+@@ -42,7 +42,7 @@ The overview of stages and layers is [../architecture.md](../architecture.md); a
+ - **Scheduling.** Schedules are declared in the source and warehouse YAML; `run.py schedule` dispatches due runs.
+   GitHub's own cron drops many events (#802), so the Worker `zohelo-scheduler` dispatches the scheduler (cron `17,47 * * * *`) as the `zohelo-automation` app; `scheduler_trigger heartbeat` checks it daily.
+ - **Operations.** `ops/` holds the standing tasks (inventory, retention and clean-up with `--apply`/`--delete` only
+-  under an owner decision, security alerts, tracker, backlog sync, release notes); five of them run on Monday
++  under an owner decision, security alerts, tracker); five of them run on Monday
+   schedules from `ops.yml`. Failed Pipeline runs open `alert` Bugs (`notify_failure`).
+ - **One gate.** The `check` job of `dev.yml` (compile, ruff, yamllint, sqlfluff, dbt parse, configuration and
+   repository rules in `ops/repo_check.py`, PR body rule) and `check-portal` (lint, types, build and the axe-core
+@@ -126,13 +126,13 @@ flowchart TB
+ 5. **Portal without third-party run-time dependencies for its core.** The query engine is served from the portal's
+    own origin (a build with the bundled engines already works locally, #2555), so data.zohelo.com does not depend on a public CDN.
+ 6. **Shared tooling stays shared.** Files kept byte-identical across the three repos (the axe-core runner `a11y.mjs`,
+-   `branch-cleanup.yml`, the backlog validator run at a pinned commit) are checked for drift by machine.
++   `branch-cleanup.yml`) are checked for drift by machine.
+ 
+ ## Gap
+ 
+ | # | Gap | Proposed work | Size |
+ |---|---|---|---|
+-| G1 | Four sources stop at Bronze; Silver/Gold coverage is partial | Source Epics already in the backlog (Developer 2); the tracker (`ops/tracker.py`) shows the cells | — |
++| G1 | Four sources stop at Bronze; Silver/Gold coverage is partial | Issues of the backlog (docs/backlog.md); the tracker (`ops/tracker.py`) shows the cells | — |
+ | G2 | `catalog/catalog.json` ≤ 2 MB gzip (docs/published.md) is not enforced by `gold.publish`; the other limits are | Task: a `CATALOG_LIMIT` check in `warehouse/publish.py` next to `LATEST_LIMIT` | S |
+ | G3 | No contract versioning rule written down; readers' schema copies can drift | ADR: published-layer versioning (additive within `v1`, `v2/` side by side for breaking changes, deprecation window), then a drift check in zohelo and zohelo-bi (zohelo.com view G3) | ADR + S |
+ | G4 | No publish signal to readers | Covered by the zohelo.com view G1 (ADR there); zohelo-data side: `gold.publish` writes `generated_at` (exists) and, if the ADR picks dispatch, the cross-repo dispatch | — |
