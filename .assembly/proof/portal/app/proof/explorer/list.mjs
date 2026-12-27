@@ -19,7 +19,7 @@ Written by the architect before the code. The parts:
       nothing found     "No measure for these filters." and the button "Remove: <what was chosen last>", for example "Remove: county"
       no list           <Message what="The list could not be loaded." onRetry>;  while it loads <Waiting>
       The filters stand in the address (replace, not a new entry of the history), and an address opens with them.
-  src/explorer/speed.yaml        the address /explorer with 06_published/portal/v1/measures.json (the form: .assembly/agreed/portal/measure.py)
+  src/explorer/speed.yaml        the address /explorer with 06_published/portal/v1/measures.json (the form: .assembly/agreed/portal/app/src/health/measure.py)
 */
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
