@@ -45,6 +45,7 @@ import requests
 
 from ingestion.common.r2 import archive_key, archived, get_with_backoff, req, s3, sources
 from ingestion.common.report import annotate, step_summary
+from ingestion.to_landing.patterns import progress
 
 SOURCE = "gus_dbw"
 PREFIX = "01_landing/gus_dbw/snapshot/data/"
@@ -313,9 +314,17 @@ def put_new(client, bucket: str, key: str, body: bytes, content_type: str) -> No
         raise RuntimeError(f"Landing write could not be verified: {key}")
 
 
-def run_load(client, bucket, session, todo: list[dict], held: dict[str, list], deadline: float) -> Counter:
+def run_load(
+    client: Any,
+    bucket: str,
+    session: requests.Session,
+    todo: list[dict[str, Any]],
+    held: dict[str, list[dict[str, Any]]],
+    deadline: float,
+) -> tuple[Counter, set[int]]:
     outcomes: Counter = Counter()
     failures: list[str] = []
+    not_served: set[int] = set()
     code_sha = os.environ.get("GITHUB_SHA", "")
     for f in todo:
         if time.monotonic() > deadline:
@@ -327,6 +336,7 @@ def run_load(client, bucket, session, todo: list[dict], held: dict[str, list], d
             response = get(session, address, limit=900)
         except NotFound:  # listed but not served: counted, no alert (as listed indicators without data)
             outcomes["files_not_served"] += 1
+            not_served.add(f["indicator_id"])
             continue
         except RuntimeError as exc:  # one file's failure is counted; the next run tries it again
             outcomes["failed_download"] += 1
@@ -395,7 +405,37 @@ def run_load(client, bucket, session, todo: list[dict], held: dict[str, list], d
         outcomes["landed_new" if not previous else "landed_same_bytes" if same else "landed_changed"] += 1
     if failures:
         outcomes["failures_sample"] = failures[:10]  # type: ignore[assignment]
-    return outcomes
+    return outcomes, not_served
+
+
+def parts_of(files: list[dict[str, Any]], not_served: set[int]) -> dict[str, list[str]]:
+    """The parts of a first load: each indicator's number with the entities of its files, without those a file of
+    which answered 404 in this run."""
+    out: dict[str, list[str]] = {}
+    for f in files:
+        out.setdefault(str(f["indicator_id"]), []).append(f["entity"])
+    return {name: entities for name, entities in out.items() if int(name) not in not_served}
+
+
+def stored_parts(parts: dict[str, list[str]], held: dict[str, list]) -> list[str]:
+    """The parts whose every file has its receipt in Landing."""
+    return [name for name, entities in parts.items() if all(entity in held for entity in entities)]
+
+
+def planned_parts(files: list[dict[str, Any]], held: dict[str, list]) -> list[str]:
+    """Prints how many parts of the first load are planned; returns the names of those stored already."""
+    parts = parts_of(files, set())
+    stored = stored_parts(parts, held)
+    progress.begin(SOURCE, list(parts), stored)
+    return stored
+
+
+def record_parts(
+    client: Any, bucket: str, files: list[dict[str, Any]], before: list[str], not_served: set[int]
+) -> bool:
+    """Keeps the parts of the first load as they are after the run; True when parts are missing and none came."""
+    parts = parts_of(files, not_served)
+    return progress.end(SOURCE, list(parts), before, stored_parts(parts, landed(client, bucket))) == 1
 
 
 def run_verify(client, bucket: str, held: dict[str, list]) -> dict[str, Any]:
@@ -465,9 +505,13 @@ def main(argv=None) -> int:
                 for f in groups["missing"] + groups["stale"]
                 if int(sha256(f["entity"].encode()).hexdigest(), 16) % shards == shard
             ]
-            outcomes = run_load(client, bucket, session, todo, held, deadline)
+            whole = not args.filter and shard == 0  # the first load of the source keeps its parts
+            before = planned_parts(files, held) if whole else []
+            outcomes, not_served = run_load(client, bucket, session, todo, held, deadline)
             summary.update(outcomes)
             status = 2 if outcomes["not_started_time_budget"] or status else 0
+            if whole and record_parts(client, bucket, files, before, not_served):
+                status = 1
         failed = ("failed_download", "not_a_zip", "failed_write")
         if args.mode == "load" and (stats.get("indicators_failed") or any(summary.get(k) for k in failed)):
             status = 1  # the rest was done; the failed indicators or files are retried next run
