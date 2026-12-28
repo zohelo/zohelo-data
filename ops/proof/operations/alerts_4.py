@@ -74,9 +74,9 @@ def main() -> int:
     cases.same("S-OPER-063-6", "10 causes", found=ten, expected="10 open alert issues, 10 listed, 10 causes")
     cases.same(
         "S-OPER-063-6",
-        "alerts of others stay, old ones close",
+        "alerts of others stay, old ones close when a run of their source is known",
         found=others,
-        expected="3 open, old one closed, causes ['', 'access:/api/x']",
+        expected="4 open, old one closed, causes ['', '', 'access:/api/x']",
     )
     cases.same("S-OPER-063-6", "a publisher on hold", found=on_hold, expected="hold:stat")
     cases.same("S-OPER-063-6", "waiting and ended", found=no_failure, expected="source:fao: the owner")

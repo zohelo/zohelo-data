@@ -89,6 +89,16 @@ runs:
         PYTHONPATH: .
       run: python -m ops.runner_resources report "$RUNNER_TEMP/runner_resources.log"
     # One small file about the run, also after a failure or a stop (OPER-004). It never changes the result of the run.
+    # job.status still says "success" inside this action after the activity failed, so these two steps say it: each runs
+    # only in its own case.
+    - id: failed
+      if: failure()
+      shell: bash
+      run: "true"
+    - id: stopped
+      if: cancelled()
+      shell: bash
+      run: "true"
     - name: Record of the run
       if: always()
       shell: bash
@@ -98,7 +108,7 @@ runs:
         ACTIVITY: ${{ inputs.activity }}
         JOB_INDEX: ${{ inputs.job-index }}
         PARALLEL_JOBS: ${{ inputs.parallel-jobs }}
-        JOB_STATUS: ${{ job.status }}
+        JOB_STATUS: ${{ steps.failed.outcome == 'success' && 'failure' || steps.stopped.outcome == 'success' && 'cancelled' || 'success' }}
         RUN_FACTS: ${{ runner.temp }}/run_facts.jsonl
       run: |
         if [ -f ops/runs/record.py ]; then
