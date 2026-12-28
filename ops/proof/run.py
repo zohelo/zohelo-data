@@ -11,6 +11,10 @@ A proof is a program in a folder under ops/proof/. It names the files it proves,
 It is needed when one of them changed, when the proof itself or a sample it names changed, and when the programs of the
 proofs changed. A sample file above 1 MB and a proof without PROVES are refused. The store starts once, and only when a
 needed proof uses it. A failed case is printed as `check red: <proof>, <case>`. The exit code is 1 on any fault.
+
+A proof of a screen is a program in a folder under portal/app/proof/. It runs in Chromium, and with the line
+`// engines: all` in Chromium, Firefox and WebKit. PROOF_ENGINE tells it the engine, PROOF_PICTURES the folder that
+keeps a picture of a failed case.
 """
 
 from __future__ import annotations
@@ -18,6 +22,7 @@ from __future__ import annotations
 import argparse
 from contextlib import nullcontext
 from fnmatch import fnmatchcase
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -27,7 +32,10 @@ from ops.proof.store import SAMPLE_LIMIT, Store, environment
 
 ROOT = Path(__file__).resolve().parents[2]
 FOLDER = "ops/proof"
+SCREENS = "portal/app/proof"
 SAMPLES = f"{FOLDER}/samples"
+ENGINES = ("chromium", "firefox", "webkit")
+EVERY_ENGINE = re.compile(r"^// engines: all$", re.MULTILINE)
 PATTERNS = re.compile(r"^(?:const )?PROVES = \[(.*?)\]", re.MULTILINE | re.DOTALL)
 WORD = re.compile(r"""["']([^"']+)["']""")
 SECONDS = 900  # one proof
@@ -36,7 +44,7 @@ SECONDS = 900  # one proof
 def proofs(root: Path) -> dict[str, list[str] | None]:
     """Each proof with the patterns of the files it proves; None when it names none."""
     found: dict[str, list[str] | None] = {}
-    for path in sorted((root / FOLDER).glob("*/**/*")):
+    for path in [file for folder in (FOLDER, SCREENS) for file in sorted((root / folder).glob("*/**/*"))]:
         name = path.relative_to(root).as_posix()
         if path.suffix in (".py", ".mjs") and not name.startswith(f"{SAMPLES}/") and path.name != "__init__.py":
             named = PATTERNS.search(path.read_text(encoding="utf-8"))
@@ -65,6 +73,8 @@ def needed(root: Path, name: str, patterns: list[str], changed: list[str]) -> bo
             return True
         if file.startswith(f"{FOLDER}/") and len(parts) == 3:
             return True
+        if name.startswith(f"{SCREENS}/") and Path(file).parent == Path(SCREENS):
+            return True
     return False
 
 
@@ -74,21 +84,32 @@ def changed_files(base: str) -> list[str]:
     return subprocess.run(command, cwd=ROOT, capture_output=True, text=True, check=True).stdout.splitlines()
 
 
-def run(root: Path, name: str) -> list[str]:
+def engines(root: Path, name: str) -> tuple[str, ...]:
+    """The browsers a proof runs in; one empty name for a proof that needs none."""
+    if not name.startswith(f"{SCREENS}/"):
+        return ("",)
+    return ENGINES if EVERY_ENGINE.search((root / name).read_text(encoding="utf-8")) else ENGINES[:1]
+
+
+def run(root: Path, name: str, engine: str = "") -> list[str]:
     """Runs one proof, prints what it printed and gives its faults."""
     program = "node" if name.endswith(".mjs") else sys.executable
-    print(f"\n{name}", flush=True)
+    proof = f"{Path(name).name} ({engine})" if len(engines(root, name)) > 1 else Path(name).name
+    print(f"\n{name} {engine}".rstrip(), flush=True)
+    given = environment()
+    if engine:
+        given |= {"PROOF_ENGINE": engine, "PROOF_PICTURES": os.environ.get("PROOF_PICTURES", "")}
     try:
         done = subprocess.run(
-            [program, name], cwd=root, env=environment(), capture_output=True, text=True, timeout=SECONDS, check=False
+            [program, name], cwd=root, env=given, capture_output=True, text=True, timeout=SECONDS, check=False
         )
     except subprocess.TimeoutExpired:
-        return [f"check red: {Path(name).name}, no result in {SECONDS} seconds"]
+        return [f"check red: {proof}, no result in {SECONDS} seconds"]
     print(done.stdout + done.stderr, end="", flush=True)
     failed = [line.split(" ", 2)[2] for line in done.stdout.splitlines() if re.match(r"FAILED \S+ ", line)]
     if done.returncode and not failed:
         failed = [f"ended with {done.returncode} without naming a case"]
-    return [f"check red: {Path(name).name}, {words}" for words in failed]
+    return [f"check red: {proof}, {words}" for words in failed]
 
 
 def main(arguments: list[str] | None = None) -> int:
@@ -113,10 +134,12 @@ def main(arguments: list[str] | None = None) -> int:
     stored = [name for name in chosen if "ops.proof.store" in (root / name).read_text(encoding="utf-8")]
     if not stored:
         print("no store is started", flush=True)
+    print(f"proofs of screens: {sum(name.startswith(f'{SCREENS}/') for name in chosen)} needed", flush=True)
     if not faults:
         with Store() if stored else nullcontext():
             for name in chosen:
-                faults += run(root, name)
+                for engine in engines(root, name):
+                    faults += run(root, name, engine)
     print("\n".join(["", *faults]) if faults else "\nproofs: all passed", flush=True)
     return 1 if faults else 0
 
