@@ -69,11 +69,10 @@ release_kpis as (
     inner join {{ ref('kpi_v2_map') }} as m on r.kpi_key = m.concept_key
     union
     select
-        trim(k.kpi_key) as kpi_key,
+        b.kpi_key,
         r.release_date as day
-    from {{ ref('releases') }} as r
-    cross join unnest(string_split(r.kpi_keys, ';')) as k (kpi_key)
-    where r.kpi_keys != ''
+    from {{ ref('bridge_release_kpi') }} as b
+    inner join {{ ref('releases') }} as r on b.release_id = r.release_id
 ),
 
 release_days as (
