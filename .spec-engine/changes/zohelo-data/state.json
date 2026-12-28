@@ -26,19 +26,11 @@
       }
     },
     "design": {
-      "seal": "81e38dea8a894dc8cd47f802a0d622176e343ecad876dc2bbdcf950b7f5639e7",
+      "seal": "0b5c1bf52dc1ae8f6b4bbfc46ffa8dba3e9beeb96bc7c377ba0cbdb394ae6ad3",
       "approval": {
-        "words": "Add as proposed",
-        "link": "https://claude.ai/code/project/chan_01EeepAbybjno9DsptJWdutu?thread=cmsg_01EeepAbybjno9DsptJWdutuAfQtRSENqu2QiQN8J6HPtB",
-        "date": "2026-12-28"
-      }
-    },
-    "backlog": {
-      "seal": "dceb0cb4756099b9b8dfb17ed113089b24573ccee44d113155edbec9b2e4a0ce",
-      "approval": {
-        "words": "Add as proposed",
-        "link": "https://claude.ai/code/project/chan_01EeepAbybjno9DsptJWdutu?thread=cmsg_01EeepAbybjno9DsptJWdutuAfQtRSENqu2QiQN8J6HPtB",
-        "date": "2026-12-28"
+        "words": "Then remove my answer requests. I would answer yesr or tecommended, so it doesnt make sanse to ask me.",
+        "link": "https://claude.ai/code/project/chan_01EeepAbybjno9DsptJWdutu?thread=cmsg_01EeepAbybjno9DsptJWdutuNmntT7dequnL3NS3bsPWdh",
+        "date": "2026-12-27"
       }
     }
   }
