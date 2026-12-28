@@ -1,0 +1,152 @@
+# Feasibility: zohelo-data
+
+Part of step 6 of the design order. For each feature of the [specification](01_SRS.md) the way it is made: **build** it here, **reuse** it from another product of ours, or **take** a part of others. Nothing is reused: the platform stands on its own (specification, 1.3) and the other products take from it. No way removes a requirement: what is taken is still connected and tested by an issue. "Exists" means that it was built or taken before this study. Licences of packages are those written in the packages themselves; prices were read on 28 December 2026.
+
+- Source register: One entry per candidate source | build | exists; files of our own
+- Source register: Approve or park | build | exists
+- Source register: Status worked out from facts | build | exists; a script over our own files
+- Source register: Every approved source in all layers | build | our own rules about our own sources
+- Source register: Order of work by value | build | the values are the owner's
+- Source register: Permissions in one list | build | a list of our own
+- Fetching and original files: Look for news first | build | exists; each publisher says it in another way
+- Fetching and original files: Store unchanged with a receipt | build | exists
+- Fetching and original files: Choose the route | build | exists; ready connectors for Polish publishers were not found in the research
+- Fetching and original files: Respect limits and refusals | build | one small part of our own around the package requests, in use today
+- Fetching and original files: One shared pattern | build | exists, is widened
+- Fetching and original files: A source touches only its own files | build | exists
+- Fetching and original files: Continue an interrupted load | build | exists, is widened
+- Fetching and original files: Prove that nothing is missing | build | compares our receipts with the publisher's list
+- Loading: Load as published | take DuckDB | reads CSV, JSON and Parquet fast on one computer; in use today, the loaders around it are ours | MIT | none | https://pypi.org/project/duckdb/
+- Loading: Replace the older version | build | exists
+- Loading: Keep the last good version | build | our own rule before a table is exchanged
+- Loading: Set refused files aside | build | exists, is widened
+- Loading: Changed columns | build | exists, is widened
+- Loading: Prove that every file is loaded or refused | build | exists
+- Cleaning: One clean table per kind of data | take dbt with dbt-duckdb | order, tests and description of all models; in use today, the models are ours | Apache-2.0 | none | https://pypi.org/project/dbt-duckdb/
+- Cleaning: One row per thing | build | our own models
+- Cleaning: Missing is not zero | build | our own models
+- Cleaning: The original file in every row | build | our own models
+- Cleaning: Rebuild only what changed | build | exists
+- Shared dimensions: Areas with official codes and validity | build | the codes come from the official lists of GUS and Eurostat, which are sources of the platform
+- Shared dimensions: Neighbours and border files | build | exists
+- Shared dimensions: One calendar | build | exists
+- Shared dimensions: Units | build | exists, is widened
+- Shared dimensions: Sex and age | build | exists
+- Shared dimensions: Subject tree | build | exists, is widened
+- Shared dimensions: Classifications | build | the lists are fetched from their official publishers like any source
+- Shared dimensions: Organisations | build | joins the registers that are loaded already
+- Shared dimensions: Holders of public office | build | exists, is widened
+- Shared dimensions: Mapping of codes | build | exists, is widened
+- Facts: One table per subject and frequency | build | exists
+- Facts: Every series, all areas | build | exists, is widened
+- Facts: The finest detail | build | exists, is widened
+- Facts: Events | build | the structure is decided in docs/model.md
+- Facts: Registers | build | the structure is decided in docs/model.md
+- Facts: Source, unit and status on every value | build | exists, is widened
+- Data quality: Checks in the build | take dbt with dbt-duckdb | runs the checks with the models; in use today, the checks are ours | Apache-2.0 | none | https://pypi.org/project/dbt-duckdb/
+- Data quality: Comparison with the publisher | build | nobody else knows our figures
+- Data quality: Compare sources with each other | build | our own rule
+- Data quality: Frozen or replaced data | build | exists, is widened
+- Data quality: Corrections of published numbers | build | exists, is widened
+- Data quality: One failure does not stop the others | build | part of our own build
+- Data quality: A failed check says what it means | build | our own words
+- Operations: Schedules | take GitHub Actions | runs everything, in use today; the clock that starts it is ours | service, terms of GitHub | none for a public repository | https://docs.github.com/en/billing/concepts/product-billing/github-actions
+- Operations: Alarm for silence | take Cloudflare Workers | the clock stands outside GitHub, so it notices when GitHub is silent; in use today | service, terms of Cloudflare | none on the free plan, up to its limits | https://developers.cloudflare.com/workers/platform/pricing/
+- Operations: Order, retry and resume | build | exists; another tool for the order of runs would need a server (ADR-16)
+- Operations: Calendar of releases | build | exists, is widened
+- Operations: One alert per cause | build | alerts are issues in this repository
+- Operations: Facts about every run | build | files of our own (ADR-4)
+- Operations: Repair from original files | build | exists, is widened
+- Operations: Way back | take Cloudflare Pages | keeps the versions before and puts one back with one call; the script that decides is ours | service, terms of Cloudflare | none on the free plan, up to its limits | https://developers.cloudflare.com/pages/platform/limits/
+- Operations: Trials apart from the real data | build | uses the temporary store of the check (ADR-10) and the reading key that exists
+- Operations: Fourteen days without a person | build | counts our own records
+- Operations: Written steps | build | the steps are about this platform; nobody else has written them
+- Access, terms and privacy: Sign-in | take Cloudflare Access | an own sign-in would mean keeping secrets; in use today, with its record and its way to end sessions | service, terms of Cloudflare | none up to 50 users on the free plan | https://www.cloudflare.com/plans/zero-trust-services/
+- Access, terms and privacy: Terms and credit line | build | exists, is widened
+- Access, terms and privacy: Terms before anything goes out | build | exists
+- Access, terms and privacy: Share-alike data | build | our own rule
+- Access, terms and privacy: Personal fields | build | the fields differ by source
+- Access, terms and privacy: Keys and warnings | take gitleaks | finds a key in a change; in use today. The list of licences and the plan are our own | MIT | none | https://github.com/gitleaks/gitleaks
+- Measures and KPIs: One indicator, one definition | build | exists, is widened
+- Measures and KPIs: Rule for adding up | build | exists, is widened
+- Measures and KPIs: Names in plain words | build | exists, is widened
+- Measures and KPIs: Several publishers side by side | build | our own list
+- Measures and KPIs: Calculated measures | build | exists, is widened
+- Measures and KPIs: Key figures an expert expects | build | our own definitions, named after official ones
+- Measures and KPIs: Status by rule | build | exists, is widened
+- Catalogue and origin: Search | build | one list of our own; some thousand names need no search service
+- Catalogue and origin: Origin in both directions | build | made from what dbt writes about the models
+- Catalogue and origin: State per source and layer | build | exists
+- Catalogue and origin: Freshness | build | exists, is widened
+- Catalogue and origin: One list for all readers | build | one list in two forms (ADR-2)
+- Catalogue and origin: Is it used | build | counts without persons (ADR-13)
+- Published data and access: Files for readers | build | exists
+- Published data and access: One run is one set | build | the list of the set is ours (ADR-6)
+- Published data and access: Terms and credit with every number | build | exists, is widened
+- Published data and access: Account of changes | build | exists, is widened
+- Published data and access: Access for programs and AI | take R2 SQL | answers small questions on the tables without a server of our own (ADR-3) | service, terms of Cloudflare | none up to 10 GB read a month; we stop before | https://developers.cloudflare.com/basin-sql/platform/pricing/
+- Published data and access: Datasets for other people | build | uses the research kit
+- Owner's portal: Files and tables of all layers | build | exists
+- Owner's portal: SQL, export, saved queries | take Duck-UI | editor, tabs and result table; taken over into our code and changed there since | MIT | none | https://github.com/caioricciuti/duck-ui
+- Owner's portal: Health page | build | reads our own records
+- Owner's portal: Page per source | build | reads our own records
+- Owner's portal: Runs without reading logs | build | reads our own records
+- Owner's portal: Copy into Excel | build | exists, is widened
+- Owner's portal: Help and privacy | build | two pages of our own words
+- Data explorer: One list of measures | build | reads our own list
+- Data explorer: Choose and see a table | build | a ready BI tool would bring its own sign-in and look and needs a server; the database in the browser is DuckDB, in use today
+- Data explorer: Compare publishers | build | our own rule
+- Data explorer: Export | take write-excel-file | writes Excel files, chosen in ADR-9 | MIT | none | https://www.npmjs.com/package/write-excel-file
+- Data explorer: The same view again | build | the choice stands in the address
+- Data explorer: Private first | build | the sign-in of the portal
+- Topics: Headlines | build | exists
+- Topics: Counts and page views | build | exists
+- Topics: Match by lists of words | build | exists
+- Topics: Rank by a written rule | build | exists, is widened
+- Topics: Link to KPIs | build | exists
+- Topics: Visible to the owner | build | a page of the portal
+- Research kit: One tidy file | build | our own tables, one query
+- Research kit: Codebook and citation | build | from our own catalogue
+- Research kit: Neighbours for spatial analysis | build | exists, is widened
+- Research kit: First published values | build | one small table (ADR-7)
+- Research kit: Starter notebook and reading list | build | one file
+- Research kit: Ready analyses | build | textbook methods
+- Storage and cost: How long each layer is kept | build | a written rule; the lock is a setting of the storage
+- Storage and cost: Second copy | take Google Drive | the plan is paid anyway, so the copy costs nothing more; chosen by the owner on 28 December 2026 | service, terms of Google | none beyond the plan; 750 GB a day at most | https://developers.google.com/workspace/drive/api/guides/limits
+- Storage and cost: Hard stop | build | exists; the provider offers no stop
+- Storage and cost: Removal of leftovers | build | exists, is widened
+- Storage and cost: Monthly report | build | reads our own counts and those of the provider
+- Storage and cost: No wasted requests | build | our own programs
+- Storage and cost: Open formats | take Apache Iceberg with the table catalogue of Cloudflare R2 | an open form of tables, in use today | Apache-2.0; service, terms of Cloudflare | none up to 1 million requests a month as published; our stop is at 900,000 | https://developers.cloudflare.com/basin-catalog/platform/pricing/
+- Repository and documents: Settings the owner can read | build | exists
+- Repository and documents: One place for every fact | build | our own documents
+- Repository and documents: Documents and decisions | build | exists, is widened
+- Repository and documents: Rules checked before a merge | build | exists, is widened
+- Repository and documents: Answers in plain words | build | a form and our own words
+- Repository and documents: No leftovers | build | takes away
+- USE-01 | take axe-core | the usual rules for a check by script, in use today | MPL-2.0 | none | https://www.npmjs.com/package/axe-core
+- USE-02 | take Playwright | drives the engines of Chrome, Firefox and Safari, in use today | Apache-2.0 | none | https://www.npmjs.com/package/playwright
+- USE-03 | build | our own words
+- USE-04 | build | shared parts of our own screens
+- USE-05 | build | our own words
+- USE-06 | build | exists, is widened
+- PER-01 | build | measured by our own script
+- PER-02 | build | measured by our own script
+- PER-03 | build | measured by our own script
+- PER-04 | build | part of our own build
+- PER-05 | build | counted by our own stop
+- DAT-01 | build | our own checks
+- DAT-02 | build | our own checks
+- DAT-03 | build | our own checks
+- DAT-04 | build | our own checks
+- DAT-05 | build | our own models
+- COM-01 | build | our own proof with the files we save
+- REL-01 | build | measured by our own script
+- REL-02 | build | our own script and step list
+- SEC-01 | build | our own script asks every address
+- MNT-01 | build | our own rule
+- FLX-01 | build | our own trial
+- RUN-01 | take Dependabot | proposes new versions, in use today | service, terms of GitHub | none | https://docs.github.com/en/code-security/dependabot
+- RUN-02 | build | our own rule
+- RUN-03 | build | our own step list
+- ACC-14 | take GitHub private vulnerability reporting | a private way to report that needs no address of the owner; it has to be switched on in the settings | service, terms of GitHub | none for public repositories | https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/configure-vulnerability-reporting/configure-for-a-repository
