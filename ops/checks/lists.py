@@ -220,6 +220,23 @@ def seed_file_problems(name: str, text: str, where: str = "") -> list[str]:
     return problems
 
 
+def owner_problems(folder: str, stem: str, table: list[list[str]], owner: str, sources: set[str]) -> list[str]:
+    """The rows of one file whose owner column holds another source; a subject file may hold any declared source."""
+    at = table[0].index(owner)
+    where = f"{folder}/{stem}.csv"
+    if SUBJECT_FILE.fullmatch(stem):
+        return [
+            f"{where} row {number}: {owner} {row[at]} is not a declared source"
+            for number, row in enumerate(table[1:], start=2)
+            if row[at] not in sources
+        ]
+    return [
+        f"{where} row {number}: {owner} {row[at]} belongs in {folder}/{row[at]}.csv"
+        for number, row in enumerate(table[1:], start=2)
+        if row[at] != stem
+    ]
+
+
 def seed_rows_problems(name: str, texts: dict[str, str], sources: set[str], model: tuple[str, str] | None) -> list[str]:
     """What is wrong with one code list kept as rows per source (warehouse/seed_rows/<name>/, D36); pure.
     ``texts``: file stem → content; ``sources``: the declared source_system ids; ``model``: (path, text) of the
@@ -266,12 +283,7 @@ def seed_rows_problems(name: str, texts: dict[str, str], sources: set[str], mode
             )
         owner = SEED_ROW_OWNER.get(name)
         if owner in table[0] and stem != seed_rows.SHARED:
-            at = table[0].index(owner)
-            problems += [
-                f"{where} row {number}: {owner} {row[at]} belongs in {folder}/{row[at]}.csv"
-                for number, row in enumerate(table[1:], start=2)
-                if row[at] != stem
-            ]
+            problems += owner_problems(folder, stem, table, owner, sources)
         if all(column in table[0] for column in SEED_KEYS.get(name, [])):
             at_key = [table[0].index(column) for column in SEED_KEYS.get(name, [])] or range(len(table[0]))
             for row in table[1:]:
