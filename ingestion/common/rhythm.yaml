@@ -1,0 +1,2 @@
+# One line per approved entry of the register: its id, then releases and longest_silence_days in braces.
+# Written by "python -m ingestion.common.rhythm --propose"; read by entries() and check_pull_request().
