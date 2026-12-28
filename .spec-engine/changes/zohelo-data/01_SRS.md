@@ -24,7 +24,7 @@ without a person; the lowest cost, with a hard stop.
 
 ### 1.3 Product perspective
 A running product that is being completed. It stands on its own: no other product is a source of its requirements. It runs on GitHub Actions, keeps files and
-tables in Cloudflare R2, and has one private address for the owner. There is one environment; production is also the place to test.
+tables in Cloudflare R2, and has one private address for the owner. There is one environment; production is also the place to test, but a trial from a branch cannot change its data (OPS-13).
 
 ### 1.4 Product functions
 Core, needed for any correct number:
@@ -84,6 +84,7 @@ Nothing is dropped, only ordered. Inside every release the core comes first. The
 | 3. Use | the explorer without SQL, Excel, topics visible | Data explorer, Topics, Published data and access |
 | 4. Research | datasets with codebook, first published values, access for AI, ready analyses | Research kit, Published data and access |
 | 5. Breadth | events, organisations, registers, classifications, order of remaining sources | Facts, Shared dimensions, Source register |
+| 6. Complete | what the comparison with the standard elements of a data platform showed to be missing ([elements.md](elements.md)) | Access, Operations, Owner's portal, Published data and access, Storage and cost |
 
 Two things cannot wait for their release: the first published values (KIT-06) are collected from release 1, because every week without them loses some; the regions of
 2027 (DIM-03) come before the first data that uses them, valid from 1 January 2027.
@@ -560,11 +561,29 @@ Two things cannot wait for their release: the first published values (KIT-06) ar
   Status: change
   Source: R-27, R-31, issue #837, existing OP-26
 
+##### Feature: Way back
+
+- OPS-12 When a new version of the portal does not answer or is open without sign-in, the version before is put back by itself and one alert says so. The owner can do the same with one press.
+  Status: new
+  Source: owner https://claude.ai/code/project/chan_01EeepAbybjno9DsptJWdutu?thread=cmsg_01EeepAbybjno9DsptJWdutuAfQtRSENqu2QiQN8J6HPtB, proposal
+
+##### Feature: Trials apart from the real data
+
+- OPS-13 A trial from a branch cannot change real data: its keys only read files. What it writes goes into a temporary store that ends with the run.
+  Status: change
+  Source: owner https://claude.ai/code/project/chan_01EeepAbybjno9DsptJWdutu?thread=cmsg_01EeepAbybjno9DsptJWdutuAfQtRSENqu2QiQN8J6HPtB, existing .github/workflows/dev.yml, issue #2106, proposal
+
 ##### Feature: Fourteen days without a person
 
 - OPS-11 The platform counts the days in a row on which nothing needed a person. The goal is 14. The count and the reason of the last break are visible.
   Status: new
   Source: issue #842, issue #316, issue #317, issue #318, issue #319, issue #320, issue #321, issue #322, issue #323
+
+##### Feature: Written steps
+
+- OPS-14 Written steps exist for running and repairing the platform, one case under one heading: where to look, what to do, how to see that it worked. Every alert links to its case.
+  Status: change
+  Source: owner https://claude.ai/code/project/chan_01EeepAbybjno9DsptJWdutu?thread=cmsg_01EeepAbybjno9DsptJWdutuAfQtRSENqu2QiQN8J6HPtB, existing docs/operating.md, proposal
 
 #### Core: Access, terms and privacy
 
@@ -576,6 +595,15 @@ Two things cannot wait for their release: the first published values (KIT-06) ar
 - ACC-02 The owner's tools only read. Links for downloads expire after at most 3 minutes.
   Status: built
   Source: existing DP-02, existing DP-03
+- ACC-11 Sign-ins and refused attempts are recorded where the sign-in happens. Once a day a script counts them; more than 10 refused attempts in a day open an alert. The alert holds numbers, never an account or an address. An account that is taken off the list of allowed accounts is signed out at once of every portal that uses this list.
+  Status: new
+  Source: owner https://claude.ai/code/project/chan_01EeepAbybjno9DsptJWdutu?thread=cmsg_01EeepAbybjno9DsptJWdutuAfQtRSENqu2QiQN8J6HPtB, existing portal/cloudflare_setup.py, proposal
+- ACC-12 Every connection to the portal is encrypted. An address asked without encryption leads to the encrypted one before anything is sent.
+  Status: built
+  Source: owner https://claude.ai/code/project/chan_01EeepAbybjno9DsptJWdutu?thread=cmsg_01EeepAbybjno9DsptJWdutuAfQtRSENqu2QiQN8J6HPtB, existing portal/cloudflare_setup.py
+- ACC-17 Putting a branch online as a preview changes no setting, key or sign-in of the real portal.
+  Status: change
+  Source: owner https://claude.ai/code/project/chan_01EeepAbybjno9DsptJWdutu?thread=cmsg_01EeepAbybjno9DsptJWdutuAfQtRSENqu2QiQN8J6HPtB, existing .github/workflows/deploy-portal.yml, proposal
 
 ##### Feature: Terms and credit line
 
@@ -606,6 +634,9 @@ Two things cannot wait for their release: the first published values (KIT-06) ar
 - ACC-08 Fields about private persons are removed before a file is stored. When a file cannot be reduced safely, it is not stored. For each source with persons the register states why we may hold them.
   Status: change
   Source: R-106, R-121, existing FE-03, existing FE-16
+- ACC-15 One document says which data about persons the platform keeps, where and how long, and holds one written step for a person who asks to see, correct or delete it: what to look through, what to send, and that the answer goes out within one month.
+  Status: new
+  Source: owner https://claude.ai/code/project/chan_01EeepAbybjno9DsptJWdutu?thread=cmsg_01EeepAbybjno9DsptJWdutuAfQtRSENqu2QiQN8J6HPtB, proposal
 
 ##### Feature: Keys and warnings
 
@@ -615,6 +646,15 @@ Two things cannot wait for their release: the first published values (KIT-06) ar
 - ACC-10 A known weakness of level high or critical in a part we use is fixed or removed within 14 days; the others within 90 days.
   Status: change
   Source: R-102, R-122, issue #3580, issue #1078
+- ACC-13 One list names every library, letter, picture and map border of others that reaches the reader of the portal, with its version and licence. A script makes it, and the check refuses a part whose licence is unknown or not allowed. The portal links to it.
+  Status: new
+  Source: owner https://claude.ai/code/project/chan_01EeepAbybjno9DsptJWdutu?thread=cmsg_01EeepAbybjno9DsptJWdutuAfQtRSENqu2QiQN8J6HPtB, proposal
+- ACC-14 Whoever finds a weakness can report it so that only the owner reads it. The way is written down in the repository and open; a script looks once a day whether it still is and opens one alert when not.
+  Status: change
+  Source: owner https://claude.ai/code/project/chan_01EeepAbybjno9DsptJWdutu?thread=cmsg_01EeepAbybjno9DsptJWdutuAfQtRSENqu2QiQN8J6HPtB, existing .github/SECURITY.md, proposal
+- ACC-16 A written plan says what to do when data about persons or a key got out: stop it, change the key, find out who is affected, tell the data protection office within 72 hours when persons are at risk, tell the persons, write down what happened.
+  Status: new
+  Source: owner https://claude.ai/code/project/chan_01EeepAbybjno9DsptJWdutu?thread=cmsg_01EeepAbybjno9DsptJWdutuAfQtRSENqu2QiQN8J6HPtB, proposal
 
 #### Module: Measures and KPIs
 
@@ -735,6 +775,9 @@ Two things cannot wait for their release: the first published values (KIT-06) ar
 - PUB-05 All files of one run belong together. The last file written lists them with size and SHA-256; a reader that follows the list never sees two runs mixed. The set before stays readable for 24 hours. A run that stops half way changes nothing for readers.
   Status: new
   Source: R-149, R-155, R-166
+- PUB-12 For 24 hours after a run the owner can put the set of published files before it back with one step.
+  Status: new
+  Source: owner https://claude.ai/code/project/chan_01EeepAbybjno9DsptJWdutu?thread=cmsg_01EeepAbybjno9DsptJWdutuAfQtRSENqu2QiQN8J6HPtB, proposal
 
 ##### Feature: Terms and credit with every number
 
@@ -788,6 +831,9 @@ Two things cannot wait for their release: the first published values (KIT-06) ar
 - POR-05 A line under a result shows the state, the time, the number of rows and columns, and whether the result was cut and at which row. Numbers stand to the right; the header stays in view; a column can be sorted, filtered and summarised. An empty result, a running query and an error look different.
   Status: change
   Source: R-174, R-178, R-188, R-189, R-191, R-192, R-194, existing DP-13
+- POR-15 The portal in use writes nothing about its inner work into the console of the browser, only warnings and errors. The check refuses anything else.
+  Status: change
+  Source: owner https://claude.ai/code/project/chan_01EeepAbybjno9DsptJWdutu?thread=cmsg_01EeepAbybjno9DsptJWdutuAfQtRSENqu2QiQN8J6HPtB, proposal
 - POR-06 A result can be saved as CSV, Parquet, JSON or Excel. The part that writes Excel files has no known weakness of level high or critical. Above 1,000,000 rows Excel is not offered, with the reason.
   Status: change
   Source: R-241, issue #3580, existing DP-14
@@ -824,6 +870,15 @@ Two things cannot wait for their release: the first published values (KIT-06) ar
 - POR-13 A selection or a whole result can be copied and pasted into Excel in the Polish setting: columns stay apart, numbers arrive as numbers with a decimal comma. A switch chooses the point instead.
   Status: change
   Source: existing DP-13, existing DP-21, proposal
+
+##### Feature: Help and privacy
+
+- POR-14 A short guide in the portal says for each of its places what it is for and how the most usual task is done there. Every page leads to it.
+  Status: new
+  Source: owner https://claude.ai/code/project/chan_01EeepAbybjno9DsptJWdutu?thread=cmsg_01EeepAbybjno9DsptJWdutuAfQtRSENqu2QiQN8J6HPtB, proposal
+- POR-16 A page of the portal says which data about its reader is kept, where, how long and what for, and how it is deleted.
+  Status: new
+  Source: owner https://claude.ai/code/project/chan_01EeepAbybjno9DsptJWdutu?thread=cmsg_01EeepAbybjno9DsptJWdutuAfQtRSENqu2QiQN8J6HPtB, proposal
 
 #### Module: Data explorer
 
@@ -976,6 +1031,12 @@ Two things cannot wait for their release: the first published values (KIT-06) ar
 - STO-02 Original files are not deleted from the Archive before the values of KIT-06 are safe. The storage itself refuses to delete an original file in the Archive that is younger than 90 days.
   Status: new
   Source: R-21, R-23, issue #2731
+
+##### Feature: Second copy
+
+- STO-09 A second copy of every original file and receipt stands at another provider, so that losing the account of the first one loses no file. It is brought up to date once a week and never deletes by itself. Once a month one file is read back and compared. It stands in Google Drive, in the plan that the owner pays anyway, so it costs nothing more; it stops growing, with an alert, before less than 500 GB of this plan are free.
+  Status: new
+  Source: owner https://claude.ai/code/project/chan_01EeepAbybjno9DsptJWdutu?thread=cmsg_01EeepAbybjno9DsptJWdutuAfQtRSENqu2QiQN8J6HPtB, proposal
 
 ##### Feature: Hard stop
 
@@ -1196,10 +1257,9 @@ Small tests of single functions are not asked for (owner, 26 Dec 2026).
 ## 5. Supporting information
 
 ### Weak points of this specification
-- 43 of 207 requirements rest partly or only on a proposal of the architect, above all the numbers in 3.4 and 3.8 (speed, size, availability), the limits of
+- 57 of 222 requirements rest partly or only on a proposal of the architect, above all the numbers in 3.4 and 3.8 (speed, size, availability), the limits of
   the checks (1, 20 and 0.5 percent) and the days of waiting. No source gives them; they are to be corrected after the first measurements.
-- Tables and original files are at one provider, Cloudflare. A second copy elsewhere is not asked for, because it costs money; losing the account would mean fetching
-  everything again, and older versions would be gone.
+- Tables are at one provider, Cloudflare. Only the original files get a second copy elsewhere (STO-09); losing the account would mean making all tables again from it, within 7 days (REL-02).
 - Four of the things most wanted (classifications, organisations, events, the explorer) do not exist at all today.
 - A script checks that every requirement has a source, not that the source really supports it.
 - "built" means that the behaviour record or the code shows it. It was not tested again for this text.
@@ -1216,9 +1276,14 @@ Small tests of single functions are not asked for (owner, 26 Dec 2026).
 | Eurostat times such as 1:35 | minutes (CLE-02) | today these values are empty |
 | Share-alike data | only in files of its own (ACC-07) | mixed files would pass the terms on to everything |
 | Import from an internet address in the portal | removed (POR-07) | not used, and it opens a door |
+| Second copy at Backblaze B2 | not in the product | it would cost about 0.80 USD a month; Google Drive is in a plan that the owner pays anyway |
+| Own key for encryption | not in the product | the storage encrypts by itself, and an own key that is lost would lose all files |
+| Record of sign-ins | stays at the sign-in service; only daily numbers leave it (ACC-11) | the record holds accounts, and the repository is public |
 | Limit of the explorer | 400,000 cells (EXP-08) | the highest limit found at a statistical office |
 
 ### Not checked
+- How long the sign-in service keeps its record depends on its plan: 24 hours on the free one (its documentation, read 28 December 2026). A count once a day fits every plan. Whether attempts of accounts that are not on the list are in it is the first step of the issue for ACC-11.
+- On 28 December 2026 the private way to report a weakness was switched off in this repository (ACC-14), although SECURITY.md names it. Only the owner can switch it on.
 - The clauses of the ISO standards were not read; only their section names are used.
 - Speeds in 3.4 are targets; today's speeds were not measured.
 - Whether the provider's price page (a free amount of requests a month) or its support (no free amount) is right.

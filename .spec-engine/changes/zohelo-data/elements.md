@@ -1,0 +1,76 @@
+# Standard elements of zohelo-data
+
+Each element that a product of this type must have ([lists](https://github.com/rutkala/spec-engine-template/tree/main/elements), sets core and data-platform) and the requirement that brings it. What the product goes without has its reason.
+
+- CORE-01 | ACC-01
+- CORE-02 | ACC-01, ACC-02
+- CORE-03 | ACC-01, SEC-01
+- CORE-04 | FET-04, LOA-08
+- CORE-05 | ACC-12
+- CORE-06 | ACC-09
+- CORE-07 | POR-15
+- CORE-08 | ACC-13
+- CORE-09 | ACC-10, RUN-01
+- CORE-10 | ACC-14
+- CORE-11 | ACC-11
+- CORE-12 | POR-16, ACC-15
+- CORE-13 | ACC-08, DIM-12
+- CORE-14 | ACC-15
+- CORE-15 | ACC-16
+- CORE-16 | USE-01
+- CORE-17 | USE-03, USE-04, POR-10
+- CORE-18 | POR-14
+- CORE-19 | QUA-08, LOA-06
+- CORE-20 | PER-01, PER-04, REL-01
+- CORE-21 | OPS-02, OPS-07
+- CORE-22 | OPS-10, REL-02, KIT-06
+- CORE-23 | OPS-12, PUB-12
+- CORE-24 | DOC-05, DOC-06
+- CORE-25 | OPS-14
+- CORE-26 | STO-03, STO-05, STO-06
+- CORE-27 | RUN-02, RUN-03
+- DP-01 | FET-06, FET-12
+- DP-02 | REG-01
+- DP-03 | FET-01, FET-02
+- DP-04 | not needed | publishers release by day, month or year; a weekly run is enough until the product is in real use
+- DP-05 | DIM-02, QUA-07, KIT-06
+- DP-06 | LOA-01, CLE-01, FAC-02
+- DP-07 | CLE-07, DOC-05
+- DP-08 | STO-08
+- DP-09 | KPI-01, KPI-07
+- DP-10 | OPS-01
+- DP-11 | QUA-08, OPS-03
+- DP-12 | FET-08, OPS-04
+- DP-13 | OPS-08, POR-12
+- DP-14 | OPS-07, QUA-09
+- DP-15 | LOA-08, LOA-09
+- DP-16 | QUA-01, QUA-03, CLE-03
+- DP-17 | CLE-05, FET-05, LOA-07
+- DP-18 | QUA-06, REG-02
+- DP-19 | KPI-10
+- DP-20 | LOA-05, KIT-06
+- DP-21 | OPS-10, REL-02
+- DP-22 | STO-09
+- DP-23 | CAT-01, CAT-06
+- DP-24 | LOA-04, KPI-05
+- DP-25 | CAT-01
+- DP-26 | CAT-02
+- DP-27 | POR-04
+- DP-28 | KIT-07
+- DP-29 | not needed | section 1.2 of the specification ends at a dataset ready for analysis; ready analyses are KIT-08
+- DP-30 | PUB-09
+- DP-31 | PUB-09, PUB-10
+- DP-32 | PUB-11
+- DP-33 | PUB-11
+- DP-34 | ACC-01, ACC-09
+- DP-35 | not needed | one owner; private fields are removed before a file is stored (ACC-08)
+- DP-36 | not needed | private fields are removed before a file is stored (ACC-08)
+- DP-37 | ACC-08
+- DP-38 | not needed | one owner reads and changes; CAT-07 counts the reads by kind of reader
+- DP-39 | not needed | the storage encrypts by itself; an own key that is lost would lose all files
+- DP-40 | OPS-13, ACC-17
+- DP-41 | DOC-06
+- DP-42 | STO-05
+- DP-43 | STO-03, LOA-11
+- DP-44 | STO-01, STO-02
+- DP-45 | STO-04
