@@ -4,6 +4,5 @@ export * from "./api";
 export * from "./lakehouseBridge";
 export * from "./sqlReferenceResolver";
 
-export * from "./releaseCatalog";
-export * from "./landingCatalog";
+export * from "./downloadLimit";
 export * from "./nativeLandingCatalog";
