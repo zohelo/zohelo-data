@@ -132,7 +132,7 @@ async function closeAll() {
 const outside = () => Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^(https?|all|no)_proxy$/i.test(name)));
 
 /** The packages of the portal, as package-lock.json names them. */
-function packages() {
+export function packages() {
   const kept = join(APP, "node_modules/.package-lock.json");
   const list = (path) => JSON.parse(readFileSync(path, "utf8")).packages;
   if (existsSync(kept)) {

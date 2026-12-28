@@ -139,12 +139,6 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
         with:
           node-version-file: .node-version
-          cache: npm
-          cache-dependency-path: portal/app/package-lock.json
-      - name: Packages of the portal
-        # Some proofs of the portal read its programs with the packages of the portal, as in the tests of the line
-        working-directory: portal/app
-        run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Proofs of the changed parts
         # The scenarios of the issues (ops/proof/) in a temporary store inside this job. This job holds no key of
         # production, and the store refuses every request to another machine. A failed proof of a screen leaves a picture.

@@ -17,8 +17,9 @@ import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { existsSync, readFileSync } from "node:fs";
 import { basename, join } from "node:path";
-import { APP } from "./browser.mjs";
+import { APP, packages } from "./browser.mjs";
 
+packages(); // a proof that only reads programs may be the first one that needs them
 const ts = createRequire(join(APP, "package.json"))("typescript");
 const LONGEST = 500;
 
