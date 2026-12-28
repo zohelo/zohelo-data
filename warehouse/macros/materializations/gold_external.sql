@@ -5,7 +5,9 @@
    declared data type. Then one read-only statement runs, so tests, docs, lineage and the semantic layer treat the
    model as any other. A missing table or a column that differs fails the node; nothing is created, replaced or
    dropped. warehouse/changed.py never selects or records such a model (the scheduled build leaves it alone).
-   Kept out of the sqlfluff templater (pyproject.toml exclude_macros_from_path): its jinja does not know the tag. #}
+   The columns loaded_at (date) and common_value (double) are accepted whether the table has them or not, although
+   the properties file does not name them (FACTS-005, FACTS-006). Kept out of the sqlfluff templater
+   (pyproject.toml exclude_macros_from_path): its jinja does not know the tag. #}
 {% materialization gold_external, adapter='duckdb' %}
     {%- set meta = config.get('meta') or {} -%}
     {%- if meta.get('table_type') != 'fact' or not meta.get('grain') or not meta.get('fact_type') -%}
@@ -28,7 +30,8 @@
         {%- endif -%}
     {%- endfor -%}
     {%- set declared = model['columns'].keys() | map('lower') | list -%}
-    {%- for name in held if name not in declared -%}
+    {%- set agreed = {'loaded_at': 'date', 'common_value': 'double'} -%}
+    {%- for name in held if name not in declared and held[name] != agreed.get(name) -%}
         {%- do problems.append(name ~ ': in the table, not in the properties file') -%}
     {%- endfor -%}
     {%- if problems -%}
