@@ -54,7 +54,7 @@ import yaml
 
 from ingestion.common.r2 import archive_key, archived, req, s3
 from ingestion.common.report import annotate, step_summary
-from ingestion.to_landing.patterns import lines, manual_drop
+from ingestion.to_landing.patterns import lines, manual_drop, seen
 from ingestion.to_landing.patterns.file_check import PermanentError, check_format, reduce_file
 from ingestion.to_landing.patterns.file_list import CONTENT_TYPES as CONTENT_TYPES
 from ingestion.to_landing.patterns.file_list import (
@@ -133,7 +133,12 @@ def page_links(spec: dict[str, Any]) -> list[str]:
                 raise PermanentError(f"page {response.status_code}: {page}")
             if response.status_code != 200:
                 raise RuntimeError(f"page {response.status_code}")
-            return links_matching(response.text, response.url, pattern)
+            links = links_matching(response.text, response.url, pattern)
+            if not links:
+                message = seen.failure(page, response.status_code, response.text)
+                print(message, flush=True)
+                raise PermanentError(message)
+            return links
         except PermanentError:
             raise
         except (requests.RequestException, RuntimeError) as exc:
