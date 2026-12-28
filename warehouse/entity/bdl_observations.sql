@@ -9,12 +9,24 @@
 --   identical rows collapse; an empty value gives way to a published one;
 --   two different published values for one key are a conflict: value_conflicts counts them
 --   and the loader rejects the subgroup (listed for the owner, never silently collapsed).
+-- value_code: the common code of warehouse/clean_rules/value_codes.csv for the sign of GUS (null = normal
+-- value); value is null for the codes missing, secret and not_applicable when the publisher wrote nothing or 0.
+-- The loader makes the table: a column here stands in SILVER_COLUMNS of ingestion/to_bronze/gus_bdl/entities.py, same order.
 with typed as (
     select
         b.*,
         nullif(trim(b.value_text), '') as published,
-        try_cast(b.year as integer) as year_int
+        try_cast(b.year as integer) as year_int,
+        try_cast(replace(nullif(trim(b.value_text), ''), ',', '.') as double) as number_value
     from bronze as b
+),
+
+codes as (
+    select
+        source_system,
+        publisher_code,
+        nullif(code, '') as value_code
+    from read_csv('warehouse/clean_rules/value_codes.csv', all_varchar = true)
 ),
 
 ranked as (
@@ -36,7 +48,11 @@ select
     case length(r.unit_code) when 12 then 'BDL' when 7 then 'TERC' end as unit_code_scheme,
     r.unit_name,
     r.year_int as year,
-    try_cast(replace(r.published, ',', '.') as double) as value,
+    case
+        when c.value_code in ('missing', 'secret', 'not_applicable') and coalesce(r.number_value, 0) = 0
+            then null
+        else r.number_value
+    end as value,
     r.value_text,
     r.measure_unit,
     r.attribute,
@@ -44,8 +60,11 @@ select
     r.channel,
     r.source_version,
     r.raw_sha256,
-    r.published_values > 1 as value_conflict
+    r.published_values > 1 as value_conflict,
+    c.value_code
 from ranked as r
 left join variables as v
     on r.dimension_values = v.dimension_key
+left join codes as c
+    on c.source_system = 'gus_bdl' and r.attribute = c.publisher_code
 where r.pick = 1
