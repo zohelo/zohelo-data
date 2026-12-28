@@ -252,6 +252,17 @@ def own_schemas(files: list[Path]) -> dict[str, str]:
     return named
 
 
+CONFIG_TABLE_TYPE = re.compile(r"config\([^)]*\btable_type['\"]?\s*:\s*['\"]([a-z_]+)['\"]")
+
+
+def sql_table_type(path: Path) -> str | None:
+    """The table type that the SQL names in its config(meta=...), comments removed, or None."""
+    if not (ROOT / path).exists():
+        return None
+    found = CONFIG_TABLE_TYPE.search(SQL_COMMENT.sub(" ", (ROOT / path).read_text(encoding="utf-8")))
+    return found.group(1) if found else None
+
+
 def gold_shape_violations(
     files: list[Path],
     identifiers: list[str],
@@ -333,7 +344,8 @@ def gold_shape_violations(
                 stem = name.removesuffix(f"_{source}")
                 if stem != name and any(f"{stem}_{other}" in models for other in sources - {source}):
                     found["per_source_copies"].add(name)
-        kind, said = table_type(alias or name, conformed, sources), metas.get(name, {}).get("table_type")
+        kind = table_type(alias or name, conformed, sources)
+        said = metas.get(name, {}).get("table_type") or sql_table_type(f)
         if kind is None and said == "report":  # counts about the tables, beside the four types (DIM-008)
             continue
         entity = not NOT_ENTITY.search(name) and not NOT_ENTITY_FOLDERS & set(f.parts)
@@ -360,6 +372,7 @@ def gold_shape_violations(
                 str(entry) not in written
                 or table == str(entry)
                 or table in tables
+                or table in models
                 or table in {f"{source}_{t}" for t in family}
             ):
                 continue
