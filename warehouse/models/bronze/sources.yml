@@ -17,31 +17,48 @@ sources:
       GUS DBW observations, typed ids (indicator, cross-section, dimension/position pairs 1–9,
       period, presentation, year, flags) and value (decimal comma → double); one file per
       bulk file (raw_sha256 = its Landing file). Labels come from the DBW dictionaries.
+      One row per indicator, section, area and period. Identified by entity_id, indicator_id,
+      section_id, period_id, presentation_id, year.
   - name: biala_lista_taxpayer_hashes
     description: >-
       MF VAT white list: SHA-512 hashes (date + NIP + account, hashed `transformations` times) of
       active and exempt VAT taxpayers' accounts in the newest flat file; taxpayer_status active / exempt.
+      One row per hashed account of the newest flat file. Identified by taxpayer_status, list_position.
   - name: biala_lista_masks
-    description: MF VAT white list virtual-account masks of the newest flat file.
+    description: >-
+      MF VAT white list virtual-account masks of the newest flat file. One row per virtual-account
+      mask. Identified by list_position.
   - name: opendata_organizations
-    description: OpenData.org organizations (BrightQuery COMPANY records), name, address, coordinates, BQ id, Placekey.
+    description: >-
+      OpenData.org organizations (BrightQuery COMPANY records), name, address, coordinates, BQ id, Placekey.
+      One row per organization record. Identified by entity, record_id.
   - name: opendata_people
-    description: OpenData.org people linked to businesses (PEOPLE_BUSINESS records), name, role, company BQ id. Personal data.
+    description: >-
+      OpenData.org people linked to businesses (PEOPLE_BUSINESS records), name, role, company BQ id. Personal data.
+      One row per person record of a business. Identified by entity, record_id.
   - name: opendata_locations
-    description: OpenData.org locations of organizations (LOCATION records), address, coordinates, company BQ id.
+    description: >-
+      OpenData.org locations of organizations (LOCATION records), address, coordinates, company BQ id.
+      One row per location record. Identified by entity, record_id.
   - name: gleif_legal_entities
     description: >-
       GLEIF legal entities: one row per LEI of the newest golden copy, core LEI-CDF attributes
       typed (names, jurisdiction, legal form, status, addresses, registration); entity = lei2.
   - name: gleif_relationships
-    description: GLEIF relationship records, child LEI → parent LEI by relationship type, newest golden copy; entity = rr.
+    description: >-
+      GLEIF relationship records, child LEI → parent LEI by relationship type, newest golden copy; entity = rr.
+      One row per relationship record. Identified by child_lei, parent_lei, relationship_type.
   - name: gleif_reporting_exceptions
-    description: GLEIF reporting exceptions, why an LEI reports no direct or ultimate parent; entity = repex.
+    description: >-
+      GLEIF reporting exceptions, why an LEI reports no direct or ultimate parent; entity = repex.
+      One row per exception record. Identified by lei, exception_category.
   - name: eurostat_observations
     description: >-
       Eurostat observations, typed: freq, unit, geo as published, time_period in SDMX format,
       value (null for ':' or empty), status flags, the other series dimensions in
       breakdown_dimensions / breakdown_codes; one file per dataset (raw_sha256 = its Landing file).
+      One row per observation of a dataset. Identified by dataset_id, freq_code, unit_code, geo_code,
+      time_period, breakdown_codes.
   - name: bdl_observations
     description: >-
       GUS BDL observations, typed, one row per unit (code + name: the export gives the Górnośląsko-Zagłębiowska Metropolia the code of ŚLĄSKIE) × dimensions × year of each subgroup's newest
@@ -55,3 +72,6 @@ sources:
   schema: gold
   tables:
   - name: coverage
+    description: >-
+      One row per block a source publishes or the platform holds, with its coverage status.
+      Identified by source, block_id.
