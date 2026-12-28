@@ -91,6 +91,7 @@ def main() -> int:
                 date.today().isoformat(),
                 "the data of the portal",
                 f"Put {address} behind the sign-in.",
+                "maintainer",
             )
         else:
             cause.close_alert(f"access:{address}")
