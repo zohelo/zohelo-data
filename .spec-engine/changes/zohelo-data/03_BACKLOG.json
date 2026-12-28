@@ -14232,7 +14232,6 @@
    "target_files": [
     "ingestion/common/bronze_files.py",
     "ingestion/to_bronze/gus_bdl/entities.py",
-    "ingestion/to_bronze/gus_bdl/entity_read.py",
     "ops/proof/loading/code_column.py"
    ],
    "new_files": [
