@@ -49,6 +49,10 @@ FACT_COLUMNS: list[tuple[str, str]] = [
     ("raw_sha256", "VARCHAR"),
 ]
 
+# Columns that come after FACT_COLUMNS, in a list of their own: a table written before a column is added here gets it
+# on its next block, and no block is written again (FACTS-038). FACTS-005 fills loaded_at.
+LATER_COLUMNS: list[tuple[str, str]] = [("loaded_at", "DATE")]
+
 FACT_SORT = ("breakdown_sk", "measure_key", "geography_key", "series_key", "date_key")
 
 ASSIGNMENT = "gold_measure_assignment"  # the subject area and additivity of each measure (prepared before measures)
