@@ -1,0 +1,46 @@
+# Agreed names, written by the architect. The issues DIM-008 to DIM-015 make the table; FACTS-015 and FACTS-016 read it.
+version: 2
+models:
+  - name: dim_organisation
+    description: >-
+      One row per version of an organisation. An organisation is found by an official number (NIP, REGON, LEI), never by
+      its name. The row "unknown" has organisation_key '_U'.
+    config:
+      meta:
+        table_type: conformed_dimension
+        rows_at_most: 200000
+    columns:
+      - name: organisation_sk
+        description: "Key of the version; the unknown organisation has poc_sk('organisation', [\"'_U'\"])."
+        tests:
+          - not_null
+          - unique
+      - name: organisation_key
+        description: "Text that joins the versions of one organisation; '_U' for the unknown one."
+        tests:
+          - not_null
+          - unique
+      - name: name
+        description: "Name as registered."
+      - name: krs
+        description: "KRS number, 10 digits as text."
+      - name: regon
+        description: "REGON, 9 or 14 digits as text."
+      - name: nip
+        description: "NIP, 10 digits as text, without hyphens."
+      - name: lei
+        description: "LEI, 20 characters."
+      - name: register_numbers
+        description: "Numbers of registers that give none of KRS, REGON, NIP or LEI, as '|GB-COH:01234567|'; empty otherwise."
+      - name: country
+        description: "Two letters: PL for a KRS company, GB for a Companies House company, else the first two letters of the legal jurisdiction."
+      - name: other_names
+        description: "Names of the later registers when they differ from the name, as 'gleif: Beta S.A.'; empty otherwise."
+      - name: registers_differ
+        description: "True when other_names is not empty."
+      - name: is_current
+        description: "True for the version valid today; a reader that needs one row per organisation takes this one."
+      - name: is_special
+        description: "True for the unknown organisation alone."
+      - name: is_inferred
+        description: "False for every row of this table."
