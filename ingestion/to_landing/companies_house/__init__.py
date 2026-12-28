@@ -5,7 +5,8 @@ them the registered office's care-of line, PO box, street lines, county and post
 A registered office can be a director's home, a care-of line or a former name a person's. ``reduce_landing``
 (``reduce: companies_house`` in the declaration) keeps the 13 columns the platform uses and drops the rest before
 the copy is landed, so those columns are never stored: not in Landing, the Archive or Bronze. A file without one
-of the kept columns, or with a row of another width, is not landed (the run fails and says why).
+of the kept columns is not landed (the run fails and says why). A row of another width is left out and counted
+in the receipt; with more than ``lines.LIMIT`` such rows the file is not landed (patterns/lines.py).
 
 The file is 0.5 GB and its name carries the snapshot date, so a file that Landing already holds is recognised
 without downloading it: the listing page links the same file name, and the file's HEAD answer has the same
@@ -20,11 +21,14 @@ landing.verify   bulk_file verify; declared by extraction.kind, no code here
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 import csv
 import io
 import json
 from typing import Any
 import zipfile
+
+from ingestion.to_landing.patterns import lines
 
 SOURCE = "companies_house"
 COLUMNS = (  # the columns landed, in the file's order; every other column is dropped before Landing
@@ -45,13 +49,39 @@ COLUMNS = (  # the columns landed, in the file's order; every other column is dr
 BLANK_LIMIT = 1000  # empty lines skipped per file (the 2026-11 file has one mid-file); more means a broken file
 
 
+def kept_index(header: list[str]) -> list[int]:
+    """The position of each kept column in the header; raises when one is missing or repeated."""
+    wrong = [c for c in COLUMNS if header.count(c) != 1]
+    if wrong:
+        raise RuntimeError(f"{SOURCE}: the CSV header lacks or repeats {wrong}; nothing is landed")
+    return [header.index(c) for c in COLUMNS]
+
+
+def write_rows(rows: Iterator[list[str]], writer: Any, width: int, keep: list[int]) -> tuple[int, list[int]]:
+    """Write the kept columns of every record; returns (records written, numbers of the empty lines)."""
+    blank, written = [], 0
+    for number, row in enumerate(rows, start=2):
+        if not row:
+            blank.append(number)
+            if len(blank) > BLANK_LIMIT:
+                raise RuntimeError(f"{SOURCE}: more than {BLANK_LIMIT} empty lines; nothing is landed")
+            continue
+        if len(row) != width:
+            lines.leave_out(number, len(row), width)
+            continue
+        writer.writerow([row[i] for i in keep])
+        written += 1
+    return written, blank
+
+
 def reduce_landing(body: bytes) -> bytes:
     """The snapshot ZIP with only ``COLUMNS`` of its one CSV (header names stripped: some follow a space), as a
     ZIP with one CSV of the same name. The same input gives the same bytes (fixed member date, fixed compression).
-    Raises when the ZIP does not hold exactly one CSV, a kept column is missing or repeated, or a row has another
-    number of fields than the header: such a file cannot be reduced safely and is not landed. An empty line (no
-    field at all; DuckDB skips it too) is no record and is left out; more than ``BLANK_LIMIT`` refuse the file. The
-    counts are printed to the job log."""
+    Raises when the ZIP does not hold exactly one CSV, or a kept column is missing or repeated: such a file cannot be
+    reduced safely and is not landed. A row with another number of fields than the header is left out and counted
+    (patterns/lines.py); more than ``lines.LIMIT`` of them refuse the file (lines.receipt). An empty line (no field
+    at all; DuckDB skips it too) is no record and is left out; more than ``BLANK_LIMIT`` refuse the file. The counts
+    are printed to the job log."""
     out = io.BytesIO()
     with zipfile.ZipFile(io.BytesIO(body)) as archive:
         members = [m for m in archive.infolist() if m.filename.lower().endswith(".csv")]
@@ -68,24 +98,9 @@ def reduce_landing(body: bytes) -> bytes:
             text = io.TextIOWrapper(target, encoding="utf-8", newline="", write_through=False)
             writer = csv.writer(text, lineterminator="\n")
             header = [name.strip() for name in next(rows, [])]
-            wrong = [c for c in COLUMNS if header.count(c) != 1]
-            if wrong:
-                raise RuntimeError(f"{SOURCE}: the CSV header lacks or repeats {wrong}; nothing is landed")
-            keep, width = [header.index(c) for c in COLUMNS], len(header)
+            keep = kept_index(header)
             writer.writerow(COLUMNS)
-            blank, written = [], 0
-            for number, row in enumerate(rows, start=2):
-                if not row:
-                    blank.append(number)
-                    if len(blank) > BLANK_LIMIT:
-                        raise RuntimeError(f"{SOURCE}: more than {BLANK_LIMIT} empty lines; nothing is landed")
-                    continue
-                if len(row) != width:
-                    raise RuntimeError(
-                        f"{SOURCE}: CSV line {number} has {len(row)} fields, the header {width}; nothing is landed"
-                    )
-                writer.writerow([row[i] for i in keep])
-                written += 1
+            written, blank = write_rows(rows, writer, len(header), keep)
             text.flush()
             text.detach()
     print(json.dumps({"companies_house reduce": {"rows": written, "empty_lines": len(blank), "at": blank[:5]}}))

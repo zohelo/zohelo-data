@@ -56,7 +56,12 @@ coverage as (  -- the other blocks, one row per block: DBW files collapse to the
         select
             source as source_system,
             case
-                when source = 'gus_dbw' then regexp_replace(block_id, '(_[0-9]{4})?_pl$', '')
+                when source = 'gus_dbw'
+                    then regexp_replace(
+                        regexp_replace(block_id, '^([0-9]+_[0-9]+_[0-9]+)_[0-9]{4}(_[0-9]{1,3})_pl$', '\1\2_pl'),
+                        '(_[0-9]{4})?_pl$',
+                        ''
+                    )
                 when source = 'eurostat' then upper(block_id)
                 else block_id
             end as block_id,

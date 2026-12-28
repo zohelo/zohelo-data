@@ -19,6 +19,8 @@ file. Three guards, all in the shared run path (run.py, and the Dev and Ops runn
   changed-only plan of at least ``full_build_models`` models, so a build that rebuilds little, or fails before dbt
   runs, takes no slot.
   The count is a floor: a job killed before its end records nothing.
+  The file of each month, ``_control/cost/requests/<yyyy-mm>.json``, adds the same requests by source and step and by
+  day; a forecast above ``goal_per_month`` gives one warning that names the three largest causes.
 - **Run ceiling.** ``start`` sets the activity's ceiling; ``ceiling_reached`` tells the per-block loops to stop
   starting blocks, and r2's request hook raises ``r2.CatalogCeilingExceeded`` on the first catalog read past
   ``hard_stop_factor`` times the ceiling (never on a commit, so no commit is left in doubt). The hard stop applies
@@ -32,6 +34,7 @@ dev.yml) or an Ops script (``ops.<script>``, ops.yml) with the same ceiling, che
 
 from __future__ import annotations
 
+import calendar
 from collections.abc import Iterator
 from contextlib import contextmanager
 from datetime import UTC, date, datetime
@@ -40,6 +43,9 @@ import os
 from pathlib import Path
 import sys
 import tempfile
+from typing import Any
+
+import botocore.exceptions
 
 from ingestion.common.budget_parts.count import HTTP_LOG_ENV as HTTP_LOG_ENV
 from ingestion.common.budget_parts.count import classify, enable_http_logging, logged_requests
@@ -64,6 +70,10 @@ from ingestion.common.budget_parts.stop import (
     retry_blocked,
 )
 from ingestion.common.budget_parts.stop import current as current
+from ingestion.common.r2 import s3
+from ingestion.common.report import annotate
+
+MONTH_ATTEMPTS = 4  # tries to write a month's file: again when another job wrote it first, or storage refused
 
 # ----------------------------------------------------------------------------- this process
 
@@ -195,7 +205,92 @@ def finish(source: str, activity: str, store=None, now: datetime | None = None) 
         return None
     if totals["total"] >= int(config()["refuse_at"]):
         annotate("warning", f"{source} {activity} catalog budget reached", totals)
+    count_month(source, activity, counts["total"], now or datetime.now(UTC))
     return totals
+
+
+def count_month(source: str, activity: str, count: int, now: datetime) -> None:
+    """Add a step's requests to the month's file; warn if it cannot be written, or if the forecast is too high."""
+    try:
+        month = _update_month(source, activity, count, now)
+    except (botocore.exceptions.BotoCoreError, botocore.exceptions.ClientError, OSError, ValueError) as fault:
+        error = f"{type(fault).__name__}: {str(fault)[:300]}"
+        annotate("warning", "catalogue requests of the month not written", {"error": error})
+        return
+    forecast, goal = _forecast(month, now), int(config()["goal_per_month"])
+    if forecast > goal:
+        told = {"forecast": forecast, "goal": goal, "largest": _largest(month)}
+        annotate("warning", "catalogue requests of the month", told)
+
+
+def _month_key(now: datetime) -> str:
+    """The storage address of the file of the month of ``now``."""
+    return f"_control/cost/requests/{now:%Y-%m}.json"
+
+
+def _update_month(source: str, activity: str, count: int, now: datetime) -> dict[str, Any]:
+    """Write the requests into the month's file, again when another job wrote it first or storage refused."""
+    for _ in range(MONTH_ATTEMPTS - 1):
+        try:
+            return _write_month(source, activity, count, now)
+        except botocore.exceptions.ClientError:
+            continue
+    return _write_month(source, activity, count, now)
+
+
+def _write_month(source: str, activity: str, count: int, now: datetime) -> dict[str, Any]:
+    """Read the month's file, add the requests and write it back, unless another job wrote it meanwhile."""
+    client = s3()
+    bucket = os.environ.get("STORAGE_LAKEHOUSE_BUCKET_NAME", "bucket")
+    key = _month_key(now)
+    month, etag = _read_month(client, bucket, key)
+    _add_requests(month, source, activity, count, now)
+    condition: dict[str, str] = {"IfMatch": etag} if etag else {}
+    body = json.dumps(month, separators=(",", ":")).encode("utf-8")
+    client.put_object(Bucket=bucket, Key=key, Body=body, **condition)
+    return month
+
+
+def _read_month(client: Any, bucket: str, key: str) -> tuple[dict[str, Any], str | None]:
+    """The month's file and its ETag; an empty month and no ETag when the file does not exist yet."""
+    try:
+        reply = client.get_object(Bucket=bucket, Key=key)
+    except botocore.exceptions.ClientError as fault:
+        if fault.response.get("Error", {}).get("Code") != "NoSuchKey":
+            raise
+        return {"by_cause": {}, "by_day": {}}, None
+    month = json.loads(reply["Body"].read())
+    if not isinstance(month, dict):
+        raise ValueError(f"{key} is not a JSON object")
+    return month, str(reply["ETag"])
+
+
+def _add_requests(month: dict[str, Any], source: str, activity: str, count: int, now: datetime) -> None:
+    """Add ``count`` requests of ``source`` and ``activity`` to the month, by cause and by day."""
+    _bump(month.setdefault("by_cause", {}), [source, activity], count)
+    _bump(month.setdefault("by_day", {}), [f"{now:%Y-%m-%d}", source, activity], count)
+
+
+def _bump(table: dict[str, Any], path: list[str], count: int) -> None:
+    """Add ``count`` under the keys of ``path`` in ``table``, making the levels that are missing."""
+    for key in path[:-1]:
+        table = table.setdefault(key, {})
+    table[path[-1]] = table.get(path[-1], 0) + count
+
+
+def _forecast(month: dict[str, Any], now: datetime) -> int:
+    """The month's requests so far, scaled from the day of the month to all days of the month."""
+    total = sum(n for steps in month["by_cause"].values() for n in steps.values())
+    return total * calendar.monthrange(now.year, now.month)[1] // now.day
+
+
+def _largest(month: dict[str, Any]) -> list[str]:
+    """The three largest causes of the month, as ``source activity requests`` with the thousands grouped."""
+    causes = [
+        (total, source, activity) for source, steps in month["by_cause"].items() for activity, total in steps.items()
+    ]
+    causes.sort(reverse=True)
+    return [f"{source} {activity} {total:,}" for total, source, activity in causes[:3]]
 
 
 # ----------------------------------------------------------------------------- Dev and Ops runner

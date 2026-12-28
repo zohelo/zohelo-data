@@ -158,8 +158,9 @@ def _extract_entry_data(entry: list[Any], counts: dict[str, Any]) -> None:
         return
     counts["files"] += int(data.get("appended_files", 0))
     counts["rows"] += int(data.get("rows_added", 0))
-    if isinstance(title, str) and "catalog calls" in title.lower():
-        counts["requests"] += int(data.get("total", 0))
+    total = data.get("total")
+    if isinstance(title, str) and "catalog calls" in title.lower() and isinstance(total, int):
+        counts["requests"] += total
     if level == "error" or (isinstance(title, str) and "crashed" in title.lower()):
         err_kind = str(data.get("error", ""))
         msg = str(data.get("message", ""))

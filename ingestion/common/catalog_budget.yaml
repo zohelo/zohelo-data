@@ -8,6 +8,9 @@ cycle_start_day: 16
 # Cycle total at or above which a guarded activity refuses to start, unless the owner sets the override (Pipeline
 # input catalog_budget_override, or the repository variable CATALOG_BUDGET_OVERRIDE=true; Dev: the same variable).
 refuse_at: 900000
+# Catalogue requests of a month: the forecast (the sum so far / day of the month * days of the month) above this
+# gives one warning that names the three largest causes. A warning only, no refusal.
+goal_per_month: 600000
 # Guarded: the catalog-heavy activities, Dev runs and the Ops scripts that read the catalog.
 guarded: [silver_gold.build, gold.facts, gold.publish, serving.refresh_index, gold.observations, dev,
           ops.gold_keys, ops.expire_snapshots, ops.orphan_files, ops.platform_inventory, ops.bronze_dedupe,
