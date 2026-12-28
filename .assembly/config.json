@@ -25,7 +25,7 @@
     "pages": [{ "url": "https://data.zohelo.com/", "text": "Cloudflare Access" }]
   },
   "oneRun": true,
-  "coder": { "model": "claude-haiku-5-5", "dollars": 10 },
+  "coder": { "model": "claude-haiku-5-5", "dollars": 9 },
   "stored": {
     "workflow": "ops.yml",
     "inputs": { "script": "stored_copy", "args": "<action> --name <name>" },
