@@ -101,7 +101,9 @@ def main() -> int:
     """All scenarios of FACTS-004."""
     cases = Cases()
     counties = [Value(name, 2024, str(n)) for n, name in enumerate(COUNTIES, 1)]
-    both = [Value(name, 2024, "5", group) for group in ("liczba", "opis") for name in TWELVE]
+    # The new version keeps all 380 numbers: with fewer rows the rule of QUAL-001 would refuse the block (10 percent).
+    numbers = [Value(name, 2024, "5", "liczba") for name in COUNTIES]
+    both = [*numbers, *(Value(name, 2024, "5", "opis") for name in TWELVE)]
     with Store() as store, Product() as product:
         put_places(store, COUNTIES)
         product.write(LIST, "[]\n")
@@ -129,11 +131,11 @@ def main() -> int:
         cases.same("S-FACTS-004-2", "12 series", found=lambda: taken_out(done_both), expected="left out: 12, text")
         cases.same(
             "S-FACTS-004-2",
-            "the other 12 are in Gold, and no table of the block knows those left out",
+            "the other 380 are in Gold, and no table of the block knows those left out",
             found=lambda: (groups(store, "gold.fact_population_annual"), groups(store, f"gold.{SOURCE}_series")),
-            expected=(["9001: 12"], ["9001: 12"]),
+            expected=(["9001: 380"], ["9001: 380"]),
         )
-        only_text = [value._replace(group="opis") for value in both[:12]]
+        only_text = [value._replace(group="opis") for value in numbers[:12]]
         product.write(LIST, REASON.replace("9002", "9001"))
         nothing = load(store, only_text, version=4)
         cases.same(
