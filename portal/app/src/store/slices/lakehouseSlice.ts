@@ -3,23 +3,15 @@ import { toast } from "sonner";
 import { asLocalDuckSession } from "@/services/engine";
 import { sqlEscapeIdentifier } from "@/lib/sqlSanitize";
 import { listOwnedNativeMetadataTables } from "@/lib/nativeMetadataOwnership";
-import { nameBronzeDataset, type BronzeSourceKey } from "@/services/lakehouse/bronzeNames";
-import type { PublishedViewIdentity } from "@/services/lakehouse/lakehouseBridge";
 import {
   clearStoredTokenIfCurrent,
-  createDefaultLakehouseTree,
   createDownloadBudget,
   getStoredToken,
-  listDataFilesInFolder,
-  listSubfolders,
   loadFileIntoDuckDB,
   loadTableIntoDuckDB,
   loadTablesIntoDuckDB,
   requestAccessSession,
-  resolveLandingCatalog,
   resolvePublishedTableReferences,
-  resolveLayerFolderId,
-  resolveReleaseCatalog,
   resolveNativeLandingRoot,
   listNativeFolder,
   isNativeFolder,
@@ -29,187 +21,13 @@ import {
   scanNativeSourceMetadata,
   publishNativeMetadata,
   isPortalAuthError,
-  type LakehouseLayer,
   type LakehouseTable,
-  type LandingCatalogResolution,
-  type LandingSourceId,
   type PublishedDataset,
-  type ReleaseCatalogResolution,
 } from "@/services/lakehouse";
 import type { DuckStoreState, LakehouseSlice } from "../types";
+import { emptyTree, loadLayer, loadTableFiles, reloadTree } from "./lakehouseTree";
 
 const messageOf = (error: unknown) => (error instanceof Error ? error.message : "Unknown error");
-const releaseMessage = (release: Extract<ReleaseCatalogResolution, { kind: "release" }>) => {
-  const rels = release.releases && release.releases.length > 0 ? release.releases : [release];
-  return rels
-    .map(
-      (r) =>
-        `Release ${r.manifest.release_id} · ${r.manifest.release_scope} · ${r.manifest.status}.`
-    )
-    .join(" ");
-};
-const releaseFingerprint = (release: ReleaseCatalogResolution | null) => {
-  if (!release) return null;
-  if (release.kind === "legacy") return "legacy";
-  if (release.releases && release.releases.length > 0) {
-    return release.releases
-      .map((r) => r.fingerprint)
-      .sort()
-      .join(";");
-  }
-  return release.fingerprint;
-};
-
-const landingDatasets = (landing: LandingCatalogResolution | null): PublishedDataset[] =>
-  (landing?.snapshots ?? []).flatMap(({ manifest }) => {
-    if (manifest.kind !== "retained_bronze_snapshot")
-      return [
-        {
-          dataset_id: manifest.table_name,
-          layer: manifest.layer,
-          table_name: manifest.table_name,
-          columns: manifest.columns,
-          files: manifest.files,
-        },
-      ];
-    const fixed = manifest.datasets.filter((dataset) => dataset.dataset_id !== "observations");
-    const observationRoot = manifest.datasets.find(
-      (dataset) => dataset.dataset_id === "observations"
-    );
-    const observations = manifest.indicators.flatMap((indicator): PublishedDataset[] => {
-      const base = `br_dbw_observations__indicator_${indicator.indicator_id}`;
-      const label = `${indicator.indicator_id} · ${indicator.indicator_name_en || indicator.indicator_name}`;
-      if (indicator.status === "pending")
-        return [
-          {
-            dataset_id: base,
-            layer: "02_bronze",
-            table_name: base,
-            columns: manifest.observation_schema,
-            files: [],
-            label: `${label} · pending`,
-            availability: "pending",
-          },
-        ];
-      const total = indicator.parts.reduce((sum, part) => sum + (part.size ?? 0), 0);
-      if (total <= 64 * 1024 * 1024)
-        return [
-          {
-            dataset_id: base,
-            layer: "02_bronze",
-            table_name: base,
-            columns: manifest.observation_schema,
-            files: indicator.parts.map((part) => ({ ...part, tableName: base })),
-            label,
-            availability: "published",
-          },
-        ];
-      return indicator.parts.map((part, index) => {
-        const tableName = `${base}__part_${index + 1}`;
-        return {
-          dataset_id: tableName,
-          layer: "02_bronze",
-          table_name: tableName,
-          columns: manifest.observation_schema,
-          files: [{ ...part, tableName }],
-          label: `${label} · part ${index + 1}/${indicator.parts.length}`,
-          availability: "published",
-        };
-      });
-    });
-    return [
-      ...(observationRoot
-        ? [{ ...observationRoot, label: "DBW observations · full table unavailable in browser" }]
-        : []),
-      ...fixed,
-      ...observations,
-    ];
-  });
-
-const snapshotForTable = (
-  landing: LandingCatalogResolution | null,
-  layerName: string,
-  tableName: string
-) =>
-  landing?.snapshots.find((snapshot) =>
-    landingDatasets({ snapshots: [snapshot], issues: [], fingerprint: snapshot.fingerprint })
-      .some((dataset) => {
-        if (dataset.layer !== layerName) return false;
-        const source = bronzeSourceForSnapshot(snapshot.manifest.source_id);
-        const named = source ? nameBronzeDataset(dataset, source) : { dataset, legacyName: null };
-        return named.dataset.table_name === tableName || named.legacyName === tableName;
-      })
-  );
-
-const bronzeSourceForScope = (scope: string): BronzeSourceKey | null => ({
-  nbp_platform: "nbp",
-  bdl_platform: "gus_bdl",
-  dbw_platform: "gus_dbw",
-  wdi_platform: "world_bank_wdi",
-  eurostat_progressive_api_platform: "eurostat",
-} as Record<string, BronzeSourceKey>)[scope] ?? null;
-
-const bronzeSourceForSnapshot = (sourceId: LandingSourceId): BronzeSourceKey | null => ({
-  gus_dbw_retained_bronze: "gus_dbw",
-  opendata_org_bronze: "opendata_org",
-  opendata_org_locations_bronze: "opendata_org",
-  opendata_org_people_bronze: "opendata_org",
-} as Partial<Record<LandingSourceId, BronzeSourceKey>>)[sourceId] ?? null;
-
-interface PublishedEntry {
-  dataset: PublishedDataset;
-  legacyName: string | null;
-}
-
-const publishedEntries = (
-  release: ReleaseCatalogResolution | null,
-  landing: LandingCatalogResolution | null
-): PublishedEntry[] => {
-  const entries: PublishedEntry[] = [];
-  if (release?.kind === "release") {
-    for (const item of release.releases?.length ? release.releases : [release]) {
-      const source = bronzeSourceForScope(item.manifest.release_scope);
-      for (const dataset of item.manifest.datasets)
-        entries.push(source ? nameBronzeDataset(dataset, source) : { dataset, legacyName: null });
-    }
-  }
-  for (const snapshot of landing?.snapshots ?? []) {
-    const source = bronzeSourceForSnapshot(snapshot.manifest.source_id);
-    for (const dataset of landingDatasets({
-      snapshots: [snapshot], issues: [], fingerprint: snapshot.fingerprint,
-    }))
-      entries.push(source ? nameBronzeDataset(dataset, source) : { dataset, legacyName: null });
-  }
-  const names = new Map<string, string>();
-  for (const entry of entries) {
-    for (const name of [entry.dataset.table_name, entry.legacyName].filter((n): n is string => !!n)) {
-      const key = `${entry.dataset.layer}.${name}`.toLowerCase();
-      const previous = names.get(key);
-      if (previous)
-        throw new Error(`Bronze SQL name '${name}' is ambiguous between '${previous}' and '${entry.dataset.dataset_id}'.`);
-      names.set(key, entry.dataset.dataset_id);
-    }
-  }
-  return entries;
-};
-
-const publishedDatasets = (
-  release: ReleaseCatalogResolution | null,
-  landing: LandingCatalogResolution | null
-): PublishedDataset[] => publishedEntries(release, landing).map((entry) => entry.dataset);
-
-const sqlPublishedDatasets = (
-  release: ReleaseCatalogResolution | null,
-  landing: LandingCatalogResolution | null
-): PublishedDataset[] => publishedEntries(release, landing).flatMap(({ dataset, legacyName }) =>
-  legacyName ? [dataset, { ...dataset, table_name: legacyName }] : [dataset]
-);
-
-const landingStatus = (landing: LandingCatalogResolution) => {
-  if (landing.issues.length === 0) return "";
-  const errors = landing.issues.map((issue) => `${issue.source_id}: ${issue.message}`).join("; ");
-  return `Published SQL catalogue error — ${errors}. `;
-};
 
 const clearSignInAfterAuthFailure = (
   set: (state: Partial<DuckStoreState>) => void,
@@ -242,101 +60,6 @@ const clearSignInAfterAuthFailure = (
   return true;
 };
 
-async function loadTableFiles(table: LakehouseTable, token: string): Promise<LakehouseTable> {
-  if (!table.id) throw new Error(`Dataset '${table.name}' has no R2 folder.`);
-  const files = await listDataFilesInFolder(table.id, token);
-  return {
-    ...table,
-    loaded: true,
-    children: files.map((file) => ({ ...file, tableName: table.name, layer: table.layer })),
-  };
-}
-
-async function loadLayer(layer: LakehouseLayer, token: string): Promise<LakehouseLayer> {
-  const id = await resolveLayerFolderId(layer.name, token);
-  if (!id) return { ...layer, id: null, loaded: true, children: [] };
-  const folders = await listSubfolders(id, token);
-  folders.sort((a, b) => a.name.localeCompare(b.name));
-  const children = await Promise.all(
-    folders.map(async (folder) => {
-      const previous = layer.children.find((table) => table.id === folder.id);
-      const table: LakehouseTable = {
-        type: "table",
-        name: folder.name,
-        id: folder.id,
-        layer: layer.name,
-        expanded: previous?.expanded ?? false,
-        loaded: false,
-        children: [],
-      };
-      return table.expanded ? loadTableFiles(table, token) : table;
-    })
-  );
-  return { ...layer, id, loaded: true, children };
-}
-
-function treeFromPublished(
-  release: Extract<ReleaseCatalogResolution, { kind: "release" }>,
-  landing: LandingCatalogResolution
-): LakehouseLayer[] {
-  const datasets = publishedDatasets(release, landing);
-  return createDefaultLakehouseTree().map((layer) => {
-    return {
-      ...layer,
-      id: null,
-      expanded:
-        layer.name === "01_landing" ? landing.snapshots.length > 0 : layer.name === "03_silver",
-      loaded: true,
-      children: datasets
-        .filter((dataset) => dataset.layer === layer.name)
-        .map((dataset) => ({
-          type: "table" as const,
-          name: dataset.table_name,
-          id: null,
-          layer: dataset.layer,
-          expanded: false,
-          loaded: true,
-          children: dataset.files.map((file) => ({ ...file, tableName: dataset.table_name })),
-          label: dataset.label,
-          availability: dataset.availability,
-        })),
-    };
-  });
-}
-
-function mergeLandingIntoTree(
-  tree: LakehouseLayer[],
-  landing: LandingCatalogResolution
-): LakehouseLayer[] {
-  const datasets = publishedDatasets(null, landing);
-  return tree.map((layer) => {
-    const matching = datasets
-      .filter((d) => d.layer === layer.name)
-      .map((dataset) => ({
-        type: "table" as const,
-        name: dataset.table_name,
-        id: null,
-        layer: dataset.layer,
-        expanded: false,
-        loaded: true,
-        children: dataset.files.map((file) => ({ ...file, tableName: dataset.table_name })),
-        label: dataset.label,
-        availability: dataset.availability,
-      }));
-    if (matching.length === 0) return layer;
-    return {
-      ...layer,
-      id: null,
-      expanded: matching.length > 0 || layer.expanded,
-      loaded: true,
-      children: [
-        ...layer.children.filter((c) => !matching.some((m) => m.name === c.name)),
-        ...matching,
-      ],
-    };
-  });
-}
-
 export const createLakehouseSlice: StateCreator<
   DuckStoreState,
   [["zustand/devtools", never]],
@@ -354,11 +77,6 @@ export const createLakehouseSlice: StateCreator<
   };
   let nativeActionSequence = 0;
   let busy = false;
-  // DuckDB views survive disconnect; record their release per engine, not globally.
-  const loadedReleaseFingerprints = new WeakMap<object, string>();
-  const loadedLandingFingerprints = new WeakMap<object, Map<LandingSourceId, string>>();
-  const ownedPublishedViews = new WeakMap<object, Map<string, PublishedViewIdentity>>();
-  const loadedLandingViews = new WeakMap<object, Map<LandingSourceId, Set<string>>>();
   const downloadBudgets = new WeakMap<object, ReturnType<typeof createDownloadBudget>>();
   const metadataRelations = new WeakMap<object, Set<string>>();
   let metadataInFlight: Promise<unknown> | null = null;
@@ -398,8 +116,6 @@ export const createLakehouseSlice: StateCreator<
     const session = get().currentSession;
     const handled = clearSignInAfterAuthFailure(set, get, token, error);
     if (handled) {
-      const db = asLocalDuckSession(session)?.local.db;
-      if (db) ownedPublishedViews.delete(db);
       nativeGeneration += 1;
       abortMetadataScan();
       set({ nativeMetadataLoading: null, nativeMetadataProgress: null });
@@ -445,23 +161,37 @@ export const createLakehouseSlice: StateCreator<
     }
     const controller = new AbortController();
     nativeMetadataAbort = controller;
-    set({ nativeMetadataLoading: folderId, nativeMetadataProgress: null, nativeMetadataError: null });
+    set({
+      nativeMetadataLoading: folderId,
+      nativeMetadataProgress: null,
+      nativeMetadataError: null,
+    });
     let folderCount = 1;
     let listPages = 0;
     try {
-      const rows = await scanNativeSourceMetadata(folder, root, token, current,
-        (progress) => { if (current()) {
-          folderCount = progress.folders;
-          listPages = progress.listPages;
-          set({ nativeMetadataProgress: progress });
-        } }, controller.signal);
+      const rows = await scanNativeSourceMetadata(
+        folder,
+        root,
+        token,
+        current,
+        (progress) => {
+          if (current()) {
+            folderCount = progress.folders;
+            listPages = progress.listPages;
+            set({ nativeMetadataProgress: progress });
+          }
+        },
+        controller.signal
+      );
       if (!current()) return null;
       // Never replace an unrelated user/release relation with the same name.
       const existing = await local.connection.query(
         `SELECT table_name FROM information_schema.tables WHERE table_schema = '01_landing' AND lower(table_name) = lower('${tableName.replace(/'/g, "''")}')`
       );
-      if (existing.toArray().length &&
-          !(await listOwnedNativeMetadataTables(local.connection)).includes(tableName))
+      if (
+        existing.toArray().length &&
+        !(await listOwnedNativeMetadataTables(local.connection)).includes(tableName)
+      )
         throw new Error(
           `Local relation '${tableName}' already exists. Start a fresh DuckDB session to load this metadata table.`
         );
@@ -483,8 +213,11 @@ export const createLakehouseSlice: StateCreator<
     } finally {
       if (nativeMetadataAbort === controller) nativeMetadataAbort = null;
       if (current()) set({ nativeMetadataLoading: null, nativeMetadataProgress: null });
-      else if (generation === nativeGeneration && get().nativeMetadataLoading === folderId &&
-        nativeMetadataAbort === null)
+      else if (
+        generation === nativeGeneration &&
+        get().nativeMetadataLoading === folderId &&
+        nativeMetadataAbort === null
+      )
         set({ nativeMetadataLoading: null, nativeMetadataProgress: null });
     }
   };
@@ -508,70 +241,6 @@ export const createLakehouseSlice: StateCreator<
     }
     return budget;
   };
-  const tableKey = (layerName: string, tableName: string) => `${layerName}\u0000${tableName}`;
-  const requiresPublishedViewIdentity = (
-    release: ReleaseCatalogResolution | null,
-    landing: LandingCatalogResolution | null,
-    layerName: string,
-    tableName: string
-  ) => Boolean(snapshotForTable(landing, layerName, tableName)) ||
-    publishedEntries(release, landing).some(({ dataset, legacyName }) =>
-      !!legacyName && dataset.layer === layerName &&
-      (dataset.table_name === tableName || legacyName === tableName));
-  const isOwnedPublishedView = async (
-    db: object,
-    conn: { query: (sql: string) => Promise<{ toArray: () => Array<Record<string, unknown>> }> },
-    layerName: string,
-    viewName: string
-  ): Promise<boolean> => {
-    const key = tableKey(layerName.toLowerCase(), viewName.toLowerCase());
-    const expected = ownedPublishedViews.get(db)?.get(key);
-    if (!expected) return false;
-    const result = await conn.query(
-      `SELECT view_oid, comment FROM duckdb_views() WHERE database_name = current_database() ` +
-      `AND schema_name = '${layerName.replace(/'/g, "''")}' ` +
-      `AND view_name = '${viewName.replace(/'/g, "''")}'`
-    );
-    const rows = result.toArray();
-    const valid = rows.length === 1 && String(rows[0].view_oid) === expected.oid &&
-      rows[0].comment === expected.marker;
-    if (!valid) ownedPublishedViews.get(db)?.delete(key);
-    return valid;
-  };
-  const markLoadedTable = (
-    db: object,
-    layerName: string,
-    tableName: string,
-    release: ReleaseCatalogResolution | null,
-    landing: LandingCatalogResolution | null,
-    currentOwner = true,
-    viewName = tableName,
-    identity?: PublishedViewIdentity
-  ) => {
-    if (identity && currentOwner) {
-      const names = ownedPublishedViews.get(db) ?? new Map<string, PublishedViewIdentity>();
-      names.set(tableKey(layerName.toLowerCase(), viewName.toLowerCase()), identity);
-      ownedPublishedViews.set(db, names);
-    }
-    const snapshot = snapshotForTable(landing, layerName, tableName);
-    if (snapshot) {
-      let fingerprints = loadedLandingFingerprints.get(db);
-      if (!fingerprints) {
-        fingerprints = new Map();
-        loadedLandingFingerprints.set(db, fingerprints);
-      }
-      fingerprints.set(snapshot.manifest.source_id, snapshot.fingerprint);
-      const bySource = loadedLandingViews.get(db) ?? new Map<LandingSourceId, Set<string>>();
-      const names = bySource.get(snapshot.manifest.source_id) ?? new Set<string>();
-      names.add(viewName);
-      bySource.set(snapshot.manifest.source_id, names);
-      loadedLandingViews.set(db, bySource);
-      return;
-    }
-    const fingerprint = releaseFingerprint(release);
-    if (fingerprint) loadedReleaseFingerprints.set(db, fingerprint);
-  };
-
   const select = async (
     layerName: string,
     tableName: string,
@@ -581,19 +250,13 @@ export const createLakehouseSlice: StateCreator<
     const session = get().currentSession;
     const local = asLocalDuckSession(session)?.local;
     const token = get().portalAuth.token;
-    const source = get().lakehouseRelease;
-    const landing = get().lakehouseLanding;
     const table = get()
       .lakehouseCatalog.find((layer) => layer.name === layerName)
       ?.children.find((item) => item.name === tableName);
     const file =
       fileId === undefined ? undefined : table?.children.find((item) => item.id === fileId);
     const label = file?.name ?? tableName;
-    const current = () =>
-      get().currentSession === session &&
-      get().portalAuth.token === token &&
-      get().lakehouseRelease === source &&
-      get().lakehouseLanding === landing;
+    const current = () => get().currentSession === session && get().portalAuth.token === token;
     if (!local) {
       set({
         lakehouseStatusMessage:
@@ -607,24 +270,11 @@ export const createLakehouseSlice: StateCreator<
       lakehouseStatusMessage: `Loading '${label}' from R2...`,
     });
     try {
-      if ((tableName === "gus_dbw_observations" || tableName === "br_dbw_observations") &&
-          (!table || table.children.length === 0)) {
-        throw new Error(
-          "Search and choose a dated retained DBW indicator or explicit part before loading observations."
-        );
-      }
-      if (table?.availability === "pending") {
-        throw new Error(
-          "This dated retained DBW indicator is discoverable but its query fragments are still pending publication."
-        );
-      }
       if (!table) throw new Error(`Dataset '${tableName}' was not found in the catalog.`);
       let queryTarget: string;
-      let identity: PublishedViewIdentity | undefined;
       if (fileId !== undefined) {
         if (!file) throw new Error("The requested file was not found in the catalog.");
-        const viewName = `${tableName}__file_${file.id}`;
-        ({ queryTarget, identity } = await loadFileIntoDuckDB(
+        ({ queryTarget } = await loadFileIntoDuckDB(
           local.db,
           local.connection,
           tableName,
@@ -632,56 +282,22 @@ export const createLakehouseSlice: StateCreator<
           token ?? "",
           budgetForEngine(local.db),
           async () => {
-            if (!current()) throw new Error("Portal session changed before file preview could be published.");
-            if (requiresPublishedViewIdentity(source, landing, layerName, tableName)) {
-              const relations = await local.connection.query(
-                `SELECT table_name FROM information_schema.tables WHERE table_schema = '${layerName.replace(/'/g, "''")}' AND lower(table_name) = lower('${viewName.replace(/'/g, "''")}')`
-              );
-              if (relations.toArray().length && !await isOwnedPublishedView(
-                local.db, local.connection, layerName, viewName))
-                throw new Error(`Published file preview '${viewName}' already exists in this local session. Start a fresh DuckDB session to preview the pinned file.`);
-            }
-            if (!current()) throw new Error("Portal session changed before file preview could be published.");
+            if (!current())
+              throw new Error("Portal session changed before file preview could be published.");
           }
         ));
       } else {
-        if (requiresPublishedViewIdentity(source, landing, layerName, tableName)) {
-          const relations = await local.connection.query(
-            `SELECT table_name FROM information_schema.tables WHERE table_schema = '${layerName.replace(/'/g, "''")}' AND lower(table_name) = lower('${tableName.replace(/'/g, "''")}')`
-          );
-          const existed = relations.toArray().length > 0;
-          if (existed && !await isOwnedPublishedView(
-            local.db, local.connection, layerName, tableName))
-            throw new Error(`Published relation '${tableName}' already exists in this local session. Start a fresh DuckDB session to load the pinned release.`);
-          const loaded = await loadTablesIntoDuckDB(local.db, local.connection, [{
-            datasetName: tableName, tableFolderId: table.id, files: table.children, layerName,
-          }], token ?? "", budgetForEngine(local.db), async () => {
-            if (!current()) throw new Error("The sign-in changed before the selected view could be published.");
-            if (existed && !await isOwnedPublishedView(
-              local.db, local.connection, layerName, tableName))
-              throw new Error(`Published relation '${tableName}' changed during loading. Start a fresh DuckDB session before retrying.`);
-            if (!existed) {
-              const now = await local.connection.query(
-                `SELECT table_name FROM information_schema.tables WHERE table_schema = '${layerName.replace(/'/g, "''")}' AND lower(table_name) = lower('${tableName.replace(/'/g, "''")}')`
-              );
-              if (now.toArray().length)
-                throw new Error(`Published relation '${tableName}' was created during loading. Start a fresh DuckDB session before retrying.`);
-            }
-            if (!current()) throw new Error("The sign-in changed before the selected view could be published.");
-          });
-          identity = loaded.identities[0];
-          queryTarget = `${sqlEscapeIdentifier(layerName)}.${sqlEscapeIdentifier(tableName)}`;
-        } else {
-          ({ queryTarget, identity } = await loadTableIntoDuckDB(
-            local.db, local.connection, tableName, table.id, table.children,
-            token ?? "", layerName, budgetForEngine(local.db)
-          ));
-        }
+        ({ queryTarget } = await loadTableIntoDuckDB(
+          local.db,
+          local.connection,
+          tableName,
+          table.id,
+          table.children,
+          token ?? "",
+          layerName,
+          budgetForEngine(local.db)
+        ));
       }
-      // publishViews has completed at this point. Keep this engine pinned even if the
-      // caller changed token/session while the request was in flight.
-      markLoadedTable(local.db, layerName, tableName, source, landing, current(),
-        file ? `${tableName}__file_${file.id}` : tableName, identity);
       if (!current()) return null;
       let schemaWarning = "";
       try {
@@ -722,13 +338,7 @@ export const createLakehouseSlice: StateCreator<
     const session = get().currentSession;
     const local = asLocalDuckSession(session)?.local;
     const token = get().portalAuth.token;
-    const source = get().lakehouseRelease;
-    const landing = get().lakehouseLanding;
-    const current = () =>
-      get().currentSession === session &&
-      get().portalAuth.token === token &&
-      get().lakehouseRelease === source &&
-      get().lakehouseLanding === landing;
+    const current = () => get().currentSession === session && get().portalAuth.token === token;
     if (!local) {
       set({
         lakehouseStatusMessage:
@@ -738,13 +348,6 @@ export const createLakehouseSlice: StateCreator<
     }
     if (!token) {
       set({ lakehouseStatusMessage: "Sign in before preparing a SQL query." });
-      return null;
-    }
-    if (source?.kind !== "release" && (landing?.snapshots.length ?? 0) === 0) {
-      set({
-        lakehouseStatusMessage:
-          "Refresh the R2 lakehouse to pin a release before preparing a multi-table query.",
-      });
       return null;
     }
     if (!sql.trim() || !title.trim() || requestedTables.length === 0) {
@@ -767,9 +370,7 @@ export const createLakehouseSlice: StateCreator<
           .lakehouseCatalog.find((layer) => layer.name === layerName)
           ?.children.find((item) => item.name === tableName);
         if (!table) {
-          throw new Error(
-            `Dataset '${layerName}.${tableName}' was not found in the pinned release.`
-          );
+          throw new Error(`Dataset '${layerName}.${tableName}' was not found in the lakehouse.`);
         }
         return {
           datasetName: table.name,
@@ -789,7 +390,7 @@ export const createLakehouseSlice: StateCreator<
       lakehouseStatusMessage: `Loading ${selections.length} selected dataset(s) from R2...`,
     });
     try {
-      const loaded = await loadTablesIntoDuckDB(
+      await loadTablesIntoDuckDB(
         local.db,
         local.connection,
         selections,
@@ -797,36 +398,10 @@ export const createLakehouseSlice: StateCreator<
         budgetForEngine(local.db),
         async () => {
           if (!current()) {
-            throw new Error(
-              "The sign-in changed before the selected tables could be prepared."
-            );
+            throw new Error("The sign-in changed before the selected tables could be prepared.");
           }
-          const named = selections.filter((table) => requiresPublishedViewIdentity(
-            source, landing, table.layerName, table.datasetName));
-          if (named.length) {
-            const existing = await local.connection.query(
-              "SELECT table_schema, table_name FROM information_schema.tables WHERE table_catalog = current_database()"
-            );
-            const occupied = new Set(existing.toArray().map((row) =>
-              tableKey(String(row.table_schema).toLowerCase(), String(row.table_name).toLowerCase())));
-            for (const table of named) {
-              const key = tableKey(table.layerName.toLowerCase(), table.datasetName.toLowerCase());
-              if (occupied.has(key) && !await isOwnedPublishedView(
-                local.db, local.connection, table.layerName, table.datasetName))
-                throw new Error(`Published relation '${table.datasetName}' already exists in this local session. Start a fresh DuckDB session to load the pinned release.`);
-            }
-          }
-          if (!current()) throw new Error("The sign-in changed before SQL views could be published.");
         }
       );
-      // Views may exist on the old engine if a session or token changed while a
-      // download was pending, but never open a tab whose SQL was not prepared
-      // against the still-current pinned release.
-      for (let index = 0; index < selections.length; index++) {
-        const table = selections[index];
-        markLoadedTable(local.db, table.layerName, table.datasetName, source, landing,
-          current(), table.datasetName, loaded.identities[index]);
-      }
       if (!current()) return null;
       let schemaWarning = "";
       try {
@@ -861,199 +436,51 @@ export const createLakehouseSlice: StateCreator<
   };
 
   /**
-   * Loads precisely the pinned-release datasets a SQL statement references.
-   * This runs before the engine execution begins; it never opens a tab or
-   * submits the statement itself.
+   * Scans the original files of the sources whose table of metadata a SQL statement names.
+   * This runs before the engine execution begins; it never opens a tab or submits the
+   * statement itself. Remote engines and ordinary local SQL go on unchanged.
    */
   const preparePublishedTablesForQuery = async (sql: string): Promise<void> => {
     const session = get().currentSession;
     const local = asLocalDuckSession(session)?.local;
     if (local && metadataCleanupDb === local.db) await metadataCleanup;
     const token = get().portalAuth.token;
-    const source = get().lakehouseRelease;
-    const landing = get().lakehouseLanding;
     const metadataGeneration = nativeGeneration;
     const metadataRoot = get().nativeLandingRoot;
     const metadataNames = new Map(
       Object.entries(get().nativeMetadataTables).map(([id, table]) => [table, id])
     );
-    // Remote engines, ordinary local SQL, and legacy catalogs keep their
-    // existing execution path. Only a resolved immutable release participates.
-    const metadataDatasets: PublishedDataset[] = [...metadataNames.keys()].map((table) => ({
+    const datasets: PublishedDataset[] = [...metadataNames.keys()].map((table) => ({
       dataset_id: table,
       layer: "01_landing",
       table_name: table,
       columns: [],
       files: [],
     }));
-    const datasets = [...sqlPublishedDatasets(source, landing), ...metadataDatasets];
     if (!local || datasets.length === 0) return;
-    const current = () =>
-      get().currentSession === session &&
-      get().portalAuth.token === token &&
-      get().lakehouseRelease === source &&
-      get().lakehouseLanding === landing;
-    let acquired = false;
+    const current = () => get().currentSession === session && get().portalAuth.token === token;
     try {
       const referenced = await resolvePublishedTableReferences(local.connection, sql, datasets);
       if (
-        get().currentSession !== session ||
-        get().portalAuth.token !== token ||
+        !current() ||
         metadataGeneration !== nativeGeneration ||
         get().nativeLandingRoot !== metadataRoot
       )
         throw new Error("The sign-in changed before SQL dependencies could be resolved.");
-      if (referenced.length === 0) return;
-      for (const table of referenced.filter(
-        (item) => item.layerName === "01_landing" && metadataNames.has(item.datasetName)
-      )) {
+      for (const table of referenced) {
         const target = await loadMetadata(metadataNames.get(table.datasetName)!);
         if (!target)
           throw new Error(get().nativeMetadataError ?? "Landing metadata scan was superseded.");
       }
-      const publishedReferences = referenced.filter(
-        (table) => !(table.layerName === "01_landing" && metadataNames.has(table.datasetName))
-      );
-      if (publishedReferences.length === 0) return;
-      if (busy)
-        throw new Error(
-          "The R2 lakehouse is already loading data. Wait for it to finish, then run the query again."
-        );
-      busy = true;
-      acquired = true;
-      if (!current())
-        throw new Error(
-          "The R2 publication changed before SQL dependencies could be resolved."
-        );
-      if (
-        publishedReferences.some(
-          (table) =>
-            table.layerName === "02_bronze" &&
-            ["gus_dbw_observations", "br_dbw_observations"].includes(table.datasetName) &&
-            table.files.length === 0
-        )
-      ) {
-        throw new Error(
-          "Choose a dated retained DBW indicator (or one of its explicit parts) before querying observations; the full retained collection is not loaded into the browser."
-        );
-      }
-      if (
-        publishedReferences.some(
-          (table) =>
-            /^(?:gus_dbw|br_dbw)_observations__indicator_/.test(table.datasetName) &&
-            table.files.length === 0
-        )
-      ) {
-        throw new Error(
-          "The selected dated retained DBW indicator is still pending fragment publication. Choose a published indicator or part."
-        );
-      }
-      const loadedFingerprint = loadedReleaseFingerprints.get(local.db);
-      const selectedReleaseFingerprint = releaseFingerprint(source);
-      if (
-        loadedFingerprint &&
-        selectedReleaseFingerprint &&
-        loadedFingerprint !== selectedReleaseFingerprint
-      ) {
-        throw new Error(
-          "This DuckDB session has views from a different release. Start a fresh DuckDB session before querying this release."
-        );
-      }
-
-      // Check actual relations, not a remembered "loaded" flag. This preserves
-      // user-created relations and lets a dropped release view be loaded again.
-      const relations = await local.connection.query(
-        "SELECT table_schema, table_name FROM information_schema.tables WHERE table_catalog = current_database()"
-      );
-      if (!current())
-        throw new Error("The active data session changed before loading could start.");
-      const existing = new Set(
-        relations
-          .toArray()
-          .map((row) =>
-            tableKey(String(row.table_schema).toLowerCase(), String(row.table_name).toLowerCase())
-          )
-      );
-      for (const table of publishedReferences) {
-        const key = tableKey(table.layerName.toLowerCase(), table.datasetName.toLowerCase());
-        if (existing.has(key) && requiresPublishedViewIdentity(
-          source, landing, table.layerName, table.datasetName) &&
-          !await isOwnedPublishedView(local.db, local.connection,
-            table.layerName, table.datasetName))
-          throw new Error(`Published relation '${table.datasetName}' already exists in this local session. Start a fresh DuckDB session to query the pinned release.`);
-      }
-      const pending = publishedReferences.filter((table) =>
-        !existing.has(tableKey(table.layerName.toLowerCase(), table.datasetName.toLowerCase())));
-      if (pending.length === 0) return;
-      if (!token)
-        throw new Error("Sign in before querying published release data.");
-
-      const label = pending.map((table) => `${table.layerName}.${table.datasetName}`).join(", ");
-      set({
-        isLakehouseLoading: true,
-        lakehouseStatusMessage: `Loading ${pending.length} published dataset(s) referenced by this SQL query...`,
-      });
-      const loaded = await loadTablesIntoDuckDB(
-        local.db,
-        local.connection,
-        pending.map((table) => ({
-          datasetName: table.datasetName,
-          tableFolderId: null,
-          files: table.files,
-          layerName: table.layerName,
-        })),
-        token,
-        budgetForEngine(local.db),
-        async () => {
-          if (!current()) {
-            throw new Error(
-              "The sign-in changed before the referenced tables could be loaded."
-            );
-          }
-          const now = await local.connection.query(
-            "SELECT table_schema, table_name FROM information_schema.tables WHERE table_catalog = current_database()"
-          );
-          const occupied = new Set(now.toArray().map((row) =>
-            tableKey(String(row.table_schema).toLowerCase(), String(row.table_name).toLowerCase())));
-          if (pending.some((table) => occupied.has(
-            tableKey(table.layerName.toLowerCase(), table.datasetName.toLowerCase()))))
-            throw new Error("A published SQL relation was created during loading. Start a fresh DuckDB session before retrying.");
-          if (!current()) throw new Error("The sign-in changed before SQL views could be published.");
-        }
-      );
-      if (!current()) {
-        throw new Error("The sign-in changed before the query could run.");
-      }
-      for (let index = 0; index < pending.length; index++) {
-        const table = pending[index];
-        markLoadedTable(local.db, table.layerName, table.datasetName, source, landing,
-          current(), table.datasetName, loaded.identities[index]);
-      }
-      // Refresh visible workspace relations after lazy loading; a metadata
-      // refresh failure must not discard verified data already available.
-      await get()
-        .fetchDatabasesAndTablesInfo()
-        .catch(() => undefined);
-      if (!current())
-        throw new Error("The active data session changed before this query could run.");
-      set({
-        lakehouseStatusMessage: `Loaded ${pending.length} published dataset(s) for this query: ${label}.`,
-      });
     } catch (error) {
       const authFailure = token ? handleAuthFailure(token, error) : false;
-      if (current()) {
+      if (current())
         set({
           lakehouseStatusMessage: authFailure
             ? "Portal authorization expired or was denied. Sign in again."
             : `Could not load published query data: ${messageOf(error)}`,
         });
-      }
       throw error;
-    } finally {
-      if (acquired) {
-        busy = false;
-        set({ isLakehouseLoading: false });
-      }
     }
   };
 
@@ -1065,7 +492,8 @@ export const createLakehouseSlice: StateCreator<
       authSource: token ? "access" : "none",
       error: null,
     },
-    lakehouseCatalog: createDefaultLakehouseTree(),
+    lakehouseCatalog: emptyTree(),
+    // No release is pinned any more; both stay empty until the last reader of them is gone.
     lakehouseRelease: null,
     lakehouseLanding: null,
     nativeLandingRoot: null,
@@ -1091,8 +519,6 @@ export const createLakehouseSlice: StateCreator<
           lakehouseStatusMessage: "Checking the sign-in…",
         });
         const nextToken = await requestAccessSession();
-        const db = asLocalDuckSession(get().currentSession)?.local.db;
-        if (db) ownedPublishedViews.delete(db);
         nativeGeneration += 1;
         abortMetadataScan();
         set({
@@ -1126,7 +552,7 @@ export const createLakehouseSlice: StateCreator<
         nativeLandingFolders: {},
         nativeLandingChildren: {},
         nativeLandingSelected: null,
-            nativeLandingActionError: null,
+        nativeLandingActionError: null,
         nativeLandingError: null,
         nativeLandingLoading: !!token,
         nativeMetadataTables: {},
@@ -1266,20 +692,26 @@ export const createLakehouseSlice: StateCreator<
       return loadMetadata(folderId);
     },
     cancelNativeMetadataScan: () => {
-      if (!get().nativeMetadataLoading || !nativeMetadataAbort ||
-        get().nativeMetadataProgress?.phase === "cancelling") return;
+      if (
+        !get().nativeMetadataLoading ||
+        !nativeMetadataAbort ||
+        get().nativeMetadataProgress?.phase === "cancelling"
+      )
+        return;
       abortMetadataScan();
-      set({ nativeMetadataProgress: { phase: "cancelling",
-        folders: get().nativeMetadataProgress?.folders ?? 0,
-        files: get().nativeMetadataProgress?.files ?? 0,
-        listPages: get().nativeMetadataProgress?.listPages ?? 0,
-        startedAtMs: get().nativeMetadataProgress?.startedAtMs ?? Date.now() },
-        nativeMetadataError: "Landing metadata scan cancelled." });
+      set({
+        nativeMetadataProgress: {
+          phase: "cancelling",
+          folders: get().nativeMetadataProgress?.folders ?? 0,
+          files: get().nativeMetadataProgress?.files ?? 0,
+          listPages: get().nativeMetadataProgress?.listPages ?? 0,
+          startedAtMs: get().nativeMetadataProgress?.startedAtMs ?? Date.now(),
+        },
+        nativeMetadataError: "Landing metadata scan cancelled.",
+      });
     },
 
     refreshLakehouseCatalog: async () => {
-      // Independent physical browsing must begin even if a publication pointer
-      // is missing, malformed, or the published catalogue refuses to resolve.
       if (get().portalAuth.token) void get().refreshNativeLanding();
       if (busy) return;
       const activeToken = get().portalAuth.token;
@@ -1292,110 +724,16 @@ export const createLakehouseSlice: StateCreator<
       const activeGeneration = ++refreshGeneration;
       set({
         isLakehouseLoading: true,
-        lakehouseStatusMessage: "Resolving the R2 release...",
+        lakehouseStatusMessage: "Reading the list of the R2 lakehouse...",
       });
       try {
-        // This is the only pointer resolution path. Layer toggles use the pinned result.
-        const local = asLocalDuckSession(activeSession)?.local;
-        const budget = local ? budgetForEngine(local.db) : createDownloadBudget();
-        const release = await resolveReleaseCatalog(activeToken, budget);
-        const landing = await resolveLandingCatalog(activeToken, budget);
+        const tree = await reloadTree(get().lakehouseCatalog, activeToken);
         if (get().portalAuth.token !== activeToken || get().currentSession !== activeSession)
           return;
-        const candidateFingerprint = releaseFingerprint(release);
-        const loadedReleaseFingerprint = local
-          ? loadedReleaseFingerprints.get(local.db)
-          : undefined;
-        if (loadedReleaseFingerprint && loadedReleaseFingerprint !== candidateFingerprint) {
-          throw new Error(
-            "A different release is available, but this DuckDB session still has loaded views. Start a fresh DuckDB session before switching releases."
-          );
-        }
-        // Landing sources are pinned independently of NBP. On explicit refresh,
-        // invalidate only a changed source view; its next preview/query downloads
-        // and verifies the newly selected fragments. Unchanged NBP views and
-        // registered files remain available in this engine.
-        if (local) {
-          const loadedLanding = loadedLandingFingerprints.get(local.db);
-          if (loadedLanding) {
-            const invalidations: Array<{
-              sourceId: LandingSourceId; targetLayer: string; names: Set<string>;
-            }> = [];
-            for (const [sourceId, loadedFingerprint] of loadedLanding) {
-              const selected = landing.snapshots.find(
-                ({ manifest }) => manifest.source_id === sourceId
-              );
-              if (selected?.fingerprint === loadedFingerprint) continue;
-              const targetLayer =
-                selected?.manifest.layer ??
-                (sourceId.endsWith("_bronze") ? "02_bronze" : "01_landing");
-              invalidations.push({ sourceId, targetLayer,
-                names: new Set(loadedLandingViews.get(local.db)?.get(sourceId)) });
-            }
-            if (invalidations.length) {
-              await local.connection.query("BEGIN TRANSACTION;");
-              try {
-                for (const { targetLayer, names } of invalidations) for (const name of names) {
-                  if (await isOwnedPublishedView(local.db, local.connection, targetLayer, name)) {
-                    await local.connection.query(
-                      `DROP VIEW ${sqlEscapeIdentifier(targetLayer)}.${sqlEscapeIdentifier(name)};`
-                    );
-                  } else {
-                    const replacement = await local.connection.query(
-                      `SELECT table_name FROM information_schema.tables WHERE table_schema = '${targetLayer.replace(/'/g, "''")}' AND lower(table_name) = lower('${name.replace(/'/g, "''")}')`
-                    );
-                    if (replacement.toArray().length)
-                      throw new Error(`Published relation '${name}' was replaced in this DuckDB session. Start a fresh session before refreshing its snapshot.`);
-                  }
-                }
-                await local.connection.query("COMMIT;");
-              } catch (error) {
-                await local.connection.query("ROLLBACK;").catch(() => undefined);
-                throw error;
-              }
-            }
-            for (const { sourceId, targetLayer, names } of invalidations) {
-              for (const name of names) ownedPublishedViews.get(local.db)?.delete(
-                tableKey(targetLayer.toLowerCase(), name.toLowerCase()));
-              loadedLandingViews.get(local.db)?.delete(sourceId);
-              loadedLanding.delete(sourceId);
-              if (
-                get().activeLakehouseLayer === targetLayer &&
-                get().activeLakehouseDataset &&
-                names.has(get().activeLakehouseDataset!)
-              ) {
-                set({ activeLakehouseLayer: null, activeLakehouseDataset: null });
-              }
-            }
-          }
-        }
-        if (get().portalAuth.token !== activeToken || get().currentSession !== activeSession)
-          return;
-        const compatibilityStatus = landingStatus(landing);
-        if (release.kind === "release") {
-          set({
-            lakehouseCatalog: treeFromPublished(release, landing),
-            lakehouseRelease: release,
-            lakehouseLanding: landing,
-            lakehouseStatusMessage: `${releaseMessage(release)} ${compatibilityStatus}Select a dataset to query.`,
-          });
-        } else {
-          const tree: LakehouseLayer[] = [];
-          for (const layer of get().lakehouseCatalog) {
-            tree.push(
-              layer.expanded
-                ? await loadLayer(layer, activeToken)
-                : { ...layer, id: null, loaded: false, children: [] }
-            );
-          }
-          if (get().portalAuth.token !== activeToken) return;
-          set({
-            lakehouseCatalog: mergeLandingIntoTree(tree, landing),
-            lakehouseRelease: release,
-            lakehouseLanding: landing,
-            lakehouseStatusMessage: `Legacy/unversioned catalog loaded. ${compatibilityStatus}Select a dataset to query.`,
-          });
-        }
+        set({
+          lakehouseCatalog: tree,
+          lakehouseStatusMessage: "Lakehouse loaded. Select a dataset to query.",
+        });
       } catch (error) {
         const authFailure = handleAuthFailure(activeToken, error);
         if (get().portalAuth.token === activeToken && get().currentSession === activeSession) {
@@ -1425,13 +763,7 @@ export const createLakehouseSlice: StateCreator<
         });
       replace();
       const activeToken = get().portalAuth.token;
-      if (
-        get().lakehouseRelease?.kind === "release" ||
-        !updated.expanded ||
-        updated.loaded ||
-        !activeToken
-      )
-        return;
+      if (!updated.expanded || updated.loaded || !activeToken) return;
       busy = true;
       set({ isLakehouseLoading: true, lakehouseStatusMessage: `Loading '${layerName}'...` });
       try {
@@ -1439,7 +771,7 @@ export const createLakehouseSlice: StateCreator<
         if (get().portalAuth.token !== activeToken) return;
         replace();
         set({
-          lakehouseStatusMessage: `Found ${updated.children.length} legacy/unversioned dataset(s) in '${layerName}'.`,
+          lakehouseStatusMessage: `Found ${updated.children.length} dataset(s) in '${layerName}'.`,
         });
       } catch (error) {
         const authFailure = handleAuthFailure(activeToken, error);
@@ -1478,13 +810,7 @@ export const createLakehouseSlice: StateCreator<
         });
       replace();
       const activeToken = get().portalAuth.token;
-      if (
-        get().lakehouseRelease?.kind === "release" ||
-        !updated.expanded ||
-        updated.loaded ||
-        !activeToken
-      )
-        return;
+      if (!updated.expanded || updated.loaded || !activeToken) return;
       busy = true;
       set({
         isLakehouseLoading: true,
@@ -1495,7 +821,7 @@ export const createLakehouseSlice: StateCreator<
         if (get().portalAuth.token !== activeToken) return;
         replace();
         set({
-          lakehouseStatusMessage: `Found ${updated.children.length} legacy/unversioned file(s) in '${tableName}'.`,
+          lakehouseStatusMessage: `Found ${updated.children.length} file(s) in '${tableName}'.`,
         });
       } catch (error) {
         const authFailure = handleAuthFailure(activeToken, error);
