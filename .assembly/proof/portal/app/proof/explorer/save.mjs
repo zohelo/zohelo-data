@@ -22,6 +22,8 @@ import { Cases } from "../browser.mjs";
 
 import { file } from '../worlds/explorer_save.mjs';
 
+const PROVES = ["portal/app/src/explorer/save/save.ts", "portal/app/src/explorer/save/Save.tsx", "portal/app/src/explorer/table/page.tsx"];
+
 const cases = new Cases();
 
 await cases.same("S-EXPL-013-2", "1234.5 in Łódź, Polish CSV in Polish Excel => the number 1234,5 and Łódź", async () => (await file("csv-pl")).toString("utf8").split("\r\n").slice(0, 5), ["\ufeffArea;2024;2025", "Łódź;1234,5;c", '"a, ""b""; c";0;-0,25', "", "Source;Source: GUS, downloaded 23 Dec 2026"]);

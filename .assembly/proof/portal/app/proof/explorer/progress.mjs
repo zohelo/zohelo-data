@@ -22,6 +22,8 @@ await cases.same("S-EXPL-016-1", "read.ts counts the files that have arrived; a 
   let lost = false;
   const more = `
 import { readValues } from "@/explorer/values/read";
+
+const PROVES = ["portal/app/src/explorer/values/read.ts", "portal/app/src/explorer/values/Progress.tsx", "portal/app/src/explorer/table/page.tsx"];
 Object.assign(window, { start: () => {
   const control = new AbortController();
   const state = { shares: [], end: "" };

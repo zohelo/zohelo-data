@@ -17,6 +17,8 @@ Written by the architect before the code. The parts:
 */
 import { Cases, mount } from "../browser.mjs";
 
+const PROVES = ["portal/app/src/explorer/compare/difference.ts", "portal/app/src/explorer/compare/page.tsx", "portal/app/src/explorer/table/page.tsx"];
+
 const cases = new Cases();
 
 await cases.same("S-EXPL-012-1", "the difference of two numbers", async () => {

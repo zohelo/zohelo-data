@@ -9,6 +9,8 @@ for persons. The setup at Cloudflare is checked in ops/proof/access/setup.py.
 */
 import { webcrypto } from 'node:crypto';
 
+const PROVES = ["portal/worker/src/access/pass.js"];
+
 const ROOT = new URL('../../../../', import.meta.url);
 const TEAM = 'team.example.cloudflareaccess.com';
 const PERSONS = { ACCESS_TEAM_DOMAIN: TEAM, ACCESS_APP_AUD: 'application-a', PORTAL_SIGNIN_ALLOWED_EMAILS: 'owner@example.com' };

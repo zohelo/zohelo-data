@@ -25,6 +25,8 @@ import { BROKEN, Cases } from "../browser.mjs";
 import { soon } from "../explorer.mjs";
 import { LIST, count, items, lines, shown, visit } from '../worlds/explorer_list.mjs';
 
+const PROVES = ["portal/app/src/explorer/list/filters.ts", "portal/app/src/explorer/list/page.tsx", "portal/app/src/explorer/Frame.tsx", "portal/app/src/explorer/speed.yaml"];
+
 const cases = new Cases();
 
 await cases.same("S-EXPL-004-1", "KPIs first, then by name, with what a line says", async () => {

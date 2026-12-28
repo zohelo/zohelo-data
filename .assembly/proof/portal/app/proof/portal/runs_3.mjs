@@ -31,6 +31,8 @@ Written by the architect before the code. The parts:
 import { barriers, Cases, plain } from "../browser.mjs";
 import { first, focus, keyboard, part, row } from '../worlds/portal_runs.mjs';
 
+const PROVES = ["portal/app/src/runs/Grid.tsx", "portal/app/src/runs/*", "portal/app/functions/api/runs.js", "portal/app/src/health/page.tsx"];
+
 const cases = new Cases();
 
 await cases.same("S-PORT-035-1", "6 of 7 sources, those with a fault first; the button shows all", async () => {

@@ -14,6 +14,8 @@ import { barriers, Cases } from "../browser.mjs";
 import { area, grid, lake, line, LINES, POLAND, soon } from "../explorer.mjs";
 import { page, polish, press, title } from '../worlds/explorer_language.mjs';
 
+const PROVES = ["portal/app/src/explorer/compare/page.tsx", "portal/app/src/explorer/language/Switch.tsx", "portal/app/src/explorer/language/words.ts", "portal/app/src/explorer/Frame.tsx"];
+
 const cases = new Cases();
 
 await cases.same("S-EXPL-056-2", 'no English name => "Powiat krakowski (PL)"', async () => {

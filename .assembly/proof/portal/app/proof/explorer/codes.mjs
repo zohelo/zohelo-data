@@ -18,6 +18,8 @@ Written by the architect before the code. The parts:
 import { Cases, mount } from "../browser.mjs";
 import { value } from "../explorer.mjs";
 
+const PROVES = ["portal/app/src/explorer/table/totals.ts", "portal/app/src/explorer/table/codes.ts", "portal/app/src/explorer/table/Table.tsx"];
+
 const cases = new Cases();
 
 await cases.same("S-EXPL-010-2", "the ways of totals.ts", async () => {

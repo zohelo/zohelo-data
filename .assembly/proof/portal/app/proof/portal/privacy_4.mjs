@@ -23,6 +23,8 @@ Written by the architect before the code. The parts:
 import { Cases } from "../browser.mjs";
 import { at } from '../worlds/portal_privacy.mjs';
 
+const PROVES = ["portal/app/src/guide/page.tsx"];
+
 const cases = new Cases();
 
 await cases.same("S-PORT-060-1", "not in the menu; the guide links to it at its end", async () => {

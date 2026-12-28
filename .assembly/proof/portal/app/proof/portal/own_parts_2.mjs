@@ -24,6 +24,8 @@ import { join } from "node:path";
 import { Cases, once } from "../browser.mjs";
 import { LANDING, entries, rows, storage, workspace } from "../lakehouse.mjs";
 
+const PROVES = ["portal/app/src/services/duckdb/wasmConnection.ts", "portal/app/vite.config.ts"];
+
 /** One row, 2026-12-24 and 4.26, as a Parquet file. */
 const PARQUET = Buffer.from(
   "UEFSMRUAFQgVDCwVAhUAFQYVBgAABAxLUQAAFQAVEBUULBUCFQAVBhUGAAAIHArXo3A9ChFAFQIZPDUAGA1kdWNrZGJfc2NoZW1hFQQAFQIlABgDZGF5JQwAFQolABgEcmF0ZQAWAhkcGSwmABwVAhkVABkYA2RheRUCFgIWKhYuJgg8GARLUQAAGARLUQAAFgAoBEtRAAAYBEtRAAAREQAZHBUAFQAVAgAAACYAHBUKGRUAGRgEcmF0ZRUCFgIWMhY2JjY8GAgK16NwPQoRQBgICtejcD0KEUAWACgICtejcD0KEUAYCArXo3A9ChFAEREWAAAZHBUAFQAVAgAAABZcFgImCBZkACgoRHVja0RCIHZlcnNpb24gdjIuMC4xIChidWlsZCA4ZDc4MTE0ZTkwKRksHAAAHAAAAAYBAABQQVIx",

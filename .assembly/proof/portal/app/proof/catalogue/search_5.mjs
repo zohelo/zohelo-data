@@ -43,6 +43,8 @@ import { join } from "node:path";
 import { APP, Cases, plain } from "../browser.mjs";
 import { column, field, many, number, visit } from '../worlds/catalogue_search.mjs';
 
+const PROVES = ["portal/app/src/catalogue/search/page.tsx", "portal/app/src/catalogue/speed.yaml", "portal/app/src/catalogue/search/*"];
+
 const cases = new Cases();
 
 await cases.same("S-CAT-016-6", "100 searches => 95th: 2 s or less", async () => {

@@ -22,6 +22,8 @@ import { barriers, Cases, plain } from "../browser.mjs";
 import { grid, value } from "../explorer.mjs";
 import { excel, first, saved, sheets } from '../worlds/explorer_save.mjs';
 
+const PROVES = ["portal/app/src/explorer/table/page.tsx", "portal/app/src/explorer/save/Save.tsx", "portal/app/src/explorer/save/save.ts"];
+
 const cases = new Cases();
 
 await cases.same("S-EXPL-042-1", "17 x 10 => 2 sheets", async () => {

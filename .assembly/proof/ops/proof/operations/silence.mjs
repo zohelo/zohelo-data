@@ -23,6 +23,8 @@ ops/scheduler_worker/src/index.js, which imports ops/scheduler_parts/silence.js.
 
 import { counted } from '../worlds/operations_silence.mjs';
 
+const PROVES = ["ops/scheduler_trigger.py", "ops/scheduler_worker/*", "ops/scheduler_parts/silence.js"];
+
 const cases = [
   [`S-OPER-008-4 1,161 runs, 40 by the clock`, counted(1161, 40), 'count 40, no alert'],
   [`S-OPER-008-5 0 starts by the clock`, counted(30, 0), 'count 0, 1 alert: the clock is silent'],

@@ -9,6 +9,8 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join, relative } from "node:path";
 import { APP, Cases, portal } from "../browser.mjs";
 
+const PROVES = ["portal/app/src/store/slices/duckdbSlice.ts", "portal/app/src/store/slices/querySlice.ts"];
+
 const KINDS = ["log", "info", "debug"];
 
 const cases = new Cases();

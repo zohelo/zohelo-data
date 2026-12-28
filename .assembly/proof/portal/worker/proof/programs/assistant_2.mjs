@@ -10,6 +10,8 @@ import { readFileSync } from 'node:fs';
 import { Cases, load } from '../programs.mjs';
 import { ROOT, document, limits, more, november, sent, status, text, use } from '../worlds/programs_assistant.mjs';
 
+const PROVES = ["portal/app/functions/api/programs/mcp.js", "portal/worker/src/programs/tools.js", "docs/published-programs.md"];
+
 const cases = new Cases();
 const two = "S-PUBL-040-2";
 const three = "S-PUBL-040-3";

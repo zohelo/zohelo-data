@@ -12,6 +12,8 @@ Written by the architect before the code. The parts:
 import { barriers, Cases, once, plain } from "../browser.mjs";
 import { communes, explorer, grid, lake, loads, soon } from "../explorer.mjs";
 
+const PROVES = ["portal/app/src/explorer/table/Choice.tsx", "portal/app/src/explorer/table/size.ts"];
+
 const cases = new Cases();
 const first = once(() => explorer("table/page", { visit: "/explorer/m/rural" }));
 const visit = async (id, blocks) => {

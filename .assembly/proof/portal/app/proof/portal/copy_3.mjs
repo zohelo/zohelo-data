@@ -19,6 +19,8 @@ Written by the architect before the code. The parts:
 import { Cases } from "../browser.mjs";
 import { copied, fresh, seen, select } from '../worlds/portal_copy.mjs';
 
+const PROVES = ["portal/app/src/components/table/ResultLine.tsx", "portal/app/src/components/table/copyCells.ts", "portal/app/src/components/table/TableRows.tsx"];
+
 const cases = new Cases();
 
 await cases.same("S-PORT-046-2", "the switch under the table, which stays after the page is opened again", async () => {

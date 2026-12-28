@@ -16,6 +16,8 @@ Written by the architect before the code. The parts:
 import { spawnSync } from "node:child_process";
 import { Cases, ROOT } from "../browser.mjs";
 
+const PROVES = ["portal/app/src/health/measure.py", "portal/steps.yaml", "portal/app/src/health/speed.yaml"];
+
 const python = (program) => {
   const text = `import json, sys\nfrom pathlib import Path\n${program}`;
   const names = ["python3.12", "python3"];

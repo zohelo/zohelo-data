@@ -23,6 +23,8 @@ Written by the architect before the code. The parts:
 import { Cases } from "../browser.mjs";
 import { holds, kept } from '../worlds/portal_privacy.mjs';
 
+const PROVES = ["portal/app/src/privacy/browser.ts", "portal/app/src/privacy/page.tsx"];
+
 const cases = new Cases();
 
 await cases.same("S-PORT-059-2", "2 saved queries, 1 setting, 1 file => nothing left, then the page is loaded again", async () => {

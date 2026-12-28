@@ -32,6 +32,8 @@ Written by the architect before the code. The parts:
 import { Cases, plain } from "../browser.mjs";
 import { PARTS, first, href, lacks, read } from '../worlds/portal_source.mjs';
 
+const PROVES = ["portal/app/src/sources/page.tsx", "portal/app/src/sources/parts.tsx", "portal/app/src/sources/*", "portal/app/functions/api/source.js"];
+
 const cases = new Cases();
 
 await cases.same("S-PORT-038-1", "/source/nbp_interest_rates => 8 parts, table nbp_policy_rates 390 rows", async () => {

@@ -9,6 +9,8 @@ which older assistants still begin with "initialize". docs/published-programs.md
 import { Cases } from '../programs.mjs';
 import { NEW, OLD, inputs, list, raw, sent, status, tell } from '../worlds/programs_assistant.mjs';
 
+const PROVES = ["portal/app/functions/api/programs/mcp.js", "portal/worker/src/programs/tools.js", "docs/published-programs.md"];
+
 const cases = new Cases();
 const one = "S-PUBL-013-1";
 

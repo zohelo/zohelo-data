@@ -26,6 +26,8 @@ import { Cases, plain } from "../browser.mjs";
 import { grid, number, value } from "../explorer.mjs";
 import { visit } from '../worlds/explorer_first_table.mjs';
 
+const PROVES = ["portal/app/src/explorer/table/page.tsx", "portal/app/src/explorer/table/first_choice.ts", "portal/app/src/explorer/table/Table.tsx"];
+
 const cases = new Cases();
 
 await cases.same("S-EXPL-030-3", "sex, age => total of both", async () => {

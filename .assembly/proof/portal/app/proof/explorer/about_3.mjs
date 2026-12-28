@@ -20,6 +20,8 @@ import { Cases, plain } from "../browser.mjs";
 
 import { facts, opened, part } from '../worlds/explorer_about.mjs';
 
+const PROVES = ["portal/app/src/explorer/measure/About.tsx", "portal/app/src/explorer/measure/load.ts", "portal/app/src/explorer/list/page.tsx"];
+
 const cases = new Cases();
 
 await cases.same("S-EXPL-028-3", 'BDL 60559 => "Not a checked KPI"', async () => {

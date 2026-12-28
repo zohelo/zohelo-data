@@ -14,6 +14,8 @@ With data of the same date there is no such file, and nothing in the kit says wh
 import { Cases, mount, once } from "../browser.mjs";
 import { made, openKit } from "../kit.mjs";
 
+const PROVES = ["portal/app/src/kit/page.tsx", "portal/app/src/kit/address.ts"];
+
 const one = "S-KITS-006-1";
 const two = "S-KITS-006-2";
 const DECEMBER = "2026-12-27T10:00:00Z";

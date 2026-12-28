@@ -15,6 +15,8 @@ import { barriers, Cases } from "../browser.mjs";
 import { grid, soon } from "../explorer.mjs";
 import { loading, seen } from '../worlds/explorer_progress.mjs';
 
+const PROVES = ["portal/app/src/explorer/values/Progress.tsx", "portal/app/src/explorer/table/page.tsx", "portal/app/src/explorer/values/read.ts"];
+
 const cases = new Cases();
 
 await cases.same("S-EXPL-057-1", '8 of 20 files => "40 percent"', async () => {

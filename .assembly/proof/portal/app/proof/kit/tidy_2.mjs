@@ -23,6 +23,8 @@ import { Cases } from "../browser.mjs";
 import { AREAS, line, made, openKit } from "../kit.mjs";
 import { NAMES, parts } from '../worlds/kit_tidy.mjs';
 
+const PROVES = ["portal/app/src/kit/Columns.tsx", "portal/app/src/kit/page.tsx", "portal/app/src/kit/tidy.ts"];
+
 const one = "S-KITS-014-1";
 
 const cases = new Cases();

@@ -23,6 +23,8 @@ Written by the architect before the code. The parts:
 import { Cases } from "../browser.mjs";
 import { line, state, under } from '../worlds/portal_result_line.mjs';
 
+const PROVES = ["portal/app/src/components/workspace/SqlTab.tsx", "portal/app/src/components/table/*"];
+
 const cases = new Cases();
 await cases.same("S-PORT-042-1", "the workspace shows the line under a result", () => under("done"), "Done in 0.8 s, 1,234 rows, 5 columns");
 await cases.same("S-PORT-042-2", "the workspace counts the whole result once and says where it was cut", async () => {

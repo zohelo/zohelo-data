@@ -40,6 +40,8 @@ Written by the architect before the code. The parts:
 import { Cases, cutOff, mount, plain } from "../browser.mjs";
 import { LIST, answers, kind, kinds, number, results, search, visit } from '../worlds/catalogue_search.mjs';
 
+const PROVES = ["portal/app/src/catalogue/search/page.tsx", "portal/app/src/catalogue/search/*", "portal/app/src/catalogue/speed.yaml"];
+
 const cases = new Cases();
 await cases.same("S-CAT-013-1", "a number for every kind", async () => {
   const screen = await search();

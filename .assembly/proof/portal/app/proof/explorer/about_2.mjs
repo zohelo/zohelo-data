@@ -20,6 +20,8 @@ import { Cases, barriers } from "../browser.mjs";
 import { lake, soon } from "../explorer.mjs";
 import { click, facts, first, opened, part } from '../worlds/explorer_about.mjs';
 
+const PROVES = ["portal/app/src/explorer/measure/About.tsx", "portal/app/src/explorer/list/page.tsx", "portal/app/src/explorer/measure/load.ts"];
+
 const cases = new Cases();
 
 await cases.same("S-EXPL-027-1", "registered_unemployment_rate => 8 facts, 0 data files", async () => {

@@ -21,6 +21,8 @@ Written by the architect before the code. The parts:
 import { BROKEN, Cases, plain } from "../browser.mjs";
 import { REVIEW, rows, storage, topic, visit } from '../worlds/topics_topics.mjs';
 
+const PROVES = ["portal/app/src/topics/page.tsx", "portal/app/src/topics/load.ts", "portal/app/functions/api/topics.js"];
+
 const cases = new Cases();
 
 await cases.same("S-TOPIC-007-1", "up to 5 headlines with links that open in a new window", async () => {

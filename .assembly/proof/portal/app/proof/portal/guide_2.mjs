@@ -18,6 +18,8 @@ Written by the architect before the code. The parts:
 import { Cases, barriers } from "../browser.mjs";
 import { at, guide } from '../worlds/portal_guide.mjs';
 
+const PROVES = ["portal/app/src/shell/Frame.tsx"];
+
 const cases = new Cases();
 
 for (const visit of ["/explorer", "/", "/sql", "/nothing-here"])

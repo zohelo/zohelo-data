@@ -11,6 +11,8 @@ the measure when sum is not among the ways. Columns.tsx hands on every choice th
 import { Cases, mount, once } from "../browser.mjs";
 import { line } from "../kit.mjs";
 
+const PROVES = ["portal/app/src/kit/Columns.tsx", "portal/app/src/kit/frequency.ts"];
+
 const one = "S-KITS-004-1";
 const two = "S-KITS-004-2";
 const REASON = "A rate cannot be added up.";

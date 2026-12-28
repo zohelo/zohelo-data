@@ -22,6 +22,8 @@ import { Cases } from "../browser.mjs";
 
 import { ABOUT, file, sheets } from '../worlds/explorer_save.mjs';
 
+const PROVES = ["portal/app/src/explorer/save/save.ts", "portal/app/src/explorer/save/Save.tsx", "portal/app/src/explorer/table/page.tsx"];
+
 const cases = new Cases();
 
 await cases.same("S-EXPL-041-2", "the Excel file: numbers are numbers in every language", async () => {

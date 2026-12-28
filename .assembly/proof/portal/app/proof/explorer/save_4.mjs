@@ -22,6 +22,8 @@ import { Cases } from "../browser.mjs";
 
 import { file, first, saved, unpack } from '../worlds/explorer_save.mjs';
 
+const PROVES = ["portal/app/src/explorer/save/save.ts", "portal/app/src/explorer/save/Save.tsx", "portal/app/src/explorer/table/page.tsx"];
+
 const cases = new Cases();
 
 await cases.same("S-EXPL-043-2", "both files of the page, and with more files in one zip, the same bytes each time", async () => {

@@ -23,6 +23,8 @@ Written by the architect before the code. The parts:
 import { Cases } from "../browser.mjs";
 import { column, side, table } from '../worlds/portal_result_line.mjs';
 
+const PROVES = ["portal/app/src/components/table/TableHead.tsx", "portal/app/src/components/table/TableRows.tsx", "portal/app/src/components/table/*", "portal/app/src/components/workspace/SqlTab.tsx"];
+
 const cases = new Cases();
 await cases.same("S-PORT-043-4", "1.5 and 10.25 => right, 1.50 and 10.25", async () => {
   const screen = await table();

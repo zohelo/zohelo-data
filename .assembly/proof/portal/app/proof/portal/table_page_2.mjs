@@ -28,6 +28,8 @@ Written by the architect before the code. The parts:
 import { Cases, plain } from "../browser.mjs";
 import { CATALOGUE, NAME, catalogue, first, region, table, visit } from '../worlds/portal_table_page.mjs';
 
+const PROVES = ["portal/app/src/tablepage/Columns.tsx", "portal/app/src/tablepage/page.tsx", "portal/app/src/tablepage/*", "portal/app/functions/api/table.js"];
+
 const cases = new Cases();
 
 await cases.same("S-PORT-052-1", "type, meaning and share of empty values, in the order of the table", async () => (await region(await first(), "Columns").locator("tbody tr").allInnerTexts()).map(plain).slice(0, 6), [

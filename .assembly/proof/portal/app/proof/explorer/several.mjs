@@ -18,6 +18,8 @@ import { barriers, Cases } from "../browser.mjs";
 import { grid, loads, number, soon, value } from "../explorer.mjs";
 import { add, dialog, heads, part, show, visit } from '../worlds/explorer_several.mjs';
 
+const PROVES = ["portal/app/src/explorer/table/AddMeasure.tsx", "portal/app/src/explorer/table/page.tsx", "portal/app/src/explorer/table/measures.ts"];
+
 const cases = new Cases();
 
 await cases.same("S-EXPL-009-1", '2 measures => "PLN, GUS" and "percent, GUS"', async () => {

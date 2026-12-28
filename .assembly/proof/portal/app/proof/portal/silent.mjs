@@ -8,6 +8,8 @@ as they are:   { files: ["src/**\/*.{ts,tsx}"], rules: { "no-console": ["error",
 import { spawnSync } from "node:child_process";
 import { APP, Cases } from "../browser.mjs";
 
+const PROVES = ["portal/app/eslint.config.js"];
+
 /** The faults that eslint finds in a text as if it were this file, and how it ends. */
 function lint(text, path = "src/probe.ts") {
   const run = spawnSync("npx", ["eslint", "--format", "json", "--stdin", "--stdin-filename", path], { cwd: APP, input: text, encoding: "utf8" });

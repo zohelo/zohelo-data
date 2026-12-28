@@ -24,6 +24,8 @@ Written by the architect before the code. The parts:
 */
 import { barriers, BROKEN, Cases, mount, once, plain, silence } from "../browser.mjs";
 
+const PROVES = ["portal/app/src/health/cost/page.tsx", "portal/app/functions/api/cost.js", "portal/app/src/health/cost/*"];
+
 const numbers = (cost, more = {}) => ({ storage_gb: 140, requests: 412300, requests_cloudflare: 420000, minutes: 3660, by_cause: { "Loading of files": 121000, "Build of tables": 250000, "Clean-up": 41300 }, cost_usd: cost, ...more });
 const report = (cost, before, more = {}) => ({ ...numbers(cost), storage_usd: cost, forecast_usd: 2, notes: [], before, ...more });
 const december = "_control/cost/2026-12.json";

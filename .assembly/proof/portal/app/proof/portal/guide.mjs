@@ -20,6 +20,8 @@ import { join } from "node:path";
 import { APP, Cases, plain } from "../browser.mjs";
 import { FORM, PLACES, at, guide, part } from '../worlds/portal_guide.mjs';
 
+const PROVES = ["portal/app/src/guide/page.tsx", "portal/app/src/guide/words.ts"];
+
 const cases = new Cases();
 
 await cases.same("S-PORT-028-1", "headings", async () => {

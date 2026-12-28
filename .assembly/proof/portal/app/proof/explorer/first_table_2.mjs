@@ -26,6 +26,8 @@ import { barriers, Cases } from "../browser.mjs";
 import { EU, grid, lake, loads, number, soon, value, years } from "../explorer.mjs";
 import { names, size, visit } from '../worlds/explorer_first_table.mjs';
 
+const PROVES = ["portal/app/src/explorer/table/Table.tsx", "portal/app/src/explorer/table/page.tsx", "portal/app/src/explorer/table/first_choice.ts"];
+
 const cases = new Cases();
 
 await cases.same("S-EXPL-029-1", "23 years, 16 voivodeships => 17 rows, 10 columns", async () => {

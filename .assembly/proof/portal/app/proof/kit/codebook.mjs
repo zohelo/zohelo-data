@@ -10,6 +10,8 @@ import { Cases, mount } from "../browser.mjs";
 import { csv, line } from "../kit.mjs";
 import { FACTS, book } from '../worlds/kit_codebook.mjs';
 
+const PROVES = ["portal/app/src/kit/codebook.ts", "portal/app/src/kit/page.tsx", "portal/app/src/kit/citation.ts"];
+
 const one = "S-KITS-005-1";
 
 const cases = new Cases();
