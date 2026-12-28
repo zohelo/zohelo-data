@@ -1,4 +1,4 @@
-{{ config(alias='prng_object') }}
+{{ config(alias='dim_gugik_prng_object', meta={'table_type': 'source_dimension'}) }}
 {# Gold entity table (register source, playbook section 7; #3531): one row per named object of the GUGiK state register
    of geographical names (PRNG, register PL-ENV-002), national part, keyed by the register's own identifier prng_id (one
    sequence over both parts), at the newest copy of each package (silver.prng_objects is latest-only): localities

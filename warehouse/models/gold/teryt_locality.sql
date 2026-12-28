@@ -1,4 +1,4 @@
-{{ config(alias='teryt_locality') }}
+{{ config(alias='dim_gus_teryt_locality', meta={'table_type': 'source_dimension'}) }}
 {# Gold entity table (register source, playbook section 7; #1192): the localities of the TERYT SIMC catalogue,
    official variant (register PLS-007), one row per SIMC record = simc_code, the register's own identifier (SYM), at
    the newest catalogue state (silver.teryt_simc is latest-only). Attributes as the register publishes them: the name,
