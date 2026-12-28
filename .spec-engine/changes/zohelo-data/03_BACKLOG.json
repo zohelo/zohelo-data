@@ -9276,7 +9276,8 @@
    ],
    "depends_on": [
     "DOCS-002",
-    "OPER-017"
+    "OPER-017",
+    "OPER-009"
    ],
    "target_files": [
     "ops/README.md",
@@ -10933,7 +10934,7 @@
    "ticket_id": "FACTS-004",
    "title": "Every series is in Gold or has a written reason",
    "release": 2,
-   "objective": "Which series stay out is read from one list of reasons, not from the list of KPIs. A block that breaks a rule stays out whole and its last good version stays. work.py asks left_out.py for the reasons before it writes a block. A value without any date at the publisher is still dropped and counted as today.",
+   "objective": "Which series stay out is read from one list of reasons, not from the list of KPIs. A block that breaks a rule stays out whole and its last good version stays. work.py asks left_out.py for the reasons before it writes a block. A value without any date at the publisher is still dropped and counted as today. work.py gives back what it left out of a block; run in commit.py adds these up and puts them into its summary as \"left_out\", for example {\"text\": 12}, and {} without any. A block of which nothing stays also gives \"excluded_rows\", as a block without a period does today.",
    "module": "Facts",
    "feature": "Every series, all areas",
    "requirements": [
@@ -10945,6 +10946,7 @@
    ],
    "target_files": [
     "warehouse/observations_parts/work.py",
+    "warehouse/observations_parts/commit.py",
     "warehouse/observations_parts/left_out.yaml",
     "warehouse/observations_parts/left_out.py",
     "ops/proof/facts/left_out.py"
