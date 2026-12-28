@@ -25,7 +25,7 @@ PROVES = ["warehouse/kit/neighbours.py", "warehouse/kit/__init__.py", "warehouse
 
 
 def pair(level: str, one: str, two: str, length: float) -> list[dict[str, Any]]:
-    """Two neighbours as gold.geo_neighbour holds them."""
+    """Two neighbours as gold.bridge_geography_neighbour holds them."""
     touch = {"level_name": level, "shared_border_km": length, "contiguity": "rook" if length else "queen"}
     return [touch | {"geography_key": a, "neighbour_key": b} for a, b in ((one, two), (two, one))]
 
@@ -51,7 +51,7 @@ def rows(first: str) -> str:
 def made() -> str:
     """The step: what stands in the file, read as a program reads it."""
     program = importlib.import_module("warehouse.kit.neighbours")
-    with tables({"gold.geo_neighbour": PAIRS, "gold.geo_unit": UNITS}), bucket() as files:
+    with tables({"gold.bridge_geography_neighbour": PAIRS, "gold.dim_geography": UNITS}), bucket() as files:
         if program.main():
             return "the step failed"
         body = files.body("lake", "06_published/kit/neighbours.csv").decode("utf-8")

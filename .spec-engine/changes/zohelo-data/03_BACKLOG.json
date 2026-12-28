@@ -30371,558 +30371,6 @@
    "started_by": []
   },
   {
-   "ticket_id": "KITS-007",
-   "title": "Neighbours with length of the border (1 of 2)",
-   "release": 4,
-   "objective": "The neighbours of voivodeships, counties and communes are offered as a file with the length of the shared border and a mark for areas that touch only in a corner.\n\nThis is part 1 of 2. It changes only warehouse/kit/neighbours.py, warehouse/kit/steps.yaml. KITS-020 follows. Only what the check of this issue asks for belongs to it.",
-   "module": "Research kit",
-   "feature": "Neighbours for spatial analysis",
-   "requirements": [
-    "KIT-05"
-   ],
-   "depends_on": [
-    "KITS-013",
-    "DIM-029",
-    "OPER-003",
-    "OPER-055",
-    "OPER-056"
-   ],
-   "target_files": [
-    "warehouse/kit/neighbours.py",
-    "warehouse/kit/steps.yaml",
-    "ops/proof/kit/neighbours.py"
-   ],
-   "new_files": [
-    "warehouse/kit/neighbours.py",
-    "warehouse/kit/steps.yaml",
-    "ops/proof/kit/neighbours.py"
-   ],
-   "read": [
-    "warehouse/models/gold/geo_neighbour.sql",
-    "warehouse/kit/__init__.py",
-    "ops/proof/parts.py",
-    "ops/proof/bucket.py",
-    "ops/proof/tables.py"
-   ],
-   "uses": [
-    "tool: python",
-    "format: yaml",
-    "table: gold.geo_neighbour",
-    "format: csv"
-   ],
-   "acceptance_criteria_gherkin": [
-    {
-     "id": "S-KITS-007-1",
-     "given": "two counties with a shared border of 12.4 km",
-     "when": "the file is made",
-     "then": "the pair is there twice, once in each direction, with 12.4",
-     "examples": [
-      {
-       "input": "12.4 km",
-       "result": "2 rows, 12.4"
-      }
-     ]
-    },
-    {
-     "id": "S-KITS-007-2",
-     "given": "two communes that touch in one point",
-     "when": "the file is made",
-     "then": "the length is 0 and the mark \"corner\" is set",
-     "examples": [
-      {
-       "input": "corner",
-       "result": "0, corner"
-      }
-     ]
-    },
-    {
-     "id": "S-KITS-007-3",
-     "given": "an area without neighbours",
-     "when": "the file is made",
-     "then": "it is listed as such",
-     "examples": [
-      {
-       "input": "island",
-       "result": "listed"
-      }
-     ]
-    }
-   ],
-   "remove": [],
-   "divide": [],
-   "started_by": [
-    "warehouse/kit/steps.yaml"
-   ]
-  },
-  {
-   "ticket_id": "KITS-020",
-   "title": "Neighbours with length of the border (2 of 2)",
-   "release": 4,
-   "objective": "The neighbours of voivodeships, counties and communes are offered as a file with the length of the shared border and a mark for areas that touch only in a corner.\n\nThis is part 2 of 2. It changes only warehouse/kit/neighbours.py, docs/research-kit/neighbours.md. KITS-007 did warehouse/kit/neighbours.py, warehouse/kit/steps.yaml. Only what the check of this issue asks for belongs to it.",
-   "module": "Research kit",
-   "feature": "Neighbours for spatial analysis",
-   "requirements": [
-    "KIT-05"
-   ],
-   "depends_on": [
-    "KITS-007",
-    "KITS-013",
-    "DIM-029",
-    "OPER-003",
-    "OPER-055",
-    "OPER-056"
-   ],
-   "target_files": [
-    "warehouse/kit/neighbours.py",
-    "docs/research-kit/neighbours.md",
-    "ops/proof/kit/neighbours_2.py"
-   ],
-   "new_files": [
-    "docs/research-kit/neighbours.md",
-    "ops/proof/kit/neighbours_2.py"
-   ],
-   "read": [
-    "warehouse/models/gold/geo_neighbour.sql",
-    "warehouse/kit/steps.yaml",
-    "warehouse/kit/__init__.py"
-   ],
-   "uses": [
-    "tool: python",
-    "format: yaml",
-    "table: gold.geo_neighbour",
-    "format: csv"
-   ],
-   "acceptance_criteria_gherkin": [
-    {
-     "id": "S-KITS-020-4",
-     "given": "docs/research-kit/neighbours.md",
-     "when": "it is read",
-     "then": "it explains the two ways to count neighbours with an example",
-     "examples": [
-      {
-       "input": "2 ways",
-       "result": "explained"
-      }
-     ]
-    }
-   ],
-   "remove": [],
-   "divide": [],
-   "started_by": []
-  },
-  {
-   "ticket_id": "KITS-008",
-   "title": "Starter notebook and reading list",
-   "release": 4,
-   "objective": "A notebook opens one kit file, checks it and draws a first picture. A list names papers and datasets on regional differences.",
-   "module": "Research kit",
-   "feature": "Starter notebook and reading list",
-   "requirements": [
-    "KIT-07"
-   ],
-   "depends_on": [
-    "KITS-018",
-    "KITS-020"
-   ],
-   "target_files": [
-    "docs/research-kit/start.ipynb",
-    "docs/research-kit/reading.md",
-    "ops/proof/kit/start.py"
-   ],
-   "new_files": [
-    "docs/research-kit/start.ipynb",
-    "docs/research-kit/reading.md",
-    "ops/proof/kit/start.py"
-   ],
-   "read": [
-    "ops/proof/stand_in.py"
-   ],
-   "uses": [
-    "tool: python",
-    "format: ipynb",
-    "package: pandas"
-   ],
-   "acceptance_criteria_gherkin": [
-    {
-     "id": "S-KITS-008-1",
-     "given": "a saved kit and the notebook",
-     "when": "all cells run",
-     "then": "they end without an error and draw one picture",
-     "examples": [
-      {
-       "input": "sample kit",
-       "result": "0 errors, 1 picture"
-      }
-     ]
-    },
-    {
-     "id": "S-KITS-008-2",
-     "given": "a kit with a missing column",
-     "when": "the notebook runs",
-     "then": "it says which column is missing",
-     "examples": [
-      {
-       "input": "no unit",
-       "result": "\"column unit is missing\""
-      }
-     ]
-    },
-    {
-     "id": "S-KITS-008-3",
-     "given": "the reading list",
-     "when": "its links are followed",
-     "then": "each entry has title, year, one sentence and a working link",
-     "examples": [
-      {
-       "input": "all entries",
-       "result": "0 broken"
-      }
-     ]
-    }
-   ],
-   "remove": [],
-   "divide": [],
-   "started_by": []
-  },
-  {
-   "ticket_id": "KITS-009",
-   "title": "Ready analysis: trend without the season",
-   "release": 4,
-   "objective": "For one monthly or quarterly series the analysis shows the trend without the season and says in one sentence whether it rises, falls or stays.",
-   "module": "Research kit",
-   "feature": "Ready analyses",
-   "requirements": [
-    "KIT-08"
-   ],
-   "depends_on": [
-    "KITS-008"
-   ],
-   "target_files": [
-    "warehouse/kit/trend.py",
-    "docs/research-kit/trend.md",
-    "ops/proof/kit/trend.py"
-   ],
-   "new_files": [
-    "warehouse/kit/trend.py",
-    "docs/research-kit/trend.md",
-    "ops/proof/kit/trend.py"
-   ],
-   "read": [
-    "ops/proof/kit_files.py"
-   ],
-   "uses": [
-    "tool: python",
-    "package: pandas"
-   ],
-   "acceptance_criteria_gherkin": [
-    {
-     "id": "S-KITS-009-1",
-     "given": "60 months made of a rise of 1 a month and a fixed season",
-     "when": "the analysis runs",
-     "then": "the rise is found and the season is taken out",
-     "examples": [
-      {
-       "input": "made-up series",
-       "result": "\"rises by 1.0 a month\""
-      }
-     ]
-    },
-    {
-     "id": "S-KITS-009-2",
-     "given": "a series with 20 months",
-     "when": "the analysis runs",
-     "then": "it refuses: two full years are too few, three are needed",
-     "examples": [
-      {
-       "input": "20 months",
-       "result": "refused: 36 needed"
-      }
-     ]
-    },
-    {
-     "id": "S-KITS-009-3",
-     "given": "the page of the analysis",
-     "when": "it is read",
-     "then": "it states question, method, data, limits and the result in one sentence",
-     "examples": [
-      {
-       "input": "trend.md",
-       "result": "5 parts"
-      }
-     ]
-    }
-   ],
-   "remove": [],
-   "divide": [],
-   "started_by": [
-    "by hand: python -m warehouse.kit.trend <kit file> <column>"
-   ]
-  },
-  {
-   "ticket_id": "KITS-010",
-   "title": "Ready analysis: do two series move together",
-   "release": 4,
-   "objective": "For two series the analysis says how strongly they move together, and that this is no proof of a cause.",
-   "module": "Research kit",
-   "feature": "Ready analyses",
-   "requirements": [
-    "KIT-08"
-   ],
-   "depends_on": [
-    "KITS-009"
-   ],
-   "target_files": [
-    "warehouse/kit/together.py",
-    "docs/research-kit/together.md",
-    "ops/proof/kit/together.py"
-   ],
-   "new_files": [
-    "warehouse/kit/together.py",
-    "docs/research-kit/together.md",
-    "ops/proof/kit/together.py"
-   ],
-   "read": [],
-   "uses": [
-    "tool: python",
-    "package: pandas"
-   ],
-   "acceptance_criteria_gherkin": [
-    {
-     "id": "S-KITS-010-1",
-     "given": "two made-up series that only share a rising trend",
-     "when": "the analysis runs",
-     "then": "it compares the changes, not the levels, and finds no link",
-     "examples": [
-      {
-       "input": "two trends",
-       "result": "\"no link between the changes\""
-      }
-     ]
-    },
-    {
-     "id": "S-KITS-010-2",
-     "given": "two made-up series where one follows the other by 3 months",
-     "when": "the analysis runs",
-     "then": "it finds the 3 months",
-     "examples": [
-      {
-       "input": "delay 3",
-       "result": "\"strongest 3 months later\""
-      }
-     ]
-    },
-    {
-     "id": "S-KITS-010-3",
-     "given": "any result",
-     "when": "it is shown",
-     "then": "the sentence that this is no proof of a cause stands beside it",
-     "examples": [
-      {
-       "input": "all",
-       "result": "sentence present"
-      }
-     ]
-    }
-   ],
-   "remove": [],
-   "divide": [],
-   "started_by": [
-    "by hand: python -m warehouse.kit.together <kit file> <column> <column>"
-   ]
-  },
-  {
-   "ticket_id": "KITS-011",
-   "title": "Ready analysis: a simple forecast",
-   "release": 4,
-   "objective": "A simple forecast is shown with its range and compared with the simplest guess, which is the last value.",
-   "module": "Research kit",
-   "feature": "Ready analyses",
-   "requirements": [
-    "KIT-08"
-   ],
-   "depends_on": [
-    "KITS-009"
-   ],
-   "target_files": [
-    "warehouse/kit/forecast.py",
-    "docs/research-kit/forecast.md",
-    "ops/proof/kit/forecast.py"
-   ],
-   "new_files": [
-    "warehouse/kit/forecast.py",
-    "docs/research-kit/forecast.md",
-    "ops/proof/kit/forecast.py"
-   ],
-   "read": [],
-   "uses": [
-    "tool: python",
-    "package: pandas"
-   ],
-   "acceptance_criteria_gherkin": [
-    {
-     "id": "S-KITS-011-1",
-     "given": "a series of 120 months",
-     "when": "the analysis runs",
-     "then": "the last 12 months are forecast from the others and the error is shown beside the error of the simplest guess",
-     "examples": [
-      {
-       "input": "120 months",
-       "result": "error 1.2, simplest guess 1.9"
-      }
-     ]
-    },
-    {
-     "id": "S-KITS-011-2",
-     "given": "a forecast that is worse than the simplest guess",
-     "when": "it is shown",
-     "then": "it says so and recommends not to use it",
-     "examples": [
-      {
-       "input": "2.4 and 1.9",
-       "result": "\"Worse than the last value. Do not use.\""
-      }
-     ]
-    },
-    {
-     "id": "S-KITS-011-3",
-     "given": "the picture",
-     "when": "it is drawn",
-     "then": "the range is visible, not only the line",
-     "examples": [
-      {
-       "input": "forecast",
-       "result": "line and range"
-      }
-     ]
-    }
-   ],
-   "remove": [],
-   "divide": [],
-   "started_by": [
-    "by hand: python -m warehouse.kit.forecast <kit file> <column>"
-   ]
-  },
-  {
-   "ticket_id": "KITS-012",
-   "title": "Ready analysis: do regions grow closer (1 of 2)",
-   "release": 4,
-   "objective": "The first theme: what explains the differences between regions in Poland and in the EU. The analysis says whether regions grow closer and which measures go with the difference.\n\nThis is part 1 of 2. It changes only warehouse/kit/regions.py. KITS-021 follows. Only what the check of this issue asks for belongs to it.",
-   "module": "Research kit",
-   "feature": "Ready analyses",
-   "requirements": [
-    "KIT-08",
-    "KIT-09"
-   ],
-   "depends_on": [
-    "KITS-020",
-    "KITS-010"
-   ],
-   "target_files": [
-    "warehouse/kit/regions.py",
-    "ops/proof/kit/regions.py"
-   ],
-   "new_files": [
-    "warehouse/kit/regions.py",
-    "ops/proof/kit/regions.py"
-   ],
-   "read": [],
-   "uses": [
-    "tool: python",
-    "package: pandas"
-   ],
-   "acceptance_criteria_gherkin": [
-    {
-     "id": "S-KITS-012-1",
-     "given": "made-up regions where poor ones grow faster",
-     "when": "the analysis runs",
-     "then": "it says that they grow closer and how many years the half of the gap takes",
-     "examples": [
-      {
-       "input": "made-up regions",
-       "result": "\"closer, half of the gap in 35 years\""
-      }
-     ]
-    },
-    {
-     "id": "S-KITS-012-2",
-     "given": "regions whose neighbours are alike",
-     "when": "the analysis runs",
-     "then": "it says how much neighbours are alike, using the file of neighbours",
-     "examples": [
-      {
-       "input": "alike neighbours",
-       "result": "measure of likeness above 0 with its range"
-      }
-     ]
-    },
-    {
-     "id": "S-KITS-012-3",
-     "given": "regions of NUTS 2021 and 2024 mixed",
-     "when": "the analysis runs",
-     "then": "it refuses until one version is chosen",
-     "examples": [
-      {
-       "input": "mixed",
-       "result": "refused: 2 versions"
-      }
-     ]
-    }
-   ],
-   "remove": [],
-   "divide": [],
-   "started_by": [
-    "by hand: python -m warehouse.kit.regions <kit file> <column>"
-   ]
-  },
-  {
-   "ticket_id": "KITS-021",
-   "title": "Ready analysis: do regions grow closer (2 of 2)",
-   "release": 4,
-   "objective": "The first theme: what explains the differences between regions in Poland and in the EU. The analysis says whether regions grow closer and which measures go with the difference.\n\nThis is part 2 of 2. It changes only warehouse/kit/regions.py, docs/research-kit/regions.md. KITS-012 did warehouse/kit/regions.py. Only what the check of this issue asks for belongs to it.",
-   "module": "Research kit",
-   "feature": "Ready analyses",
-   "requirements": [
-    "KIT-08",
-    "KIT-09"
-   ],
-   "depends_on": [
-    "KITS-012",
-    "KITS-020",
-    "KITS-010"
-   ],
-   "target_files": [
-    "warehouse/kit/regions.py",
-    "docs/research-kit/regions.md",
-    "ops/proof/kit/regions_2.py"
-   ],
-   "new_files": [
-    "docs/research-kit/regions.md",
-    "ops/proof/kit/regions_2.py"
-   ],
-   "read": [],
-   "uses": [
-    "tool: python",
-    "package: pandas"
-   ],
-   "acceptance_criteria_gherkin": [
-    {
-     "id": "S-KITS-021-4",
-     "given": "the page of the theme",
-     "when": "it is read",
-     "then": "it names the question, the measures, the limits and three papers of the reading list",
-     "examples": [
-      {
-       "input": "regions.md",
-       "result": "question, measures, limits, 3 papers"
-      }
-     ]
-    }
-   ],
-   "remove": [],
-   "divide": [],
-   "started_by": []
-  },
-  {
    "ticket_id": "FACTS-040",
    "title": "Every shared dimension says its kind",
    "release": 5,
@@ -38618,6 +38066,562 @@
    "started_by": [
     "ops/runs/find_rules.py"
    ]
+  },
+  {
+   "ticket_id": "KITS-007",
+   "title": "Neighbours with length of the border (1 of 2)",
+   "release": 5,
+   "objective": "The neighbours of voivodeships, counties and communes are offered as a file with the length of the shared border and a mark for areas that touch only in a corner.\n\nThis is part 1 of 2. It changes only warehouse/kit/neighbours.py, warehouse/kit/steps.yaml. KITS-020 follows. Only what the check of this issue asks for belongs to it.",
+   "module": "Research kit",
+   "feature": "Neighbours for spatial analysis",
+   "requirements": [
+    "KIT-05"
+   ],
+   "depends_on": [
+    "KITS-013",
+    "DIM-029",
+    "OPER-003",
+    "OPER-055",
+    "OPER-056",
+    "DIM-041"
+   ],
+   "target_files": [
+    "warehouse/kit/neighbours.py",
+    "warehouse/kit/steps.yaml",
+    "ops/proof/kit/neighbours.py"
+   ],
+   "new_files": [
+    "warehouse/kit/neighbours.py",
+    "warehouse/kit/steps.yaml",
+    "ops/proof/kit/neighbours.py"
+   ],
+   "read": [
+    "warehouse/models/gold/geo_neighbour.sql",
+    "warehouse/kit/__init__.py",
+    "ops/proof/parts.py",
+    "ops/proof/bucket.py",
+    "ops/proof/tables.py"
+   ],
+   "uses": [
+    "tool: python",
+    "format: yaml",
+    "table: gold.bridge_geography_neighbour",
+    "format: csv",
+    "table: gold.dim_geography"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-KITS-007-1",
+     "given": "two counties with a shared border of 12.4 km",
+     "when": "the file is made",
+     "then": "the pair is there twice, once in each direction, with 12.4",
+     "examples": [
+      {
+       "input": "12.4 km",
+       "result": "2 rows, 12.4"
+      }
+     ]
+    },
+    {
+     "id": "S-KITS-007-2",
+     "given": "two communes that touch in one point",
+     "when": "the file is made",
+     "then": "the length is 0 and the mark \"corner\" is set",
+     "examples": [
+      {
+       "input": "corner",
+       "result": "0, corner"
+      }
+     ]
+    },
+    {
+     "id": "S-KITS-007-3",
+     "given": "an area without neighbours",
+     "when": "the file is made",
+     "then": "it is listed as such",
+     "examples": [
+      {
+       "input": "island",
+       "result": "listed"
+      }
+     ]
+    }
+   ],
+   "remove": [],
+   "divide": [],
+   "started_by": [
+    "warehouse/kit/steps.yaml"
+   ]
+  },
+  {
+   "ticket_id": "KITS-020",
+   "title": "Neighbours with length of the border (2 of 2)",
+   "release": 5,
+   "objective": "The neighbours of voivodeships, counties and communes are offered as a file with the length of the shared border and a mark for areas that touch only in a corner.\n\nThis is part 2 of 2. It changes only warehouse/kit/neighbours.py, docs/research-kit/neighbours.md. KITS-007 did warehouse/kit/neighbours.py, warehouse/kit/steps.yaml. Only what the check of this issue asks for belongs to it.",
+   "module": "Research kit",
+   "feature": "Neighbours for spatial analysis",
+   "requirements": [
+    "KIT-05"
+   ],
+   "depends_on": [
+    "KITS-007",
+    "KITS-013",
+    "DIM-029",
+    "OPER-003",
+    "OPER-055",
+    "OPER-056",
+    "DIM-041"
+   ],
+   "target_files": [
+    "warehouse/kit/neighbours.py",
+    "docs/research-kit/neighbours.md",
+    "ops/proof/kit/neighbours_2.py"
+   ],
+   "new_files": [
+    "docs/research-kit/neighbours.md",
+    "ops/proof/kit/neighbours_2.py"
+   ],
+   "read": [
+    "warehouse/models/gold/geo_neighbour.sql",
+    "warehouse/kit/steps.yaml",
+    "warehouse/kit/__init__.py"
+   ],
+   "uses": [
+    "tool: python",
+    "format: yaml",
+    "table: gold.bridge_geography_neighbour",
+    "format: csv",
+    "table: gold.dim_geography"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-KITS-020-4",
+     "given": "docs/research-kit/neighbours.md",
+     "when": "it is read",
+     "then": "it explains the two ways to count neighbours with an example",
+     "examples": [
+      {
+       "input": "2 ways",
+       "result": "explained"
+      }
+     ]
+    }
+   ],
+   "remove": [],
+   "divide": [],
+   "started_by": []
+  },
+  {
+   "ticket_id": "KITS-008",
+   "title": "Starter notebook and reading list",
+   "release": 5,
+   "objective": "A notebook opens one kit file, checks it and draws a first picture. A list names papers and datasets on regional differences.",
+   "module": "Research kit",
+   "feature": "Starter notebook and reading list",
+   "requirements": [
+    "KIT-07"
+   ],
+   "depends_on": [
+    "KITS-018",
+    "KITS-020"
+   ],
+   "target_files": [
+    "docs/research-kit/start.ipynb",
+    "docs/research-kit/reading.md",
+    "ops/proof/kit/start.py"
+   ],
+   "new_files": [
+    "docs/research-kit/start.ipynb",
+    "docs/research-kit/reading.md",
+    "ops/proof/kit/start.py"
+   ],
+   "read": [
+    "ops/proof/stand_in.py"
+   ],
+   "uses": [
+    "tool: python",
+    "format: ipynb",
+    "package: pandas"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-KITS-008-1",
+     "given": "a saved kit and the notebook",
+     "when": "all cells run",
+     "then": "they end without an error and draw one picture",
+     "examples": [
+      {
+       "input": "sample kit",
+       "result": "0 errors, 1 picture"
+      }
+     ]
+    },
+    {
+     "id": "S-KITS-008-2",
+     "given": "a kit with a missing column",
+     "when": "the notebook runs",
+     "then": "it says which column is missing",
+     "examples": [
+      {
+       "input": "no unit",
+       "result": "\"column unit is missing\""
+      }
+     ]
+    },
+    {
+     "id": "S-KITS-008-3",
+     "given": "the reading list",
+     "when": "its links are followed",
+     "then": "each entry has title, year, one sentence and a working link",
+     "examples": [
+      {
+       "input": "all entries",
+       "result": "0 broken"
+      }
+     ]
+    }
+   ],
+   "remove": [],
+   "divide": [],
+   "started_by": []
+  },
+  {
+   "ticket_id": "KITS-009",
+   "title": "Ready analysis: trend without the season",
+   "release": 5,
+   "objective": "For one monthly or quarterly series the analysis shows the trend without the season and says in one sentence whether it rises, falls or stays.",
+   "module": "Research kit",
+   "feature": "Ready analyses",
+   "requirements": [
+    "KIT-08"
+   ],
+   "depends_on": [
+    "KITS-008"
+   ],
+   "target_files": [
+    "warehouse/kit/trend.py",
+    "docs/research-kit/trend.md",
+    "ops/proof/kit/trend.py"
+   ],
+   "new_files": [
+    "warehouse/kit/trend.py",
+    "docs/research-kit/trend.md",
+    "ops/proof/kit/trend.py"
+   ],
+   "read": [
+    "ops/proof/kit_files.py"
+   ],
+   "uses": [
+    "tool: python",
+    "package: pandas"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-KITS-009-1",
+     "given": "60 months made of a rise of 1 a month and a fixed season",
+     "when": "the analysis runs",
+     "then": "the rise is found and the season is taken out",
+     "examples": [
+      {
+       "input": "made-up series",
+       "result": "\"rises by 1.0 a month\""
+      }
+     ]
+    },
+    {
+     "id": "S-KITS-009-2",
+     "given": "a series with 20 months",
+     "when": "the analysis runs",
+     "then": "it refuses: two full years are too few, three are needed",
+     "examples": [
+      {
+       "input": "20 months",
+       "result": "refused: 36 needed"
+      }
+     ]
+    },
+    {
+     "id": "S-KITS-009-3",
+     "given": "the page of the analysis",
+     "when": "it is read",
+     "then": "it states question, method, data, limits and the result in one sentence",
+     "examples": [
+      {
+       "input": "trend.md",
+       "result": "5 parts"
+      }
+     ]
+    }
+   ],
+   "remove": [],
+   "divide": [],
+   "started_by": [
+    "by hand: python -m warehouse.kit.trend <kit file> <column>"
+   ]
+  },
+  {
+   "ticket_id": "KITS-010",
+   "title": "Ready analysis: do two series move together",
+   "release": 5,
+   "objective": "For two series the analysis says how strongly they move together, and that this is no proof of a cause.",
+   "module": "Research kit",
+   "feature": "Ready analyses",
+   "requirements": [
+    "KIT-08"
+   ],
+   "depends_on": [
+    "KITS-009"
+   ],
+   "target_files": [
+    "warehouse/kit/together.py",
+    "docs/research-kit/together.md",
+    "ops/proof/kit/together.py"
+   ],
+   "new_files": [
+    "warehouse/kit/together.py",
+    "docs/research-kit/together.md",
+    "ops/proof/kit/together.py"
+   ],
+   "read": [],
+   "uses": [
+    "tool: python",
+    "package: pandas"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-KITS-010-1",
+     "given": "two made-up series that only share a rising trend",
+     "when": "the analysis runs",
+     "then": "it compares the changes, not the levels, and finds no link",
+     "examples": [
+      {
+       "input": "two trends",
+       "result": "\"no link between the changes\""
+      }
+     ]
+    },
+    {
+     "id": "S-KITS-010-2",
+     "given": "two made-up series where one follows the other by 3 months",
+     "when": "the analysis runs",
+     "then": "it finds the 3 months",
+     "examples": [
+      {
+       "input": "delay 3",
+       "result": "\"strongest 3 months later\""
+      }
+     ]
+    },
+    {
+     "id": "S-KITS-010-3",
+     "given": "any result",
+     "when": "it is shown",
+     "then": "the sentence that this is no proof of a cause stands beside it",
+     "examples": [
+      {
+       "input": "all",
+       "result": "sentence present"
+      }
+     ]
+    }
+   ],
+   "remove": [],
+   "divide": [],
+   "started_by": [
+    "by hand: python -m warehouse.kit.together <kit file> <column> <column>"
+   ]
+  },
+  {
+   "ticket_id": "KITS-011",
+   "title": "Ready analysis: a simple forecast",
+   "release": 5,
+   "objective": "A simple forecast is shown with its range and compared with the simplest guess, which is the last value.",
+   "module": "Research kit",
+   "feature": "Ready analyses",
+   "requirements": [
+    "KIT-08"
+   ],
+   "depends_on": [
+    "KITS-009"
+   ],
+   "target_files": [
+    "warehouse/kit/forecast.py",
+    "docs/research-kit/forecast.md",
+    "ops/proof/kit/forecast.py"
+   ],
+   "new_files": [
+    "warehouse/kit/forecast.py",
+    "docs/research-kit/forecast.md",
+    "ops/proof/kit/forecast.py"
+   ],
+   "read": [],
+   "uses": [
+    "tool: python",
+    "package: pandas"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-KITS-011-1",
+     "given": "a series of 120 months",
+     "when": "the analysis runs",
+     "then": "the last 12 months are forecast from the others and the error is shown beside the error of the simplest guess",
+     "examples": [
+      {
+       "input": "120 months",
+       "result": "error 1.2, simplest guess 1.9"
+      }
+     ]
+    },
+    {
+     "id": "S-KITS-011-2",
+     "given": "a forecast that is worse than the simplest guess",
+     "when": "it is shown",
+     "then": "it says so and recommends not to use it",
+     "examples": [
+      {
+       "input": "2.4 and 1.9",
+       "result": "\"Worse than the last value. Do not use.\""
+      }
+     ]
+    },
+    {
+     "id": "S-KITS-011-3",
+     "given": "the picture",
+     "when": "it is drawn",
+     "then": "the range is visible, not only the line",
+     "examples": [
+      {
+       "input": "forecast",
+       "result": "line and range"
+      }
+     ]
+    }
+   ],
+   "remove": [],
+   "divide": [],
+   "started_by": [
+    "by hand: python -m warehouse.kit.forecast <kit file> <column>"
+   ]
+  },
+  {
+   "ticket_id": "KITS-012",
+   "title": "Ready analysis: do regions grow closer (1 of 2)",
+   "release": 5,
+   "objective": "The first theme: what explains the differences between regions in Poland and in the EU. The analysis says whether regions grow closer and which measures go with the difference.\n\nThis is part 1 of 2. It changes only warehouse/kit/regions.py. KITS-021 follows. Only what the check of this issue asks for belongs to it.",
+   "module": "Research kit",
+   "feature": "Ready analyses",
+   "requirements": [
+    "KIT-08",
+    "KIT-09"
+   ],
+   "depends_on": [
+    "KITS-020",
+    "KITS-010"
+   ],
+   "target_files": [
+    "warehouse/kit/regions.py",
+    "ops/proof/kit/regions.py"
+   ],
+   "new_files": [
+    "warehouse/kit/regions.py",
+    "ops/proof/kit/regions.py"
+   ],
+   "read": [],
+   "uses": [
+    "tool: python",
+    "package: pandas"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-KITS-012-1",
+     "given": "made-up regions where poor ones grow faster",
+     "when": "the analysis runs",
+     "then": "it says that they grow closer and how many years the half of the gap takes",
+     "examples": [
+      {
+       "input": "made-up regions",
+       "result": "\"closer, half of the gap in 35 years\""
+      }
+     ]
+    },
+    {
+     "id": "S-KITS-012-2",
+     "given": "regions whose neighbours are alike",
+     "when": "the analysis runs",
+     "then": "it says how much neighbours are alike, using the file of neighbours",
+     "examples": [
+      {
+       "input": "alike neighbours",
+       "result": "measure of likeness above 0 with its range"
+      }
+     ]
+    },
+    {
+     "id": "S-KITS-012-3",
+     "given": "regions of NUTS 2021 and 2024 mixed",
+     "when": "the analysis runs",
+     "then": "it refuses until one version is chosen",
+     "examples": [
+      {
+       "input": "mixed",
+       "result": "refused: 2 versions"
+      }
+     ]
+    }
+   ],
+   "remove": [],
+   "divide": [],
+   "started_by": [
+    "by hand: python -m warehouse.kit.regions <kit file> <column>"
+   ]
+  },
+  {
+   "ticket_id": "KITS-021",
+   "title": "Ready analysis: do regions grow closer (2 of 2)",
+   "release": 5,
+   "objective": "The first theme: what explains the differences between regions in Poland and in the EU. The analysis says whether regions grow closer and which measures go with the difference.\n\nThis is part 2 of 2. It changes only warehouse/kit/regions.py, docs/research-kit/regions.md. KITS-012 did warehouse/kit/regions.py. Only what the check of this issue asks for belongs to it.",
+   "module": "Research kit",
+   "feature": "Ready analyses",
+   "requirements": [
+    "KIT-08",
+    "KIT-09"
+   ],
+   "depends_on": [
+    "KITS-012",
+    "KITS-020",
+    "KITS-010"
+   ],
+   "target_files": [
+    "warehouse/kit/regions.py",
+    "docs/research-kit/regions.md",
+    "ops/proof/kit/regions_2.py"
+   ],
+   "new_files": [
+    "docs/research-kit/regions.md",
+    "ops/proof/kit/regions_2.py"
+   ],
+   "read": [],
+   "uses": [
+    "tool: python",
+    "package: pandas"
+   ],
+   "acceptance_criteria_gherkin": [
+    {
+     "id": "S-KITS-021-4",
+     "given": "the page of the theme",
+     "when": "it is read",
+     "then": "it names the question, the measures, the limits and three papers of the reading list",
+     "examples": [
+      {
+       "input": "regions.md",
+       "result": "question, measures, limits, 3 papers"
+      }
+     ]
+    }
+   ],
+   "remove": [],
+   "divide": [],
+   "started_by": []
   },
   {
    "ticket_id": "ACCESS-011",

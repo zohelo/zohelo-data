@@ -15,7 +15,7 @@ PROVES = ["warehouse/kit/neighbours.py", "warehouse/kit/__init__.py", "warehouse
 
 
 def pair(level: str, one: str, two: str, length: float) -> list[dict[str, Any]]:
-    """Two neighbours as gold.geo_neighbour holds them."""
+    """Two neighbours as gold.bridge_geography_neighbour holds them."""
     touch = {"level_name": level, "shared_border_km": length, "contiguity": "rook" if length else "queen"}
     return [touch | {"geography_key": a, "neighbour_key": b} for a, b in ((one, two), (two, one))]
 
