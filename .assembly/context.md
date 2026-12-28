@@ -17,7 +17,7 @@ Layers in order, each reads only the one before it: Landing (original files), Br
 - Read YAML with `yaml.safe_load`, files with `encoding="utf-8"`. Never catch an error without naming it, and never write `except Exception`: name what can happen there, for example `except (OSError, ValueError, ClientError) as fault:`. Never hide a fault.
 - JSON is made only by `json.dumps(value, separators=(",", ":"))`, never by hand and never by printing a dict.
 - A new command starts with `argparse`; look at `main` of `ops/source_status.py` for how.
-- A `.tsx` file never imports `React` only to write JSX (`"jsx": "react-jsx"`), and there is no name `JSX`: leave the result type of a component away, `export default function Waiting({ what }: { what: string }) {`. Every import, name and parameter is used.
+- A `.tsx` file never imports `React` only to write JSX (`"jsx": "react-jsx"`), and there is no name `JSX`: leave the result type of a component away, `export default function Waiting({ what }: { what: string }) {`. Every import, name and parameter is used. The router is the package `react-router`; there is no `react-router-dom`.
 - A SQL file holds lines of at most 120 characters: break a long line after a comma.
 - Where an example gives the exact words of a message or the order of its parts, write exactly these.
 - No commented-out code, no unused import, no option nobody asked for.
