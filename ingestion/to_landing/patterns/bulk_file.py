@@ -123,8 +123,15 @@ def single_entity(source: str) -> str:
     return entities[0]
 
 
-def page_links(spec: dict[str, Any]) -> list[str]:
-    """Every link on ``url_from.page`` matching ``url_from.pattern``, with retries like download()."""
+def no_file_message(page: str, response: requests.Response, first: bool) -> str:
+    """The line a failed run prints; a run that holds no copy of the file yet says so first."""
+    message = seen.failure(page, response.status_code, response.text)
+    return message.replace("failed: ", "failed: first run, nothing found: ", 1) if first else message
+
+
+def page_links(spec: dict[str, Any], first: bool = False) -> list[str]:
+    """Every link on ``url_from.page`` matching ``url_from.pattern``, with retries like download(); ``first``
+    marks a run that holds no copy of the file yet."""
     page, pattern = spec["url_from"]["page"], spec["url_from"]["pattern"]
     for attempt in range(RETRIES):
         try:
@@ -135,7 +142,7 @@ def page_links(spec: dict[str, Any]) -> list[str]:
                 raise RuntimeError(f"page {response.status_code}")
             links = links_matching(response.text, response.url, pattern)
             if not links:
-                message = seen.failure(page, response.status_code, response.text)
+                message = no_file_message(page, response, first)
                 print(message, flush=True)
                 raise PermanentError(message)
             return links
@@ -149,11 +156,11 @@ def page_links(spec: dict[str, Any]) -> list[str]:
     raise RuntimeError("unreachable")
 
 
-def resolve_url(spec: dict[str, Any], links: list[str] | None = None) -> str:
+def resolve_url(spec: dict[str, Any], links: list[str] | None = None, first: bool = False) -> str:
     """The file's URL: from ``url_from`` (the first or last matching link on a stable page), else url_of(spec)."""
     if not spec.get("url_from"):
         return url_of(spec)
-    links = page_links(spec) if links is None else links
+    links = page_links(spec, first) if links is None else links
     if not links:
         raise PermanentError(f"no link matches {spec['url_from']['pattern']!r} on {spec['url_from']['page']}")
     return links[-1] if spec["url_from"].get("pick", "first") == "last" else links[0]
@@ -259,7 +266,7 @@ def load_file(client: Any, bucket: str, source: str, spec: dict[str, Any], landi
     with tempfile.TemporaryDirectory(prefix=f"zohelo-{source}-") as temporary:
         path = Path(temporary) / f"file.{EXTENSIONS[fmt]}"
         started = time.monotonic()
-        url = resolve_url(spec)
+        url = resolve_url(spec, first=not held)
         limits = {k: spec[k] for k in ("retries", "read_timeout", "wait", "user_agent") if k in spec}
         digest, size, headers, final_url, detail = download(url, path, fmt, **limits)
         if spec.get("reduce"):
