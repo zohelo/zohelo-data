@@ -38,14 +38,14 @@ def causes(health: dict[str, Any]) -> list[dict[str, Any]]:
 def sync(health: dict[str, Any]) -> None:
     """Makes the open alerts equal to `causes`: opens, adds the day of a new failure ("last_failed"), closes what is
     good again. Touches only the causes "publisher:" and "source:" and the alerts of the old kind, whose title begins
-    with "Pipeline failed: "."""
+    with "Pipeline failed: ", these only for the sources that the file knows."""
     found = causes(health)
     for item in found:
         raise_alert(
             item["cause"], item["what"], item["since"], item["affected"], item["to_do"], item["who"], today=item["day"]
         )
     _close_gone({item["cause"] for item in found}, _good_run(health))
-    _close_old()
+    _close_old({item["source"] for item in health["sources"]})
 
 
 def _host(reason: str) -> str:
@@ -83,10 +83,12 @@ def _close_gone(current: set[str], run: str) -> None:
             close_alert(item["cause"], run)
 
 
-def _close_old() -> None:
-    """Closes the open alerts of the old kind, whose title begins with OLD; the causes replace them."""
+def _close_old(known: set[str]) -> None:
+    """Closes the open alerts of the old kind, whose title is "Pipeline failed: <source> · <run>", once a run of the
+    source is `known`: from then on its cause tells the problem. Before that, nothing else says that it fails."""
     for item in open_alerts():
-        if not item["cause"] and item["what"].startswith(OLD):
+        source = item["what"].removeprefix(OLD).split(" · ")[0]
+        if not item["cause"] and item["what"].startswith(OLD) and source in known:
             _patch(f"{_home()}/issues/{item['number']}", {"state": "closed"})
 
 

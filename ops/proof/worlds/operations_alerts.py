@@ -182,11 +182,12 @@ def ten() -> str:
 
 
 def others() -> str:
-    """Alerts of other modules, of a person and of the old kind when every source is good."""
+    """Alerts of other modules, of a person and of the old kind when every known source is good."""
     old = {"title": "Pipeline failed: nbp · bronze: load", "labels": ["alert"], "number": 7}
+    unknown = {"title": "Pipeline failed: knf · landing: extract", "labels": ["alert"], "number": 6}
     hand = {"title": "Look at the portal", "labels": ["alert"], "number": 8}
     plain = {"title": "Pipeline failed: a plan", "labels": ["task"], "number": 9}
-    with GitHub(issues=[old, hand, plain]) as github:
+    with GitHub(issues=[unknown, old, hand, plain]) as github:
         cause().raise_alert("access:/api/x", "The access key ends", "2026-12-24", "1 source", "make a new key")
         states().sync(state(entry("nbp")))
         names = [issue["title"] for issue in github.open_issues()]
