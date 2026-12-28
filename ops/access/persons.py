@@ -29,8 +29,7 @@ def rules(root: Path | None = None) -> dict[str, dict[str, Any]]:
 
 
 def reduce(source: str, body: bytes, extension: str, root: Path | None = None) -> bytes:
-    """The file without the fields to remove. extension: ".csv" or ".json" (keys at any depth).
-    The bytes of a source without rules come back unchanged; PersonsError when a named field is not in the file."""
+    """The file without its fields to remove; unchanged without rules; PersonsError when a named field is missing."""
     rule = rules(root).get(source, {})
     removed: list[str] = rule.get("persons_removed") or []
     if not removed:
