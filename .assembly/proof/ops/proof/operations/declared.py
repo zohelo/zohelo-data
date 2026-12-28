@@ -2,7 +2,7 @@
 
 Written by the architect before the code. Where the limit of rows stands is described in
 .assembly/agreed/warehouse/declared.py. The check that has to pass is the pair `full_rebuild` and `gold_list` of
-ops/repo_check.py. A name that a settings file still holds counts only when dbt builds the table or another program
+ops/checks/gold.py. A name that a settings file still holds counts only when dbt builds the table or another program
 writes it (gold.coverage, gold.observations_rejected and the tables per block of a source with a build stage); the same
 goes for a limit whose model is gone. Tables that a source or warehouse.yaml lists today stay in the order of today.
 A limit that stands both beside the model and in a settings file is refused as declared twice.
@@ -22,7 +22,7 @@ import yaml
 
 from ops.proof.cases import Cases
 
-PROVES = ["warehouse/declared.py", "ops/repo_check.py"]
+PROVES = ["warehouse/declared.py", "ops/checks/gold.py"]
 ROOT = Path(__file__).resolve().parents[3]
 GOLD = "warehouse/models/gold"
 VOTES = "warehouse/models/gold/senate_votes.sql"
@@ -33,7 +33,7 @@ SQL = "select 1 as activity_code\n"
 @contextmanager
 def copy() -> Iterator[Path]:
     """The program files of the warehouse in a folder of their own, read by the programs instead of the repository."""
-    from ops import repo_check
+    from ops.checks import gold
     from warehouse import declared
 
     with tempfile.TemporaryDirectory() as folder:
@@ -43,7 +43,7 @@ def copy() -> Iterator[Path]:
         for part in ("warehouse/warehouse.yaml", "warehouse/dbt_project.yml"):
             shutil.copy(ROOT / part, root / part)
         places = {"ROOT": root, "PLATFORM": root / "warehouse/warehouse.yaml", "SOURCES": root / "ingestion/sources"}
-        with mock.patch.multiple(declared, **places), mock.patch.object(repo_check, "ROOT", root):
+        with mock.patch.multiple(declared, **places), mock.patch.object(gold, "ROOT", root):
             yield root
 
 
@@ -54,10 +54,10 @@ def described(limit: str) -> str:
 
 def refusals(root: Path) -> list[str]:
     """What the check of the repository says."""
-    from ops import repo_check
+    from ops.checks import gold
 
     files = [path.relative_to(root) for path in sorted(root.rglob("*")) if path.is_file()]
-    return repo_check.full_rebuild(files) + repo_check.gold_list(files)
+    return gold.full_rebuild(files) + gold.gold_list(files)
 
 
 def new(files: dict[str, str], name: str = "gold.dim_activity") -> str:
