@@ -89,16 +89,15 @@ runs:
         PYTHONPATH: .
       run: python -m ops.runner_resources report "$RUNNER_TEMP/runner_resources.log"
     # One small file about the run, also after a failure or a stop (OPER-004). It never changes the result of the run.
-    # job.status still says "success" inside this action after the activity failed, so these two steps say it: each runs
-    # only in its own case.
+    # job.status still says "success" inside this action after the activity failed, so these two steps say it.
     - id: failed
       if: failure()
       shell: bash
-      run: "true"
+      run: echo "status=failure" >> "$GITHUB_OUTPUT"
     - id: stopped
       if: cancelled()
       shell: bash
-      run: "true"
+      run: echo "status=cancelled" >> "$GITHUB_OUTPUT"
     - name: Record of the run
       if: always()
       shell: bash
@@ -108,9 +107,11 @@ runs:
         ACTIVITY: ${{ inputs.activity }}
         JOB_INDEX: ${{ inputs.job-index }}
         PARALLEL_JOBS: ${{ inputs.parallel-jobs }}
-        JOB_STATUS: ${{ steps.failed.outcome == 'success' && 'failure' || steps.stopped.outcome == 'success' && 'cancelled' || 'success' }}
+        FAILED: ${{ steps.failed.outputs.status }}
+        STOPPED: ${{ steps.stopped.outputs.status }}
         RUN_FACTS: ${{ runner.temp }}/run_facts.jsonl
       run: |
         if [ -f ops/runs/record.py ]; then
+          export JOB_STATUS="${FAILED:-${STOPPED:-success}}"
           python -m ops.runs.record || echo "::warning title=record not written::ops/runs/record.py broke off"
         fi

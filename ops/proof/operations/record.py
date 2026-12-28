@@ -9,7 +9,8 @@ the id "activity" on, as GitHub does, with stand-ins for the program run.py and 
   file whose name the action gives in the variable RUN_FACTS; without that variable nothing is kept. The record
   takes from it: files = sum of "appended_files", rows = sum of "rows_added", requests = "total" of the
   annotation "<source> <step> catalog calls", reason = "message" of the annotation "<source> <step> crashed".
-- The expressions in the action are plain ones: ${{ inputs.x }}, ${{ job.status }}, ${{ github.x }}, ${{ runner.temp }},
+- job.status is "success" inside an action even after its step failed (28 Dec 2026), so it is that here in every case.
+- The expressions in the action are plain ones: ${{ inputs.x }}, ${{ github.x }}, ${{ runner.temp }},
   ${{ steps.<id>.outcome }}, ${{ steps.<id>.outputs.<name> }}.
 - The number of the job stands in the name only when the step runs in several jobs at once (parallel-jobs above 1).
 - The day in the address is the day of the start. A reason is the first line of the error, at most 300 characters long.
@@ -98,7 +99,7 @@ class Job:
         steps = yaml.safe_load(ACTION.read_text(encoding="utf-8"))["runs"]["steps"]
         first = next(i for i, step in enumerate(steps) if step.get("id") == "activity")
         self.last_if = str(steps[-1].get("if", ""))
-        known: dict[str, str] = {"job.status": self.status, "runner.temp": str(folder)}
+        known: dict[str, str] = {"job.status": "success", "runner.temp": str(folder)}
         known |= {f"inputs.{name}": value for name, value in self.inputs.items()}
         known |= {
             f"github.{name}": value for name, value in {"run_id": self.run, "sha": "c0de", "run_attempt": "1"}.items()
