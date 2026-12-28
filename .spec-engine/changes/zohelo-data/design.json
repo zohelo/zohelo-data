@@ -42,7 +42,8 @@
       "mayImport": [
         "Source register",
         "Loading",
-        "Operations"
+        "Operations",
+        "Access, terms and privacy"
       ]
     },
     {
@@ -788,6 +789,7 @@
       ],
       "mayImport": [
         "Source register",
+        "Fetching and original files",
         "Loading",
         "Cleaning",
         "Shared dimensions",
@@ -885,6 +887,7 @@
         "warehouse/seed_rows/source"
       ],
       "mayImport": [
+        "Source register",
         "Operations"
       ]
     },

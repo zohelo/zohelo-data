@@ -4,7 +4,8 @@ Every steps.yaml of a part, and warehouse/warehouse.yaml under "steps", holds
     <step>: <module>:<function>
 or, with more to say,
     <step>: {run: "<module>:<function>", after: <step>, when: <time>, at: <place of the build>}
-The function takes no input. A number that it answers is the one with which the program ends; anything else is a good end.
+The function takes no input. A number that it answers is the one with which the program ends;
+anything else is a good end.
 """
 
 from __future__ import annotations

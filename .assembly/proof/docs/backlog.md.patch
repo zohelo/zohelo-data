@@ -64,7 +64,7 @@ index aa76fca5..2231fef3 100644
 -`unresolved` with its evidence counts, because the source is built and kept internal by the licence gate (O36, O37).
 -The Quality Engineer reopens one whose `done_when` turns out false.
 +A script refuses an issue that breaks the rules for issues of the framework (`ISSUE_RULES.md` in
-+`rutkala/spec-engine-template`), before it is imported and again before it is coded.
++`rutkala-lab/spec-engine-template`), before it is imported and again before it is coded.
  
 -## 3. Files
 +## New work

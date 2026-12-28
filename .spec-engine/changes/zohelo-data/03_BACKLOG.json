@@ -5365,7 +5365,7 @@
    "ticket_id": "SRC-004",
    "title": "The page of a source with own download says what to do",
    "release": 1,
-   "objective": "The page of every source that the owner downloads names the page to open, the file to take and the folder to put it in. The rules of own_download.py stand in its function check_pull_request, which ops/runs/find_rules.py starts in every check of a pull request.",
+   "objective": "The page of every source that the owner downloads names the page to open, the file to take and the folder to put it in. The rules of own_download.py stand in its function check_pull_request, which ops/runs/find_rules.py starts in every check of a pull request. A step may go on over the lines below its number, until the next number. The page of uokik_decisions is already written; do not change it.",
    "module": "Source register",
    "feature": "One entry per candidate source",
    "requirements": [
@@ -9417,7 +9417,7 @@
    "ticket_id": "DOCS-010",
    "title": "The rule on names looks at the table, not at the file",
    "release": 1,
-   "objective": "The check of Gold names judges the name a table has in the store. The name of the program file may still begin with poc_. A file of a list kept as rows may be named after a source or, as subject_<name>.csv, after a subject. A model or list whose settings write it to another group than gold is not judged as a table of Gold. In a file subject_<name>.csv the column with the source may hold any source that is declared. A name in the list of old exceptions that no longer breaks a rule has no effect. The kind of a table may also stand under meta in the settings of its program file.",
+   "objective": "The check of Gold names judges the name a table has in the store. The name of the program file may still begin with poc_. A file of a list kept as rows may be named after a source or, as subject_<name>.csv, after a subject. A model or list whose settings write it to another group than gold is not judged as a table of Gold. In a file subject_<name>.csv the column with the source may hold any source that is declared. A name in the list of old exceptions that no longer breaks a rule has no effect. An exception of ops/gold_shape.yaml holds for a model when the name of its file or the name of its table is in the list, so the seven files poc_dim_* that name no kind yet still pass. The kind of a table may also stand under meta in the settings of its program file.",
    "module": "Repository and documents",
    "feature": "Rules checked before a merge",
    "requirements": [

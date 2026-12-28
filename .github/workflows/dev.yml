@@ -99,14 +99,14 @@ jobs:
         env:
           BASE_REF: ${{ github.base_ref }}
           GH_TOKEN: ${{ github.token }}
-          LINE_COMMIT: 8efd4fbe938dd3c289e65519ae3f85581c725a17
+          LINE_COMMIT: 1951caf5550bf95c16d789b48c0d2cd7dc1c6af2
         run: |
           set -euo pipefail
           folders=$(git diff --name-only --no-renames "origin/$BASE_REF...HEAD" -- .spec-engine/changes | cut -d/ -f1-3 | sort -u)
           [ -n "$folders" ] || exit 0
           line="$RUNNER_TEMP/line"
           git init -q "$line"
-          git -C "$line" fetch -q --depth 1 https://github.com/rutkala/spec-engine-template "$LINE_COMMIT"
+          git -C "$line" fetch -q --depth 1 https://github.com/rutkala-lab/spec-engine-template "$LINE_COMMIT"
           git -C "$line" checkout -q FETCH_HEAD
           (cd "$line" && npm ci --ignore-scripts --no-audit --no-fund && npm run build)
           gh api --paginate "repos/$GITHUB_REPOSITORY/issues?state=open&per_page=100" \
