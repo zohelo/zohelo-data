@@ -37,6 +37,7 @@ def note(name, answer=None):
     return answer
 
 def main(): return note("gold.publish")
+def rows(): return note("gold.publish", {"files": 40})
 def broken(): note("gold.publish"); raise RuntimeError("page 503")
 def bad(): return note("gold.publish", 1)
 def first(): return note("first")
@@ -231,6 +232,12 @@ def main() -> int:
     )
     cases.same("S-OPER-003-5", "import lines", found=imports, expected="0 matches")
     cases.same("S-OPER-003-6", "two wait", found=lambda: after("main"), expected="gold.publish, first, second")
+    cases.same(
+        "S-OPER-003-6",
+        "gold.publish answers what it wrote, as today",
+        found=lambda: after("rows"),
+        expected="gold.publish, first, second",
+    )
     for function, words in (("bad", "ends with 1"), ("broken", "breaks off")):
         cases.same(
             "S-OPER-003-6",

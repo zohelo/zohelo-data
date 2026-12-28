@@ -1,7 +1,7 @@
 """Scenario check of OPER-038: the settings of a source may state its speed, its own way and that it reads no pages.
 
-Written by the architect before the code. It changes a copy of the settings in memory and asks config_problems of run.py
-(its body stands in ops/run_parts/check.py since OPER-021). What it relies on:
+Written by the architect before the code. It changes a copy of the settings in memory and asks config_problems of run.py,
+which adds the refusals of the new function own_lines in ops/run_parts/check.py. What it relies on:
 
     requests_per_second   a number above 0 and at most 100
     own_fetcher           a text that is not empty: why the source does not use the shared way
