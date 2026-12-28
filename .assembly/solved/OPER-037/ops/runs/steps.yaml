@@ -1,0 +1,6 @@
+runs.audit:
+  run: ops.runs.audit:main
+  when: daily
+rules.pull_request: {run: "ops.runs.find_rules:pull_request", when: a pull request}
+rules.before_replace: {run: "ops.runs.find_rules:one_answer", at: before_replace}
+rules.after_build: {run: "ops.runs.find_rules:end", at: end}
