@@ -16,7 +16,6 @@ import {
   History,
   Settings,
   Bookmark,
-  Library,
 } from "lucide-react";
 import { useDuckStore, type EditorTabType } from "@/store";
 import { getUiConfig } from "@/lib/appConfig";
@@ -33,11 +32,6 @@ import { useTheme } from "@/components/theme/theme-provider";
 import { Separator } from "@/components/ui/separator";
 import QueryHistory from "../workspace/QueryHistory";
 import SavedQueriesPanel from "@/components/saved-queries/SavedQueriesPanel";
-import { lazy, Suspense } from "react";
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-
-// The data catalog (metrics, tables, dimensions) is also loaded on demand.
-const CatalogPanel = lazy(() => import("@/components/catalog/CatalogPanel"));
 import AppLogo from "@/components/common/AppLogo";
 
 interface SidebarProps {
@@ -53,7 +47,6 @@ export default function Sidebar({ isExplorerOpen, onToggleExplorer }: SidebarPro
   const setActiveTab = useDuckStore((s) => s.setActiveTab);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [savedQueriesOpen, setSavedQueriesOpen] = useState(false);
-  const [catalogOpen, setCatalogOpen] = useState(false);
   const ui = getUiConfig();
 
   // Helper to open or focus a singleton tab
@@ -174,24 +167,6 @@ export default function Sidebar({ isExplorerOpen, onToggleExplorer }: SidebarPro
                 </Button>
               </TooltipTrigger>
               <TooltipContent side="right">Saved Queries</TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
-
-          {/* Data catalog */}
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant={catalogOpen ? "secondary" : "ghost"}
-                  size="icon"
-                  className="mx-auto h-9 w-9"
-                  onClick={() => setCatalogOpen(true)}
-                  aria-label="Data catalog"
-                >
-                  <Library className="h-4 w-4" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="right">Data catalog</TooltipContent>
             </Tooltip>
           </TooltipProvider>
 
@@ -321,19 +296,6 @@ export default function Sidebar({ isExplorerOpen, onToggleExplorer }: SidebarPro
       )}
 
       {/* Saved Queries Panel */}
-      <Sheet open={catalogOpen} onOpenChange={setCatalogOpen}>
-        <SheetContent side="right" className="w-full overflow-hidden p-0 sm:max-w-2xl">
-          <SheetHeader className="border-b px-4 py-3">
-            <SheetTitle>Data catalog</SheetTitle>
-          </SheetHeader>
-          <div className="h-[calc(100%-53px)]">
-            <Suspense fallback={<div className="p-6 text-sm text-muted-foreground">Loading…</div>}>
-              {catalogOpen && <CatalogPanel />}
-            </Suspense>
-          </div>
-        </SheetContent>
-      </Sheet>
-
       {savedQueriesOpen && (
         <div className="fixed right-0 top-0 h-full w-96 border-l bg-background z-40 shadow-lg">
           <SavedQueriesPanel onClose={() => setSavedQueriesOpen(false)} />
