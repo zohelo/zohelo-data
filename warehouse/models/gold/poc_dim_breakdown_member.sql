@@ -9,6 +9,10 @@
      conformed_key, match_type   the code's row of that map as it stands (every match type, for browsing; only
                      `exact` puts the key on gold.dim_breakdown)
    The member bridge (breakdown_sk, member_sk) is deferred until a reader needs it. CTEs: macros/poc_breakdown.sql.
+     is_matched      for a member of a promoted dimension: false when its map has no row or one with `unmapped`,
+                     else true; empty for the other codes
+     is_inferred     true while the source gives no name for the code (the label is empty): a placeholder, which
+                     gets its name when the name comes, with the same member_sk
    Incremental per Gold block like dim_series. #}
 {{
     config(
@@ -74,7 +78,11 @@ select
     cast(p.promoted_to as varchar) as promoted_to,
     cast(p.conformed_key as varchar) as conformed_key,
     cast(p.match_type as varchar) as match_type,
-    cast(m.gold_block as varchar) as gold_block
+    cast(m.gold_block as varchar) as gold_block,
+    cast(
+        case when p.promoted_to is null then null else coalesce(p.match_type, 'unmapped') <> 'unmapped' end as boolean
+    ) as is_matched,
+    cast(m.label is null as boolean) as is_inferred
 from members as m
 left join member_promotion as p
     on

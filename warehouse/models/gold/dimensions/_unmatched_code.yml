@@ -1,0 +1,17 @@
+version: 2
+
+models:
+  - name: unmatched_code
+    description: Codes that no shared list knows, counted per source and kind (DIM-008). A report, not a dimension.
+    meta:
+      table_type: report
+      rows_at_most: 600
+    columns:
+      - name: source_system
+        description: The source.
+      - name: kind
+        description: age, area or sex.
+      - name: not_matched
+        description: The number of different codes that no shared list matches.
+      - name: codes
+        description: The first 20 of these codes in the order of the alphabet, joined by ', '; empty when there is none.
