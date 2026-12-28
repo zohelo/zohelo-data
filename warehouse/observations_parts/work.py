@@ -20,6 +20,8 @@ from typing import Any
 
 from ingestion.common import bronze_files as bf
 from ingestion.common.r2 import THROTTLE, req, s3
+from warehouse import entity
+from warehouse.build_parts import places
 from warehouse.observations_parts.blocks import ROW_GROUP, scan_local
 from warehouse.observations_parts.settings import COMBINATIONS, EMPTY, FACT_COLUMNS, FACT_SORT, SOURCES, TABLES
 
@@ -45,6 +47,10 @@ LABELS = "gold_breakdown_labels"  # a source without a code list of its breakdow
 EXCLUDED = "excluded: "
 
 ASSIGNED = ("domain_key", "subject_area", "additivity", "additivity_basis")
+
+# The start of the error of a block whose before_replace check broke off: a failure of the check, not a verdict
+# on the block (status failed; the next run tries the block again)
+CHECK_FAILED = "check failed: "
 
 
 def assignment_pairs_digest(rows: list[tuple]) -> str:
@@ -246,12 +252,31 @@ def unplaced_rows(source: str, inputs: list[str], memory: str, temp_directory: s
     return {"valued": row[0], "unplaced": row[1], "kinds": row[2] or []}
 
 
+def ask_before_replace(source: str, work_dir: Path, inputs: list[str], facts: dict[str, int]) -> list[str]:
+    """Asks the functions of before_replace about each table of values the block goes to; raises EntityModelError
+    for a no, with CHECK_FAILED in front when a check broke off. Returns the notes as "<table>: <note>"."""
+    if not places.functions("before_replace"):
+        return []
+    sources = inputs
+    if any(str(path).startswith("s3://") for path in inputs):  # the clean files are read here, not by the SQL
+        sources = fetch(worker_client(), {"silver": inputs}, work_dir)["silver"]
+    notes: list[str] = []
+    for name in facts:
+        table = f"gold.{source}_observations" if name == "observations" else f"gold.{name}"
+        ok, text = places.before_replace(table, work_dir / f"{name}.parquet", [Path(p) for p in sources])
+        if not ok:
+            broke_off = text.partition(":")[0].endswith(" failed")
+            raise entity.EntityModelError((CHECK_FAILED if broke_off else "") + text)
+        if text:
+            notes.append(f"{table}: {text}")
+    return notes
+
+
 def work(source: str, item: dict[str, Any], lookups: dict[str, str], memory: str, tmp_root: str, prefix: str) -> dict:
     """One block: build stage, the projections with their checks, upload. Runs in a worker process."""
     import duckdb
 
     from ingestion.common import r2
-    from warehouse import entity
 
     block = item["block"]
     out: dict[str, Any] = {"block": block, "recipe": item["recipe"], "silver_rows": item["rows"], "uris": {}}
@@ -382,10 +407,11 @@ def work(source: str, item: dict[str, Any], lookups: dict[str, str], memory: str
                 out.setdefault("projection_seconds", {})[name] = round(time.monotonic() - step_started, 2)
             step_started = time.monotonic()
             facts = split_rows(work_dir, memory)  # grain both ways, then one sorted file per table
+            out["notes"] = ask_before_replace(source, work_dir, inputs, facts)  # the functions of before_replace
             phases["split"] = time.monotonic() - step_started
         except entity.EntityModelError as exc:  # verdict on the block under this recipe
             phases["sql"] = time.monotonic() - started - phases["read"]
-            out.update(status="rejected", error=str(exc)[:1000])
+            out.update(status="failed" if str(exc).startswith(CHECK_FAILED) else "rejected", error=str(exc)[:1000])
             return out
         phases["sql"] = time.monotonic() - started - phases["read"]
         names = [n for n in TABLES if not TABLES[n].get("split")]
