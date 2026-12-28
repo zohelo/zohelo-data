@@ -1,0 +1,1 @@
+quality.publishers_differ: {run: "warehouse.quality.publishers_differ:main", when: weekly}

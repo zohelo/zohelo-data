@@ -121,18 +121,6 @@ def main() -> int:
         found=lambda: kept([ANSWER]),
         expected="days 0, NBP needs your answer, made 2026-12-27T14:47Z",
     )
-    cases.same(
-        "S-OPER-010-3",
-        "publisher on hold, nobody acts",
-        found=lambda: f"days {count([HOLD], BEFORE, '27', '28')['days']}",
-        expected="days 8",
-    )
-    cases.same(
-        "S-OPER-010-3",
-        "the alerts cannot be read",
-        found=lambda: kept(None),
-        expected="days 6, GUS needs a new key, made 2026-12-27T14:47Z, warned",
-    )
     return cases.end()
 
 

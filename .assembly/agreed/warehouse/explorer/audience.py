@@ -1,5 +1,5 @@
-"""Who may open the explorer (EXPL-017): warehouse/explorer/audience.yaml, {audience: owner} or, with the yes of the owner,
-{audience: everyone, approved_by_owner: 2027-02-01}."""
+"""Who may open the explorer (EXPL-017): warehouse/explorer/audience.yaml, {audience: owner} or, with the yes of the
+owner, {audience: everyone, approved_by_owner: 2027-02-01}."""
 
 from pathlib import Path
 

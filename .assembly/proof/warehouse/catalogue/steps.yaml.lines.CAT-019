@@ -1,0 +1,2 @@
+catalogue.measure_dataset: {run: "warehouse.catalogue.measure_dataset:main", after: gold.publish}
+catalogue.entries: {run: "warehouse.catalogue.entries:main", after: catalogue.measure_dataset}  # instead

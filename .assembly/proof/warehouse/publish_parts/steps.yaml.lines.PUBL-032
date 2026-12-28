@@ -1,0 +1,1 @@
+publish.versions: {run: "warehouse.publish_parts.versions:main", after: gold.publish}

@@ -51,8 +51,8 @@ instead of adding a new one.
 
 ## Workflows and activities
 
-Exactly nine workflows (owner direction, 12 October 2026; branch cleanup added 27 October; batch labels by O47;
-import of the backlog and the two of the assembly line, 27 December):
+Exactly eleven workflows (owner direction, 12 October 2026; branch cleanup added 27 October; batch labels by O47;
+import of the backlog and those of the assembly line, 27 December; picture of the line, 28 December):
 
 1. **Pipeline** (`pipeline.yml`) — the fixed dataflow, one job per activity
    (docs/operating.md). Runs only from `main`. Change it only when the dataflow
@@ -72,10 +72,17 @@ import of the backlog and the two of the assembly line, 27 December):
    Message Batches API; manual dispatch from `main`.
 7. **Import backlog** (`import-backlog.yml`) — makes the GitHub issues of the approved backlog in
    `.spec-engine/changes/zohelo-data/`; manual dispatch from `main`.
-8. **line** (`line.yml`) — the assembly line: codes, tests and merges the issues of that backlog one at a
-   time, by the program of the framework at a fixed commit. Settings and waiting scenario checks are in
-   `.assembly/`. Both files are written by the setup of the framework; do not edit them by hand.
+8. **line** (`line.yml`) — reviews an issue, puts a corrected one back and looks after pull requests of the
+   assembly line, by the program of the framework at a fixed commit. Settings and waiting scenario checks are in
+   `.assembly/`. The framework writes these four files; do not edit them by hand.
 9. **line stop** (`line-stop.yml`) — stops or restarts the line in every repository of the organisation.
+10. **build the backlog** (`build.yml`) — one run of the assembly line for all open issues of that backlog: codes,
+    tests and merges them in the order they need each other; started by hand from `main`.
+11. **picture of the line** (`picture.yml`) — draws where every issue stands while a run is going; writes only the
+    branch `picture`, no AI and no key.
+
+Whoever writes or corrects an issue of the backlog or its check reads `ISSUE_RULES.md`, `CHECK_GUIDE.md` and
+`LESSONS.md` of the framework (<https://github.com/rutkala-lab/spec-engine-template>) first.
 
 Shared Pipeline job steps are in `.github/actions/activity/`.
 

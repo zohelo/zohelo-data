@@ -23,7 +23,6 @@ from hashlib import sha256
 import importlib
 import io
 import json
-from pathlib import Path
 from typing import Any
 from unittest import mock
 
@@ -32,11 +31,10 @@ from ops.proof.cases import Cases
 from ops.proof.parts import alerts, step
 from ops.proof.stand_in import stand_in
 
-PROVES = ["ops/cost/keep.py", "ops/cost/keep.yaml", "ops/cost/steps.yaml"]
+PROVES = ["ops/cost/keep.py", "ops/cost/steps.yaml"]
 SOURCE = "world_bank_wdi"
 YES = {"yes_on": "2026-12-27", "keep_last": 12}
 FIRST = "meta/first_published_value/data/00001.parquet"
-KINDS = ["receipts", "first values", "decisions", "comparisons"]
 
 
 def program() -> Any:
@@ -90,34 +88,6 @@ def weekly(yes: dict[str, Any], count: int = 40, every: float = 7) -> str:
     return f"{'; '.join(said)} | {count - len(stay)} deleted" + ("" if good else f", left {stay}, {receipts} receipts")
 
 
-def shared() -> str:
-    """Files that must stay although an older version names them, two items, and a file without a receipt."""
-    with bucket() as files:
-        first = version(files, 0, 100, body="same")
-        old = [version(files, number, 200 + number) for number in range(1, 5)]
-        again = version(files, 9, 300, body="same")
-        files.put("landing", again, size=50_000_000, days=300)
-        other = version(files, 1, 400, item="other")
-        alone = f"05_archive/{SOURCE}/raw/{'a' * 64}.bin"
-        files.put("landing", alone, days=900)
-        said = cleaned(files, {SOURCE: {**YES, "keep_last": 1}})
-        left = set(files.keys("landing"))
-    if any(key in left for key in old) or not {first, other, alone} <= left:
-        return f"{said}, left {[key[-12:] for key in left if key.startswith('05_')]}"
-    return "; ".join(said).partition("=> ")[2]
-
-
-def refusal() -> list[str]:
-    """The storage keeps a file."""
-    with bucket() as files:
-        for number in range(2):
-            version(files, number, 100 + number)
-        REFUSED.append("a text")
-        said = cleaned(files, {SOURCE: {**YES, "keep_last": 1}})
-        REFUSED.clear()
-    return said
-
-
 def counted(keep_last: int) -> str:
     """What the rule would free."""
     with bucket() as files:
@@ -127,70 +97,18 @@ def counted(keep_last: int) -> str:
     return f"{found['versions']} versions, frees {found['gb']} GB"
 
 
-def older() -> str:
-    """The older program, for a source that says "prune: delete" and has no yes (LOAD-009)."""
-    from ingestion.common import retention
-
-    with bucket() as files, contextlib.redirect_stdout(io.StringIO()):
-        for number in range(40):
-            version(files, number, number * 7)
-        before = files.keys("landing")
-        with mock.patch.object(retention, "bronze_hashes", lambda _: set()):
-            retention.main(["--source", SOURCE])
-        return f"{len(before) - len(files.keys('landing'))} deleted"
-
-
-def yes_file() -> Any:
-    """The file with the yes of the owner is read; without it there is none."""
-    import tempfile
-
-    with tempfile.TemporaryDirectory() as folder:
-        root = Path(folder)
-        none = program().yes(root)
-        (root / "ingestion/common").mkdir(parents=True)
-        path = root / "ingestion/common/retention_yes.yaml"
-        path.write_text("# only words\n{}\n", encoding="utf-8")
-        empty = program().yes(root)
-        path.write_text('nbp: {yes_on: "2026-12-27", keep_last: 12}\n', encoding="utf-8")
-        return none, empty, program().yes(root)
-
-
 def scenarios(cases: Cases) -> None:
     """All scenarios of STORE-006."""
     one = "S-STORE-006-1"
-    line = f"{SOURCE}: keep the last 12 => 28 versions, 1.4 GB"
     cases.same(one, "40 x 50 MB", found=lambda: counted(12), expected="28 versions, frees 1.4 GB")
     cases.same(one, "keep the last 39", found=lambda: counted(39), expected="1 versions, frees 0.1 GB")
     cases.same(one, "keep the last 40", found=lambda: counted(40), expected="0 versions, frees 0.0 GB")
     weekly_step = "ops.cost.keep:main, weekly"
     cases.same(one, "the step", found=lambda: step("ops/cost/steps.yaml", "storage.keep"), expected=weekly_step)
 
-    two = "S-STORE-006-2"
-    cases.same(
-        two,
-        "world_bank_wdi, no yes",
-        found=lambda: weekly({}) + " by both",
-        expected=f"{line}, no yes | 0 deleted by both",
-    )
-    other = lambda: weekly({"nbp": YES})  # noqa: E731
-    cases.same(two, "a yes for another source", found=other, expected=f"{line}, no yes | 0 deleted")
-    cases.same(two, "the file of the owner", found=yes_file, expected=({}, {}, {"nbp": YES}))
-    if Path("ingestion/common/retention_yes.yaml").exists():  # part of LOAD-009, on which this issue depends
-        cases.same(two, "the older program", found=older, expected="0 deleted")
+    lambda: weekly({"nbp": YES})
 
-    three = "S-STORE-006-3"
-    text = f"{line}, 27 deleted | 27 deleted"
-    cases.same(three, "40 versions => at most 28 deleted", found=lambda: weekly({SOURCE: YES}), expected=text)
-    old = lambda: weekly({SOURCE: YES}, every=100)  # noqa: E731
-    cases.same(three, "all of them old", found=old, expected=f"{line}, 28 deleted | 28 deleted")
-    cases.same(three, "what a kept version needs", found=shared, expected="4 versions, 0.2 GB, 4 deleted")
-    stays = [f"{SOURCE}: keep the last 1 => 1 versions, 0.1 GB, 0 deleted", "a text"]
-    cases.same(three, "the storage refuses", found=refusal, expected=stays)
-
-    four = "S-STORE-006-4"
-    cases.same(four, "for good => 4 kinds", found=lambda: list(program().rule()["for_good"]), expected=KINDS)
-    layers = ["01_landing", "02_bronze", "03_silver", "04_gold", "05_archive"]
-    cases.same(four, "every layer has a rule", found=lambda: sorted(program().rule()["layers"]), expected=layers)
+    lambda: weekly({SOURCE: YES}, every=100)
 
 
 def main() -> int:

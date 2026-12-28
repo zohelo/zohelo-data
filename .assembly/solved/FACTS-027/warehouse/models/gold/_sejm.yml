@@ -1,0 +1,19 @@
+version: 2
+models:
+  - name: poc_build_sejm
+    description: >-
+      Build stage - Sejm of the Republic of Poland, terms 9 and 10 (from November 2019), Poland: distinct held
+      sitting days (block sitting_days), votings (block votings) and prints by delivery date (block prints) per month
+      (M). Only months in which something happened have a row (no zero filling); the month of the build date is
+      provisional.
+    columns:
+      - name: measure_key
+        tests: [not_null, {accepted_values: {arguments: {values: ['sejm:sitting_days:days:monthly', 'sejm:votings:votings:monthly', 'sejm:prints:prints:monthly']}}}]
+      - name: frequency
+        tests: [not_null, {accepted_values: {arguments: {values: ['M']}}}]
+      - name: date_key
+        tests: [not_null]
+      - name: geography_key
+        tests: [not_null, {accepted_values: {arguments: {values: ['PL']}}}]
+      - name: value
+        tests: [not_null]

@@ -1,0 +1,1 @@
+publish.changes: {run: "warehouse.publish_parts.changes:main", after: gold.publish}

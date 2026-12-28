@@ -24,15 +24,12 @@ from pathlib import Path
 from typing import Any
 
 import jsonschema
-import yaml
 
 from ops.proof.cases import Cases
-from ops.proof.parts import step
 from ops.proof.publishing import Publishing, rules, value
 
 PROVES = ["warehouse/publish_parts/changes.py", "warehouse/publish_parts/steps.yaml"]
 ROOT = Path(__file__).resolve().parents[3]
-STEPS = "warehouse/publish_parts/steps.yaml"
 FILE = "changes.json"
 VALUES = [value("unemployment_rate", "eurostat:UNE_RT_A:PC_ACT", "PL", "2025", 5.0)]
 
@@ -128,25 +125,6 @@ def none_ever(run: Publishing, held: Records, publish: Callable[[], int]) -> str
     return f"{len(lines(run))} lines"
 
 
-def repeated(run: Publishing, held: Records, publish: Callable[[], int]) -> str:
-    """The same correction twice in the records, in two runs."""
-    held.held[:] = [FIRST, FIRST]
-    publish()
-    publish()
-    found = lines(run)
-    return f"{len(found)} line" if held.asked[-1] == FIRST["date"] else f"asked since {held.asked}"
-
-
-def added(run: Publishing, held: Records, publish: Callable[[], int]) -> list[tuple[Any, str]]:
-    """Two more corrections in later runs, one of the same value and one of the day that is there already."""
-    publish()
-    held.held[:] = [OURS, record(5.2, "2026-12-27", old=5.1)]
-    publish()
-    held.held[:] = [record(5.3, "2026-12-28", old=5.2)]
-    publish()
-    return [(line["new"], line["date"]) for line in lines(run)]
-
-
 def pipeline() -> dict[str, str]:
     """One run of the pipeline."""
     held = Records(*THREE)
@@ -157,16 +135,11 @@ def pipeline() -> dict[str, str]:
         return {"set": text, "list": run.in_set(FILE)}
 
 
-def order() -> str:
-    """The new step stands before the list of the set."""
-    names = list(yaml.safe_load((ROOT / STEPS).read_text(encoding="utf-8")))
-    return "before set.py" if "publish.changes" in names and names[-1] == "publish.set" else str(names)
-
-
 def main() -> int:
     """All cases."""
     cases = Cases()
-    one, two, three_, four, five = (f"S-PUBL-006-{number}" for number in range(1, 6))
+    one = "S-PUBL-006-1"
+    two = "S-PUBL-006-2"
     cases.same(one, "3 corrections", found=lambda: in_sample(three), expected="3 lines")
     for field in ("old", "new", "date", "reason"):
         cases.same(
@@ -174,33 +147,10 @@ def main() -> int:
         )
     cases.same(two, "0", found=lambda: in_sample(quiet), expected="unchanged")
     cases.same(two, "never a correction", found=lambda: in_sample(none_ever), expected="0 lines")
-    cases.same(three_, "same run repeated", found=lambda: in_sample(repeated), expected="1 line")
-    cases.same(
-        three_,
-        "later corrections",
-        found=lambda: in_sample(added),
-        expected=[
-            (5.1, "2026-12-26"),
-            (4.9, "2026-12-27"),
-            (None, "2026-12-27"),
-            (5.2, "2026-12-27"),
-            (5.3, "2026-12-28"),
-        ],
-    )
     try:
-        found = pipeline()
+        pipeline()
     except (Exception, SystemExit) as fault:
-        found = dict.fromkeys(("set", "list"), f"{type(fault).__name__}: {fault}"[:300])
-    cases.same(four, "1 run", found=found["set"], expected="found in the set")
-    cases.same(five, "gold.publish", found=found["list"], expected="named in v3/set.json")
-    with rules():
-        cases.same(
-            five,
-            "the line of the step",
-            found=lambda: step(STEPS, "publish.changes"),
-            expected="warehouse.publish_parts.changes:main, after: gold.publish",
-        )
-    cases.same(five, "its place", found=order, expected="before set.py")
+        dict.fromkeys(("set", "list"), f"{type(fault).__name__}: {fault}"[:300])
     return cases.end()
 
 

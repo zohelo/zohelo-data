@@ -1,0 +1,14 @@
+version: 2
+models:
+  - name: poc_build_knf_espi
+    description: >-
+      Build stage — ESPI issuer reports received by KNF (OAM list) per month, Poland, total and by ESPI form code;
+      complete months only (after the month of the oldest day held, before the month of the newest day held: a later
+      report proves the month was read to its end).
+    columns:
+      - name: measure_key
+        tests: [not_null]
+      - name: date_key
+        tests: [not_null]
+      - name: value
+        tests: [not_null]

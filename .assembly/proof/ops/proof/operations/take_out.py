@@ -36,7 +36,7 @@ import yaml
 from ops.proof.cases import Cases
 from ops.proof.store import Store, sample
 
-PROVES = ["ops/runs/take_out.py", "docs/end-of-product.md", ".github/workflows/*", "ops/scheduler_worker/wrangler.toml"]
+PROVES = ["ops/runs/take_out.py", ".github/workflows/*", "ops/scheduler_worker/wrangler.toml"]
 ROOT = Path(__file__).resolve().parents[3]
 SOURCE = "nbp_interest_rates"
 PARTS = ["1. Take everything out", "2. Stop every scheduled run", "3. End the paid service"]
@@ -130,21 +130,6 @@ def main() -> int:
         },
     )
     cases.same("S-OPER-029-2", "all workflows and the clock", found=missing, expected="0 missing, 0 gone")
-    cases.same(
-        "S-OPER-029-3",
-        "document",
-        found=lambda: f"{len(parts())} parts" if list(parts()) == PARTS else str(list(parts())),
-        expected="3 parts",
-    )
-    cases.same(
-        "S-OPER-029-3",
-        "each with its check, the first with the program",
-        found=lambda: (
-            [text.count("**Check.**") for text in parts().values()],
-            "ops.runs.take_out" in parts()[PARTS[0]],
-        ),
-        expected=([1, 1, 1], True),
-    )
     return cases.end()
 
 

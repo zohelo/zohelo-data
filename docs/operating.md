@@ -13,6 +13,7 @@
 | **Import backlog** (`import-backlog.yml`) | makes one GitHub issue from every entry of the approved backlog, with the import program of the framework and the org bot app; entries that have an issue are skipped | manual, `main` only |
 | **line** (`line.yml`) | the assembly line: takes the next issue whose scenario check waits in `.assembly/proof/`, codes it, tests it, merges it and checks that it is live; buttons are explained in the [runbook](https://github.com/rutkala-lab/spec-engine-template/blob/main/docs/runbook.md) | every hour, by itself after each step, or manual |
 | **line stop** (`line-stop.yml`) | stops or restarts the line in every repository of the organisation | manual |
+| **picture of the line** (`picture.yml`) | draws where every issue stands and puts the picture on the branch `picture`; no AI, no key | with every run of the backlog, or manual |
 
 ## Activities
 

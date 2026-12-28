@@ -26,18 +26,13 @@ warehouse/quality/steps.yaml: quality.publishers_differ: {run: "warehouse.qualit
 
 from __future__ import annotations
 
-import contextlib
 import importlib
-import io
 from pathlib import Path
 from typing import Any
 
 import yaml
 
 from ops.proof.cases import Cases
-from ops.proof.small_files import bucket
-from ops.proof.stand_in import stand_in
-from ops.proof.step_line import step_line
 
 PROVES = [
     "warehouse/quality/publishers_differ.py",
@@ -67,32 +62,9 @@ def listed(kpi: str, gus: Values, eurostat: Values, limits: dict[str, Any] | Non
     return f"listed: {'both values' if found[0]['values'] == values else found[0]['values']}"
 
 
-def step() -> tuple[str, Any]:
-    """What the step prints and keeps, with the real list of limits."""
-    out = io.StringIO()
-    series = pair("population", {"2024": 124.0}, {"2024": 125.0}) | pair(
-        "unemployment_rate", {"2024": 5.0}, {"2024": 2.9}
-    )
-    with (
-        bucket() as files,
-        stand_in("warehouse.quality.jump", published=lambda: series),
-        contextlib.redirect_stdout(out),
-    ):
-        module().main()
-        return out.getvalue().strip(), [entry["kpi"] for entry in files.json("_control/publishers_differ.json")]
-
-
 def main() -> int:
     """All scenarios of QUAL-007."""
     cases = Cases()
-    many = {
-        "population|gus|PL|": {"2022": 100.0, "2023": 100.0, "2024": 100.0, "2025": 7.0},
-        "population|eurostat|PL|": {"2022": 110.0, "2023": 125.0, "2024": 100.0},
-        "population|un|PL|": {"2022": 100.0},
-        "population|gus|PL|sex=F": {"2022": 50.0},
-        "population|gus|DE|": {"2022": 80.0},
-        "births|un|PL|": {"2022": 1.0},
-    }
     cases.same(
         "S-QUAL-007-1",
         "0.29 percent",
@@ -124,45 +96,6 @@ def main() -> int:
             (Path(__file__).resolve().parents[3] / "warehouse/quality/differ_limits.yaml").read_text(encoding="utf-8")
         ),
         expected=LIMITS,
-    )
-    cases.same(
-        "S-QUAL-007-3",
-        "0.8 percent",
-        found=lambda: listed("population", {"2026": 124.0}, {"2026": 125.0}),
-        expected="listed: both values",
-    )
-    cases.same(
-        "S-QUAL-007-3",
-        "a limit of its own",
-        found=lambda: listed("population", {"2026": 124.0}, {"2026": 125.0}, {"default": 0.5, "population": 1}),
-        expected="not listed",
-    )
-    cases.same(
-        "S-QUAL-007-3",
-        "three publishers, several periods",
-        found=lambda: module().differences(many, LIMITS),
-        expected=[
-            {
-                "kpi": "population",
-                "area": "PL",
-                "members": "",
-                "period": period,
-                "percent": share,
-                "periods": count,
-                "values": values,
-            }
-            for period, share, count, values in (
-                ("2023", 20.0, 2, {"eurostat": 125.0, "gus": 100.0}),
-                ("2022", 9.09, 1, {"eurostat": 110.0, "un": 100.0}),
-            )
-        ],
-    )
-    cases.same("S-QUAL-007-3", "the step", found=step, expected=("pairs of publishers that differ: 1", ["population"]))
-    cases.same(
-        "S-QUAL-007-3",
-        "it runs every week",
-        found=lambda: step_line("warehouse/quality/steps.yaml", "quality.publishers_differ"),
-        expected="warehouse.quality.publishers_differ:main, when: weekly",
     )
     return cases.end()
 

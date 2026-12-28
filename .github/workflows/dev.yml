@@ -99,7 +99,7 @@ jobs:
         env:
           BASE_REF: ${{ github.base_ref }}
           GH_TOKEN: ${{ github.token }}
-          LINE_COMMIT: 1951caf5550bf95c16d789b48c0d2cd7dc1c6af2
+          LINE_COMMIT: 23637488feadfe05561697987b868aa2bebea45f
         run: |
           set -euo pipefail
           folders=$(git diff --name-only --no-renames "origin/$BASE_REF...HEAD" -- .spec-engine/changes | cut -d/ -f1-3 | sort -u)
@@ -116,10 +116,14 @@ jobs:
           gh api --paginate "repos/$GITHUB_REPOSITORY/issues?state=closed&creator=zohelo-automation%5Bbot%5D&per_page=100" \
             --jq '.[] | select(.state_reason == "completed") | .body // "" | capture("<!-- task-id: (?<id>[A-Z]+-[0-9]+) -->").id' \
             > "$RUNNER_TEMP/finished"
+          # Issues that have an answer already, by Claude or kept by the line: the size rule is about what a coder still writes.
+          { ls .assembly/solved; gh api --paginate \
+            "repos/$GITHUB_REPOSITORY/issues?state=open&labels=line%3Awritten&per_page=100" --jq '.[].title | split(":")[0]'; } \
+            > "$RUNNER_TEMP/answered"
           for folder in $folders; do
             jq -e '.kind == "existing"' "$folder/state.json" > /dev/null || { echo "$folder: state.json is missing or not of kind existing"; exit 1; }
             node "$line/dist/src/gates/main.js" check --change "$folder" --issues "$RUNNER_TEMP/issues" \
-              --finished "$RUNNER_TEMP/finished" --base "origin/$BASE_REF"
+              --finished "$RUNNER_TEMP/finished" --answered "$RUNNER_TEMP/answered" --base "origin/$BASE_REF"
           done
       - name: Quality rules (docs/quality.md)
         env:

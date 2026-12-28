@@ -34,6 +34,7 @@ ROOT = Path(__file__).resolve().parents[2]
 FOLDER = "ops/proof"
 SCREENS = "portal/app/proof"
 SAMPLES = f"{FOLDER}/samples"
+WORLDS = "worlds"  # the folder for what several proofs share; it holds no proof
 ENGINES = ("chromium", "firefox", "webkit")
 EVERY_ENGINE = re.compile(r"^// engines: all$", re.MULTILINE)
 PATTERNS = re.compile(r"^(?:const )?PROVES = \[(.*?)\]", re.MULTILINE | re.DOTALL)
@@ -46,7 +47,8 @@ def proofs(root: Path) -> dict[str, list[str] | None]:
     found: dict[str, list[str] | None] = {}
     for path in [file for folder in (FOLDER, SCREENS) for file in sorted((root / folder).glob("*/**/*"))]:
         name = path.relative_to(root).as_posix()
-        if path.suffix in (".py", ".mjs") and not name.startswith(f"{SAMPLES}/") and path.name != "__init__.py":
+        shared = name.startswith(f"{SAMPLES}/") or path.parent.name == WORLDS or path.name == "__init__.py"
+        if path.suffix in (".py", ".mjs") and not shared:
             named = PATTERNS.search(path.read_text(encoding="utf-8"))
             found[name] = (WORD.findall(named.group(1)) or None) if named else None
     return found
@@ -70,6 +72,8 @@ def needed(root: Path, name: str, patterns: list[str], changed: list[str]) -> bo
         if file == name or any(fnmatchcase(file, pattern) for pattern in patterns):
             return True
         if file.startswith(f"{SAMPLES}/") and re.search(rf"\b{re.escape(parts[3])}\b", text):
+            return True
+        if WORLDS in parts and re.search(rf"\b{WORLDS}\W{re.escape(Path(file).stem)}\b", text):
             return True
         if file.startswith(f"{FOLDER}/") and len(parts) == 3:
             return True

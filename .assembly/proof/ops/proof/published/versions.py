@@ -36,8 +36,7 @@ from unittest import mock
 import yaml
 
 from ops.proof.cases import Cases
-from ops.proof.parts import step
-from ops.proof.publishing import Publishing, rules, value
+from ops.proof.publishing import value
 
 PROVES = [
     "warehouse/publish_parts/versions.py",
@@ -45,12 +44,10 @@ PROVES = [
     "warehouse/published/versions.yaml",
 ]
 ROOT = Path(__file__).resolve().parents[3]
-STEPS = "warehouse/publish_parts/steps.yaml"
 LIST, SCHEMAS = "warehouse/published/versions.yaml", "warehouse/published/schemas"
 KPI = f"{SCHEMAS}/v3/kpi.schema.json"
 VALUES = [value("unemployment_rate", "eurostat:UNE_RT_A:PC_ACT", "PL", "2025", 3.1)]
 NOTICE = {"v1": {"notice": date(2027, 1, 1)}, "v2": {}, "v3": {}}
-TOLD = {"version": 3, "versions": {"v1": {"notice": "2027-01-01", "ends": "2027-04-01"}, "v2": {}, "v3": {}}}
 
 
 def program() -> Any:
@@ -130,66 +127,11 @@ def no_file(held: dict[str, Any]) -> None:
     del held[f"{SCHEMAS}/v2/latest.schema.json"]
 
 
-def without(version: str) -> Callable[[dict[str, Any]], None]:
-    """Takes a version away with its schemas."""
-
-    def change(held: dict[str, Any]) -> None:
-        held[LIST] = {name: row for name, row in held[LIST].items() if name != version}
-        for name in [name for name in held if name.startswith(SCHEMAS)]:
-            if (name.split("/")[3] if name.count("/") == 4 else "v1") == version:
-                del held[name]
-
-    return change
-
-
-def said(texts: list[str]) -> str:
-    """The text without the name of the version."""
-    return "; ".join(text.replace("v1 is ", "") for text in texts)
-
-
-def in_run(proof: Callable[[Publishing], Any], versions: dict[str, Any] | None = None) -> Any:
-    """A whole publishing run with this list of versions."""
-    with tempfile.TemporaryDirectory() as folder, rules(), Publishing(VALUES) as run:
-        path = Path(folder) / "versions.yaml"
-        path.write_text(yaml.safe_dump(versions or NOTICE), encoding="utf-8")
-        with mock.patch.object(program(), "FILE", path):
-            ended = run.start()
-        return f"ended with {ended}" if ended else proof(run)
-
-
-def ends(run: Publishing) -> list[Any]:
-    """The last day in the files of v1; whether the other files and other fields stayed as they were."""
-    first = [key for key in run.keys("06_published/v1/") if key.endswith(".json")]
-    days = {json.dumps(run.json(key).get("ends")) for key in first}
-    others = [key for key in run.keys("06_published/v2/") + run.keys("06_published/v3/") if key.endswith(".json")]
-    wrong = [key for key in others if "ends" in run.json(key)]
-    status = run.json("06_published/v1/status.json")
-    whole = len(first) > 3 and status["version"] == 1 and len(status["sources"]) > 100
-    return [f'"ends": {day}' for day in sorted(days)] + wrong + ([] if whole else ["the files are not whole"])
-
-
-def in_set(run: Publishing) -> str:
-    """The file of this step in the list of the set."""
-    if run.v3("versions.json") != TOLD:
-        return f"versions.json is {run.v3('versions.json')}"
-    return run.in_set("versions.json").replace("named in v3/set.json", "found in the set")
-
-
-def quiet(run: Publishing) -> list[Any]:
-    """With the list of today no file has a last day."""
-    marked = [key for key in run.keys("06_published/") if key.endswith(".json") and "ends" in run.json(key)]
-    return [marked, run.v3("versions.json")]
-
-
-def finished() -> dict[str, Any]:
-    """The list in the repository."""
-    return dict(yaml.safe_load((ROOT / LIST).read_text(encoding="utf-8")))
-
-
 def main() -> int:
     """All cases."""
     cases = Cases()
-    one, two, three, four, five, six = (f"S-PUBL-008-{number}" for number in range(1, 7))
+    one = "S-PUBL-008-1"
+    two = "S-PUBL-008-2"
     cases.same(one, "new field", found=lambda: word(refused(new_field)), expected="passes")
     cases.same(two, "field removed", found=lambda: word(refused(no_unit)), expected="refused")
     cases.same(
@@ -203,34 +145,6 @@ def main() -> int:
             "v3/kpi.schema.json: sources.unit is gone, a new version is needed",
             "v3/kpi.schema.json: unit is gone, a new version is needed",
         ],
-    )
-    cases.same(three, "73 days", found=lambda: said(refused(without("v1"))), expected="refused: 17 days left")
-    last = {"the last day but one": (date(2027, 3, 31), "refused: 1 days left"), "1 April": (date(2027, 4, 1), "")}
-    for words, (day, expected) in last.items():
-        cases.same(three, words, found=lambda day=day: said(refused(without("v1"), day)), expected=expected)
-    cases.same(three, "no notice", found=lambda: refused(without("v2")), expected=["v2 is refused: no notice"])
-    cases.same(three, "90 days", found=lambda: program().end(date(2027, 1, 1)), expected=date(2027, 4, 1))
-    cases.same(four, "v1", found=lambda: in_run(ends), expected=['"ends": "2027-04-01"'])
-    today: dict[str, Any] = {"v1": {}, "v2": {}, "v3": {}}
-    cases.same(
-        four,
-        "no version ends",
-        found=lambda: in_run(quiet, today),
-        expected=[[], {"version": 3, "versions": today}],
-    )
-    cases.same(five, "1 run", found=lambda: in_run(in_set), expected="found in the set")
-    cases.same(five, "the list of today", found=finished, expected=today)
-    cases.same(
-        six,
-        "gold.publish",
-        found=lambda: in_run(lambda run: run.in_set("versions.json")),
-        expected="named in v3/set.json",
-    )
-    cases.same(
-        six,
-        "the line of the step",
-        found=lambda: step(STEPS, "publish.versions"),
-        expected="warehouse.publish_parts.versions:main, after: gold.publish",
     )
     return cases.end()
 

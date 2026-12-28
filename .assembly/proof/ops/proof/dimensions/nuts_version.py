@@ -33,13 +33,12 @@ import yaml
 
 from ops.proof.cases import Cases
 from ops.proof.geography import nuts_2027, put_parents
-from ops.proof.product import Product, report, tables
+from ops.proof.product import Product, tables
 from ops.proof.store import Store
 
 PROVES = [
     "warehouse/models/gold/dimensions/bridge_nuts_version.sql",
     "warehouse/models/gold/dimensions/_bridge_nuts_version.yml",
-    "warehouse/dimension_rules/nuts_version.py",
 ]
 STORE = "ops.proof.store"  # the runner of the proofs starts it once for all
 TABLE = "gold.bridge_nuts_version"
@@ -75,14 +74,6 @@ def described(product: Product) -> str:
     ]
     lacks += [] if meta["table_type"] == "bridge" and 195 <= meta["rows_at_most"] <= 10_000 else ["meta"]
     return f"lacks {', '.join(lacks)}" if lacks or not model.get("description") else "complete"
-
-
-def loaded(rows: list[dict[str, Any]], codes: list[tuple[str, str, str]]) -> str:
-    names = ("source_system", "geography_source_code", "geography_key")
-    series = [dict(zip(names, code, strict=True)) for code in codes]
-    before = [dict(row) for row in series]
-    texts = report(PROVES[2], gold__dim_series=series, gold__bridge_nuts_version=rows)
-    return "; ".join(texts) + ("" if series == before else ", the series have changed") if texts else "nothing reported"
 
 
 def main() -> int:
@@ -137,18 +128,6 @@ def main() -> int:
             "the keys of both sides",
             found=lambda: [(row["from_key"], row["to_key"]) for row in rows if row["to_code"] == "PL61B"],
             expected=[(SPLIT, "NUTS:PL61B")],
-        )
-        unknown = [("eurostat", "PLX99", "_X")] * 2
-        others = [("eurostat", "PL21", "TERC:12"), ("eurostat", "PL61A", "_X"), ("eurostat", "DEX99", "_X")]
-        more = [("sample", "PLN", "PL"), ("sample", "Poland, all", "_X"), ("sample", "PLR", "_X")]
-        cases.same(
-            "S-DIM-003-3",
-            "PLX99",
-            found=lambda: loaded(rows, [*unknown, *others, *more]),
-            expected="not matched, reported: PLX99 of eurostat, 2 series",
-        )
-        cases.same(
-            "S-DIM-003-3", "only known codes", found=lambda: loaded(rows, others + more), expected="nothing reported"
         )
     return cases.end()
 

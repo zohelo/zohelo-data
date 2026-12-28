@@ -49,7 +49,8 @@ def problems() -> list[str]:
     import yaml
 
     topics = yaml.safe_load((PROJECT / "warehouse.yaml").read_text(encoding="utf-8"))["topics"]
-    with tempfile.TemporaryDirectory(prefix="dbt_compile_") as tmp:
+    # After a compile error dbt's other threads still write for a moment; a failed clean-up would hide the error.
+    with tempfile.TemporaryDirectory(prefix="dbt_compile_", ignore_cleanup_errors=True) as tmp:
         catalog = Path(tmp) / "r2.duckdb"
         (Path(tmp) / "profiles.yml").write_text(PROFILE.format(catalog=json.dumps(str(catalog))), encoding="utf-8")
         os.environ["DBT_SEND_ANONYMOUS_USAGE_STATS"] = "false"

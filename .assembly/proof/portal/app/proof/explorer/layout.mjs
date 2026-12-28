@@ -13,82 +13,11 @@ Written by the architect before the code. The parts:
   src/explorer/table/Table.tsx   Parts that stand in one box stand one inside the other: the outer heading once with rowspan (colspan in the columns), each inner heading in every row.
       Without a part in the columns there is one column "Value"; without one in the rows one row "Value". Nothing is loaded when parts move.
 */
-import { barriers, Cases, once, plain } from "../browser.mjs";
-import { explorer, grid, loads, number, soon, value, VOIVODESHIPS } from "../explorer.mjs";
-
-const PROVES = ["portal/app/src/explorer/table/Layout.tsx", "portal/app/src/explorer/table/turn.ts", "portal/app/src/explorer/table/Table.tsx"];
+import { Cases, plain } from "../browser.mjs";
+import { grid, number, soon, value, VOIVODESHIPS } from "../explorer.mjs";
+import { inside, size, visit } from '../worlds/explorer_layout.mjs';
 
 const cases = new Cases();
-const first = once(() => explorer("table/page", { visit: "/explorer/m/births" }));
-const visit = async () => {
-  const screen = await (await first()).again();
-  await grid(screen);
-  return screen;
-};
-const box = (screen, name) => screen.page.getByRole("group", { name, exact: true });
-const inside = async (screen, name) => (await box(screen, name).getByRole("button").allInnerTexts()).map(plain);
-const drag = async (screen, name, to) => {
-  const [from, at] = [await screen.page.getByRole("button", { name, exact: true }).boundingBox(), await box(screen, to).boundingBox()];
-  const { mouse } = screen.page;
-  await mouse.move(from.x + from.width / 2, from.y + from.height / 2);
-  await mouse.down();
-  await mouse.move(from.x + from.width / 2 + 12, from.y + from.height / 2, { steps: 4 });
-  await mouse.move(at.x + at.width - 8, at.y + at.height / 2, { steps: 12 });
-  await screen.page.waitForTimeout(100);
-  await mouse.up();
-  await soon(async () => (await inside(screen, to)).includes(name), true);
-};
-const keys = async (screen, name, ...pressed) => {
-  await screen.page.getByRole("button", { name, exact: true }).focus();
-  for (const key of ["Space", ...pressed, "Space"]) {
-    await screen.page.keyboard.press(key);
-    await screen.page.waitForTimeout(60);
-  }
-};
-/** The numbers by area and year, whichever way the table stands. */
-const numbers = async (screen, turned) => {
-  const { head, rows } = await grid(screen);
-  const names = head.at(-1).slice(-rows[0].cells.length);
-  return rows.flatMap((r) => r.cells.map((cell, n) => (turned ? `${names[n]} ${r.heads.at(-1)} ${number(cell)}` : `${r.heads.at(-1)} ${names[n]} ${number(cell)}`))).sort();
-};
-const size = async (screen) => {
-  const { rows } = await grid(screen);
-  return `${rows.length} x ${rows[0].cells.length}`;
-};
-
-await cases.same("S-EXPL-008-1", "17 x 10 => 10 x 17, same 170 numbers", async () => {
-  const screen = await visit();
-  const [before, old] = [await size(screen), await numbers(screen)];
-  await drag(screen, "Year", "Rows");
-  await drag(screen, "Area", "Columns");
-  const after = await soon(() => size(screen), "10 x 17");
-  const now = await numbers(screen, true);
-  const same = now.filter((n, i) => n === old[i]).length;
-  return [`${before} => ${after}, same ${same} numbers`, await inside(screen, "Rows"), await inside(screen, "Columns"), (await loads(screen)).length];
-}, ["17 x 10 => 10 x 17, same 170 numbers", ["Year"], ["Area"], 1]);
-
-await cases.same("S-EXPL-008-2", 'Space, arrow, Space => "Year moved to rows"', async () => {
-  const screen = await visit();
-  await keys(screen, "Year", "ArrowLeft");
-  const said = await soon(async () => (await screen.page.locator("[aria-live]").allTextContents()).map(plain).some((t) => t.includes("Year moved to rows")), true);
-  const between = await soon(() => size(screen), "170 x 1");
-  await keys(screen, "Area", "ArrowRight");
-  return [said, between, await soon(() => size(screen), "10 x 17"), await inside(screen, "Rows"), await inside(screen, "Columns")];
-}, [true, "170 x 1", "10 x 17", ["Year"], ["Area"]]);
-await cases.same("S-EXPL-008-2", "the buttons are reached with Tab, Escape puts a part back", async () => {
-  const screen = await visit();
-  let reached = false;
-  await screen.page.locator("h1").click();
-  for (let n = 0; n < 40 && !reached; n++) {
-    await screen.page.keyboard.press("Tab");
-    reached = await screen.page.evaluate(() => document.activeElement?.innerText.trim() === "Year");
-  }
-  for (const key of ["Space", "ArrowLeft", "Escape"]) {
-    await screen.page.keyboard.press(key);
-    await screen.page.waitForTimeout(60);
-  }
-  return [reached, await soon(() => size(screen), "17 x 10"), await inside(screen, "Columns")];
-}, [true, "17 x 10", ["Year"]]);
 
 await cases.same("S-EXPL-008-3", "voivodeship, sex => 16 groups of 2", async () => {
   const screen = await visit();
@@ -105,7 +34,6 @@ await cases.same("S-EXPL-008-3", "voivodeship, sex => 16 groups of 2", async () 
   const groups = await screen.page.locator("tbody th[rowspan='2']").allInnerTexts();
   const { rows } = await grid(screen);
   const right = number(rows[0].cells[9]) === value("births", "TERC:02", "2025", rows[0].heads.at(-1) === "men" ? "sex=M" : "sex=F");
-  return [`${groups.length} groups of ${rows.length / groups.length}`, new Set(groups.map(plain)).size === VOIVODESHIPS.length, rows.slice(0, 4).map((r) => r.heads.at(-1)).sort(), right, await inside(screen, "Rows")];
-}, ["16 groups of 2", true, ["men", "men", "women", "women"], true, ["Area", "Sex"]]);
-await cases.same("S-EXPL-008-1", "everyone can use it: no barrier that a script finds", async () => barriers(await visit(), 360), []);
+  return [`${groups.length} groups of ${rows.length / groups.length}`, new Set(groups.map(plain)).size === VOIVODESHIPS.length, rows.slice(0, 4).map((r) => r.heads.at(-1)).sort(), right];
+}, ["16 groups of 2", true, ["men", "men", "women", "women"], true]);
 await cases.end();

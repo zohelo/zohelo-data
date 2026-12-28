@@ -1,0 +1,1 @@
+storage.lock_check: {run: "ops.cost.lock:check", when: daily}

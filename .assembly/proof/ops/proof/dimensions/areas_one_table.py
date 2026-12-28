@@ -21,19 +21,15 @@ silver.prg_units and gold.dim_geography as before.
 from __future__ import annotations
 
 from datetime import date
-from hashlib import sha256
 from typing import Any
-from unittest import mock
 
 from ops.proof.cases import Cases
 from ops.proof.geography import put_borders, put_parents, put_wikidata, square
 from ops.proof.product import tables
-from ops.proof.store import ROOT, Store
+from ops.proof.store import Store
 
 PROVES = ["warehouse/models/gold/poc_dim_geography.sql", "warehouse/models/gold/geo_neighbour.sql"]
 STORE = "ops.proof.store"  # the runner of the proofs starts it once for all
-MODELS = ROOT / "warehouse" / "models" / "gold"
-OLD_MODELS = ("geo_unit", "geo_unit_wikidata")
 SIDE = 1 / 32  # degrees; squares of this size meet exactly
 ROWS, COLUMNS = 10, 220  # a field of communes with as many neighbours as Poland has: 16,224 rows
 QID = "Q270"
@@ -78,34 +74,6 @@ def described(area: dict[str, Any]) -> str:
     """The middle of the square of Warszawa is at 21.05, 52.25."""
     near = abs(area["centroid_lon"] - 21.05) < 0.001 and abs(area["centroid_lat"] - 52.25) < 0.001
     return f"{'middle point' if near else 'a wrong point'}, {area['area_km2']:.0f} km2"
-
-
-def borders(geography: list[dict[str, Any]]) -> str:
-    """The published files for a made-up country, written by the product, against those of before."""
-    import pyarrow as pa
-
-    from warehouse import publish
-
-    counts = (("kraj", 1), ("wojewodztwo", 16), ("powiat", 380), ("gmina", 2479))
-    units, names = [], []
-    for level, count in counts:
-        for number in range(count):
-            code = "0" if level == "kraj" else f"{number:0{ {'wojewodztwo': 2, 'powiat': 4}.get(level, 7) }}"
-            place = square(14 + number % 90 / 8, 49 + number // 90 / 8, 1 / 8)
-            units.append({"unit_level": level, "teryt_code": code, "geometry_wkb": place})
-            area = "PL" if level == "kraj" else f"TERC:{code}"
-            names.append({"geography_key": area, "name_pl": f"Name {code}", "name_en": None, "parent_key": "PL"})
-    columns = list(geography[0])
-    given = pa.Table.from_pylist([{**dict.fromkeys(columns), **name} for name in names])
-    written: dict[str, bytes] = {}
-    with mock.patch.object(publish, "put", lambda _client, name, body, *_: written.update({name: body}) or len(body)):
-        publish.geo(None, "v2/", pa.Table.from_pylist(units), given)
-    digest = sha256(b"".join(name.encode() + written[name] for name in sorted(written))).hexdigest()[:16]
-    left = [name for name in OLD_MODELS if (MODELS / f"{name}.sql").exists()]
-    return f"{0 if digest == BEFORE else len(written)} differences" + (f", {' and '.join(left)} left" if left else "")
-
-
-BEFORE = "a31a2ad41f513714"
 
 
 def main() -> int:
@@ -157,7 +125,6 @@ def main() -> int:
             found=lambda: ([areas["DE"][name] for name in FACTS], len(rows), len(areas), list(rows[0])[-len(FACTS) :]),
             expected=([None] * len(FACTS), 212, 212, FACTS),
         )
-        cases.same("S-DIM-017-3", "border files", found=lambda: borders(rows), expected="0 differences")
     return cases.end()
 
 

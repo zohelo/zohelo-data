@@ -18,7 +18,7 @@ long as warehouse/publish_parts/set.py is not there, a small copy of it by its a
 from __future__ import annotations
 
 from collections.abc import Callable, Iterable, Iterator
-from contextlib import AbstractContextManager, ExitStack, contextmanager
+from contextlib import AbstractContextManager, ExitStack, contextmanager, nullcontext
 from datetime import UTC, date, datetime
 from hashlib import sha256
 import importlib
@@ -44,6 +44,16 @@ AREAS = {"country": 1, "wojewodztwo": 16, "powiat": 380, "gmina": 2479}
 UNITS = {"country": "kraj"}
 WORDS = {"A": "annual", "S": "semiannual", "Q": "quarterly", "M": "monthly", "D": "daily"}
 TEXT = pa.string()
+
+
+def _of_publishing(every: Callable[..., dict[str, Any]]) -> Callable[..., dict[str, Any]]:
+    """The steps without those of other parts that follow gold.publish: they write tables, and here is no store."""
+
+    def steps(root: Path | None = None) -> dict[str, Any]:
+        own = str(Path(STEPS).parent)
+        return {n: s for n, s in every(root).items() if s.after != "gold.publish" or s.file.startswith(own)}
+
+    return steps
 
 
 def day_of(period: str) -> date:
@@ -356,8 +366,10 @@ class Publishing(AbstractContextManager["Publishing"]):
         """The command of the pipeline; the answer is the number with which it ends."""
         import run
 
-        ended = run.main(["activity", "--source", "platform", "--activity", "gold.publish"])
-        if not ended and not (ROOT / "ops" / "steps.py").exists():
+        there = (ROOT / "ops" / "steps.py").exists()
+        with mock.patch.object(run.steps, "steps", _of_publishing(run.steps.steps)) if there else nullcontext():
+            ended = run.main(["activity", "--source", "platform", "--activity", "gold.publish"])
+        if not ended and not there:
             ended = self._follow()
         return ended or (self._set.main() if self._set else 0)
 

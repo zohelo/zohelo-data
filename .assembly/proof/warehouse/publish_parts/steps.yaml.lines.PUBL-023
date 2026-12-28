@@ -1,0 +1,1 @@
+publish.kpi_v3: {run: "warehouse.publish_parts.kpi_v3:main", after: gold.publish}

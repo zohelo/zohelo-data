@@ -14,6 +14,12 @@ on:
       - 'portal/cloudflare_setup.py'
       - '.node-version'
   workflow_dispatch:
+    inputs:
+      undo:
+        description: "Put the version of main before the present one back; builds and deploys nothing"
+        type: choice
+        options: ['no', 'yes']
+        default: 'no'
 
 permissions:
   contents: read
@@ -28,6 +34,7 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: write  # the Release after a production deploy (last step)
+      issues: write  # the alert when a version is put back
     env:
       # zohelo organisation credentials, mapped to the names the tools read.
       CLOUDFLARE_API_TOKEN: ${{ secrets.PLATFORM_DEPLOY_TOKEN }}
@@ -43,15 +50,31 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version-file: .python-version
+      - name: Put the version before back
+        if: github.ref == 'refs/heads/main' && inputs.undo == 'yes'
+        env:
+          PYTHONPATH: .
+          GITHUB_TOKEN: ${{ github.token }}
+          PLATFORM_DEPLOY_TOKEN: ${{ secrets.PLATFORM_DEPLOY_TOKEN }}
+          PLATFORM_ACCOUNT_ID: ${{ vars.PLATFORM_ACCOUNT_ID }}
+          PORTAL_CHECK_KEY_ID: ${{ secrets.PORTAL_CHECK_KEY_ID }}
+          PORTAL_CHECK_KEY: ${{ secrets.PORTAL_CHECK_KEY }}
+        run: |
+          set -euo pipefail
+          python -m pip install --quiet --require-hashes -r requirements.txt
+          python -m ops.runs.undo_portal now
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        if: inputs.undo != 'yes'
         with:
           node-version-file: .node-version
           cache: npm
           cache-dependency-path: portal/app/package-lock.json
       - name: Install portal dependencies
+        if: inputs.undo != 'yes'
         working-directory: portal/app
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Build the portal
+        if: inputs.undo != 'yes'
         working-directory: portal/app
         env:
           DUCK_UI_BASEPATH: /
@@ -60,13 +83,20 @@ jobs:
           DUCK_UI_DUCKDB_WASM_CDN_ONLY: "true"
         run: npm run build
       - name: Write the build identity
+        if: inputs.undo != 'yes'
         run: |
           printf '{"git_commit": "%s", "data_source": "cloudflare-r2"}\n' "$GITHUB_SHA" > portal/app/dist/portal-build.json
       - name: Cloudflare setup (Pages project, Access, domain on main)
+        if: inputs.undo != 'yes'
+        env:
+          # Keys of programs (ACCESS-010); without them only persons get in.
+          PROGRAM_KEYS: ${{ secrets.PROGRAM_KEYS }}
+          TABLES_READ_TOKEN: ${{ secrets.TABLES_READ_TOKEN }}
         run: |
           python -m pip install --quiet --require-hashes -r requirements.txt
           if [ "$BRANCH" = main ]; then python portal/cloudflare_setup.py --switch-dns; else python portal/cloudflare_setup.py; fi
       - name: Deploy
+        if: inputs.undo != 'yes'
         working-directory: portal/app
         run: |
           set -euo pipefail
@@ -74,26 +104,43 @@ jobs:
           url=$(grep -Eo 'https://[a-z0-9.-]+\.pages\.dev' /tmp/deploy.log | tail -1)
           echo "::notice title=deployed::$url"
       - name: Sign-in is enforced
+        if: inputs.undo != 'yes'
         run: |
           set -euo pipefail
           sleep 20
           preview="$(echo "$BRANCH" | tr '/_.' '---' | tr 'A-Z' 'a-z').zohelo-data.pages.dev"
-          for host in zohelo-data.pages.dev "$preview"; do
+          hosts=(zohelo-data.pages.dev "$preview")
+          # On main the next step asks these two addresses and the portal behind them, as soon as it exists (OPER-048).
+          if [ "$BRANCH" = main ] && [ -f ops/runs/undo_portal.py ]; then hosts=("$preview"); fi
+          for host in "${hosts[@]}"; do
             out=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "https://$host/api/health")
             case "$out" in
               30?\ *cloudflareaccess.com*) echo "::notice title=access $host::redirects to sign-in" ;;
               *) echo "::error title=access $host::not protected: $out"; exit 1 ;;
             esac
           done
-          if [ "$BRANCH" = main ]; then
+          if [ "$BRANCH" = main ] && [ ! -f ops/runs/undo_portal.py ]; then
             out=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' https://data.zohelo.com/ || true)
             case "$out" in
               30?\ *cloudflareaccess.com*) echo "::notice title=access data.zohelo.com::redirects to sign-in" ;;
               *) echo "::warning title=access data.zohelo.com::not yet answering through Pages ($out); the certificate can take a few minutes" ;;
             esac
           fi
+      - name: The new version answers, or the one before comes back
+        if: github.ref == 'refs/heads/main' && inputs.undo != 'yes'
+        env:
+          PYTHONPATH: .
+          GITHUB_TOKEN: ${{ github.token }}
+          PLATFORM_DEPLOY_TOKEN: ${{ secrets.PLATFORM_DEPLOY_TOKEN }}
+          PLATFORM_ACCOUNT_ID: ${{ vars.PLATFORM_ACCOUNT_ID }}
+          PORTAL_CHECK_KEY_ID: ${{ secrets.PORTAL_CHECK_KEY_ID }}
+          PORTAL_CHECK_KEY: ${{ secrets.PORTAL_CHECK_KEY }}
+        run: |
+          set -euo pipefail
+          [ -f ops/runs/undo_portal.py ] || exit 0
+          python -m ops.runs.undo_portal check
       - name: Release (production deploys only)
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && inputs.undo != 'yes'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -103,7 +150,7 @@ jobs:
   # The steps with "when: after a deploy" in the steps.yaml files (OPER-015, OPER-016); a failure opens an alert.
   after-deploy:
     needs: deploy
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && inputs.undo != 'yes'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:

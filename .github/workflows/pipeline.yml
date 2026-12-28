@@ -125,14 +125,14 @@ jobs:
           for attempt in 1 2 3; do python -m pip install --quiet --require-hashes -r requirements.txt && break; [ "$attempt" = 3 ] && exit 1; sleep $((attempt * 20)); done
           python run.py schedule
       - name: Alerts
-        # One alert per cause, from the state of the platform (ops/alerts/cause.py, OPER-009)
+        # One alert per cause, from the state of the platform (ops/alerts/states.py, OPER-009)
         if: always()
         env:
           PYTHONPATH: .
           GITHUB_TOKEN: ${{ github.token }}
           JOB_STATUS: ${{ job.status }}
         run: |
-          if [ -f ops/alerts/cause.py ]; then python ops/notify_failure.py --states; fi
+          if grep -q -e "--states" ops/notify_failure.py; then python ops/notify_failure.py --states; fi
   plan:
     # Production data runs only from main; experiments use Dev · branch runs.
     if: >-

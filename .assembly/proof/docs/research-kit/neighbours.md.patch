@@ -7,7 +7,7 @@ index 00000000..4616d02a
 +# Neighbours
 +
 +`06_published/kit/neighbours.csv` lists for every voivodeship, powiat and gmina its neighbours of the same level. The
-+step `kit.neighbours` makes it once a month from `gold.geo_neighbour` (boundaries of the PRG register).
++step `kit.neighbours` makes it once a month from `gold.bridge_geography_neighbour` (boundaries of the PRG register).
 +
 +| column | meaning |
 +|---|---|

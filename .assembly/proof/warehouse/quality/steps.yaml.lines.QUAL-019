@@ -1,0 +1,1 @@
+quality.publisher_check: {run: "warehouse.quality.publisher_check:main", when: weekly}

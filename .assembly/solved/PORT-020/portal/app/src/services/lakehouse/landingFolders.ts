@@ -1,0 +1,387 @@
+/** Lists the folders and files of 01_landing and scans their metadata. */
+import { sqlEscapeString } from "@/lib/sqlSanitize";
+import { LAKEHOUSE_ROOT } from "./auth";
+import { FOLDER_MIME_TYPE, buildNativeMetadataBatchUrl, findFoldersByName, getNativeFileMetadata, listNativeChildrenPage, listNativeMetadataBatchPage, NATIVE_METADATA_PARENT_BATCH, NATIVE_METADATA_PLAN_URL_LIMIT, NativeMetadataUrlTooLongError, type LakehouseEntry } from "./api";
+
+export const NATIVE_FOLDER_MIME = FOLDER_MIME_TYPE;
+
+const NATIVE_METADATA_MAX_FILES = 100000;
+
+const NATIVE_METADATA_MAX_FOLDERS = 20000;
+
+export type NativeLandingFile = LakehouseEntry & { parentId: string };
+
+export type NativeLandingFolder = NativeLandingFile & { mimeType: typeof NATIVE_FOLDER_MIME };
+
+export const isNativeFolder = (file: NativeLandingFile): file is NativeLandingFolder =>
+  file.mimeType === NATIVE_FOLDER_MIME;
+
+/** A stable, SQL-safe relation name. Duplicate folder names stay distinct. */
+export function nativeMetadataNames(folders: readonly NativeLandingFolder[]): Map<string, string> {
+  const bases = folders
+    .map((folder) => ({ folder, base: `${folder.name}_files` }))
+    .sort((a, b) => a.folder.id.localeCompare(b.folder.id));
+  const counts = new Map<string, number>();
+  for (const { base } of bases)
+    counts.set(base.toLowerCase(), (counts.get(base.toLowerCase()) ?? 0) + 1);
+  const used = new Set<string>();
+  return new Map(
+    bases.map(({ folder, base }) => {
+      const candidate = (counts.get(base.toLowerCase()) ?? 0) > 1 ? `${base}__${folder.id}` : base;
+      let name = candidate;
+      for (let suffix = 2; used.has(name.toLowerCase()); suffix++) name = `${candidate}__${suffix}`;
+      used.add(name.toLowerCase());
+      return [folder.id, name];
+    })
+  );
+}
+
+export interface NativeMetadataRow {
+  file_id: string;
+  source_folder_id: string;
+  source_folder: string;
+  relative_path: string;
+  file_name: string;
+  parent_folder_id: string;
+  size_bytes: number | null;
+  mime_type: string | null;
+  created_at_utc: string | null;
+  modified_at_utc: string | null;
+  metadata_refreshed_at_utc: string;
+  sha256_checksum: string | null;
+}
+
+export interface NativeMetadataProgress {
+  phase: "folders" | "files" | "verifying" | "publishing" | "cancelling";
+  folders: number;
+  files: number;
+  listPages: number;
+  startedAtMs: number;
+}
+
+const NATIVE_METADATA_WORKERS = 8;
+
+const parentBatches = (ids: readonly string[], kind: "folders" | "files"): string[][] => {
+  const batches: string[][] = [];
+  let batch: string[] = [];
+  const fits = (candidate: readonly string[]) => {
+    try { return buildNativeMetadataBatchUrl(candidate, kind).length <= NATIVE_METADATA_PLAN_URL_LIMIT; }
+    catch (error) {
+      if (error instanceof NativeMetadataUrlTooLongError) return false;
+      throw error;
+    }
+  };
+  for (const id of ids) {
+    const candidate = [...batch, id];
+    const tooLong = candidate.length <= NATIVE_METADATA_PARENT_BATCH && !fits(candidate);
+    if (batch.length && (candidate.length > NATIVE_METADATA_PARENT_BATCH || tooLong)) {
+      batches.push(batch);
+      batch = [id];
+      if (!fits(batch))
+        throw new Error("Folder ID exceeds the Landing metadata query budget.");
+    } else if (tooLong)
+      throw new Error("Folder ID exceeds the Landing metadata query budget.");
+    else batch = candidate;
+  }
+  if (batch.length) batches.push(batch);
+  return batches;
+};
+
+/** Complete metadata-only recursion. A failed page/limit/cancellation never returns partial rows. */
+export async function scanNativeSourceMetadata(
+  source: NativeLandingFolder,
+  root: NativeLandingFolder,
+  token: string,
+  isCurrent: () => boolean,
+  onProgress?: (progress: NativeMetadataProgress) => void,
+  signal?: AbortSignal
+): Promise<NativeMetadataRow[]> {
+  if (source.id === root.id || source.parentId !== root.id)
+    throw new Error("Landing metadata source must be an immediate folder under 01_landing.");
+  const folders = new Map<string, NativeLandingFolder>([[source.id, source]]);
+  const prefixes = new Map<string, string>([[source.id, ""]]);
+  const files = new Set<string>();
+  const rows: NativeMetadataRow[] = [];
+  const scanned = new Date().toISOString();
+  const progress: NativeMetadataProgress = { phase: "folders", folders: 1, files: 0,
+    listPages: 0, startedAtMs: Date.now() };
+  const controller = new AbortController();
+  const onAbort = () => controller.abort();
+  signal?.addEventListener("abort", onAbort, { once: true });
+  if (signal?.aborted) controller.abort();
+  const ensureCurrent = () => {
+    if (!isCurrent() || controller.signal.aborted)
+      throw new Error("Landing metadata scan was cancelled or superseded.");
+  };
+  const report = () => { ensureCurrent(); onProgress?.({ ...progress }); };
+  const verifyMember = async (folder: NativeLandingFolder) => {
+    ensureCurrent();
+    const fresh = await getNativeFileMetadata(folder.id, token, controller.signal);
+    if (!isCurrent() || fresh.trashed || fresh.id !== folder.id || fresh.name !== folder.name ||
+        fresh.mimeType !== NATIVE_FOLDER_MIME || !fresh.parents?.includes(folder.parentId) ||
+        fresh.version !== folder.version || fresh.modifiedTime !== folder.modifiedTime)
+      throw new Error("Landing folder changed during metadata scan. Refresh and retry.");
+    ensureCurrent();
+  };
+  /** Eight workers, complete pagination per batch, globally unique IDs per phase. */
+  const collect = async (parentIds: readonly string[], kind: "folders" | "files",
+    handle: (item: LakehouseEntry, parentId: string) => void) => {
+    const batches = parentBatches(parentIds, kind);
+    const seenIds = new Set<string>();
+    let cursor = 0;
+    const worker = async () => {
+      while (cursor < batches.length) {
+        ensureCurrent();
+        const ids = batches[cursor++];
+        const requested = new Set(ids);
+        const tokens = new Set<string>();
+        let next: string | null = null;
+        do {
+          ensureCurrent();
+          const page = await listNativeMetadataBatchPage(ids, kind, token, next ?? undefined, controller.signal);
+          ensureCurrent();
+          progress.listPages++;
+          for (const item of page.files) {
+            if (item.trashed || item.parents?.length !== 1 || !requested.has(item.parents[0]) ||
+                seenIds.has(item.id) || (kind === "folders") !== (item.mimeType === NATIVE_FOLDER_MIME))
+              throw new Error("The R2 index returned changed, duplicated or out-of-scope Landing metadata.");
+            seenIds.add(item.id);
+            handle(item, item.parents[0]);
+          }
+          report();
+          next = page.nextPageToken;
+          if (next && tokens.has(next)) throw new Error("The R2 index repeated a Landing metadata page token.");
+          if (next) tokens.add(next);
+        } while (next);
+      }
+    };
+    try { await Promise.all(Array.from({ length: Math.min(NATIVE_METADATA_WORKERS, batches.length) }, worker)); }
+    catch (error) { controller.abort(); throw error; }
+  };
+  try {
+    await verifyProjectParent(root.parentId, token, () => isCurrent() && !controller.signal.aborted,
+      controller.signal);
+    await verifyMember(root);
+    await verifyMember(source);
+    report();
+    let frontier = [source.id];
+    while (frontier.length) {
+      const next: string[] = [];
+      await collect(frontier, "folders", (item, parentId) => {
+        if (folders.has(item.id)) throw new Error("Landing folder appears twice in the source tree.");
+        if (folders.size >= NATIVE_METADATA_MAX_FOLDERS)
+          throw new Error(`Source exceeds the ${NATIVE_METADATA_MAX_FOLDERS}-folder metadata scan limit.`);
+        const folder = { ...item, parentId, mimeType: NATIVE_FOLDER_MIME } as NativeLandingFolder;
+        folders.set(item.id, folder);
+        prefixes.set(item.id, `${prefixes.get(parentId)}${item.name}/`);
+        next.push(item.id);
+        progress.folders = folders.size;
+      });
+      frontier = next;
+    }
+    progress.phase = "files";
+    report();
+    await collect([...folders.keys()], "files", (item, parentId) => {
+      if (folders.has(item.id) || files.has(item.id))
+        throw new Error("Landing file appears twice in the source tree.");
+      files.add(item.id);
+      if (rows.length >= NATIVE_METADATA_MAX_FILES)
+        throw new Error(`Source exceeds the ${NATIVE_METADATA_MAX_FILES}-file metadata scan limit.`);
+      rows.push({ file_id: item.id, source_folder_id: source.id, source_folder: source.name,
+        relative_path: `${prefixes.get(parentId)}${item.name}`, file_name: item.name,
+        parent_folder_id: parentId, size_bytes: item.size ?? null, mime_type: item.mimeType ?? null,
+        created_at_utc: item.createdTime ?? null, modified_at_utc: item.modifiedTime ?? null,
+        metadata_refreshed_at_utc: scanned,
+        sha256_checksum: item.sha256Checksum ?? null });
+      progress.files = rows.length;
+    });
+    progress.phase = "verifying";
+    report();
+    const verified = new Set<string>();
+    await collect([...folders.keys()], "folders", (item, parentId) => {
+      const original = folders.get(item.id);
+      if (!original || original.parentId !== parentId || original.name !== item.name ||
+          original.version !== item.version || original.modifiedTime !== item.modifiedTime)
+        throw new Error("Landing folder changed during metadata scan. Refresh and retry.");
+      verified.add(item.id);
+    });
+    // Source is the only folder absent from searches of its descendants.
+    if (verified.size !== folders.size - 1)
+      throw new Error("Landing folder disappeared during metadata scan. Refresh and retry.");
+    await verifyMember(source);
+    await verifyMember(root);
+    await verifyProjectParent(root.parentId, token, () => isCurrent() && !controller.signal.aborted,
+      controller.signal);
+    ensureCurrent();
+    progress.phase = "publishing";
+    report();
+    return rows;
+  } finally {
+    signal?.removeEventListener("abort", onAbort);
+  }
+}
+
+export const metadataColumns = [
+  "file_id",
+  "source_folder_id",
+  "source_folder",
+  "relative_path",
+  "file_name",
+  "parent_folder_id",
+  "size_bytes",
+  "mime_type",
+  "created_at_utc",
+  "modified_at_utc",
+  "metadata_refreshed_at_utc",
+  "sha256_checksum",
+] as const;
+
+export const metadataLiteral = (value: string | number | null) =>
+  value === null
+    ? "NULL"
+    : typeof value === "number"
+      ? String(value)
+      : `'${sqlEscapeString(value)}'`;
+
+export async function resolveNativeLandingRoot(token: string): Promise<NativeLandingFolder> {
+  const projects = await findFoldersByName(LAKEHOUSE_ROOT, "root", token);
+  if (projects.length !== 1) throw new Error(`Project folder '${LAKEHOUSE_ROOT}' must be unambiguous.`);
+  const roots = await findFoldersByName("01_landing", projects[0].id, token);
+  if (roots.length !== 1)
+    throw new Error("Native Landing folder '01_landing' must be unambiguous.");
+  const fresh = await getNativeFileMetadata(roots[0].id, token);
+  if (
+    fresh.mimeType !== NATIVE_FOLDER_MIME ||
+    fresh.trashed ||
+    !fresh.parents?.includes(projects[0].id)
+  ) {
+    throw new Error("Native Landing root changed during discovery.");
+  }
+  return { ...fresh, parentId: projects[0].id, mimeType: NATIVE_FOLDER_MIME };
+}
+
+export async function listNativeFolder(
+  folder: NativeLandingFolder,
+  folders: Readonly<Record<string, NativeLandingFolder>>,
+  rootId: string,
+  token: string,
+  isCurrent: () => boolean
+): Promise<NativeLandingFile[]> {
+  await verifyNativeFolder(folder, folders, rootId, token, isCurrent);
+  const result: NativeLandingFile[] = [];
+  const ids = new Set<string>();
+  const seenPages = new Set<string>();
+  let next: string | null = null;
+  do {
+    if (!isCurrent()) throw new Error("Native Landing request was superseded.");
+    const page = await listNativeChildrenPage(folder.id, token, next ?? undefined);
+    if (!isCurrent()) throw new Error("Native Landing request was superseded.");
+    for (const file of page.files) {
+      if (file.trashed || !file.parents?.includes(folder.id) || ids.has(file.id)) {
+        throw new Error("Native Landing folder membership changed during listing.");
+      }
+      ids.add(file.id);
+      result.push({ ...file, parentId: folder.id });
+    }
+    next = page.nextPageToken;
+    if (next && seenPages.has(next)) throw new Error("The R2 index repeated a native folder page token.");
+    if (next) seenPages.add(next);
+  } while (next);
+  await verifyNativeFolder(folder, folders, rootId, token, isCurrent);
+  return result.sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
+}
+
+async function verifyNativeFolder(
+  folder: NativeLandingFolder,
+  folders: Readonly<Record<string, NativeLandingFolder>>,
+  rootId: string,
+  token: string,
+  isCurrent: () => boolean
+): Promise<void> {
+  if (folder.id !== rootId) {
+    await freshNativeFile(folder, folders, rootId, token, isCurrent);
+    return;
+  }
+  const fresh = await getNativeFileMetadata(rootId, token);
+  if (
+    !isCurrent() ||
+    fresh.trashed ||
+    fresh.mimeType !== NATIVE_FOLDER_MIME ||
+    !fresh.parents?.includes(folder.parentId) ||
+    fresh.version !== folder.version ||
+    fresh.modifiedTime !== folder.modifiedTime
+  ) {
+    throw new Error("Native Landing root changed. Refresh before browsing it.");
+  }
+  await verifyProjectParent(folder.parentId, token, isCurrent);
+}
+
+async function verifyProjectParent(
+  projectId: string,
+  token: string,
+  isCurrent: () => boolean,
+  signal?: AbortSignal
+): Promise<void> {
+  const matches = await findFoldersByName(LAKEHOUSE_ROOT, "root", token, undefined, signal);
+  if (!isCurrent() || matches.length !== 1 || matches[0].id !== projectId) {
+    throw new Error("Native Landing project location changed. Refresh before browsing it.");
+  }
+}
+
+/** Re-read every ancestor, including the selected file, before any action. */
+export async function freshNativeFile(
+  selected: NativeLandingFile,
+  folders: Readonly<Record<string, NativeLandingFolder>>,
+  landingRootId: string,
+  token: string,
+  isCurrent: () => boolean
+): Promise<NativeLandingFile> {
+  let expectedId = selected.parentId;
+  const seen = new Set<string>();
+  while (expectedId !== landingRootId) {
+    if (!isCurrent() || seen.has(expectedId)) throw new Error("Native Landing location changed.");
+    seen.add(expectedId);
+    const selectedFolder = folders[expectedId];
+    if (!selectedFolder) throw new Error("Native Landing ancestor is not in the loaded tree.");
+    const fresh = await getNativeFileMetadata(expectedId, token);
+    if (
+      !isCurrent() ||
+      fresh.trashed ||
+      fresh.mimeType !== NATIVE_FOLDER_MIME ||
+      !fresh.parents?.includes(selectedFolder.parentId) ||
+      fresh.version !== selectedFolder.version ||
+      fresh.modifiedTime !== selectedFolder.modifiedTime
+    ) {
+      throw new Error("Native Landing ancestor changed. Refresh before opening this file.");
+    }
+    expectedId = selectedFolder.parentId;
+  }
+  const freshRoot = await getNativeFileMetadata(landingRootId, token);
+  if (
+    !isCurrent() ||
+    freshRoot.trashed ||
+    freshRoot.mimeType !== NATIVE_FOLDER_MIME ||
+    freshRoot.version !== folders[landingRootId]?.version ||
+    freshRoot.modifiedTime !== folders[landingRootId]?.modifiedTime ||
+    !freshRoot.parents?.includes(folders[landingRootId]?.parentId)
+  ) {
+    throw new Error("Native Landing root changed. Refresh before opening this file.");
+  }
+  await verifyProjectParent(folders[landingRootId].parentId, token, isCurrent);
+  const fresh = await getNativeFileMetadata(selected.id, token);
+  if (
+    !isCurrent() ||
+    fresh.trashed ||
+    !fresh.parents?.includes(selected.parentId) ||
+    fresh.id !== selected.id ||
+    fresh.name !== selected.name ||
+    fresh.size !== selected.size ||
+    fresh.version !== selected.version ||
+    fresh.modifiedTime !== selected.modifiedTime ||
+    fresh.sha256Checksum !== selected.sha256Checksum ||
+    fresh.md5Checksum !== selected.md5Checksum
+  ) {
+    throw new Error("Native Landing file changed. Refresh before opening it.");
+  }
+  return { ...fresh, parentId: selected.parentId };
+}

@@ -1,4 +1,4 @@
-"""Scenario check of ACCESS-010, the setup: Cloudflare lets keys of programs through to the door.
+"""Scenario check of ACCESS-023, the setup: Cloudflare lets keys of programs through to the door.
 
 Written by the architect before the code. The door itself is checked in portal/worker/proof/access/keys.mjs. What
 portal/cloudflare_setup.py does with the setting PROGRAM_KEYS (Client IDs of service tokens, a comma between):
@@ -14,65 +14,28 @@ portal/cloudflare_setup.py does with the setting PROGRAM_KEYS (Client IDs of ser
 
 from __future__ import annotations
 
-from contextlib import redirect_stdout
-import importlib
-import io
-import sys
 from typing import Any
-from unittest import mock
 
 from ops.proof.cases import Cases
+from ops.proof.cloudflare import Cloudflare
+from ops.proof.cloudflare import setup as run_setup
 
 PROVES = ["portal/cloudflare_setup.py"]
-SETTINGS = {
-    "CLOUDFLARE_API_TOKEN": "t",
-    "CLOUDFLARE_ACCOUNT_ID": "account-1",
-    "PORTAL_SIGNIN_ALLOWED_EMAILS": "owner@example.com",
-    "STORAGE_LANDING_BUCKET_NAME": "landing",
-    "STORAGE_LAKEHOUSE_BUCKET_NAME": "lake",
-}
 KEYS = {"PROGRAM_KEYS": "one.access, two.access", "TABLES_READ_TOKEN": "read"}
-
-
-class Cloudflare:
-    """What Cloudflare holds: lists of things with an id, and the settings of the pages."""
-
-    def __init__(self) -> None:
-        self.held: dict[str, list[dict[str, Any]]] = {"policies": [], "apps": [], "identity_providers": []}
-        self.pages: dict[str, Any] = {}
-
-    def __call__(self, method: str, path: str, body: Any = None, allow_404: bool = False) -> Any:
-        if path.endswith("/access/organizations"):
-            return {"auth_domain": "team.example.cloudflareaccess.com"}
-        if "/pages/projects" in path:
-            self.pages = body["deployment_configs"]["production"]["env_vars"] if method == "PATCH" else self.pages
-            return {}
-        parts = path.split("/access/")[1].split("/")
-        things = self.held[parts[0]]
-        if method == "GET":
-            return [dict(thing) for thing in things]
-        if method == "POST":
-            things.append({"id": f"{parts[0]}-{len(things) + 1}", "aud": "application-a", **body})
-            return things[-1]
-        found = next(thing for thing in things if thing["id"] == parts[1])
-        found.update(body)
-        return found
 
 
 def setup(*runs: dict[str, str]) -> Cloudflare:
     """The setup, once for each of these additional settings."""
     here = Cloudflare()
     for more in runs:
-        sys.modules.pop("portal.cloudflare_setup", None)
-        with (
-            mock.patch.dict("os.environ", {**dict.fromkeys(KEYS, ""), **SETTINGS, **more}),
-            mock.patch.object(sys, "argv", ["cloudflare_setup.py"]),
-            redirect_stdout(io.StringIO()),
-        ):
-            program = importlib.import_module("portal.cloudflare_setup")
-            with mock.patch.object(program, "cf", here):
-                program.main()
+        end = run_setup(here, **more)
+        assert end == 0, end
     return here
+
+
+def pages(here: Cloudflare) -> dict[str, Any]:
+    """The variables that the pages of main have."""
+    return dict((here.project or {})["deployment_configs"]["production"]["env_vars"])
 
 
 def rules(here: Cloudflare) -> list[list[Any]]:
@@ -85,7 +48,7 @@ def rules(here: Cloudflare) -> list[list[Any]]:
 def twice() -> str:
     """Two runs with a key: how many policies there are, and whether the portal knows the key."""
     here = setup({**KEYS, "PROGRAM_KEYS": "one.access"}, {**KEYS, "PROGRAM_KEYS": "one.access"})
-    value = here.pages.get("PROGRAM_KEYS") or {}
+    value = pages(here).get("PROGRAM_KEYS") or {}
     known = "set" if value.get("value") == "one.access" else f"{value}"
     return f"{len(here.held['policies'])} rules, PROGRAM_KEYS {known}"
 
@@ -93,14 +56,14 @@ def twice() -> str:
 def variables(*runs: dict[str, str]) -> dict[str, Any]:
     """The variables for programs after these runs."""
     names = ("PROGRAM_KEYS", "TABLES_READ_TOKEN", "TABLES_BUCKET", "PLATFORM_ACCOUNT_ID")
-    given = setup(*runs).pages
+    given = pages(setup(*runs))
     return {name: (given[name] or {}).get("value") if name in given else "not named" for name in names}
 
 
 def main() -> int:
     """The last scenario of ACCESS-010."""
     cases = Cases()
-    four = "S-ACCESS-010-4"
+    four = "S-ACCESS-023-4"
     persons, programs = ["allow", "email"], ["non_identity", "any_valid_service_token"]
     cases.same(four, "1 key, 2 runs", found=twice, expected="2 rules, PROGRAM_KEYS set")
     cases.same(four, "the app names both", found=lambda: rules(setup(KEYS)), expected=[persons, programs])
@@ -109,7 +72,7 @@ def main() -> int:
     cases.same(four, "the variables", found=lambda: variables(KEYS), expected={**KEYS, **fixed})
     nothing = {"PROGRAM_KEYS": None, "TABLES_READ_TOKEN": None}
     cases.same(four, "taken away", found=lambda: variables(KEYS, {}), expected={**nothing, **fixed})
-    kinds = [setup(KEYS).pages.get(name, {}).get("type") for name in KEYS]
+    kinds = [pages(setup(KEYS)).get(name, {}).get("type") for name in KEYS]
     cases.same(four, "kept secret", found=kinds, expected=["secret_text", "secret_text"])
     return cases.end()
 

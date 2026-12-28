@@ -1,0 +1,15 @@
+version: 2
+models:
+  - name: poc_build_gpw_ebi
+    description: >-
+      Build stage — EBI issuer reports published by GPW per month, Poland, total and by category; complete months
+      only (after the month of the oldest report held, before the month of the newest report held: a later report
+      proves the month was read to its end); a month without a report held
+      has no row, never a 0.
+    columns:
+      - name: measure_key
+        tests: [not_null]
+      - name: date_key
+        tests: [not_null]
+      - name: value
+        tests: [not_null]

@@ -1,0 +1,1 @@
+quality.jump: {run: "warehouse.quality.jump:main", after: gold.publish}

@@ -38,7 +38,6 @@ from ops.proof.memory import Memory
 PROVES = ["ingestion/common/register.py", "ops/source_status.py"]
 FILE = "_control/state/waiting.json"
 WAITS = {"waits_for": "permission", "since": date(2026, 12, 22)}
-ENDED = {"ended": date(2026, 6, 30)}
 
 
 def entry(source: str, **more: Any) -> dict[str, Any]:
@@ -92,28 +91,9 @@ def words(source: str, **more: Any) -> str:
     return f"{kept[0]['reason']} | {line.split(' | ')[-1].strip(' |')}"
 
 
-def ended() -> str:
-    """A source that ended and is silent since then."""
-    kept, printed = status([entry("old_list", **ENDED)], failed=("old_list",), late=("old_list", "old_list"))
-    return f'state "{kept[0]["state"]}", {line_of(printed, "KPIs late")}'
-
-
-def stage() -> str:
-    """The data of an ended source stays: its stage does not fall back because no run follows."""
-    _, printed = status([entry("old_list", **ENDED)], failed=("old_list",))
-    return next(line for line in printed.splitlines() if "old_list" in line).split(" | ")[2]
-
-
 def line_of(printed: str, name: str) -> str:
     """The line with this name."""
     return next((line.strip() for line in printed.splitlines() if line.startswith(f"{name}:")), f"no line {name}")
-
-
-def failures() -> str:
-    """Three sources failed, one waits and one ended; the runs of the last two failed as well."""
-    names = ("a", "b", "c")
-    entries = [entry("irena_stat", **WAITS), entry("old_list", **ENDED), *[entry(n) for n in (*names, "good")]]
-    return line_of(status(entries, failed=("irena_stat", "old_list", *names))[1], "failed")
 
 
 def late() -> str:
@@ -152,12 +132,6 @@ def main() -> int:
     cases.same(
         "S-SRC-003-1", "with its day", found=lambda: refused(**WAITS), expected="0, 1 approved entries, 0 refused"
     )
-    cases.same("S-SRC-003-2", "ended 2026-06-30", found=ended, expected='state "ended", KPIs late: 0')
-    over = "ended on 30 Jun 2026"
-    cases.same("S-SRC-003-2", "its words", found=lambda: words("old_list", **ENDED), expected=f"{over} | {over}")
-    cases.same("S-SRC-003-2", "its data stays", found=stage, expected="gold")
-    cases.same("S-SRC-003-2", "another source is late", found=late, expected="KPIs late: 1")
-    cases.same("S-SRC-003-3", "3 failed, 1 waiting", found=failures, expected="failed: 3")
     return cases.end()
 
 

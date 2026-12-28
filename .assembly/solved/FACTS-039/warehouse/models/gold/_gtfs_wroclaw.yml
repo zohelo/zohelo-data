@@ -1,0 +1,24 @@
+version: 2
+models:
+  - name: poc_build_gtfs_wroclaw
+    description: >-
+      Gold build stage of gtfs_wroclaw (PL-ENV-032): scheduled public transport trips per service day of the Wrocław public transport GTFS timetable,
+      by GTFS route type (breakdown route_type) and in total (is_total), unit trips, area Wrocław (TERC:0264011).
+    tests:
+      - unique:
+          column_name: "measure_key || '|' || geography_key || '|' || breakdown_json || '|' || date_key"
+      - gtfs_value_between:
+          arguments:
+            column_name: value
+            min_value: 1
+            max_value: 100000
+    columns:
+      - name: geography_key
+        description: The city that publishes the feed; '_X' would mean its TERC code left dim_geography.
+        tests: [not_null, {accepted_values: {arguments: {values: ['TERC:0264011']}}}]
+      - name: date_key
+        tests: [not_null]
+      - name: observation_status_key
+        tests: [not_null, {accepted_values: {arguments: {values: ['ok']}}}]
+      - name: raw_sha256
+        tests: [not_null]

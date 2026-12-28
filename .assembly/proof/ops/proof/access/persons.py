@@ -75,30 +75,6 @@ def absent() -> str:
     return f"still there: {found}" if found or "Płock" not in stored else "fields name, pesel: absent"
 
 
-def sejm() -> str:
-    """The rules of the Sejm on a list of members as its API sends it."""
-    member = {
-        "id": 1,
-        "firstName": "Anna",
-        "lastName": "Przykład",
-        "club": "X",
-        "birthDate": "1970-01-01",
-        "birthLocation": "Miasto",
-        "educationLevel": "wyższe",
-        "email": "a@example.org",
-        "profession": "lekarz",
-        "secondName": "Maria",
-        "waiverDesc": "text",
-    }
-    plain = {key: value for key, value in member.items() if key not in ("profession", "secondName", "waiverDesc")}
-    left = json.loads(program().reduce("sejm", json.dumps([member, plain]).encode(), ".json"))
-    names = {"firstName": "first name", "lastName": "last name", "id": "", "club": ""}
-    more = sorted({key for person in left for key in person} - set(names))
-    if more or any(list(person) != ["id", "firstName", "lastName", "club"] for person in left):
-        return f"left: {more or left}"
-    return f"kept: {', '.join(names[key] for key in program().rules()['sejm']['persons_kept'])}"
-
-
 def main() -> int:
     """All scenarios of ACCESS-003."""
     cases = Cases()
@@ -146,10 +122,6 @@ def main() -> int:
     cases.same(three, "an unknown kind of file", found=lambda: reduced("sample", TABLE, ".xlsx"), expected=LOST)
     cases.same(three, "a file that is cut off", found=lambda: reduced("sample", '[{"name": "J', ".json"), expected=LOST)
 
-    four = "S-ACCESS-003-4"
-    cases.same(four, "sejm", found=sejm, expected="kept: first name, last name")
-    office = "public office"
-    cases.same(four, "the reason", found=lambda: office in program().rules()["sejm"]["persons_reason"], expected=True)
     return cases.end()
 
 

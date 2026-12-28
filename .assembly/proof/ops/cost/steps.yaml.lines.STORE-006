@@ -1,0 +1,1 @@
+storage.keep: {run: "ops.cost.keep:main", when: weekly}

@@ -1,13 +1,14 @@
 /*
 Scenario check of PORT-007: the result table is divided. Nothing that a person sees changes.
 
-Written by the architect before the code. The four files, at most 500 lines each:
+Written by the architect before the code. The six files, at most 500 lines each:
 
   DuckUItable.tsx   the component with its props of today, the state, the toolbar, the pages.
-  TableHead.tsx     the head with sorting and the width of columns; how a column and its cells are drawn; the panels for
-                    columns and for the view.
-  TableRows.tsx     the rows, only those in view; the selection of cells, its keys (Ctrl+A, Ctrl+C, Escape), copying and the menu
-                    of the right mouse button. Copying stands here and nowhere else, because PORT-010 changes it here.
+  TableHead.tsx     the head with sorting and the width of columns; how a column and its cells are drawn.
+  TablePanels.tsx   the panels for columns and for the view, the menu "Export", the pages.
+  TableMenu.tsx     the menu of the right mouse button, and the sign that counts the selected cells.
+  TableRows.tsx     the rows, only those in view; the selection of cells, its keys (Ctrl+A, Ctrl+C, Escape) and copying.
+                    Copying stands here and nowhere else, because PORT-010 changes it here.
   exportFiles.ts    the names of .assembly/agreed/portal/app/src/components/table/exportFiles.ts. The menus "Export" and "Save to
                     Folder" are made from ways(); the four ways to save to a folder and the four downloads take their content
                     from fileOf(), so each is written once. Nothing is refused yet.
@@ -21,7 +22,7 @@ import { APP, Cases, mount, once, plain } from "../browser.mjs";
 const PROVES = ["portal/app/src/components/table/*"];
 
 const FOLDER = join(APP, "src/components/table");
-const FILES = ["DuckUItable.tsx", "TableHead.tsx", "TableRows.tsx", "exportFiles.ts"];
+const FILES = ["DuckUItable.tsx", "TableHead.tsx", "TableRows.tsx", "TablePanels.tsx", "TableMenu.tsx", "exportFiles.ts"];
 const text = (name) => (existsSync(join(FOLDER, name)) ? readFileSync(join(FOLDER, name), "utf8") : undefined);
 
 const cases = new Cases();
@@ -154,7 +155,7 @@ await cases.same("S-PORT-007-1", "nothing to show", async () => {
   const screen = await mount({ entry: `import { createRoot } from "react-dom/client"; import Table from "@/components/table/DuckUItable"; createRoot(document.getElementById("root")!).render(<Table data={[]} />);` });
   return screen.says("No data available.");
 }, true);
-await cases.same("S-PORT-007-1", "the table is put together from its three parts", () => ["TableHead", "TableRows", "exportFiles"].filter((part) => !new RegExp(`from "(\\./|@/components/table/)${part}"`).test(text("DuckUItable.tsx"))), []);
+await cases.same("S-PORT-007-1", "the table is put together from its parts", () => ["TableHead", "TableRows", "TablePanels", "TableMenu"].filter((part) => !new RegExp(`from "(\\./|@/components/table/)${part}"`).test(text("DuckUItable.tsx"))), []);
 await cases.same("S-PORT-007-1", "saving and copying are written once, each in its part", () => {
   const holds = (sign) => FILES.filter((name) => sign.test(text(name) ?? "")).map((name) => `${name} ${text(name).match(new RegExp(sign.source, "g")).length}`);
   return { excel: holds(/import\("(exceljs|write-excel-file)[^"]*"\)/), parquet: holds(/FORMAT '?parquet/), clipboard: holds(/clipboard\.write/) };

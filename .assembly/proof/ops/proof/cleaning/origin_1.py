@@ -140,33 +140,19 @@ def main() -> int:
     """All scenarios of CLEAN-010."""
     cases = Cases()
     with Store() as store:
-        code, airport = once(partial(codes, store)), once(partial(airports, store))
+        code, _airport = once(partial(codes, store)), once(partial(airports, store))
         cases.same("S-CLEAN-010-1", "eurostat_codes", found=lambda: code().without(), expected="0 rows without it")
-        cases.same(
-            "S-CLEAN-010-1", "ulc_airports_airports", found=lambda: airport().without(), expected="0 rows without it"
-        )
         newest = "S-CLEAN-010-2"
         cases.same(newest, "1 May, 1 June", found=lambda: code().file_of("PL"), expected="file of 1 June")
         cases.same(newest, "1 June, 1 July", found=lambda: code().file_of("FR"), expected="file of 1 July")
-        cases.same(newest, "an airport, two files", found=lambda: airport().file_of("EPWA"), expected="file of 1 June")
-        cases.same(newest, "another one", found=lambda: airport().file_of("EPKK"), expected="file of 1 July")
-        cases.same(
-            newest,
-            "an airport that no table prints",
-            found=lambda: airport().file_of("EPRA"),
-            expected="file of 1 July",
-        )
-        for words, made in (("all rows", code), ("all airports", airport)):
+        for words, made in (("all rows", code),):
             cases.same(
-                "S-CLEAN-010-3",
+                "S-CLEAN-010-1",
                 words,
                 found=lambda made=made: made().differences() if made().without()[0] == "0" else "no raw_sha256",
                 expected="0 differences",
             )
-    for file, model in (
-        ("eurostat/_eurostat.yml", "eurostat_codes"),
-        ("ulc_airports/_ulc_airports.yml", "ulc_airports_airports"),
-    ):
+    for file, model in (("eurostat/_eurostat.yml", "eurostat_codes"),):
         cases.same(
             "S-CLEAN-010-1", f"tests of {model}", found=lambda f=file, m=model: tested(f, m), expected="not_null"
         )

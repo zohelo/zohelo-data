@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Eurostat Landing → Bronze → Silver, one dataset at a time (design #875).
 
 For every Eurostat dataset the newest Landing version is the entity version. Bronze and
@@ -23,7 +22,6 @@ reason (storage, memory) is reported and retried by the next run. Prints one JSO
 from __future__ import annotations
 
 import argparse
-from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from functools import partial
 from hashlib import sha256
@@ -36,29 +34,41 @@ import tempfile
 import time
 from typing import Any
 
-import botocore.exceptions
-
 from ingestion.common import bronze_files as bf
 from ingestion.common import entity_tables as et
 from ingestion.common import workers
-from ingestion.common.r2 import catalog, read_receipt, req, s3
+from ingestion.common.r2 import catalog, req, s3
 from ingestion.common.report import annotate
 from ingestion.to_bronze.eurostat.decode import BRONZE_COLUMNS, EurostatBulkDecodeError, decode_landing_distribution
+from ingestion.to_bronze.eurostat.entity_read import _existing_bronze, coverage_rows, landing_candidates
 
 ENTITY = "dataset_id"
+
 BRONZE = ("bronze", "eurostat_observations")
+
 SILVER = ("silver", "eurostat_observations")
+
 REJECTED = ("bronze", "eurostat_rejected_files")
+
 BRONZE_PREFIX = "02_bronze/eurostat/observations/"
+
 SILVER_PREFIX = "03_silver/eurostat/observations/"
+
 SILVER_MODEL = "eurostat_observations"
+
 STATS = [ENTITY, "raw_sha256"]
+
 # The grain check reads all keys at once: a 3.6 billion row dataset ran out of memory (Dev, 22 Dec 2026)
 UNIQUE_MAX_ROWS = 30_000_000
+
 COMMIT_EVERY = 200  # datasets
+
 COMMIT_SECONDS = 600
+
 PORTION = 300  # small datasets given to the workers at once; loaded ones are committed in between
+
 BIG_BYTES = 50 << 20  # Landing files above this decode alone, with the full memory limit
+
 SILVER_COLUMNS = [
     ("dataset_id", "VARCHAR"),
     ("freq_code", "VARCHAR"),
@@ -75,71 +85,10 @@ SILVER_COLUMNS = [
 ]
 
 
-LANDING_DATA_PREFIX = "01_landing/eurostat/snapshot/data/"
-
-
-def landing_candidates(client, landing_bucket: str) -> list[dict[str, Any]]:
-    """The latest Landing version of every dataset (highest source version, then ingest)."""
-    keys = []
-    for page in client.get_paginator("list_objects_v2").paginate(Bucket=landing_bucket, Prefix=LANDING_DATA_PREFIX):
-        keys += [item["Key"] for item in page.get("Contents", []) if item["Key"].endswith(".receipt.json")]
-
-    def read(key: str) -> dict[str, Any]:
-        body = read_receipt(
-            client,
-            landing_bucket,
-            key,
-            lambda: bf.retry(lambda: client.get_object(Bucket=landing_bucket, Key=key)["Body"].read(), "read_receipt"),
-        )
-        receipt = json.loads(body)
-        sha, size, obj = receipt.get("sha256"), receipt.get("size_bytes"), receipt.get("object") or {}
-        if (
-            receipt.get("schema_version") != 2
-            or receipt.get("kind") != "eurostat_landing"
-            or receipt.get("area") != "data"
-            or not isinstance(sha, str)
-            or not bf.SHA_RE.fullmatch(sha)
-            or type(size) is not int
-            or size <= 0
-            or obj.get("bucket") != landing_bucket
-            or not str(obj.get("key", "")).startswith(LANDING_DATA_PREFIX)
-        ):
-            raise RuntimeError(f"invalid Eurostat Landing receipt: {key}")
-        return {
-            "raw_sha256": sha,
-            "size": size,
-            "receipt_key": key,
-            "receipt_bytes": body,
-            "data_key": obj["key"],
-            "dataset_id": receipt.get("dataset_code"),
-            "order": (str(receipt.get("version_token") or ""), str(receipt.get("ingested_at") or "")),
-        }
-
-    with ThreadPoolExecutor(max_workers=8) as pool:  # R2 throttles bursts of reads
-        receipts = list(pool.map(read, sorted(keys)))
-    latest: dict[str, dict[str, Any]] = {}
-    for item in receipts:
-        held = latest.get(item["dataset_id"])
-        if held is None or item["order"] > held["order"]:
-            latest[item["dataset_id"]] = item
-    return sorted(latest.values(), key=lambda item: item["dataset_id"])
-
-
 def model_digest() -> str:
     from warehouse.entity import MODELS
 
     return sha256((MODELS / f"{SILVER_MODEL}.sql").read_bytes()).hexdigest()[:12]
-
-
-def _existing_bronze(client, bucket: str, key: str, raw_sha256: str) -> bool:
-    """A Bronze file of this Landing version is already in R2 (from an earlier load)."""
-    try:
-        head = client.head_object(Bucket=bucket, Key=key)
-    except botocore.exceptions.ClientError as exc:
-        if bf._missing(exc):
-            return False
-        raise
-    return (head.get("Metadata") or {}).get("raw-sha256") == raw_sha256
 
 
 def work(
@@ -463,33 +412,6 @@ def verify(min_pct: float = 99.0) -> int:
 
     coverage.publish("eurostat", lambda: coverage_rows(p))
     return 1 if failed else 0
-
-
-def coverage_rows(p: dict[str, Any]) -> list[dict[str, Any]]:
-    """gold.coverage rows: every dataset of the Eurostat inventory vs Landing and the tables."""
-    from ingestion.common import coverage
-    from ingestion.to_landing.eurostat.extract import CATALOGUE_KEY
-
-    # the inventory as the last landing.inspect read it: every dataset, its version, scope
-    body = s3().get_object(Bucket=req("STORAGE_LAKEHOUSE_BUCKET_NAME"), Key=CATALOGUE_KEY)["Body"].read()
-    datasets = json.loads(body)["datasets"]
-    names = {code: d.get("title") for code, d in datasets.items()}
-    published = {code: d["token"] for code, d in datasets.items() if not d.get("excluded") and d.get("token")}
-    excluded = {code: d["excluded"] for code, d in datasets.items() if d.get("excluded")}
-    return coverage.rows(
-        "eurostat",
-        names,
-        p["expected"],
-        p["expected_silver"],
-        p["bronze"],
-        p["silver"],
-        landed=p["landed"],
-        published=published,
-        rejected=set(p["rejected"]),
-        excluded=excluded,
-        # a truncated inventory must not turn held datasets into "no longer published"
-        catalogue_complete=len(datasets) >= 0.9 * len(p["expected"]),
-    )
 
 
 if __name__ == "__main__":

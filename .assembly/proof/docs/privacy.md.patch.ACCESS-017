@@ -1,0 +1,38 @@
+diff --git a/docs/privacy.md b/docs/privacy.md
+--- a/docs/privacy.md
++++ b/docs/privacy.md
+@@ -27,3 +27,34 @@ private way of [the security page](../.github/SECURITY.md).
+    of it.
+ 7. Answer within one month of the request (article 12 of the GDPR).
+ 8. Write down the day of the request and the day of the answer, without the name.
++
++## Data or a key got out
++
++1. Write down the hour at which you noticed it.
++2. Stop it.
++   - A key: end it at the service that gave it.
++   - The portal: take the account off the setting `PORTAL_SIGNIN_ALLOWED_EMAILS` and start the workflow "Deploy portal".
++     It signs out everybody. Or switch the site off at Cloudflare: Workers and Pages, zohelo-data, Custom domains.
++   - Published files: put the set before back, see
++     [Published figures are wrong](repair.md#published-figures-are-wrong).
++3. Make a new key and put it in place, see [A key has to be changed](repair.md#a-key-has-to-be-changed).
++4. Find out what got out, since when, and about whom.
++5. Decide whether persons are at risk.
++   - Yes: the accounts of readers could be read by strangers. Yes: a field that we remove, such as a number of identity,
++     stood in a published file.
++   - No: a key was seen that only reads published figures. No: a table without persons was open.
++6. When persons are at risk, tell the data protection office within 72 hours of noticing (article 33 of the GDPR):
++   [UODO](https://uodo.gov.pl/pl/492/2278), with [this form](https://www.biznes.gov.pl/pl/portal/ou889). When the risk is
++   high, tell the persons too, in plain words (article 34).
++7. Write down what happened and what was decided, also when nobody was told.
++8. Add a check that would have found it.
++
++The message to the office holds:
++
++| Part | For example |
++|---|---|
++| What happened | On 3 March a file with mail addresses was open for two hours |
++| How many persons | 3 readers |
++| What may follow | Unwanted mail |
++| What was done | The file is gone, the key is new |
++| Whom to ask | The owner of this repository |

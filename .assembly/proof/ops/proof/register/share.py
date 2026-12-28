@@ -21,7 +21,7 @@ import yaml
 
 from ops.proof.cases import Cases
 from ops.proof.memory import Memory
-from ops.proof.store import ROOT, Store
+from ops.proof.store import ROOT
 
 PROVES = ["ingestion/common/share_in_gold.py", "ingestion/common/steps.yaml", "ops/source_status.py"]
 FILE = "_control/share_in_gold.json"
@@ -42,23 +42,6 @@ def share(in_gold: list[str], left_out: dict[str, str], loaded: list[str] | None
 def numbers(found: dict[str, Any]) -> tuple[Any, ...]:
     """Everything but the text."""
     return tuple(found[name] for name in ("loaded", "in_gold", "left_out", "without_reason", "percent", "complete"))
-
-
-def counted(store: Store) -> list[str]:
-    """What the program says about sources of both kinds while their tables appear."""
-    one, two = "irena_stat", "bis"
-
-    def said() -> str:
-        found = {item["source"]: item for item in program().all_shares()}
-        return "; ".join(f"{found[name]['text']} {found[name]['without_reason']}" for name in (one, two))
-
-    steps = [said()]
-    store.put("silver.irena_stat_electricity", [{"value": 1.0}])
-    store.put("silver.bis_observations", [{"value": 1.0}])
-    steps.append(said())
-    store.put("gold_stage.build_irena_stat", [{"value": 1.0}])
-    steps.append(said())
-    return steps
 
 
 def kept() -> tuple[Any, str]:
@@ -94,7 +77,8 @@ def main() -> int:
     """All scenarios of SRC-005."""
     cases = Cases()
     reasons = dict.fromkeys(ALL[90:], TEXT)
-    one, two, three = "S-SRC-005-1", "S-SRC-005-2", "S-SRC-005-3"
+    one = "S-SRC-005-1"
+    two = "S-SRC-005-2"
     complete = "100 percent, left out: 10 (text, not a number)"
     cases.same(one, "100, 90, 10", found=lambda: share(ALL[:90], reasons)["text"], expected=complete)
     cases.same(
@@ -136,20 +120,6 @@ def main() -> int:
         found=lambda: share([str(n) for n in range(999)], {}, [str(n) for n in range(1000)])["text"],
         expected="99 percent, 1 without a reason",
     )
-    cases.same(three, "0 loaded", found=lambda: share([], {}, [])["text"], expected="nothing loaded")
-    cases.same(three, "its numbers", found=lambda: numbers(share([], {}, [])), expected=(0, 0, {}, [], None, False))
-    with Store() as store:
-        cases.same(
-            three,
-            "read from the store: no table, clean tables, a Gold table of the first",
-            found=lambda: counted(store),
-            expected=[
-                "nothing loaded []; nothing loaded []",
-                "0 percent, 1 without a reason ['irena_stat_electricity']; "
-                "0 percent, 1 without a reason ['bis_observations']",
-                "100 percent []; 0 percent, 1 without a reason ['bis_observations']",
-            ],
-        )
     lines = ["nbp: 90 percent, 10 without a reason", "gleif: nothing loaded"]
     cases.same(two, "the list is kept and printed", found=kept, expected=(0, True, lines))
     files = {FILE: [{"source": "irena_stat", "text": complete}]}

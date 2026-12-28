@@ -1,0 +1,1 @@
+runs.rebuild_trial: {run: "ops.runs.rebuild_trial:main", when: monthly}

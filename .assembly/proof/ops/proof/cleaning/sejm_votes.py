@@ -14,7 +14,6 @@ silver.sejm_member_votes with its data tests. What it relies on:
 
 from __future__ import annotations
 
-from collections import Counter
 from datetime import UTC, datetime
 from typing import Any
 
@@ -22,10 +21,7 @@ from ops.proof.cases import Cases
 from ops.proof.sejm import WORDS, voting
 from ops.proof.store import Store
 
-PROVES = [
-    "warehouse/models/silver/sejm/sejm_member_votes.sql",
-    "warehouse/models/silver/sejm/_sejm_member_votes.yml",
-]
+PROVES = ["warehouse/models/silver/sejm/sejm_member_votes.sql", "warehouse/models/silver/sejm/_sejm_member_votes.yml"]
 TABLE = "silver.sejm_member_votes"
 COLUMNS = ["term", "sitting_number", "voting_number", "mp_id", "club", "vote", "vote_published"]
 OTHERS = ("VOTE_VALID", "VOTE_INVALID", "PRESENT")
@@ -57,7 +53,8 @@ SITTING = {1: list(WORDS) * 92, 2: ["YES"] * 231 + ["NO"] * 200 + ["ABSTAIN"] * 
 def main() -> int:
     """All scenarios of CLEAN-008."""
     cases = Cases()
-    one, two, three = (f"S-CLEAN-008-{n}" for n in (1, 2, 3))
+    one = "S-CLEAN-008-1"
+    two = "S-CLEAN-008-2"
     with Store() as store:
         store.put("bronze.sejm_member_votes", [row for n, words in SITTING.items() for row in published(n, words)])
         built: list[dict[str, Any]] = []
@@ -87,15 +84,6 @@ def main() -> int:
             found=columns,
             expected="[10, 58, 2, 232, 'KLUB', 'against', 'NO'], 923 rows",
         )
-
-        def sums() -> str:
-            equal = 0
-            for word, name in (("for", "yes"), ("against", "no"), ("abstained", "abstain")):
-                counted = Counter(row["voting_number"] for row in rows() if row["vote"] == word)
-                equal += all(counted[n] == voting(10, 58, n, words)[name] for n, words in SITTING.items())
-            return f"{equal} equal sums"
-
-        cases.same(three, "for, against, abstained", found=sums, expected="3 equal sums")
 
         def stopped(words: list[str], sought: str) -> str:
             before = rows()

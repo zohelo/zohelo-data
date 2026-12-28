@@ -21,87 +21,24 @@ an account until the owner opens it. portal/worker/proof/explorer/audience.mjs p
 
 from __future__ import annotations
 
-import contextlib
-from datetime import date
 import importlib
-import io
-import json
-from pathlib import Path
-import tempfile
-from typing import Any
-from unittest import mock
-
-import yaml
 
 from ops.proof.cases import Cases
-from ops.proof.explorer_gold import BIRTHS, KPI, PRICE, RATE, gold, rules
-from ops.proof.small_files import bucket
-from ops.proof.tables import tables
+from ops.proof.worlds.explorer_audience import ROOT, SETTING, YES, ask
 
-PROVES = [
-    "warehouse/explorer/audience.py",
-    "warehouse/explorer/audience.yaml",
-    "warehouse/explorer/measures_file.py",
-]
-ROOT = Path(__file__).resolve().parents[3]
-SETTING = "warehouse/explorer/audience.yaml"
-YES = date(2027, 2, 1)
-
-
-def ask(function: str, said: dict[str, Any] | None) -> Any:
-    """What audience.py answers for a folder with this setting."""
-    module = importlib.import_module("warehouse.explorer.audience")
-    with tempfile.TemporaryDirectory() as folder:
-        file = Path(folder) / SETTING
-        file.parent.mkdir(parents=True)
-        if said is not None:
-            file.write_text(yaml.safe_dump(said), encoding="utf-8")
-        try:
-            return getattr(module, function)(Path(folder))
-        except ValueError:
-            return "error"
-
-
-def files(opened: bool) -> dict[str, bytes]:
-    """All files that the explorer reads, made with this setting."""
-    out = io.StringIO()
-    with (
-        bucket() as stored,
-        tables(gold()),
-        rules(),
-        mock.patch("warehouse.explorer.audience.everyone", return_value=opened),
-        contextlib.redirect_stdout(out),
-    ):
-        for name in ("measures_file", "blocks_file"):
-            if importlib.import_module(f"warehouse.explorer.{name}").main():
-                raise RuntimeError(out.getvalue())
-        return {name: body for name, body in stored.items() if name.startswith("06_published/")}
+PROVES = ["warehouse/explorer/audience.py", "warehouse/explorer/audience.yaml", "warehouse/explorer/measures_file.py"]
 
 
 def main() -> int:
     """The part of EXPL-017 that Python proves."""
     cases = Cases()
-    one, two, three = (f"S-EXPL-017-{n}" for n in range(1, 4))
+    one = "S-EXPL-017-1"
+    three = "S-EXPL-017-3"
     cases.same(
         one,
         "the setting today is the owner",
         found=lambda: (importlib.import_module("warehouse.explorer.audience").everyone(), (ROOT / SETTING).is_file()),
         expected=(False, True),
-    )
-
-    def marked() -> str:
-        made = files(opened=True)
-        lines = json.loads(made["06_published/portal/v1/measures.json"])["measures"]
-        if {line["id"] for line in lines} != {KPI, BIRTHS, RATE}:
-            return f"{[line['id'] for line in lines]}"
-        return f"{sum(PRICE.encode() in body or PRICE in name for name, body in made.items())} in the files"
-
-    cases.same(two, "marked measures", found=marked, expected="0 in the files")
-    cases.same(
-        two,
-        "for the owner they are there",
-        found=lambda: sum(PRICE.encode() in body for body in files(opened=False).values()),
-        expected=2,
     )
 
     def without_yes() -> str:

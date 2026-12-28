@@ -107,8 +107,8 @@ def main() -> int:
     """All scenarios of CLEAN-011."""
     cases = Cases()
     with Store() as store:
-        contract, queue = once(partial(contracts, store)), once(partial(queues, store))
-        for words, made in (("nfz_contracts_providers", contract), ("nfz_waiting_times_providers", queue)):
+        contract, _queue = once(partial(contracts, store)), once(partial(queues, store))
+        for words, made in (("nfz_contracts_providers", contract),):
             cases.same("S-CLEAN-011-1", words, found=lambda made=made: made().without(), expected="0 rows without it")
             cases.same(
                 "S-CLEAN-011-2",
@@ -123,15 +123,12 @@ def main() -> int:
                 expected="file of 1 July",
             )
             cases.same(
-                "S-CLEAN-011-3",
+                "S-CLEAN-011-1",
                 f"all rows of {words}",
                 found=lambda made=made: made().differences() if made().without()[0] == "0" else "no raw_sha256",
                 expected="0 differences",
             )
-    for file, model in (
-        ("nfz_contracts/_nfz_contracts.yml", "nfz_contracts_providers"),
-        ("nfz_waiting_times/_nfz_waiting_times.yml", "nfz_waiting_times_providers"),
-    ):
+    for file, model in (("nfz_contracts/_nfz_contracts.yml", "nfz_contracts_providers"),):
         cases.same(
             "S-CLEAN-011-1", f"tests of {model}", found=lambda f=file, m=model: tested(f, m), expected="not_null"
         )

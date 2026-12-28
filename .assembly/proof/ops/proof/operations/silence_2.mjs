@@ -1,0 +1,40 @@
+/*
+Scenario check of OPER-058: one alert when nothing runs, and one when the clock itself is silent.
+
+Written by the architect before the code. It starts the clock as Cloudflare does: scheduled(controller, env) of
+ops/scheduler_worker/src/index.js, which imports ops/scheduler_parts/silence.js. Settled here for the coder:
+
+- First the clock starts the scheduler, as today; then it looks. A fault of the look never stops the start; it is
+  thrown afterwards, so that Cloudflare shows the event as failed.
+- The time is controller.scheduledTime. It reads _control/health.json and _control/runs.json
+  (.assembly/agreed/ops/runs/health.py) through env.LAKEHOUSE, a binding of R2: get(key) gives null or an object with
+  text() and json(). The token asks for "issues: write" as well.
+- "Nothing has run since 2026-12-26 10:00": `made` is older than 24 hours, or else `newest_record` is; the time is the
+  one that is too old. "eurostat has not started since Mon 03:10": the newest line of the source in runs.json says
+  "not started". While nothing runs at all, no single source is named. Times are UTC.
+- An alert is an issue with the label "alert" and that text as its title. An open one whose title begins with the same
+  words before "since" is not opened again; one of the clock is closed when its cause is gone. No other issue changes.
+- wrangler.toml binds LAKEHOUSE with the bucket_name "set-by-deploy"; `scheduler_trigger.py deploy` gives wrangler a
+  copy of the folder that holds the name from STORAGE_LAKEHOUSE_BUCKET_NAME.
+- `scheduler_trigger.py heartbeat` counts every start of the clock, also when GitHub has more than 1,000 runs in the
+  24 hours (it lists no more than 1,000 for one question). With 0 the annotation says "the clock is silent" and the
+  end is 1, for which ops.yml opens the alert, as today.
+*/
+
+import { deployed, permissions, unreadable } from '../worlds/operations_silence.mjs';
+
+const cases = [
+  [`S-OPER-058-1 the rights of the clock`, await permissions(), 'actions write, issues write, started 1'],
+  [`S-OPER-058-1 the storage does not answer`, await unreadable(), 'started 1, fails: storage does not answer'],
+  [`S-OPER-058-1 the settings of the clock`, deployed(), 'LAKEHOUSE is bucket-of-the-proof, files there'],
+];
+
+let failed = 0;
+for (const [name, found, expected] of cases) {
+  const right = found === expected;
+  if (!right) failed += 1;
+  console.log(`${right ? 'ok' : 'FAILED'} ${name}`);
+  if (!right) console.log(`  expected ${expected}, found ${found}`);
+}
+console.log(`${cases.length} cases, ${failed} failed`);
+process.exitCode = failed ? 1 : 0;

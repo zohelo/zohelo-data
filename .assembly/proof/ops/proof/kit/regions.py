@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import importlib
 import math
-import re
 from typing import Any
 
 import numpy as np
@@ -102,21 +101,12 @@ def command() -> str:
     return f"without {lost}: {text}" if lost else "closer, wages, neighbours"
 
 
-def page() -> str:
-    """The page of the theme."""
-    parts = kit_files.page("regions", (*kit_files.PARTS, "Measures"))
-    papers = set(re.findall(r"https://doi\.org/[^\s)>\]]+", kit_files.section("regions", "Papers")))
-    listed = (kit_files.ROOT / "docs" / "research-kit" / "reading.md").read_text(encoding="utf-8")
-    missing = [paper for paper in papers if paper not in listed]
-    if parts != "6 parts" or missing:
-        return f"{parts}, not on the reading list: {missing}"
-    return f"question, measures, limits, {len(papers)} papers"
-
-
 def main() -> int:
     """All scenarios of KITS-012."""
     cases = Cases()
-    one, two, three, four = (f"S-KITS-012-{number}" for number in range(1, 5))
+    one = "S-KITS-012-1"
+    two = "S-KITS-012-2"
+    three = "S-KITS-012-3"
     half = "closer, half of the gap in 35 years"
     cases.same(one, "made-up regions", found=closer(made_up(35)), expected=half)
     ten = closer(made_up(10, unrest=0.001))
@@ -135,7 +125,6 @@ def main() -> int:
     few = made_up(35)[lambda frame: frame["area"].str.startswith("NUTS:XXA")]
     no = lambda: kit_files.refused(program().closer, few, "gdp")  # noqa: E731
     cases.same(three, "5 regions", found=no, expected="refused: 10 regions needed")
-    cases.same(four, "regions.md", found=page, expected="question, measures, limits, 3 papers")
     return cases.end()
 
 

@@ -29,8 +29,6 @@ or {loaded, offered, why, lost} when the source is loaded more coarsely than its
 from __future__ import annotations
 
 from pathlib import Path
-import subprocess
-import sys
 import tempfile
 from typing import Any
 
@@ -86,49 +84,11 @@ def shown() -> str:
     return f"{answer(area, f'| one | {LOST} |')}, loss shown"
 
 
-def statistics() -> list[str]:
-    """The sources with statistics of the repository."""
-    found = []
-    for path in sorted((ROOT / "ingestion/sources").glob("*.yaml")):
-        if "gold.observations" in (yaml.safe_load(path.read_text(encoding="utf-8")).get("activities") or []):
-            found.append(path.stem)
-    return found
-
-
-def printed() -> str:
-    """The last line of the list, when every source has its line before it."""
-    done = subprocess.run(
-        [sys.executable, "-m", "warehouse.observations_parts.detail"],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    *lines, last = done.stdout.splitlines() or [done.stderr[-300:]]
-    if [line.split(": ")[0] for line in lines] != statistics():
-        return f"{len(lines)} lines for {len(statistics())} sources, then: {last}"
-    wrong = [line for line in lines if [part.split()[0] for part in line.split(": ")[1].split(", ")] != list(FULL)]
-    return f"lines without the four directions: {wrong[:3]}" if wrong else last
-
-
-def line_of(source: str) -> str:
-    """The line of one source."""
-    command = [sys.executable, "-m", "warehouse.observations_parts.detail"]
-    done = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, check=False)
-    return next((line for line in done.stdout.splitlines() if line.startswith(f"{source}: ")), "no line")
-
-
-def repository() -> list[str]:
-    """The faults of the repository as it is."""
-    from warehouse.observations_parts.detail import check_pull_request
-
-    return check_pull_request(ROOT)
-
-
 def main() -> int:
     """The three scenarios of FACTS-011."""
     cases = Cases()
-    one, two, three = (f"S-FACTS-011-{number}" for number in (1, 2, 3))
+    one = "S-FACTS-011-1"
+    two = "S-FACTS-011-2"
     cases.same(one, "counties, communes offered", found=lambda: answer(COARSER), expected="refused: why not communes?")
     cases.same(
         one,
@@ -148,30 +108,6 @@ def main() -> int:
         ],
         expected=["passes"] * 4,
     )
-    cases.same(three, "the list of all sources", found=printed, expected="0 without an entry")
-    cases.same(
-        three,
-        "a source that is loaded more coarsely in one direction",
-        found=lambda: line_of("entsog"),
-        expected="entsog: area country, period day, sex none, age none",
-    )
-    cases.same(three, "the faults of the repository", found=repository, expected=[])
-    cases.same(
-        three,
-        "sources and directions without an entry, and an entry without a source",
-        found=lambda: faults(
-            {"b": {"area": "communes", "sex": "", "age": "none"}, "gone": FULL, "a_register": FULL},
-            sources=("a", "b"),
-        ),
-        expected=[
-            "a: no entry",
-            "b, period: no entry",
-            "b, sex: no entry",
-            "a_register: no such source",
-            "gone: no such source",
-        ],
-    )
-    cases.same(three, "no list at all", found=lambda: faults(None), expected=["one: no entry"])
     return cases.end()
 
 

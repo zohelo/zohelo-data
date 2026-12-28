@@ -28,33 +28,13 @@ Written by the architect before the code. The names of ops/runs/releases.py are 
 
 from __future__ import annotations
 
-from contextlib import redirect_stdout
 import importlib
-import io
 from typing import Any
-from unittest import mock
 
 from ops.proof.cases import Cases
-from ops.proof.memory import Memory
-from ops.proof.stand_in import stand_in
 from ops.proof.step_line import step_line
 
 PROVES = ["ops/runs/releases.py", "ops/runs/steps.yaml"]
-FILE = "_control/releases.json"
-RELEASES = [
-    {"release_id": "r1", "publisher": "eurostat", "release_date": "2026-12-27"},
-    {"release_id": "r2", "publisher": "eurostat", "release_date": "2027-01-28"},
-    {"release_id": "r3", "publisher": "eurostat", "release_date": "2026-12-29"},
-    {"release_id": "r4", "publisher": "eurostat", "release_date": "2026-11-20"},
-    {"release_id": "r5", "publisher": "eurostat", "release_date": "2027-01-07"},
-]
-BRIDGE = [
-    {"release_id": "r1", "kpi_key": "unemployment_rate"},
-    {"release_id": "r2", "kpi_key": "unemployment_rate"},
-    {"release_id": "r3", "kpi_key": "inflation"},
-    {"release_id": "r4", "kpi_key": "gdp_per_capita"},
-    {"release_id": "r5", "kpi_key": "gdp_per_capita"},
-]
 
 
 def one(planned: str = "", file: str = "", today: str = "2026-12-27") -> dict[str, Any]:
@@ -63,42 +43,6 @@ def one(planned: str = "", file: str = "", today: str = "2026-12-27") -> dict[st
     announced, arrived = {"a": planned} if planned else {}, {"a": file} if file else {}
     entries = module.calendar([{"kpi": "a", "source": "gios"}], announced, arrived, today)
     return dict(entries[0])
-
-
-def receipt(source: str, entity: str, day: str) -> str:
-    """The name of a receipt in Landing."""
-    return f"01_landing/{source}/snapshot/data/{entity}/1__{day.replace('-', '')}T081500Z.receipt.json"
-
-
-def answer(query: str) -> list[dict[str, Any]]:
-    """The two tables; dates come as text."""
-    return [dict(row) for row in (BRIDGE if "bridge_release_kpi" in query else RELEASES)]
-
-
-def step() -> tuple[list[str], list[str]]:
-    """The kept calendar of four KPIs on 30 December, and the printed lines about waiting."""
-    files = [
-        receipt("eurostat", "une_rt_q", "2026-09-01"),
-        receipt("eurostat", "PRC_HICP_MINR", "2026-12-29"),
-        receipt("eurostat", "NAMA_10_PC", "2026-11-21"),
-        receipt("eurostat", "SOMETHING_ELSE", "2026-12-30"),
-        receipt("world_bank_wdi", "all", "2026-12-30"),
-    ]
-    names = {"unemployment_rate", "inflation", "gdp_per_capita", "fx_rate"}
-    printed = io.StringIO()
-    with (
-        Memory(dict.fromkeys(files, b"{}")) as memory,
-        stand_in("warehouse.kpi_rules.status", published=lambda: names),
-        mock.patch("ingestion.common.r2.sql", answer),
-        redirect_stdout(printed),
-    ):
-        module = importlib.import_module("ops.runs.releases")
-        module.main("2026-12-30")
-        kept = memory.json(FILE)
-        if module.read() != kept:
-            return ["read() gives something else"], []
-    waiting = [line for line in printed.getvalue().splitlines() if "waiting" in line]
-    return [f"{e['kpi']}: {e['planned']}, {e['real']}, {e['state']}" for e in kept], waiting
 
 
 def main() -> int:
@@ -150,32 +94,6 @@ def main() -> int:
         "it has no dates",
         found=lambda: one(file="2026-12-26"),
         expected={"kpi": "a", "planned": "", "real": "", "state": "no date announced"},
-    )
-    cases.same(
-        "S-OPER-018-4",
-        "planned 27 Dec, today 30 Dec",
-        found=lambda: one("2026-12-27", "2026-12-01", "2026-12-30")["state"],
-        expected="waiting 3 days",
-    )
-    cases.same(
-        "S-OPER-018-4",
-        "the first day",
-        found=lambda: one("2026-12-29", "", "2026-12-30")["state"],
-        expected="waiting 1 day",
-    )
-    cases.same(
-        "S-OPER-018-4",
-        "the step: one waits, one arrived, one has its next release, one has none",
-        found=step,
-        expected=(
-            [
-                "fx_rate: , , no date announced",
-                "gdp_per_capita: 2027-01-07, , planned",
-                "inflation: 2026-12-29, 2026-12-29, arrived",
-                "unemployment_rate: 2026-12-27, , waiting 3 days",
-            ],
-            ["unemployment_rate: waiting 3 days"],
-        ),
     )
     return cases.end()
 

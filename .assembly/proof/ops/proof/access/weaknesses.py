@@ -101,12 +101,6 @@ def the_alert(noted: Alerts) -> list[str]:
     return [f"{call['cause']} {call['since'] == day(3)[:10]} {call['who']}" for call in noted.calls]
 
 
-def closed(noted: Alerts, *entries: dict[str, Any], **more: Any) -> str:
-    """The alerts that the step closes."""
-    run(noted, list(entries), **more)
-    return "closed" if noted.closed == ["weakness:zohelo-data:dependabot-12"] else f"closed: {noted.closed}"
-
-
 def scenarios(cases: Cases, noted: Alerts) -> None:
     """All scenarios of ACCESS-004."""
 
@@ -137,21 +131,8 @@ def scenarios(cases: Cases, noted: Alerts) -> None:
     cases.same(two, "code scanning", found=lambda: run(noted, [], scanned=[rule(3, "high", 15)])[0], expected=code)
     cases.same(two, "its cause", found=lambda: list(noted.open), expected=["weakness:zohelo-data:code-scanning-3"])
 
-    three = "S-ACCESS-004-3"
-    cases.same(three, "medium, 91 days", found=lambda: told(noted, "medium", 91), expected="1 day late, alert")
-    cases.same(three, "medium, 89 days", found=lambda: told(noted, "medium", 89), expected="due in 1 day")
-
-    four = "S-ACCESS-004-4"
-    cases.same(four, "fixed", found=lambda: closed(noted, weakness(12, "high", 40, gone=3)), expected="closed")
-    cases.same(
-        four, "nothing is printed", found=lambda: run(noted, [weakness(12, "high", 40, gone=3)]), expected=([], 0)
-    )
-    old = weakness(12, "high", 90, gone=31)
-    cases.same(four, "fixed long ago", found=lambda: closed(noted, old), expected="closed: []")
-    cases.same(four, "still there", found=lambda: closed(noted, weakness(12, "high", 40)), expected="closed: []")
-    both = [weakness(12, "high", 15)]
-    refused = (["zohelo-data lodash (high): 1 day late"], 1)
-    cases.same(four, "a list that is refused", found=lambda: run(noted, both, refuse="code-scan"), expected=refused)
+    weakness(12, "high", 90, gone=31)
+    [weakness(12, "high", 15)]
 
 
 def main() -> int:

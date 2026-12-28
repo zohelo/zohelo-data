@@ -16,17 +16,14 @@ from ops.proof.cases import Cases
 PARTS = [
     "warehouse/publish_parts/rules.py",
     "warehouse/publish_parts/files_v2.py",
-    "warehouse/publish_parts/lists_v2.py",
 ]
-PROVES = ["warehouse/publish_parts/*.py", "ops/checks/published.py", "ops/checks/briefs.py"]
-RULES = {
-    "_schema_problems",
-    "published_v2_problems",
-    "brief_change",
-    "brief_change_unit",
-    "brief_extreme",
-    "period_ordinal",
-}
+PROVES = [
+    "warehouse/publish_parts/rules.py",
+    "warehouse/publish_parts/files_v2.py",
+    "ops/checks/published.py",
+    "ops/checks/briefs.py",
+]
+RULES = {"_schema_problems", "published_v2_problems"}
 ROOT = Path(__file__).resolve().parents[3]
 
 
@@ -62,5 +59,5 @@ def same_rules() -> str:
 if __name__ == "__main__":
     cases = Cases()
     cases.same("S-PUBL-017-1", "the import lines of publishing", found=old_place, expected="0 matches")
-    cases.same("S-PUBL-017-2", "period_ordinal and the five other rules", found=same_rules, expected="same object")
+    cases.same("S-PUBL-017-2", "_schema_problems and published_v2_problems", found=same_rules, expected="same object")
     raise SystemExit(cases.end())

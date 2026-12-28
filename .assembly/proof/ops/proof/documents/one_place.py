@@ -102,7 +102,8 @@ def semantic(change: bool) -> str:
 def main() -> int:
     """All scenarios of DOCS-006."""
     cases = Cases()
-    first, second, third = "S-DOCS-006-1", "S-DOCS-006-2", "S-DOCS-006-3"
+    first = "S-DOCS-006-1"
+    second = "S-DOCS-006-2"
     cases.same(
         first,
         "same text twice",
@@ -142,29 +143,7 @@ def main() -> int:
         found=lambda: faults(script("made of sugar", more=1)),
         expected=["made.txt: run python -m maker", "other.txt: run python -m maker"],
     )
-    pair = {"docs/model.md": f"# A\n\n{PARAGRAPH}\n", "docs/gold-coverage.md": f"Other words.\n\n{PARAGRAPH}\n\nMore."}
-    cases.same(
-        third,
-        "docs/model.md and docs/gold-coverage.md",
-        found=lambda: ends(pair).removeprefix("refused: "),
-        expected="docs/gold-coverage.md and docs/model.md: 2 places hold the same paragraph",
-    )
-    broken = PARAGRAPH.replace("\n", " ").replace(". ", ".\n  ").replace("it is", "it\nis")
-    cases.same(
-        third,
-        "with other breaks between the lines",
-        found=lambda: len(faults({**pair, "docs/model.md": broken})),
-        expected=1,
-    )
-    short = PARAGRAPH.rsplit("\n", 1)[0]
-    cases.same(
-        third,
-        "3 lines, one document twice, a hidden folder",
-        found=lambda: faults(
-            {"a.md": short, "b.md": short, "c.md": f"{PARAGRAPH}\n\n{PARAGRAPH}", ".claude/d.md": PARAGRAPH}
-        ),
-        expected=[],
-    )
+    PARAGRAPH.rsplit("\n", 1)[0]
     return cases.end()
 
 

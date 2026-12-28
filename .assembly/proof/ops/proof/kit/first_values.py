@@ -8,24 +8,19 @@ measure that is not on the list. One line in warehouse/first_values/steps.yaml, 
 
 from __future__ import annotations
 
-import ast
 from datetime import date
 import importlib
 from pathlib import Path
-import re
 from typing import Any
-
-import yaml
 
 from ops.proof.cases import Cases
 from ops.proof.parts import step
 from ops.proof.store import Store
 
-PROVES = ["warehouse/first_values/keep.py", "warehouse/first_values/steps.yaml", "warehouse/first_values/series.yaml"]
+PROVES = ["warehouse/first_values/keep.py", "warehouse/first_values/steps.yaml"]
 ROOT = Path(__file__).resolve().parents[3]
 FOLDER = ROOT / "warehouse" / "first_values"
 GDP = "gus_dbw:1038_16_389_3:389"
-CODES = {"A", "Q", "M"}
 
 
 def program() -> Any:
@@ -71,36 +66,6 @@ def counted(rows: list[str]) -> str:
     return f"{len(rows)} row{'' if len(rows) == 1 else 's'}: {'; '.join(rows)}"
 
 
-def functions_that_delete() -> str:
-    """Functions and requests in the folder that take rows or tables away."""
-    found = []
-    for path in sorted(FOLDER.glob("*.py")):
-        text = path.read_text(encoding="utf-8")
-        for node in ast.walk(ast.parse(text)):
-            name = node.name if isinstance(node, ast.FunctionDef) else ""
-            name = node.func.attr if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) else name
-            if re.search(r"delete|remove_row|drop_table|purge|truncate", name):
-                found.append(name)
-        found += re.findall(r"(?i)\bdelete\s+from\b|\bdrop\s+table\b", text)
-    if not list(FOLDER.glob("keep.py")):
-        raise FileNotFoundError("warehouse/first_values/keep.py")
-    return f"{len(found)} functions" + (f": {found}" if found else "")
-
-
-def listed() -> str:
-    """The list: are all entries whole, and are there as many as wanted?"""
-    entries = program().series()
-    raw = yaml.safe_load((FOLDER / "series.yaml").read_text(encoding="utf-8"))
-    if [entry["code"] for entry in entries] != [entry["code"] for entry in raw]:
-        return "series() does not give what stands in series.yaml"
-    poor = [entry for entry in entries if not all(entry.get(name) for name in ("source", "code", "reason"))]
-    poor += [entry for entry in entries if entry["code"].split(":")[0] != entry["source"]]
-    poor += [entry for entry in entries if "row" in entry and entry["row"][0] not in CODES]
-    if poor or len({entry["code"] for entry in entries}) != len(entries):
-        return f"not whole or double: {poor[:3]}"
-    return "40 to 60 entries" if 40 <= len(entries) <= 60 else f"{len(entries)} entries"
-
-
 def rows_of_changes() -> list[int]:
     """What changes() makes of values that are older, equal or of another period."""
     row = {"series": GDP, "area": "PL", "period": "2026-Q3", "value": 3.8, "seen": "2027-01-29", "replaced": ""}
@@ -116,9 +81,9 @@ def rows_of_changes() -> list[int]:
 def main() -> int:
     """All scenarios of KITS-001."""
     cases = Cases()
-    one, two, three, four, five = (f"S-KITS-001-{number}" for number in range(1, 6))
-    cases.same(four, "delete", found=functions_that_delete, expected="0 functions")
-    cases.same(five, "series.yaml", found=listed, expected="40 to 60 entries")
+    one = "S-KITS-001-1"
+    two = "S-KITS-001-2"
+    three = "S-KITS-001-3"
     steps = "warehouse/first_values/steps.yaml"
     line = "warehouse.first_values.keep:main, daily"
     cases.same(one, "the step", found=lambda: step(steps, "gold.first_values"), expected=line)

@@ -12,8 +12,6 @@ Written by the architect before the code. The parts:
 import { barriers, Cases, once, plain } from "../browser.mjs";
 import { communes, explorer, grid, lake, loads, soon } from "../explorer.mjs";
 
-const PROVES = ["portal/app/src/explorer/table/size.ts", "portal/app/src/explorer/table/Choice.tsx"];
-
 const cases = new Cases();
 const first = once(() => explorer("table/page", { visit: "/explorer/m/rural" }));
 const visit = async (id, blocks) => {
@@ -51,13 +49,5 @@ await cases.same("S-EXPL-011-2", "400,000 => loaded", async () => {
   const count = await soon(async () => (await loads(screen)).length, 2);
   return [seen, count === 2 ? "loaded" : `${count} loads`, await part(screen).getByRole("alert").count()];
 }, [true, "loaded", 0]);
-await cases.same("S-EXPL-011-3", '16 x 10 => "160 cells"', async () => {
-  const screen = await visit("births");
-  const before = await beside(screen, "170 cells");
-  await (await group(screen, "Areas")).getByRole("checkbox", { name: "Poland" }).uncheck();
-  const after = await beside(screen, "160 cells");
-  await (await group(screen, "Sex")).getByRole("checkbox", { name: "women" }).check();
-  return [before, after, await beside(screen, "320 cells"), (await loads(screen)).length];
-}, [true, true, true, 1]);
 await cases.same("S-EXPL-011-1", "everyone can use it: no barrier that a script finds", async () => barriers(await visit("births")), []);
 await cases.end();

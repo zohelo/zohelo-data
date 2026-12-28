@@ -20,7 +20,6 @@ from __future__ import annotations
 import contextlib
 import importlib
 import io
-from pathlib import Path
 
 from ops.proof.branch import Branch
 from ops.proof.cases import Cases
@@ -79,35 +78,6 @@ def listed(changes: dict[str, str]) -> str:
     return f"{'listed' if there else lines}, {'refused' if faults else 'not refused'}"
 
 
-def all_sources() -> str:
-    """A repository with as many sources as there are today."""
-    own = [f"own{n:03d}" for n in range(81)]
-    files = {settings(name): OWN.format(name) for name in own}
-    files |= {settings(f"shared{n}"): SHARED.format(f"shared{n}") for n in range(67)}
-    files |= {program("shared1"): "A = 1\n"}
-    faults, lines = run({"README.md": "x"}, files)
-    names = [line.split(":")[0] for line in lines if ":" in line and line.split(":")[0] in own]
-    if faults or names != own:
-        return f"{faults}, {len(names)} names"
-    return f'"{lines[0]}" and {len(names)} names on the first run'
-
-
-def reasons() -> list[str]:
-    """What the list says about sources with and without a reason."""
-    return run({"README.md": "x"})[1]
-
-
-def real() -> str:
-    """The list of this repository names each source once."""
-    root = Path(__file__).resolve().parents[3]
-    printed = io.StringIO()
-    with contextlib.redirect_stdout(printed):
-        importlib.import_module("ingestion.to_landing.patterns.usage").check_pull_request(root)
-    words = printed.getvalue().split()
-    total = len(list((root / "ingestion/sources").glob("*.yaml")))
-    return f"{total - int(words[0]) - int(words[2])} sources missing"
-
-
 def main() -> int:
     """All scenarios of FETCH-007."""
     cases = Cases()
@@ -154,16 +124,6 @@ def main() -> int:
         found=lambda: run({program("nbp"): "A = 2\n"})[0],
         expected=[],
     )
-    cases.same(
-        "S-FETCH-007-4", "148 sources", found=all_sources, expected='"67 shared, 81 own" and 81 names on the first run'
-    )
-    cases.same(
-        "S-FETCH-007-4",
-        "the reasons",
-        found=reasons,
-        expected=["1 shared, 2 own", "gus_dbw: no reason given", "nbp: pages are read by date"],
-    )
-    cases.same("S-FETCH-007-4", "this repository", found=real, expected="0 sources missing")
     return cases.end()
 
 

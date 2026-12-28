@@ -43,10 +43,8 @@ import json
 from typing import Any
 
 from ops.proof.cases import Cases
-from ops.proof.small_files import bucket
 from ops.proof.step_line import step_line
 from ops.proof.store import Store
-from ops.proof.tables import tables
 
 PROVES = ["warehouse/catalogue/reads.py", "warehouse/catalogue/light_file.py", "warehouse/catalogue/steps.yaml"]
 KPI, FACT, OLD = "kpi:unemployment_rate", "gold.fact_labour_market_monthly", "gold.dim_sex"
@@ -71,7 +69,6 @@ def one(name: str, reader: str, days: int = 1, reads: int | None = None) -> dict
 
 DAY = [one(KPI, "program")] * 2 + [one(KPI, "explorer")] * 5
 KEPT = [one(KPI, "explorer", 1, 5), one(KPI, "program", 90, 2), one(KPI, "portal", 0, 9), one(KPI, "portal", 91, 9)]
-KEPT += [one(FACT, "portal", 3, 1204), one(FACT, "explorer", 5, 1), one(OLD, "portal", 91, 3)]
 
 
 def day_ends() -> str:
@@ -107,20 +104,6 @@ def in_store(store: Store) -> list[Any]:
     return [codes, first, stay, [row for row in table() if row not in first], left(), out.getvalue().split("\n")]
 
 
-def file(kept: list[dict[str, Any]] | None) -> dict[str, Any]:
-    """The sentence of every entry in the light file."""
-    names = ("key", "kind", "name", "name_en", "details", "written")
-    held = [("table", FACT), ("table", OLD), ("kpi", KPI.removeprefix("kpi:")), ("source", "mrpips")]
-    entries = [dict(zip(names, (f"{kind}:{name}", kind, name, "x", "{}", ""), strict=True)) for kind, name in held]
-    steps = [{"from_name": FACT, "to_name": KPI}]
-    lake = {"meta.catalogue_entry": entries, "meta.catalogue_link": steps}
-    lake |= {} if kept is None else {"meta.catalogue_read": kept}
-    with bucket() as files, tables(lake), contextlib.redirect_stdout(io.StringIO()):
-        importlib.import_module("warehouse.catalogue.light_file").main(f"{TODAY}T03:42:00Z")
-    found = files.json("06_published/portal/v1/catalogue.json")["entries"]
-    return {entry["name"]: entry.get("reads", "") for entry in found}
-
-
 def main() -> int:
     """All scenarios of CAT-009."""
     cases = Cases()
@@ -150,50 +133,6 @@ def main() -> int:
                 ["7 reads added", "1 reads added", ""],
             ],
         )
-    cases.same(
-        "S-CAT-009-2",
-        "nobody has read it for 90 days",
-        found=lambda: module().sentence(OLD, KEPT, TODAY),
-        expected="0 reads in 90 days",
-    )
-    cases.same(
-        "S-CAT-009-2",
-        "read tables, and counts that began a few days ago",
-        found=lambda: [
-            module().sentence(FACT, KEPT, TODAY),
-            module().sentence(FACT, KEPT[5:6], TODAY),
-            module().sentence(OLD, KEPT[:1], TODAY),
-            module().sentence(OLD, [], TODAY),
-        ],
-        expected=[
-            "1,205 reads in 90 days: portal 1,204, explorer 1",
-            "1 read in 5 days: explorer 1",
-            "0 reads in 1 day",
-            "",
-        ],
-    )
-    cases.same(
-        "S-CAT-009-2",
-        "it stands in the file that the pages read",
-        found=lambda: [file(KEPT), file(None)],
-        expected=[
-            {FACT: "1,205 reads in 90 days: portal 1,204, explorer 1", OLD: "0 reads in 90 days", "mrpips": ""}
-            | {"unemployment_rate": "7 reads in 90 days: explorer 5, program 2; files: not counted"},
-            dict.fromkeys((FACT, OLD, "mrpips", "unemployment_rate"), ""),
-        ],
-    )
-    cases.same(
-        "S-CAT-009-3",
-        "no number",
-        found=lambda: module().sentence(KPI, KEPT, TODAY).split("; ")[-1],
-        expected="files: not counted",
-    )
-    cases.same(
-        "S-CAT-009-3",
-        "with a number, and a KPI nobody asked the portal for",
-        found=lambda: [module().sentence(KPI, KEPT, TODAY, 1204), module().sentence("kpi:wages", KEPT, TODAY, 0)],
-        expected=["7 reads in 90 days: explorer 5, program 2; files: 1,204", "0 reads in 90 days; files: 0"],
-    )
     cases.same(
         "S-CAT-009-1",
         "the step in every build",

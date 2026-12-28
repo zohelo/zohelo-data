@@ -1,0 +1,1 @@
+gold.first_values: {run: "warehouse.first_values.keep:main", when: daily}

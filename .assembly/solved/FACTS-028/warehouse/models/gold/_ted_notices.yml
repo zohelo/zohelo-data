@@ -1,0 +1,16 @@
+version: 2
+models:
+  - name: poc_build_ted_notices
+    description: >-
+      Build stage — TED notices of Polish buyers counted by publication month (complete months only), Poland and
+      the voivodeships of the buyers (BT-507 NUTS codes), by form type and by notice type (each alone, the other at
+      _T). One measure ted_notices:notices:notices, unit notices. Licence unresolved: internal.
+    columns:
+      - name: measure_key
+        tests: [not_null]
+      - name: geography_key
+        tests: [not_null]
+      - name: date_key
+        tests: [not_null]
+      - name: value
+        tests: [not_null]

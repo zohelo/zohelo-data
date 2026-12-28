@@ -1,0 +1,1 @@
+catalogue.reads: {run: "warehouse.catalogue.reads:main", after: gold.publish}
