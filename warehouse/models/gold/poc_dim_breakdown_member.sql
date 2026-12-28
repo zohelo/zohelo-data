@@ -8,6 +8,8 @@
      promoted_to     the conformed dimension of the slot (sex, age), when gold_stage.map_<dim> lists the dimension
      conformed_key, match_type   the code's row of that map as it stands (every match type, for browsing; only
                      `exact` puts the key on gold.dim_breakdown)
+     is_matched   a member of a promoted dimension: false when its map row is missing or 'unmapped'; else true; null otherwise
+     is_inferred  true while the source gives no label: a placeholder, which a later build names with the same member_sk
    The member bridge (breakdown_sk, member_sk) is deferred until a reader needs it. CTEs: macros/poc_breakdown.sql.
    Incremental per Gold block like dim_series. #}
 {{
@@ -74,7 +76,11 @@ select
     cast(p.promoted_to as varchar) as promoted_to,
     cast(p.conformed_key as varchar) as conformed_key,
     cast(p.match_type as varchar) as match_type,
-    cast(m.gold_block as varchar) as gold_block
+    cast(m.gold_block as varchar) as gold_block,
+    cast(
+        case when p.promoted_to is not null then coalesce(p.match_type, 'unmapped') <> 'unmapped' end as boolean
+    ) as is_matched,
+    cast(coalesce(m.label, '') = '' as boolean) as is_inferred
 from members as m
 left join member_promotion as p
     on
