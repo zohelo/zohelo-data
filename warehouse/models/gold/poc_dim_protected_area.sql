@@ -1,4 +1,4 @@
-{{ config(alias='dim_protected_area') }}
+{{ config(alias='dim_gdos_crfop_protected_area') }}
 {# Gold dimension (Kimball target, docs/model.md; register source PL-ENV-017, #3662): one row per form of nature
    protection of Poland from GDOŚ's Central Register of Nature Protection Forms (CRFOP), keyed by the form's INSPIRE
    identifier as CRFOP publishes it (crfop_inspire_id, namespace PL.ZIPOP.1393), with the CRFOP id and, for Natura

@@ -1,4 +1,4 @@
-{{ config(alias='wody_polskie_apgw_planning_unit') }}
+{{ config(alias='dim_wody_polskie_apgw_planning_unit', meta={'table_type': 'source_dimension'}) }}
 {# Gold entity table (register source, playbook section 7; #3535): one row per planning unit of the Wody Polskie aPGW
    database (register PL-ENV-013): river basin districts (RBD_MS_CD), water regions (RB_MS_CD) and the areas of the
    regional water management boards (RZGW_MS_CD), keyed by plan_cycle x unit_kind x unit_code, from
