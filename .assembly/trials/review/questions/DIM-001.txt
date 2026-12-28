@@ -1,0 +1,383 @@
+You change a product exactly as one issue says. You write files and do nothing else; scripts test them.
+
+- The goal says what has to be true afterwards. The scenarios are examples of it: make the goal true for every input, not only for the examples.
+- The files under `proof` hold the scenarios as a program. Your code has to pass them. You cannot change them.
+- A file under `.assembly/agreed/` holds the names of the file with the rest of its path. When you write that file, offer exactly these names, with these inputs and answers. When another issue writes it, rely on them: the file may not exist yet.
+- Do only what the issue asks. Add no option, no file and no package it does not name.
+- Keep everything of an existing file that the issue does not change, with its comments.
+
+Answer with plain text and nothing around it. Before each file you write stands one line with three @ signs and its path, then the whole text of the file as it shall be, exactly as it is saved: no backticks around it and nothing escaped. The answer ends with the line `@@@ end`.
+
+@@@ path/of/a/file.py
+"""The whole text of the file."""
+@@@ path/of/another.ts
+export const one = 1;
+@@@ end
+
+A long file is answered by its changes. The part "Files" of the issue names the long ones. In their place stand, for each change a part `find` with the lines that go, copied exactly from the file, and a part `replace` with the lines that come. Copy enough lines that they stand only once in the file. To insert, find the line before the place and repeat it in `replace`. A `replace` without lines deletes.
+
+@@@ path/of/a/long/file.py find
+def total(rows: list[int]) -> int:
+    return 0
+@@@ replace
+def total(rows: list[int]) -> int:
+    """The sum of the rows."""
+    return sum(rows)
+@@@ end
+
+Every new file needs its part. A file that is right as it stands is left out: send only what you change. If the issue cannot be done as it is written, answer only with the line `@@@ cannotDo` and the reason under it.
+
+# The product
+zohelo-data fetches public data about Poland, keeps the original files, cleans them and publishes tables. Python 3.12, DuckDB, dbt.
+
+Layers in order, each reads only the one before it: Landing (original files), Bronze (tables as published), Silver (clean tables), Gold (facts and dimensions), Published (files for websites).
+
+- `ingestion/`: sources, fetching, loading. `ingestion/register/<id>.yaml`: one file per source, read only through `ingestion/common/register.py`.
+- `warehouse/`: Silver and Gold. `portal/`: the website of the data. `ops/`: checks and care. `docs/`: how it works.
+- A proof under `ops/proof/` holds the scenarios. It is written by the architect and may not be changed.
+
+# Code rules
+- Only the files the issue names. No new package.
+- Every module starts with a docstring that says what it does. Every function has type hints on all parameters and on the result, and a docstring of one line when other modules may call it. Write what a container holds: `dict[str, Any]`, never a bare `dict`; `errors: list[str] = []`.
+- `.get()` may give nothing. Check a value first, for example `if not isinstance(days, int) or days < 1:`, and use it only after that; never `int(entry.get(...))`. After a check elsewhere read it as `entry["key"]`.
+- All imports stand at the top of the module, never inside a function.
+- Lines up to 120 characters, double quotes, imports sorted by module name. The order of a module: its docstring, `from __future__ import annotations`, the other imports, constants, functions. The docstring and the comments of an existing file stay, unless they are no longer true.
+- A function stays under 40 lines, has at most 5 parameters (more only where the agreed names or the check say so) and at most 8 `if`, `for`, `while` or `except` in it, and does one thing. Plan the helper functions before you write; `main` only reads the options and calls one function for each command. A value someone may want to adjust stands at the top of the module with a name.
+- Read YAML with `yaml.safe_load`, files with `encoding="utf-8"`. Never catch an error without naming it, and never write `except Exception`: name what can happen there, for example `except (OSError, ValueError, ClientError) as fault:`. Never hide a fault.
+- JSON is made only by `json.dumps(value, separators=(",", ":"))`, never by hand and never by printing a dict.
+- A new command starts with `argparse`; look at `main` of `ops/source_status.py` for how.
+- A `.tsx` file never imports `React` only to write JSX (`"jsx": "react-jsx"`), and there is no name `JSX`: leave the result type of a component away, `export default function Waiting({ what }: { what: string }) {`. Every import, name and parameter is used. The router is the package `react-router`; there is no `react-router-dom`.
+- A SQL file holds lines of at most 120 characters: break a long line after a comma.
+- Where an example gives the exact words of a message or the order of its parts, write exactly these.
+- No commented-out code, no unused import, no option nobody asked for.
+- A document says in plain words what is true now. Change only the part the issue is about.
+
+# What the outside looks like in a test
+- GitHub is asked only with the package `requests`, storage only with a client of `ingestion/common/r2.py` (`s3()`, `catalog()`). The tests answer these two; anything else, such as `urllib`, gets no answer. A refusal is raised with `response.raise_for_status()`, never turned into an empty list.
+- Two buckets: original files (`01_landing/`) are in `os.environ["STORAGE_LANDING_BUCKET_NAME"]`, everything else in `STORAGE_LAKEHOUSE_BUCKET_NAME`. A listing of the wrong one is empty, without an error.
+- dbt reads a macro twice. While it only reads the project, `config.get(...)` and `graph` are empty, so whatever needs them stands inside `{% if execute %}`. In a macro only `modules.re`, `modules.datetime`, `modules.pytz` and `modules.itertools` exist: no file can be opened there, a query such as `select file from glob('...')` finds one.
+- DuckDB: `db.execute(sql).fetchall()`. Rows have no order without `order by`.
+- A program that adds to a kept file may see the same record twice; the second time changes nothing.
+- `ingestion/common/workers.py`: an item is a name (a text), never a dict. The function that runs in the worker stands at the top of its module and gets the rows by `functools.partial(function, {name: row, ...})`; `ingestion/to_bronze/gus_dbw/entities.py` shows it.
+- A name that a check prints is the one in the rows given to the test. Read the lists through the root or the arguments the test gives, never from the repository.
+- A fault is never caught to give a good answer: when a query breaks or a file cannot be read, the program stops or answers "no" with the reason. "yes" means that the rule was really asked.
+
+# Issue
+
+## Goal
+Areas are matched by TERYT, NUTS, ISO or M49. A name is used only for sources without codes, through a checked list. The lists and checks of area_match.py stand in its function after_build, which ops/runs/find_rules.py starts at the end of every build.
+
+## Module
+Shared dimensions
+
+## Feature
+Areas with official codes and validity
+
+## Requirements
+- DIM-01
+
+## Files to change
+- warehouse/models/gold_stage/poc_map_geography.sql
+
+## New files
+- warehouse/dimension_rules/area_names.csv
+- warehouse/dimension_rules/area_match.py
+- ops/proof/dimensions/area_match.py
+
+## Started by
+- ops/runs/find_rules.py
+
+## Files to remove
+- none
+
+## Divide
+- none
+
+## Read
+- ops/runs/find_rules.py
+
+## Uses
+- tool: python
+- tool: dbt
+- table: gold.*
+- table: silver.*
+
+## Scenarios
+- S-DIM-001-1 | Given the code 1465011 of TERYT | When it is matched | Then it is the commune Warszawa | Example TERYT 1465011 => TERC:1465011 Warszawa
+- S-DIM-001-2 | Given two communes named Jasienica in a source without codes | When they are matched by name | Then neither is matched by guess, both are listed with their possible areas | Example "Jasienica" without a county => not matched, 2 possible areas listed
+- S-DIM-001-3 | Given a source without codes that writes "woj. śląskie" | When it is matched | Then the checked list gives the voivodeship | Example "woj. śląskie" => TERC:24
+- S-DIM-001-4 | Given a source with codes that also has a name | When the code and the name point to different areas | Then the code decides and the difference is listed | Example code 14, name Śląskie => TERC:14, listed as different
+
+## Severity
+none
+
+## Blocked by
+- #3990
+- #3985
+
+# Files
+You write: warehouse/models/gold_stage/poc_map_geography.sql, warehouse/dimension_rules/area_match.py. Already written by the architect, not by you: warehouse/dimension_rules/area_names.csv, ops/proof/dimensions/area_match.py.
+
+--- warehouse/models/gold_stage/poc_map_geography.sql
+{# The Silver tables read only for a source's own codes are optional (poc_optional_ref): a source before its
+   first Bronze load adds no rows here and does not hold back the map and the blocks that read it. The four
+   sources that do this (unctad, who, unesco_uis, faostat) call poc_optional_ref in their geography macros;
+   ops/repo_check.py pairs those calls with this list, and warehouse/changed.py plans by it. #}
+{{ config(
+    alias='map_geography',
+    meta={'optional_parents': [
+        'unctad_fdi_flows_stock', 'unctad_merchandise_trade', 'unctad_services_trade',
+        'who_observations', 'unesco_uis_observations', 'faostat_observations',
+    ]}
+) }}
+{# Gold PoC: every source's geography code → the area it means in dim_geography
+   (design draft 2: map_geography__<source>, merged into one table). Unmatched codes map to
+   '_X' and are counted by the build check. Every source defines poc_geography__<source_system>() in
+   warehouse/macros/sources/<source_system>.sql (docs/source-registration.md); the two poc_geography_* calls
+   below place them, in name order. #}
+with geo as (select * from {{ ref('poc_dim_geography') }}),
+
+{{ poc_geography_ctes() }}
+-- Every registered source's CTE, then an empty branch that closes the union (and is all that sqlfluff, which
+-- renders no registrations, sees).
+mapped as (
+    {{ poc_geography_union() }}select
+        cast(null as varchar) as source_system,
+        cast(null as varchar) as source_code,
+        cast(null as varchar) as geography_key
+    where false
+)
+
+select
+    m.source_system,
+    m.source_code,
+    coalesce(g.geography_key, '_X') as geography_key,
+    g.geography_key is not null as matched
+from mapped as m
+left join geo as g on m.geography_key = g.geography_key and g.geography_key <> '_X'
+where m.source_code is not null
+qualify row_number() over (partition by m.source_system, m.source_code order by g.geography_key nulls last) = 1
+
+--- .assembly/agreed/ops/runs/find_rules.py
+"""Rules of the parts, found by the name of their function (OPER-037).
+
+A part adds a rule by a Python file outside ops/proof with one or more of the three functions below at its top
+level. Files are found by reading their text (ast), and only those with such a function are imported. This file and the
+folder warehouse/build_parts hold functions of the same names and are no rules; folders whose name begins with a dot and
+node_modules are not searched. A file is imported by its place under root. Of two files with the same name, the second
+stands under its path without ".py" in the answers of before_replace and after_build.
+
+ops/runs/steps.yaml starts the three functions at the end of this file:
+    rules.pull_request: {run: "ops.runs.find_rules:pull_request", when: a pull request}
+    rules.before_replace: {run: "ops.runs.find_rules:one_answer", at: before_replace}
+    rules.after_build: {run: "ops.runs.find_rules:end", at: end}
+"""
+
+from pathlib import Path
+
+import duckdb
+
+ROOT = Path(__file__).resolve().parents[2]  # read at every call by the functions without a root
+
+# What a file with a rule holds:
+#   def check_pull_request(root: Path) -> list[str]
+#       root: the folder of the repository. One text per fault, an empty list when there is none.
+#   def before_replace(table: str, new: Path, source: list[Path]) -> str
+#       table: "silver.x" or "gold.y"; new: the new part as a Parquet file; source: the Parquet files it was made from.
+#       Answers "yes", "yes: <note>" or "no: <reason>". A rule about other tables answers "yes".
+#   def after_build(db: duckdb.DuckDBPyConnection) -> list[str]
+#       db: a connection in which the tables stand as silver.x, gold.y, meta.z. One text per line of the summary.
+
+
+class RuleError(RuntimeError):
+    """A rule broke off; the text is "<file> broke off: <error>"."""
+
+
+def rules(kind: str, root: Path) -> list[Path]:
+    """The files under root that hold the function named kind, as paths from root, in their order."""
+
+
+def check_pull_request(root: Path) -> list[str]:
+    """Every fault of every rule as "<file>: <text>"; the program prints them after "failed: " and ends with 1."""
+
+
+def before_replace(table: str, new: Path, source: list[Path]) -> dict[str, str]:
+    """The answer of every rule by the name of its file without ".py"."""
+
+
+def after_build(db: duckdb.DuckDBPyConnection) -> dict[str, list[str]]:
+    """The texts of every rule by the name of its file without ".py"."""
+
+
+def main(arguments: list[str] | None = None) -> int:
+    """`python ops/runs/find_rules.py check_pull_request|list [--root <folder>]`: runs or prints the rules."""
+
+
+def pull_request() -> int:
+    """The step of the check: what check_pull_request finds and the list of rules, in the summary. 1 when it is red."""
+
+
+def one_answer(table: str, new: Path, source: list[Path]) -> str:
+    """The answers of before_replace as one: "yes", "yes: <notes joined by '; '>" or "no: <file>: <reason>"."""
+
+
+def connect() -> duckdb.DuckDBPyConnection:
+    """The tables of the store, for reading only."""
+
+
+def end(result: dict[str, str]) -> None:
+    """After a build: the texts of after_build stand in the summary of the run, under the name of the file."""
+
+--- ops/proof/dimensions/area_match.py
+"""Scenario check of DIM-001: an area is found by its official code, a name only helps where a source has no code.
+
+Written by the architect before the code. The list warehouse/dimension_rules/area_names.csv is finished
+(name,geography_key: the 16 voivodeships as "woj. śląskie" and "województwo śląskie").
+
+gold_stage.map_geography (warehouse/models/gold_stage/poc_map_geography.sql) keeps its columns and rows and changes in
+two things:
+- Units of BDL. The unit id of BDL (silver.bdl_units, 12 characters) holds the TERYT code: characters 3-4 are the
+  voivodeship, 8-9 the county, 10-11 the commune and 12 its type. For the levels 2, 5 and 6 of source gus_bdl the area
+  is therefore 'TERC:' and that code (2, 4 or 7 characters), whatever the name says. Only when gold.dim_geography has no
+  such area the row of today stays.
+- Names of the checked list. Every source without codes gets each name of area_names.csv as a further source_code with
+  its area. A source has no codes when the map has a voivodeship of it whose source_code is the name of the area, in any
+  case of letters. A row that the source has already stays as it is. The model reads the list as the models of
+  warehouse/models/gold/seed_rows/ read theirs.
+
+gold.dim_geography needs no change for this; poc_dim_geography.sql is named in the issue for later ones.
+
+warehouse/dimension_rules/area_match.py has after_build(db). It reads gold.dim_geography, gold.dim_series and
+silver.bdl_units, changes nothing and returns, each group in the order of source and code:
+
+    not matched, 2 possible areas listed: census "Jasienica": TERC:1434152, TERC:2402052
+    not matched, 0 possible areas listed: census "Atlantis"
+        one for each source_system and geography_source_code of gold.dim_series with the area _X; possible areas are the
+        ones with that name (name_pl or name_en) in any case of letters, by their key
+    gus_bdl 071400000000 is TERC:14, listed as different: its name "ŚLĄSKIE" is TERC:24
+        one for each unit of BDL of level 2 whose name, in any case of letters, is the name of another voivodeship
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+from ops.proof.cases import Cases
+from ops.proof.geography import put_borders, put_parents, square
+from ops.proof.product import report, tables
+from ops.proof.store import Store
+
+PROVES = [
+    "warehouse/models/gold_stage/poc_map_geography.sql",
+    "warehouse/dimension_rules/area_names.csv",
+    "warehouse/dimension_rules/area_match.py",
+]
+STORE = "ops.proof.store"  # the runner of the proofs starts it once for all
+RULE = "warehouse/dimension_rules/area_match.py"
+UNITS = [
+    ("071400000000", "ŚLĄSKIE", 2),  # the wrong name beside the code of Mazowieckie
+    ("012400000000", "ŚLĄSKIE", 2),
+    ("071412865000", "Powiat m. st. Warszawa", 5),
+    ("071412865011", "Warszawa, miasto stołeczne", 6),
+    ("071412434152", "Jasienica (gmina wiejska)", 6),
+    ("030210106999", "Commune that is gone", 6),
+    ("030210199011", "Bolesławiec (gmina miejska)", 6),
+]
+WAITING = [
+    "unctad_fdi_flows_stock", "unctad_merchandise_trade", "unctad_services_trade", "who_observations",
+    "unesco_uis_observations", "faostat_observations",
+]  # fmt: skip
+COUNTRY = [{"unit_id": "000000000000", "name": "POLSKA", "level": 0}]
+
+
+class Areas:
+    """The two tables of one build, read once."""
+
+    def __init__(self, store: Store) -> None:
+        self.names = {row["geography_key"]: row for row in store.rows("gold.dim_geography")}
+        self.map = {
+            (row["source_system"], row["source_code"]): row["geography_key"]
+            for row in store.rows("gold_stage.map_geography")
+        }
+        self.units = store.rows("silver.bdl_units")
+
+    def area(self, source: str, code: str) -> str:
+        key = self.map.get((source, code), "not in the map")
+        return f"{key} {self.names[key]['name']}" if key.startswith("TERC:") and len(key) == 12 else key
+
+    def says(self, series: list[tuple[str, str, str]], units: list[dict[str, Any]] | None = None) -> str:
+        names = ("source_system", "geography_key", "geography_source_code")
+        rows = [dict(zip(names, one, strict=True)) for one in series]
+        found = {"gold__dim_geography": list(self.names.values()), "gold__dim_series": rows}
+        return "; ".join(report(RULE, **found, silver__bdl_units=self.units if units is None else units)) or "nothing"
+
+
+def main() -> int:
+    cases = Cases()
+    with Store() as store:
+        put_parents(store, units=UNITS)
+        put_borders(store, [("kraj", "0", "Polska", 31270500.0, square(19, 52))])
+        tables(store, "poc_dim_geography", "dbw_area", "poc_map_geography", waiting_models=WAITING)
+        areas = Areas(store)
+    for scenario, words, source, code, result in [
+        ("S-DIM-001-1", "TERYT 1465011 in the unit id of BDL", "gus_bdl", "071412865011", "TERC:1465011 Warszawa"),
+        ("S-DIM-001-1", "a county", "gus_bdl", "071412865000", "TERC:1465"),
+        ("S-DIM-001-1", "the seven digits of the export", "gus_bdl", "1465011", "TERC:1465011 Warszawa"),
+        ("S-DIM-001-1", "a code without an area", "gus_bdl", "030210106999", "_X"),
+        ("S-DIM-001-1", "an old code, the row of today stays", "gus_bdl", "030210199011", "TERC:0201011 Bolesławiec"),
+        ("S-DIM-001-2", "Jasienica with a code", "gus_bdl", "071412434152", "TERC:1434152 Jasienica"),
+        ("S-DIM-001-3", '"woj. śląskie"', "gus_culture", "woj. śląskie", "TERC:24"),
+        ("S-DIM-001-3", "the other form of the name", "ms_krs", "województwo mazowieckie", "TERC:14"),
+        ("S-DIM-001-3", "the name of before", "gus_culture", "śląskie", "TERC:24"),
+        ("S-DIM-001-3", "a source with codes gets no names", "rspo", "woj. śląskie", "not in the map"),
+        ("S-DIM-001-4", "code 14, name Śląskie", "gus_bdl", "071400000000", "TERC:14"),
+    ]:
+        cases.same(scenario, words, found=lambda s=source, c=code: areas.area(s, c), expected=result)
+    known = ("nbp", "PL", "PL")
+    cases.same(
+        "S-DIM-001-2",
+        '"Jasienica" without a county',
+        found=lambda: areas.says([known, *[("census", "_X", "Jasienica")] * 2, ("census", "_X", "Atlantis")], COUNTRY),
+        expected='not matched, 0 possible areas listed: census "Atlantis"; '
+        'not matched, 2 possible areas listed: census "Jasienica": TERC:1434152, TERC:2402052',
+    )
+    cases.same(
+        "S-DIM-001-4",
+        "the difference is listed",
+        found=lambda: areas.says([known]),
+        expected='gus_bdl 071400000000 is TERC:14, listed as different: its name "ŚLĄSKIE" is TERC:24',
+    )
+    cases.same(
+        "S-DIM-001-4",
+        "names in other letters are no difference",
+        found=lambda: areas.says([known], [{"unit_id": "012400000000", "name": "Śląskie", "level": 2}]),
+        expected="nothing",
+    )
+    return cases.end()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+
+--- warehouse/dimension_rules/area_names.csv
+name,geography_key
+woj. dolnośląskie,TERC:02
+województwo dolnośląskie,TERC:02
+woj. kujawsko-pomorskie,TERC:04
+województwo kujawsko-pomorskie,TERC:04
+woj. lubelskie,TERC:06
+[32 rows in all]
+
+
+# Lists of the product
+The columns and the first row of the lists that the issue and its checks name. The checks use the same columns.
+
+--- warehouse/seed_rows/source/_shared.csv
+source_key,register_id,name_pl,name_en,publisher,family,block_kind,provider_type,licence_key,url
+eurostat,GL-001,Eurostat,Eurostat,European Commission,cube,dataset,international-public,eurostat_reuse,https://ec.europa.eu/eurostat/web/user-guides/data-browser/api-data-access/api-introduction
+--- warehouse/seed_rows/unit/_shared.csv
+unit_key,symbol,name_en,name_pl,is_rate,base_unit_key,factor,symbol_en
+persons,os.,persons,osoby,false,persons,1,persons
+--- warehouse/seeds/dbw_area.csv
+position_id,name,geography_key,evidence,checked_on
+33834,POWIAT BRZESKI,TERC:1202,listed after voivodeship MAŁOPOLSKIE in all 2576 dictionary files that list a voivodeship before it (Dev run 46748713656; the rule agrees for 751878 of 754465 placements of uniquely named powiaty),2026-12-01

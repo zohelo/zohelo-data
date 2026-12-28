@@ -1,0 +1,563 @@
+You change a product exactly as one issue says. You write files and do nothing else; scripts test them.
+
+- The goal says what has to be true afterwards. The scenarios are examples of it: make the goal true for every input, not only for the examples.
+- The files under `proof` hold the scenarios as a program. Your code has to pass them. You cannot change them.
+- A file under `.assembly/agreed/` holds the names of the file with the rest of its path. When you write that file, offer exactly these names, with these inputs and answers. When another issue writes it, rely on them: the file may not exist yet.
+- Do only what the issue asks. Add no option, no file and no package it does not name.
+- Keep everything of an existing file that the issue does not change, with its comments.
+
+Answer with plain text and nothing around it. Before each file you write stands one line with three @ signs and its path, then the whole text of the file as it shall be, exactly as it is saved: no backticks around it and nothing escaped. The answer ends with the line `@@@ end`.
+
+@@@ path/of/a/file.py
+"""The whole text of the file."""
+@@@ path/of/another.ts
+export const one = 1;
+@@@ end
+
+A long file is answered by its changes. The part "Files" of the issue names the long ones. In their place stand, for each change a part `find` with the lines that go, copied exactly from the file, and a part `replace` with the lines that come. Copy enough lines that they stand only once in the file. To insert, find the line before the place and repeat it in `replace`. A `replace` without lines deletes.
+
+@@@ path/of/a/long/file.py find
+def total(rows: list[int]) -> int:
+    return 0
+@@@ replace
+def total(rows: list[int]) -> int:
+    """The sum of the rows."""
+    return sum(rows)
+@@@ end
+
+Every new file needs its part. A file that is right as it stands is left out: send only what you change. If the issue cannot be done as it is written, answer only with the line `@@@ cannotDo` and the reason under it.
+
+# The product
+zohelo-data fetches public data about Poland, keeps the original files, cleans them and publishes tables. Python 3.12, DuckDB, dbt.
+
+Layers in order, each reads only the one before it: Landing (original files), Bronze (tables as published), Silver (clean tables), Gold (facts and dimensions), Published (files for websites).
+
+- `ingestion/`: sources, fetching, loading. `ingestion/register/<id>.yaml`: one file per source, read only through `ingestion/common/register.py`.
+- `warehouse/`: Silver and Gold. `portal/`: the website of the data. `ops/`: checks and care. `docs/`: how it works.
+- A proof under `ops/proof/` holds the scenarios. It is written by the architect and may not be changed.
+
+# Code rules
+- Only the files the issue names. No new package.
+- Every module starts with a docstring that says what it does. Every function has type hints on all parameters and on the result, and a docstring of one line when other modules may call it. Write what a container holds: `dict[str, Any]`, never a bare `dict`; `errors: list[str] = []`.
+- `.get()` may give nothing. Check a value first, for example `if not isinstance(days, int) or days < 1:`, and use it only after that; never `int(entry.get(...))`. After a check elsewhere read it as `entry["key"]`.
+- All imports stand at the top of the module, never inside a function.
+- Lines up to 120 characters, double quotes, imports sorted by module name. The order of a module: its docstring, `from __future__ import annotations`, the other imports, constants, functions. The docstring and the comments of an existing file stay, unless they are no longer true.
+- A function stays under 40 lines, has at most 5 parameters (more only where the agreed names or the check say so) and at most 8 `if`, `for`, `while` or `except` in it, and does one thing. Plan the helper functions before you write; `main` only reads the options and calls one function for each command. A value someone may want to adjust stands at the top of the module with a name.
+- Read YAML with `yaml.safe_load`, files with `encoding="utf-8"`. Never catch an error without naming it, and never write `except Exception`: name what can happen there, for example `except (OSError, ValueError, ClientError) as fault:`. Never hide a fault.
+- JSON is made only by `json.dumps(value, separators=(",", ":"))`, never by hand and never by printing a dict.
+- A new command starts with `argparse`; look at `main` of `ops/source_status.py` for how.
+- A `.tsx` file never imports `React` only to write JSX (`"jsx": "react-jsx"`), and there is no name `JSX`: leave the result type of a component away, `export default function Waiting({ what }: { what: string }) {`. Every import, name and parameter is used. The router is the package `react-router`; there is no `react-router-dom`.
+- A SQL file holds lines of at most 120 characters: break a long line after a comma.
+- Where an example gives the exact words of a message or the order of its parts, write exactly these.
+- No commented-out code, no unused import, no option nobody asked for.
+- A document says in plain words what is true now. Change only the part the issue is about.
+
+# What the outside looks like in a test
+- GitHub is asked only with the package `requests`, storage only with a client of `ingestion/common/r2.py` (`s3()`, `catalog()`). The tests answer these two; anything else, such as `urllib`, gets no answer. A refusal is raised with `response.raise_for_status()`, never turned into an empty list.
+- Two buckets: original files (`01_landing/`) are in `os.environ["STORAGE_LANDING_BUCKET_NAME"]`, everything else in `STORAGE_LAKEHOUSE_BUCKET_NAME`. A listing of the wrong one is empty, without an error.
+- dbt reads a macro twice. While it only reads the project, `config.get(...)` and `graph` are empty, so whatever needs them stands inside `{% if execute %}`. In a macro only `modules.re`, `modules.datetime`, `modules.pytz` and `modules.itertools` exist: no file can be opened there, a query such as `select file from glob('...')` finds one.
+- DuckDB: `db.execute(sql).fetchall()`. Rows have no order without `order by`.
+- A program that adds to a kept file may see the same record twice; the second time changes nothing.
+- `ingestion/common/workers.py`: an item is a name (a text), never a dict. The function that runs in the worker stands at the top of its module and gets the rows by `functools.partial(function, {name: row, ...})`; `ingestion/to_bronze/gus_dbw/entities.py` shows it.
+- A name that a check prints is the one in the rows given to the test. Read the lists through the root or the arguments the test gives, never from the repository.
+- A fault is never caught to give a good answer: when a query breaks or a file cannot be read, the program stops or answers "no" with the reason. "yes" means that the rule was really asked.
+
+# Issue
+
+## Goal
+Codes without a match keep their values, are marked as not matched and are counted per source. A member that arrives late replaces its placeholder in place. The counts stand in the table unmatched_code of the group meta, because they are a report and not a dimension. The lists and checks of unmatched.py stand in its function after_build, which ops/runs/find_rules.py starts at the end of every build. The new columns come without a full build: the plan of the next build (warehouse/changed.py) sees that the code of this one model changed and makes its table anew from the stored build stages, in minutes and without a new download; later builds replace single blocks as before. The settings of the model stay as they are.
+
+## Module
+Shared dimensions
+
+## Feature
+Mapping of codes
+
+## Requirements
+- DIM-13
+
+## Files to change
+- warehouse/models/gold/poc_dim_breakdown_member.sql
+
+## New files
+- warehouse/models/gold/dimensions/unmatched_code.sql
+- warehouse/models/gold/dimensions/_unmatched_code.yml
+- warehouse/dimension_rules/unmatched.py
+- ops/proof/dimensions/unmatched.py
+
+## Started by
+- ops/runs/find_rules.py
+
+## Files to remove
+- none
+
+## Divide
+- none
+
+## Read
+- ops/runs/find_rules.py
+
+## Uses
+- tool: python
+- tool: dbt
+- format: yaml
+- table: gold.*
+
+## Scenarios
+- S-DIM-008-1 | Given a value with an unknown code of age | When it is loaded | Then the value is there, marked as not matched, and counted under its source | Example ilostat, code AGE_X => value kept, ilostat: 1 not matched
+- S-DIM-008-2 | Given the code gets its name a week later | When the lists are built | Then the placeholder has the name and the key of the value is the same | Example AGE_X = 15 to 29 => same key, name "15 to 29"
+- S-DIM-008-3 | Given a source without unknown codes | When the count is read | Then it says 0, not nothing | Example nbp => 0
+- S-DIM-008-4 | Given a stored table of members that has rows and lacks the two columns | When the plan makes this one table anew and the next build replaces one block | Then every member has both marks | Example table of before, then one block => 0 members without a mark
+
+## Severity
+none
+
+## Blocked by
+- #4047
+- #4069
+- #3982
+- #3985
+
+# Files
+You write: warehouse/models/gold/poc_dim_breakdown_member.sql, warehouse/models/gold/dimensions/unmatched_code.sql, warehouse/models/gold/dimensions/_unmatched_code.yml, warehouse/dimension_rules/unmatched.py. Already written by the architect, not by you: ops/proof/dimensions/unmatched.py.
+
+--- warehouse/models/gold/poc_dim_breakdown_member.sql
+{# Gold members of the source combination dimension of the dbt sources (Gold redesign P3 PR 3, #3659; docs/model.md
+   "Source-specific dimensions on subject facts", rule 2): one row per code of a slot of a dataset of
+   gold.dim_breakdown (dataset_key as there: the block, or the part of it the source declares), as the per-block
+   gold.<source>_breakdown_member:
+     member_sk       poc_sk('breakdown_member', [source_system, dataset_key, dimension_id, code])
+     label           the build stage's label of the code, where it gives one (its newest)
+     is_total        the code stands in a total combination, or its exact map row says `_T`
+     promoted_to     the conformed dimension of the slot (sex, age), when gold_stage.map_<dim> lists the dimension
+     conformed_key, match_type   the code's row of that map as it stands (every match type, for browsing; only
+                     `exact` puts the key on gold.dim_breakdown)
+   The member bridge (breakdown_sk, member_sk) is deferred until a reader needs it. CTEs: macros/poc_breakdown.sql.
+   Incremental per Gold block like dim_series. #}
+{{
+    config(
+        alias='dim_breakdown_member',
+        materialized='incremental',
+        incremental_strategy='gold_blocks',
+        on_schema_change='fail',
+        full_refresh=poc_block_full_refresh('poc_dim_breakdown_member'),
+    )
+}}
+with {{ poc_breakdown_ctes() }},
+
+members as (  -- the code's label in the combination with the newest observation (a renamed code: its newest name)
+    select
+        gold_block,
+        dataset_key,
+        source_system,
+        block_id,
+        slot,
+        dimension_id,
+        code,
+        struct_extract(max({ 'd': last_date, 'l': label }) filter (where label is not null), 'l') as label,
+        bool_or(is_total) as in_total
+    from slotted
+    group by gold_block, dataset_key, source_system, block_id, slot, dimension_id, code
+),
+
+member_promotion as (  -- a member of a promoted dimension, with its map row if it has one
+    select
+        m.gold_block,
+        m.dataset_key,
+        m.dimension_id,
+        m.code,
+        d.promoted_to,
+        r.conformed_key,
+        r.match_type
+    from members as m
+    inner join promoted_dimensions as d
+        on
+            m.gold_block = d.gold_block
+            and m.dataset_key = d.dataset_key
+            and m.dimension_id = d.dimension_id
+    left join promotion as r
+        on
+            d.promoted_to = r.promoted_to
+            and d.source_system = r.source_system
+            and d.source_dimension = r.source_dimension
+            and m.code = r.code
+)
+
+select
+    cast(
+        {{ poc_sk('breakdown_member', ['m.source_system', 'm.dataset_key', 'm.dimension_id', 'm.code']) }} as bigint
+    ) as member_sk,
+    cast(m.source_system as varchar) as source_system,
+    cast(m.dataset_key as varchar) as dataset_key,
+    cast(m.block_id as varchar) as block_id,
+    cast(m.slot as bigint) as slot,
+    cast(m.dimension_id as varchar) as dimension_id,
+    cast(m.code as varchar) as code,
+    cast(m.label as varchar) as label,
+    cast(m.in_total or coalesce(p.match_type = 'exact' and p.conformed_key = '_T', false) as boolean) as is_total,
+    cast(p.promoted_to as varchar) as promoted_to,
+    cast(p.conformed_key as varchar) as conformed_key,
+    cast(p.match_type as varchar) as match_type,
+    cast(m.gold_block as varchar) as gold_block
+from members as m
+left join member_promotion as p
+    on
+        m.gold_block = p.gold_block
+        and m.dataset_key = p.dataset_key
+        and m.dimension_id = p.dimension_id
+        and m.code = p.code
+
+--- .assembly/agreed/ops/runs/find_rules.py
+"""Rules of the parts, found by the name of their function (OPER-037).
+
+A part adds a rule by a Python file outside ops/proof with one or more of the three functions below at its top
+level. Files are found by reading their text (ast), and only those with such a function are imported. This file and the
+folder warehouse/build_parts hold functions of the same names and are no rules; folders whose name begins with a dot and
+node_modules are not searched. A file is imported by its place under root. Of two files with the same name, the second
+stands under its path without ".py" in the answers of before_replace and after_build.
+
+ops/runs/steps.yaml starts the three functions at the end of this file:
+    rules.pull_request: {run: "ops.runs.find_rules:pull_request", when: a pull request}
+    rules.before_replace: {run: "ops.runs.find_rules:one_answer", at: before_replace}
+    rules.after_build: {run: "ops.runs.find_rules:end", at: end}
+"""
+
+from pathlib import Path
+
+import duckdb
+
+ROOT = Path(__file__).resolve().parents[2]  # read at every call by the functions without a root
+
+# What a file with a rule holds:
+#   def check_pull_request(root: Path) -> list[str]
+#       root: the folder of the repository. One text per fault, an empty list when there is none.
+#   def before_replace(table: str, new: Path, source: list[Path]) -> str
+#       table: "silver.x" or "gold.y"; new: the new part as a Parquet file; source: the Parquet files it was made from.
+#       Answers "yes", "yes: <note>" or "no: <reason>". A rule about other tables answers "yes".
+#   def after_build(db: duckdb.DuckDBPyConnection) -> list[str]
+#       db: a connection in which the tables stand as silver.x, gold.y, meta.z. One text per line of the summary.
+
+
+class RuleError(RuntimeError):
+    """A rule broke off; the text is "<file> broke off: <error>"."""
+
+
+def rules(kind: str, root: Path) -> list[Path]:
+    """The files under root that hold the function named kind, as paths from root, in their order."""
+
+
+def check_pull_request(root: Path) -> list[str]:
+    """Every fault of every rule as "<file>: <text>"; the program prints them after "failed: " and ends with 1."""
+
+
+def before_replace(table: str, new: Path, source: list[Path]) -> dict[str, str]:
+    """The answer of every rule by the name of its file without ".py"."""
+
+
+def after_build(db: duckdb.DuckDBPyConnection) -> dict[str, list[str]]:
+    """The texts of every rule by the name of its file without ".py"."""
+
+
+def main(arguments: list[str] | None = None) -> int:
+    """`python ops/runs/find_rules.py check_pull_request|list [--root <folder>]`: runs or prints the rules."""
+
+
+def pull_request() -> int:
+    """The step of the check: what check_pull_request finds and the list of rules, in the summary. 1 when it is red."""
+
+
+def one_answer(table: str, new: Path, source: list[Path]) -> str:
+    """The answers of before_replace as one: "yes", "yes: <notes joined by '; '>" or "no: <file>: <reason>"."""
+
+
+def connect() -> duckdb.DuckDBPyConnection:
+    """The tables of the store, for reading only."""
+
+
+def end(result: dict[str, str]) -> None:
+    """After a build: the texts of after_build stand in the summary of the run, under the name of the file."""
+
+--- ops/proof/dimensions/unmatched.py
+"""Scenario check of DIM-008: a code that no shared list knows keeps its values, is marked and is counted per source.
+
+Written by the architect before the code.
+
+gold.dim_breakdown_member (warehouse/models/gold/poc_dim_breakdown_member.sql) keeps its rows, keys and columns and gets
+two columns at its end:
+
+    is_matched   boolean  only for a code of a dimension that a map promotes (promoted_to is set): false when the
+                          map has no row for the code, or one with match_type 'unmapped'; else true. Empty for all
+                          other codes
+    is_inferred  boolean  true while the source gives no name for the code (label is empty): the row is a placeholder.
+                          When the name comes, the row gets it, with the same member_sk
+
+No full build and no step for the stored table is needed: the plan of a build sees that the code of this one model
+changed and makes its table anew from the stored build stages (full_refresh_models in warehouse/changed.py). So the
+settings of the model stay as they are. The check begins with a table of before that has rows and lacks the columns.
+
+unmatched_code.sql makes the table meta.unmatched_code (schema='meta' in its config), a report and not a dimension: one
+row per source of ref('poc_dim_source') without the special ones, and per kind 'age', 'area' and 'sex', also when there
+is nothing to count. Columns:
+
+    source_system, kind
+    not_matched  number of different codes: for age and sex those of dim_breakdown_member with is_matched false and
+                 promoted_to = kind, whatever their block; for area the source_code of ref('poc_map_geography') that are
+                 not matched
+    codes        these codes in the order of the alphabet, joined by ', ', the first 20; empty when there is none
+
+The description file has table_type report and rows_at_most.
+
+warehouse/dimension_rules/unmatched.py has after_build(db). It reads meta.unmatched_code and returns one text per source
+with something to count, in the order of the sources, the kinds in the order of the alphabet:
+
+    ilostat: 3 not matched (age: AGE_X, AGE_Y; area: ZZ9)
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+from ops.proof.cases import Cases
+from ops.proof.observations import HOLDER, observation, put_observations
+from ops.proof.product import Product, described, key, report, tables
+from ops.proof.store import ProofError, Store
+
+FOLDER = "warehouse/models/gold/dimensions"
+MEMBERS = "warehouse/models/gold/poc_dim_breakdown_member.sql"
+RULE = "warehouse/dimension_rules/unmatched.py"
+PROVES = [MEMBERS, f"{FOLDER}/unmatched_code.sql", f"{FOLDER}/_unmatched_code.yml", RULE]
+STORE = "ops.proof.store"  # the runner of the proofs starts it once for all
+TABLE = "meta.unmatched_code"
+OLD = """member_sk source_system dataset_key block_id slot dimension_id code label is_total promoted_to conformed_key
+    match_type gold_block""".split()  # noqa: SIM905 - the names as the model lists them
+MAP = [
+    ("ilostat", "age", "AGE_15-24", "Y15-24", "exact"),
+    ("ilostat", "age", "AGE_OLD", None, "unmapped"),
+    ("ilostat", "age", "AGE_16-24", "Y15-24", "narrower"),
+    ("eurostat", "age", "Y15-24", "Y15-24", "exact"),
+]
+AREAS = [("eurostat", "PL", True), ("eurostat", "PLX99", False), ("eurostat", "PLX98", False), ("ilostat", "POL", True)]
+SOURCES = [("ilostat", False), ("eurostat", False), ("nbp", False), ("_U", True)]
+
+
+def seen(code: str, name: str | None = None, block: str = "work", value: float = 1.0) -> dict[str, Any]:
+    """A value of ilostat for one group of age, and the name of the group when the source gives one."""
+    label = None if name is None else f'{{"age": "{name}"}}'
+    texts = {"breakdown_json": f'{{"age": "{code}", "job": "J1"}}', "breakdown_label_json": label}
+    return observation("ilostat", block_id=block, is_total=False, value=value, **texts)
+
+
+class Lists:
+    def __init__(self, store: Store) -> None:
+        self.store = store
+        names = ("source_system", "source_dimension", "source_code", "age_key", "match_type")
+        store.put("gold_stage.map_age", [dict(zip(names, row, strict=True)) for row in MAP])
+        sex = {"source_system": "none", "source_dimension": "sex", "source_code": "F", "sex_key": "F"}
+        store.put("gold_stage.map_sex", [{**sex, "match_type": "exact"}])
+        store.put("gold.dim_source", [{"source_system": name, "is_special": special} for name, special in SOURCES])
+        store.put(
+            "gold_stage.map_geography",
+            [
+                {"source_system": source, "source_code": code, "geography_key": "PL" if ok else "_X", "matched": ok}
+                for source, code, ok in AREAS
+            ],
+        )
+
+    def of_before(self) -> None:
+        """The stored table before this issue: rows, and none of the new columns."""
+        row = {**dict.fromkeys(OLD, "before"), "member_sk": 1, "slot": 1, "is_total": False, "gold_block": HOLDER}
+        self.store.put("gold.dim_breakdown_member", [row])
+
+    def build(self, *rows: dict[str, Any], **planned: Any) -> None:
+        beside = observation(
+            "eurostat", block_id="LFSA", breakdown_json='{"age": "Y15-24"}', breakdown_label_json='{"age": "15-24"}'
+        )
+        waiting = put_observations(self.store, [*rows, beside, observation("nbp", block_id="gold")])
+        models = ["poc_dim_series", "poc_dim_breakdown", "poc_dim_breakdown_member"]
+        tables(self.store, *models, waiting_blocks=waiting, **planned)
+        if (root() / FOLDER / "unmatched_code.sql").exists():
+            tables(self.store, "unmatched_code")
+
+    def member(self, code: str, block: str = "work") -> dict[str, Any]:
+        rows = [
+            row
+            for row in self.store.rows("gold.dim_breakdown_member")
+            if (row["code"], row["block_id"]) == (code, block)
+        ]
+        if len(rows) != 1:
+            raise ProofError(f"{len(rows)} rows for {code}")
+        return rows[0]
+
+    def mark(self, code: str) -> str:
+        found = self.member(code)
+        if "is_matched" not in found:
+            raise ProofError("no column is_matched")
+        return {True: "matched", False: "not matched", None: "no shared list"}[found["is_matched"]]
+
+    def counted(self, source: str, kind: str | None = None) -> str:
+        if not self.store.exists(TABLE):
+            raise ProofError(f"no table {TABLE}")
+        rows = [r for r in self.store.rows(TABLE) if r["source_system"] == source and kind in (None, r["kind"])]
+        return str(sum(row["not_matched"] for row in rows)) if rows else "nothing"
+
+    def kept(self, code: str, value: float) -> str:
+        """The value of a code is in the block and in the series, and its combination names the missing group."""
+        values = [
+            row["value"] for row in self.store.rows("gold_stage.build_nbp_prices") if code in row["breakdown_json"]
+        ]
+        series = [row for row in self.store.rows("gold.dim_series") if code in row["series_key"]]
+        slots = [
+            row
+            for row in self.store.rows("gold.dim_breakdown")
+            if code in (row["slot_1_code"], row["slot_2_code"]) and row["age_key"] == "_X"
+        ]
+        kept = values == [value] and len(series) == 1 and len(slots) == 1 and self.mark(code) == "not matched"
+        return "value kept" if kept else "value lost or not marked"
+
+
+def root() -> Any:
+    from ops.proof import store as stores
+
+    return stores.ROOT
+
+
+def marked(row: dict[str, Any]) -> bool:
+    """A member has the mark of a placeholder, and that of a match when its dimension is a shared one."""
+    return row.get("is_inferred") is not None and (row.get("is_matched") is None) == (row["promoted_to"] is None)
+
+
+def main() -> int:
+    cases = Cases()
+    with Store() as store, Product() as product:
+        lists = Lists(store)
+        lists.of_before()
+        models = ["poc_dim_series", "poc_dim_breakdown", "poc_dim_breakdown_member"]
+        first = [seen("AGE_X", value=17.5), seen("AGE_15-24", "15 to 24"), seen("AGE_16-24", "16 to 24")]
+        lists.build(*first, full_refresh_models=models, changed_blocks=[])
+        cases.same(
+            "S-DIM-008-1",
+            "ilostat, code AGE_X",
+            found=lambda: f"{lists.kept('AGE_X', 17.5)}, ilostat: {lists.counted('ilostat')} not matched",
+            expected="value kept, ilostat: 1 not matched",
+        )
+        for code, result in [("AGE_15-24", "matched"), ("AGE_16-24", "matched"), ("J1", "no shared list")]:
+            cases.same("S-DIM-008-1", f"the mark of {code}", found=lambda c=code: lists.mark(c), expected=result)
+        cases.same("S-DIM-008-3", "nbp", found=lambda: lists.counted("nbp"), expected="0")
+        cases.same(
+            "S-DIM-008-3",
+            "every source has three rows, the special one none",
+            found=lambda: sorted(
+                (r["source_system"], r["kind"], r["not_matched"], r["codes"]) for r in store.rows(TABLE)
+            ),
+            expected=[
+                ("eurostat", "age", 0, None),
+                ("eurostat", "area", 2, "PLX98, PLX99"),
+                ("eurostat", "sex", 0, None),
+                ("ilostat", "age", 1, "AGE_X"),
+                ("ilostat", "area", 0, None),
+                ("ilostat", "sex", 0, None),
+                ("nbp", "age", 0, None),
+                ("nbp", "area", 0, None),
+                ("nbp", "sex", 0, None),
+            ],
+        )
+        before = lists.member("AGE_X")
+        lists.build(
+            seen("AGE_X", "15 to 29", value=17.5),
+            seen("AGE_X", block="other"),
+            seen("AGE_OLD", "of old"),
+            seen("AGE_15-24", "15 to 24"),
+            changed_blocks=[HOLDER],  # as on the next days: only the rows of this block are replaced
+        )
+
+        def named() -> str:
+            after = lists.member("AGE_X")
+            same = (
+                after["member_sk"]
+                == before["member_sk"]
+                == key("breakdown_member", "ilostat", "ilostat:work", "age", "AGE_X")
+            )
+            if (before["is_inferred"], after["is_inferred"]) != (True, False) or before["label"] is not None:
+                return "it was no placeholder"
+            return f'{"same key" if same else "another key"}, name "{after["label"]}"'
+
+        cases.same("S-DIM-008-2", "AGE_X = 15 to 29", found=named, expected='same key, name "15 to 29"')
+        cases.same(
+            "S-DIM-008-2",
+            "a name in one block names no code of another, and a code is counted once",
+            found=lambda: (lists.member("AGE_X", "other")["is_inferred"], lists.counted("ilostat", "age")),
+            expected=(True, "2"),
+        )
+        cases.same(
+            "S-DIM-008-4",
+            "table of before, then one block",
+            found=lambda: (
+                f"{sum(not marked(row) for row in store.rows('gold.dim_breakdown_member'))} members without a mark"
+            ),
+            expected="0 members without a mark",
+        )
+        cases.same(
+            "S-DIM-008-1",
+            "a code that the map gives up",
+            found=lambda: lists.mark("AGE_OLD"),
+            expected="not matched",
+        )
+        cases.same(
+            "S-DIM-008-1",
+            "the columns",
+            found=lambda: list(lists.member("AGE_X")),
+            expected=[*OLD, "is_matched", "is_inferred"],
+        )
+        names = ("source_system", "kind", "not_matched", "codes")
+        counts = [
+            ("ilostat", "area", 1, "ZZ9"),
+            ("ilostat", "age", 2, "AGE_X, AGE_Y"),
+            ("nbp", "age", 0, None),
+            ("eurostat", "sex", 1, "Q"),
+        ]
+        cases.same(
+            "S-DIM-008-1",
+            "the report after the build",
+            found=lambda: report(RULE, meta__unmatched_code=[dict(zip(names, row, strict=True)) for row in counts]),
+            expected=["eurostat: 1 not matched (sex: Q)", "ilostat: 3 not matched (age: AGE_X, AGE_Y; area: ZZ9)"],
+        )
+        cases.same(
+            "S-DIM-008-3",
+            "nothing to report",
+            found=lambda: report(RULE, meta__unmatched_code=[dict(zip(names, counts[2], strict=True), codes="")]),
+            expected=[],
+        )
+        cases.same(
+            "S-DIM-008-3",
+            "the description file",
+            found=lambda: described(product, "unmatched_code", "report", names, [], 3 * 200),
+            expected="complete",
+        )
+    return cases.end()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+
+
+# Lists of the product
+The columns and the first row of the lists that the issue and its checks name. The checks use the same columns.
+
+--- warehouse/seed_rows/map_age/_shared.csv
+source_system,source_dimension,source_code,age_key,match_type,evidence
+
+--- warehouse/seed_rows/map_sex/_shared.csv
+source_system,source_dimension,source_code,sex_key,match_type,evidence
+
+--- warehouse/seed_rows/source/_shared.csv
+source_key,register_id,name_pl,name_en,publisher,family,block_kind,provider_type,licence_key,url
+eurostat,GL-001,Eurostat,Eurostat,European Commission,cube,dataset,international-public,eurostat_reuse,https://ec.europa.eu/eurostat/web/user-guides/data-browser/api-data-access/api-introduction
+--- warehouse/seeds/age.csv
+age_key,name_en,name_pl,age_from,age_to,age_unit,sort
+_T,all ages,ogółem,,,,1
+--- warehouse/seeds/dimension.csv
+dimension_key,name_en,name_pl,kind,standard
+geography,Geography,Geografia,conformed,TERYT/NUTS
+--- warehouse/seeds/sex.csv
+sex_key,name_en,name_pl,sort
+_T,total,ogółem,1

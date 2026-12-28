@@ -1,0 +1,477 @@
+You change a product exactly as one issue says. You write files and do nothing else; scripts test them.
+
+- The goal says what has to be true afterwards. The scenarios are examples of it: make the goal true for every input, not only for the examples.
+- The files under `proof` hold the scenarios as a program. Your code has to pass them. You cannot change them.
+- A file under `.assembly/agreed/` holds the names of the file with the rest of its path. When you write that file, offer exactly these names, with these inputs and answers. When another issue writes it, rely on them: the file may not exist yet.
+- Do only what the issue asks. Add no option, no file and no package it does not name.
+- Keep everything of an existing file that the issue does not change, with its comments.
+
+Answer with plain text and nothing around it. Before each file you write stands one line with three @ signs and its path, then the whole text of the file as it shall be, exactly as it is saved: no backticks around it and nothing escaped. The answer ends with the line `@@@ end`.
+
+@@@ path/of/a/file.py
+"""The whole text of the file."""
+@@@ path/of/another.ts
+export const one = 1;
+@@@ end
+
+A long file is answered by its changes. The part "Files" of the issue names the long ones. In their place stand, for each change a part `find` with the lines that go, copied exactly from the file, and a part `replace` with the lines that come. Copy enough lines that they stand only once in the file. To insert, find the line before the place and repeat it in `replace`. A `replace` without lines deletes.
+
+@@@ path/of/a/long/file.py find
+def total(rows: list[int]) -> int:
+    return 0
+@@@ replace
+def total(rows: list[int]) -> int:
+    """The sum of the rows."""
+    return sum(rows)
+@@@ end
+
+Every new file needs its part. A file that is right as it stands is left out: send only what you change. If the issue cannot be done as it is written, answer only with the line `@@@ cannotDo` and the reason under it.
+
+# The product
+zohelo-data fetches public data about Poland, keeps the original files, cleans them and publishes tables. Python 3.12, DuckDB, dbt.
+
+Layers in order, each reads only the one before it: Landing (original files), Bronze (tables as published), Silver (clean tables), Gold (facts and dimensions), Published (files for websites).
+
+- `ingestion/`: sources, fetching, loading. `ingestion/register/<id>.yaml`: one file per source, read only through `ingestion/common/register.py`.
+- `warehouse/`: Silver and Gold. `portal/`: the website of the data. `ops/`: checks and care. `docs/`: how it works.
+- A proof under `ops/proof/` holds the scenarios. It is written by the architect and may not be changed.
+
+# Code rules
+- Only the files the issue names. No new package.
+- Every module starts with a docstring that says what it does. Every function has type hints on all parameters and on the result, and a docstring of one line when other modules may call it. Write what a container holds: `dict[str, Any]`, never a bare `dict`; `errors: list[str] = []`.
+- `.get()` may give nothing. Check a value first, for example `if not isinstance(days, int) or days < 1:`, and use it only after that; never `int(entry.get(...))`. After a check elsewhere read it as `entry["key"]`.
+- All imports stand at the top of the module, never inside a function.
+- Lines up to 120 characters, double quotes, imports sorted by module name. The order of a module: its docstring, `from __future__ import annotations`, the other imports, constants, functions. The docstring and the comments of an existing file stay, unless they are no longer true.
+- A function stays under 40 lines, has at most 5 parameters (more only where the agreed names or the check say so) and at most 8 `if`, `for`, `while` or `except` in it, and does one thing. Plan the helper functions before you write; `main` only reads the options and calls one function for each command. A value someone may want to adjust stands at the top of the module with a name.
+- Read YAML with `yaml.safe_load`, files with `encoding="utf-8"`. Never catch an error without naming it, and never write `except Exception`: name what can happen there, for example `except (OSError, ValueError, ClientError) as fault:`. Never hide a fault.
+- JSON is made only by `json.dumps(value, separators=(",", ":"))`, never by hand and never by printing a dict.
+- A new command starts with `argparse`; look at `main` of `ops/source_status.py` for how.
+- A `.tsx` file never imports `React` only to write JSX (`"jsx": "react-jsx"`), and there is no name `JSX`: leave the result type of a component away, `export default function Waiting({ what }: { what: string }) {`. Every import, name and parameter is used. The router is the package `react-router`; there is no `react-router-dom`.
+- A SQL file holds lines of at most 120 characters: break a long line after a comma.
+- Where an example gives the exact words of a message or the order of its parts, write exactly these.
+- No commented-out code, no unused import, no option nobody asked for.
+- A document says in plain words what is true now. Change only the part the issue is about.
+
+# What the outside looks like in a test
+- GitHub is asked only with the package `requests`, storage only with a client of `ingestion/common/r2.py` (`s3()`, `catalog()`). The tests answer these two; anything else, such as `urllib`, gets no answer. A refusal is raised with `response.raise_for_status()`, never turned into an empty list.
+- Two buckets: original files (`01_landing/`) are in `os.environ["STORAGE_LANDING_BUCKET_NAME"]`, everything else in `STORAGE_LAKEHOUSE_BUCKET_NAME`. A listing of the wrong one is empty, without an error.
+- dbt reads a macro twice. While it only reads the project, `config.get(...)` and `graph` are empty, so whatever needs them stands inside `{% if execute %}`. In a macro only `modules.re`, `modules.datetime`, `modules.pytz` and `modules.itertools` exist: no file can be opened there, a query such as `select file from glob('...')` finds one.
+- DuckDB: `db.execute(sql).fetchall()`. Rows have no order without `order by`.
+- A program that adds to a kept file may see the same record twice; the second time changes nothing.
+- `ingestion/common/workers.py`: an item is a name (a text), never a dict. The function that runs in the worker stands at the top of its module and gets the rows by `functools.partial(function, {name: row, ...})`; `ingestion/to_bronze/gus_dbw/entities.py` shows it.
+- A name that a check prints is the one in the rows given to the test. Read the lists through the root or the arguments the test gives, never from the repository.
+- A fault is never caught to give a good answer: when a query breaks or a file cannot be read, the program stops or answers "no" with the reason. "yes" means that the rule was really asked.
+
+# Issue
+
+## Goal
+A search on every page finds sources, tables, columns, dimensions and KPIs in Polish and English, also by part of a word, with filters and the number of results. Approved picture: screens/search.png.
+
+## Module
+Catalogue and origin
+
+## Feature
+Search
+
+## Requirements
+- CAT-01
+
+## Files to change
+- none
+
+## New files
+- portal/app/src/catalogue/search/page.tsx
+- portal/app/src/catalogue/search/find.ts
+- portal/app/proof/catalogue/search.mjs
+- portal/app/src/catalogue/speed.yaml
+
+## Started by
+- portal/app/src/shell/pages.ts
+
+## Files to remove
+- none
+
+## Divide
+- none
+
+## Read
+- portal/app/src/shell/pages.ts
+- portal/app/functions/api/catalogue.js
+
+## Uses
+- tool: typescript
+- package: react
+
+## Scenarios
+- S-CAT-006-1 | Given the word "bezrob" | When it is typed | Then KPIs, tables and columns about unemployment are shown, KPIs first, with the count | Example bezrob => "14 results", first: Stopa bezrobocia rejestrowanego
+- S-CAT-006-2 | Given the word "stopa" without Polish letters missing, and "zadluzenie" without them | When they are typed | Then both find the entries with Polish letters | Example zadluzenie => finds "zadłużenie"
+- S-CAT-006-3 | Given the filters kind = table and layer = Gold | When they are chosen | Then only those are shown and the count changes | Example Gold tables => "51 results"
+- S-CAT-006-4 | Given a word that nothing has | When it is typed | Then it says 0 results and what to try | Example qqqq => "0 results. Try a shorter word or fewer filters."
+- S-CAT-006-5 | Given the list cannot be loaded | When the page opens | Then it says so and offers to try again | Example 503 => "The list could not be loaded." and "Try again"
+- S-CAT-006-6 | Given the search with the full list | When it is asked 100 times on a line of 50 Mbit/s | Then the 95th answer comes within 2 seconds, and its address is in speed.yaml so that it is measured every week | Example 100 searches => 95th: 2 s or less
+
+## Severity
+none
+
+## Blocked by
+- #4096
+- #4007
+- #4375
+
+# Files
+You write: portal/app/src/catalogue/search/page.tsx, portal/app/src/catalogue/search/find.ts, portal/app/src/catalogue/speed.yaml. Already written by the architect, not by you: portal/app/proof/catalogue/search.mjs.
+
+--- portal/app/src/shell/pages.ts
+/**
+ * Discovers and exports portal pages from the folder structure and home workspace.
+ */
+import type { ComponentType } from "react";
+import Home from "@/pages/Home";
+
+export interface PageInfo {
+  address: string;
+  name: string;
+  menu?: number;
+}
+
+interface RawModule {
+  page?: PageInfo;
+  default?: ComponentType;
+}
+
+export interface Page extends PageInfo {
+  folder: string;
+  Component: ComponentType;
+}
+
+const globModules = import.meta.glob<RawModule>("../**/page.tsx", { eager: true });
+
+const homePage: Page = {
+  address: "/sql",
+  name: "SQL",
+  menu: 4,
+  folder: "pages",
+  Component: Home,
+};
+
+const allRawPages: Page[] = [homePage];
+
+for (const [path, mod] of Object.entries(globModules)) {
+  if (!mod.page || !mod.default) {
+    continue;
+  }
+  const parts = path.split("/");
+  parts.pop();
+  if (parts[0] === "..") {
+    parts.shift();
+  }
+  const folder = parts.join("/");
+  allRawPages.push({
+    address: mod.page.address,
+    name: mod.page.name,
+    menu: mod.page.menu,
+    folder,
+    Component: mod.default,
+  });
+}
+
+allRawPages.sort((a: Page, b: Page): number => a.folder.localeCompare(b.folder));
+
+const seenAddresses = new Map<string, string>();
+for (const p of allRawPages) {
+  if (seenAddresses.has(p.address)) {
+    const oldFolder = seenAddresses.get(p.address) ?? "";
+    throw new Error(`${p.address} in ${oldFolder} and in ${p.folder}`);
+  }
+  seenAddresses.set(p.address, p.folder);
+}
+
+allRawPages.sort((a: Page, b: Page): number => {
+  if (a.menu !== undefined && b.menu !== undefined) {
+    if (a.menu !== b.menu) {
+      return a.menu - b.menu;
+    }
+    return a.address.localeCompare(b.address);
+  }
+  if (a.menu !== undefined) {
+    return -1;
+  }
+  if (b.menu !== undefined) {
+    return 1;
+  }
+  return a.address.localeCompare(b.address);
+});
+
+export const pages: Page[] = allRawPages;
+
+export const mainPlaces: Page[] = pages.filter((p: Page): boolean => p.menu !== undefined).slice(0, 4);
+
+--- portal/app/functions/api/catalogue.js
+/**
+ * GET /api/catalogue (PORT-023): the light list of everything, the file 06_published/portal/v1/catalogue.json as it is
+ * (.assembly/agreed/warehouse/catalogue/light_file.py), behind the sign-in. Status 503 when it is missing or cannot be
+ * read. The search (CAT-006) and "made from and used for" (CAT-007) read it.
+ * @param {{ env: { LAKEHOUSE: R2Bucket } }} context @returns {Promise<Response>}
+ */
+export async function onRequestGet({ env }) {
+  try {
+    const object = await env.LAKEHOUSE.get("06_published/portal/v1/catalogue.json");
+    if (!object) {
+      return new Response(JSON.stringify({ error: "The list could not be read." }), {
+        status: 503,
+        headers: { "content-type": "application/json" },
+      });
+    }
+    return new Response(object.body, {
+      headers: {
+        "content-type": "application/json",
+        "cache-control": "no-store",
+      },
+    });
+  } catch (error) {
+    return new Response(JSON.stringify({ error: "The list could not be read." }), {
+      status: 503,
+      headers: { "content-type": "application/json" },
+    });
+  }
+}
+
+--- portal/app/proof/catalogue/search.mjs
+/*
+Scenario check of CAT-006: one search for everything.
+
+Written by the architect before the code. The parts:
+
+  src/catalogue/search/find.ts    the search itself, in memory, without the page:
+      Entry     an entry of /api/catalogue (.assembly/agreed/warehouse/catalogue/light_file.py)
+      KINDS     ["kpi", "measure", "table", "column", "dimension", "source"], the order of the results
+      find(entries, text, { kind, layer }) => Entry[]
+                Every word of the text stands in the name, name_en, name_pl or description, also as a part of a word. Large
+                and small letters are the same, a letter with a mark is the same as without: ł l, ą a, ż z. Without a
+                text every entry is found. kind is one of KINDS. layer is what stands before the first point in the name of
+                a table or column ("gold"); no other kind has one. Order: as in KINDS; within a kind first those with
+                every word in their names, then the others; else as they stand in the list.
+  src/catalogue/search/page.tsx   page = { address: "/search", name: "Search" }. It asks /api/catalogue once.
+      address   /search?q=bezrob&kind=table&layer=gold is what is typed and chosen. It changes with every letter, without a
+                new step for the button Back; an empty part is left out. The field keeps its text itself, because the router is late and letters
+                typed fast would be lost.
+      field     type="search", named "Find a measure, table or source"; with a text a button "Clear" beside it.
+      number    role="status": "14 results", "1 result", "1,234 results", "0 results. Try a shorter word or fewer filters."
+      kinds     role="group" named "Kind", one button per kind: "All 14", "KPIs 2", "Measures 3", "Tables 4", "Columns 4",
+                "Dimensions 1", "Sources 1". The numbers follow the text and the layer. The chosen one has
+                aria-pressed="true". A kind without results is left out, but not the chosen one.
+      layer     a list to choose from, named "Layer": All layers, Gold, Gold stage, Silver, Bronze, Meta.
+      results   a list named "Results", 50 at first, a button "Show more" adds 50. Each has the word of its kind (KPI, Measure,
+                Table, Column, Dimension, Source), its title, a line about it, and StateMark when it has a state
+                ("on hold", "waiting" and "ended" are hold):
+                  KPI, measure   name_pl, else name_en, else name      line: name_en, unit
+                  table          name with its layer                   line: "One row is " and row, else description
+                  column         the last part of the name             line: "In gold.x"
+                  dimension      as a KPI                              line: name
+                  source         as a KPI                              line: publisher
+                The title is a link when `pages` of shell/pages.ts has a page for its address (matchPath of react-router):
+                /explorer/m/<name>, /table/<name with layer> (a column: its table), /source/<name>. Else it is only text.
+      waiting   Waiting; not loaded: Message with "The list could not be loaded.", the details "HTTP 503" and "Try again".
+  src/catalogue/speed.yaml        the address that PORT-016 measures every week and the files of the lakehouse behind it:
+                - address: /search?q=bezrob
+                  files: [06_published/portal/v1/catalogue.json]
+*/
+import { readFileSync } from "node:fs";
+import { gzipSync } from "node:zlib";
+import { join } from "node:path";
+import { APP, Cases, cutOff, mount, once, plain } from "../browser.mjs";
+
+const PROVES = ["portal/app/src/catalogue/search/*", "portal/app/src/catalogue/speed.yaml"];
+
+const RATE = { kind: "kpi", name: "unemployment_rate", name_en: "Registered unemployment rate", name_pl: "Stopa bezrobocia rejestrowanego", unit: "%", state: "good" };
+const many = (count, make) => Array.from({ length: count }, (_, i) => make(i + 1));
+const table = (name, more = {}) => ({ kind: "table", name, name_en: name, name_pl: name, state: "good", ...more });
+const column = (name, more = {}) => ({ kind: "column", name, table: name.split(".").slice(0, 2).join("."), name_en: name.split(".").pop(), name_pl: name.split(".").pop(), ...more });
+
+// 14 entries about unemployment, the KPIs not first; 51 tables of Gold.
+const LIST = [
+  { kind: "source", name: "mrpips", name_en: "Unemployment (MRPiPS)", name_pl: "Bezrobocie (MRPiPS)", publisher: "Ministry of Family", state: "late" },
+  column("bronze.mrpips.stopa_bezrobocia", { state: "late" }),
+  ...many(3, (i) => column(`silver.mrpips.bezrobotni_${i}`)),
+  { kind: "dimension", name: "labour_status", name_en: "Labour status", name_pl: "Status na rynku pracy", description: "Pracujący, bezrobotny, bierny" },
+  table("gold.fact_labour_market_monthly", { description: "Praca i bezrobocie", row: "one measure, area and month" }),
+  table("silver.mrpips", { description: "Bezrobocie w powiatach", state: "on hold" }),
+  table("gold_stage.bezrobocie"),
+  ...many(3, (i) => ({ kind: "measure", name: `gus:B${i}:pct`, name_en: `Unemployed ${i}`, name_pl: `Bezrobotni ${i}`, unit: "persons" })),
+  { kind: "kpi", name: "wages", name_en: "Wages", name_pl: "Płaca", description: "Bez osób bezrobotnych" },
+  RATE,
+  { kind: "kpi", name: "debt", name_en: "Public debt", name_pl: "Zadłużenie sektora publicznego", unit: "mln zł" },
+  { kind: "measure", name: "nbp:ref", name_en: "Reference rate" },
+  ...many(50, (i) => table(`gold.t${i}`)),
+  ...many(5, (i) => column(`gold.t1.c${i}`)),
+];
+
+const pagesOf = (...addresses) => `export const mainPlaces = []; export const pages = ${JSON.stringify(addresses.map((address) => ({ address, name: address, folder: "x" })))};`;
+const answers = (list) => (path) => path === "/api/catalogue" ? Response.json({ made: "2026-12-27T03:42:00Z", entries: list, steps: [] }) : undefined;
+const first = once(() => mount({ page: "src/catalogue/search/page.tsx", visit: "/search", answers: answers(LIST), standIns: { "shell/pages.ts": pagesOf("/table/:name", "/source/:name", "/explorer/m/:measure") } }));
+const visit = async (more = {}) => (await first()).again(more);
+const field = ({ page }) => page.getByRole("searchbox", { name: "Find a measure, table or source" });
+const number = async (screen, words) => {
+  await screen.page.getByRole("status").filter({ hasText: words }).waitFor().catch(() => undefined);
+  return plain(await screen.page.getByRole("status").last().innerText());
+};
+const results = ({ page }) => page.getByRole("list", { name: "Results" }).getByRole("listitem");
+const kind = ({ page }, name) => page.getByRole("group", { name: "Kind" }).getByRole("button", { name });
+const kinds = async ({ page }) => (await page.getByRole("group", { name: "Kind" }).getByRole("button").allInnerTexts()).map(plain);
+const type = async (text, more) => {
+  const screen = await visit(more);
+  await field(screen).pressSequentially(text);
+  return screen;
+};
+const search = once(() => type("bezrob"));
+
+const cases = new Cases();
+await cases.same("S-CAT-006-1", 'bezrob => "14 results", first: Stopa bezrobocia rejestrowanego', async () => {
+  const screen = await search();
+  const found = await number(screen, "14 results");
+  return `"${found}", first: ${plain(await results(screen).first().getByRole("link").innerText())}`;
+}, '"14 results", first: Stopa bezrobocia rejestrowanego');
+await cases.same("S-CAT-006-1", "KPIs first, then measures, tables, columns, dimensions, sources; a word in the name before one in the text", async () => {
+  const all = (await results(await search()).allInnerTexts()).map(plain);
+  return [all.map((text) => text.split(" ")[0]).join(" "), all[1].includes("Płaca"), all[5].includes("gold_stage.bezrobocie"), all[6].includes("gold.fact_labour_market_monthly")];
+}, ["KPI KPI Measure Measure Measure Table Table Table Column Column Column Column Dimension Source", true, true, true]);
+await cases.same("S-CAT-006-1", "a number for every kind", async () => {
+  const screen = await search();
+  return [await kinds(screen), await kind(screen, "All 14").getAttribute("aria-pressed")];
+}, [["All 14", "KPIs 2", "Measures 3", "Tables 3", "Columns 4", "Dimensions 1", "Sources 1"], "true"]);
+await cases.same("S-CAT-006-1", "what an entry says and where it leads", async () => {
+  const found = [];
+  for (const at of [0, 2, 5, 6, 7, 8, 12, 13]) {
+    const one = results(await search()).nth(at);
+    const link = one.getByRole("link");
+    found.push([plain(await one.innerText()), (await link.count()) ? decodeURIComponent(await link.getAttribute("href")) : ""]);
+  }
+  return found;
+}, [
+  ["KPI Stopa bezrobocia rejestrowanego Registered unemployment rate, % Good", "/explorer/m/unemployment_rate"],
+  ["Measure Bezrobotni 1 Unemployed 1, persons", "/explorer/m/gus:B1:pct"],
+  ["Table gold_stage.bezrobocie Good", "/table/gold_stage.bezrobocie"],
+  ["Table gold.fact_labour_market_monthly One row is one measure, area and month Good", "/table/gold.fact_labour_market_monthly"],
+  ["Table silver.mrpips Bezrobocie w powiatach On hold", "/table/silver.mrpips"],
+  ["Column stopa_bezrobocia In bronze.mrpips Late", "/table/bronze.mrpips"],
+  ["Dimension Status na rynku pracy labour_status", ""],
+  ["Source Bezrobocie (MRPiPS) Ministry of Family Late", "/source/mrpips"],
+]);
+await cases.same("S-CAT-006-1", "without a page for it a result is only text", async () => {
+  const screen = await mount({ page: "src/catalogue/search/page.tsx", visit: "/search?q=bezrob", answers: answers(LIST) });
+  return [await number(screen, "14 results"), await screen.page.getByRole("link").count()];
+}, ["14 results", 0]);
+await cases.same("S-CAT-006-1", "the address keeps the text, Clear takes it away, the list is asked for once", async () => {
+  const screen = await type("bezrob", { visit: "/search" });
+  await number(screen, "14 results");
+  const kept = new URL(screen.page.url()).search;
+  await screen.page.getByRole("button", { name: "Clear" }).click();
+  const all = await number(screen, `${LIST.length} results`);
+  return [kept, all, new URL(screen.page.url()).search, await field(screen).inputValue(), await screen.page.getByRole("button", { name: "Clear" }).count(), screen.requests.filter((r) => r === "/api/catalogue").length];
+}, ["?q=bezrob", `${LIST.length} results`, "", "", 0, 1]);
+await cases.same("S-CAT-006-1", "at most 50 at first, then 50 more; 360 x 740 without scrolling sideways", async () => {
+  const screen = await visit({ width: 360, height: 740 });
+  await number(screen, `${LIST.length} results`);
+  const before = await results(screen).count();
+  await screen.page.getByRole("button", { name: "Show more" }).click();
+  await results(screen).nth(50).waitFor();
+  return [before, await results(screen).count(), await screen.page.getByRole("button", { name: "Show more" }).count(), await cutOff(screen.page)];
+}, [50, LIST.length, 0, []]);
+
+const names = async (text, more) => {
+  const screen = await type(text, more);
+  await number(screen, /result/);
+  return (await results(screen).getByRole("link").allInnerTexts()).map(plain);
+};
+await cases.same("S-CAT-006-2", 'zadluzenie => finds "zadłużenie"', async () => `finds "${(await names("zadluzenie")).join().toLowerCase().split(" ")[0]}"`, 'finds "zadłużenie"');
+await cases.same("S-CAT-006-2", "stopa, ZADŁUŻENIE, two words, English", async () => [(await names("stopa")).length, await names("ZADŁUŻENIE"), await names("rejestr stopa"), await names("public DEBT")], [2, ["Zadłużenie sektora publicznego"], ["Stopa bezrobocia rejestrowanego"], ["Zadłużenie sektora publicznego"]]);
+await cases.same("S-CAT-006-2", "a KPI that has only one name, and 1 result", async () => {
+  const screen = await type("reference");
+  return [await number(screen, "1 result"), plain(await results(screen).innerText())];
+}, ["1 result", "Measure Reference rate Reference rate"]);
+
+await cases.same("S-CAT-006-3", 'Gold tables => "51 results"', async () => {
+  const screen = await visit();
+  const all = await number(screen, "results");
+  await kind(screen, /^Tables/).click();
+  const tables = await number(screen, "53 results");
+  await screen.page.getByLabel("Layer").selectOption({ label: "Gold" });
+  const gold = await number(screen, "51 results");
+  const shown = (await results(screen).allInnerTexts()).map(plain);
+  return [all, tables, `"${gold}"`, shown.every((text) => text.startsWith("Table gold.")), await kinds(screen), new URL(screen.page.url()).searchParams.toString()];
+}, [`${LIST.length} results`, "53 results", '"51 results"', true, ["All 56", "Tables 51", "Columns 5"], "kind=table&layer=gold"]);
+await cases.same("S-CAT-006-3", "an address with a choice opens with it", async () => {
+  const screen = await visit({ visit: "/search?q=bezrob&kind=table&layer=gold" });
+  const found = await number(screen, "1 result");
+  return [found, await field(screen).inputValue(), await kind(screen, "Tables 1").getAttribute("aria-pressed"), await screen.page.getByLabel("Layer").locator("option:checked").innerText()];
+}, ["1 result", "bezrob", "true", "Gold"]);
+await cases.same("S-CAT-006-3", "the layers that can be chosen, and a chosen kind without results stays", async () => {
+  const screen = await visit({ visit: "/search?kind=source&layer=silver" });
+  await number(screen, "0 results");
+  return [(await screen.page.getByLabel("Layer").locator("option").allInnerTexts()).map(plain), await kinds(screen)];
+}, [["All layers", "Gold", "Gold stage", "Silver", "Bronze", "Meta"], ["All 4", "Tables 1", "Columns 3", "Sources 0"]]);
+
+await cases.same("S-CAT-006-4", 'qqqq => "0 results. Try a shorter word or fewer filters."', async () => {
+  const screen = await type("qqqq");
+  return [`"${await number(screen, "0 results")}"`, await results(screen).count()];
+}, ['"0 results. Try a shorter word or fewer filters."', 0]);
+
+await cases.same("S-CAT-006-5", '503 => "The list could not be loaded." and "Try again"', async () => {
+  let broken = true;
+  const screen = await visit({ visit: "/search?q=bezrob", answers: (path) => (path === "/api/catalogue" && broken ? new Response("no", { status: 503 }) : answers(LIST)(path)) });
+  const alert = screen.page.getByRole("alert");
+  await alert.waitFor();
+  const text = plain(await alert.innerText());
+  const said = ["The list could not be loaded.", "Try again"].filter((w) => text.includes(w)).map((w) => `"${w}"`).join(" and ");
+  const details = plain(await alert.textContent()).includes("HTTP 503");
+  broken = false;
+  await screen.page.getByRole("button", { name: "Try again" }).click();
+  return [said, details, await number(screen, "14 results"), await alert.count()];
+}, ['"The list could not be loaded." and "Try again"', true, "14 results", 0]);
+
+await cases.same("S-CAT-006-6", "100 searches => 95th: 2 s or less", async () => {
+  const words = many(100, (i) => `word${i}x`);
+  const full = many(15000, (i) => column(`gold.big${i % 60}.c${i}`, { description: `${words[i % 100]} ${"meaning of the column ".repeat(4)}${i * 7919}` }));
+  const packed = gzipSync(JSON.stringify({ made: "2026-12-27T03:42:00Z", entries: full, steps: [] }));
+  const list = (path) => (path === "/api/catalogue" ? new Response(packed, { headers: { "content-type": "text/plain", "content-encoding": "gzip" } }) : undefined);
+  const screen = await visit({ answers: list });
+  await number(screen, "15,000 results");
+  const line = await screen.context.newCDPSession(screen.page);
+  await line.send("Network.enable");
+  await line.send("Network.emulateNetworkConditions", { offline: false, latency: 20, downloadThroughput: 50e6 / 8, uploadThroughput: 50e6 / 8 });
+  const times = [];
+  for (const [i, word] of words.entries()) {
+    const start = performance.now();
+    // Every fifth opens the page with the word, the others are asked on the open page.
+    if (i % 5 === 0) await screen.page.goto(`${screen.address}/search?q=${word}`);
+    else await field(screen).fill(word);
+    await screen.page.getByRole("list", { name: "Results" }).getByText(`c${i || 100}`, { exact: true }).waitFor();
+    if (plain(await screen.page.getByRole("status").innerText()) !== "150 results") return `${word}: ${await screen.text()}`.slice(0, 300);
+    times.push(performance.now() - start);
+  }
+  const slow = times.sort((a, b) => a - b)[94];
+  return `95th: ${slow <= 2000 ? "2 s or less" : `${(slow / 1000).toFixed(1)} s`}`;
+}, "95th: 2 s or less");
+await cases.same("S-CAT-006-6", "its address is in speed.yaml, with the file behind it", () => {
+  const lines = readFileSync(join(APP, "src/catalogue/speed.yaml"), "utf8").split("\n").map((l) => l.replace(/\s+#.*|^#.*/, "").trimEnd()).filter(Boolean);
+  const at = lines.findIndex((l) => /^- address: ["']?\/search\?q=bezrob["']?$/.test(l));
+  return [at >= 0, /^ {2}files: \[["']?06_published\/portal\/v1\/catalogue\.json["']?\]$/.test(lines[at + 1] ?? "")];
+}, [true, true]);
+await cases.end();
+
+
+# Lists of the product
+The columns and the first row of the lists that the issue and its checks name. The checks use the same columns.
+
+--- warehouse/seed_rows/kpi/_shared.csv
+kpi_key,name_en,name_pl,unit_key,subgroup_key,frequency_default,status,definition_en,definition_pl
+population,Population,Ludność,persons,population.stock.population,A,published,"Number of residents of the area; GUS counts residents on 31 December, Eurostat on 1 January, the World Bank at mid-year.","Liczba mieszkańców obszaru; GUS liczy ludność na 31 grudnia, Eurostat na 1 stycznia, Bank Światowy w połowie roku."
+--- warehouse/seed_rows/source/_shared.csv
+source_key,register_id,name_pl,name_en,publisher,family,block_kind,provider_type,licence_key,url
+eurostat,GL-001,Eurostat,Eurostat,European Commission,cube,dataset,international-public,eurostat_reuse,https://ec.europa.eu/eurostat/web/user-guides/data-browser/api-data-access/api-introduction
+--- warehouse/seed_rows/unit/_shared.csv
+unit_key,symbol,name_en,name_pl,is_rate,base_unit_key,factor,symbol_en
+persons,os.,persons,osoby,false,persons,1,persons
+--- warehouse/seeds/dimension.csv
+dimension_key,name_en,name_pl,kind,standard
+geography,Geography,Geografia,conformed,TERYT/NUTS

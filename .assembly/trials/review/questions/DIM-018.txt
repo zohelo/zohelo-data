@@ -1,0 +1,466 @@
+You change a product exactly as one issue says. You write files and do nothing else; scripts test them.
+
+- The goal says what has to be true afterwards. The scenarios are examples of it: make the goal true for every input, not only for the examples.
+- The files under `proof` hold the scenarios as a program. Your code has to pass them. You cannot change them.
+- A file under `.assembly/agreed/` holds the names of the file with the rest of its path. When you write that file, offer exactly these names, with these inputs and answers. When another issue writes it, rely on them: the file may not exist yet.
+- Do only what the issue asks. Add no option, no file and no package it does not name.
+- Keep everything of an existing file that the issue does not change, with its comments.
+
+Answer with plain text and nothing around it. Before each file you write stands one line with three @ signs and its path, then the whole text of the file as it shall be, exactly as it is saved: no backticks around it and nothing escaped. The answer ends with the line `@@@ end`.
+
+@@@ path/of/a/file.py
+"""The whole text of the file."""
+@@@ path/of/another.ts
+export const one = 1;
+@@@ end
+
+A long file is answered by its changes. The part "Files" of the issue names the long ones. In their place stand, for each change a part `find` with the lines that go, copied exactly from the file, and a part `replace` with the lines that come. Copy enough lines that they stand only once in the file. To insert, find the line before the place and repeat it in `replace`. A `replace` without lines deletes.
+
+@@@ path/of/a/long/file.py find
+def total(rows: list[int]) -> int:
+    return 0
+@@@ replace
+def total(rows: list[int]) -> int:
+    """The sum of the rows."""
+    return sum(rows)
+@@@ end
+
+Every new file needs its part. A file that is right as it stands is left out: send only what you change. If the issue cannot be done as it is written, answer only with the line `@@@ cannotDo` and the reason under it.
+
+# The product
+zohelo-data fetches public data about Poland, keeps the original files, cleans them and publishes tables. Python 3.12, DuckDB, dbt.
+
+Layers in order, each reads only the one before it: Landing (original files), Bronze (tables as published), Silver (clean tables), Gold (facts and dimensions), Published (files for websites).
+
+- `ingestion/`: sources, fetching, loading. `ingestion/register/<id>.yaml`: one file per source, read only through `ingestion/common/register.py`.
+- `warehouse/`: Silver and Gold. `portal/`: the website of the data. `ops/`: checks and care. `docs/`: how it works.
+- A proof under `ops/proof/` holds the scenarios. It is written by the architect and may not be changed.
+
+# Code rules
+- Only the files the issue names. No new package.
+- Every module starts with a docstring that says what it does. Every function has type hints on all parameters and on the result, and a docstring of one line when other modules may call it. Write what a container holds: `dict[str, Any]`, never a bare `dict`; `errors: list[str] = []`.
+- `.get()` may give nothing. Check a value first, for example `if not isinstance(days, int) or days < 1:`, and use it only after that; never `int(entry.get(...))`. After a check elsewhere read it as `entry["key"]`.
+- All imports stand at the top of the module, never inside a function.
+- Lines up to 120 characters, double quotes, imports sorted by module name. The order of a module: its docstring, `from __future__ import annotations`, the other imports, constants, functions. The docstring and the comments of an existing file stay, unless they are no longer true.
+- A function stays under 40 lines, has at most 5 parameters (more only where the agreed names or the check say so) and at most 8 `if`, `for`, `while` or `except` in it, and does one thing. Plan the helper functions before you write; `main` only reads the options and calls one function for each command. A value someone may want to adjust stands at the top of the module with a name.
+- Read YAML with `yaml.safe_load`, files with `encoding="utf-8"`. Never catch an error without naming it, and never write `except Exception`: name what can happen there, for example `except (OSError, ValueError, ClientError) as fault:`. Never hide a fault.
+- JSON is made only by `json.dumps(value, separators=(",", ":"))`, never by hand and never by printing a dict.
+- A new command starts with `argparse`; look at `main` of `ops/source_status.py` for how.
+- A `.tsx` file never imports `React` only to write JSX (`"jsx": "react-jsx"`), and there is no name `JSX`: leave the result type of a component away, `export default function Waiting({ what }: { what: string }) {`. Every import, name and parameter is used. The router is the package `react-router`; there is no `react-router-dom`.
+- A SQL file holds lines of at most 120 characters: break a long line after a comma.
+- Where an example gives the exact words of a message or the order of its parts, write exactly these.
+- No commented-out code, no unused import, no option nobody asked for.
+- A document says in plain words what is true now. Change only the part the issue is about.
+
+# What the outside looks like in a test
+- GitHub is asked only with the package `requests`, storage only with a client of `ingestion/common/r2.py` (`s3()`, `catalog()`). The tests answer these two; anything else, such as `urllib`, gets no answer. A refusal is raised with `response.raise_for_status()`, never turned into an empty list.
+- Two buckets: original files (`01_landing/`) are in `os.environ["STORAGE_LANDING_BUCKET_NAME"]`, everything else in `STORAGE_LAKEHOUSE_BUCKET_NAME`. A listing of the wrong one is empty, without an error.
+- dbt reads a macro twice. While it only reads the project, `config.get(...)` and `graph` are empty, so whatever needs them stands inside `{% if execute %}`. In a macro only `modules.re`, `modules.datetime`, `modules.pytz` and `modules.itertools` exist: no file can be opened there, a query such as `select file from glob('...')` finds one.
+- DuckDB: `db.execute(sql).fetchall()`. Rows have no order without `order by`.
+- A program that adds to a kept file may see the same record twice; the second time changes nothing.
+- `ingestion/common/workers.py`: an item is a name (a text), never a dict. The function that runs in the worker stands at the top of its module and gets the rows by `functools.partial(function, {name: row, ...})`; `ingestion/to_bronze/gus_dbw/entities.py` shows it.
+- A name that a check prints is the one in the rows given to the test. Read the lists through the root or the arguments the test gives, never from the repository.
+- A fault is never caught to give a good answer: when a query breaks or a file cannot be read, the program stops or answers "no" with the reason. "yes" means that the rule was really asked.
+
+# Issue
+
+## Goal
+These four lists belong to one source each and get the name of a list of that source. Their rows stay the same.
+
+## Module
+Shared dimensions
+
+## Feature
+Areas with official codes and validity
+
+## Requirements
+- MNT-01
+
+## Files to change
+- warehouse/models/gold/teryt_locality.sql
+- warehouse/models/gold/prng_object.sql
+- warehouse/models/gold/poc_dim_protected_area.sql
+- warehouse/models/gold/wody_polskie_apgw_planning_unit.sql
+
+## New files
+- ops/proof/dimensions/source_lists.py
+
+## Started by
+- none
+
+## Files to remove
+- none
+
+## Divide
+- none
+
+## Read
+- none
+
+## Uses
+- tool: python
+- tool: dbt
+- table: gold.*
+
+## Scenarios
+- S-DIM-018-1 | Given the four lists | When a build ends | Then they have their final names and the same rows | Example teryt_locality => dim_gus_teryt_locality | Example prng_object => dim_gugik_prng_object | Example protected area => dim_gdos_crfop_protected_area | Example planning unit => dim_wody_polskie_apgw_planning_unit
+- S-DIM-018-2 | Given the programs | When a script looks who reads the old names | Then nobody does; the settings and documents follow in SRC-012, SRC-013 and FACTS-032 | Example old names => 0 readers
+
+## Severity
+none
+
+## Blocked by
+- #4053
+- #3982
+
+# Files
+You write: warehouse/models/gold/teryt_locality.sql, warehouse/models/gold/prng_object.sql, warehouse/models/gold/poc_dim_protected_area.sql, warehouse/models/gold/wody_polskie_apgw_planning_unit.sql. Already written by the architect, not by you: ops/proof/dimensions/source_lists.py.
+
+--- warehouse/models/gold/teryt_locality.sql
+{{ config(alias='teryt_locality') }}
+{# Gold entity table (register source, playbook section 7; #1192): the localities of the TERYT SIMC catalogue,
+   official variant (register PLS-007), one row per SIMC record = simc_code, the register's own identifier (SYM), at
+   the newest catalogue state (silver.teryt_simc is latest-only). Attributes as the register publishes them: the name,
+   the RM locality type code (01 wieś, 96 miasto, 00 część miejscowości, ...; the WMRODZ names are not in Silver), the
+   MZ flag as has_common_name (GUS: "występowanie nazwy zwyczajowej (0-tak,1-nie)"; MZ = '1', false, on every
+   record of the 2026-01-01 state), the basic locality of a part (SYMPOD, null when the record is itself the basic
+   locality) and the record's state date; source_version is the Bronze version carried through silver.teryt_simc.
+   Areas by code, never by name: the record's gmina TERC code (WWPPGGR) and its powiat (WWPP) and voivodeship (WW)
+   prefixes, each mapped through poc_map_geography (source gus_teryt) to the TERC:<code> key of dim_geography; a code
+   TERYT TERC does not hold today stays '_X' with the code kept in gmina_terc_code. The TERC units themselves are the
+   Polish areas of dim_geography; the record counts per area are the build stage poc_build_gus_teryt. #}
+with simc as (select * from {{ ref('teryt_simc') }}),
+
+geo as (
+    select
+        source_code,
+        geography_key
+    from {{ ref('poc_map_geography') }}
+    where source_system = 'gus_teryt'
+)
+
+select
+    s.simc_code,
+    s.name_pl,
+    nullif(trim(s.locality_type_code), '') as locality_type_code,
+    s.has_common_name,
+    s.parent_simc_code,
+    s.gmina_terc_code,
+    coalesce(gm.geography_key, '_X') as gmina_key,
+    coalesce(pw.geography_key, '_X') as powiat_key,
+    coalesce(wo.geography_key, '_X') as voivodeship_key,
+    s.state_date,
+    s.catalogue_date,
+    s.source_version,
+    s.raw_sha256
+from simc as s
+left join geo as gm on s.gmina_terc_code = gm.source_code
+left join geo as pw on substr(s.gmina_terc_code, 1, 4) = pw.source_code
+left join geo as wo on substr(s.gmina_terc_code, 1, 2) = wo.source_code
+
+--- warehouse/models/gold/prng_object.sql
+{{ config(alias='prng_object') }}
+{# Gold entity table (register source, playbook section 7; #3531): one row per named object of the GUGiK state register
+   of geographical names (PRNG, register PL-ENV-002), national part, keyed by the register's own identifier prng_id (one
+   sequence over both parts), at the newest copy of each package (silver.prng_objects is latest-only): localities
+   (entity miejscowosci) and physiographic objects (entity obiekty_fizjograficzne). Every Silver attribute as published:
+   names and their forms, name status, category and kind, parent locality, SIMC id, source document, the territory names
+   and gmina codes as published, coordinates (text and the decimal main point), version and validity dates. Geographic
+   names are the register's content; it holds no data on persons.
+   Areas from the gmina codes the register publishes for the object's points (silver.prng_object_gminas: the main point,
+   or the start and end points of a linear object), the build stage's membership: a level gets a code only when every
+   published point agrees on it (a linear object whose ends lie in two gminas gets no gmina, possibly still one powiat);
+   a level without one agreeing code, and every level of an object without a gmina code (e.g. an area of the sea), is
+   '_Z'; gmina_count tells the two apart. Codes are mapped through poc_map_geography source gugik_prng (TERC keys of
+   dim_geography); a code the map does not hold stays '_X', with the code kept in gmina_code. #}
+with geo as (
+    select
+        source_code,
+        geography_key
+    from {{ ref('poc_map_geography') }}
+    where source_system = 'gugik_prng'
+),
+
+placed as (  -- one row per object with at least one published gmina code; a code only when all its points agree
+    select
+        prng_id,
+        case when count(distinct gmina_code) = 1 then min(gmina_code) end as gmina_code,
+        case when count(distinct powiat_code) = 1 then min(powiat_code) end as powiat_code,
+        case when count(distinct voivodeship_code) = 1 then min(voivodeship_code) end as voivodeship_code
+    from {{ ref('prng_object_gminas') }}
+    group by prng_id
+)
+
+select
+    o.prng_id,
+    o.entity,
+    o.iip_id,
+    o.name,
+    o.name_specific,
+    o.name_generic,
+    o.name_genitive,
+    o.name_adjective,
+    o.name_status,
+    o.object_category,
+    o.object_kind,
+    o.parent_locality_name,
+    o.parent_locality_prng_id,
+    o.additional_info,
+    o.external_system,
+    o.external_id,
+    o.simc_id,
+    o.source_document_title,
+    o.source_document_date,
+    o.source_document_publisher,
+    o.historical_name,
+    o.variant_name,
+    o.additional_name,
+    o.additional_name_language,
+    o.additional_name_latin,
+    o.endonym,
+    o.endonym_language,
+    o.endonym_latin,
+    o.exonym,
+    o.exonym_language,
+    o.exonym_latin,
+    o.representation_kind,
+    o.coordinates_wgs84,
+    o.coordinates_pl1992_xy,
+    o.latitude,
+    o.longitude,
+    o.voivodeship_names,
+    o.powiat_names,
+    o.gmina_names,
+    o.gmina_codes,
+    o.gmina_count,
+    p.gmina_code,
+    case when p.gmina_code is null then '_Z' else coalesce(gm.geography_key, '_X') end as gmina_key,
+    case when p.powiat_code is null then '_Z' else coalesce(pw.geography_key, '_X') end as powiat_key,
+    case when p.voivodeship_code is null then '_Z' else coalesce(wo.geography_key, '_X') end as voivodeship_key,
+    o.version_start_at,
+    o.version_at,
+    o.valid_from,
+    o.export_date,
+    o.source_version,
+    o.raw_sha256
+from {{ ref('prng_objects') }} as o
+left join placed as p on o.prng_id = p.prng_id
+left join geo as gm on p.gmina_code = gm.source_code
+left join geo as pw on p.powiat_code = pw.source_code
+left join geo as wo on p.voivodeship_code = wo.source_code
+
+--- warehouse/models/gold/poc_dim_protected_area.sql
+{{ config(alias='dim_protected_area') }}
+{# Gold dimension (Kimball target, docs/model.md; register source PL-ENV-017, #3662): one row per form of nature
+   protection of Poland from GDOŚ's Central Register of Nature Protection Forms (CRFOP), keyed by the form's INSPIRE
+   identifier as CRFOP publishes it (crfop_inspire_id, namespace PL.ZIPOP.1393), with the CRFOP id and, for Natura
+   2000 sites, the EU site code. Newest dane.gov.pl export of each form (silver.gdos_crfop_protected_areas is
+   latest-only). No areas: the export names no gmina, powiat or voivodeship and has no geometry (only the blocked WFS
+   has them), so no geography key. protected_area_sk = poc_sk('protected_area', inspire id) (D52). History: type 1 (the
+   newest export only) until P5 sets the SCD type of the entity dimensions; crfop_inspire_id stays the natural key, so a
+   second source of protected areas needs its own key rule first (P5), not rows in this table. #}
+select
+    {{ poc_sk('protected_area', ['inspire_id']) }} as protected_area_sk,
+    inspire_id as crfop_inspire_id,
+    fop_id as crfop_fop_id,
+    natura2000_site_code,
+    'gdos_crfop' as source_system,
+    form_group,
+    form_type,
+    name,
+    archiwalny_flag,
+    created_date,
+    area_ha,
+    supervisor,
+    natura2000_directive,
+    protection_plan,
+    conservation_tasks,
+    buffer_zone,
+    buffer_area_ha,
+    reserve_kind,
+    protection_type,
+    ecosystem_type,
+    documentation_site_kind,
+    ecological_site_kind,
+    legal_acts,
+    last_act_published_date,
+    source_version,
+    raw_sha256
+from {{ ref('gdos_crfop_protected_areas') }}
+
+--- warehouse/models/gold/wody_polskie_apgw_planning_unit.sql
+{{ config(alias='wody_polskie_apgw_planning_unit') }}
+{# Gold entity table (register source, playbook section 7; #3535): one row per planning unit of the Wody Polskie aPGW
+   database (register PL-ENV-013): river basin districts (RBD_MS_CD), water regions (RB_MS_CD) and the areas of the
+   regional water management boards (RZGW_MS_CD), keyed by plan_cycle x unit_kind x unit_code, from
+   silver.wody_polskie_apgw_planning_units (newest copy of each plan cycle's geodatabase). Every Silver attribute as
+   published: EU code, Polish and English name, parent district, the districts and water regions an RZGW covers as
+   published lists, competent authorities (offices) and the published area (km²; a district's area includes the part
+   outside Poland that the plan covers). These units are hydrographic, not administrative: no TERYT key. #}
+select
+    plan_cycle,
+    edition_date,
+    unit_kind,
+    unit_code,
+    eu_code,
+    name_pl,
+    name_en,
+    river_basin_district_code,
+    river_basin_district_codes,
+    water_region_codes,
+    competent_authority,
+    other_authorities,
+    area_km2,
+    source_version,
+    raw_sha256
+from {{ ref('wody_polskie_apgw_planning_units') }}
+
+--- ops/proof/dimensions/source_lists.py
+"""Scenario check of DIM-018: four lists that belong to one source each have the name of a list of that source.
+
+Written by the architect before the code. Only the name of the table changes (`alias` in the config of the model); the
+names of the files, the columns and the rows stay. New names in gold:
+
+    teryt_locality.sql                    dim_gus_teryt_locality
+    prng_object.sql                       dim_gugik_prng_object
+    poc_dim_protected_area.sql            dim_gdos_crfop_protected_area
+    wody_polskie_apgw_planning_unit.sql   dim_wody_polskie_apgw_planning_unit
+
+A reader of an old name is a program file (.sql or .py under warehouse, ingestion and ops) that reads gold.<old name>,
+or a model that still makes it. The texts and settings of a source that name its tables are no readers.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Iterable
+from datetime import date
+from hashlib import sha256
+import re
+from typing import Any
+
+from ops.proof.cases import Cases
+from ops.proof.geography import put_parents
+from ops.proof.product import tables
+from ops.proof.store import ROOT, Store
+
+GOLD = "warehouse/models/gold"
+PROVES = [
+    f"{GOLD}/teryt_locality.sql",
+    f"{GOLD}/prng_object.sql",
+    f"{GOLD}/poc_dim_protected_area.sql",
+    f"{GOLD}/wody_polskie_apgw_planning_unit.sql",
+]
+STORE = "ops.proof.store"  # the runner of the proofs starts it once for all
+# model: words of the case, old name, new name, digest of its two rows before the change
+LISTS = {
+    "teryt_locality": ("teryt_locality", "teryt_locality", "dim_gus_teryt_locality", "854692b4d7fe68d3"),
+    "prng_object": ("prng_object", "prng_object", "dim_gugik_prng_object", "f9287ebba3c790fa"),
+    "poc_dim_protected_area": (
+        "protected area",
+        "dim_protected_area",
+        "dim_gdos_crfop_protected_area",
+        "856107ab51da966d",
+    ),
+    "wody_polskie_apgw_planning_unit": (
+        "planning unit",
+        "wody_polskie_apgw_planning_unit",
+        "dim_wody_polskie_apgw_planning_unit",
+        "60536718a8bd9a23",
+    ),
+}
+WATER = """plan_cycle edition_date unit_kind unit_code eu_code name_pl name_en river_basin_district_code
+    river_basin_district_codes water_region_codes competent_authority other_authorities area_km2 source_version
+    raw_sha256"""
+NATURE = """inspire_id fop_id natura2000_site_code form_group form_type name archiwalny_flag created_date area_ha
+    supervisor natura2000_directive protection_plan conservation_tasks buffer_zone buffer_area_ha reserve_kind
+    protection_type ecosystem_type documentation_site_kind ecological_site_kind legal_acts last_act_published_date
+    source_version raw_sha256"""
+OBJECTS = """prng_id entity iip_id name name_specific name_generic name_genitive name_adjective name_status
+    object_category object_kind parent_locality_name parent_locality_prng_id additional_info external_system external_id
+    simc_id source_document_title source_document_date source_document_publisher historical_name variant_name
+    additional_name additional_name_language additional_name_latin endonym endonym_language endonym_latin exonym
+    exonym_language exonym_latin representation_kind coordinates_wgs84 coordinates_pl1992_xy latitude longitude
+    voivodeship_names powiat_names gmina_names gmina_codes gmina_count version_start_at version_at valid_from
+    export_date source_version raw_sha256"""
+
+
+def two(columns: str, **fields: Any) -> list[dict[str, Any]]:
+    """Two rows of a clean table: each column holds its name and the number of the row."""
+    return [{**{name: f"{name} {number}" for name in columns.split()}, **fields} for number in (1, 2)]
+
+
+def fill(store: Store) -> None:
+    """The clean tables behind the four lists."""
+    put_parents(store)
+    areas = [("1465011", "TERC:1465011"), ("1465", "TERC:1465"), ("14", "TERC:14")]
+    store.put(
+        "gold_stage.map_geography",
+        [
+            {"source_system": source, "source_code": code, "geography_key": key, "matched": True}
+            for source in ("gus_teryt", "gugik_prng")
+            for code, key in areas
+        ],
+    )
+    names = "simc_code name_pl locality_type_code parent_simc_code source_version raw_sha256"
+    places = two(names, has_common_name=False, state_date=date(2026, 1, 1), catalogue_date=date(2026, 1, 1))
+    codes = ("1465011", "9999999")
+    store.put("silver.teryt_simc", [{**row, "gmina_terc_code": code} for row, code in zip(places, codes, strict=True)])
+    store.put("silver.prng_objects", two(OBJECTS))
+    member = {"gmina_code": "1465011", "powiat_code": "1465", "voivodeship_code": "14"}
+    store.put("silver.prng_object_gminas", [{"prng_id": "prng_id 1", **member}])
+    store.put("silver.gdos_crfop_protected_areas", two(NATURE))
+    store.put("silver.wody_polskie_apgw_planning_units", two(WATER))
+
+
+def digest(rows: Iterable[dict[str, Any]]) -> str:
+    return sha256("\n".join(sorted(str(row) for row in rows)).encode()).hexdigest()[:16]
+
+
+def built(store: Store, model: str) -> str:
+    """The new name when the table has it and its two rows are those of before."""
+    _, old, new, before = LISTS[model]
+    tables(store, model)
+    if not store.exists(f"gold.{new}"):
+        return old if store.exists(f"gold.{old}") else "no table"
+    found = digest(store.rows(f"gold.{new}"))
+    return new + ("" if found == before else f" with other rows, {found}")
+
+
+def readers() -> str:
+    """The program files that read or make a table with an old name."""
+    found = []
+    files = [path for part in ("warehouse", "ingestion", "ops") for path in sorted((ROOT / part).rglob("*.*"))]
+    for path in files:
+        name = path.relative_to(ROOT).as_posix()
+        if path.suffix not in (".sql", ".py") or name.startswith(("ops/proof/", "warehouse/target/")):
+            continue
+        text = re.sub(r"\{#.*?#\}", "", path.read_text(encoding="utf-8"), flags=re.S)
+        for _, old, _, _ in LISTS.values():
+            if re.search(rf"\bgold\.{old}\b|alias\s*=\s*['\"]{old}['\"]", text):
+                found.append(f"{name} ({old})")
+    return f"{len(found)} readers" + (f": {', '.join(found)}" if found else "")
+
+
+def main() -> int:
+    cases = Cases()
+    with Store() as store:
+        fill(store)
+        for model, (words, _, new, _) in LISTS.items():
+            cases.same("S-DIM-018-1", words, found=lambda m=model: built(store, m), expected=new)
+    cases.same("S-DIM-018-2", "old names", found=readers, expected="0 readers")
+    return cases.end()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+
+
+# Lists of the product
+The columns and the first row of the lists that the issue and its checks name. The checks use the same columns.
+
+--- warehouse/seed_rows/source/_shared.csv
+source_key,register_id,name_pl,name_en,publisher,family,block_kind,provider_type,licence_key,url
+eurostat,GL-001,Eurostat,Eurostat,European Commission,cube,dataset,international-public,eurostat_reuse,https://ec.europa.eu/eurostat/web/user-guides/data-browser/api-data-access/api-introduction
+--- warehouse/seed_rows/unit/_shared.csv
+unit_key,symbol,name_en,name_pl,is_rate,base_unit_key,factor,symbol_en
+persons,os.,persons,osoby,false,persons,1,persons

@@ -1,0 +1,342 @@
+You change a product exactly as one issue says. You write files and do nothing else; scripts test them.
+
+- The goal says what has to be true afterwards. The scenarios are examples of it: make the goal true for every input, not only for the examples.
+- The files under `proof` hold the scenarios as a program. Your code has to pass them. You cannot change them.
+- A file under `.assembly/agreed/` holds the names of the file with the rest of its path. When you write that file, offer exactly these names, with these inputs and answers. When another issue writes it, rely on them: the file may not exist yet.
+- Do only what the issue asks. Add no option, no file and no package it does not name.
+- Keep everything of an existing file that the issue does not change, with its comments.
+
+Answer with plain text and nothing around it. Before each file you write stands one line with three @ signs and its path, then the whole text of the file as it shall be, exactly as it is saved: no backticks around it and nothing escaped. The answer ends with the line `@@@ end`.
+
+@@@ path/of/a/file.py
+"""The whole text of the file."""
+@@@ path/of/another.ts
+export const one = 1;
+@@@ end
+
+A long file is answered by its changes. The part "Files" of the issue names the long ones. In their place stand, for each change a part `find` with the lines that go, copied exactly from the file, and a part `replace` with the lines that come. Copy enough lines that they stand only once in the file. To insert, find the line before the place and repeat it in `replace`. A `replace` without lines deletes.
+
+@@@ path/of/a/long/file.py find
+def total(rows: list[int]) -> int:
+    return 0
+@@@ replace
+def total(rows: list[int]) -> int:
+    """The sum of the rows."""
+    return sum(rows)
+@@@ end
+
+Every new file needs its part. A file that is right as it stands is left out: send only what you change. If the issue cannot be done as it is written, answer only with the line `@@@ cannotDo` and the reason under it.
+
+# The product
+zohelo-data fetches public data about Poland, keeps the original files, cleans them and publishes tables. Python 3.12, DuckDB, dbt.
+
+Layers in order, each reads only the one before it: Landing (original files), Bronze (tables as published), Silver (clean tables), Gold (facts and dimensions), Published (files for websites).
+
+- `ingestion/`: sources, fetching, loading. `ingestion/register/<id>.yaml`: one file per source, read only through `ingestion/common/register.py`.
+- `warehouse/`: Silver and Gold. `portal/`: the website of the data. `ops/`: checks and care. `docs/`: how it works.
+- A proof under `ops/proof/` holds the scenarios. It is written by the architect and may not be changed.
+
+# Code rules
+- Only the files the issue names. No new package.
+- Every module starts with a docstring that says what it does. Every function has type hints on all parameters and on the result, and a docstring of one line when other modules may call it. Write what a container holds: `dict[str, Any]`, never a bare `dict`; `errors: list[str] = []`.
+- `.get()` may give nothing. Check a value first, for example `if not isinstance(days, int) or days < 1:`, and use it only after that; never `int(entry.get(...))`. After a check elsewhere read it as `entry["key"]`.
+- All imports stand at the top of the module, never inside a function.
+- Lines up to 120 characters, double quotes, imports sorted by module name. The order of a module: its docstring, `from __future__ import annotations`, the other imports, constants, functions. The docstring and the comments of an existing file stay, unless they are no longer true.
+- A function stays under 40 lines, has at most 5 parameters (more only where the agreed names or the check say so) and at most 8 `if`, `for`, `while` or `except` in it, and does one thing. Plan the helper functions before you write; `main` only reads the options and calls one function for each command. A value someone may want to adjust stands at the top of the module with a name.
+- Read YAML with `yaml.safe_load`, files with `encoding="utf-8"`. Never catch an error without naming it, and never write `except Exception`: name what can happen there, for example `except (OSError, ValueError, ClientError) as fault:`. Never hide a fault.
+- JSON is made only by `json.dumps(value, separators=(",", ":"))`, never by hand and never by printing a dict.
+- A new command starts with `argparse`; look at `main` of `ops/source_status.py` for how.
+- A `.tsx` file never imports `React` only to write JSX (`"jsx": "react-jsx"`), and there is no name `JSX`: leave the result type of a component away, `export default function Waiting({ what }: { what: string }) {`. Every import, name and parameter is used. The router is the package `react-router`; there is no `react-router-dom`.
+- A SQL file holds lines of at most 120 characters: break a long line after a comma.
+- Where an example gives the exact words of a message or the order of its parts, write exactly these.
+- No commented-out code, no unused import, no option nobody asked for.
+- A document says in plain words what is true now. Change only the part the issue is about.
+
+# What the outside looks like in a test
+- GitHub is asked only with the package `requests`, storage only with a client of `ingestion/common/r2.py` (`s3()`, `catalog()`). The tests answer these two; anything else, such as `urllib`, gets no answer. A refusal is raised with `response.raise_for_status()`, never turned into an empty list.
+- Two buckets: original files (`01_landing/`) are in `os.environ["STORAGE_LANDING_BUCKET_NAME"]`, everything else in `STORAGE_LAKEHOUSE_BUCKET_NAME`. A listing of the wrong one is empty, without an error.
+- dbt reads a macro twice. While it only reads the project, `config.get(...)` and `graph` are empty, so whatever needs them stands inside `{% if execute %}`. In a macro only `modules.re`, `modules.datetime`, `modules.pytz` and `modules.itertools` exist: no file can be opened there, a query such as `select file from glob('...')` finds one.
+- DuckDB: `db.execute(sql).fetchall()`. Rows have no order without `order by`.
+- A program that adds to a kept file may see the same record twice; the second time changes nothing.
+- `ingestion/common/workers.py`: an item is a name (a text), never a dict. The function that runs in the worker stands at the top of its module and gets the rows by `functools.partial(function, {name: row, ...})`; `ingestion/to_bronze/gus_dbw/entities.py` shows it.
+- A name that a check prints is the one in the rows given to the test. Read the lists through the root or the arguments the test gives, never from the repository.
+- A fault is never caught to give a good answer: when a query breaks or a file cannot be read, the program stops or answers "no" with the reason. "yes" means that the rule was really asked.
+
+# Issue
+
+## Goal
+The page of every source that the owner downloads names the page to open, the file to take and the folder to put it in. The rules of own_download.py stand in its function check_pull_request, which ops/runs/find_rules.py starts in every check of a pull request.
+
+## Module
+Source register
+
+## Feature
+One entry per candidate source
+
+## Requirements
+- MNT-01
+
+## Files to change
+- docs/sources/uokik_decisions.md
+
+## New files
+- ingestion/common/own_download.py
+- ops/proof/register/own_download.py
+
+## Started by
+- ops/runs/find_rules.py
+
+## Files to remove
+- none
+
+## Divide
+- none
+
+## Read
+- ops/runs/find_rules.py
+
+## Uses
+- tool: python
+
+## Scenarios
+- S-SRC-004-1 | Given docs/sources/uokik_decisions.md | When the owner opens it | Then the part "Own download" has three steps: address, file, folder | Example uokik_decisions => 3 steps
+- S-SRC-004-2 | Given a source with own download whose page lacks that part | When the check runs | Then it is refused | Example no part "Own download" => refused: uokik_decisions.md
+
+## Severity
+none
+
+## Blocked by
+- #3985
+
+# Files
+You write: ingestion/common/own_download.py. Already written by the architect, not by you: docs/sources/uokik_decisions.md, ops/proof/register/own_download.py.
+
+--- docs/sources/uokik_decisions.md
+# UOKiK decisions (`uokik_decisions`)
+
+**Built on the manual route (O48, D43); register PLG-020 (decisions) and PLG-021 (concentration decisions) `built`
+(#3318, #3319, PR #3330).** The host decyzje.uokik.gov.pl refuses TCP connections from GitHub's runners since 26 Nov
+2026 (Dev runs 45814788158 to 45838779384, 45922861093, 45924755912; O44: never gone around), so the owner exports the
+index by hand and Landing never contacts the host.
+
+Route: the database of decisions of the President of UOKiK, https://decyzje.uokik.gov.pl/bp/dec_prez.nsf, a Lotus
+Domino database. The owner opens its view `WWW-wszystkie` as JSON in a browser, in one request:
+`https://decyzje.uokik.gov.pl/bp/dec_prez.nsf/WWW-wszystkie?ReadViewEntries&OutputFormat=JSON&ExpandView&Start=1&Count=30000`
+(30 Nov 2026: decision years 2000-2026, 22,597 entries = 12 subject-area categories, 216 year rows, 22,369 decision entries), saves the answer
+unchanged and uploads it to the private Landing bucket as
+`01_landing/uokik_decisions/manual/<YYYY-MM-DD>/uokik.json` (the date of the export; a new folder per export, never
+over an older one). Then `landing: extract` and the dataflow are dispatched by hand; there is no schedule. A few
+exports a year, at the owner's choice. The first export (30 Nov 2026) was uploaded to
+`01_landing/uokik_decisions/snapshot/data/uokik.json`, outside the drop folder: it is copied once to
+`manual/2026-11-30/uokik.json` before the first `landing: extract`, and deleted when the Archive holds the landed copy.
+
+Privacy (O48): the decision cell of the export names the parties and the subject, and a party can be a natural
+person. Landing, the Archive (`keep_latest: 1`) and Bronze keep the export as it is, in the private buckets only; Silver
+reads only the value right after the labels "Numer decyzji:" and "Data decyzji:", and only in a closed shape, so no
+party or subject text reaches Silver, Gold or anything published. Probes and trials print keys, statuses and counts
+only.
+
+Landing: the shared `bulk_file` pattern with `manual: "uokik*.json"` (entity `view_www_wszystkie`, format json;
+version = the drop folder's date; landed only when the bytes differ from the newest copy).
+
+Bronze `bronze.uokik_decisions_entries` (`ingestion/to_bronze/uokik_decisions/`, shared loader): one row per view
+entry, as exported: position (`n` category, `n.m` year, `n.m.k` decision), `@unid`, `@noteid`, `@siblings`,
+`@children`, `@descendants`, the entry's one filled cell (Domino pass-thru HTML kept), the view's `@timestamp` and
+`@toplevelentries`. A file of another shape (keys, cell kinds, depth, a second filled cell) or whose counts do not add
+up (categories vs `@toplevelentries`, decisions per category and per year vs `@descendants`) is rejected into
+`bronze.uokik_decisions_rejected_files`; the reason never quotes a cell.
+
+Silver `silver.uokik_decisions` (grain `@unid` x category: a categorised view lists a multi-category decision once per
+category, 27 in the export of 30 Nov 2026): the brackets of the pass-thru HTML (`[<b>]Numer decyzji: [</b>]`) are
+removed before the tags; number (`AAA-99/9999`, `AAA-AAA-99/9999`, `DOZiK-6/2025`, `DKK2-421-12/19/AI` and the like)
+and date (`DD.MM.YYYY`) with `number_status` / `date_status` (`ok`, `none` = no letter or digit, as the one entry with
+"-/"; another shape fails the `accepted_values` test and its text is not kept), department signature (the letters
+that start the number), year (of the date, else the year row), category as listed (one category has an empty name:
+key `unnamed`), link; `is_concentration` = the signature DKK (Departament Kontroli Koncentracji). Tests: grain,
+statuses, `uokik_decisions_complete` (decisions per category = its `@descendants`) and
+`uokik_decisions_entries_in_silver` (every Bronze decision entry yields a Silver row).
+
+Gold: entity table `gold.uokik_decision` (keyed by `@unid`, its categories joined); build stage
+`build_uokik_decisions`, block `decisions` (decisions per year, in total and by category) and block `concentration`
+(concentration decisions per year), Poland, frequency A; years without a decision have no row, the year of the newest
+export is provisional. kpi false. Licence: `unresolved` (UOKiK's terms would be on uokik.gov.pl, whose robots.txt names
+the Claude crawlers, so they are not read): internal only.
+
+Left out: party names and subjects, the decision PDFs and anything in them (fines, legal bases), notifications that
+did not end in a published decision, and the pages of uokik.gov.pl. A product group from the subject label is
+possible later (owner, 30 Nov) and not built.
+
+--- .assembly/agreed/ops/runs/find_rules.py
+"""Rules of the parts, found by the name of their function (OPER-037).
+
+A part adds a rule by a Python file outside ops/proof with one or more of the three functions below at its top
+level. Files are found by reading their text (ast), and only those with such a function are imported. This file and the
+folder warehouse/build_parts hold functions of the same names and are no rules; folders whose name begins with a dot and
+node_modules are not searched. A file is imported by its place under root. Of two files with the same name, the second
+stands under its path without ".py" in the answers of before_replace and after_build.
+
+ops/runs/steps.yaml starts the three functions at the end of this file:
+    rules.pull_request: {run: "ops.runs.find_rules:pull_request", when: a pull request}
+    rules.before_replace: {run: "ops.runs.find_rules:one_answer", at: before_replace}
+    rules.after_build: {run: "ops.runs.find_rules:end", at: end}
+"""
+
+from pathlib import Path
+
+import duckdb
+
+ROOT = Path(__file__).resolve().parents[2]  # read at every call by the functions without a root
+
+# What a file with a rule holds:
+#   def check_pull_request(root: Path) -> list[str]
+#       root: the folder of the repository. One text per fault, an empty list when there is none.
+#   def before_replace(table: str, new: Path, source: list[Path]) -> str
+#       table: "silver.x" or "gold.y"; new: the new part as a Parquet file; source: the Parquet files it was made from.
+#       Answers "yes", "yes: <note>" or "no: <reason>". A rule about other tables answers "yes".
+#   def after_build(db: duckdb.DuckDBPyConnection) -> list[str]
+#       db: a connection in which the tables stand as silver.x, gold.y, meta.z. One text per line of the summary.
+
+
+class RuleError(RuntimeError):
+    """A rule broke off; the text is "<file> broke off: <error>"."""
+
+
+def rules(kind: str, root: Path) -> list[Path]:
+    """The files under root that hold the function named kind, as paths from root, in their order."""
+
+
+def check_pull_request(root: Path) -> list[str]:
+    """Every fault of every rule as "<file>: <text>"; the program prints them after "failed: " and ends with 1."""
+
+
+def before_replace(table: str, new: Path, source: list[Path]) -> dict[str, str]:
+    """The answer of every rule by the name of its file without ".py"."""
+
+
+def after_build(db: duckdb.DuckDBPyConnection) -> dict[str, list[str]]:
+    """The texts of every rule by the name of its file without ".py"."""
+
+
+def main(arguments: list[str] | None = None) -> int:
+    """`python ops/runs/find_rules.py check_pull_request|list [--root <folder>]`: runs or prints the rules."""
+
+
+def pull_request() -> int:
+    """The step of the check: what check_pull_request finds and the list of rules, in the summary. 1 when it is red."""
+
+
+def one_answer(table: str, new: Path, source: list[Path]) -> str:
+    """The answers of before_replace as one: "yes", "yes: <notes joined by '; '>" or "no: <file>: <reason>"."""
+
+
+def connect() -> duckdb.DuckDBPyConnection:
+    """The tables of the store, for reading only."""
+
+
+def end(result: dict[str, str]) -> None:
+    """After a build: the texts of after_build stand in the summary of the run, under the name of the file."""
+
+--- ops/proof/register/own_download.py
+"""Scenario check of SRC-004: the page of a source with own download says what to do.
+
+Written by the architect before the code. The page of uokik_decisions is a text of this change; the rule is tried on
+small folders. What it relies on:
+
+    ingestion/common/own_download.py   check_pull_request(root) gives one text for each page that is refused (OPER-037);
+                                       the text begins with the name of the page, "uokik_decisions.md: ..."
+    a source with own download         has a file with "manual: <name pattern>" in ingestion/sources/<source>.yaml
+    the page                           docs/sources/<source>.md with a part "## Own download", in which three numbered
+                                       steps stand: the first has the address of the page to open (https://...), the
+                                       second a file name that fits the pattern, the third the folder
+                                       01_landing/<source>/manual/<YYYY-MM-DD>/
+"""
+
+from __future__ import annotations
+
+import importlib
+from pathlib import Path
+import re
+import tempfile
+
+from ops.proof.cases import Cases
+
+PROVES = ["ingestion/common/own_download.py", "docs/sources/uokik_decisions.md"]
+ROOT = Path(__file__).resolve().parents[3]
+PAGE = "docs/sources/uokik_decisions.md"
+SETTINGS = 'extraction:\n  kind: bulk_file\n  bulk_file:\n    files:\n      - {entity: a, manual: "uokik*.json"}\n'
+OTHER = "extraction:\n  kind: bulk_file\n  bulk_file:\n    files:\n      - {entity: a, url: https://example.org/a}\n"
+STEPS = [
+    "1. Open https://example.org/list in a browser.",
+    "2. Save the answer as `uokik_2026.json`.",
+    "3. Put it into the folder `01_landing/uokik_decisions/manual/<YYYY-MM-DD>/`.",
+]
+
+
+def page(*steps: str, title: str = "## Own download") -> str:
+    """A page with this part."""
+    return "\n".join(["# UOKiK", "", "See https://example.org.", "", title, "", *steps, "", "## More", "", "1. Rest."])
+
+
+def refused(text: str | None, *, settings: str = SETTINGS) -> str:
+    """What the rule says about a repository with this one page."""
+    with tempfile.TemporaryDirectory() as folder:
+        root = Path(folder)
+        for name, body in {"ingestion/sources/uokik_decisions.yaml": settings, PAGE: text}.items():
+            (root / name).parent.mkdir(parents=True)
+            if body is not None:
+                (root / name).write_text(body, encoding="utf-8")
+        faults = importlib.import_module("ingestion.common.own_download").check_pull_request(root)
+    return f"refused: {', '.join(fault.split(':')[0] for fault in faults)}" if faults else "passed"
+
+
+def steps() -> str:
+    """The steps on the page as the owner reads them."""
+    text = (ROOT / PAGE).read_text(encoding="utf-8")
+    part = re.search(r"^## Own download\n(.*?)(?=^## |\Z)", text, re.MULTILINE | re.DOTALL)
+    found = re.findall(r"^\d\. .*(?:\n +\S.*)*", part[1] if part else "", re.MULTILINE)
+    marks = ["https://decyzje.uokik.gov.pl/", "uokik_2026.json", "01_landing/uokik_decisions/manual/"]
+    if len(found) != len(marks) or any(mark not in step for mark, step in zip(marks, found, strict=True)):
+        return f"other steps: {found}"
+    return f"{len(found)} steps"
+
+
+def main() -> int:
+    """All scenarios of SRC-004."""
+    cases = Cases()
+    cases.same("S-SRC-004-1", "uokik_decisions", found=steps, expected="3 steps")
+    cases.same(
+        "S-SRC-004-1",
+        "all pages of this repository",
+        found=lambda: importlib.import_module("ingestion.common.own_download").check_pull_request(ROOT),
+        expected=[],
+    )
+    no = "refused: uokik_decisions.md"
+    for words, text, expected in (
+        ('no part "Own download"', page(*STEPS, title="## Download"), no),
+        ("no page", None, no),
+        ("two steps", page(*STEPS[:2]), no),
+        ("no address", page("1. Open the list.", *STEPS[1:]), no),
+        ("a file with another name", page(STEPS[0], "2. Save the answer as `list.json`.", STEPS[2]), no),
+        ("the folder of another source", page(*STEPS[:2], STEPS[2].replace("uokik_", "gdos_")), no),
+        ("three steps in the right order", page(*STEPS), "passed"),
+    ):
+        cases.same("S-SRC-004-2", words, found=lambda text=text: refused(text), expected=expected)
+    cases.same(
+        "S-SRC-004-2",
+        "a source that is fetched by a program",
+        found=lambda: refused(None, settings=OTHER),
+        expected="passed",
+    )
+    return cases.end()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+
+
+# Lists of the product
+The columns and the first row of the lists that the issue and its checks name. The checks use the same columns.
+
+--- warehouse/seed_rows/source/_shared.csv
+source_key,register_id,name_pl,name_en,publisher,family,block_kind,provider_type,licence_key,url
+eurostat,GL-001,Eurostat,Eurostat,European Commission,cube,dataset,international-public,eurostat_reuse,https://ec.europa.eu/eurostat/web/user-guides/data-browser/api-data-access/api-introduction

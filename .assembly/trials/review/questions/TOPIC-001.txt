@@ -1,0 +1,606 @@
+You change a product exactly as one issue says. You write files and do nothing else; scripts test them.
+
+- The goal says what has to be true afterwards. The scenarios are examples of it: make the goal true for every input, not only for the examples.
+- The files under `proof` hold the scenarios as a program. Your code has to pass them. You cannot change them.
+- A file under `.assembly/agreed/` holds the names of the file with the rest of its path. When you write that file, offer exactly these names, with these inputs and answers. When another issue writes it, rely on them: the file may not exist yet.
+- Do only what the issue asks. Add no option, no file and no package it does not name.
+- Keep everything of an existing file that the issue does not change, with its comments.
+
+Answer with plain text and nothing around it. Before each file you write stands one line with three @ signs and its path, then the whole text of the file as it shall be, exactly as it is saved: no backticks around it and nothing escaped. The answer ends with the line `@@@ end`.
+
+@@@ path/of/a/file.py
+"""The whole text of the file."""
+@@@ path/of/another.ts
+export const one = 1;
+@@@ end
+
+A long file is answered by its changes. The part "Files" of the issue names the long ones. In their place stand, for each change a part `find` with the lines that go, copied exactly from the file, and a part `replace` with the lines that come. Copy enough lines that they stand only once in the file. To insert, find the line before the place and repeat it in `replace`. A `replace` without lines deletes.
+
+@@@ path/of/a/long/file.py find
+def total(rows: list[int]) -> int:
+    return 0
+@@@ replace
+def total(rows: list[int]) -> int:
+    """The sum of the rows."""
+    return sum(rows)
+@@@ end
+
+Every new file needs its part. A file that is right as it stands is left out: send only what you change. If the issue cannot be done as it is written, answer only with the line `@@@ cannotDo` and the reason under it.
+
+# The product
+zohelo-data fetches public data about Poland, keeps the original files, cleans them and publishes tables. Python 3.12, DuckDB, dbt.
+
+Layers in order, each reads only the one before it: Landing (original files), Bronze (tables as published), Silver (clean tables), Gold (facts and dimensions), Published (files for websites).
+
+- `ingestion/`: sources, fetching, loading. `ingestion/register/<id>.yaml`: one file per source, read only through `ingestion/common/register.py`.
+- `warehouse/`: Silver and Gold. `portal/`: the website of the data. `ops/`: checks and care. `docs/`: how it works.
+- A proof under `ops/proof/` holds the scenarios. It is written by the architect and may not be changed.
+
+# Code rules
+- Only the files the issue names. No new package.
+- Every module starts with a docstring that says what it does. Every function has type hints on all parameters and on the result, and a docstring of one line when other modules may call it. Write what a container holds: `dict[str, Any]`, never a bare `dict`; `errors: list[str] = []`.
+- `.get()` may give nothing. Check a value first, for example `if not isinstance(days, int) or days < 1:`, and use it only after that; never `int(entry.get(...))`. After a check elsewhere read it as `entry["key"]`.
+- All imports stand at the top of the module, never inside a function.
+- Lines up to 120 characters, double quotes, imports sorted by module name. The order of a module: its docstring, `from __future__ import annotations`, the other imports, constants, functions. The docstring and the comments of an existing file stay, unless they are no longer true.
+- A function stays under 40 lines, has at most 5 parameters (more only where the agreed names or the check say so) and at most 8 `if`, `for`, `while` or `except` in it, and does one thing. Plan the helper functions before you write; `main` only reads the options and calls one function for each command. A value someone may want to adjust stands at the top of the module with a name.
+- Read YAML with `yaml.safe_load`, files with `encoding="utf-8"`. Never catch an error without naming it, and never write `except Exception`: name what can happen there, for example `except (OSError, ValueError, ClientError) as fault:`. Never hide a fault.
+- JSON is made only by `json.dumps(value, separators=(",", ":"))`, never by hand and never by printing a dict.
+- A new command starts with `argparse`; look at `main` of `ops/source_status.py` for how.
+- A `.tsx` file never imports `React` only to write JSX (`"jsx": "react-jsx"`), and there is no name `JSX`: leave the result type of a component away, `export default function Waiting({ what }: { what: string }) {`. Every import, name and parameter is used. The router is the package `react-router`; there is no `react-router-dom`.
+- A SQL file holds lines of at most 120 characters: break a long line after a comma.
+- Where an example gives the exact words of a message or the order of its parts, write exactly these.
+- No commented-out code, no unused import, no option nobody asked for.
+- A document says in plain words what is true now. Change only the part the issue is about.
+
+# What the outside looks like in a test
+- GitHub is asked only with the package `requests`, storage only with a client of `ingestion/common/r2.py` (`s3()`, `catalog()`). The tests answer these two; anything else, such as `urllib`, gets no answer. A refusal is raised with `response.raise_for_status()`, never turned into an empty list.
+- Two buckets: original files (`01_landing/`) are in `os.environ["STORAGE_LANDING_BUCKET_NAME"]`, everything else in `STORAGE_LAKEHOUSE_BUCKET_NAME`. A listing of the wrong one is empty, without an error.
+- dbt reads a macro twice. While it only reads the project, `config.get(...)` and `graph` are empty, so whatever needs them stands inside `{% if execute %}`. In a macro only `modules.re`, `modules.datetime`, `modules.pytz` and `modules.itertools` exist: no file can be opened there, a query such as `select file from glob('...')` finds one.
+- DuckDB: `db.execute(sql).fetchall()`. Rows have no order without `order by`.
+- A program that adds to a kept file may see the same record twice; the second time changes nothing.
+- `ingestion/common/workers.py`: an item is a name (a text), never a dict. The function that runs in the worker stands at the top of its module and gets the rows by `functools.partial(function, {name: row, ...})`; `ingestion/to_bronze/gus_dbw/entities.py` shows it.
+- A name that a check prints is the one in the rows given to the test. Read the lists through the root or the arguments the test gives, never from the repository.
+- A fault is never caught to give a good answer: when a query breaks or a file cannot be read, the program stops or answers "no" with the reason. "yes" means that the rule was really asked.
+
+# Issue
+
+## Goal
+A topic is hot when its share of all headlines, of all articles and of page views is above its own usual share of the last 90 days. Its heat says how many times the usual share it is: 1 is the usual level. A day with more news makes no topic hotter, and the day of a release adds nothing.
+
+## Module
+Topics
+
+## Feature
+Rank by a written rule
+
+## Requirements
+- TOP-04
+
+## Files to change
+- warehouse/models/gold/topics/topic_daily.sql
+- warehouse/models/gold/topics/topic_rank.sql
+- docs/topics.md
+
+## New files
+- ops/proof/topics/shares.py
+
+## Started by
+- none
+
+## Files to remove
+- none
+
+## Divide
+- none
+
+## Read
+- none
+
+## Uses
+- tool: python
+- tool: dbt
+- table: gold.*
+- table: silver.*
+
+## Scenarios
+- S-TOPIC-001-1 | Given a topic with 5 of 100 headlines on one day and 10 of 200 on the next | When the heat is calculated | Then it is the same on both days | Example 5 of 100, 10 of 200 => same share, same heat
+- S-TOPIC-001-2 | Given a topic with a usual share of 2 percent and 6 percent today | When the heat is calculated | Then it is above its usual level, that is above 1 | Example 2 then 6 percent => above, trend up
+- S-TOPIC-001-3 | Given the ranks | When a build ends | Then they exist for day, week, month, quarter and year | Example periods => 5
+- S-TOPIC-001-4 | Given the program | When it is searched for the old link from release to KPI | Then the new table of the KPIs is used | Example release link => gold.bridge_release_kpi
+
+## Severity
+none
+
+## Blocked by
+- #4081
+
+# Files
+You write: warehouse/models/gold/topics/topic_daily.sql, warehouse/models/gold/topics/topic_rank.sql. Already written by the architect, not by you: docs/topics.md, ops/proof/topics/shares.py.
+
+--- warehouse/models/gold/topics/topic_daily.sql
+{{ config(alias='topic_daily') }}
+{# Topic heat per day (docs/topics.md, Heat score): one row per topic × day for the last history_days up to the
+   run day (Warsaw). Signals: news = matched headlines weighted by pattern weight (0 on days the feeds ran with no
+   match), volume = GDELT matching articles per volume_per monitored, attention = Wikipedia views. Each signal's
+   robust z-score uses the topic's own trailing baseline_days (median, MAD with mad_floor; no z-score with fewer
+   than min_baseline_days observed). heat = weighted mean of the available z-scores (missing signals drop out and
+   the weights are rescaled) + release (release.day on the release day of a main KPI, release.day_before the day
+   before). Settings: warehouse.yaml `topics:`. Sources: gold.topic_matches, silver.topic_volume,
+   silver.topic_attention, silver.releases (official calendars), seeds release_calendar (manual fallback),
+   kpi_v2_map, topic_kpi. #}
+{%- set w = topics_setting('weights') or {} -%}
+{%- set b = topics_setting('baseline_days') -%}
+with days as (
+    select cast(d as date) as day
+    from generate_series(
+        {{ topics_as_of() }} - {{ topics_setting('history_days') }}, {{ topics_as_of() }}, interval 1 day
+    ) as g (d)
+),
+
+grid as (
+    select
+        t.topic_key,
+        d.day
+    from {{ ref('topic') }} as t
+    cross join days as d
+),
+
+news_start as (
+    select min(cast(timezone('Europe/Warsaw', first_seen_at) as date)) as day
+    from {{ ref('news_headlines') }}
+),
+
+news as (
+    select
+        topic_key,
+        day,
+        count(*) as headlines,
+        sum(weight) as news
+    from {{ ref('topic_matches') }}
+    group by topic_key, day
+),
+
+release_kpis as (
+    select distinct
+        m.v2_key as kpi_key,
+        cast(timezone('Europe/Warsaw', cast(r.release_at as timestamptz)) as date) as day
+    from {{ ref('release_calendar') }} as r
+    inner join {{ ref('kpi_v2_map') }} as m on r.kpi_key = m.concept_key
+    union
+    select
+        trim(k.kpi_key) as kpi_key,
+        r.release_date as day
+    from {{ ref('releases') }} as r
+    cross join unnest(string_split(r.kpi_keys, ';')) as k (kpi_key)
+    where r.kpi_keys != ''
+),
+
+release_days as (
+    select distinct
+        k.topic_key,
+        r.day
+    from release_kpis as r
+    inner join {{ ref('topic_kpi') }} as k on r.kpi_key = k.kpi_key and k.role = 'main'
+),
+
+signals as (
+    select
+        g.topic_key,
+        g.day,
+        coalesce(n.headlines, 0) as headlines,
+        case when g.day >= s.day then coalesce(n.news, 0) end as news,
+        v.volume_share * {{ topics_setting('volume_per') }} as volume,
+        a.views as attention,
+        v.tone,
+        case
+            when
+                exists (
+                    select 1 from release_days as r
+                    where r.topic_key = g.topic_key and r.day = g.day
+                )
+                then {{ topics_setting('release.day') }}
+            when
+                exists (
+                    select 1 from release_days as r
+                    where r.topic_key = g.topic_key and r.day = g.day + 1
+                )
+                then {{ topics_setting('release.day_before') }}
+            else 0
+        end as release
+    from grid as g
+    cross join news_start as s
+    left join news as n on g.topic_key = n.topic_key and g.day = n.day
+    left join {{ ref('topic_volume') }} as v on g.topic_key = v.topic_key and g.day = v.day
+    left join {{ ref('topic_attention') }} as a on g.topic_key = a.topic_key and g.day = a.day
+),
+
+baselines as (
+    select
+        *,
+        median(news) over baseline_window as news_median,
+        mad(news) over baseline_window as news_mad,
+        count(news) over baseline_window as news_n,
+        median(volume) over baseline_window as volume_median,
+        mad(volume) over baseline_window as volume_mad,
+        count(volume) over baseline_window as volume_n,
+        median(attention) over baseline_window as attention_median,
+        mad(attention) over baseline_window as attention_mad,
+        count(attention) over baseline_window as attention_n
+    from signals
+    window baseline_window as (partition by topic_key order by day rows between {{ b }} preceding and 1 preceding)
+),
+
+scores as (
+    select
+        *,
+        case
+            when news_n >= {{ topics_setting('min_baseline_days') }}
+                then (news - news_median) / greatest(news_mad, {{ topics_setting('mad_floor') }})
+        end as z_news,
+        case
+            when volume_n >= {{ topics_setting('min_baseline_days') }}
+                then (volume - volume_median) / greatest(volume_mad, {{ topics_setting('mad_floor') }})
+        end as z_volume,
+        case
+            when attention_n >= {{ topics_setting('min_baseline_days') }}
+                then (attention - attention_median) / greatest(attention_mad, {{ topics_setting('mad_floor') }})
+        end as z_attention
+    from baselines
+)
+
+select
+    topic_key,
+    day,
+    headlines,
+    news,
+    volume,
+    attention,
+    tone,
+    z_news,
+    z_volume,
+    z_attention,
+    release,
+    (
+        coalesce({{ w.news }} * z_news, 0) + coalesce({{ w.volume }} * z_volume, 0)
+        + coalesce({{ w.attention }} * z_attention, 0)
+    )
+    / nullif(
+        case when z_news is null then 0 else {{ w.news }} end
+        + case when z_volume is null then 0 else {{ w.volume }} end
+        + case when z_attention is null then 0 else {{ w.attention }} end,
+        0
+    )
+    + release as heat
+from scores
+
+--- warehouse/models/gold/topics/topic_rank.sql
+{{ config(alias='topic_rank') }}
+{# Topic ranking per period on the run day (docs/topics.md, Ranking): one row per period × ranked topic. Window =
+   the period's last n days up to the run day (Warsaw); score = mean heat over the window's days with a heat (year:
+   mean heat × share of those days with heat above year_hot_threshold). A topic enters the list only with at
+   least min_headlines matched headlines in the window (day: min_headlines.day); ties are broken by headline
+   count. trend compares the score with the window before (up / down beyond trend_flat, else flat). Active topics
+   only. Settings: warehouse.yaml `topics:`. Source: gold.topic_daily. #}
+{#- the published contract's periods (docs/published.md, topics.json); their lengths come from the settings -#}
+{%- set periods = ['day', 'week', 'month', 'quarter', 'year'] -%}
+with daily as (
+    select
+        d.topic_key,
+        d.day,
+        d.heat,
+        d.headlines,
+        d.z_news,
+        d.z_volume,
+        d.z_attention
+    from {{ ref('topic_daily') }} as d
+    inner join {{ ref('topic') }} as t on d.topic_key = t.topic_key
+    where t.status = 'active'
+),
+
+windows as (
+    {%- for period in periods %}
+        select
+            '{{ period }}' as period,
+            {{ topics_setting('periods.' ~ period) }} as days,
+            {{ topics_as_of() }} - {{ topics_setting('periods.' ~ period) }} + 1 as window_from,
+            {{ topics_as_of() }} as window_to,
+            case
+                when '{{ period }}' = 'day' then {{ topics_setting('min_headlines.day') }}
+                else {{ topics_setting('min_headlines.other') }}
+            end as min_headlines
+        {% if not loop.last %}union all{% endif %}
+    {%- endfor %}
+),
+
+scored as (
+    select
+        w.period,
+        w.window_from,
+        w.window_to,
+        w.min_headlines,
+        d.topic_key,
+        sum(case when d.day >= w.window_from then d.headlines else 0 end) as headlines,
+        avg(case when d.day >= w.window_from then d.heat end) as mean_heat,
+        avg(
+            case
+                when d.day >= w.window_from and d.heat is not null
+                    then case when d.heat > {{ topics_setting('year_hot_threshold') }} then 1.0 else 0.0 end
+            end
+        ) as hot_share,
+        avg(case when d.day < w.window_from then d.heat end) as prev_mean_heat,
+        avg(
+            case
+                when d.day < w.window_from and d.heat is not null
+                    then case when d.heat > {{ topics_setting('year_hot_threshold') }} then 1.0 else 0.0 end
+            end
+        ) as prev_hot_share,
+        avg(case when d.day >= w.window_from then d.z_news end) as z_news,
+        avg(case when d.day >= w.window_from then d.z_volume end) as z_volume,
+        avg(case when d.day >= w.window_from then d.z_attention end) as z_attention
+    from windows as w
+    inner join daily as d on d.day between w.window_from - w.days and w.window_to
+    group by w.period, w.window_from, w.window_to, w.min_headlines, d.topic_key
+),
+
+ranked as (
+    select
+        period,
+        window_from,
+        window_to,
+        topic_key,
+        headlines,
+        case when period = 'year' then mean_heat * hot_share else mean_heat end as score,
+        case when period = 'year' then prev_mean_heat * prev_hot_share else prev_mean_heat end as prev_score,
+        z_news,
+        z_volume,
+        z_attention
+    from scored
+    where headlines >= min_headlines and mean_heat is not null
+)
+
+select
+    period,
+    window_from,
+    window_to,
+    row_number() over (partition by period order by score desc, headlines desc, topic_key asc) as rank,
+    topic_key,
+    score,
+    headlines,
+    case
+        when prev_score is null or abs(score - prev_score) <= {{ topics_setting('trend_flat') }} then 'flat'
+        when score > prev_score then 'up'
+        else 'down'
+    end as trend,
+    prev_score,
+    z_news,
+    z_volume,
+    z_attention
+from ranked
+
+--- docs/topics.md
+# Topics: what is being talked about, next to what the data says
+
+Owner decision O32 (10 November 2026). The platform tracks what the news and the public are talking about and
+ranks topics as hot for the day, week, month, quarter and year. Each topic is linked to the KPIs that measure it,
+so the portals can show "what is being said, and what the data says" and put hot topics first. The data layer
+(Bronze → Silver → Gold → published) is unchanged; topics are a second kind of input, attention signals, processed
+the same way.
+
+## Principles
+[lines left out]
+## Sources (register family J, all `current: true`)
+[lines left out]
+## Topics and their links (seeds)
+[lines left out]
+## Matching
+[lines left out]
+## Heat score
+[lines left out]
+## Models
+[lines left out]
+## Published
+[lines left out]
+## Quality checks (the run fails, or warns, as stated)
+[lines left out]
+--- ops/proof/topics/shares.py
+"""Scenario check of TOPIC-001: topics are ranked by shares.
+
+Written by the architect before the code. The two models run in memory over made-up headlines, articles and page views.
+What the coder has to know:
+
+topic_daily.sql, one row per topic and day as today; for each of three signals the share of the topic and how many times
+its own usual share that is:
+    share_news        matched headlines of the topic by weight (sum of weight in topic_matches) / all headlines of that
+                      day in news_headlines (the Warsaw day of published_at, like day in topic_matches)
+    share_volume      volume_share of topic_volume, which already is a share
+    share_attention   views of the topic / views of all topics of that day in topic_attention
+    usual share       over the days of the setting baseline_days before the day: sum of the topic / sum of all; for
+                      volume the mean. The sum of the topic counts at least mad_floor, the mean at least
+                      mad_floor / volume_per, so that a topic that was never named does not divide by 0.
+                      Below min_baseline_days days with this signal there is no usual share.
+    z_news, z_volume, z_attention   share / usual share: 1 is the usual level, 3 is three times as much; null without
+                      one of the two. They keep their names, because publishing reads them.
+    heat              the mean of the three by the setting weights; a missing signal drops out, as today. It is 1 at the
+                      usual level. release is no longer added, it stays as a column only.
+    news, volume and attention stay as they are. A day without any headline at all has no share_news.
+topic_rank.sql: score is the mean heat over the days of the window, in the year too (without the share of hot days), so
+it says how many times its usual level a topic had. trend compares it with the window before, as today.
+The KPIs of a release come from ref('bridge_release_kpi') (release_id, kpi_key) with the day from ref('releases')
+(release_id, release_date) and no longer from the column kpi_keys of releases; the list release_calendar stays as the
+fallback by hand, as today.
+docs/topics.md: the part "Heat score" says the same, with the words "share" and "usual"; "z-score" is no longer in it.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from datetime import UTC, date, datetime, timedelta
+from pathlib import Path
+import re
+from typing import Any
+
+import pyarrow as pa
+
+from ops.proof.cases import Cases
+from ops.proof.topic_models import Topics
+
+ROOT = Path(__file__).resolve().parents[3]
+FOLDER = "warehouse/models/gold/topics"
+PROVES = [f"{FOLDER}/topic_daily.sql", f"{FOLDER}/topic_rank.sql", "docs/topics.md"]
+TODAY = date(2026, 12, 27)
+PERIODS = ["day", "week", "month", "quarter", "year"]
+TEXT = pa.string()
+Day = Callable[[int], int]
+
+
+def topics(
+    of: Day, every: Day, days: int = 120, release: int | None = None, views: int = 100, articles: float = 0.001
+) -> Topics:
+    """prices has of(n) of every(n) headlines n days ago; wages has 1 percent more or less. release: the days until a
+    release of the KPI of prices. views, articles: those of prices today; before they are always 100 and 0.001."""
+    held = Topics(str(TODAY))
+    held.put("topic", [{"topic_key": key, "status": "active"} for key in ("prices", "wages")])
+    headlines, matches = [], []
+    for ago in range(days + 1):
+        day = TODAY - timedelta(days=ago)
+        noon = datetime(day.year, day.month, day.day, 11, tzinfo=UTC)
+        for number in range(every(ago)):
+            key = f"{ago}-{number}"
+            headlines.append({"headline_id": key, "published_at": noon, "first_seen_at": noon, "outlet_key": "x"})
+            if number < of(ago):
+                matches.append({"headline_id": key, "topic_key": "prices", "day": day, "weight": 1.0})
+    held.put("news_headlines", headlines)
+    held.put("topic_matches", matches)
+    past = [(ago, TODAY - timedelta(days=ago)) for ago in range(days + 1)]
+    both = ("prices", "wages")
+    held.put(
+        "topic_volume",
+        [
+            {"topic_key": key, "day": day, "tone": 0.0}
+            | {"volume_share": articles if key == "prices" and not ago else 0.001}
+            for ago, day in past
+            for key in both
+        ],
+    )
+    held.put(
+        "topic_attention",
+        [
+            {"topic_key": key, "day": day, "views": views if key == "prices" and not ago else 100}
+            for ago, day in past
+            for key in both
+        ],
+    )
+    held.put("release_calendar", pa.schema([("kpi_key", TEXT), ("release_at", TEXT)]).empty_table())
+    held.put("kpi_v2_map", pa.schema([("concept_key", TEXT), ("v2_key", TEXT)]).empty_table())
+    held.put("topic_kpi", [{"topic_key": "prices", "kpi_key": "cpi_annual_rate", "role": "main"}])
+    # the old column names no KPI, so only the new table brings the release
+    day = TODAY + timedelta(days=release if release is not None else 300)
+    held.put("releases", [{"release_id": "r1", "release_date": day, "kpi_keys": ""}])
+    held.put("bridge_release_kpi", [{"release_id": "r1", "kpi_key": "cpi_annual_rate"}])
+    return held
+
+
+def daily(held: Topics, columns: str, ago: int = 0) -> tuple[Any, ...]:
+    """These columns of prices on one day, rounded."""
+    held.build("topic_daily")
+    day = TODAY - timedelta(days=ago)
+    row = held.rows(f"select {columns} from topic_daily where topic_key = 'prices' and day = date '{day}'")[0]
+    return tuple(round(value, 3) if isinstance(value, float) else value for value in row)
+
+
+def main() -> int:
+    """All scenarios of TOPIC-001."""
+    cases = Cases()
+    one, two, three, four = (f"S-TOPIC-001-{n}" for n in range(1, 5))
+
+    def equal_days() -> str:
+        # yesterday 5 of 100, today 10 of 200, always 5 percent before
+        held = topics(lambda ago: 10 if ago == 0 else 5, lambda ago: 200 if ago == 0 else 100)
+        today, before = (daily(held, "share_news, heat", ago) for ago in (0, 1))
+        return "same share, same heat" if today == before == (0.05, 1.0) else f"{today}, {before}"
+
+    cases.same(one, "5 of 100, 10 of 200", found=equal_days, expected="same share, same heat")
+    cases.same(
+        one,
+        "three times the page views and articles of a usual day",
+        found=lambda: daily(
+            topics(lambda _: 5, lambda _: 100, views=300, articles=0.003), "share_attention, z_volume, z_attention"
+        ),
+        expected=(0.75, 3.0, 1.5),
+    )
+
+    def above() -> str:
+        held = topics(lambda ago: 6 if ago == 0 else 2, lambda _: 100)
+        share, times, whole = daily(held, "share_news, z_news, heat")
+        held.build("topic_rank")
+        trend, score = held.rows("select trend, score from topic_rank where period = 'day'")[0]
+        # 3 times by headlines (0.5), 1 by articles (0.3) and page views (0.2)
+        right = (share, times, whole, round(score, 3)) == (0.06, 3.0, 2.0, 2.0)
+        return f"above, trend {trend}" if right else f"{share}, {times}, {whole}, {score}, {trend}"
+
+    cases.same(two, "2 then 6 percent", found=above, expected="above, trend up")
+    cases.same(
+        two,
+        "a topic that was never named before",
+        found=lambda: daily(topics(lambda ago: 6 if ago == 0 else 0, lambda _: 100), "z_news"),
+        expected=(540.0,),
+    )
+    cases.same(
+        two,
+        "no usual level after 5 days",
+        found=lambda: daily(topics(lambda _: 2, lambda ago: 100 if ago < 6 else 0), "z_news, heat"),
+        expected=(None, 1.0),
+    )
+
+    def ranks() -> str:
+        held = topics(lambda _: 5, lambda _: 100, days=460)
+        held.build("topic_daily", "topic_rank")
+        found = held.rows("select period, round(score, 3) from topic_rank where rank = 1 order by period")
+        return str(len(found)) if found == [(period, 1.0) for period in sorted(PERIODS)] else f"{found}"
+
+    cases.same(three, "periods", found=ranks, expected="5")
+
+    def link() -> str:
+        held = topics(lambda _: 5, lambda _: 100, release=0)
+        found = daily(held, "release, heat")
+        text = re.sub(r"\{#.*?#\}|--[^\n]*", "", (ROOT / FOLDER / "topic_daily.sql").read_text("utf-8"), flags=re.S)
+        old = "kpi_keys" in text
+        right = found == (1.0, 1.0) and "bridge_release_kpi" in held.asked["topic_daily"] and not old
+        return "gold.bridge_release_kpi" if right else f"{found}, the old column is read: {old}"
+
+    cases.same(four, "the release link", found=link, expected="gold.bridge_release_kpi")
+    cases.same(
+        four,
+        "the day before a release",
+        found=lambda: daily(topics(lambda _: 5, lambda _: 100, release=1), "release, heat"),
+        expected=(0.5, 1.0),
+    )
+
+    def explained() -> list[bool]:
+        whole = (ROOT / "docs/topics.md").read_text("utf-8")
+        part = whole.split("## Heat score", 1)[1].split("\n## ", 1)[0].lower()
+        return [word in part for word in ("share", "usual", "z-score")]
+
+    cases.same(two, "docs/topics.md says how", found=explained, expected=[True, True, False])
+    return cases.end()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+
+
+# Lists of the product
+The columns and the first row of the lists that the issue and its checks name. The checks use the same columns.
+
+--- warehouse/seed_rows/kpi_v2_map/_shared.csv
+v2_key,dashboards,frequency,concept_key,source_key,dataset,measure_key_pattern,frequency_available,geographies,dimensions,aggregation,polarity,status,note
+activity_rate,labour;poland,Q,activity_rate,eurostat,LFSI_EMP_A;LFSI_EMP_Q,eurostat:LFSI_EMP_A:PC_POP:ACT;eurostat:LFSI_EMP_Q:PC_POP:ACT,A;Q,PL;EU;EU27,sex,rate,up,ready,age 20-64; quarterly seasonally adjusted
+--- warehouse/seeds/release_calendar.csv
+release_at,source_key,dataset_key,kpi_key,title_pl,title_en,url
+2026-11-09T11:15:00Z,nbp,nbp:fx_A,fx_rate,NBP: tabela A kursów średnich walut,NBP: table A of average exchange rates,https://api.nbp.pl/en.html
+--- warehouse/seeds/topic.csv
+topic_key,name_pl,name_en,description_pl,description_en,parent_key,sort,status
+inflation,Inflacja i ceny,Inflation and prices,"Tempo wzrostu cen konsumpcyjnych, drożyzna, ceny żywności","Consumer price growth, cost of living, food prices",,10,active
+--- warehouse/seeds/topic_kpi.csv
+topic_key,kpi_key,role
+inflation,cpi_annual_rate,main

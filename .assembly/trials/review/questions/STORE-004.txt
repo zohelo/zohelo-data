@@ -1,0 +1,700 @@
+You change a product exactly as one issue says. You write files and do nothing else; scripts test them.
+
+- The goal says what has to be true afterwards. The scenarios are examples of it: make the goal true for every input, not only for the examples.
+- The files under `proof` hold the scenarios as a program. Your code has to pass them. You cannot change them.
+- A file under `.assembly/agreed/` holds the names of the file with the rest of its path. When you write that file, offer exactly these names, with these inputs and answers. When another issue writes it, rely on them: the file may not exist yet.
+- Do only what the issue asks. Add no option, no file and no package it does not name.
+- Keep everything of an existing file that the issue does not change, with its comments.
+
+Answer with plain text and nothing around it. Before each file you write stands one line with three @ signs and its path, then the whole text of the file as it shall be, exactly as it is saved: no backticks around it and nothing escaped. The answer ends with the line `@@@ end`.
+
+@@@ path/of/a/file.py
+"""The whole text of the file."""
+@@@ path/of/another.ts
+export const one = 1;
+@@@ end
+
+A long file is answered by its changes. The part "Files" of the issue names the long ones. In their place stand, for each change a part `find` with the lines that go, copied exactly from the file, and a part `replace` with the lines that come. Copy enough lines that they stand only once in the file. To insert, find the line before the place and repeat it in `replace`. A `replace` without lines deletes.
+
+@@@ path/of/a/long/file.py find
+def total(rows: list[int]) -> int:
+    return 0
+@@@ replace
+def total(rows: list[int]) -> int:
+    """The sum of the rows."""
+    return sum(rows)
+@@@ end
+
+Every new file needs its part. A file that is right as it stands is left out: send only what you change. If the issue cannot be done as it is written, answer only with the line `@@@ cannotDo` and the reason under it.
+
+# The product
+zohelo-data fetches public data about Poland, keeps the original files, cleans them and publishes tables. Python 3.12, DuckDB, dbt.
+
+Layers in order, each reads only the one before it: Landing (original files), Bronze (tables as published), Silver (clean tables), Gold (facts and dimensions), Published (files for websites).
+
+- `ingestion/`: sources, fetching, loading. `ingestion/register/<id>.yaml`: one file per source, read only through `ingestion/common/register.py`.
+- `warehouse/`: Silver and Gold. `portal/`: the website of the data. `ops/`: checks and care. `docs/`: how it works.
+- A proof under `ops/proof/` holds the scenarios. It is written by the architect and may not be changed.
+
+# Code rules
+- Only the files the issue names. No new package.
+- Every module starts with a docstring that says what it does. Every function has type hints on all parameters and on the result, and a docstring of one line when other modules may call it. Write what a container holds: `dict[str, Any]`, never a bare `dict`; `errors: list[str] = []`.
+- `.get()` may give nothing. Check a value first, for example `if not isinstance(days, int) or days < 1:`, and use it only after that; never `int(entry.get(...))`. After a check elsewhere read it as `entry["key"]`.
+- All imports stand at the top of the module, never inside a function.
+- Lines up to 120 characters, double quotes, imports sorted by module name. The order of a module: its docstring, `from __future__ import annotations`, the other imports, constants, functions. The docstring and the comments of an existing file stay, unless they are no longer true.
+- A function stays under 40 lines, has at most 5 parameters (more only where the agreed names or the check say so) and at most 8 `if`, `for`, `while` or `except` in it, and does one thing. Plan the helper functions before you write; `main` only reads the options and calls one function for each command. A value someone may want to adjust stands at the top of the module with a name.
+- Read YAML with `yaml.safe_load`, files with `encoding="utf-8"`. Never catch an error without naming it, and never write `except Exception`: name what can happen there, for example `except (OSError, ValueError, ClientError) as fault:`. Never hide a fault.
+- JSON is made only by `json.dumps(value, separators=(",", ":"))`, never by hand and never by printing a dict.
+- A new command starts with `argparse`; look at `main` of `ops/source_status.py` for how.
+- A `.tsx` file never imports `React` only to write JSX (`"jsx": "react-jsx"`), and there is no name `JSX`: leave the result type of a component away, `export default function Waiting({ what }: { what: string }) {`. Every import, name and parameter is used. The router is the package `react-router`; there is no `react-router-dom`.
+- A SQL file holds lines of at most 120 characters: break a long line after a comma.
+- Where an example gives the exact words of a message or the order of its parts, write exactly these.
+- No commented-out code, no unused import, no option nobody asked for.
+- A document says in plain words what is true now. Change only the part the issue is about.
+
+# What the outside looks like in a test
+- GitHub is asked only with the package `requests`, storage only with a client of `ingestion/common/r2.py` (`s3()`, `catalog()`). The tests answer these two; anything else, such as `urllib`, gets no answer. A refusal is raised with `response.raise_for_status()`, never turned into an empty list.
+- Two buckets: original files (`01_landing/`) are in `os.environ["STORAGE_LANDING_BUCKET_NAME"]`, everything else in `STORAGE_LAKEHOUSE_BUCKET_NAME`. A listing of the wrong one is empty, without an error.
+- dbt reads a macro twice. While it only reads the project, `config.get(...)` and `graph` are empty, so whatever needs them stands inside `{% if execute %}`. In a macro only `modules.re`, `modules.datetime`, `modules.pytz` and `modules.itertools` exist: no file can be opened there, a query such as `select file from glob('...')` finds one.
+- DuckDB: `db.execute(sql).fetchall()`. Rows have no order without `order by`.
+- A program that adds to a kept file may see the same record twice; the second time changes nothing.
+- `ingestion/common/workers.py`: an item is a name (a text), never a dict. The function that runs in the worker stands at the top of its module and gets the rows by `functools.partial(function, {name: row, ...})`; `ingestion/to_bronze/gus_dbw/entities.py` shows it.
+- A name that a check prints is the one in the rows given to the test. Read the lists through the root or the arguments the test gives, never from the repository.
+- A fault is never caught to give a good answer: when a query breaks or a file cannot be read, the program stops or answers "no" with the reason. "yes" means that the rule was really asked.
+
+# Issue
+
+## Goal
+Old table versions and files that belong to no table are found every week; deleting needs the exact approval and stops when it would remove too much.
+
+## Module
+Storage and cost
+
+## Feature
+Removal of leftovers
+
+## Requirements
+- STO-04
+
+## Files to change
+- ops/orphan_files.py
+- ops/expire_snapshots.py
+
+## New files
+- ops/cost/approval.py
+- ops/proof/storage/leftovers.py
+
+## Started by
+- ops/orphan_files.py
+- ops/expire_snapshots.py
+
+## Files to remove
+- none
+
+## Divide
+- none
+
+## Read
+- none
+
+## Uses
+- tool: python
+
+## Scenarios
+- S-STORE-004-1 | Given a file without a table that is 47 hours old | When the step runs | Then it is not touched | Example 47 h => kept
+- S-STORE-004-2 | Given files 3 days old and no approval | When the step runs | Then it only reports them with number and size | Example 120 files, 4.2 GB => report: 120 files, 4.2 GB, code to approve A1B2
+- S-STORE-004-3 | Given the approval "A1B2" for exactly that list | When the step runs again | Then those files are deleted; a list that has changed needs a new approval | Example list changed => not deleted: the list is not the approved one
+- S-STORE-004-4 | Given a list that covers 51 percent of a layer | When the step runs with an approval | Then it stops | Example 51 percent => stopped: more than half of 03_silver
+
+## Severity
+none
+
+## Blocked by
+- none
+
+# Files
+You write: ops/orphan_files.py, ops/expire_snapshots.py, ops/cost/approval.py. Already written by the architect, not by you: ops/proof/storage/leftovers.py. Long, so change it with find and replace: ops/orphan_files.py.
+
+--- ops/orphan_files.py
+#!/usr/bin/env python3
+"""Find (and with --delete remove) table data files no Iceberg snapshot references.
+
+R2 Data Catalog maintenance expires snapshots but never removes orphan files: files
+left by failed commits, by tables that were dropped or replaced, or by earlier loaders.
+Everything under the layer folders (02_bronze/, 03_silver/, 04_gold/) and the catalog's
+own default table location (__r2_data_catalog/, where dbt-built tables live) of the
+lakehouse bucket is scanned, including folders no table points to any more. A file counts as
+referenced when ANY snapshot of ANY table in ANY namespace references it (zero-copy
+tables share files). Only Parquet files older than --min-age-hours are candidates (an
+in-flight load may not have committed yet). Without --delete nothing is written.
+"""
+
+from __future__ import annotations
+
+import argparse
+from datetime import UTC, datetime, timedelta
+import json
+import os
+from pathlib import Path
+import time
+import traceback
+from urllib.parse import urlsplit
+
+from ingestion.common.bronze_files import retry
+from ingestion.common.r2 import catalog, req, s3
+from ingestion.common.report import annotate
+from ops.stored_copy import open_copies
+
+LAYERS = ("02_bronze/", "03_silver/", "04_gold/", "__r2_data_catalog/")
+
+
+MIN_DELETE_AGE_HOURS = 24
+MAX_ORPHAN_SHARE = 0.5  # refuse --delete when orphans exceed this share of a prefix's bytes
+TABLE_ATTEMPTS = 4  # reads of one table while it is being written (table_files)
+RECHECK_SECONDS = 30  # before the tables the catalogue called missing are checked again
+SKIP_CAP = 3  # tables or namespaces outside scratch that may go missing during one scan
+
+
+def namespaces(cat, parent: tuple = ()) -> list[tuple]:
+    """Every namespace, nested ones included."""
+    found = []
+    listed = retry(lambda: cat.list_namespaces(parent) if parent else cat.list_namespaces(), "list namespaces")
+    for ns in listed:
+        found += [ns, *namespaces(cat, ns)]
+    return found
+
+
+def table_files(cat, identifier) -> tuple[str, set[str]] | None:
+    """A table's folder and the object keys of every data file any of its snapshots references; None when the
+    catalogue answers that the table does not exist (an answer R2 also gives for a missing or expired credential,
+    portal/publish_index.py, so referenced_files checks every such table again before anything is deleted). A table
+    being written while it is read (a commit or a snapshot expiry removes a manifest between the load and the read)
+    is loaded and read again; one that still cannot be read stops the run."""
+    from pyiceberg.exceptions import NoSuchNamespaceError, NoSuchTableError
+
+    for attempt in range(TABLE_ATTEMPTS):
+        try:
+            table = retry(lambda: cat.load_table(identifier), f"load {identifier}")
+        except (NoSuchTableError, NoSuchNamespaceError):
+            return None
+        try:
+            keys: set[str] = set()
+            # Manifests read directly: table.inspect.all_files() decodes column bounds and
+            # fails on bounds truncated inside a UTF-8 character (Polish names, pyiceberg 0.12).
+            seen: set[str] = set()
+            for snapshot in table.snapshots():
+                for manifest in snapshot.manifests(table.io):
+                    if manifest.manifest_path in seen:
+                        continue
+                    seen.add(manifest.manifest_path)
+                    for entry in manifest.fetch_manifest_entry(table.io, discard_deleted=False):
+                        keys.add(urlsplit(entry.data_file.file_path).path.lstrip("/"))
+            return urlsplit(table.location()).path.strip("/"), keys
+        except OSError:
+            if attempt == TABLE_ATTEMPTS - 1:
+                raise
+            print(json.dumps({"status": "table_reread", "table": ".".join(identifier), "attempt": attempt + 1}))
+            time.sleep(30 * (attempt + 1))
+    raise RuntimeError(f"{identifier}: not read")  # not reached: the last attempt returns or raises
+
+
+def listed_tables(cat) -> tuple[set[tuple], set[tuple]]:
+    """Every table of every namespace, and the namespaces the catalogue answered do not exist."""
+    from pyiceberg.exceptions import NoSuchNamespaceError
+
+    tables: set[tuple] = set()
+    missing: set[tuple] = set()
+    for namespace in namespaces(cat):
+        # Catalog reads are retried: the scan takes ~45 min and the catalog closes idle
+        # connections, which once failed the approved --delete run before it deleted (#865).
+        try:
+            tables |= {tuple(i) for i in retry(lambda n=namespace: cat.list_tables(n), f"list {namespace}")}
+        except NoSuchNamespaceError:
+            missing.add(tuple(namespace))
+    return tables, missing
+
+
+def scratch(name: tuple) -> bool:
+    """A Dev trial's scratch namespace or a dbt swap's temporary table, which are dropped while a scan runs."""
+    return name[0].startswith("zz_dev_") or name[-1].endswith(("__dbt_tmp", "__dbt_backup"))
+
+
+def referenced_files(cat) -> tuple[set[str], dict[str, str], list[str]]:
+    """Object keys of every data file referenced by any snapshot of any table, each table's folder (bucket key
+    prefix) → table name, and the tables and namespaces that were dropped while the scan ran.
+    A table or namespace the catalogue calls missing is checked again after a wait against a fresh listing of every
+    namespace; that listing also catches a table renamed during the scan (it is read under its new name). More than
+    SKIP_CAP such names outside the scratch ones, or one that the fresh listing still holds but cannot be read, stops
+    the run before anything is deleted: a 404 may be a failed credential, and skipping a live table would make its
+    files look orphaned."""
+    keys: set[str] = set()
+    folders: dict[str, str] = {}
+    seen: set[tuple] = set()
+    skipped: set[tuple] = set()
+
+    def scan(identifier: tuple) -> bool:
+        found = table_files(cat, identifier)
+        if found is None:
+            return False
+        folders[found[0]] = ".".join(identifier)
+        keys.update(found[1])
+        seen.add(identifier)
+        return True
+
+    first, missing_first = listed_tables(cat)
+    for namespace in sorted(missing_first):  # its tables, if it still exists, are in the fresh listing below
+        print(json.dumps({"status": "skipped_missing", "name": ".".join(namespace)}), flush=True)
+    for identifier in sorted(first):
+        if not scan(identifier):
+            skipped.add(identifier)
+            print(json.dumps({"status": "skipped_missing", "name": ".".join(identifier)}), flush=True)
+    time.sleep(RECHECK_SECONDS)
+    again, missing_again = listed_tables(cat)
+    live_missing = sorted(".".join(n) for n in missing_again if not scratch(n))
+    if live_missing:  # a namespace that answers 404 twice may hold live tables (a credential failure looks the same)
+        raise RuntimeError(f"namespaces {live_missing} cannot be listed; nothing is deleted")
+    for identifier in sorted(again - seen):  # skipped ones still listed, and tables created or renamed meanwhile
+        if not scan(identifier):
+            if scratch(identifier):  # a dbt swap's temporary table dropped after the listing
+                skipped.add(identifier)
+                continue
+            raise RuntimeError(f"{'.'.join(identifier)} is listed but cannot be loaded; nothing is deleted")
+    gone = sorted(".".join(n) for n in skipped - again - seen if not scratch(n))
+    if len(gone) > SKIP_CAP:
+        raise RuntimeError(
+            f"{len(gone)} tables or namespaces went missing during the scan ({gone[:5]} ...); a 404 "
+            "may be a failed credential: nothing is deleted"
+        )
+    return keys, folders, sorted(".".join(n) for n in (skipped - seen) | missing_again)
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--min-age-hours", type=float, default=48)
+    # Raise only for an approved clean-up that is expected to orphan most of a prefix (#835).
+    parser.add_argument("--max-share", type=float, default=MAX_ORPHAN_SHARE)
+    parser.add_argument("--delete", action="store_true")
+    args = parser.parse_args(argv)
+    if args.delete and args.min_age_hours < MIN_DELETE_AGE_HOURS:
+        parser.error(f"--delete needs --min-age-hours >= {MIN_DELETE_AGE_HOURS}")
+    client, bucket = s3(), req("STORAGE_LAKEHOUSE_BUCKET_NAME")
+    if args.delete and (copies := open_copies()):  # a dropped table can only come back while its files are there
+        annotate("notice", "orphan files kept", {"open_copies": copies, "note": "only listed, nothing is deleted"})
+        args.delete = False
+    keys, folders, skipped = referenced_files(catalog())
+    cutoff = datetime.now(UTC) - timedelta(hours=args.min_age_hours)
+
+    orphans, young = [], 0
+    scanned: dict[str, int] = dict.fromkeys(LAYERS, 0)
+    for prefix in LAYERS:
+        for page in client.get_paginator("list_objects_v2").paginate(Bucket=bucket, Prefix=prefix):
+            for obj in page.get("Contents", []):
+                scanned[prefix] += int(obj["Size"])
+                if obj["Key"] in keys or not obj["Key"].endswith(".parquet"):
+                    continue
+                if obj["LastModified"] > cutoff:
+                    young += 1
+                    continue
+                orphans.append({"key": obj["Key"], "bytes": int(obj["Size"])})
+
+    orphan_share = {
+        prefix: round(sum(o["bytes"] for o in orphans if o["key"].startswith(prefix)) / scanned[prefix], 3)
+        for prefix in LAYERS
+        if scanned[prefix]
+    }
+    deleted = 0
+    # A share this high suggests the catalog scan missed tables, not real orphans: nothing is deleted, and the
+    # folders are still reported (below) so the refusal can be explained.
+    refused = args.delete and any(share > args.max_share for share in orphan_share.values())
+    if args.delete and not refused:
+        for start in range(0, len(orphans), 1000):
+            batch = orphans[start : start + 1000]
+            response = client.delete_objects(
+                Bucket=bucket, Delete={"Objects": [{"Key": o["key"]} for o in batch], "Quiet": True}
+            )
+            if response.get("Errors"):
+                raise RuntimeError(f"delete failed: {response['Errors'][:3]}")
+            deleted += len(batch)
+    by_folder: dict[str, list[int]] = {}
+    # Loaders write Bronze and Silver data files outside their table's location, so a folder is live when any
+    # snapshot references a file in it, not only when a table's location matches it (#3583).
+    referenced_folders = {"/".join(key.split("/")[:3]) for key in keys}
+    for orphan in orphans:
+        folder = "/".join(orphan["key"].split("/")[:3])
+        live = [name for path, name in folders.items() if path.startswith(folder) or folder.startswith(path)]
+        if live:
+            label = ", ".join(live[:3])
+        elif folder in referenced_folders:
+            label = "live files: superseded versions"
+        else:
+            label = "no referenced file: dropped"
+        folder = f"{folder} ({label})"
+        by_folder.setdefault(folder, [0, 0])
+        by_folder[folder][0] += 1
+        by_folder[folder][1] += orphan["bytes"]
+    result = {
+        "referenced_files": len(keys),
+        "skipped_missing": skipped,
+        "orphans": len(orphans),
+        "orphan_gb": round(sum(o["bytes"] for o in orphans) / 1e9, 3),
+        "skipped_younger_than_min_age": young,
+        "orphan_share_by_prefix": orphan_share,
+        "deleted": deleted,
+        "top_folders": dict(sorted(by_folder.items(), key=lambda kv: -kv[1][1])[:15]),
+    }
+    if refused:
+        result["refused"] = f"orphan share above --max-share {args.max_share}: nothing deleted"
+    annotate("warning" if refused else "notice", "orphan files", result)
+    output = Path(os.environ.get("OPS_OUTPUT_DIR", ".")) / "orphan-files.json"
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps({**result, "orphans": orphans}, indent=2))
+    if refused:  # the run stays red: a refused clean-up needs a look
+        raise RuntimeError(f"refusing to delete: orphan share per prefix {orphan_share} above {args.max_share}")
+    return 0
+
+
+def run(argv=None) -> int:
+    """main() with any failure published as an annotation (nothing silent)."""
+    try:
+        return main(argv)
+    except Exception:
+        annotate("error", "orphan files failed", {"traceback": traceback.format_exc()[-3000:]})
+        raise
+
+
+if __name__ == "__main__":
+    raise SystemExit(run())
+
+--- ops/expire_snapshots.py
+#!/usr/bin/env python3
+"""Expire Iceberg snapshots the catalog's own maintenance leaves behind (policy #822, #820).
+
+The R2 Data Catalog setting (ops/catalog_maintenance) keeps 1 snapshot and expires older
+ones after 1 hour, but it does not expire snapshots of tables without new commits (#820).
+This script applies the same policy to every Bronze / Silver / Gold (gold and gold_stage) table: snapshots
+older than MAX_AGE that are neither the current snapshot nor a branch/tag head.
+
+Without --apply it only lists them (annotation per run, tables with most snapshots
+first). With --apply it removes them from each table's metadata, one commit per table;
+data files they leave unreferenced are removed by `ops/orphan_files --delete`.
+"""
+
+from __future__ import annotations
+
+import argparse
+from datetime import UTC, datetime, timedelta
+import json
+from typing import Any
+
+from pyiceberg.exceptions import NoSuchNamespaceError
+
+from ingestion.common.bronze_files import retry
+from ingestion.common.r2 import catalog
+from ingestion.common.report import annotate
+from warehouse.declared import GOLD_NAMESPACES
+
+LAYERS = ("bronze", "silver", *GOLD_NAMESPACES)  # catalog namespaces; gold_stage exists once its first table is built
+MAX_AGE = timedelta(hours=1)  # policy #822: the grace for queries running during a commit
+
+
+def expirable(table, cutoff_ms: int) -> list[int]:
+    """Snapshot ids older than the cutoff, except the current snapshot and branch/tag heads."""
+    protected = {ref.snapshot_id for ref in table.metadata.refs.values()}
+    current = table.metadata.current_snapshot_id
+    return sorted(
+        s.snapshot_id
+        for s in table.metadata.snapshots
+        if s.timestamp_ms < cutoff_ms and s.snapshot_id != current and s.snapshot_id not in protected
+    )
+
+
+def fit(payload: dict[str, Any], rows: list[tuple[str, list]], limit: int = 3800) -> dict[str, Any]:
+    """The payload with as many per-table rows as fit in one annotation (list last)."""
+    payload["tables"] = {}
+    for name, row in rows:
+        if len(json.dumps({**payload, "tables": {**payload["tables"], name: row}})) > limit:
+            break
+        payload["tables"][name] = row
+    return payload
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
+    parser.add_argument("--apply", action="store_true", help="expire the listed snapshots")
+    args = parser.parse_args(argv)
+
+    cat = catalog()
+    cutoff_ms = int((datetime.now(UTC) - MAX_AGE).timestamp() * 1000)
+    rows, errors, expired = [], {}, 0
+    for layer in LAYERS:
+        try:
+            listed = cat.list_tables(layer)
+        except NoSuchNamespaceError:
+            continue
+        for identifier in listed:
+            name = f"{layer}.{identifier[-1]}"
+            table = retry(lambda identifier=identifier: cat.load_table(identifier), f"load {name}")
+            ids = expirable(table, cutoff_ms)
+            if not ids:
+                continue
+            before = len(table.metadata.snapshots)
+            after = before
+            if args.apply:
+                try:
+                    table.maintenance.expire_snapshots().by_ids(ids).commit()
+                    after = len(cat.load_table(identifier).metadata.snapshots)
+                    expired += len(ids)
+                except Exception as exc:  # report every table, then fail the run
+                    errors[name] = repr(exc)[:200]
+            rows.append((name, [before, len(ids), after]))
+    rows.sort(key=lambda row: (-row[1][1], row[0]))
+    payload = {
+        "mode": "apply" if args.apply else "dry-run",
+        "max_age_hours": MAX_AGE.total_seconds() / 3600,
+        "format": "table: [snapshots before, expirable, snapshots after]",
+        "tables_with_expirable": len(rows),
+        "expirable": sum(row[1][1] for row in rows),
+        "expired": expired,
+        "error_count": len(errors),
+        "errors": dict(list(errors.items())[:5]),
+    }
+    annotate("error" if errors else "notice", "expire snapshots", fit(payload, rows))
+    return 1 if errors else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+
+--- ops/proof/storage/leftovers.py
+"""Scenario check of STORE-004: leftovers are cleaned every week, carefully.
+
+Written by the architect before the code. ops/cost/approval.py holds
+
+    code(names) -> str              four signs (A to Z, 0 to 9) for exactly these names, in any order
+    refused(names, approved) -> str "" when `approved` is the code of these names, else "not deleted: the list is not
+    the
+                                    approved one"; for an empty `approved` "not deleted: no approval"
+
+Both programs get the argument --approve <code>. With --delete (ops/orphan_files.py) or --apply
+(ops/expire_snapshots.py)
+and without the right code they delete nothing, print why and end with 0. Without the right code they always print what
+the list holds, as a line of its own:
+
+    ops/orphan_files.py       report: 120 files, 4.2 GB, code to approve A1B2       names: the names of the files
+    ops/expire_snapshots.py   report: 3 old versions, code to approve A1B2          names: "<layer>.<table> <number>"
+
+The weekly start in the workflow stays as it is (--delete, --apply): it now only reports. When the files to delete are
+more than --max-share of a layer, ops/orphan_files.py prints "stopped: more than half of 03_silver" (for another share
+"stopped: more than 60 percent of 03_silver"), also with the right code, deletes nothing and ends with an error as
+today. What the programs do else, for example while a stored copy is open, stays; so do the names of ops/orphan_files.py
+(catalog, referenced_files, open_copies) and of ops/expire_snapshots.py (catalog).
+"""
+
+from __future__ import annotations
+
+import contextlib
+import importlib
+import io
+import re
+import tempfile
+import time
+from types import SimpleNamespace
+from typing import Any
+from unittest import mock
+
+from pyiceberg.exceptions import NoSuchNamespaceError
+
+from ops.proof.bucket import Bucket, bucket
+from ops.proof.cases import Cases
+
+PROVES = ["ops/orphan_files.py", "ops/expire_snapshots.py", "ops/cost/approval.py"]
+FOLDER = "03_silver/x/data"
+LIVE = f"{FOLDER}/live.parquet"
+SIGNS = re.compile(r"(code to approve )[A-Z0-9]{4}\b")
+
+
+def printed_by(work: Any, *arguments: str) -> tuple[str, str]:
+    """What a program printed, and how it ended."""
+    printed = io.StringIO()
+    folder = tempfile.TemporaryDirectory()
+    settings = mock.patch.dict("os.environ", {"OPS_OUTPUT_DIR": folder.name})
+    with contextlib.redirect_stdout(printed), folder, settings:
+        try:
+            ended = str(work(list(arguments)))
+        except RuntimeError:
+            ended = "an error"
+    return printed.getvalue(), ended
+
+
+def said(printed: str) -> str:
+    """The lines for a person, with A1B2 for the code."""
+    lines = [line for line in printed.splitlines() if re.match(r"(report|not deleted|stopped): ", line)]
+    return SIGNS.sub(r"\1A1B2", "; ".join(lines))
+
+
+def the_code(printed: str) -> str:
+    """The code that a report names."""
+    found = re.search(r"code to approve ([A-Z0-9]{4})\b", printed)
+    return found[1] if found else "none"
+
+
+class Files:
+    """The clean-up of files without a table, with a storage that holds `count` of them and one live file."""
+
+    def __init__(
+        self, files: Bucket, count: int = 120, live: float = 10, hours: float = 72, size: float = 0.035
+    ) -> None:
+        self.files = files
+        files.put("lake", LIVE, size=int(live * 1e9), days=30)
+        for number in range(count):
+            self.add(f"{number:03d}", hours, size)
+
+    def add(self, name: str, hours: float = 72, size: float = 0.035) -> None:
+        """One more file without a table."""
+        self.files.put("lake", f"{FOLDER}/{name}.parquet", days=hours / 24, size=int(size * 1e9))
+
+    def run(self, *arguments: str) -> tuple[str, str]:
+        """One run."""
+        from ops import orphan_files
+
+        with (
+            mock.patch.object(orphan_files, "catalog", mock.Mock()),
+            mock.patch.object(orphan_files, "referenced_files", lambda *_: ({LIVE}, {FOLDER: "silver.x"}, [])),
+        ):
+            return printed_by(orphan_files.main, *arguments)
+
+    def after(self, *arguments: str) -> str:
+        """What one run says, how it ends, and how many files are left."""
+        printed, ended = self.run(*arguments)
+        return f"{said(printed)} | {ended}, {len(self.files.keys('lake'))} files left"
+
+
+def files_run(*arguments: str, approve: bool = False, change: str = "", **more: Any) -> Any:
+    """One run in a new storage; with the code of a run before it, after which one more file was found."""
+
+    def play() -> str:
+        with bucket() as store:
+            files = Files(store, **more)
+            given = list(arguments)
+            if approve:
+                given += ["--approve", the_code(files.run()[0])]
+            if change:
+                files.add(change)
+            return files.after(*given)
+
+    return play
+
+
+class Versions:
+    """A catalogue of one table in Silver with a present version and old ones."""
+
+    def __init__(self, old: int) -> None:
+        now = int(time.time() * 1000)
+        self.held = [SimpleNamespace(snapshot_id=n, timestamp_ms=now - 7_200_000) for n in range(1, old + 1)]
+        self.held.append(SimpleNamespace(snapshot_id=99, timestamp_ms=now - 7_200_000))
+
+    def list_tables(self, layer: Any) -> list[tuple[str, str]]:
+        """Only Silver has a table."""
+        if layer != "silver":
+            raise NoSuchNamespaceError(layer)
+        return [("silver", "x")]
+
+    def load_table(self, _: Any) -> Any:
+        """The table, with the part of pyiceberg that takes versions away."""
+
+        def by_ids(ids: list[int]) -> Any:
+            def commit() -> None:
+                self.held = [version for version in self.held if version.snapshot_id not in ids]
+
+            return SimpleNamespace(commit=commit)
+
+        about = SimpleNamespace(refs={}, current_snapshot_id=99, snapshots=list(self.held))
+        expire = lambda: SimpleNamespace(by_ids=by_ids)  # noqa: E731
+        return SimpleNamespace(metadata=about, maintenance=SimpleNamespace(expire_snapshots=expire))
+
+
+def versions_run(*arguments: str, approve: str = "") -> Any:
+    """The clean-up of three old versions; approve: "right" or a code."""
+
+    def play() -> str:
+        from ops import expire_snapshots
+
+        tables = Versions(3)
+        with bucket(), mock.patch.object(expire_snapshots, "catalog", lambda: tables):
+            given = list(arguments)
+            if approve:
+                right = the_code(printed_by(expire_snapshots.main)[0])
+                given += ["--approve", right if approve == "right" else approve]
+            printed, ended = printed_by(expire_snapshots.main, *given)
+        return f"{said(printed)} | {ended}, {len(tables.held)} versions left"
+
+    return play
+
+
+def codes() -> str:
+    """The code depends on the names and not on their order."""
+    code = importlib.import_module("ops.cost.approval").code
+    names = [f"{FOLDER}/{number}.parquet" for number in range(300)]
+    each = {code(names[:length]) for length in range(1, 301)}
+    good = all(re.fullmatch("[A-Z0-9]{4}", found) for found in each)
+    return f"{code(names) == code(names[::-1])}, {good}, {len(each) > 290}, {code(['a', 'b']) != code(['ab'])}"
+
+
+def main() -> int:
+    """All scenarios of STORE-004."""
+    cases = Cases()
+    one = "S-STORE-004-1"
+    nothing = "not deleted: no approval; report: 0 files, 0.0 GB, code to approve A1B2 | 0, 2 files left"
+    cases.same(
+        one,
+        "47 h => kept",
+        found=files_run("--delete", count=1, hours=47),
+        expected=nothing,
+    )
+    gone = " | 0, 1 files left"
+    cases.same(one, "49 h", found=files_run("--delete", count=1, hours=49, approve=True), expected=gone)
+
+    two = "S-STORE-004-2"
+    report = "report: 120 files, 4.2 GB, code to approve A1B2"
+    cases.same(two, "120 files, 4.2 GB", found=files_run(), expected=f"{report} | 0, 121 files left")
+    weekly = f"not deleted: no approval; {report} | 0, 121 files left"
+    cases.same(two, "the weekly start", found=files_run("--delete", "--min-age-hours", "48"), expected=weekly)
+    old = "report: 3 old versions, code to approve A1B2"
+    cases.same(two, "3 old versions", found=versions_run(), expected=f"{old} | 0, 4 versions left")
+    start = f"not deleted: no approval; {old} | 0, 4 versions left"
+    cases.same(two, "their weekly start", found=versions_run("--apply"), expected=start)
+
+    three = "S-STORE-004-3"
+    cases.same(three, "the approved list", found=files_run("--delete", approve=True), expected=gone)
+    longer = "report: 121 files, 4.2 GB, code to approve A1B2 | 0, 122 files left"
+    changed = f"not deleted: the list is not the approved one; {longer}"
+    cases.same(three, "list changed", found=files_run("--delete", approve=True, change="new"), expected=changed)
+    cases.same(three, "a code without --delete", found=files_run(approve=True), expected=" | 0, 121 files left")
+    right = " | 0, 1 versions left"
+    cases.same(three, "the approved versions", found=versions_run("--apply", approve="right"), expected=right)
+    wrong = f"not deleted: the list is not the approved one; {old} | 0, 4 versions left"
+    cases.same(three, "a wrong code", found=versions_run("--apply", approve="0000"), expected=wrong)
+    cases.same(three, "the code", found=codes, expected="True, True, True, True")
+
+    four = "S-STORE-004-4"
+    most = "stopped: more than half of 03_silver | an error, 2 files left"
+    share = {"count": 1, "live": 0.49, "size": 0.51}
+    cases.same(four, "51 percent", found=files_run("--delete", approve=True, **share), expected=most)
+    less = {"count": 1, "live": 0.51, "size": 0.49}
+    cases.same(four, "49 percent", found=files_run("--delete", approve=True, **less), expected=gone)
+    other = {"count": 1, "live": 0.39, "size": 0.61}
+    text = "stopped: more than 60 percent of 03_silver | an error, 2 files left"
+    named = files_run("--delete", "--max-share", "0.6", approve=True, **other)
+    cases.same(four, "61 percent of 60", found=named, expected=text)
+    return cases.end()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+
+
+# Functions that are full
+A function may not grow past the limit. Put new steps into new functions, and add to these at most one line that calls them.
+- ops/orphan_files.py: `table_files` has 9 of 10 branches and 22 of 50 statements
+- ops/orphan_files.py: `referenced_files` has 11 of 10 branches and 35 of 50 statements
+- ops/orphan_files.py: `main` has 16 of 10 branches and 59 of 50 statements

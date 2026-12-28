@@ -1,0 +1,562 @@
+You change a product exactly as one issue says. You write files and do nothing else; scripts test them.
+
+- The goal says what has to be true afterwards. The scenarios are examples of it: make the goal true for every input, not only for the examples.
+- The files under `proof` hold the scenarios as a program. Your code has to pass them. You cannot change them.
+- A file under `.assembly/agreed/` holds the names of the file with the rest of its path. When you write that file, offer exactly these names, with these inputs and answers. When another issue writes it, rely on them: the file may not exist yet.
+- Do only what the issue asks. Add no option, no file and no package it does not name.
+- Keep everything of an existing file that the issue does not change, with its comments.
+
+Answer with plain text and nothing around it. Before each file you write stands one line with three @ signs and its path, then the whole text of the file as it shall be, exactly as it is saved: no backticks around it and nothing escaped. The answer ends with the line `@@@ end`.
+
+@@@ path/of/a/file.py
+"""The whole text of the file."""
+@@@ path/of/another.ts
+export const one = 1;
+@@@ end
+
+A long file is answered by its changes. The part "Files" of the issue names the long ones. In their place stand, for each change a part `find` with the lines that go, copied exactly from the file, and a part `replace` with the lines that come. Copy enough lines that they stand only once in the file. To insert, find the line before the place and repeat it in `replace`. A `replace` without lines deletes.
+
+@@@ path/of/a/long/file.py find
+def total(rows: list[int]) -> int:
+    return 0
+@@@ replace
+def total(rows: list[int]) -> int:
+    """The sum of the rows."""
+    return sum(rows)
+@@@ end
+
+Every new file needs its part. A file that is right as it stands is left out: send only what you change. If the issue cannot be done as it is written, answer only with the line `@@@ cannotDo` and the reason under it.
+
+# The product
+zohelo-data fetches public data about Poland, keeps the original files, cleans them and publishes tables. Python 3.12, DuckDB, dbt.
+
+Layers in order, each reads only the one before it: Landing (original files), Bronze (tables as published), Silver (clean tables), Gold (facts and dimensions), Published (files for websites).
+
+- `ingestion/`: sources, fetching, loading. `ingestion/register/<id>.yaml`: one file per source, read only through `ingestion/common/register.py`.
+- `warehouse/`: Silver and Gold. `portal/`: the website of the data. `ops/`: checks and care. `docs/`: how it works.
+- A proof under `ops/proof/` holds the scenarios. It is written by the architect and may not be changed.
+
+# Code rules
+- Only the files the issue names. No new package.
+- Every module starts with a docstring that says what it does. Every function has type hints on all parameters and on the result, and a docstring of one line when other modules may call it. Write what a container holds: `dict[str, Any]`, never a bare `dict`; `errors: list[str] = []`.
+- `.get()` may give nothing. Check a value first, for example `if not isinstance(days, int) or days < 1:`, and use it only after that; never `int(entry.get(...))`. After a check elsewhere read it as `entry["key"]`.
+- All imports stand at the top of the module, never inside a function.
+- Lines up to 120 characters, double quotes, imports sorted by module name. The order of a module: its docstring, `from __future__ import annotations`, the other imports, constants, functions. The docstring and the comments of an existing file stay, unless they are no longer true.
+- A function stays under 40 lines, has at most 5 parameters (more only where the agreed names or the check say so) and at most 8 `if`, `for`, `while` or `except` in it, and does one thing. Plan the helper functions before you write; `main` only reads the options and calls one function for each command. A value someone may want to adjust stands at the top of the module with a name.
+- Read YAML with `yaml.safe_load`, files with `encoding="utf-8"`. Never catch an error without naming it, and never write `except Exception`: name what can happen there, for example `except (OSError, ValueError, ClientError) as fault:`. Never hide a fault.
+- JSON is made only by `json.dumps(value, separators=(",", ":"))`, never by hand and never by printing a dict.
+- A new command starts with `argparse`; look at `main` of `ops/source_status.py` for how.
+- A `.tsx` file never imports `React` only to write JSX (`"jsx": "react-jsx"`), and there is no name `JSX`: leave the result type of a component away, `export default function Waiting({ what }: { what: string }) {`. Every import, name and parameter is used. The router is the package `react-router`; there is no `react-router-dom`.
+- A SQL file holds lines of at most 120 characters: break a long line after a comma.
+- Where an example gives the exact words of a message or the order of its parts, write exactly these.
+- No commented-out code, no unused import, no option nobody asked for.
+- A document says in plain words what is true now. Change only the part the issue is about.
+
+# What the outside looks like in a test
+- GitHub is asked only with the package `requests`, storage only with a client of `ingestion/common/r2.py` (`s3()`, `catalog()`). The tests answer these two; anything else, such as `urllib`, gets no answer. A refusal is raised with `response.raise_for_status()`, never turned into an empty list.
+- Two buckets: original files (`01_landing/`) are in `os.environ["STORAGE_LANDING_BUCKET_NAME"]`, everything else in `STORAGE_LAKEHOUSE_BUCKET_NAME`. A listing of the wrong one is empty, without an error.
+- dbt reads a macro twice. While it only reads the project, `config.get(...)` and `graph` are empty, so whatever needs them stands inside `{% if execute %}`. In a macro only `modules.re`, `modules.datetime`, `modules.pytz` and `modules.itertools` exist: no file can be opened there, a query such as `select file from glob('...')` finds one.
+- DuckDB: `db.execute(sql).fetchall()`. Rows have no order without `order by`.
+- A program that adds to a kept file may see the same record twice; the second time changes nothing.
+- `ingestion/common/workers.py`: an item is a name (a text), never a dict. The function that runs in the worker stands at the top of its module and gets the rows by `functools.partial(function, {name: row, ...})`; `ingestion/to_bronze/gus_dbw/entities.py` shows it.
+- A name that a check prints is the one in the rows given to the test. Read the lists through the root or the arguments the test gives, never from the repository.
+- A fault is never caught to give a good answer: when a query breaks or a file cannot be read, the program stops or answers "no" with the reason. "yes" means that the rule was really asked.
+
+# Issue
+
+## Goal
+A script compares the key figures named in docs/domains with the KPIs and says for each: there, a draft with what it lacks, or missing. The rules of key_figures.py stand in its function check_pull_request, which ops/runs/find_rules.py starts in every check of a pull request.
+
+## Module
+Measures and KPIs
+
+## Feature
+Key figures an expert expects
+
+## Requirements
+- KPI-08
+
+## Files to change
+- none
+
+## New files
+- warehouse/kpi_rules/key_figures.yaml
+- warehouse/kpi_rules/key_figures.py
+- ops/proof/kpis/key_figures.py
+
+## Started by
+- ops/runs/find_rules.py
+
+## Files to remove
+- none
+
+## Divide
+- none
+
+## Read
+- docs/domains/economy.md
+- docs/domains/finance.md
+- ops/runs/find_rules.py
+
+## Uses
+- tool: python
+- format: yaml
+
+## Scenarios
+- S-KPI-008-1 | Given a key figure with a KPI | When the script runs | Then it is "there" with the name of the KPI | Example GDP growth => there: gdp_volume_growth
+- S-KPI-008-2 | Given a key figure whose KPI is a draft, and one without a KPI | When the script runs | Then the first is "draft" with its name and what it lacks, the second is "missing" with a reason | Example core inflation => draft: core_inflation, with the missing part | Example real interest rate => missing: needs a calculated measure
+- S-KPI-008-3 | Given a figure in docs/domains that the list does not know | When the check runs | Then it is refused | Example new line in economy.md => refused: not in the list
+
+## Severity
+none
+
+## Blocked by
+- #4074
+- #3985
+
+# Files
+You write: warehouse/kpi_rules/key_figures.py. Already written by the architect, not by you: warehouse/kpi_rules/key_figures.yaml, ops/proof/kpis/key_figures.py.
+
+--- docs/domains/economy.md
+# Economy
+
+What to know about the `economy` domain. Written for whoever defines, builds,
+reviews or writes about economy KPIs: how a macro analyst reads these numbers and which traps to avoid.
+
+## 1. Scope
+
+Domain `economy` in `warehouse/seeds/domain.csv`, groups:
+[lines left out]
+## 2. Key indicators
+[lines left out]
+## 3. Methodology traps
+[lines left out]
+## 4. Standard analyses
+[lines left out]
+### Headline set and page content (content audit, 2 Nov 2026)
+[lines left out]
+## 5. Release calendar
+[lines left out]
+## 6. Audience and questions
+[lines left out]
+## 7. Open points
+[lines left out]
+--- docs/domains/finance.md
+# Finance
+
+What to know about the `finance` domain. Written for whoever defines, builds,
+reviews or writes about finance KPIs: how a treasury, banking or public-finance analyst reads these numbers and which
+traps to avoid.
+
+## 1. Scope
+
+[lines left out]
+## 2. Key indicators
+[lines left out]
+## 3. Methodology traps
+[lines left out]
+## 4. Standard analyses
+[lines left out]
+## 5. Release calendar
+[lines left out]
+## 6. Audience and questions
+[lines left out]
+## 7. Open points
+[lines left out]
+--- .assembly/agreed/warehouse/kpi_rules/key_figures.py
+"""The key figures of docs/domains and the KPIs (KPI-008). The list is key_figures.yaml."""
+
+from pathlib import Path
+
+
+def states(root: Path | None = None) -> list[dict[str, str]]:
+    """{"domain", "figure", "state", "text"} for every entry, in the order of the list. state is "there", "draft" or
+    "missing"; text is "there: gdp_volume_growth", "draft: core_inflation, lacks question" or "missing: <reason>"."""
+
+
+def check_pull_request(root: Path) -> list[str]:
+    """For example "economy, Exports: not in the list"."""
+
+--- .assembly/agreed/ops/runs/find_rules.py
+"""Rules of the parts, found by the name of their function (OPER-037).
+
+A part adds a rule by a Python file outside ops/proof with one or more of the three functions below at its top
+level. Files are found by reading their text (ast), and only those with such a function are imported. This file and the
+folder warehouse/build_parts hold functions of the same names and are no rules; folders whose name begins with a dot and
+node_modules are not searched. A file is imported by its place under root. Of two files with the same name, the second
+stands under its path without ".py" in the answers of before_replace and after_build.
+
+ops/runs/steps.yaml starts the three functions at the end of this file:
+    rules.pull_request: {run: "ops.runs.find_rules:pull_request", when: a pull request}
+    rules.before_replace: {run: "ops.runs.find_rules:one_answer", at: before_replace}
+    rules.after_build: {run: "ops.runs.find_rules:end", at: end}
+"""
+
+from pathlib import Path
+
+import duckdb
+
+ROOT = Path(__file__).resolve().parents[2]  # read at every call by the functions without a root
+
+# What a file with a rule holds:
+#   def check_pull_request(root: Path) -> list[str]
+#       root: the folder of the repository. One text per fault, an empty list when there is none.
+#   def before_replace(table: str, new: Path, source: list[Path]) -> str
+#       table: "silver.x" or "gold.y"; new: the new part as a Parquet file; source: the Parquet files it was made from.
+#       Answers "yes", "yes: <note>" or "no: <reason>". A rule about other tables answers "yes".
+#   def after_build(db: duckdb.DuckDBPyConnection) -> list[str]
+#       db: a connection in which the tables stand as silver.x, gold.y, meta.z. One text per line of the summary.
+
+
+class RuleError(RuntimeError):
+    """A rule broke off; the text is "<file> broke off: <error>"."""
+
+
+def rules(kind: str, root: Path) -> list[Path]:
+    """The files under root that hold the function named kind, as paths from root, in their order."""
+
+
+def check_pull_request(root: Path) -> list[str]:
+    """Every fault of every rule as "<file>: <text>"; the program prints them after "failed: " and ends with 1."""
+
+
+def before_replace(table: str, new: Path, source: list[Path]) -> dict[str, str]:
+    """The answer of every rule by the name of its file without ".py"."""
+
+
+def after_build(db: duckdb.DuckDBPyConnection) -> dict[str, list[str]]:
+    """The texts of every rule by the name of its file without ".py"."""
+
+
+def main(arguments: list[str] | None = None) -> int:
+    """`python ops/runs/find_rules.py check_pull_request|list [--root <folder>]`: runs or prints the rules."""
+
+
+def pull_request() -> int:
+    """The step of the check: what check_pull_request finds and the list of rules, in the summary. 1 when it is red."""
+
+
+def one_answer(table: str, new: Path, source: list[Path]) -> str:
+    """The answers of before_replace as one: "yes", "yes: <notes joined by '; '>" or "no: <file>: <reason>"."""
+
+
+def connect() -> duckdb.DuckDBPyConnection:
+    """The tables of the store, for reading only."""
+
+
+def end(result: dict[str, str]) -> None:
+    """After a build: the texts of after_build stand in the summary of the run, under the name of the file."""
+
+--- ops/proof/kpis/key_figures.py
+"""Scenario check of KPI-008: the key figures of docs/domains and the KPIs.
+
+Written by the architect before the code. The names of warehouse/kpi_rules/key_figures.py are agreed in
+.assembly/agreed/warehouse/kpi_rules/key_figures.py. What the coder also has to know:
+
+    The figures of a domain are the first column of the table under "## 2. Key indicators" in docs/domains/<domain>.md
+    (every .md there but README.md), without the head of the table.
+    key_figures.yaml is a list. Each entry has domain, figure (word for word the first column) and either
+        kpi: <name>            and, when something is known to be missing, lacks: <words>
+        missing: <reason>
+    An entry may name a figure that no table has.
+    states()   "there: <kpi>" when the KPI has every part (complete.missing(kpi, root) of
+               warehouse/kpi_rules/complete.py is empty) and the entry has no lacks; else "draft: <kpi>, lacks <parts
+               and
+               then the words of lacks, joined by ", ">"; a KPI that the list kpi does not have (LookupError) is
+               "missing: no KPI <name>"; an entry without a KPI is "missing: <reason>".
+    check_pull_request()   by domain and place in the table "economy, Exports: not in the list"; then, in the order
+    of the
+               list, "economy, Exports: no KPI exports" and "economy, Exports: neither a KPI nor a reason".
+    By hand: python -m warehouse.kpi_rules.key_figures prints "<domain>, <figure>: <text>" line by line.
+
+    The list is finished: it waits beside this check and is put in place by the assembly line.
+"""
+
+from __future__ import annotations
+
+import importlib
+from pathlib import Path
+from typing import Any
+
+from ops.proof.cases import Cases
+from ops.proof.lists import kpi, lists, series
+from ops.proof.stand_in import stand_in
+
+PROVES = ["warehouse/kpi_rules/key_figures.py", "warehouse/kpi_rules/key_figures.yaml"]
+ROOT = Path(__file__).resolve().parents[3]
+PAGE = """# Economy
+
+## 1. Scope
+
+| Other | table |
+|---|---|
+| not a figure | x |
+
+## 2. Key indicators
+
+| Indicator | Definition | Unit |
+|---|---|---|
+| GDP growth | % change of volumes | % |
+| Core inflation | without food and energy | % |
+
+## 3. Methodology traps
+
+| Trap | x |
+|---|---|
+| no figure either | x |
+"""
+LIST = [
+    {"domain": "economy", "figure": "GDP growth", "kpi": "gdp_volume_growth"},
+    {"domain": "economy", "figure": "Core inflation", "kpi": "core_inflation"},
+    {"domain": "finance", "figure": "Real interest rate", "missing": "needs a calculated measure"},
+]
+
+
+def lacking(key: str, root: Path | None = None) -> list[str]:
+    """Stands in for complete.missing: core inflation has no question."""
+    if key not in {"gdp_volume_growth", "core_inflation"}:
+        raise LookupError(f"no KPI {key}")
+    return ["question"] if key == "core_inflation" else []
+
+
+def module() -> Any:
+    """The program under proof."""
+    return importlib.import_module("warehouse.kpi_rules.key_figures")
+
+
+def folder(entries: list[dict[str, str]], page: str = PAGE) -> Path:
+    """The documents and lists with these entries."""
+    keys = ("gdp_volume_growth", "core_inflation")
+    files = {"docs/domains/economy.md": page, "docs/domains/README.md": PAGE.replace("GDP growth", "Template")}
+    rows = {"kpi": [kpi(key) for key in keys], "kpi_measure": [series(key, f"gus:{key}:pct") for key in keys]}
+    return lists(rows, files | {"warehouse/kpi_rules/key_figures.yaml": entries})
+
+
+def ask(function: str, entries: list[dict[str, str]], page: str = PAGE) -> Any:
+    """The answer of a function for these entries."""
+    with stand_in("warehouse.kpi_rules.complete", missing=lacking):
+        return getattr(module(), function)(folder(entries, page))
+
+
+def text(figure: str, **other: str) -> str:
+    """The text for one figure of the list above; other: more about its entry."""
+    found = ask("states", [entry | (other if entry["figure"] == figure else {}) for entry in LIST])
+    return next(entry["text"] for entry in found if entry["figure"] == figure)
+
+
+def today() -> tuple[list[str], bool, list[str]]:
+    """The faults of the repository, whether the list holds all 37 entries, and the KPIs it does not find."""
+    found = module().states()
+    wrong = [entry["text"] for entry in found if "no KPI" in entry["text"]]
+    return module().check_pull_request(ROOT), len(found) >= 37, wrong
+
+
+def main() -> int:
+    """All scenarios of KPI-008."""
+    cases = Cases()
+    cases.same("S-KPI-008-1", "GDP growth", found=lambda: text("GDP growth"), expected="there: gdp_volume_growth")
+    cases.same(
+        "S-KPI-008-1",
+        "all entries",
+        found=lambda: [(entry["domain"], entry["figure"], entry["state"]) for entry in ask("states", LIST)],
+        expected=[
+            ("economy", "GDP growth", "there"),
+            ("economy", "Core inflation", "draft"),
+            ("finance", "Real interest rate", "missing"),
+        ],
+    )
+    cases.same(
+        "S-KPI-008-2",
+        "core inflation",
+        found=lambda: text("Core inflation").replace("lacks question", "with the missing part"),
+        expected="draft: core_inflation, with the missing part",
+    )
+    cases.same(
+        "S-KPI-008-2",
+        "real interest rate",
+        found=lambda: text("Real interest rate"),
+        expected="missing: needs a calculated measure",
+    )
+    cases.same(
+        "S-KPI-008-2",
+        "a series that is known to be missing",
+        found=lambda: [text(figure, lacks="the series of NBP") for figure in ("GDP growth", "Core inflation")],
+        expected=[
+            "draft: gdp_volume_growth, lacks the series of NBP",
+            "draft: core_inflation, lacks question, the series of NBP",
+        ],
+    )
+    cases.same(
+        "S-KPI-008-2",
+        "a KPI that does not exist",
+        found=lambda: text("GDP growth", kpi="exports"),
+        expected="missing: no KPI exports",
+    )
+    cases.same(
+        "S-KPI-008-3",
+        "new line in economy.md",
+        found=lambda: (
+            "refused: "
+            + ask("check_pull_request", LIST, PAGE.replace("| Core", "| Exports | x | EUR |\n| Core"))[0].split(": ")[1]
+        ),
+        expected="refused: not in the list",
+    )
+    cases.same(
+        "S-KPI-008-3",
+        "every fault",
+        found=lambda: ask(
+            "check_pull_request",
+            [
+                LIST[0] | {"kpi": "exports"},
+                {"domain": "economy", "figure": "Wages"},
+                {"domain": "labour", "figure": "Core inflation", "missing": "x"},
+            ],
+        ),
+        expected=[
+            "economy, Core inflation: not in the list",
+            "economy, GDP growth: no KPI exports",
+            "economy, Wages: neither a KPI nor a reason",
+        ],
+    )
+    cases.same("S-KPI-008-3", "a good list", found=lambda: ask("check_pull_request", LIST), expected=[])
+    cases.same("S-KPI-008-3", "the documents of today", found=today, expected=([], True, []))
+    return cases.end()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+
+--- warehouse/kpi_rules/key_figures.yaml
+# The key figures of docs/domains and the KPI of each, or the reason why there is none (KPI-008,
+# warehouse/kpi_rules/key_figures.py).
+- domain: business
+  figure: Sold production of industry
+  kpi: industrial_production
+- domain: business
+  figure: Construction-assembly output
+  kpi: construction_output
+- domain: business
+  figure: Retail sales
+  kpi: retail_sales
+- domain: business
+  figure: Business climate indicator (koniunktura)
+  kpi: business_climate
+- domain: business
+  figure: Entities in REGON
+  missing: the series is not loaded
+- domain: business
+  figure: Registered VAT taxpayers
+  kpi: vat_whitelist_entries
+- domain: business
+  figure: LEIs of Polish entities
+  kpi: lei_issued
+- domain: business
+  figure: Dwellings completed
+  kpi: dwellings_completed
+- domain: economy
+  figure: GDP, current prices
+  kpi: gdp_current_prices
+- domain: economy
+  figure: GDP volume growth
+  kpi: gdp_volume_growth
+- domain: economy
+  figure: GDP per capita
+  kpi: gdp_per_capita
+- domain: economy
+  figure: Inflation (headline)
+  kpi: cpi_annual_rate
+- domain: economy
+  figure: Core inflation
+  kpi: core_inflation
+- domain: economy
+  figure: GDP growth, quarter on quarter
+  kpi: gdp_qoq_sa
+- domain: finance
+  figure: Average exchange rate (table A)
+  kpi: fx_rate
+- domain: finance
+  figure: Average exchange rate (table B)
+  missing: one value a week, kept only as clean data
+- domain: finance
+  figure: Buy/sell rates (table C)
+  missing: kept only as clean data
+- domain: finance
+  figure: Gold price
+  kpi: gold_price
+- domain: finance
+  figure: NBP reference rate
+  kpi: nbp_reference_rate
+- domain: finance
+  figure: General government deficit and debt (EDP)
+  kpi: gg_debt_gdp
+- domain: finance
+  figure: General government balance
+  kpi: gg_balance_gdp
+- domain: finance
+  figure: State public debt (PDP)
+  missing: the series by the national definition is not loaded
+- domain: finance
+  figure: 10-year government bond yield
+  kpi: bond_yield_10y
+- domain: finance
+  figure: M3 money supply
+  kpi: m3_growth
+- domain: finance
+  figure: Real interest rate
+  missing: needs a calculated measure
+- domain: labour
+  figure: Unemployment rate (LFS, ILO)
+  kpi: unemployment_rate
+- domain: labour
+  figure: Registered unemployment rate
+  kpi: registered_unemployment_rate
+- domain: labour
+  figure: Employment rate
+  kpi: employment_rate
+- domain: labour
+  figure: Average gross wage
+  kpi: average_gross_wage
+- domain: labour
+  figure: Real wage growth
+  kpi: real_wage_growth
+- domain: labour
+  figure: Activity rate
+  kpi: activity_rate
+- domain: population
+  figure: Population
+  kpi: population
+- domain: population
+  figure: Live births
+  kpi: live_births
+- domain: population
+  figure: Deaths
+  kpi: deaths
+- domain: population
+  figure: Natural change
+  missing: needs a calculated measure
+- domain: population
+  figure: Total fertility rate (TFR)
+  kpi: total_fertility_rate
+- domain: population
+  figure: Life expectancy at birth
+  kpi: life_expectancy
+- domain: population
+  figure: Net migration
+  kpi: net_migration
+- domain: population
+  figure: Population density
+  kpi: population_density
+
+
+# Lists of the product
+The columns and the first row of the lists that the issue and its checks name. The checks use the same columns.
+
+--- warehouse/seed_rows/kpi/_shared.csv
+kpi_key,name_en,name_pl,unit_key,subgroup_key,frequency_default,status,definition_en,definition_pl
+population,Population,Ludność,persons,population.stock.population,A,published,"Number of residents of the area; GUS counts residents on 31 December, Eurostat on 1 January, the World Bank at mid-year.","Liczba mieszkańców obszaru; GUS liczy ludność na 31 grudnia, Eurostat na 1 stycznia, Bank Światowy w połowie roku."
+--- warehouse/seed_rows/kpi_measure/_shared.csv
+kpi_key,source_system,measure_key_pattern,definition,priority,unit_key
+population_usual_residence,eurostat,eurostat:DEMO_PJAN:NR,on 1 January,1,
+--- warehouse/seeds/domain.csv
+domain_key,level,parent_key,name_en,name_pl,csa_code,sort,subject_area
+economy,domain,,Economy,Gospodarka,201,1,

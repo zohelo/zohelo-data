@@ -1,0 +1,329 @@
+You change a product exactly as one issue says. You write files and do nothing else; scripts test them.
+
+- The goal says what has to be true afterwards. The scenarios are examples of it: make the goal true for every input, not only for the examples.
+- The files under `proof` hold the scenarios as a program. Your code has to pass them. You cannot change them.
+- A file under `.assembly/agreed/` holds the names of the file with the rest of its path. When you write that file, offer exactly these names, with these inputs and answers. When another issue writes it, rely on them: the file may not exist yet.
+- Do only what the issue asks. Add no option, no file and no package it does not name.
+- Keep everything of an existing file that the issue does not change, with its comments.
+
+Answer with plain text and nothing around it. Before each file you write stands one line with three @ signs and its path, then the whole text of the file as it shall be, exactly as it is saved: no backticks around it and nothing escaped. The answer ends with the line `@@@ end`.
+
+@@@ path/of/a/file.py
+"""The whole text of the file."""
+@@@ path/of/another.ts
+export const one = 1;
+@@@ end
+
+A long file is answered by its changes. The part "Files" of the issue names the long ones. In their place stand, for each change a part `find` with the lines that go, copied exactly from the file, and a part `replace` with the lines that come. Copy enough lines that they stand only once in the file. To insert, find the line before the place and repeat it in `replace`. A `replace` without lines deletes.
+
+@@@ path/of/a/long/file.py find
+def total(rows: list[int]) -> int:
+    return 0
+@@@ replace
+def total(rows: list[int]) -> int:
+    """The sum of the rows."""
+    return sum(rows)
+@@@ end
+
+Every new file needs its part. A file that is right as it stands is left out: send only what you change. If the issue cannot be done as it is written, answer only with the line `@@@ cannotDo` and the reason under it.
+
+# The product
+zohelo-data fetches public data about Poland, keeps the original files, cleans them and publishes tables. Python 3.12, DuckDB, dbt.
+
+Layers in order, each reads only the one before it: Landing (original files), Bronze (tables as published), Silver (clean tables), Gold (facts and dimensions), Published (files for websites).
+
+- `ingestion/`: sources, fetching, loading. `ingestion/register/<id>.yaml`: one file per source, read only through `ingestion/common/register.py`.
+- `warehouse/`: Silver and Gold. `portal/`: the website of the data. `ops/`: checks and care. `docs/`: how it works.
+- A proof under `ops/proof/` holds the scenarios. It is written by the architect and may not be changed.
+
+# Code rules
+- Only the files the issue names. No new package.
+- Every module starts with a docstring that says what it does. Every function has type hints on all parameters and on the result, and a docstring of one line when other modules may call it. Write what a container holds: `dict[str, Any]`, never a bare `dict`; `errors: list[str] = []`.
+- `.get()` may give nothing. Check a value first, for example `if not isinstance(days, int) or days < 1:`, and use it only after that; never `int(entry.get(...))`. After a check elsewhere read it as `entry["key"]`.
+- All imports stand at the top of the module, never inside a function.
+- Lines up to 120 characters, double quotes, imports sorted by module name. The order of a module: its docstring, `from __future__ import annotations`, the other imports, constants, functions. The docstring and the comments of an existing file stay, unless they are no longer true.
+- A function stays under 40 lines, has at most 5 parameters (more only where the agreed names or the check say so) and at most 8 `if`, `for`, `while` or `except` in it, and does one thing. Plan the helper functions before you write; `main` only reads the options and calls one function for each command. A value someone may want to adjust stands at the top of the module with a name.
+- Read YAML with `yaml.safe_load`, files with `encoding="utf-8"`. Never catch an error without naming it, and never write `except Exception`: name what can happen there, for example `except (OSError, ValueError, ClientError) as fault:`. Never hide a fault.
+- JSON is made only by `json.dumps(value, separators=(",", ":"))`, never by hand and never by printing a dict.
+- A new command starts with `argparse`; look at `main` of `ops/source_status.py` for how.
+- A `.tsx` file never imports `React` only to write JSX (`"jsx": "react-jsx"`), and there is no name `JSX`: leave the result type of a component away, `export default function Waiting({ what }: { what: string }) {`. Every import, name and parameter is used. The router is the package `react-router`; there is no `react-router-dom`.
+- A SQL file holds lines of at most 120 characters: break a long line after a comma.
+- Where an example gives the exact words of a message or the order of its parts, write exactly these.
+- No commented-out code, no unused import, no option nobody asked for.
+- A document says in plain words what is true now. Change only the part the issue is about.
+
+# What the outside looks like in a test
+- GitHub is asked only with the package `requests`, storage only with a client of `ingestion/common/r2.py` (`s3()`, `catalog()`). The tests answer these two; anything else, such as `urllib`, gets no answer. A refusal is raised with `response.raise_for_status()`, never turned into an empty list.
+- Two buckets: original files (`01_landing/`) are in `os.environ["STORAGE_LANDING_BUCKET_NAME"]`, everything else in `STORAGE_LAKEHOUSE_BUCKET_NAME`. A listing of the wrong one is empty, without an error.
+- dbt reads a macro twice. While it only reads the project, `config.get(...)` and `graph` are empty, so whatever needs them stands inside `{% if execute %}`. In a macro only `modules.re`, `modules.datetime`, `modules.pytz` and `modules.itertools` exist: no file can be opened there, a query such as `select file from glob('...')` finds one.
+- DuckDB: `db.execute(sql).fetchall()`. Rows have no order without `order by`.
+- A program that adds to a kept file may see the same record twice; the second time changes nothing.
+- `ingestion/common/workers.py`: an item is a name (a text), never a dict. The function that runs in the worker stands at the top of its module and gets the rows by `functools.partial(function, {name: row, ...})`; `ingestion/to_bronze/gus_dbw/entities.py` shows it.
+- A name that a check prints is the one in the rows given to the test. Read the lists through the root or the arguments the test gives, never from the repository.
+- A fault is never caught to give a good answer: when a query breaks or a file cannot be read, the program stops or answers "no" with the reason. "yes" means that the rule was really asked.
+
+# Issue
+
+## Goal
+Every build writes one file with one line per published KPI and per measure of gold.dim_indicator: names, unit, publisher, subject, frequency, years, area levels, whether it may be added up, and a mark when its terms do not allow showing it to everyone. Measures that stand only in the measures table of a single source are not in it.
+
+## Module
+Data explorer
+
+## Feature
+One list of measures
+
+## Requirements
+- EXP-01
+
+## Files to change
+- none
+
+## New files
+- warehouse/explorer/__init__.py
+- warehouse/explorer/measures_file.py
+- warehouse/explorer/steps.yaml
+- ops/proof/explorer/measures_file.py
+
+## Started by
+- warehouse/explorer/steps.yaml
+
+## Files to remove
+- none
+
+## Divide
+- none
+
+## Read
+- none
+
+## Uses
+- tool: python
+- format: yaml
+- table: gold.*
+- table: meta.catalogue_entry
+- format: json
+
+## Scenarios
+- S-EXPL-001-1 | Given all measures of gold.dim_indicator that are no special members | When the file is written | Then it has one line for each and is smaller than 1 MB compressed | Example all measures => 0 missing, under 1 MB
+- S-EXPL-001-2 | Given a measure whose terms are not settled | When the file is written | Then the line is there with the mark | Example terms open => "public": false
+- S-EXPL-001-3 | Given the setting "for everyone" switched on | When the file is written | Then marked measures are left out and nothing else changes | Example public: true => marked lines left out
+- S-EXPL-001-4 | Given a published KPI and an ordinary measure | When the file is read | Then the KPI stands before it | Example order => KPIs first
+
+## Severity
+none
+
+## Blocked by
+- #4096
+- #4075
+- #4071
+
+# Files
+You write: warehouse/explorer/__init__.py, warehouse/explorer/measures_file.py, warehouse/explorer/steps.yaml. Already written by the architect, not by you: ops/proof/explorer/measures_file.py.
+
+--- .assembly/agreed/warehouse/explorer/measures_file.py
+"""The list of all measures as one light file (EXPL-001). The explorer (EXPL-004, EXPL-005) and the interface for programs
+(PUBL-010 to PUBL-013) read it."""
+
+from typing import Any
+
+FILE = "06_published/portal/v1/measures.json"
+# The details of a measure (EXPL-002).
+BLOCKS = "06_published/portal/v1/blocks/"
+
+
+def measures(connection: Any) -> list[dict[str, Any]]:
+    """connection is r2.catalog(). One line per measure of Gold and per published KPI, KPIs first, then by name_en:
+    "id" (the KPI key, or the measure key of Gold), "kpi" (true or false), "name_en", "name_pl", "unit", "publisher" (its
+    name), "subject", "frequency" ("A", "Q", "M", "W" or "D"), "areas" (levels: "country", "voivodeship", "county",
+    "commune"), "firstYear", "lastYear", "ways" ("sum", "average", "last", the usual one first; how areas may be
+    added up, empty when they may not), "reason" ("A rate cannot be added up." or "A state on one day cannot be added over
+    time."; when it is not "", there is no total over periods), "public" (false while its terms are not settled), "table"
+    ("gold.fact_labour_monthly"), "keys" (each measure key of Gold behind the line, with {"publisher", "unit", "checked":
+    "2026-12-23"}; an ordinary measure has one), "block" (its file is BLOCKS + block + ".json")."""
+
+
+def content(lines: list[dict[str, Any]], made: str, everyone: bool = False) -> dict[str, Any]:
+    """{"made": "2026-12-27T03:42:00Z", "measures": lines}; for everyone without the lines that are not public."""
+
+
+def main(now: str = "", everyone: bool = False) -> int:
+    """The step explorer.measures_file: writes FILE."""
+
+--- ops/proof/explorer/measures_file.py
+"""Scenario check of EXPL-001: the list of all measures as one light file.
+
+Written by the architect before the code. The names of warehouse/explorer/measures_file.py and every name of a line are
+agreed in .assembly/agreed/warehouse/explorer/measures_file.py. What the coder also has to know:
+
+    measures()  connection is r2.catalog() (from ingestion.common import r2). Texts come from meta.catalogue_entry
+                (.assembly/agreed/warehouse/catalogue/entries.py): name_en, name_pl, unit, publisher, and
+                subject, of which only the part before the first "." is kept ("labour.employment" is "labour").
+      a measure  one line per row of gold.dim_indicator that is not is_special; "id" is its measure_key. "frequency":
+                 the finest of `frequencies` ("|A|M|"), in the order H, D, W, M, Q, S, A. "areas": the members of its
+                 row "geography" in gold.measure_dimensions, country to "country", wojewodztwo to "voivodeship", powiat
+                 to "county", gmina to "commune", in this order, all others left out. "firstYear" and "lastYear" from
+                 first_date and last_date. "table": "gold.fact_<subject_area>_<word>", the word of the frequency from
+                 subject_fact_frequencies of ops/gold_shape.yaml.
+                 "ways" and "reason" from adding_up.rule(source_system, measure_key, unit_key): ["sum"] when areas may
+                 be added, else []; the reason with a capital letter and a full stop, "" stays "".
+                 "public": terms_for.terms_for(source_system, block_id) is not None.
+                 "keys": {measure_key: {"publisher", "unit", "checked"}}; checked is freshness.newest in the details of
+                 the entry "source:<source_system>", "" when it is not known.
+                 "block": the id when it has only letters a to z and A to Z, digits, "_", "-", "." and ":"; else the
+                 first 16 signs of the sha256 of the id.
+      a KPI      one line per entry of the kind kpi whose details say "status": "published"; "id" is its key. Its
+                 measures are those of gold.bridge_kpi_measure, the ones of the first name in "sources" of its details
+                 first: frequency, table, ways and reason are those of the first; areas are those of all; the years go
+                 from the first to the last of all; public only when all are; keys holds all of them. A KPI without a
+                 measure in gold.dim_indicator has no line.
+      order      KPIs first, then by name_en (name_pl when it is empty), then by id.
+    main()      Writes content(measures(r2.catalog()), now, everyone) to FILE as plain JSON (ensure_ascii=False, no
+                blanks between the parts, ContentType "application/json") with r2.storage_client() to the bucket
+                STORAGE_LAKEHOUSE_BUCKET_NAME. now is the present time in UTC when left out. With 1,000,000 bytes or
+                more after gzip.compress() it writes nothing, prints "::error::measures: 1.2 MB, not written" and
+                answers 1.
+    Call the other programs through their modules, so that the proof can put its own answers there:
+    from ops.access import terms_for; from warehouse.kpi_rules import adding_up.
+
+warehouse/explorer/steps.yaml:
+    explorer.measures_file: {run: "warehouse.explorer.measures_file:main", after: catalogue.entries}
+warehouse/explorer/__init__.py holds one line that says what the folder is for.
+"""
+
+from __future__ import annotations
+
+import contextlib
+import gzip
+import importlib
+import io
+import json
+from typing import Any
+
+from ops.proof.cases import Cases
+from ops.proof.explorer_gold import BIRTHS, KPI, NEWEST, PRICE, RATE, gold, rules
+from ops.proof.small_files import bucket
+from ops.proof.step_line import step_line
+from ops.proof.tables import tables
+
+PROVES = ["warehouse/explorer/measures_file.py", "warehouse/explorer/steps.yaml"]
+FILE = "06_published/portal/v1/measures.json"
+NOW = "2026-12-27T03:42:00Z"
+MANY = 8000
+
+
+def run(held: dict[str, Any], everyone: bool = False) -> tuple[int, str, bytes]:
+    """The step: its answer, what it prints and the file."""
+    out = io.StringIO()
+    with bucket() as files, tables(held), rules(), contextlib.redirect_stdout(out):
+        code = importlib.import_module("warehouse.explorer.measures_file").main(NOW, everyone)
+    return code, out.getvalue(), files.get(FILE, b"")
+
+
+def lines(everyone: bool = False) -> list[dict[str, Any]]:
+    """The lines of the small Gold."""
+    return list(json.loads(run(gold(), everyone)[2])["measures"])
+
+
+def one(key: str) -> dict[str, Any]:
+    """The line of this measure."""
+    return next(line for line in lines() if line["id"] == key)
+
+
+def main() -> int:
+    """All scenarios of EXPL-001."""
+    cases = Cases()
+
+    def everything() -> str:
+        held = gold(more=MANY)
+        code, said, body = run(held)
+        found = {line["id"] for line in json.loads(body)["measures"]}
+        wanted = {row["measure_key"] for row in held["gold.dim_indicator"].to_pylist() if not row["is_special"]} | {KPI}
+        size = "under 1 MB" if len(gzip.compress(body)) < 1_000_000 else "too large"
+        return (
+            f"{len(wanted ^ found)} missing, {size}" if (code, said.count("::")) == (0, 0) else f"{code} {said}"[:300]
+        )
+
+    cases.same("S-EXPL-001-1", f"all of {MANY} measures", found=everything, expected="0 missing, under 1 MB")
+    cases.same(
+        "S-EXPL-001-1",
+        "every name of a line",
+        found=lambda: one(BIRTHS),
+        expected={"id": BIRTHS, "kpi": False, "name_en": "Births", "name_pl": "Urodzenia", "unit": "persons"}
+        | {"publisher": "GUS", "subject": "population", "frequency": "A", "areas": ["voivodeship"], "firstYear": 2016}
+        | {"lastYear": 2025, "ways": ["sum"], "reason": "", "public": True, "table": "gold.fact_population_annual"}
+        | {"keys": {BIRTHS: {"publisher": "GUS", "unit": "persons", "checked": NEWEST}}, "block": BIRTHS},
+    )
+    cases.same(
+        "S-EXPL-001-1",
+        "a rate may not be added up",
+        found=lambda: [one(RATE)[name] for name in ("ways", "reason", "areas")],
+        expected=[[], "A rate cannot be added up.", ["country"]],
+    )
+    cases.same(
+        "S-EXPL-001-1",
+        "letters as they are, no blanks",
+        found=lambda: [text in run(gold())[2].decode() for text in ('"unit":"zł"', '": ', "\\u")],
+        expected=[True, False, False],
+    )
+    cases.same(
+        "S-EXPL-001-1",
+        "the step in every build",
+        found=lambda: step_line("warehouse/explorer/steps.yaml", "explorer.measures_file"),
+        expected="warehouse.explorer.measures_file:main, after: catalogue.entries",
+    )
+    cases.same(
+        "S-EXPL-001-2",
+        'terms open: "public": false',
+        found=lambda: {line["id"]: line["public"] for line in lines()},
+        expected={KPI: True, BIRTHS: True, RATE: True, PRICE: False},
+    )
+
+    def left_out() -> str:
+        before, after = lines(), lines(everyone=True)
+        same = after == [line for line in before if line["public"]] and len(after) == len(before) - 1
+        return "marked lines left out" if same else f"{after}"[:300]
+
+    cases.same("S-EXPL-001-3", "public: true", found=left_out, expected="marked lines left out")
+
+    def order() -> str:
+        found = [line["id"] for line in lines()]
+        return "KPIs first" if found == [KPI, BIRTHS, PRICE, RATE] else f"{found}"
+
+    cases.same("S-EXPL-001-4", "the order", found=order, expected="KPIs first")
+    cases.same(
+        "S-EXPL-001-4",
+        "a KPI stands on its measures, a draft has no line",
+        found=lambda: [
+            one(KPI)[name] for name in ("kpi", "subject", "table", "firstYear", "lastYear", "block", "keys")
+        ],
+        expected=[
+            *(True, "labour", "gold.fact_labour_market_annual", 2024, 2026, KPI),
+            {RATE: {"publisher": "GUS", "unit": "percent", "checked": NEWEST}},
+        ],
+    )
+    return cases.end()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+
+
+# Lists of the product
+The columns and the first row of the lists that the issue and its checks name. The checks use the same columns.
+
+--- warehouse/seed_rows/kpi/_shared.csv
+kpi_key,name_en,name_pl,unit_key,subgroup_key,frequency_default,status,definition_en,definition_pl
+population,Population,Ludność,persons,population.stock.population,A,published,"Number of residents of the area; GUS counts residents on 31 December, Eurostat on 1 January, the World Bank at mid-year.","Liczba mieszkańców obszaru; GUS liczy ludność na 31 grudnia, Eurostat na 1 stycznia, Bank Światowy w połowie roku."
+--- warehouse/seed_rows/source/_shared.csv
+source_key,register_id,name_pl,name_en,publisher,family,block_kind,provider_type,licence_key,url
+eurostat,GL-001,Eurostat,Eurostat,European Commission,cube,dataset,international-public,eurostat_reuse,https://ec.europa.eu/eurostat/web/user-guides/data-browser/api-data-access/api-introduction
+--- warehouse/seed_rows/unit/_shared.csv
+unit_key,symbol,name_en,name_pl,is_rate,base_unit_key,factor,symbol_en
+persons,os.,persons,osoby,false,persons,1,persons
+--- warehouse/seeds/frequency.csv
+frequency_key,name_en,name_pl,periods_per_year
+A,annual,roczna,1
+--- warehouse/seeds/subject_area.csv
+subject_area,kind,fact_type,name_en,name_pl,sort
+labour_market,statistical,periodic_snapshot,Labour market,Rynek pracy,1

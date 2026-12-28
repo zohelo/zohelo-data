@@ -1,0 +1,45 @@
+# Trial of 28 Dec 2026: Haiku reviews issues without coding them. It runs only on the branch of the audit thread.
+# The job reads question texts and asks the model. It runs no code of the product.
+name: trial review
+on:
+  push:
+    branches: ['claude/project-thread-vd6nbl']
+    paths: ['.assembly/trials/review/GO']
+permissions:
+  contents: read
+  id-token: write # the proof of this run, with which Claude is asked; no key is stored
+concurrency:
+  group: trial-review
+  cancel-in-progress: false
+jobs:
+  ask:
+    name: Ask the reviewer
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: rutkala-lab/spec-engine-template
+          ref: 1951caf5550bf95c16d789b48c0d2cd7dc1c6af2
+          path: .line
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Build the line
+        run: npm ci --ignore-scripts --no-audit --no-fund && npm run build
+        working-directory: .line
+      - name: Ask
+        run: node .assembly/trials/review/ask.mjs
+        env:
+          CLAUDE_SIGN: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }} ${{ vars.ANTHROPIC_ORGANIZATION_ID }} ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID }} ${{ vars.ANTHROPIC_WORKSPACE_ID }}
+          TRIAL_LIMIT: '0.38'
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: trial-review-${{ github.run_id }}
+          path: .assembly/trials/review/out
+          if-no-files-found: warn

@@ -1,0 +1,286 @@
+You change a product exactly as one issue says. You write files and do nothing else; scripts test them.
+
+- The goal says what has to be true afterwards. The scenarios are examples of it: make the goal true for every input, not only for the examples.
+- The files under `proof` hold the scenarios as a program. Your code has to pass them. You cannot change them.
+- A file under `.assembly/agreed/` holds the names of the file with the rest of its path. When you write that file, offer exactly these names, with these inputs and answers. When another issue writes it, rely on them: the file may not exist yet.
+- Do only what the issue asks. Add no option, no file and no package it does not name.
+- Keep everything of an existing file that the issue does not change, with its comments.
+
+Answer with plain text and nothing around it. Before each file you write stands one line with three @ signs and its path, then the whole text of the file as it shall be, exactly as it is saved: no backticks around it and nothing escaped. The answer ends with the line `@@@ end`.
+
+@@@ path/of/a/file.py
+"""The whole text of the file."""
+@@@ path/of/another.ts
+export const one = 1;
+@@@ end
+
+A long file is answered by its changes. The part "Files" of the issue names the long ones. In their place stand, for each change a part `find` with the lines that go, copied exactly from the file, and a part `replace` with the lines that come. Copy enough lines that they stand only once in the file. To insert, find the line before the place and repeat it in `replace`. A `replace` without lines deletes.
+
+@@@ path/of/a/long/file.py find
+def total(rows: list[int]) -> int:
+    return 0
+@@@ replace
+def total(rows: list[int]) -> int:
+    """The sum of the rows."""
+    return sum(rows)
+@@@ end
+
+Every new file needs its part. A file that is right as it stands is left out: send only what you change. If the issue cannot be done as it is written, answer only with the line `@@@ cannotDo` and the reason under it.
+
+# The product
+zohelo-data fetches public data about Poland, keeps the original files, cleans them and publishes tables. Python 3.12, DuckDB, dbt.
+
+Layers in order, each reads only the one before it: Landing (original files), Bronze (tables as published), Silver (clean tables), Gold (facts and dimensions), Published (files for websites).
+
+- `ingestion/`: sources, fetching, loading. `ingestion/register/<id>.yaml`: one file per source, read only through `ingestion/common/register.py`.
+- `warehouse/`: Silver and Gold. `portal/`: the website of the data. `ops/`: checks and care. `docs/`: how it works.
+- A proof under `ops/proof/` holds the scenarios. It is written by the architect and may not be changed.
+
+# Code rules
+- Only the files the issue names. No new package.
+- Every module starts with a docstring that says what it does. Every function has type hints on all parameters and on the result, and a docstring of one line when other modules may call it. Write what a container holds: `dict[str, Any]`, never a bare `dict`; `errors: list[str] = []`.
+- `.get()` may give nothing. Check a value first, for example `if not isinstance(days, int) or days < 1:`, and use it only after that; never `int(entry.get(...))`. After a check elsewhere read it as `entry["key"]`.
+- All imports stand at the top of the module, never inside a function.
+- Lines up to 120 characters, double quotes, imports sorted by module name. The order of a module: its docstring, `from __future__ import annotations`, the other imports, constants, functions. The docstring and the comments of an existing file stay, unless they are no longer true.
+- A function stays under 40 lines, has at most 5 parameters and at most 8 `if`, `for`, `while` or `except` in it, and does one thing. Plan the helper functions before you write; `main` only reads the options and calls one function for each command. A value someone may want to adjust stands at the top of the module with a name.
+- Read YAML with `yaml.safe_load`, files with `encoding="utf-8"`. Never catch an error without naming it, and never write `except Exception`: name what can happen there, for example `except (OSError, ValueError, ClientError) as fault:`. Never hide a fault.
+- JSON is made only by `json.dumps(value, separators=(",", ":"))`, never by hand and never by printing a dict.
+- A new command starts with `argparse`; look at `main` of `ops/source_status.py` for how.
+- A `.tsx` file never imports `React` only to write JSX (`"jsx": "react-jsx"`), and there is no name `JSX`: leave the result type of a component away, `export default function Waiting({ what }: { what: string }) {`. Every import, name and parameter is used. The router is the package `react-router`; there is no `react-router-dom`.
+- A SQL file holds lines of at most 120 characters: break a long line after a comma.
+- Where an example gives the exact words of a message or the order of its parts, write exactly these.
+- No commented-out code, no unused import, no option nobody asked for.
+- A document says in plain words what is true now. Change only the part the issue is about.
+
+# What the outside looks like in a test
+- GitHub is asked only with the package `requests`, storage only with a client of `ingestion/common/r2.py` (`s3()`, `catalog()`). The tests answer these two; anything else, such as `urllib`, gets no answer. A refusal is raised with `response.raise_for_status()`, never turned into an empty list.
+- dbt reads a macro twice. While it only reads the project, `config.get(...)` and `graph` are empty, so whatever needs them stands inside `{% if execute %}`. In a macro only `modules.re`, `modules.datetime`, `modules.pytz` and `modules.itertools` exist: no file can be opened there, a query such as `select file from glob('...')` finds one.
+- DuckDB: `db.execute(sql).fetchall()`. Rows have no order without `order by`.
+- A program that adds to a kept file may see the same record twice; the second time changes nothing.
+- `ingestion/common/workers.py`: an item is a name (a text), never a dict. The function that runs in the worker stands at the top of its module and gets the rows by `functools.partial(function, {name: row, ...})`; `ingestion/to_bronze/gus_dbw/entities.py` shows it.
+- A name that a check prints is the one in the rows given to the test. Read the lists through the root or the arguments the test gives, never from the repository.
+- A fault is never caught to give a good answer: when a query breaks or a file cannot be read, the program stops or answers "no" with the reason. "yes" means that the rule was really asked.
+
+# Issue
+
+## Goal
+One row per vote and member as the Sejm publishes it.
+
+## Module
+Loading
+
+## Feature
+Load as published
+
+## Requirements
+- MNT-01
+
+## Files to change
+- ingestion/to_bronze/sejm/__init__.py
+
+## New files
+- ingestion/to_bronze/sejm/member_votes.py
+- warehouse/models/bronze/sejm_member_votes.yml
+- ops/proof/loading/sejm_votes.py
+
+## Started by
+- ingestion/to_bronze/sejm/__init__.py
+
+## Files to remove
+- none
+
+## Divide
+- none
+
+## Read
+- none
+
+## Uses
+- tool: python
+- tool: dbt
+- format: yaml
+- table: bronze.*
+
+## Scenarios
+- S-LOAD-007-1 | Given one vote of 460 members | When the file is loaded | Then there are 460 rows with number of the member, club and vote as written | Example 1 file => 460 rows
+- S-LOAD-007-2 | Given the same file again | When it is loaded | Then nothing changes | Example second time => 0 rows
+
+## Severity
+none
+
+## Blocked by
+- #4154
+- #3989
+
+# Files
+You write: ingestion/to_bronze/sejm/__init__.py, ingestion/to_bronze/sejm/member_votes.py, warehouse/models/bronze/sejm_member_votes.yml. Already written by the architect, not by you: ops/proof/loading/sejm_votes.py.
+
+--- ingestion/to_bronze/sejm/__init__.py
+"""Sejm API (register PLG-024) Landing → Bronze activities.
+
+bronze.load       load.py → bronze.sejm_terms, sejm_proceedings, sejm_voting_days, sejm_votings,
+                  sejm_prints, sejm_mps
+                  (one Parquet file per Landing file; rejections in bronze.sejm_rejected_files)
+bronze.verify     ingestion/common/lineage.py --source sejm
+landing.archive   ingestion/common/archive.py --source sejm (move to Archive)
+archive.prune     ingestion/common/retention.py --source sejm (archive_policy.retention)
+"""
+
+from __future__ import annotations
+
+SOURCE = "sejm"
+
+
+def _load(p) -> int:
+    from ingestion.to_bronze.sejm import load
+
+    return load.load(p.budget_minutes)
+
+
+def _verify(p) -> int:
+    from ingestion.common import lineage
+
+    return lineage.main(["--source", SOURCE])
+
+
+def _archive(p) -> int:
+    from ingestion.common import archive
+
+    return archive.main(["--source", SOURCE])
+
+
+def _prune(p) -> int:
+    from ingestion.common import retention
+
+    return retention.main(["--source", SOURCE])
+
+
+ACTIVITIES = {"bronze.load": _load, "bronze.verify": _verify, "landing.archive": _archive, "archive.prune": _prune}
+
+--- ops/proof/loading/sejm_votes.py
+"""Scenario check of LOAD-007: the votes of each member of the Sejm are loaded.
+
+Written by the architect before the code. It lands answers of the server (ops/proof/sejm.py) in the temporary store and
+runs bronze.load of sejm. What it relies on:
+
+    the files        term<t>_member_votes_<sitting>_<number> (FETCH-020), one JSON object for each vote
+    the table        bronze.sejm_member_votes, one row per vote and member: entity, term, sitting_number, voting_number,
+                     mp_id, club, vote and the columns that every table of this source has; all text as published. The
+                     names are not loaded, they stand in bronze.sejm_members
+    its description  in warehouse/models/bronze/sejm_member_votes.yml, a dbt source of its own with the name
+                     sejm_member_votes, the schema bronze, "landing" under meta and the facts of LOAD-006
+    a list vote      has the mark VOTE_VALID; its choices ("listVotes") are not loaded
+    many files       only votes that are not in the table yet are looked up in Landing, because there are 15,000 of them
+"""
+
+from __future__ import annotations
+
+from collections import Counter
+import json
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+from ops.proof.cases import Cases
+from ops.proof.sejm import marks, voting
+from ops.proof.store import Store
+
+PROVES = [
+    "ingestion/to_bronze/sejm/__init__.py",
+    "ingestion/to_bronze/sejm/member_votes.py",
+    "warehouse/models/bronze/sejm_member_votes.yml",
+]
+ROOT = Path(__file__).resolve().parents[3]
+TABLE = "bronze.sejm_member_votes"
+DAY = dict.fromkeys(("version", "ingested"), "20261201T100000Z")
+
+
+def land(store: Store, sitting: int, number: int, words: list[str], **more: Any) -> None:
+    """The stored answer about one vote, and the lists from which the votes are known."""
+    entry = voting(10, sitting, number, words) | more
+    short = [{key: value for key, value in entry.items() if key != "votes"}]
+    days = [{"proceeding": n, "date": "2026-12-01", "votingsNum": 1} for n in range(1, sitting + 1)]
+    copy = dict.fromkeys(("version", "ingested"), f"202612{sitting:02d}T090000Z")
+    store.land("sejm", "term10_voting_days", json.dumps(days).encode(), **copy)
+    store.land("sejm", f"term10_votings_{sitting}", json.dumps(short).encode(), **copy)
+    store.land("sejm", f"term10_member_votes_{sitting}_{number}", json.dumps(entry).encode(), **DAY)
+
+
+def rows(store: Store) -> list[dict[str, Any]]:
+    """What is in the table."""
+    return store.rows(TABLE) if store.exists(TABLE) else []
+
+
+def first(store: Store) -> str:
+    """One file with 460 members."""
+    found = rows(store)
+    names = {name for row in found for name in row if "name" in name} | {
+        str(value) for row in found for value in row.values() if "Próba" in str(value)
+    }
+    wrong = Counter(row["vote"] for row in found) != Counter(marks(460))
+    keys = {(row["term"], row["sitting_number"], row["voting_number"], row["club"]) for row in found}
+    numbers = {row["mp_id"] for row in found}
+    if wrong or names or keys != {("10", "1", "7", "KLUB")} or numbers != {str(n) for n in range(1, 461)}:
+        return f"{len(found)} rows, names {sorted(names)[:2]}, {sorted(keys)[:2]}, {found[:1]}"
+    return f"{len(found)} rows"
+
+
+def described() -> str:
+    """The description of the table."""
+    content = yaml.safe_load((ROOT / PROVES[2]).read_text(encoding="utf-8"))
+    (source,) = content["sources"]
+    text = " ".join(source["tables"][0].get("description", "").split())
+    right = "one row per" in text.lower() and "mp_id" in text.partition("Identified by")[2]
+    named = (source["name"], source["schema"], source["tables"][0]["name"], "landing" in source.get("meta", {}))
+    return (
+        "described"
+        if right and named == ("sejm_member_votes", "bronze", "sejm_member_votes", True)
+        else f"{named}: {text}"
+    )
+
+
+def main() -> int:
+    """All scenarios of LOAD-007."""
+    cases = Cases()
+    one, two = "S-LOAD-007-1", "S-LOAD-007-2"
+    with Store() as store:
+        land(store, 1, 7, marks(460))
+        store.step("sejm", "bronze.load")
+        cases.same(one, "1 file", found=lambda: first(store), expected="460 rows")
+        cases.same(one, "the description", found=described, expected="described")
+
+        def again() -> str:
+            before = rows(store)
+            store.step("sejm", "bronze.load")
+            return f"{len(rows(store)) - len(before)} rows" if before else "no table"
+
+        cases.same(two, "second time", found=again, expected="0 rows")
+
+        def more() -> str:
+            land(store, 2, 1, ["VOTE_VALID", "ABSENT"])
+            land(store, 3, 1, marks(3), votes="none")
+            store.step("sejm", "bronze.load")
+            found = Counter((row["sitting_number"], row["vote"]) for row in rows(store) if row["sitting_number"] != "1")
+            refused = [r["entity"] for r in store.rows("bronze.sejm_rejected_files")]
+            return f"{sorted(found)}, refused {refused}"
+
+        cases.same(
+            one,
+            "a vote on a list, and an answer without votes",
+            found=more,
+            expected="[('2', 'ABSENT'), ('2', 'VOTE_VALID')], refused ['term10_member_votes_3_1']",
+        )
+    return cases.end()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+
+
+# Lists of the product
+The columns and the first row of the lists that the issue and its checks name. The checks use the same columns.
+
+--- warehouse/seed_rows/source/_shared.csv
+source_key,register_id,name_pl,name_en,publisher,family,block_kind,provider_type,licence_key,url
+eurostat,GL-001,Eurostat,Eurostat,European Commission,cube,dataset,international-public,eurostat_reuse,https://ec.europa.eu/eurostat/web/user-guides/data-browser/api-data-access/api-introduction
