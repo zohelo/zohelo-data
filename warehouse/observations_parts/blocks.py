@@ -18,7 +18,14 @@ from typing import Any
 
 from ingestion.common import bronze_files as bf
 from ingestion.common import entity_tables as et
-from warehouse.observations_parts.settings import FACT_COLUMNS, FACT_PARTITION, FACT_PREFIX, SOURCES, TABLES
+from warehouse.observations_parts.settings import (
+    FACT_COLUMNS,
+    FACT_PARTITION,
+    FACT_PREFIX,
+    LATER_COLUMNS,
+    SOURCES,
+    TABLES,
+)
 
 WAREHOUSE = Path(__file__).resolve().parents[1]
 
@@ -111,10 +118,10 @@ def ensure_fact(cat, table_id: tuple[str, str]):
     try:
         table = bf.retry(lambda: cat.load_table(table_id), "fact")
     except NoSuchTableError:
-        table = create_retried(cat, table_id, FACT_COLUMNS, FACT_PARTITION, "fact")
+        table = create_retried(cat, table_id, [*FACT_COLUMNS, *LATER_COLUMNS], FACT_PARTITION, "fact")
         et.configure(table_id)
         return table
-    return evolve(table, table_id, FACT_COLUMNS, (), "fact")
+    return evolve(table, table_id, [*FACT_COLUMNS, *LATER_COLUMNS], (), "fact")
 
 
 def create_retried(cat, table_id: tuple[str, str], columns, partition, name: str):
@@ -147,11 +154,12 @@ def ensure_table(cat, name: str, table_id: tuple[str, str]):
     """The block table ``name`` (TABLES), created when absent; an older table is evolved (``evolve``)."""
     from pyiceberg.exceptions import NoSuchTableError
 
+    columns = [*TABLES[name]["columns"], *(LATER_COLUMNS if name == "observations" else [])]
     try:
         table = bf.retry(lambda: cat.load_table(table_id), name)
     except NoSuchTableError:
-        return create_retried(cat, table_id, TABLES[name]["columns"], ENTITY, name)
-    return evolve(table, table_id, TABLES[name]["columns"], LEGACY_COLUMNS.get(name, ()), name)
+        return create_retried(cat, table_id, columns, ENTITY, name)
+    return evolve(table, table_id, columns, LEGACY_COLUMNS.get(name, ()), name)
 
 
 def evolve(table, table_id: tuple[str, str], columns: list[tuple[str, str]], legacy: tuple[str, ...], name: str):
@@ -253,10 +261,11 @@ def dbt_table_files(table) -> tuple[dict[str, int], list[str]]:
     files = table.inspect.files()
     data: dict[str, int] = {}
     deletes: list[str] = []
-    for path, content, size in zip(  # noqa: B905 - columns of one arrow table
+    for path, content, size in zip(
         files.column("file_path").to_pylist(),
         files.column("content").to_pylist(),
         files.column("file_size_in_bytes").to_pylist(),
+        strict=True,
     ):
         if content == 0:
             data[path] = size
@@ -330,10 +339,11 @@ def remapped_blocks(table, geo_map: dict[str, str], map_code=None) -> tuple[set[
     if table.properties.get(MAP_DIGEST) == digest or table.current_snapshot() is None:
         return set(), digest
     held = table.scan(selected_fields=("block_id", "geography_source_code", "geography_key")).to_arrow()
-    rows = zip(  # noqa: B905 - columns of one arrow table
+    rows = zip(
         held.column("block_id").to_pylist(),
         held.column("geography_source_code").to_pylist(),
         held.column("geography_key").to_pylist(),
+        strict=True,
     )
     in_map = map_code or (lambda code: code)
 
