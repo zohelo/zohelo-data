@@ -5,6 +5,7 @@
     "install": "python -m pip install -q --require-hashes --no-binary dbt-core-experimental-parser -r requirements.txt && python -m pip install -q --require-hashes -r ops/proof/requirements.txt && python -m pip install -q yamllint==1.38.0 && (test -d portal/app/node_modules || (cd portal/app && npm ci --ignore-scripts --no-audit --no-fund --silent))",
     "lint": "python -m ops.repo_check repository compile 'module docstrings' 'ruff check' 'ruff format' yamllint sqlfluff 'model headers'",
     "test": "python -m ops.repo_check",
+    "form": "files=$(grep '\\.sql$' <<<\"$CHANGED_FILES\" || true); test -z \"$files\" || (python -m pip install -q sqlfluff==4.4.0 && python -m sqlfluff fix -q --disable-progress-bar $files)",
     "typecheck": "if grep -q '^portal/app/' <<<\"$CHANGED_FILES\"; then cd portal/app && npm ci --ignore-scripts --no-audit --no-fund && npm run typecheck; fi",
     "data": "python -m ops.dbt_compile"
   },
