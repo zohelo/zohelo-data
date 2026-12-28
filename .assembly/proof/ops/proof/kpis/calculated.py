@@ -30,6 +30,16 @@ Written by the architect before the code. The names of warehouse/kpi_rules/calcu
     value() uses the same words. The first line of the text is
         -- Written by python -m warehouse.kpi_rules.calculated from calculated.yaml. Do not change it by hand.
 
+    calculated_source.yaml is finished (KPI-017); its parts:
+        text: {en: "calculated from: {names}", pl: "obliczono z: {names}"}
+        count: {en: "calculated from {count} sources", pl: "obliczono z {count} źródeł"}
+        names: {GUS: {en: Statistics Poland, pl: GUS}, ...}    a publisher without a line keeps its name
+        terms: [{name: restricted, when: {commercial_ok: "false"}}, ..., {name: open, when: {}}]    the strictest first;
+               the terms of a source belong to the first line whose columns and values under "when" its row has
+    root/warehouse/seed_rows/source/*.csv: source_key, publisher, licence_key and more; the text before the first ":" of
+    a measure is the source_key. root/warehouse/seed_rows/licence/*.csv: licence_key, commercial_ok, share_alike and
+    more. {names} lists each publisher once, in the order of the inputs, with ", " between them; page()["source"] is
+    text with these names, page()["sources"] is count in English.
     page()["terms"] is the key of terms (licence_key) of the first input among those with the strictest terms, by the
     order
     in calculated_source.yaml; the licence of a source stands in warehouse/seed_rows/source.
@@ -96,10 +106,11 @@ def small(**changed: Any) -> Path:
     held["real_wages"] = held["real_wages"] | changed
     source = (ROOT / RULES / "calculated_source.yaml").read_text(encoding="utf-8")
     root = lists({}, {f"{RULES}/calculated.yaml": held, f"{RULES}/calculated_source.yaml": source})
-    path = root / "warehouse/seed_rows/licence"
-    path.mkdir(parents=True)
-    for file in (ROOT / "warehouse/seed_rows/licence").glob("*.csv"):
-        (path / file.name).write_bytes(file.read_bytes())
+    for name in ("licence", "source"):
+        path = root / "warehouse/seed_rows" / name
+        path.mkdir(parents=True)
+        for file in (ROOT / "warehouse/seed_rows" / name).glob("*.csv"):
+            (path / file.name).write_bytes(file.read_bytes())
     return root
 
 
