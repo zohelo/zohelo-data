@@ -118,7 +118,14 @@ def lists() -> tuple[set[str], dict[str, int]]:
             meta = (model.get("config") or {}).get("meta") or {}
             if "rows_at_most" in meta:
                 limits[model["name"]] = meta["rows_at_most"]
-    return names | by_dbt(), limits
+    return names & by_others() | by_dbt(), limits
+
+
+def by_others() -> set[str]:
+    """The tables of Gold that other programs write; a settings file may still hold the old name of another one."""
+    parts = ["observations", "series", "measures", "geography", "breakdown", "breakdown_slot", "breakdown_member"]
+    stages = [path.stem[5:-6] for path in (ROOT / "warehouse/entity").glob("gold_*_build.sql")]
+    return {"gold.coverage", "gold.observations_rejected", *(f"gold.{one}_{part}" for one in stages for part in parts)}
 
 
 def by_dbt() -> set[str]:
