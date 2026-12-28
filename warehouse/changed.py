@@ -176,6 +176,14 @@ def files_digest(files: list[str]) -> str:
     return digest.hexdigest()
 
 
+def list_files(node: dict[str, Any]) -> list[str]:
+    """The file with a list that a model names in its settings (`list_file`, macros/rules/operations/list_file.sql)."""
+    name = node.get("config", {}).get("list_file")
+    if name and not (PROJECT / name).is_file():
+        raise RuntimeError(f"no file {Path(name).name}")
+    return [name] if name else []
+
+
 def models(meta: dict[str, Any]) -> dict[str, dict[str, Any]]:
     """unique_id → name, namespace, table, parents (unique ids of models, seeds and sources), fingerprint.
     Seeds are planned like models: their checksum is the CSV's, so an edited seed rebuilds itself
@@ -198,6 +206,7 @@ def models(meta: dict[str, Any]) -> dict[str, dict[str, Any]]:
         parents = sorted(".".join(relation(nodes[p])) for p in upstream if p in nodes)
         listed = node.get("config", {}).get("meta", {}).get(SEED_ROWS)
         rows = [path.relative_to(PROJECT).as_posix() for path in seed_rows.files(listed)] if listed else []
+        rows += list_files(node)
         code = json.dumps(
             [
                 shared,
