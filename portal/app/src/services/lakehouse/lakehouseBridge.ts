@@ -7,7 +7,7 @@ import {
   DownloadBudget,
   createDownloadBudget,
   sha256Hex,
-} from "./releaseCatalog";
+} from "./downloadLimit";
 import type { LakehouseFile } from "./types";
 
 interface LakehouseTableLoad {
