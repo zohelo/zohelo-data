@@ -96,7 +96,8 @@ def by_name() -> str:
 
     if named("gold.publish") != "warehouse.publish:main":
         return named("gold.publish")
-    with mock.patch.object(publish, "main", return_value=None) as main_:
+    alone = {"gold.publish": "warehouse.publish:main"}  # without the steps of today that wait for it
+    with folder(alone), mock.patch.object(publish, "main", return_value=None) as main_:
         answer = pipeline("gold.publish")
     called = {0: "not called", 1: "called once"}.get(main_.call_count, f"called {main_.call_count} times")
     return f"warehouse.publish.main is {called}" + (f", {answer}" if answer else "")
