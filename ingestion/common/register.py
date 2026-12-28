@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+from typing import Any
 
 import yaml
 
@@ -31,8 +32,18 @@ def files(root: Path = ROOT) -> list[Path]:
 
 
 def entries(root: Path = ROOT) -> list[dict]:
-    """Every register entry, in file-name order."""
-    return [yaml.safe_load(file.read_text(encoding="utf-8")) for file in files(root)]
+    """Every register entry, in file-name order; a missing rhythm value comes from its line in rhythm.yaml."""
+    known = rhythm.lines(root)
+    return [with_line(yaml.safe_load(file.read_text(encoding="utf-8")), known) for file in files(root)]
+
+
+def with_line(entry: dict, known: dict[str, dict[str, Any]]) -> dict:
+    """The entry with the releases and longest_silence_days of its line, where the entry has none of its own."""
+    line = known.get(str(entry.get("id")), {})
+    for key in ("releases", "longest_silence_days"):
+        if key not in entry and key in line:
+            entry[key] = line[key]
+    return entry
 
 
 def main(argv: list[str] | None = None) -> int:
