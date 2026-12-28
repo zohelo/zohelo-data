@@ -1,8 +1,11 @@
-"""Scenario check of FACTS-025: the texts about Gold name no document that will be removed.
+"""Scenario check of FACTS-025 and FACTS-026: the texts about Gold name no document that will be removed.
 
 Written by the architect before the change. The text of docs/model.md is ready in .assembly/proof/docs/model.md.patch.
 In warehouse/models/gold/seed_rows/_seed_rows.yml the description of the list `unit` points to docs/playbook.md; it
 points to docs/model.md "Units and measures" instead, where the rule stands, and says the rest as before.
+
+FACTS-026: the text of docs/gold-coverage.md is ready in .assembly/proof/docs/gold-coverage.md.patch; nothing else
+changes. The two rules that docs/playbook.md gave to this page stand in the page itself.
 """
 
 from __future__ import annotations
@@ -15,9 +18,9 @@ import yaml
 from ops.proof.cases import Cases
 
 ROOT = Path(__file__).resolve().parents[3]
-PROVES = ["docs/model.md", "warehouse/models/gold/seed_rows/_seed_rows.yml"]
+PROVES = ["docs/model.md", "warehouse/models/gold/seed_rows/_seed_rows.yml", "docs/gold-coverage.md"]
 OLD = re.compile(r"\b(?:team|playbook|gold-poc)\.md|docs/standards|\]\(standards")
-MODEL, LISTS = (ROOT / path for path in PROVES)
+MODEL, LISTS, PAGE = (ROOT / path for path in PROVES)
 
 
 def one_line(text: str) -> str:
@@ -45,14 +48,28 @@ def description() -> str:
     return re.split(r"\. ", text)[0] + ("" if kept else ", and the rest is gone")
 
 
-def dead_links() -> list[str]:
-    """Links in docs/model.md to files that are not there."""
-    links = re.findall(r"\]\(([^)#\s]+)", MODEL.read_text(encoding="utf-8"))
-    return sorted({link for link in links if "://" not in link and not (MODEL.parent / link).exists()})
+def dead_links(path: Path) -> list[str]:
+    """Links in a document to files that are not there."""
+    links = re.findall(r"\]\(([^)#\s]+)", path.read_text(encoding="utf-8"))
+    return sorted({link for link in links if "://" not in link and not (path.parent / link).exists()})
+
+
+def playbook() -> str:
+    """How often the page about Gold speaks of the old document, by its file name or in words."""
+    return f"{len(re.findall('playbook', PAGE.read_text(encoding='utf-8'), re.I))} matches"
+
+
+def own_rules() -> list[bool]:
+    """Do the two rules stand in the page about Gold?"""
+    text = one_line(PAGE.read_text(encoding="utf-8"))
+    return [
+        "a source with S or W periods needs a new fact model before they enter `fact_*`" in text,
+        "through `poc_optional_ref('<model>', '<column>:<type>, …')`: a plain `ref()` makes the map" in text,
+    ]
 
 
 def main() -> int:
-    """The scenario of FACTS-025."""
+    """The scenarios of FACTS-025 and FACTS-026."""
     cases = Cases()
     one = "S-FACTS-025-1"
     cases.same(one, "a search for the old documents in the two files", found=matches, expected="0 matches")
@@ -63,7 +80,11 @@ def main() -> int:
         found=description,
         expected='Units of the KPIs (docs/model.md "Units and measures", decision D33)',
     )
-    cases.same(one, "links to files that are not there", found=dead_links, expected=[])
+    cases.same(one, "links to files that are not there", found=lambda: dead_links(MODEL), expected=[])
+    page = "S-FACTS-026-1"
+    cases.same(page, "a search for playbook in the page", found=playbook, expected="0 matches")
+    cases.same(page, "the rules it needs stand in the page", found=own_rules, expected=[True, True])
+    cases.same(page, "links to files that are not there", found=lambda: dead_links(PAGE), expected=[])
     return cases.end()
 
 
