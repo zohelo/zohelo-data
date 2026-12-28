@@ -23,6 +23,8 @@ ops/scheduler_worker/src/index.js, which imports ops/scheduler_parts/silence.js.
 
 import { FRESH, LATE, NOTHING, OTHERS, alerts, closed, line, told } from '../worlds/operations_silence.mjs';
 
+const PROVES = ["ops/scheduler_worker/src/index.js", "ops/scheduler_parts/silence.js", "ops/scheduler_worker/*", "ops/scheduler_trigger.py"];
+
 const cases = [
   [`S-OPER-060-3 eurostat due Mon 03:10, now Tue 03:20`, (await alerts(FRESH, [...OTHERS, LATE], ['2026-12-29T03:20'])).titles.map((t) => `alert: ${t}`).join(' | '), 'alert: eurostat has not started since Mon 03:10'],
   [`S-OPER-060-3 it has started since`, await told(FRESH, [...OTHERS, line('eurostat', '2026-12-28T20:00Z'), LATE], ['2026-12-29T03:20']), '0 new alerts'],

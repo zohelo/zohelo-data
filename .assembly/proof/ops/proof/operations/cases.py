@@ -10,7 +10,7 @@ import re
 from ops.proof.cases import Cases
 from ops.proof.page import Page, numbered
 
-PROVES = []
+PROVES = ["docs/repair.md"]
 HEADINGS = [
     "A publisher does not answer",
     "A source fails",

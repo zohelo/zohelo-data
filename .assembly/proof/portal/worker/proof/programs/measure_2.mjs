@@ -12,6 +12,8 @@ The requests to the catalogue stand in no answer; Cloudflare counts them, and ot
 
 import { count, failed, lines, many, measure, same } from '../worlds/programs_measure.mjs';
 
+const PROVES = ["portal/worker/src/programs/ask.js"];
+
 async function prove() {
   const one = "S-PUBL-033-1";
 const two = "S-PUBL-033-2";

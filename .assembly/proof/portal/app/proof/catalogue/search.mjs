@@ -40,6 +40,8 @@ Written by the architect before the code. The parts:
 import { Cases, plain } from "../browser.mjs";
 import { names, number, results, search, type } from '../worlds/catalogue_search.mjs';
 
+const PROVES = ["portal/app/src/catalogue/search/find.ts", "portal/app/src/catalogue/search/page.tsx", "portal/app/src/catalogue/search/*", "portal/app/src/catalogue/speed.yaml"];
+
 const cases = new Cases();
 await cases.same("S-CAT-006-1", 'bezrob => "14 results", first: Stopa bezrobocia rejestrowanego', async () => {
   const screen = await search();

@@ -19,6 +19,8 @@ import { Cases } from "../browser.mjs";
 import { grid, loads, soon } from "../explorer.mjs";
 import { table, visit } from '../worlds/explorer_compare.mjs';
 
+const PROVES = ["portal/app/src/explorer/table/page.tsx", "portal/app/src/explorer/compare/page.tsx", "portal/app/src/explorer/compare/difference.ts"];
+
 const cases = new Cases();
 
 await cases.same("S-EXPL-040-1", "one click from the table", async () => {

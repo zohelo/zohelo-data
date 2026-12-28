@@ -31,6 +31,8 @@ Written by the architect before the code. The parts:
 import { BROKEN, Cases } from "../browser.mjs";
 import { files, first } from '../worlds/portal_runs.mjs';
 
+const PROVES = ["portal/app/src/health/page.tsx", "portal/app/src/runs/Grid.tsx", "portal/app/src/runs/*", "portal/app/functions/api/runs.js"];
+
 const cases = new Cases();
 
 await cases.same("S-PORT-037-2", "the runs cannot be read: this part says so, the rest stays", async () => {

@@ -10,6 +10,8 @@ Written by the architect before the code. It runs the step landing.extract of se
                       the eight fields (accusativeName, oathDate and the like) is dropped here
     term 9            is closed: read while no copy of it is stored, then never again
     term10_mps        stays: the same six fields and the same bytes as today
+    reduce            of a file spec may also be "sejm.members": reducer() of patterns/file_check.py then takes the
+                      function reduce_members of ingestion/to_landing/sejm/. "sejm" alone still means reduce_landing
     the pause         of 2 seconds between requests stays, and a list that did not change is not stored again
     fields not found  the settings do not find their fields: the list is not stored and the run fails
 """
@@ -28,7 +30,7 @@ from ops.proof.persons import LOST, Settings
 from ops.proof.publisher import Publisher, answer
 from ops.proof.sejm import BASE, member, parliament
 
-PROVES = ["ingestion/to_landing/sejm/__init__.py", "ingestion/to_landing/sejm/members.py"]
+PROVES = ["ingestion/to_landing/sejm/__init__.py", "ingestion/to_landing/patterns/file_check.py"]
 REMOVED = ["birthDate", "birthLocation", "educationLevel", "email?", "profession?", "secondName?", "waiverDesc?"]
 RULES = {"sejm": {"persons_removed": REMOVED, "persons_files": ["term*_members"]}}
 EIGHT = ["id", "firstName", "lastName", "active", "club", "districtNum", "districtName", "voivodeship"]

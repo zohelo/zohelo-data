@@ -45,7 +45,7 @@ from ops.proof.worlds.quality_company_checks import (
     value,
 )
 
-PROVES = []
+PROVES = ["warehouse/tests/esef_issuer_period_values_differ.sql"]
 
 
 FACT |= {"period_end": pa.date32(), "unit_code": pa.string(), "value": pa.float64()}

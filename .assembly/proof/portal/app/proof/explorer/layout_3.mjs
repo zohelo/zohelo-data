@@ -17,6 +17,8 @@ import { Cases } from "../browser.mjs";
 import { loads, soon } from "../explorer.mjs";
 import { drag, inside, numbers, size, visit } from '../worlds/explorer_layout.mjs';
 
+const PROVES = ["portal/app/src/explorer/table/Layout.tsx", "portal/app/src/explorer/table/turn.ts", "portal/app/src/explorer/table/Table.tsx"];
+
 const cases = new Cases();
 
 await cases.same("S-EXPL-034-1", "17 x 10 => 10 x 17, same 170 numbers", async () => {

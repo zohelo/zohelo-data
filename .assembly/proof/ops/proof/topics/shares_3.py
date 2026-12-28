@@ -1,7 +1,7 @@
 """Scenario check of TOPIC-005: topics are ranked by shares.
 
 Written by the architect before the code. The two models run in memory over made-up headlines, articles and page views.
-What the coder has to know:
+The text of docs/topics.md is already in place, only the query is left. What the coder has to know:
 
 topic_daily.sql, one row per topic and day as today; for each of three signals the share of the topic and how many times
 its own usual share that is:

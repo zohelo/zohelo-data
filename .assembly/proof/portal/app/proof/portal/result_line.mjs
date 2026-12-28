@@ -23,6 +23,8 @@ Written by the architect before the code. The parts:
 import { Cases } from "../browser.mjs";
 import { line } from '../worlds/portal_result_line.mjs';
 
+const PROVES = ["portal/app/src/components/table/ResultLine.tsx", "portal/app/src/components/table/*", "portal/app/src/components/workspace/SqlTab.tsx"];
+
 const cases = new Cases();
 
 await cases.same("S-PORT-008-1", '1,234 x 5, 0.8 s => "Done in 0.8 s, 1,234 rows, 5 columns"', () => line("done"), "Done in 0.8 s, 1,234 rows, 5 columns");

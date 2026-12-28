@@ -19,6 +19,8 @@ import { barriers, Cases } from "../browser.mjs";
 import { grid } from "../explorer.mjs";
 import { at, codes, press, visit } from '../worlds/explorer_codes.mjs';
 
+const PROVES = ["portal/app/src/explorer/table/codes.ts", "portal/app/src/explorer/table/Table.tsx", "portal/app/src/explorer/table/totals.ts"];
+
 const cases = new Cases();
 
 await cases.same("S-EXPL-036-1", 'secret => "c", "c: secret"', async () => {

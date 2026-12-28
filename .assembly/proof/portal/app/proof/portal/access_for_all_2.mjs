@@ -25,6 +25,8 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { APP, Cases, plain } from "../browser.mjs";
 
+const PROVES = ["portal/app/a11y/a11y-baseline.json", "portal/app/a11y/a11y.config.mjs", "portal/app/src/components/explorer/LakehouseExplorer.tsx"];
+
 const cases = new Cases();
 
 await cases.same("S-PORT-047-3", "a11y-baseline.json => {}", () => plain(readFileSync(join(APP, "a11y/a11y-baseline.json"), "utf8")), "{}");

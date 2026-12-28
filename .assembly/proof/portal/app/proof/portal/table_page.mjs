@@ -28,6 +28,8 @@ Written by the architect before the code. The parts:
 import { BROKEN, Cases, plain } from "../browser.mjs";
 import { CATALOGUE, NAME, catalogue, first, region, table, visit } from '../worlds/portal_table_page.mjs';
 
+const PROVES = ["portal/app/functions/api/table.js", "portal/app/src/tablepage/page.tsx", "portal/app/src/tablepage/*"];
+
 const cases = new Cases();
 
 await cases.same("S-PORT-018-1", 'fact_prices_monthly => "one value per indicator, area, month and source", 11 columns', async () => {

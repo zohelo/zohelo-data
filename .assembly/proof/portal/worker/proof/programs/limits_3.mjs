@@ -8,6 +8,8 @@ PUBL-012 on" of portal/app/functions/api/programs/[action].js.
 import { Cases, line } from '../programs.mjs';
 import { AREAS, RATES, RATE_DAYS, fact, order, people, reason, refused, sameAsRule, totals, values, withOneMissing, world } from '../worlds/programs_limits.mjs';
 
+const PROVES = ["portal/worker/src/programs/limits.js", "portal/app/functions/api/programs/[action].js"];
+
 const cases = new Cases();
 const three = "S-PUBL-038-3";
 const five = "S-PUBL-038-5";

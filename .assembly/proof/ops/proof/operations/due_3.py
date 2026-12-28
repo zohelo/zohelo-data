@@ -4,6 +4,9 @@ Written by the architect before the code. ops/runs/due.py and the files of publi
 .assembly/agreed/ops/runs/due.py. The steps (OPER-003) and the records (OPER-004) are stand-ins here. ops.yml and
 deploy-portal.yml are prepared and are not changed here: a job of its own starts `python -m ops.runs.due` every hour,
 and one after a deploy starts it with "after a deploy", as soon as the file exists.
+
+The scheduler runs on a machine with only requests and yaml, so holds.py imports ingestion.common.r2 inside its function.
+When the storage cannot be read, nothing is on hold and annotate("warning", ...) of ingestion/common/report.py says so; the loads still start.
 """
 
 from __future__ import annotations

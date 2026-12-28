@@ -8,6 +8,8 @@ they stand and fill in their functions; ask.js has its function ask already. Eve
 import { Cases } from '../programs.mjs';
 import { world, wrong } from '../worlds/programs_three_things.mjs';
 
+const PROVES = ["portal/worker/src/programs/describe.js", "portal/app/functions/api/programs/[action].js", "portal/worker/src/programs/ask.js"];
+
 const cases = new Cases();
 const one = "S-PUBL-034-1";
 const two = "S-PUBL-034-2";

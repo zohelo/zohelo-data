@@ -40,6 +40,8 @@ Written by the architect before the code. The parts:
 import { Cases, plain } from "../browser.mjs";
 import { LIST, field, kind, kinds, number, results, type, visit } from '../worlds/catalogue_search.mjs';
 
+const PROVES = ["portal/app/src/catalogue/search/page.tsx", "portal/app/src/catalogue/search/*", "portal/app/src/catalogue/speed.yaml"];
+
 const cases = new Cases();
 await cases.same("S-CAT-014-1", "the address keeps the text, Clear takes it away, the list is asked for once", async () => {
   const screen = await type("bezrob", { visit: "/search" });

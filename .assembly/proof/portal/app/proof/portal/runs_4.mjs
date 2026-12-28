@@ -31,6 +31,8 @@ Written by the architect before the code. The parts:
 import { Cases, plain } from "../browser.mjs";
 import { dialog, first, focus, keyboard } from '../worlds/portal_runs.mjs';
 
+const PROVES = ["portal/app/src/runs/Grid.tsx", "portal/app/src/runs/RunView.tsx", "portal/app/src/runs/*", "portal/app/functions/api/runs.js", "portal/app/src/health/page.tsx"];
+
 const cases = new Cases();
 await cases.same("S-PORT-036-2", 'bronze.load failed after 4 min => "Loading stopped after 4 minutes: new column comment." and a link', async () => {
   const box = await dialog(await first(), "nbp", "14 Dec");

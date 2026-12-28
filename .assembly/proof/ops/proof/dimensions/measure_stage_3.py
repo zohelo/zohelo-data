@@ -20,7 +20,7 @@ from ops.proof.observations import observation
 from ops.proof.store import ROOT
 
 MODEL = "warehouse/models/gold/poc_dim_measure.sql"
-PROVES = []
+PROVES = ["warehouse/models/gold/poc_dim_measure.sql"]
 STORE = "ops.proof.store"  # the runner of the proofs starts it once for all
 RECORD = r"Requests from outside to gold\.dim_measure, (\d{4}-\d\d-\d\d) to (\d{4}-\d\d-\d\d): (\d+)\b"
 SEEN = [

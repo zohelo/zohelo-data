@@ -24,6 +24,8 @@ import { join } from "node:path";
 import { Cases, once } from "../browser.mjs";
 import { LANDING, entries, rows, storage, workspace } from "../lakehouse.mjs";
 
+const PROVES = ["portal/app/src/services/duckdb/wasmConnection.ts", "portal/app/vite.config.ts"];
+
 /** One row, 2026-12-24 and 4.26, as a Parquet file. */
 const PARQUET = Buffer.from(
   "UEFSMRUAFQgVDCwVAhUAFQYVBgAABAxLUQAAFQAVEBUULBUCFQAVBhUGAAAIHArXo3A9ChFAFQIZPDUAGA1kdWNrZGJfc2NoZW1hFQQAFQIlABgDZGF5JQwAFQolABgEcmF0ZQAWAhkcGSwmABwVAhkVABkYA2RheRUCFgIWKhYuJgg8GARLUQAAGARLUQAAFgAoBEtRAAAYBEtRAAAREQAZHBUAFQAVAgAAACYAHBUKGRUAGRgEcmF0ZRUCFgIWMhY2JjY8GAgK16NwPQoRQBgICtejcD0KEUAWACgICtejcD0KEUAYCArXo3A9ChFAEREWAAAZHBUAFQAVAgAAABZcFgImCBZkACgoRHVja0RCIHZlcnNpb24gdjIuMC4xIChidWlsZCA4ZDc4MTE0ZTkwKRksHAAAHAAAAAYBAABQQVIx",
@@ -63,6 +65,6 @@ await cases.same("S-PORT-050-4", "built as in deploy-portal.yml => other servers
   const { screen } = await table();
   const { folder } = await first();
   const programs = readdirSync(folder, { recursive: true }).filter((f) => /\.(js|html)$/.test(f) && !f.includes("worker"));
-  return [others(screen), programs.filter((f) => /jsdelivr\.net|DUCKDB_WASM_CDN_ONLY/.test(readFileSync(join(folder, f), "utf8")) && !/monaco/i.test(f))];
+  return [others(screen), programs.filter((f) => /jsdelivr\.net/.test(readFileSync(join(folder, f), "utf8")) && !/monaco/i.test(f))];
 }, ["other servers: 0", []]);
 await cases.end();

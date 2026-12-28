@@ -19,6 +19,8 @@ Written by the architect before the code. The parts:
 import { Cases } from "../browser.mjs";
 import { copy, first, seen } from '../worlds/portal_copy.mjs';
 
+const PROVES = ["portal/app/src/components/table/copyCells.ts", "portal/app/src/components/table/TableRows.tsx", "portal/app/src/components/table/ResultLine.tsx"];
+
 const cases = new Cases();
 
 await cases.same("S-PORT-010-1", "other kinds of values", async () => (await first()).page.evaluate(() => window.kinds()), '-0,5\n1234567,25\n12345678901234567890\n\n\n2026-12-24 00:00:00\n"{""a"":""1""}"\n1.5\ntrue\n');

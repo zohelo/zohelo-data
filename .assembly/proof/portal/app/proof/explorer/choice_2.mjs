@@ -21,6 +21,8 @@ import { Cases, plain } from "../browser.mjs";
 import { grid, loads } from "../explorer.mjs";
 import { group, show, tick, visit } from '../worlds/explorer_choice.mjs';
 
+const PROVES = ["portal/app/src/explorer/table/choice.ts", "portal/app/src/explorer/table/Choice.tsx", "portal/app/src/explorer/table/page.tsx"];
+
 const cases = new Cases();
 
 await cases.same("S-EXPL-031-2", 'men, 2010 => marked "no values"', async () => {

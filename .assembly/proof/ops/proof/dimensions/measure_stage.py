@@ -24,7 +24,7 @@ from ops.proof.product import tables
 from ops.proof.store import ROOT, Store
 
 MODEL = "warehouse/models/gold/poc_dim_measure.sql"
-PROVES = []
+PROVES = ["warehouse/models/gold/poc_dim_measure.sql"]
 STORE = "ops.proof.store"  # the runner of the proofs starts it once for all
 STAGE = "gold_stage.dim_measure"
 # The columns and the digest of the rows below in the tables of today.

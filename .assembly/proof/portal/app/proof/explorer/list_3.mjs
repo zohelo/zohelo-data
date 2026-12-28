@@ -27,6 +27,8 @@ import { APP, Cases } from "../browser.mjs";
 import { line } from "../explorer.mjs";
 import { LIST, visit } from '../worlds/explorer_list.mjs';
 
+const PROVES = ["portal/app/src/explorer/list/page.tsx", "portal/app/src/explorer/speed.yaml", "portal/app/src/explorer/list/filters.ts", "portal/app/src/explorer/Frame.tsx"];
+
 const cases = new Cases();
 
 await cases.same("S-EXPL-025-3", "100 openings => 95th: 2 s or less", async () => {

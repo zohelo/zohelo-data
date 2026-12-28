@@ -33,6 +33,8 @@ issue goes back to the architect with these numbers.
 import { Cases } from "../browser.mjs";
 import { AGES, AREAS, YEARS, first, measured, verdict } from '../worlds/explorer_speed.mjs';
 
+const PROVES = ["portal/app/src/explorer/values/read.ts", "portal/app/src/explorer/values/links.ts", "portal/app/functions/api/explorer/links.js"];
+
 const cases = new Cases();
 
 await cases.same("S-EXPL-023-1", "10,000 cells, loaded 100 times => 95th: 3 s or less", async () => {

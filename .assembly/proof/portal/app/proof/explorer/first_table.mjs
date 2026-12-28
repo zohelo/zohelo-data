@@ -26,6 +26,8 @@ import { barriers, Cases } from "../browser.mjs";
 
 import { visit } from '../worlds/explorer_first_table.mjs';
 
+const PROVES = ["portal/app/src/explorer/table/first_choice.ts", "portal/app/src/explorer/table/page.tsx", "portal/app/src/explorer/table/Table.tsx"];
+
 const cases = new Cases();
 
 await cases.same("S-EXPL-006-1", "an unknown measure, and values that cannot be read", async () => {

@@ -32,6 +32,8 @@ Written by the architect before the code. The parts:
 import { barriers, Cases, plain, silence } from "../browser.mjs";
 import { first, visit } from '../worlds/portal_source.mjs';
 
+const PROVES = ["portal/app/src/sources/page.tsx", "portal/app/src/sources/*", "portal/app/functions/api/source.js"];
+
 const cases = new Cases();
 
 await cases.same("S-PORT-041-4", '/source/nbp_interest => "nbp_interest_rates?"', async () => {

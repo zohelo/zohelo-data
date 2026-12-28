@@ -27,7 +27,7 @@ from ops.proof.store import ROOT, Store
 from warehouse import kpi
 
 MODEL = "warehouse/models/gold/poc_dim_measure.sql"
-PROVES = []
+PROVES = ["warehouse/models/gold/poc_dim_measure.sql"]
 STORE = "ops.proof.store"  # the runner of the proofs starts it once for all
 STAGE = "gold_stage.dim_measure"
 BEFORE = {"measures": "52bfbb504f52ddde", "indicators": "01eef2752d4ce16b", "series": "d2dead2be9a03800"}

@@ -8,7 +8,7 @@ from __future__ import annotations
 from ops.proof.cases import Cases
 from ops.proof.page import Page, numbered, rows
 
-PROVES = []
+PROVES = ["docs/privacy.md"]
 
 
 def table() -> str:

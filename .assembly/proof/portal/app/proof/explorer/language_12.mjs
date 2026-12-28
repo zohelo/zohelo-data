@@ -14,6 +14,8 @@ import { Cases, plain } from "../browser.mjs";
 import { grid, loads, soon } from "../explorer.mjs";
 import { polish, press, title } from '../worlds/explorer_language.mjs';
 
+const PROVES = ["portal/app/src/explorer/compare/page.tsx", "portal/app/src/explorer/language/Switch.tsx", "portal/app/src/explorer/language/words.ts", "portal/app/src/explorer/Frame.tsx"];
+
 const cases = new Cases();
 
 await cases.same("S-EXPL-055-1", "Ludność => Population, same table", async () => {

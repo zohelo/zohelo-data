@@ -23,6 +23,8 @@ Written by the architect before the code. The parts:
 import { barriers, Cases, mount, once, plain } from "../browser.mjs";
 import { explorer, grid, lake, loads, soon, years } from "../explorer.mjs";
 
+const PROVES = ["portal/app/src/explorer/table/page.tsx", "portal/app/src/explorer/address/address.ts"];
+
 const cases = new Cases();
 const first = once(() => explorer("table/page", { visit: "/explorer/m/births" }));
 const visit = async (address, how = {}) => {

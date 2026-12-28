@@ -33,14 +33,15 @@ class Versions:
         self.store, self.product = store, product
         self.areas: list[dict[str, Any]] = []
 
-    def first(self) -> None:
+    def first(self, versions: bool = True) -> None:
+        """The first build; without `versions` only the list of areas."""
         put_parents(self.store)
         borders = [
             ("gmina", "0201022", "Bolesławiec", 28700.0, square(15, 51)),
             ("kraj", "0", "Polska", 1.0, square(16, 51)),
         ]
         put_borders(self.store, borders)
-        tables(self.store, "poc_dim_geography", "dim_geography_version")
+        tables(self.store, "poc_dim_geography", *(["dim_geography_version"] if versions else []))
         self.areas = self.store.rows("gold.dim_geography")
 
     def build(self, without: str = "", **changes: Any) -> None:

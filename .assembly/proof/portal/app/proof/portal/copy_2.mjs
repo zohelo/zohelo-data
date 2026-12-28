@@ -19,6 +19,8 @@ Written by the architect before the code. The parts:
 import { Cases } from "../browser.mjs";
 import { cell, copied, fresh, seen, select } from '../worlds/portal_copy.mjs';
 
+const PROVES = ["portal/app/src/components/table/TableRows.tsx", "portal/app/src/components/table/copyCells.ts", "portal/app/src/components/table/ResultLine.tsx"];
+
 const cases = new Cases();
 
 await cases.same("S-PORT-045-1", '1234.5 and 2 => "1234,5<tab>2"', async () => {

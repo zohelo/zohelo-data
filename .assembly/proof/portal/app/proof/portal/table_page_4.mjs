@@ -28,6 +28,8 @@ Written by the architect before the code. The parts:
 import { barriers, Cases, silence } from "../browser.mjs";
 import { NAME, catalogue, first, region, table, visit } from '../worlds/portal_table_page.mjs';
 
+const PROVES = ["portal/app/src/tablepage/page.tsx", "portal/app/src/tablepage/*", "portal/app/functions/api/table.js"];
+
 const cases = new Cases();
 
 await cases.same("S-PORT-054-4", '503 => 1 part "could not be read"', async () => {

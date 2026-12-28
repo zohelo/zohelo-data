@@ -25,6 +25,8 @@ import { barriers, Cases, silence } from "../browser.mjs";
 
 import { visit } from '../worlds/explorer_list.mjs';
 
+const PROVES = ["portal/app/src/explorer/Frame.tsx", "portal/app/src/explorer/list/page.tsx", "portal/app/src/explorer/list/filters.ts", "portal/app/src/explorer/speed.yaml"];
+
 const cases = new Cases();
 
 await cases.same("S-EXPL-026-1", "everyone can use it: no barrier that a script finds", async () => barriers(await visit(), 360), []);

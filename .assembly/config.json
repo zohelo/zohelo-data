@@ -4,8 +4,8 @@
   "commands": {
     "install": "python -m pip install -q --require-hashes --no-binary dbt-core-experimental-parser -r requirements.txt && python -m pip install -q --require-hashes -r ops/proof/requirements.txt && python -m pip install -q yamllint==1.38.0 && (test -d portal/app/node_modules || (cd portal/app && npm ci --ignore-scripts --no-audit --no-fund --silent))",
     "lint": "python -m ops.repo_check repository compile 'module docstrings' 'ruff check' 'ruff format' yamllint sqlfluff 'model headers' workflows configuration 'scheduler imports' 'published contract' 'seed files' 'published v2 seeds' 'semantic models' 'gold shape' 'gold namespaces'",
-    "test": "python -m ops.repo_check",
-    "form": "files=$(grep '\\.sql$' <<<\"$CHANGED_FILES\" || true); test -z \"$files\" || (python -m pip install -q sqlfluff==4.4.0 && python -m sqlfluff fix -q --disable-progress-bar $files)",
+    "test": "python -m ops.repo_check && python -m ops.proof.run --changed",
+    "form": "files=$(grep '\\.sql$' <<<\"$CHANGED_FILES\" | grep -v '^warehouse/macros/' || true); test -z \"$files\" || (python -m pip install -q sqlfluff==4.4.0 && python -m sqlfluff fix -q --disable-progress-bar $files)",
     "typecheck": "if grep -q '^portal/app/' <<<\"$CHANGED_FILES\"; then cd portal/app && npm ci --ignore-scripts --no-audit --no-fund && npm run typecheck; fi",
     "data": "python -m ops.dbt_compile"
   },
@@ -25,7 +25,7 @@
     "pages": [{ "url": "https://data.zohelo.com/", "text": "Cloudflare Access" }]
   },
   "oneRun": true,
-  "coder": { "model": "claude-haiku-5-5", "dollars": 9 },
+  "coder": { "model": "claude-haiku-5-5", "dollars": 8.8 },
   "stored": {
     "workflow": "ops.yml",
     "inputs": { "script": "stored_copy", "args": "<action> --name <name>" },

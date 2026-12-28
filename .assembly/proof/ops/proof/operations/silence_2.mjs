@@ -23,6 +23,8 @@ ops/scheduler_worker/src/index.js, which imports ops/scheduler_parts/silence.js.
 
 import { deployed, permissions, unreadable } from '../worlds/operations_silence.mjs';
 
+const PROVES = ["ops/scheduler_worker/src/index.js", "ops/scheduler_worker/wrangler.toml", "ops/scheduler_worker/*", "ops/scheduler_parts/silence.js", "ops/scheduler_trigger.py"];
+
 const cases = [
   [`S-OPER-058-1 the rights of the clock`, await permissions(), 'actions write, issues write, started 1'],
   [`S-OPER-058-1 the storage does not answer`, await unreadable(), 'started 1, fails: storage does not answer'],

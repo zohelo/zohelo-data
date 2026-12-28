@@ -30,6 +30,8 @@ Written by the architect before the code. The parts:
 import { BROKEN, Cases, plain } from "../browser.mjs";
 import { FILE, calm, first, good, goods, old, part, state, titled, visit } from '../worlds/portal_health.mjs';
 
+const PROVES = ["portal/app/src/health/page.tsx", "portal/app/src/health/state.ts", "portal/app/src/health/*", "portal/app/functions/api/health.js"];
+
 const cases = new Cases();
 for (const [name, words] of [
   ["ted_notices", ["Late", "15 Dec", "newest file refused", "Next run 28 Dec, 02:10"]],

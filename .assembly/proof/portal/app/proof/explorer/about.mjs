@@ -20,6 +20,8 @@ import { BROKEN, Cases } from "../browser.mjs";
 import { lake } from "../explorer.mjs";
 import { click, first } from '../worlds/explorer_about.mjs';
 
+const PROVES = ["portal/app/src/explorer/measure/load.ts", "portal/app/src/explorer/list/page.tsx", "portal/app/src/explorer/measure/About.tsx"];
+
 const cases = new Cases();
 
 await cases.same("S-EXPL-005-1", "it cannot be read: the list stays", async () => {

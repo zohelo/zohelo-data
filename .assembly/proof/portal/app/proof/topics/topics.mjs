@@ -23,6 +23,8 @@ import { join } from "node:path";
 import { ask, Cases, ROOT } from "../browser.mjs";
 import { REVIEW, review, storage, week } from '../worlds/topics_topics.mjs';
 
+const PROVES = ["portal/app/functions/api/topics.js", "portal/app/src/topics/page.tsx", "portal/app/src/topics/load.ts"];
+
 const cases = new Cases();
 
 await cases.same("S-TOPIC-002-4", "public files => 0", async () => {

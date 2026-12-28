@@ -24,6 +24,8 @@ Written by the architect before the code. The parts:
 */
 import { Cases, cutOff, mount, once, plain } from "../browser.mjs";
 
+const PROVES = ["portal/app/src/catalogue/origin/Origin.tsx", "portal/app/src/catalogue/origin/steps.ts", "portal/app/src/catalogue/origin/*"];
+
 const FACT = "gold.fact_labour_market_monthly";
 const KPIS = ["employment", "job_offers", "unemployment_rate", "vacancies", "wages", "wages_real", "youth_rate"];
 const FILE = "file:v1/kpi/unemployment_rate/latest.json";

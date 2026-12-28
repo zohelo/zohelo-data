@@ -32,6 +32,8 @@ Written by the architect before the code. The parts:
 import { ask, Cases } from "../browser.mjs";
 import { files } from '../worlds/portal_source.mjs';
 
+const PROVES = ["portal/app/functions/api/source.js", "portal/app/src/sources/*"];
+
 const cases = new Cases();
 
 await cases.same("S-PORT-005-4", "the server asks the storage for no address made of an unknown name", async () => {

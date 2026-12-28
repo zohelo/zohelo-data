@@ -23,6 +23,8 @@ ops/scheduler_worker/src/index.js, which imports ops/scheduler_parts/silence.js.
 
 import { FRESH, LATE, NOTHING, OTHERS, SILENT, told } from '../worlds/operations_silence.mjs';
 
+const PROVES = ["ops/scheduler_worker/src/index.js", "ops/scheduler_parts/silence.js", "ops/scheduler_worker/*", "ops/scheduler_trigger.py"];
+
 const cases = [
   [`S-OPER-059-1 made 2026-12-26 10:00, now 2026-12-27 11:00`, await told(SILENT, OTHERS, ['2026-12-27T11:00']), `1 new alert | ${NOTHING}`],
   [`S-OPER-059-1 made less than 24 hours ago`, await told(SILENT, OTHERS, ['2026-12-27T09:49']), '0 new alerts'],

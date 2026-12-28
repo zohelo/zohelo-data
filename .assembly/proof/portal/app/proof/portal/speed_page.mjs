@@ -12,6 +12,8 @@ Written by the architect before the code. The parts:
 */
 import { BROKEN, Cases, mount, once, plain } from "../browser.mjs";
 
+const PROVES = ["portal/app/src/health/page.tsx", "portal/app/functions/api/speed.js"];
+
 const health = { "_control/health.json": { made: "2026-12-27T13:20:00Z", sources: [{ source: "nbp", step: "", state: "failed", since: "2026-12-27T01:10:00Z", next_run: "", reason: "build failed" }] }, "06_published/v1/status.json": { version: 1 } };
 const speed = (months, seconds = 1.7) => ({ ...health, "_control/speed.json": { made: "2026-12-27T13:00:00Z", months, speed: seconds ? [{ address: "/", seconds, measured: "2026-12-27" }] : [] } });
 const december = [{ month: "2026-11", checks: 720, failed: 0 }, { month: "2026-12", checks: 744, failed: 3 }];

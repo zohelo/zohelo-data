@@ -19,6 +19,8 @@ import { Cases } from "../browser.mjs";
 import { grid, number, soon } from "../explorer.mjs";
 import { at, press, sum, total, visit } from '../worlds/explorer_codes.mjs';
 
+const PROVES = ["portal/app/src/explorer/table/Table.tsx", "portal/app/src/explorer/table/codes.ts", "portal/app/src/explorer/table/totals.ts"];
+
 const cases = new Cases();
 
 await cases.same("S-EXPL-037-2", "births => sum of 16", async () => {

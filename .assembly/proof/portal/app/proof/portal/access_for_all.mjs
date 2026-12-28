@@ -24,6 +24,8 @@ import { Cases, portal } from "../browser.mjs";
 import { FILES, NOW, PAGES, STATES, address } from "../pages.mjs";
 import { all, bad, taken } from '../worlds/portal_access_for_all.mjs';
 
+const PROVES = ["portal/app/a11y/a11y.config.mjs", "portal/app/src/components/explorer/LakehouseExplorer.tsx", "portal/app/a11y/a11y-baseline.json"];
+
 const cases = new Cases();
 
 await cases.same("S-PORT-014-1", "6 pages x 4 states => 0 violations", () => {

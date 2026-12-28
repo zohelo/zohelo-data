@@ -25,6 +25,8 @@ import { Cases } from "../browser.mjs";
 import { line, soon } from "../explorer.mjs";
 import { LIST, choose, count, items, shown, visit } from '../worlds/explorer_list.mjs';
 
+const PROVES = ["portal/app/src/explorer/list/page.tsx", "portal/app/src/explorer/list/filters.ts", "portal/app/src/explorer/Frame.tsx", "portal/app/src/explorer/speed.yaml"];
+
 const cases = new Cases();
 
 await cases.same("S-EXPL-024-1", 'labour, county => "37 measures"', async () => {

@@ -8,6 +8,8 @@ It never gets the pass or the account. The answer of the page goes out as it is,
 */
 import { webcrypto } from 'node:crypto';
 
+const PROVES = ["portal/app/functions/_middleware.js", "portal/worker/src/access/after.js"];
+
 const ROOT = new URL('../../../../', import.meta.url);
 const TEAM = 'team.example.cloudflareaccess.com';
 const ENV = { ACCESS_TEAM_DOMAIN: TEAM, ACCESS_APP_AUD: 'application-a', PORTAL_SIGNIN_ALLOWED_EMAILS: 'owner@example.com' };

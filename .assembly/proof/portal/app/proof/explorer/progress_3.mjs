@@ -15,6 +15,8 @@ import { Cases } from "../browser.mjs";
 import { grid, soon } from "../explorer.mjs";
 import { loading } from '../worlds/explorer_progress.mjs';
 
+const PROVES = ["portal/app/src/explorer/table/page.tsx", "portal/app/src/explorer/values/Progress.tsx", "portal/app/src/explorer/values/read.ts"];
+
 const cases = new Cases();
 
 await cases.same("S-EXPL-058-3", 'line lost => sentence and "Try again"', async () => {

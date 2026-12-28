@@ -17,6 +17,8 @@ import { Cases, plain } from "../browser.mjs";
 import { grid, number, soon, value, VOIVODESHIPS } from "../explorer.mjs";
 import { inside, size, visit } from '../worlds/explorer_layout.mjs';
 
+const PROVES = ["portal/app/src/explorer/table/turn.ts", "portal/app/src/explorer/table/Table.tsx", "portal/app/src/explorer/table/Layout.tsx"];
+
 const cases = new Cases();
 
 await cases.same("S-EXPL-008-3", "voivodeship, sex => 16 groups of 2", async () => {

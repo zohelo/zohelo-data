@@ -31,6 +31,8 @@ Written by the architect before the code. The parts:
 import { Cases } from "../browser.mjs";
 import { count, files, first, marks, part, row, run } from '../worlds/portal_runs.mjs';
 
+const PROVES = ["portal/app/src/health/page.tsx", "portal/app/src/runs/Grid.tsx", "portal/app/src/runs/*", "portal/app/functions/api/runs.js"];
+
 const cases = new Cases();
 
 await cases.same("S-PORT-034-1", "week 51 failed => 11 good, 1 failed, 12 marks", async () => {

@@ -25,6 +25,8 @@ import { join } from "node:path";
 import { Cases, ROOT, barriers, plain } from "../browser.mjs";
 import { HEADS, TOLD, at, privacy } from '../worlds/portal_privacy.mjs';
 
+const PROVES = ["portal/app/src/privacy/page.tsx"];
+
 const cases = new Cases();
 
 await cases.same("S-PORT-058-1", "table => 3 rows, 5 columns, no empty cell", async () => {

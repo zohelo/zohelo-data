@@ -9,6 +9,8 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join, relative } from "node:path";
 import { APP, Cases } from "../browser.mjs";
 
+const PROVES = ["portal/app/src/services/persistence/cleanup.ts", "portal/app/src/services/persistence/systemDb.ts"];
+
 const cases = new Cases();
 await cases.same("S-PORT-055-2", "console.debug, console.info, console.log in cleanup.ts and systemDb.ts", () => {
   const files = readdirSync(join(APP, "src"), { recursive: true, withFileTypes: true }).filter((f) => ["cleanup.ts", "systemDb.ts"].includes(f.name) && /\.(tsx?|jsx?)$/.test(f.name));

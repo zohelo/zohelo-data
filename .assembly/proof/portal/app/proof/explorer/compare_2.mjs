@@ -19,6 +19,8 @@ import { barriers, Cases, plain } from "../browser.mjs";
 import { grid } from "../explorer.mjs";
 import { definitions, values, visit } from '../worlds/explorer_compare.mjs';
 
+const PROVES = ["portal/app/src/explorer/compare/page.tsx", "portal/app/src/explorer/compare/difference.ts", "portal/app/src/explorer/table/page.tsx"];
+
 const cases = new Cases();
 
 await cases.same("S-EXPL-039-1", "37.49 and 37.60 million => difference 0.11 million, 2 definitions", async () => {

@@ -33,6 +33,8 @@ issue goes back to the architect with these numbers.
 import { Cases } from "../browser.mjs";
 import { read, sorted } from '../worlds/explorer_speed.mjs';
 
+const PROVES = ["portal/app/src/explorer/values/links.ts", "portal/app/src/explorer/values/read.ts", "portal/app/functions/api/explorer/links.js"];
+
 const cases = new Cases();
 
 await cases.same("S-EXPL-022-1", "the values are those of the file: total, one member, a code", async () => [

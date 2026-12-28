@@ -18,6 +18,8 @@ import { Cases, plain } from "../browser.mjs";
 import { soon } from "../explorer.mjs";
 import { add, dialog, part, visit } from '../worlds/explorer_several.mjs';
 
+const PROVES = ["portal/app/src/explorer/table/measures.ts", "portal/app/src/explorer/table/AddMeasure.tsx", "portal/app/src/explorer/table/page.tsx"];
+
 const cases = new Cases();
 
 await cases.same("S-EXPL-035-2", 'A and M => "These two do not share a period."', async () => {

@@ -30,6 +30,8 @@ Written by the architect before the code. The parts:
 import { barriers, BROKEN, Cases, plain } from "../browser.mjs";
 import { FILE, first, four, goods, part, state, titled, visit } from '../worlds/portal_health.mjs';
 
+const PROVES = ["portal/app/src/health/page.tsx", "portal/app/src/health/state.ts", "portal/app/src/health/*", "portal/app/functions/api/health.js"];
+
 const cases = new Cases();
 await cases.same("S-PORT-030-1", '2 late, 1 failed, 1 waiting => title "3 of 148 sources need a look", part "Waits for you": 1', async () => {
   const screen = await first();

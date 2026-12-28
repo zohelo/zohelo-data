@@ -40,6 +40,8 @@ Written by the architect before the code. The parts:
 import { Cases, plain } from "../browser.mjs";
 import { LIST, answers, number, results, type, visit } from '../worlds/catalogue_search.mjs';
 
+const PROVES = ["portal/app/src/catalogue/search/page.tsx", "portal/app/src/catalogue/search/*", "portal/app/src/catalogue/speed.yaml"];
+
 const cases = new Cases();
 
 await cases.same("S-CAT-015-4", 'qqqq => "0 results. Try a shorter word or fewer filters."', async () => {

@@ -17,6 +17,8 @@ import { barriers, Cases, plain } from "../browser.mjs";
 import { soon } from "../explorer.mjs";
 import { inside, keys, size, visit } from '../worlds/explorer_layout.mjs';
 
+const PROVES = ["portal/app/src/explorer/table/Layout.tsx", "portal/app/src/explorer/table/Table.tsx", "portal/app/src/explorer/table/turn.ts"];
+
 const cases = new Cases();
 
 await cases.same("S-EXPL-033-2", 'Space, arrow, Space => "Year moved to rows"', async () => {

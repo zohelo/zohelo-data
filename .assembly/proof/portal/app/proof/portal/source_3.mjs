@@ -32,6 +32,8 @@ Written by the architect before the code. The parts:
 import { Cases } from "../browser.mjs";
 import { first, href, lacks, read, visit } from '../worlds/portal_source.mjs';
 
+const PROVES = ["portal/app/src/sources/page.tsx", "portal/app/src/sources/parts.tsx", "portal/app/src/sources/*", "portal/app/functions/api/source.js"];
+
 const cases = new Cases();
 
 await cases.same("S-PORT-039-1", "the last 10 of 12 runs, those of other sources not", async () => {

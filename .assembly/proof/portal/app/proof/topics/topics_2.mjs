@@ -21,6 +21,8 @@ Written by the architect before the code. The parts:
 import { barriers, Cases, plain } from "../browser.mjs";
 import { rows, storage, visit } from '../worlds/topics_topics.mjs';
 
+const PROVES = ["portal/app/src/topics/load.ts", "portal/app/src/topics/page.tsx", "portal/app/functions/api/topics.js"];
+
 const cases = new Cases();
 
 await cases.same("S-TOPIC-006-1", "week => 10 topics, first: inflation, 1.8 times its usual level", async () => {

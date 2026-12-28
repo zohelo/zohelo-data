@@ -23,6 +23,8 @@ Written by the architect before the code. The parts:
 import { Cases } from "../browser.mjs";
 import { sums, table, under } from '../worlds/portal_result_line.mjs';
 
+const PROVES = ["portal/app/src/components/table/TableHead.tsx", "portal/app/src/components/table/TableRows.tsx", "portal/app/src/components/table/*", "portal/app/src/components/workspace/SqlTab.tsx"];
+
 const cases = new Cases();
 await cases.same("S-PORT-044-5", "1, 2, 3 => sum 6, average 2, count 3", async () => (await sums(await table(), "count")).join(), "sum 6, average 2, count 3");
 await cases.same("S-PORT-044-5", "decimals, and the place is under the column", async () => {

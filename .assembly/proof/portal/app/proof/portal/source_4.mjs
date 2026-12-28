@@ -32,6 +32,8 @@ Written by the architect before the code. The parts:
 import { BROKEN, Cases } from "../browser.mjs";
 import { CATALOGUE, PARTS, lacks, unreadable, visit } from '../worlds/portal_source.mjs';
 
+const PROVES = ["portal/app/src/sources/page.tsx", "portal/app/functions/api/source.js", "portal/app/src/sources/*"];
+
 const cases = new Cases();
 await cases.same("S-PORT-040-3", 'refused files: 503 => "Could not be read" there, 7 parts shown', async () => {
   const broken = await unreadable(await visit("nbp_interest_rates", { "_control/state/refused/nbp_interest_rates.json": BROKEN }));

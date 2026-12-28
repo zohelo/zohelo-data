@@ -33,6 +33,8 @@ issue goes back to the architect with these numbers.
 import { ask, Cases } from "../browser.mjs";
 import { AREAS, NEW, OLD, YEARS, files, first, lake, read } from '../worlds/explorer_speed.mjs';
 
+const PROVES = ["portal/app/functions/api/explorer/links.js", "portal/app/src/explorer/values/read.ts", "portal/app/src/explorer/values/links.ts"];
+
 const cases = new Cases();
 
 await cases.same("S-EXPL-003-4", "replaced 1 minute ago => complete", async () => {

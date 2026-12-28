@@ -23,6 +23,8 @@ import { Cases } from "../browser.mjs";
 import { made } from "../kit.mjs";
 import { parts } from '../worlds/kit_tidy.mjs';
 
+const PROVES = ["portal/app/src/kit/tidy.ts", "portal/app/src/kit/page.tsx", "portal/app/src/kit/Columns.tsx"];
+
 const one = "S-KITS-003-1";
 const four = "S-KITS-003-4";
 

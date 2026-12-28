@@ -41,6 +41,9 @@ only for gold.dim_geography_version: a row with the column reason, '<area_key> o
 with a common day, in the order of area_key (an open version has no end). OPER-030 asks it before every exchange.
 
 The description file has table_type conformed_dimension and rows_at_most.
+
+Here only the macro is asked. `relation` is a relation of dbt (relation.schema, relation.identifier); `copy` is the name
+of a table with the new rows, so the query reads `from {{ copy }}`.
 """
 
 from __future__ import annotations

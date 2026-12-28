@@ -21,6 +21,8 @@ import { Cases, plain } from "../browser.mjs";
 import { area, lake, POLAND, soon, VOIVODESHIPS } from "../explorer.mjs";
 import { button, group, visit } from '../worlds/explorer_choice.mjs';
 
+const PROVES = ["portal/app/src/explorer/table/choice.ts", "portal/app/src/explorer/table/Choice.tsx", "portal/app/src/explorer/table/page.tsx"];
+
 const cases = new Cases();
 
 await cases.same("S-EXPL-032-4", '"kra" => Kraków, krakowski, krasnostawski ...', async () => {

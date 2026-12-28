@@ -21,6 +21,8 @@ import { barriers, Cases } from "../browser.mjs";
 import { grid, loads, number, soon, value } from "../explorer.mjs";
 import { button, group, show, tick, visit } from '../worlds/explorer_choice.mjs';
 
+const PROVES = ["portal/app/src/explorer/table/Choice.tsx", "portal/app/src/explorer/table/page.tsx", "portal/app/src/explorer/table/choice.ts"];
+
 const cases = new Cases();
 
 await cases.same("S-EXPL-007-1", "3 changes, Show => 1 load", async () => {

@@ -31,6 +31,8 @@ Written by the architect before the code. The parts:
 import { ask, Cases } from "../browser.mjs";
 import { files } from '../worlds/portal_runs.mjs';
 
+const PROVES = ["portal/app/functions/api/runs.js", "portal/app/src/runs/RunView.tsx", "portal/app/src/runs/*", "portal/app/src/health/page.tsx"];
+
 const cases = new Cases();
 
 await cases.same("S-PORT-004-2", "the server reads nothing for a run or a date of another form", async () => {
