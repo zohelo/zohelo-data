@@ -74,6 +74,8 @@ GEO_NAMES = ("gold", "dim_geography")
 
 RELEASES = ("silver", "releases")
 
+BRIDGE_RELEASE_KPI = ("gold", "bridge_release_kpi")
+
 TOPIC_TABLES = (
     "topic_rank",
     "topic_matches",
@@ -118,6 +120,7 @@ def support_reads(namespace: str, production: bool) -> dict[tuple[str, str], tup
         for table in TOPIC_TABLES:
             add(("gold", table), "topics.json")
         add(RELEASES, "topics.json, v2 calendar.json")
+        add(BRIDGE_RELEASE_KPI, "releases kpi_keys, topics.json, v2 calendar.json")
     return reads
 
 
@@ -255,6 +258,27 @@ def catalog_tables(client, prefix: str, namespace: str, tables: dict[tuple[str, 
     return {"written": written, "missing": missing}
 
 
+def with_kpi_keys(releases: pa.Table, bridge: pa.Table) -> pa.Table:
+    """The releases with kpi_keys made from the bridge: the KPI keys of a release in alphabetical order, joined by ";"
+    and "" without one; pure."""
+    keys: dict[str, set[str]] = {}
+    pairs = zip(bridge.column("release_id").to_pylist(), bridge.column("kpi_key").to_pylist(), strict=True)
+    for release_id, kpi_key in pairs:
+        keys.setdefault(release_id, set()).add(kpi_key)
+    joined = [";".join(sorted(keys.get(rid, set()))) for rid in releases.column("release_id").to_pylist()]
+    column = pa.array(joined, type=pa.string())
+    if "kpi_keys" in releases.column_names:
+        return releases.set_column(releases.column_names.index("kpi_keys"), "kpi_keys", column)
+    return releases.append_column("kpi_keys", column)
+
+
+def releases_with_links(tables: dict[tuple[str, str], pa.Table]) -> dict[tuple[str, str], pa.Table]:
+    """The tables with the kpi_keys of silver.releases taken from the bridge; a table not read is left out."""
+    if RELEASES not in tables or BRIDGE_RELEASE_KPI not in tables:
+        return tables
+    return tables | {RELEASES: with_kpi_keys(tables[RELEASES], tables[BRIDGE_RELEASE_KPI])}
+
+
 def preload(cat, client, prefix: str, namespace: str, measures, licensed: set[str], v2: bool) -> dict[str, Any]:
     """Read every table this run publishes from, before the first write (#2834, #2944).
 
@@ -307,6 +331,7 @@ def preload(cat, client, prefix: str, namespace: str, measures, licensed: set[st
         scans={t: scan for t, (_fed, scan) in support.items()},
         never_empty=seeds,
     )
+    tables = releases_with_links(tables)
     # The KPI rows from the facts and dimensions (warehouse/kpi.py, #3609), each under the key (namespace,
     # metrics_<kpi>) that the writers below and publish_v2 take; no gold.metrics_* table is read.
     from warehouse import kpi
