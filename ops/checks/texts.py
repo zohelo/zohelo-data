@@ -226,6 +226,32 @@ def per_block_names(family: set[str], subjects: dict[str, dict[str, str]], frequ
     return bad
 
 
+SCHEMA_SQL = re.compile(r"config\([^)]*\bschema\s*=\s*['\"]([^'\"]+)['\"]")
+
+
+def own_schemas(files: list[Path]) -> dict[str, str]:
+    """The schema that a Gold model or a seed names in its own settings, by name: config(schema=...) in its SQL, else
+    `config: {schema: ...}` in its properties file (the SQL wins, as in dbt); a name that names none is left out."""
+    named: dict[str, str] = {}
+    for f in files:
+        if (
+            f.suffix == ".yml"
+            and (ROOT / f).exists()
+            and (f.parent.is_relative_to(GOLD_MODELS) or f.parent == Path("warehouse/seeds"))
+        ):
+            data = yaml.safe_load((ROOT / f).read_text(encoding="utf-8")) or {}
+            for entry in [*(data.get("models") or []), *(data.get("seeds") or [])]:
+                schema = (entry.get("config") or {}).get("schema")
+                if schema:
+                    named[entry["name"]] = str(schema)
+    for f in files:
+        if f.suffix == ".sql" and f.parent.is_relative_to(GOLD_MODELS) and (ROOT / f).exists():
+            found = SCHEMA_SQL.search((ROOT / f).read_text(encoding="utf-8"))
+            if found:
+                named[f.stem] = found.group(1)
+    return named
+
+
 def gold_shape_violations(
     files: list[Path],
     identifiers: list[str],
@@ -238,7 +264,13 @@ def gold_shape_violations(
     rule; ``spec`` is ops/gold_shape.yaml (the D55 lists)."""
     spec = spec or {}
     frequencies = frequencies or {}
-    models = {f.stem: f for f in files if f.suffix in (".sql", ".py") and f.parent.is_relative_to(GOLD_MODELS)}
+    # a model or seed whose own settings name another schema than gold is not judged here (DOCS-017)
+    elsewhere = {name for name, schema in own_schemas(files).items() if schema != "gold"}
+    models = {
+        f.stem: f
+        for f in files
+        if f.suffix in (".sql", ".py") and f.parent.is_relative_to(GOLD_MODELS) and f.stem not in elsewhere
+    }
     sources = {f.stem for f in files if f.parent == Path("ingestion/sources") and f.suffix == ".yaml"}
     columns: dict[str, set[str]] = {}
     metas: dict[str, dict] = {}
@@ -271,7 +303,11 @@ def gold_shape_violations(
         "table_type": set(),
         "gold_lists": set(),
         # dbt seeds build into gold too: a code list is no fact, dimension or bridge, so a new one is a decision
-        "seeds": {f.stem for f in files if f.parent.is_relative_to(Path("warehouse/seeds")) and f.suffix == ".csv"},
+        "seeds": {
+            f.stem
+            for f in files
+            if f.parent.is_relative_to(Path("warehouse/seeds")) and f.suffix == ".csv" and f.stem not in elsewhere
+        },
     }
     details = details if details is not None else {}
     tables: dict[str, str] = {}  # table name -> model
