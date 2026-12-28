@@ -30,3 +30,4 @@ Layers in order, each reads only the one before it: Landing (original files), Br
 - A program that adds to a kept file may see the same record twice; the second time changes nothing.
 - `ingestion/common/workers.py`: an item is a name (a text), never a dict. The function that runs in the worker stands at the top of its module and gets the rows by `functools.partial(function, {name: row, ...})`; `ingestion/to_bronze/gus_dbw/entities.py` shows it.
 - A name that a check prints is the one in the rows given to the test. Read the lists through the root or the arguments the test gives, never from the repository.
+- A fault is never caught to give a good answer: when a query breaks or a file cannot be read, the program stops or answers "no" with the reason. "yes" means that the rule was really asked.
