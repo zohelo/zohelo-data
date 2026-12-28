@@ -7,15 +7,16 @@ from datetime import date
 import re
 from typing import Any
 
-from ops.alerts.cause import raise_alert
+from ops.alerts.cause import _home, _patch, close_alert, open_alerts, raise_alert
 
 QUIET = ("good", "ended", "on hold")  # states that raise no alert
 HOST = re.compile(r"https?://([\w.-]+)|host='([\w.-]+)'|\bat ([\w.-]+)$")  # the server that a reason names
 SILENCE = re.compile(r"Max retries|timed out|Time-out|Connection|\b5\d\d\b")  # a server that does not answer
+OLD = "Pipeline failed: "  # the title of the alerts of the old kind, which the causes replace
 
 
 def causes(health: dict[str, Any]) -> list[dict[str, Any]]:
-    """The present problems of _control/health.json, each with the arguments of raise_alert and "sources".
+    """The present problems of _control/health.json, each with the arguments of raise_alert, "day" and "sources".
 
     Sources whose reason names the same server that does not answer (no connection, a time limit, or an answer from 500
     to 599) are one cause, "publisher:<server>", who "nobody". Every other source that is not good is "source:<source>".
@@ -38,8 +39,13 @@ def sync(health: dict[str, Any]) -> None:
     """Makes the open alerts equal to `causes`: opens, adds the day of a new failure ("last_failed"), closes what is
     good again. Touches only the causes "publisher:" and "source:" and the alerts of the old kind, whose title begins
     with "Pipeline failed: "."""
-    for item in causes(health):
-        raise_alert(item["cause"], item["what"], item["since"], item["affected"], item["to_do"], item["who"])
+    found = causes(health)
+    for item in found:
+        raise_alert(
+            item["cause"], item["what"], item["since"], item["affected"], item["to_do"], item["who"], today=item["day"]
+        )
+    _close_gone({item["cause"] for item in found}, _good_run(health))
+    _close_old()
 
 
 def _host(reason: str) -> str:
@@ -64,6 +70,26 @@ def _day(day: str) -> str:
     return f"{parsed.day} {parsed:%b}"
 
 
+def _good_run(health: dict[str, Any]) -> str:
+    """The run of the good source that ran last; "" when no source is good."""
+    good = [item for item in health["sources"] if item["state"] == "good"]
+    return max(good, key=lambda item: item["last_good"])["run"] if good else ""
+
+
+def _close_gone(current: set[str], run: str) -> None:
+    """Closes the open alerts of a publisher or a source that has no problem now, with a link to the good run."""
+    for item in open_alerts():
+        if item["cause"] not in current and item["cause"].startswith(("publisher:", "source:")):
+            close_alert(item["cause"], run)
+
+
+def _close_old() -> None:
+    """Closes the open alerts of the old kind, whose title begins with OLD; the causes replace them."""
+    for item in open_alerts():
+        if not item["cause"] and item["what"].startswith(OLD):
+            _patch(f"{_home()}/issues/{item['number']}", {"state": "closed"})
+
+
 def _source_cause(item: dict[str, Any]) -> dict[str, Any]:
     """The alert of one source that has a problem of its own, or that waits for a person."""
     return {
@@ -73,6 +99,7 @@ def _source_cause(item: dict[str, Any]) -> dict[str, Any]:
         "affected": _kept(1),
         "to_do": f"read the reason below.\n{_line(item)}",
         "who": "the owner" if item["state"] == "waiting" else "maintainer",
+        "day": item["last_failed"][:10],
         "sources": [item["source"]],
     }
 
@@ -88,5 +115,6 @@ def _publisher_cause(host: str, items: list[dict[str, Any]]) -> dict[str, Any]:
         "affected": _kept(len(items)),
         "to_do": "\n".join([when, *(_line(item) for item in items)]),
         "who": "nobody",
+        "day": max(item["last_failed"] for item in items)[:10],
         "sources": [item["source"] for item in items],
     }
