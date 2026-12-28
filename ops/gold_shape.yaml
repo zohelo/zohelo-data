@@ -53,8 +53,27 @@ subject_fact_frequencies: {A: annual, S: semiannual, Q: quarterly, M: monthly, W
 # A new conformed dimension is an orchestrator decision (docs/decisions.md and the bus matrix) before it is listed
 # here; NACE/PKD, ISCED, ISCO, ICD, COICOP, COFOG/ESA and seasonal adjustment + price base get their names then.
 conformed_dimensions: [
-  age, calendar, document, geography, indicator, organisation, person, sex, source, transit_route, transit_stop, unit
+  age, calendar, document, geography, indicator, organisation, person, sex, source, transit_route, transit_stop, unit,
+  geography_version, activity, spending_purpose, education_level, occupation, disease, government_function, price_base,
+  concept, frequency, observation_status, breakdown, breakdown_slot, breakdown_member, series
 ]
+# What one row of a conformed dimension is, in one line each (a new name is listed here with its line).
+conformed_dimension_rows:
+  geography_version: "one version of a territorial unit's geography, with the period it is valid"
+  activity: "one activity of a classification of economic activities (NACE, PKD)"
+  spending_purpose: "one purpose of public spending of a classification of government spending"
+  education_level: "one level of education of a classification of education levels (ISCED)"
+  occupation: "one occupation of a classification of occupations (ISCO)"
+  disease: "one disease or group of diseases of a classification of diseases (ICD)"
+  government_function: "one function of government of a classification of government functions (COFOG)"
+  price_base: "one price base of a series, current prices or constant prices of a year"
+  concept: "one concept of a statistical subject, the definition of a measured thing"
+  frequency: "one frequency of observation, such as annual, quarterly or monthly"
+  observation_status: "one status of an observation, such as provisional, estimated or confidential"
+  breakdown: "one breakdown of observations by a set of dimension members"
+  breakdown_slot: "one slot of a breakdown, the place of one dimension within it"
+  breakdown_member: "one member of a breakdown slot, one value of a dimension"
+  series: "one series, one measure of one combination of dimension members over time"
 # The fixed family of tables the per-block writer (warehouse/observations.py TABLES) writes per source, as
 # gold.<source_system>_<table>; its subject facts are fact_<statistical subject>_<frequency>. `observations` (source
 # detail) is transitional (owner change of 10 Dec 2026): once P4's writer has emptied every <source>_observations it
