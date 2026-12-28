@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import csv
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 import json
 from pathlib import Path
 import re
@@ -18,6 +18,7 @@ from pyiceberg.types import NestedField, StringType
 import yaml
 
 from ingestion.common import r2
+from warehouse.catalogue.dates import table_dates
 
 ROOT = Path(".")
 REPO = Path(__file__).resolve().parents[2]
@@ -25,6 +26,7 @@ NAMESPACE = "meta"
 TABLE_NAME = "catalogue_entry"
 TABLE = f"{NAMESPACE}.{TABLE_NAME}"
 HEALTH_KEY = "_control/health.json"
+HOLDS_PREFIX = "_control/state/holds/"
 GOLD_SHAPE_PATH = REPO / "ops" / "gold_shape.yaml"
 MODEL_GROUPS = frozenset(("gold", "gold_stage", "silver"))
 SOURCE_LAYERS = ("bronze", "silver", "gold")
@@ -369,12 +371,83 @@ def _list_store_tables(catalog: Any) -> list[str]:
     return sorted(names)
 
 
+def _snapshot_time(table: Any) -> int | None:
+    """The time in milliseconds of the newest snapshot of a table, or None."""
+    snapshot = table.current_snapshot()
+    return None if snapshot is None else int(snapshot.timestamp_ms)
+
+
+def _frequency_letters(value: Any) -> set[str]:
+    """The letters of a frequency text such as "|M|Q|"."""
+    return {part for part in _text(value).split("|") if part}
+
+
+def _fact_parts(name: str) -> tuple[str, str]:
+    """The subject area and the last word of a gold fact name, or two empty texts."""
+    rest = name[len("gold.fact_") :] if name.startswith("gold.fact_") else ""
+    if "_" not in rest:
+        return "", ""
+    area, word = rest.rsplit("_", 1)
+    return area, word
+
+
+def _fact_day(
+    area: str, word: str, sources: list[str], indicators: list[dict[str, Any]], fact_freqs: dict[str, str]
+) -> date | None:
+    """The newest last date of the indicators of a fact that hold only its frequency, or None."""
+    letter = fact_freqs.get(word, "")
+    if not area or not letter:
+        return None
+    dates = [
+        ind["last_date"]
+        for ind in indicators
+        if ind.get("subject_area") == area
+        and ind.get("source_system") in sources
+        and _frequency_letters(ind.get("frequencies")) == {letter}
+        and isinstance(ind.get("last_date"), date)
+    ]
+    return max(dates, default=None)
+
+
+def _hold_files() -> list[dict[str, Any]]:
+    """Every hold file below the holds folder of the lakehouse bucket."""
+    client = r2.storage_client()
+    bucket_name = r2.req("STORAGE_LAKEHOUSE_BUCKET_NAME")
+    listing = client.list_objects_v2(Bucket=bucket_name, Prefix=HOLDS_PREFIX)
+    holds: list[dict[str, Any]] = []
+    for item in listing.get("Contents", []):
+        resp = client.get_object(Bucket=bucket_name, Key=item["Key"])
+        data = json.loads(resp["Body"].read().decode("utf-8"))
+        if isinstance(data, dict):
+            holds.append(data)
+    return holds
+
+
+def _coverage_rows(catalog: Any) -> list[dict[str, Any]]:
+    """The rows of gold.coverage, none when the table does not exist."""
+    try:
+        table = catalog.load_table("gold.coverage")
+    except NoSuchTableError:
+        return []
+    return table.scan().to_arrow().to_pylist()
+
+
+def _table_dates(name: str, table: Any, sources: list[str], ctx: dict[str, Any]) -> dict[str, str]:
+    """The three dates of a table: data, last check and last change."""
+    area, word = _fact_parts(name)
+    versions = [row.get("published_version") for row in ctx["coverage"] if row.get("source") in sources]
+    day = _fact_day(area, word, sources, ctx["indicators"], ctx["fact_freqs"])
+    changed = None if name == TABLE else _snapshot_time(table)
+    return table_dates(versions, day, word, sources, ctx["health"], ctx["holds"], changed)
+
+
 def _table_entry(name: str, table: Any, ctx: dict[str, Any]) -> dict[str, str]:
     description = ctx["table_docs"].get(name, "")
     sources = _table_sources(name, ctx["indicators"], ctx["yaml_sources"], ctx["fact_freqs"])
     details: dict[str, Any] = {"sources": sources}
     if name != TABLE:
         details["rows"] = _snapshot_rows(table)
+    details["dates"] = _table_dates(name, table, sources, ctx)
     grain = _row_grain(description)
     if grain:
         details["row"] = grain
@@ -552,6 +625,9 @@ def entries(catalog: Any, root: Path | None = None) -> list[dict[str, str]]:
         "yaml_sources": _table_sources_from_yaml(base),
         "fact_freqs": _fact_frequencies(),
         "src_info": src_info,
+        "health": health,
+        "holds": _hold_files(),
+        "coverage": _coverage_rows(catalog),
     }
     rows: list[dict[str, str]] = []
     rows.extend(source_rows)
