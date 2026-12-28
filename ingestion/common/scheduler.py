@@ -288,6 +288,19 @@ def _dispatch(repo: str, token: str, inputs: dict) -> str | None:
     return None if response.status_code == 204 else response.text[:200]
 
 
+def planned_times(config: dict, now: datetime) -> list[dict[str, str]]:
+    """Per schedule entry of a source its newest slot that is at least a day old: {"source", "at"}."""
+    found = []
+    for e in entries(config):
+        try:
+            slot = entry_last_slot(e, now - LATE_GRACE)
+        except (ValueError, KeyError):
+            continue  # reported by validate
+        if slot is not None and e["source"] != "platform":
+            found.append({"source": e["source"], "at": slot.strftime("%Y-%m-%dT%H:%MZ")})
+    return found
+
+
 def main(config: dict, plan, now: datetime | None = None) -> int:
     now = now or datetime.now(UTC)
     problems = validate(config, plan)
@@ -338,4 +351,7 @@ def main(config: dict, plan, now: datetime | None = None) -> int:
     }
     annotate("error" if skipped or problems else "notice", "scheduler", summary)
     step_summary(f"## scheduler\n\n```json\n{json.dumps(summary, indent=2, ensure_ascii=False)}\n```\n")
+    from ops.runs import health  # loaded late: the check of the schedules runs without the packages of the storage
+
+    health.main(now.strftime("%Y-%m-%dT%H:%MZ"), next_runs(config, now), planned_times(config, now))
     return 1 if skipped or problems else 0
