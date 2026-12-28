@@ -21,13 +21,20 @@ HOURS = 24  # the time the record is read for
 PAGE = 1000  # entries asked per page of the record
 REFUSED_LIMIT = 10  # more refused sign-ins than this raise the alert
 TIMEOUT = 30  # seconds for one request to Cloudflare
+NO_RIGHT = 403  # the status of Cloudflare when the key may not read the record
 
 
 def main() -> int:
-    """Counts the sign-ins of the last 24 hours and sets the alerts; 0 when the record could be read."""
+    """Counts the sign-ins of the last 24 hours and sets the alerts; 0 when the program ends, also without the right."""
     uid = _portal_uid()
     until = datetime.now(UTC)
-    entries = _record(until - timedelta(hours=HOURS), until)
+    try:
+        entries = _record(until - timedelta(hours=HOURS), until)
+    except requests.HTTPError as fault:
+        if fault.response is None or fault.response.status_code != NO_RIGHT:
+            raise
+        _no_right()
+        return 0
     allowed, refused = _count(entries, uid)
     print(f"sign-ins of the last {HOURS} hours: {allowed} allowed, {refused} refused")
     _alert(refused)
@@ -95,6 +102,18 @@ def _alert(refused: int) -> None:
         "people who want to sign in to the portal are refused",
         "look at the refused sign-ins in the access logs of Cloudflare",
         who="the owner",
+    )
+
+
+def _no_right() -> None:
+    """Opens the alert that the key may not read the record; the refused sign-ins are then not known."""
+    raise_alert(
+        "sign-in:record",
+        "the deploy key needs the right Access: Audit Logs Read",
+        datetime.now(UTC).date().isoformat(),
+        "the sign-ins refused at the portal are not counted",
+        "give the deploy key the right Access: Audit Logs Read",
+        who="maintainer",
     )
 
 
