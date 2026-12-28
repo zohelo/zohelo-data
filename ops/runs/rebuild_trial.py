@@ -66,6 +66,15 @@ def trial(source: str) -> dict[str, Any]:
     }
 
 
+def next_source(sources: list[str], done: list[dict[str, Any]]) -> str:
+    """The source without a trial first, by the order of the list; otherwise the one tried longest ago."""
+    tried = {entry["source"]: entry["date"] for entry in done}
+    untried = [name for name in sources if name not in tried]
+    if untried:
+        return untried[0]
+    return min(sources, key=lambda name: tried[name])
+
+
 def _keys_under(client: Any, bucket: str, prefix: str) -> list[str]:
     """The keys of all objects under a prefix."""
     return [
