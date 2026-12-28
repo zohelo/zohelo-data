@@ -128,6 +128,9 @@ async function closeAll() {
   for (const close of opened.splice(0).reverse()) await close().catch(() => undefined);
 }
 
+/** A proof reaches no other machine: its settings name a proxy that does not answer. Only what installs packages and browsers goes around it. */
+const outside = () => Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^(https?|all|no)_proxy$/i.test(name)));
+
 /** The packages of the portal, as package-lock.json names them. */
 function packages() {
   const kept = join(APP, "node_modules/.package-lock.json");
@@ -137,7 +140,7 @@ function packages() {
     const wanted = Object.entries(list(join(APP, "package-lock.json"))).filter(([name, p]) => name && !p.optional);
     if (wanted.every(([name, p]) => there[name]?.version === p.version)) return;
   }
-  const done = spawnSync("npm", ["ci", "--ignore-scripts", "--no-audit", "--no-fund"], { cwd: APP, encoding: "utf8" });
+  const done = spawnSync("npm", ["ci", "--ignore-scripts", "--no-audit", "--no-fund"], { cwd: APP, encoding: "utf8", env: outside() });
   if (done.status) throw new Error(`the packages of the portal do not install: ${done.stderr.slice(-400)}`);
 }
 
@@ -447,7 +450,7 @@ export async function browser(engine = ENGINE) {
       }
     }
     if (process.env.CI !== undefined || engine !== "chromium") {
-      execFileSync("npx", ["playwright", "install", engine], { cwd: APP, stdio: "ignore" });
+      execFileSync("npx", ["playwright", "install", ...(existsSync("/home/runner") ? ["--with-deps"] : []), engine], { cwd: APP, stdio: "ignore", env: outside() });
       const made = await type.launch(args);
       opened.push(() => made.close());
       return made;
