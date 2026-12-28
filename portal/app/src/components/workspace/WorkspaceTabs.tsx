@@ -60,7 +60,6 @@ const TabErrorFallback = ({ error, resetErrorBoundary }: FallbackProps) => (
 const HomeTab = lazy(() => import("@/components/workspace/HomeTab"));
 const SqlTab = lazy(() => import("@/components/workspace/SqlTab"));
 const SettingsTab = lazy(() => import("@/components/workspace/SettingsTab"));
-const ReviewDecisionsTab = lazy(() => import("@/components/workspace/ReviewDecisionsTab"));
 const R2ExplorerTab = lazy(() => import("@/components/workspace/R2ExplorerTab"));
 
 const TabFallback = () => (
@@ -206,8 +205,6 @@ export default function WorkspaceTabs() {
                     <SqlTab tabId={tab.id} />
                   ) : tab.type === "settings" ? (
                     <SettingsTab />
-                  ) : tab.type === "review" ? (
-                    <ReviewDecisionsTab />
                   ) : tab.type === "explorer" ? (
                     <R2ExplorerTab tabId={tab.id} />
                   ) : null}
