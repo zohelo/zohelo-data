@@ -302,8 +302,7 @@ published) and the licence gate.
 ## Built (October 2026)
 
 Gold v1 (cut over 28 Oct 2026, expand/contract D6): the former proof of concept (design draft 2:
-series grain, facts by frequency, measure catalogue, concepts; history in
-[docs/gold-poc.md](gold-poc.md)) is built from `warehouse/models/gold/` into the namespace
+series grain, facts by frequency, measure catalogue, concepts) is built from `warehouse/models/gold/` into the namespace
 `gold`, and its staging (the build stages, `src_*`, `map_geography`, `prg_address_counts`, `gios_air_verified` and
 the checks) from `warehouse/models/gold_stage/` into `gold_stage` (P2 of the Gold redesign, below). Model files keep
 the `poc_` prefix; the tables are named by their aliases. The v0
@@ -417,7 +416,9 @@ year) and seasonal adjustment are separate dimensions even where Eurostat or WDI
 them into a unit code or indicator name; Silver parses them with reviewed mapping tables.
 Built (decision D33): `unit.csv` carries each unit's `base_unit_key` and `factor`, `unit_map.csv` maps the
 sources' unit codes; facts keep the published value and unit, and only the KPI metrics convert, by pure scale, to
-the KPI's target unit (docs/playbook.md "Units").
+the KPI's target unit: the `unit_key` of `kpi_measure.csv`, else the KPI's own. Both units share one `base_unit_key`,
+and the published value and unit stay beside the converted one. Currencies, index bases and price bases are never
+converted.
 
 ## Classifications
 
