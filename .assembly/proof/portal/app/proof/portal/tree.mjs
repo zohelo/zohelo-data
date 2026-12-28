@@ -46,6 +46,10 @@ await cases.same("S-PORT-012-3", "sha256Hex => found", async () => {
   await page.getByText(/found|another/).waitFor();
   return page.locator("#root").innerText();
 }, "found");
+await cases.same("S-PORT-012-3", "services/lakehouse passes on downloadLimit, not the two removed files", () => {
+  const index = readFileSync(join(APP, "src/services/lakehouse/index.ts"), "utf8");
+  return ["downloadLimit", "releaseCatalog", "landingCatalog"].filter((name) => index.includes(`"./${name}"`));
+}, ["downloadLimit"]);
 await cases.same("S-PORT-012-3", "the portal is built without an error", () => {
   try {
     execFileSync("npx", ["tsc", "-b", "--noEmit"], { cwd: APP, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
