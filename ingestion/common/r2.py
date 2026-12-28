@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import re
 import threading
 from typing import Any
+from urllib.parse import urlsplit
 
 import requests
 
@@ -34,10 +36,14 @@ from ingestion.common.r2_parts.tables import (
 )
 from ingestion.common.r2_parts.tables import add_catalog_calls as add_catalog_calls
 from ingestion.common.r2_parts.tables import catalog_calls_since as catalog_calls_since
-from ingestion.common.r2_parts.tables import sql as sql
 
 # The activity's hard stop (catalog_budget.start): the first catalog read past it raises; a commit never does.
 CATALOG_HARD_LIMIT: int | None = None
+
+# Table ("namespace.table") to how often this program asked the catalogue for its description (OPER-041).
+TABLE_READS: dict[str, int] = {}
+
+_TABLE_PATH = re.compile(r"/namespaces/([^/]+)/tables/([^/]+)$")
 
 
 class CatalogCeilingExceeded(RuntimeError):
@@ -51,11 +57,19 @@ def _over_hard_limit() -> int | None:
     return total if total > CATALOG_HARD_LIMIT else None
 
 
-def _count_catalog_response(response, *args, **kwargs):
-    from urllib.parse import urlsplit
+def _count_table_read(method: str, path: str) -> None:
+    """Counts one GET of a table's description under its name, as "namespace.table"."""
+    found = _TABLE_PATH.search(path)
+    if method == "GET" and found:
+        name = f"{found.group(1)}.{found.group(2)}"
+        TABLE_READS[name] = TABLE_READS.get(name, 0) + 1
 
+
+def _count_catalog_response(response, *args, **kwargs):
     method = response.request.method or ""
-    _catalog_call(catalog_call_kind(method, urlsplit(response.request.url or "").path))
+    path = urlsplit(response.request.url or "").path
+    _catalog_call(catalog_call_kind(method, path))
+    _count_table_read(method, path)
     total = _over_hard_limit() if method in ("GET", "HEAD") else None
     if total is not None:
         raise CatalogCeilingExceeded(
