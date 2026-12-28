@@ -395,6 +395,7 @@ def run(argv=None) -> dict[str, Any]:
         "remapped_promotion": p["remapped_promotion"],
         "remapped_assignment": p["remapped_assignment"],
         "rows_by_fact": dict(sorted(rows_by_fact.items())),
+        "notes": [note for r in built for note in r.get("notes", [])],
         "remaining": left,
         # the activity's R2 Data Catalog ceiling stopped new blocks (#3695): the next run continues, as after time
         "stopped_on_catalog_ceiling": catalog_budget.ceiling_reached() and left > 0,
