@@ -1,0 +1,26 @@
+version: 2
+
+models:
+  - name: unmatched_code
+    description: >
+      Report of the codes that no shared list knows, per source and kind (age, area, sex). Kept in meta, not a
+      dimension: not_matched counts the different codes, codes names the first 20 of them in the order of the alphabet.
+    config:
+      meta:
+        table_type: report
+        rows_at_most: 1000
+    columns:
+      - name: source_system
+        description: The source the code comes from, as in poc_dim_source (without the special sources).
+        data_tests:
+          - not_null
+      - name: kind
+        description: The kind of the code (age, area or sex).
+        data_tests:
+          - not_null
+      - name: not_matched
+        description: The number of different codes of this kind and source that no shared list matches; 0 when none.
+        data_tests:
+          - not_null
+      - name: codes
+        description: The first 20 of these codes in the order of the alphabet, joined by ', '; empty when there is none.
