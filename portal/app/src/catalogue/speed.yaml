@@ -1,0 +1,3 @@
+# The addresses that PORT-016 measures every week, and the files of the lakehouse behind each.
+- address: /search?q=bezrob
+  files: [06_published/portal/v1/catalogue.json]
