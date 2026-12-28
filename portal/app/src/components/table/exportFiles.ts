@@ -1,5 +1,6 @@
 /** What a result looks like as a file. The menus of the result table are made from ways(), their content from fileOf(). */
 import { toast } from "sonner";
+import type { CellObject } from "write-excel-file/browser";
 import { fileSystemService } from "@/lib/fileSystem";
 import { useDuckStore } from "@/store";
 import { formatTimestampUTC } from "@/lib/datetime";
@@ -23,12 +24,20 @@ const TYPES: Record<Format, string> = {
   parquet: "application/octet-stream",
 };
 
-/** The entries of the menu for a result with so many rows. Nothing is refused yet. */
-export function ways(_rowCount: number): Way[] {
+const EXCEL_ROWS = 1_000_000;
+
+/** The entries of the menu for a result with so many rows. */
+export function ways(rowCount: number): Way[] {
   return [
     { format: "csv", label: "Export as CSV" },
     { format: "json", label: "Export as JSON" },
-    { format: "xlsx", label: "Export as Excel (XLSX)" },
+    {
+      format: "xlsx",
+      label: "Export as Excel (XLSX)",
+      ...(rowCount > EXCEL_ROWS && {
+        refused: "Excel holds at most 1,000,000 rows. Take CSV or Parquet.",
+      }),
+    },
     { format: "parquet", label: "Export as Parquet" },
   ];
 }
@@ -51,7 +60,8 @@ export const textOf = (value: unknown): string => {
 function csvOf(rows: Rows, columns: string[]): string {
   const cell = (value: unknown): string => {
     if (value === null || value === undefined) return "";
-    if (typeof value === "string" && value.includes(",")) return `"${value.replace(/"/g, '""')}"`;
+    if (typeof value === "string" && /[",\r\n]/.test(value))
+      return `"${value.replace(/"/g, '""')}"`;
     if (typeof value === "object" || typeof value === "bigint")
       return `"${textOf(value).replace(/"/g, '""')}"`;
     return String(value);
@@ -64,27 +74,40 @@ function csvOf(rows: Rows, columns: string[]): string {
 const jsonOf = (rows: Rows): string =>
   JSON.stringify(rows, (_, v) => (typeof v === "bigint" ? v.toString() : v), 2);
 
+const MIDNIGHT = 24 * 60 * 60 * 1000;
+const DAY_ONLY = "yyyy-mm-dd";
+const WITH_TIME = "yyyy-mm-dd hh:mm:ss";
+
+/** A cell of the sheet: dates and numbers stay what they are, a number that Excel cannot hold is a text. */
+function cellOf(value: unknown, dates: string): CellObject | null {
+  if (value === null || value === undefined) return null;
+  if (value instanceof Date) return { value, type: Date, format: dates };
+  if (typeof value === "boolean") return { value, type: Boolean };
+  if (typeof value === "number" && Number.isFinite(value)) return { value, type: Number };
+  if (typeof value === "bigint" && Number.isSafeInteger(Number(value)))
+    return { value: Number(value), type: Number };
+  return { value: textOf(value), type: String };
+}
+
 async function xlsxOf(rows: Rows): Promise<ArrayBuffer> {
-  // Loaded only when it is needed: the library is large.
-  const ExcelJS = await import("exceljs");
-  const plain = rows.map((row) =>
-    Object.fromEntries(
-      Object.entries(row).map(([key, v]) => [key, typeof v === "bigint" ? v.toString() : v])
-    )
+  // Loaded only when it is needed.
+  const { default: writeXlsxFile } = await import("write-excel-file/browser");
+  const names = Object.keys(rows[0] ?? {});
+  const dates = names.map((name) =>
+    rows.every(({ [name]: v }) => !(v instanceof Date) || v.getTime() % MIDNIGHT === 0)
+      ? DAY_ONLY
+      : WITH_TIME
   );
-  const workbook = new ExcelJS.Workbook();
-  const worksheet = workbook.addWorksheet("Data");
-  const maxWidth = 50;
-  worksheet.columns = Object.keys(plain[0] || {}).map((key) => ({
-    header: key,
-    key,
+  const widest = 50;
+  const columns = names.map((name) => ({
     width: Math.min(
-      maxWidth,
-      Math.max(key.length, ...plain.slice(0, 100).map((row) => String(row[key] || "").length))
+      widest,
+      Math.max(name.length, ...rows.slice(0, 100).map((row) => String(row[name] || "").length))
     ),
   }));
-  worksheet.addRows(plain);
-  return (await workbook.xlsx.writeBuffer()) as ArrayBuffer;
+  const head = names.map((value): CellObject => ({ value, type: String }));
+  const body = rows.map((row) => names.map((name, at) => cellOf(row[name], dates[at])));
+  return writeXlsxFile([head, ...body], { sheet: "Data", columns }).toArrayBuffer();
 }
 
 const sqlOf = (value: unknown): string => {
