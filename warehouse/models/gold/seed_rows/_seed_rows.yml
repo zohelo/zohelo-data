@@ -41,7 +41,7 @@ models:
         tests: [not_null, {accepted_values: {arguments: {values: [ready, needs-block, needs-source]}}}]
   - name: unit
     description: >-
-      Units of the KPIs (docs/playbook.md "Units", decision D33). base_unit_key and factor make the scale
+      Units of the KPIs (docs/model.md "Units and measures", decision D33). base_unit_key and factor make the scale
       machine-readable: one unit is `factor` base units (exact decimal; mln_pln = 1000000 pln, ha = 10000 m2).
       Rates, indices and balances are their own base with factor 1; the per-cent units share the base pct.
     columns:
