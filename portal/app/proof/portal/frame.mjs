@@ -68,6 +68,7 @@ await cases.same(
     const before = await heading(screen);
     await screen.page.evaluate(() => (window.same = true));
     await screen.page.getByRole("link", { name: "Files" }).click();
+    await screen.page.getByText("This is Files").waitFor().catch(() => undefined); // the page is loaded after the click
     return [before, await heading(screen), new URL(screen.page.url()).pathname, await screen.page.evaluate(() => window.same)];
   },
   ["This is Health", "This is Files", "/files", true]
