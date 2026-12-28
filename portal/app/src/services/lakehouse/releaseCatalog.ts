@@ -7,6 +7,7 @@ import {
   findNamedFilesInFolderById,
   FOLDER_MIME_TYPE,
 } from "./api";
+import { DownloadBudget, sha256Hex } from "./downloadLimit";
 import type {
   BdlPlatformReleaseManifest,
   DbwPlatformReleaseManifest,
@@ -27,7 +28,13 @@ import type {
   WdiPlatformReleaseManifest,
 } from "./types";
 
-export const DOWNLOAD_LIMIT_BYTES = 512 * 1024 * 1024;
+export {
+  DOWNLOAD_LIMIT_BYTES,
+  DownloadBudget,
+  createDownloadBudget,
+  sha256Hex,
+} from "./downloadLimit";
+
 export const POINTER_MAX_BYTES = 64 * 1024;
 const MANIFEST_MAX_BYTES = 4 * 1024 * 1024;
 const BUSINESS_CATALOGUE_MAX_BYTES = 4 * 1024 * 1024;
@@ -145,44 +152,6 @@ const V2_REQUIRED_ARTIFACTS = new Set([
   "business-catalog.json",
 ]);
 
-export class DownloadBudget {
-  private planned = 0;
-  private consumed = 0;
-
-  reserve(bytes: number, label: string) {
-    if (!Number.isSafeInteger(bytes) || bytes < 0) {
-      throw new Error(`The R2 index did not provide a valid size for ${label}.`);
-    }
-    if (bytes > DOWNLOAD_LIMIT_BYTES) {
-      throw new Error(`${label} exceeds the per-file download limit of 512 MiB.`);
-    }
-    if (this.planned + bytes > DOWNLOAD_LIMIT_BYTES) {
-      throw new Error(
-        "The selected release exceeds the 512 MiB browser download limit for this session."
-      );
-    }
-    this.planned += bytes;
-  }
-
-  consume(bytes: number, label: string) {
-    if (!Number.isSafeInteger(bytes) || bytes < 0 || bytes > DOWNLOAD_LIMIT_BYTES) {
-      throw new Error(`${label} exceeded the per-file download limit of 512 MiB.`);
-    }
-    if (this.consumed + bytes > DOWNLOAD_LIMIT_BYTES) {
-      throw new Error(
-        "R2 downloads exceeded the 512 MiB browser download limit for this session."
-      );
-    }
-    this.consumed += bytes;
-  }
-
-  get consumedBytes() {
-    return this.consumed;
-  }
-}
-
-export const createDownloadBudget = () => new DownloadBudget();
-
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 const asNonEmptyString = (value: unknown, field: string) => {
@@ -240,17 +209,6 @@ const asNullableTimestamp = (value: unknown, field: string) => {
     throw new Error(`Business catalogue has invalid ${field}.`);
   }
   return timestamp;
-};
-
-export const sha256Hex = async (bytes: Uint8Array): Promise<string> => {
-  if (!globalThis.crypto?.subtle)
-    throw new Error("This browser cannot verify SHA-256 release files.");
-  const input = new Uint8Array(bytes.byteLength);
-  input.set(bytes);
-  const digest = await globalThis.crypto.subtle.digest("SHA-256", input);
-  return Array.from(new Uint8Array(digest), (value) => value.toString(16).padStart(2, "0")).join(
-    ""
-  );
 };
 
 function parsePointer(bytes: Uint8Array): ReleasePointer {
@@ -504,8 +462,8 @@ function parseManifest(bytes: Uint8Array, pointer: ReleasePointer): ReleaseManif
           : scope === "dbw_platform"
             ? Object.keys(DBW_DATASETS)
             : scope === "wdi_platform"
-            ? Object.keys(WDI_DATASETS)
-            : Object.keys(EUROSTAT_DATASETS);
+              ? Object.keys(WDI_DATASETS)
+              : Object.keys(EUROSTAT_DATASETS);
   if (
     ids.size !== datasets.length ||
     ids.size !== requiredIds.length ||
@@ -790,10 +748,14 @@ export async function resolveReleaseCatalog(
 ): Promise<ReleaseCatalogResolution> {
   const roots = await findFoldersByName(LAKEHOUSE_ROOT, "root", token);
   if (roots.length === 0) {
-    throw new Error(`Master Lakehouse folder '${LAKEHOUSE_ROOT}' not found in the R2 portal index.`);
+    throw new Error(
+      `Master Lakehouse folder '${LAKEHOUSE_ROOT}' not found in the R2 portal index.`
+    );
   }
   if (roots.length !== 1) {
-    throw new Error(`Master Lakehouse folder '${LAKEHOUSE_ROOT}' is ambiguous in the R2 portal index.`);
+    throw new Error(
+      `Master Lakehouse folder '${LAKEHOUSE_ROOT}' is ambiguous in the R2 portal index.`
+    );
   }
   const rootId = roots[0].id;
   // 1. Canonical layout under releases/
@@ -821,8 +783,7 @@ export async function resolveReleaseCatalog(
     const pointerFiles = await findNamedFilesInFolder("current-release.json", folders[0].id, token);
     if (
       pointerFiles.length > 1 ||
-      (pointerFiles.length === 1 &&
-        pointerFiles[0].mimeType === FOLDER_MIME_TYPE)
+      (pointerFiles.length === 1 && pointerFiles[0].mimeType === FOLDER_MIME_TYPE)
     ) {
       throw new Error(
         "releases/" +
@@ -836,8 +797,7 @@ export async function resolveReleaseCatalog(
     const pointerFiles = await findNamedFilesInFolder("current-release.json", rootId, token);
     if (
       pointerFiles.length > 1 ||
-      (pointerFiles.length === 1 &&
-        pointerFiles[0].mimeType === FOLDER_MIME_TYPE)
+      (pointerFiles.length === 1 && pointerFiles[0].mimeType === FOLDER_MIME_TYPE)
     ) {
       throw new Error(
         "current-release.json is ambiguous or not a file; refusing to select a release."
@@ -861,8 +821,7 @@ export async function resolveReleaseCatalog(
     const pointerFiles = await findNamedFilesInFolder("current-release.json", folders[0].id, token);
     if (
       pointerFiles.length > 1 ||
-      (pointerFiles.length === 1 &&
-        pointerFiles[0].mimeType === FOLDER_MIME_TYPE)
+      (pointerFiles.length === 1 && pointerFiles[0].mimeType === FOLDER_MIME_TYPE)
     ) {
       throw new Error(
         folderName +
