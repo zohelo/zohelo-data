@@ -1,6 +1,9 @@
 {
   "change_id": "zohelo-data",
   "kind": "existing",
+  "sets": [
+    "data-platform"
+  ],
   "steps": {
     "input": {
       "seal": "f19332778d848481657f17439316d9159a70fe3b6a069fcca76f83cf347995a5"
@@ -15,27 +18,11 @@
       "seal": "ffd4ff5befcd4652fc453a4ea1fa649fd4468c84bea65e1acbe2db55983a717f"
     },
     "specification": {
-      "seal": "5ec3a87ef0929e10b52292f1ca7fad6eed0db699b8a7c5f9ef404e95ec5a9310",
+      "seal": "49a94ab4318c61a57c37793377844e9decc0f1c51c03e7a0c596ee6e89b819e4",
       "approval": {
-        "words": "Approve, start the design",
-        "link": "https://claude.ai/code/project/chan_01EeepAbybjno9DsptJWdutu?thread=cmsg_01EeepAbybjno9DsptJWdutuQd8gX1mDLCGSnarC5nHb57",
-        "date": "2026-12-26"
-      }
-    },
-    "design": {
-      "seal": "601f68f066d3adbbe59735882d4775b5f3f6d19c98b2d49c3d3062f443970d75",
-      "approval": {
-        "words": "Then remove my answer requests. I would answer yesr or tecommended, so it doesnt make sanse to ask me.",
-        "link": "https://claude.ai/code/project/chan_01EeepAbybjno9DsptJWdutu?thread=cmsg_01EeepAbybjno9DsptJWdutuNmntT7dequnL3NS3bsPWdh",
-        "date": "2026-12-27"
-      }
-    },
-    "backlog": {
-      "seal": "3915c03bf96c1320131042d43c7ad7c9562edb2069452509a0f1b88c2550e190",
-      "approval": {
-        "words": "Agree. Bablog, assrmbly line, execution plan, tests are developed by claude",
-        "link": "https://claude.ai/code/project/chan_01EeepAbybjno9DsptJWdutu?thread=cmsg_01EeepAbybjno9DsptJWdutu8ngUjkfUoTJ7vQSVqEGDnV",
-        "date": "2026-12-27"
+        "words": "Add as proposed",
+        "link": "https://claude.ai/code/project/chan_01EeepAbybjno9DsptJWdutu?thread=cmsg_01EeepAbybjno9DsptJWdutuAfQtRSENqu2QiQN8J6HPtB",
+        "date": "2026-12-28"
       }
     }
   }
