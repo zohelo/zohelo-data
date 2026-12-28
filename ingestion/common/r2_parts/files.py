@@ -22,6 +22,7 @@ from typing import Any
 
 import boto3
 from botocore.config import Config
+from botocore.exceptions import ClientError
 
 SHA_RE = re.compile(r"^[0-9a-f]{64}$")
 
@@ -192,6 +193,8 @@ def head_sha256(client, bucket: str, keys: list[str]) -> dict[str, str]:
 
 
 # ----------------------------------------------------------------------------- Landing receipts
+# The steps of a run keep the receipts of a source in one file, _control/receipts/<source>.json (receipt_holder),
+# with the ETag each was read under; a step reads one by one only the receipts that are new or whose ETag changed.
 # A Landing receipt is written once and changed in place only by the one-off reduction of a held copy
 # (bulk_file.reduce_held, which then calls remember_receipt), and every reader GETs all of a source's receipts
 # (#3133: GUS BDL about 40,000, read 8 to 11 times per run, most of the R2 Class B bill). Within one process each
@@ -253,6 +256,63 @@ def _get_with_backoff(client, bucket: str, key: str, attempts: int = 6) -> bytes
             time.sleep(2**attempt * 2)
 
 
+def receipt_holder(source: str) -> str:
+    """The key of the one file holding every receipt of a source, in the lakehouse bucket."""
+    return f"_control/receipts/{source}.json"
+
+
+def _held_receipts(client: Any, lake: str, source: str) -> dict[str, Any]:
+    """The receipts the holder file keeps, by receipt key; none when it is missing or cannot be read."""
+    try:
+        holder = json.loads(client.get_object(Bucket=lake, Key=receipt_holder(source))["Body"].read())
+    except (ClientError, ValueError):
+        return {}
+    kept = holder.get("receipts") if isinstance(holder, dict) else None
+    return kept if isinstance(kept, dict) else {}
+
+
+def _kept(entry: Any, etag: str) -> bool:
+    """True when the holder file keeps this receipt under the same ETag, so it need not be read again."""
+    return isinstance(entry, dict) and entry.get("etag") == etag and "record" in entry
+
+
+def _receipt_record(client: Any, bucket: str, key: str) -> tuple[str, str, int] | None:
+    """The data key, SHA-256 and size a receipt names; None when the receipt names none."""
+    receipt = json.loads(get_with_backoff(client, bucket, key))
+    digest, size = receipt.get("sha256"), receipt.get("size_bytes")
+    data_key = (receipt.get("object") or {}).get("key")
+    if not (isinstance(digest, str) and SHA_RE.fullmatch(digest) and type(size) is int and data_key):
+        return None
+    return data_key, digest, size
+
+
+def _write_holder(client: Any, lake: str, source: str, entries: dict[str, dict[str, Any]]) -> None:
+    """Writes the receipts of this step to the holder file, replacing the one there."""
+    body = json.dumps({"receipts": entries}, separators=(",", ":"))
+    client.put_object(Bucket=lake, Key=receipt_holder(source), Body=body.encode("utf-8"))
+
+
+def _receipted(client: Any, bucket: str, source: str, etags: dict[str, str]) -> dict[str, tuple[str, str, int, str]]:
+    """Receipts of a source by the data key they name, read from the holder file where it keeps them."""
+    lake = req("STORAGE_LAKEHOUSE_BUCKET_NAME")
+    held = _held_receipts(client, lake, source)
+    stale = [key for key, etag in etags.items() if not _kept(held.get(key), etag)]
+    with ThreadPoolExecutor(max_workers=8) as pool:  # R2 throttles bursts of reads
+        fetched = dict(zip(stale, pool.map(lambda key: _receipt_record(client, bucket, key), stale), strict=True))
+    entries = {
+        key: {"etag": etag, "record": fetched[key] if key in fetched else held[key]["record"]}
+        for key, etag in etags.items()
+    }
+    if stale:
+        _write_holder(client, lake, source, entries)
+    receipted = {}
+    for key, entry in entries.items():
+        if entry["record"] is not None:
+            data_key, digest, size = entry["record"]
+            receipted[data_key] = (data_key, digest, size, key)
+    return receipted
+
+
 def landing_objects(client, bucket: str, source: str) -> dict[str, dict[str, Any]]:
     """Landing files of one source by SHA-256, including files already moved to Archive.
 
@@ -266,7 +326,7 @@ def landing_objects(client, bucket: str, source: str) -> dict[str, dict[str, Any
     Landing step: it is left out and reported as a warning, never read, moved or deleted.
     """
     prefix = f"01_landing/{source}/"
-    objects, receipt_keys, result, outside = {}, [], {}, []
+    objects, receipt_etags, result, outside = {}, {}, {}, []
     for page in client.get_paginator("list_objects_v2").paginate(Bucket=bucket, Prefix=prefix):
         for item in page.get("Contents", []):
             key, size = str(item["Key"]), int(item.get("Size", 0))
@@ -279,7 +339,7 @@ def landing_objects(client, bucket: str, source: str) -> dict[str, dict[str, Any
                 if rest[len(SNAPSHOT) :].count("/") < 2:  # not <area>/<entity>/<file>: no Landing step wrote it
                     outside.append((key, size))
                 elif key.endswith(".receipt.json"):
-                    receipt_keys.append(key)
+                    receipt_etags[key] = str(item.get("ETag") or "")
                 else:
                     objects[key] = size
                 continue
@@ -308,16 +368,7 @@ def landing_objects(client, bucket: str, source: str) -> dict[str, dict[str, Any
             {"objects": len(outside), "bytes": sum(n for _, n in outside), "keys": [k for k, _ in outside[:5]]},
         )
 
-    def read(key: str) -> tuple[str, str, int, str | None] | None:
-        receipt = json.loads(get_with_backoff(client, bucket, key))
-        digest, size = receipt.get("sha256"), receipt.get("size_bytes")
-        data_key = (receipt.get("object") or {}).get("key")
-        if not (isinstance(digest, str) and SHA_RE.fullmatch(digest) and type(size) is int and data_key):
-            return None
-        return data_key, digest, size, key
-
-    with ThreadPoolExecutor(max_workers=8) as pool:  # R2 throttles bursts of reads
-        receipted = {r[0]: r for r in pool.map(read, receipt_keys) if r}
+    receipted = _receipted(client, bucket, source, receipt_etags)
     unreceipted = [k for k in objects if k not in receipted]
     for key, digest in head_sha256(client, bucket, unreceipted).items():
         receipted[key] = (key, digest, objects[key], None)
