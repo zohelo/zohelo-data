@@ -81,6 +81,7 @@ SILVER_COLUMNS = [
     ("breakdown_codes", "VARCHAR"),
     ("raw_sha256", "VARCHAR"),
     ("source_version", "VARCHAR"),
+    ("value_code", "VARCHAR"),
 ]
 
 
