@@ -1,1 +1,2 @@
 catalogue.entries: {run: "warehouse.catalogue.entries:main", after: gold.publish}
+catalogue.links: {run: "warehouse.catalogue.links:main", after: catalogue.entries}
