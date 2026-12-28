@@ -1,0 +1,3 @@
+# The written yes of the owner for deleting older versions of original files, one line per source (LOAD-009).
+# <source>: {yes_on: "YYYY-MM-DD", keep_last: <number of versions>}
+{}
