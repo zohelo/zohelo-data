@@ -44,6 +44,7 @@ import duckdb
 import pyarrow as pa
 import pyarrow.compute as pc
 
+from warehouse.build_parts import table_group
 from warehouse.kpi_rules.shared import BUILD_WAIT_SECONDS, read_tables
 
 PROJECT = Path(__file__).resolve().parent
@@ -182,6 +183,12 @@ def unmodelled_facts(listed: set[str]) -> list[str]:
     return sorted((set(observations.fact_names()) & listed) - models)
 
 
+def home(name: str, namespace: str) -> tuple[str, str]:
+    """The (namespace, table) that a table is read from: a subject fact from the namespace, any other table from
+    the group its program gives it (table_group.group)."""
+    return (namespace, name) if name.startswith("fact_") else (table_group.group(name), name)
+
+
 def input_scans(namespace: str, keys: list[str], facts: dict[str, int | None]) -> dict[tuple[str, str], dict[str, Any]]:
     """(namespace, table) → pyiceberg scan arguments of the facts and dimensions rows() reads, given the measures and
     the subject facts to read (name → the snapshot id to read it at; None: the current one)."""
@@ -195,22 +202,22 @@ def input_scans(namespace: str, keys: list[str], facts: dict[str, int | None]) -
         }
         for fact, snapshot in facts.items()
     }
-    scans[(namespace, "dim_series")] = {
+    scans[home("dim_series", namespace)] = {
         "row_filter": In("measure_key", keys),
         "selected_fields": ("series_key", "breakdown_sk", "is_total"),
     }
-    scans[(namespace, "dim_breakdown")] = {
+    scans[home("dim_breakdown", namespace)] = {
         "selected_fields": ("breakdown_sk", "dataset_key", *(f"slot_{n}_code" for n in range(1, SLOTS + 1))),
     }
-    scans[(namespace, "dim_breakdown_slot")] = {"selected_fields": ("dataset_key", "slot", "dimension_id")}
-    scans[(namespace, "dim_measure")] = {
+    scans[home("dim_breakdown_slot", namespace)] = {"selected_fields": ("dataset_key", "slot", "dimension_id")}
+    scans[home("dim_measure", namespace)] = {
         "row_filter": In("measure_key", keys),
         "selected_fields": ("measure_key", "measure_name", "unit_key"),
     }
-    scans[(namespace, "dim_geography")] = {
+    scans[home("dim_geography", namespace)] = {
         "selected_fields": ("geography_key", "name", "level_name", "country_key", "wojewodztwo_key"),
     }
-    scans[(namespace, "dim_calendar")] = {"selected_fields": ("date_key", "year", "month_label")}
+    scans[home("dim_calendar", namespace)] = {"selected_fields": ("date_key", "year", "month_label")}
     return scans
 
 
@@ -221,7 +228,7 @@ def snapshots(cat, namespace: str, names=TABLES) -> dict[str, int | None]:
     ids: dict[str, int | None] = {}
     for name in names:
         try:
-            ids[name] = cat.load_table((namespace, name)).metadata.current_snapshot_id
+            ids[name] = cat.load_table(home(name, namespace)).metadata.current_snapshot_id
         except NoSuchTableError:
             ids[name] = None
     return ids
@@ -297,7 +304,7 @@ def read(cat, namespace: str, concepts: set[str], waits=None) -> dict[str, Any]:
     ``attempts``. Every table feeds live files, so every one is waited for, except a subject fact that does not exist
     (``absent_facts``: its rows are left out and gold.publish warns)."""
     waits = BUILD_WAIT_SECONDS if waits is None else waits
-    bridge_key, indicator_key = (namespace, BRIDGE), (namespace, INDICATOR)
+    bridge_key, indicator_key = home(BRIDGE, namespace), home(INDICATOR, namespace)
     first = [bridge_key, indicator_key]
     first_scans = {indicator_key: {"selected_fields": ("measure_key", "subject_area", "frequencies")}}
     reason: list[str] = []
@@ -335,7 +342,8 @@ def read(cat, namespace: str, concepts: set[str], waits=None) -> dict[str, Any]:
                 "attempts": attempt,
             }
         reason = [n for n in TABLES if before[n] != after[n]]
-    lost = [f"{namespace}.{n} changed during the read" for n in reason] or [f"{found} rows without a dimension row"]
+    lost = [f"{home(n, namespace)[0]}.{n} changed during the read" for n in reason]
+    lost = lost or [f"{found} rows without a dimension row"]
     return {"inputs": None, "lost": lost, "orphans": found, "attempts": len(waits) + 1}
 
 
