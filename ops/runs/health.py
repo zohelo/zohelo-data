@@ -14,9 +14,12 @@ import os
 from typing import Any
 
 from botocore.exceptions import BotoCoreError, ClientError
+import requests
 
 from ingestion.common.r2 import s3
 from ingestion.common.report import annotate
+from ops.alerts.cause import open_alerts
+from ops.runs.quiet_days import quiet_days
 from ops.runs.record import FOLDER
 
 FILE = "_control/health.json"
@@ -182,6 +185,9 @@ def main(now: str = "", next_runs: dict[str, str] | None = None, planned: list[d
         before, lines = read(), _json(RUNS)
         records = _records(before.get("newest_record", ""))
         made = health(records, _states(), now, before, next_runs)
+        quiet = _quiet(before.get("quiet"), now)
+        if quiet:
+            made["quiet"] = quiet
         lines = runs(records, now, lines)
         lines = runs([], now, lines, _missed(planned or [], lines["runs"]))
         for name, content in ((FILE, made), (RUNS, lines)):
@@ -205,6 +211,16 @@ def _missed(planned: list[dict[str, str]], lines: list[dict[str, Any]]) -> list[
         if at.date() >= first and not started:
             found.append(item)
     return found
+
+
+def _quiet(before: dict[str, Any] | None, now: str) -> dict[str, Any] | None:
+    """The count of quiet days from the open alerts; the kept count when GitHub cannot say them."""
+    try:
+        alerts = open_alerts()
+    except requests.HTTPError as fault:
+        annotate("warning", "quiet days not counted", f"{type(fault).__name__}: {fault}")
+        return before
+    return quiet_days(alerts, before, now[:10])
 
 
 def _bucket() -> str:
