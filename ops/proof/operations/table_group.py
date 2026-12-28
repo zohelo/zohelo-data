@@ -77,6 +77,8 @@ def today() -> str:
     built = {path.stem for path in (PROJECT / "seeds").glob("*.csv")}
     for path in (PROJECT / "models").glob("gold*/**/*"):
         if path.suffix in (".sql", ".py") and "gold_external" not in path.read_text():
+            if re.search(r"\bschema\s*=", path.read_text()):  # it names its own group, as meta.unmatched_code
+                continue
             alias = re.search(r"alias\s*=\s*['\"](\w+)", path.read_text())
             built.add(alias.group(1) if alias else path.stem)
     names = [name for name in declared.gold() if name.split(".")[1] in built]
