@@ -8,7 +8,8 @@ own default table location (__r2_data_catalog/, where dbt-built tables live) of 
 lakehouse bucket is scanned, including folders no table points to any more. A file counts as
 referenced when ANY snapshot of ANY table in ANY namespace references it (zero-copy
 tables share files). Only Parquet files older than --min-age-hours are candidates (an
-in-flight load may not have committed yet). Without --delete nothing is written.
+in-flight load may not have committed yet). Without --delete nothing is written. With --delete, the files are
+removed only with --approve CODE, the code the report prints for exactly this list (ops/cost/approval.py).
 """
 
 from __future__ import annotations
@@ -20,11 +21,13 @@ import os
 from pathlib import Path
 import time
 import traceback
+from typing import Any
 from urllib.parse import urlsplit
 
 from ingestion.common.bronze_files import retry
 from ingestion.common.r2 import catalog, req, s3
 from ingestion.common.report import annotate
+from ops.cost.approval import gate
 from ops.stored_copy import open_copies
 
 LAYERS = ("02_bronze/", "03_silver/", "04_gold/", "__r2_data_catalog/")
@@ -150,23 +153,26 @@ def referenced_files(cat) -> tuple[set[str], dict[str, str], list[str]]:
     return keys, folders, sorted(".".join(n) for n in (skipped - seen) | missing_again)
 
 
-def main(argv=None) -> int:
+def options(argv: list[str] | None) -> argparse.Namespace:
+    """The command's options; --delete needs at least MIN_DELETE_AGE_HOURS of age."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--min-age-hours", type=float, default=48)
     # Raise only for an approved clean-up that is expected to orphan most of a prefix (#835).
     parser.add_argument("--max-share", type=float, default=MAX_ORPHAN_SHARE)
     parser.add_argument("--delete", action="store_true")
+    parser.add_argument("--approve", default="")  # the code the report names for exactly this list
     args = parser.parse_args(argv)
     if args.delete and args.min_age_hours < MIN_DELETE_AGE_HOURS:
         parser.error(f"--delete needs --min-age-hours >= {MIN_DELETE_AGE_HOURS}")
-    client, bucket = s3(), req("STORAGE_LAKEHOUSE_BUCKET_NAME")
-    if args.delete and (copies := open_copies()):  # a dropped table can only come back while its files are there
-        annotate("notice", "orphan files kept", {"open_copies": copies, "note": "only listed, nothing is deleted"})
-        args.delete = False
-    keys, folders, skipped = referenced_files(catalog())
-    cutoff = datetime.now(UTC) - timedelta(hours=args.min_age_hours)
+    return args
 
-    orphans, young = [], 0
+
+def listed_orphans(
+    client: Any, bucket: str, keys: set[str], cutoff: datetime
+) -> tuple[list[dict[str, Any]], int, dict[str, int]]:
+    """The files no snapshot references and older than the cutoff, the younger ones skipped, and the bytes per layer."""
+    orphans: list[dict[str, Any]] = []
+    young = 0
     scanned: dict[str, int] = dict.fromkeys(LAYERS, 0)
     for prefix in LAYERS:
         for page in client.get_paginator("list_objects_v2").paginate(Bucket=bucket, Prefix=prefix):
@@ -178,29 +184,50 @@ def main(argv=None) -> int:
                     young += 1
                     continue
                 orphans.append({"key": obj["Key"], "bytes": int(obj["Size"])})
+    return orphans, young, scanned
 
-    orphan_share = {
+
+def orphan_shares(orphans: list[dict[str, Any]], scanned: dict[str, int]) -> dict[str, float]:
+    """The share of each layer's bytes that are orphans, for the layers that hold any bytes."""
+    return {
         prefix: round(sum(o["bytes"] for o in orphans if o["key"].startswith(prefix)) / scanned[prefix], 3)
         for prefix in LAYERS
         if scanned[prefix]
     }
-    deleted = 0
-    # A share this high suggests the catalog scan missed tables, not real orphans: nothing is deleted, and the
-    # folders are still reported (below) so the refusal can be explained.
-    refused = args.delete and any(share > args.max_share for share in orphan_share.values())
-    if args.delete and not refused:
-        for start in range(0, len(orphans), 1000):
-            batch = orphans[start : start + 1000]
-            response = client.delete_objects(
-                Bucket=bucket, Delete={"Objects": [{"Key": o["key"]} for o in batch], "Quiet": True}
-            )
-            if response.get("Errors"):
-                raise RuntimeError(f"delete failed: {response['Errors'][:3]}")
-            deleted += len(batch)
-    by_folder: dict[str, list[int]] = {}
+
+
+def over_share(orphan_share: dict[str, float], max_share: float) -> str:
+    """The first layer whose orphans are more than max_share of its bytes; empty when no layer is."""
+    for prefix, share in orphan_share.items():
+        if share > max_share:
+            return prefix.rstrip("/")
+    return ""
+
+
+def stop_line(layer: str, max_share: float) -> str:
+    """The line that says why the clean-up of a layer is stopped."""
+    limit = "half" if max_share == MAX_ORPHAN_SHARE else f"{round(max_share * 100)} percent"
+    return f"stopped: more than {limit} of {layer}"
+
+
+def delete_orphans(client: Any, bucket: str, orphans: list[dict[str, Any]]) -> int:
+    """Deletes the orphan files, 1000 at a time; the number deleted."""
+    for start in range(0, len(orphans), 1000):
+        batch = orphans[start : start + 1000]
+        response = client.delete_objects(
+            Bucket=bucket, Delete={"Objects": [{"Key": o["key"]} for o in batch], "Quiet": True}
+        )
+        if response.get("Errors"):
+            raise RuntimeError(f"delete failed: {response['Errors'][:3]}")
+    return len(orphans)
+
+
+def top_folders(orphans: list[dict[str, Any]], folders: dict[str, str], keys: set[str]) -> dict[str, list[int]]:
+    """The folders of the orphans with their number of files and bytes: the 15 with most bytes."""
     # Loaders write Bronze and Silver data files outside their table's location, so a folder is live when any
     # snapshot references a file in it, not only when a table's location matches it (#3583).
     referenced_folders = {"/".join(key.split("/")[:3]) for key in keys}
+    by_folder: dict[str, list[int]] = {}
     for orphan in orphans:
         folder = "/".join(orphan["key"].split("/")[:3])
         live = [name for path, name in folders.items() if path.startswith(folder) or folder.startswith(path)]
@@ -210,10 +237,44 @@ def main(argv=None) -> int:
             label = "live files: superseded versions"
         else:
             label = "no referenced file: dropped"
-        folder = f"{folder} ({label})"
-        by_folder.setdefault(folder, [0, 0])
-        by_folder[folder][0] += 1
-        by_folder[folder][1] += orphan["bytes"]
+        name = f"{folder} ({label})"
+        by_folder.setdefault(name, [0, 0])
+        by_folder[name][0] += 1
+        by_folder[name][1] += orphan["bytes"]
+    return dict(sorted(by_folder.items(), key=lambda kv: -kv[1][1])[:15])
+
+
+def listing(orphans: list[dict[str, Any]]) -> str:
+    """What the list holds, in words: its number of files and its size."""
+    total = sum(o["bytes"] for o in orphans)
+    return f"{len(orphans)} files, {total / 1e9:.1f} GB"
+
+
+def publish(result: dict[str, Any], orphans: list[dict[str, Any]], warning: bool) -> None:
+    """Annotates the run and writes the result with the orphan files to orphan-files.json."""
+    annotate("warning" if warning else "notice", "orphan files", result)
+    output = Path(os.environ.get("OPS_OUTPUT_DIR", ".")) / "orphan-files.json"
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps({**result, "orphans": orphans}, indent=2))
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = options(argv)
+    client, bucket = s3(), req("STORAGE_LAKEHOUSE_BUCKET_NAME")
+    if args.delete and (copies := open_copies()):  # a dropped table can only come back while its files are there
+        annotate("notice", "orphan files kept", {"open_copies": copies, "note": "only listed, nothing is deleted"})
+        args.delete = False
+    keys, folders, skipped = referenced_files(catalog())
+    cutoff = datetime.now(UTC) - timedelta(hours=args.min_age_hours)
+    orphans, young, scanned = listed_orphans(client, bucket, keys, cutoff)
+    orphan_share = orphan_shares(orphans, scanned)
+    approved = gate([o["key"] for o in orphans], listing(orphans), args.approve, args.delete)
+    # A share this high suggests the catalog scan missed tables, not real orphans: nothing is deleted, and the
+    # folders are still reported (below) so the refusal can be explained.
+    layer = over_share(orphan_share, args.max_share) if args.delete else ""
+    if layer:
+        print(stop_line(layer, args.max_share))
+    deleted = delete_orphans(client, bucket, orphans) if args.delete and approved and not layer else 0
     result = {
         "referenced_files": len(keys),
         "skipped_missing": skipped,
@@ -222,15 +283,12 @@ def main(argv=None) -> int:
         "skipped_younger_than_min_age": young,
         "orphan_share_by_prefix": orphan_share,
         "deleted": deleted,
-        "top_folders": dict(sorted(by_folder.items(), key=lambda kv: -kv[1][1])[:15]),
+        "top_folders": top_folders(orphans, folders, keys),
     }
-    if refused:
+    if layer:
         result["refused"] = f"orphan share above --max-share {args.max_share}: nothing deleted"
-    annotate("warning" if refused else "notice", "orphan files", result)
-    output = Path(os.environ.get("OPS_OUTPUT_DIR", ".")) / "orphan-files.json"
-    output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps({**result, "orphans": orphans}, indent=2))
-    if refused:  # the run stays red: a refused clean-up needs a look
+    publish(result, orphans, bool(layer))
+    if layer:  # the run stays red: a refused clean-up needs a look
         raise RuntimeError(f"refusing to delete: orphan share per prefix {orphan_share} above {args.max_share}")
     return 0
 
