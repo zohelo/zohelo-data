@@ -1,4 +1,4 @@
-"""The list of all measures as one light file for the explorer and the programs (EXPL-001)."""
+"""The list of all measures as one light file for the explorer and the programs (EXPL-001, EXPL-018)."""
 
 from __future__ import annotations
 
