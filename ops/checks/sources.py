@@ -63,11 +63,24 @@ def waiting_tests_cases() -> list[str]:
 SILVER_ALIAS = GOLD_ALIAS
 
 
+def named_by_loader(files: list[Path], table: str) -> bool:
+    """Whether a program of ingestion/to_bronze/ names this Bronze table (`bronze.<name>`)."""
+    word = re.compile(rf"\b{re.escape(table.partition('.')[2])}\b")
+    return any(
+        f.parts[:2] == ("ingestion", "to_bronze")
+        and f.suffix == ".py"
+        and (ROOT / f).exists()
+        and word.search((ROOT / f).read_text(encoding="utf-8"))
+        for f in files
+    )
+
+
 def source_declarations(files: list[Path]) -> list[str]:
     """A source is declared in every place that reads it (docs/source-registration.md): each table of a
     source's `bronze:` is a dbt source table in warehouse/models/bronze/*.yml (so lineage starts at Bronze),
-    declared once; and each dbt Silver model is in the `silver:` list of exactly one source (a Gold table may
-    be shared by a family, as gold.build_public_finance is). The source.csv and licence.csv rows are checked
+    declared once (a table that no loader names yet is only noted: the settings come first); and each dbt
+    Silver model is in the `silver:` list of exactly one source (a Gold table may be shared by a family, as
+    gold.build_public_finance is). The source.csv and licence.csv rows are checked
     by `register`, the Gold list and row ceilings by `gold_list` and `full_rebuild`, the Gold block by
     `gold_blocks`."""
     from warehouse import declared
@@ -94,7 +107,9 @@ def source_declarations(files: list[Path]) -> list[str]:
     owners: dict[str, list[str]] = {}
     for source, config in sources.items():
         for name in config.get("bronze") or []:
-            if name not in dbt_tables:
+            if name not in dbt_tables and not named_by_loader(files, name):
+                print(f"note: {source}: {name} is in the settings, no loader names it yet")
+            elif name not in dbt_tables:
                 problems.append(
                     f"{source}: {name} is in ingestion/sources/{source}.yaml but is not a dbt source table: add it "
                     f"to warehouse/models/bronze/{source}.yml"

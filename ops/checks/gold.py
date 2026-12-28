@@ -260,6 +260,7 @@ def registrations(files: list[Path]) -> tuple[dict[str, dict], list[str]]:
 
 # Per-source value ranges (docs/source-registration.md, "Value ranges"): warehouse/macros/value_range/<source>.sql
 VALUE_RANGES = Path("warehouse/macros/value_range")
+CALCULATED = "calculated"  # the KPIs that we calculate ourselves; no source gives their range
 
 MACRO_NAME = re.compile(r"\{%-?\s*macro\s+(\w+)\s*\(")
 
@@ -270,9 +271,9 @@ VALUE_RANGE_MODELS = re.compile(r"['\"]models['\"]\s*:")
 
 def value_ranges(files: list[Path]) -> list[str]:
     """A source's value-range bounds for the test kpi_value_range:
-    warehouse/macros/value_range/<source_system>.sql is named after a declared source and defines one macro,
-    poc_value_range__<source_system>(), which returns {'bounds': [...]} only (the `models` lists went with the
-    metrics tables, #3609), and no file elsewhere defines one. No model calls such a macro:
+    warehouse/macros/value_range/<source_system>.sql is named after a declared source (or CALCULATED) and defines
+    one macro, poc_value_range__<source_system>(), which returns {'bounds': [...]} only (the `models` lists went
+    with the metrics tables, #3609), and no file elsewhere defines one. No model calls such a macro:
     warehouse/changed.py leaves these files out of every build fingerprint, so a bound change rebuilds nothing; a model
     reading them would not be rebuilt when they change."""
     problems = []
@@ -281,7 +282,7 @@ def value_ranges(files: list[Path]) -> list[str]:
             continue
         text = (ROOT / f).read_text()
         if f.parent == VALUE_RANGES:
-            if not (ROOT / "ingestion/sources" / f"{f.stem}.yaml").exists():
+            if f.stem != CALCULATED and not (ROOT / "ingestion/sources" / f"{f.stem}.yaml").exists():
                 problems.append(f"{f}: the file name must be a source_system (ingestion/sources/{f.stem}.yaml)")
             if MACRO_NAME.findall(text) != [f"poc_value_range__{f.stem}"]:
                 problems.append(f"{f}: define exactly one macro, poc_value_range__{f.stem}()")
