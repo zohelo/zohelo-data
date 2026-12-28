@@ -22,7 +22,8 @@ export const createTabSlice: StateCreator<
 
   createTab: (type = "sql", content = "", title) => {
     // Kiosk mode: refuse to open gated surfaces; keep the current tab focused.
-    if (isGatedTabHidden(type)) {
+    // The reviews are gone; an old link or a saved workspace may still name them.
+    if (type === "review" || isGatedTabHidden(type)) {
       return get().activeTabId ?? "";
     }
     const defaultTitle = type === "explorer" ? "R2 Explorer" : "Untitled Query";
