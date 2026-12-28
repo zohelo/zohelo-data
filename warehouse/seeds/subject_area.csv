@@ -19,3 +19,7 @@ legislation_act,event,accumulating_snapshot,Legislative procedures,Procesy legis
 procurement_notice,event,transaction,Procurement notices,Ogłoszenia o zamówieniach,18
 regulatory_filing,event,transaction,Regulatory filings,Raporty regulacyjne,19
 organisation_snapshot,snapshot,periodic_snapshot,Organisation snapshots,Stany organizacji,20
+supervision_decision,event,transaction,Supervision decisions,Decyzje organów nadzoru,21
+supervision_warning,event,transaction,Supervision warnings,Ostrzeżenia organów nadzoru,22
+election_result,event,transaction,Election results,Wyniki wyborów,23
+data_release,event,transaction,Data releases,Publikacje danych,24
