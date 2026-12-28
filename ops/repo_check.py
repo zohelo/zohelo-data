@@ -235,7 +235,7 @@ def alert_job() -> list[str]:
 SQLFLUFF = "sqlfluff==4.4.0"  # pinned here so the workflow does not change when the version does
 
 # A change to any of these can change how every model lints, so it lints all of them.
-SQLFLUFF_ALL = ("pyproject.toml", "ops/repo_check.py", ".sqlfluff", ".sqlfluffignore")
+SQLFLUFF_ALL = ("pyproject.toml", ".sqlfluff", ".sqlfluffignore")
 
 
 def changed_paths() -> tuple[str, list[str]] | None:
@@ -279,13 +279,15 @@ def macro_users(changed_macros: list[str], merge_base: str) -> set[str]:
 
 def sqlfluff_targets(changed: tuple[str, list[str]] | None) -> list[str]:
     """What sqlfluff lints: the models a change adds or edits and the models that call a changed macro (macro_users);
-    all of warehouse/models when the change touches the lint settings or this check (SQLFLUFF_ALL), or when there is
-    no base to compare with. The other models passed the same check when they merged (the `check` job gates every
-    merge), and the jinja templater compiles every macro again for each file, which made linting all ~540 models
-    take most of the check's former 10 minutes (Bug #3336)."""
+    all of warehouse/models when the change touches the lint settings (SQLFLUFF_ALL) or the pinned version, or when
+    there is no base to compare with. The other models passed the same check when they merged (the `check` job gates
+    every merge), and the jinja templater compiles every macro again for each file, which made linting all ~540
+    models take most of the check's former 10 minutes (Bug #3336)."""
     if changed is None or any(path.startswith(SQLFLUFF_ALL) for path in changed[1]):
         return ["warehouse/models"]
     merge_base, paths = changed
+    if f'SQLFLUFF = "{SQLFLUFF}"' not in git("show", f"{merge_base}:ops/repo_check.py").stdout:
+        return ["warehouse/models"]
     models = {p for p in paths if p.startswith("warehouse/models/") and p.endswith(".sql") and (ROOT / p).exists()}
     macros = [p for p in paths if p.startswith("warehouse/macros/") and p.endswith(".sql")]
     return sorted(models | macro_users(macros, merge_base))

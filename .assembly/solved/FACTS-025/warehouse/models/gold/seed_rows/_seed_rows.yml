@@ -1,0 +1,148 @@
+version: 2
+
+# Code lists kept as rows per source (warehouse/seed_rows/<name>/*.csv, docs/source-registration.md, D36).
+models:
+  - name: source
+    description: >-
+      Sources (source_key is the source_system id) with register entry, publisher, family and licence, one row per source.
+    columns:
+      - name: source_key
+        tests: [not_null, unique]
+      - name: register_id
+        tests: [not_null, unique]
+      - name: licence_key
+        tests: [{relationships: {arguments: {to: ref('licence'), field: licence_key}}}]
+  - name: licence
+    description: >-
+      Licences and attribution texts of the sources, one row per licence_key.
+    columns:
+      - name: licence_key
+        tests: [not_null, unique]
+  - name: kpi_v2_map
+    description: >-
+      zohelo-bi first slice (published contract v2): one row per v2 KPI key and source that publishes it (O31),
+      with the concept that feeds it (empty when none yet), the source measures, what the source offers,
+      aggregation, polarity and status. tests/kpi_v2_map_keys.sql checks one row per key and source and one
+      concept per v2 key (and the reverse).
+    columns:
+      - name: v2_key
+        tests: [not_null]
+      - name: source_key
+        # A source of source.csv, not a hand-kept list: every onboarding adds its source.csv row, and a list
+        # missing one (mrpips_unemployment, #2778) failed this test and skipped 25 nodes of every prod build.
+        tests: [not_null, {relationships: {arguments: {to: ref('source'), field: source_key}}}]
+      - name: concept_key
+        tests: [{relationships: {arguments: {to: ref('kpi'), field: kpi_key}}}]
+      - name: aggregation
+        tests: [not_null, {accepted_values: {arguments: {values: [sum, mean, rate, index, none]}}}]
+      - name: polarity
+        tests: [not_null, {accepted_values: {arguments: {values: [up, down, neutral]}}}]
+      - name: status
+        tests: [not_null, {accepted_values: {arguments: {values: [ready, needs-block, needs-source]}}}]
+  - name: unit
+    description: >-
+      Units of the KPIs (docs/model.md "Units and measures", decision D33). base_unit_key and factor make the scale
+      machine-readable: one unit is `factor` base units (exact decimal; mln_pln = 1000000 pln, ha = 10000 m2).
+      Rates, indices and balances are their own base with factor 1; the per-cent units share the base pct.
+    columns:
+      - name: unit_key
+        tests: [not_null, unique]
+      - name: base_unit_key
+        tests: [not_null, {relationships: {arguments: {to: ref('unit'), field: unit_key}}}]
+      - name: factor
+        tests: [not_null]
+  - name: unit_map
+    description: >-
+      Source unit codes (build stage unit_code, as published) → unit.csv unit_key (D33). measure_key_pattern
+      (a LIKE pattern, empty = every measure of the code) maps a code whose meaning depends on the measure: World
+      Bank WDI publishes the unit only in the indicator name ("as named"), GUS BDL "-" is dimensionless; the
+      longest matching pattern wins. A code without a row stays as published and is reported (dim_unit
+      `mapped`, test kpi_unit_unmapped).
+    tests:
+      - unique:
+          arguments:
+            column_name: "source_system || '|' || unit_code || '|' || coalesce(measure_key_pattern, '')"
+    columns:
+      - name: source_system
+        tests: [not_null]
+      - name: unit_code
+        tests: [not_null]
+      - name: unit_key
+        tests: [not_null, {relationships: {arguments: {to: ref('unit'), field: unit_key}}}]
+  - name: unit_decimals
+    description: Decimals to show per unit (published contract v2 catalog.json units[].decimals).
+    columns:
+      - name: unit_key
+        tests: [not_null, unique, {relationships: {arguments: {to: ref('unit'), field: unit_key}}}]
+      - name: decimals
+        tests: [not_null]
+  - name: measure_name
+    description: >-
+      Bilingual measure names (O47): one row per measure_key of gold.dim_measure that the batch-labels.yml run
+      named, written by its step collect (ops/measure_names.py) into the measure's source file and reviewed in that
+      pull request. unclear marks names given for an opaque source label. Joined to dim_measure in gold.measure_catalog.
+    columns:
+      - name: measure_key
+        tests:
+          - not_null
+          - unique
+          - relationships:  # a named measure that left dim_measure: reported, never a failed build
+              arguments: {to: ref('poc_dim_measure'), field: measure_key}
+              config: {severity: warn}
+      - name: name_pl
+        tests: [not_null]
+      - name: name_en
+        tests: [not_null]
+      - name: unclear
+        tests: [not_null]
+  - name: indicator_additivity
+    description: >-
+      Declared additivity of measures (Gold redesign P2, #3633 item 8): source_system, a LIKE pattern on measure_key
+      (empty = every measure of the source; the longest matching pattern wins, test
+      indicator_additivity_pattern_ties), additivity and the evidence for it. Read by gold.dim_indicator.
+    tests:
+      - unique:
+          arguments:
+            column_name: "source_system || '|' || coalesce(measure_key_pattern, '')"
+    columns:
+      - name: source_system
+        tests: [not_null, {relationships: {arguments: {to: ref('source'), field: source_key}}}]
+      - name: additivity
+        tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: [additive, semi_additive_time, non_additive, unknown]}
+      - name: evidence
+        tests: [not_null]
+  - name: indicator_subject
+    description: >-
+      Subject-area assignment of measures (Gold redesign P4, #3665 choice 1): source_system, a LIKE pattern on
+      measure_key (empty = every measure of the source; the longest matching pattern wins, test
+      indicator_subject_pattern_ties), the domain_key of seeds/domain.csv (a group or subgroup row with a
+      subject_area; test indicator_subject_domain) and the evidence for it. Read by gold.dim_indicator; the per-block
+      writer reads the same rows for gold.<source>_measures (P4 PR 4).
+    tests:
+      - unique:
+          arguments:
+            column_name: "source_system || '|' || coalesce(measure_key_pattern, '')"
+    columns:
+      - name: source_system
+        tests: [not_null, {relationships: {arguments: {to: ref('source'), field: source_key}}}]
+      - name: domain_key
+        tests: [not_null, {relationships: {arguments: {to: ref('domain'), field: domain_key}}}]
+      - name: evidence
+        tests: [not_null]
+  - name: kpi
+    description: >-
+      KPI concepts (names, unit, subgroup, default frequency, status, definitions), one row per kpi_key.
+    tests:
+      - gold_grain:
+          arguments:
+            columns: [kpi_key]
+  - name: kpi_measure
+    description: >-
+      Which source measures feed each KPI concept, with priority.
+    tests:
+      - gold_grain:
+          arguments:
+            columns: [kpi_key, source_system, measure_key_pattern]
