@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
+from collections.abc import Callable, Mapping
 from concurrent.futures import ThreadPoolExecutor
 import contextlib
 from datetime import UTC, datetime
@@ -45,6 +46,7 @@ import requests
 
 from ingestion.common.r2 import archive_key, archived, get_with_backoff, req, s3, sources
 from ingestion.common.report import annotate, step_summary
+from ingestion.to_landing.patterns import progress
 
 SOURCE = "gus_dbw"
 PREFIX = "01_landing/gus_dbw/snapshot/data/"
@@ -62,7 +64,7 @@ class NotFound(RuntimeError):
 class Fetched:
     """A finished response: body bytes, headers and the seconds it took."""
 
-    def __init__(self, content: bytes, headers, seconds: float):  # headers: case-insensitive mapping
+    def __init__(self, content: bytes, headers: Mapping[str, str], seconds: float) -> None:  # case-insensitive
         self.content, self.headers, self.seconds = content, headers, seconds
 
     def json(self) -> Any:
@@ -168,7 +170,7 @@ def excluded() -> dict[int, str]:
     return {int(item["id"]): item["reason"] for item in items}
 
 
-def read_inventory(client) -> dict[str, Any]:
+def read_inventory(client: Any) -> dict[str, Any]:
     try:
         body = client.get_object(Bucket=req("STORAGE_LAKEHOUSE_BUCKET_NAME"), Key=INVENTORY_KEY)["Body"].read()
     except client.exceptions.NoSuchKey:
@@ -176,7 +178,7 @@ def read_inventory(client) -> dict[str, Any]:
     return json.loads(body)
 
 
-def write_inventory(client, cache: dict[str, Any]) -> None:
+def write_inventory(client: Any, cache: dict[str, Any]) -> None:
     body = json.dumps(cache, ensure_ascii=False, separators=(",", ":")).encode()
     client.put_object(
         Bucket=req("STORAGE_LAKEHOUSE_BUCKET_NAME"), Key=INVENTORY_KEY, Body=body, ContentType="application/json"
@@ -189,7 +191,7 @@ def inventory(
     deadline: float,
     cache: dict[str, Any] | None = None,
     fresh_hours: float = FRESH_HOURS,
-    save=None,
+    save: Callable[[dict[str, Any]], None] | None = None,
     cache_only: bool = False,
 ) -> tuple[list[dict], dict]:
     """(files listed by the website, counts). The tree is one request; each indicator one more,
@@ -298,6 +300,23 @@ def classify(files: list[dict], held: dict[str, list]) -> dict[str, list[dict]]:
     return out
 
 
+def progress_names(files: list[dict], skip: set[int]) -> list[str]:
+    """The parts of a load: the indicators with listed files, except those a file of which answered 404."""
+    return sorted({str(f["indicator_id"]) for f in files} - {str(n) for n in skip})
+
+
+def stored_indicators(files: list[dict], held: dict[str, list]) -> set[str]:
+    """The indicators whose every listed file has a receipt in Landing."""
+    gone = {str(f["indicator_id"]) for f in files if f["entity"] not in held}
+    return {str(f["indicator_id"]) for f in files} - gone
+
+
+def finish_parts(client, bucket: str, files: list[dict], before: set[str], skip: set[int]) -> int:
+    """Records the parts after the download; 1 when none came in this run."""
+    after = stored_indicators(files, landed(client, bucket))
+    return progress.end(SOURCE, progress_names(files, skip), before, after)
+
+
 def put_new(client, bucket: str, key: str, body: bytes, content_type: str) -> None:
     """Never overwrite Landing: a key that exists is an error unless the bytes are equal."""
     digest = sha256(body).hexdigest()
@@ -313,8 +332,11 @@ def put_new(client, bucket: str, key: str, body: bytes, content_type: str) -> No
         raise RuntimeError(f"Landing write could not be verified: {key}")
 
 
-def run_load(client, bucket, session, todo: list[dict], held: dict[str, list], deadline: float) -> Counter:
+def run_load(
+    client, bucket, session, todo: list[dict], held: dict[str, list], deadline: float
+) -> tuple[Counter, set[int]]:
     outcomes: Counter = Counter()
+    not_served: set[int] = set()
     failures: list[str] = []
     code_sha = os.environ.get("GITHUB_SHA", "")
     for f in todo:
@@ -327,6 +349,7 @@ def run_load(client, bucket, session, todo: list[dict], held: dict[str, list], d
             response = get(session, address, limit=900)
         except NotFound:  # listed but not served: counted, no alert (as listed indicators without data)
             outcomes["files_not_served"] += 1
+            not_served.add(f["indicator_id"])
             continue
         except RuntimeError as exc:  # one file's failure is counted; the next run tries it again
             outcomes["failed_download"] += 1
@@ -395,7 +418,7 @@ def run_load(client, bucket, session, todo: list[dict], held: dict[str, list], d
         outcomes["landed_new" if not previous else "landed_same_bytes" if same else "landed_changed"] += 1
     if failures:
         outcomes["failures_sample"] = failures[:10]  # type: ignore[assignment]
-    return outcomes
+    return outcomes, not_served
 
 
 def run_verify(client, bucket: str, held: dict[str, list]) -> dict[str, Any]:
@@ -465,9 +488,15 @@ def main(argv=None) -> int:
                 for f in groups["missing"] + groups["stale"]
                 if int(sha256(f["entity"].encode()).hexdigest(), 16) % shards == shard
             ]
-            outcomes = run_load(client, bucket, session, todo, held, deadline)
+            tracked = only is None and shard == 0  # job 0 of a whole load records the parts (progress.py)
+            before = stored_indicators(files, held)
+            if tracked:
+                progress.begin(SOURCE, progress_names(files, set()), before)
+            outcomes, not_served = run_load(client, bucket, session, todo, held, deadline)
             summary.update(outcomes)
             status = 2 if outcomes["not_started_time_budget"] or status else 0
+            if tracked and finish_parts(client, bucket, files, before, not_served):
+                status = 1
         failed = ("failed_download", "not_a_zip", "failed_write")
         if args.mode == "load" and (stats.get("indicators_failed") or any(summary.get(k) for k in failed)):
             status = 1  # the rest was done; the failed indicators or files are retried next run
