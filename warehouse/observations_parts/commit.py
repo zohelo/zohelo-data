@@ -20,6 +20,9 @@ import tempfile
 import time
 from typing import Any
 
+import pyarrow.parquet as pq
+from pyiceberg.exceptions import NoSuchTableError
+
 from ingestion.common import bronze_files as bf
 from ingestion.common import catalog_budget
 from ingestion.common import entity_tables as et
@@ -79,6 +82,17 @@ NOT_READ = "group not read"  # reported apart: ordered with group 1, but no geog
 PROBE_SHARE = 0.1  # of the run's time budget; blocks not read in that time are ordered as group 2
 
 
+def geography_keys(cat: Any, namespace: str, folder: Path) -> dict[str, str]:
+    """The geography keys of the list of areas, written once for the run; {} when the list does not exist yet."""
+    try:
+        table = cat.load_table((namespace, "dim_geography"))
+    except NoSuchTableError:
+        return {}
+    path = folder / "geography_keys.parquet"
+    pq.write_table(table.scan(selected_fields=("geography_sk",)).to_arrow(), path)
+    return {"geography_keys": str(path)}
+
+
 def add_counts(total: dict[str, int], counted: dict[str, int]) -> None:
     """Adds the counts of one block to the total of the run, key by key."""
     for key, number in counted.items():
@@ -129,6 +143,7 @@ def run(argv=None) -> dict[str, Any]:
         lookups.update(promotion_paths)
         assignment_paths, assignment_digest = export_assignment(source, lookup_dir)
         lookups.update(assignment_paths)
+        lookups.update(geography_keys(cat, namespace, lookup_dir))
         only = {b.upper() for b in args.only} if args.only else None
         p = plan(
             cat,
@@ -291,6 +306,7 @@ def run(argv=None) -> dict[str, Any]:
                     for match, series in result.get(f"series_by_{dimension}_match", {}).items():
                         counted[match] = counted.get(match, 0) + series
                 add_counts(left_out_now, result["left_out"])
+                add_counts(totals, {key: result[key] for key in ("not_matched", "missing")})
                 for reason, rows in result.get("not_loaded", {}).items():
                     not_loaded[reason] = not_loaded.get(reason, 0) + rows
                 slowest.append((result["seconds"], result["block"], result["rows"]))

@@ -24,7 +24,7 @@ from ingestion.common import bronze_files as bf
 from ingestion.common.r2 import THROTTLE, req, s3
 from warehouse import entity
 from warehouse.build_parts import places
-from warehouse.observations_parts import left_out
+from warehouse.observations_parts import left_out, value_rule
 from warehouse.observations_parts.blocks import ROW_GROUP, scan_local
 from warehouse.observations_parts.settings import COMBINATIONS, EMPTY, FACT_COLUMNS, FACT_SORT, SOURCES, TABLES
 
@@ -296,6 +296,28 @@ def excluded_by(source: str, out: dict[str, Any], rows: int) -> dict[str, Any]:
     return out
 
 
+def known_keys(geography: str) -> dict[str, set[int]]:
+    """The geography keys the run wrote (commit.py), as refusal() takes them; {} when there is no list yet."""
+    if not geography:
+        return {}
+    quoted = geography.replace("'", "''")
+    found = duckdb.sql(f"select geography_sk from read_parquet('{quoted}')").fetchall()
+    return {"geography_sk": {row[0] for row in found}}
+
+
+def finish_rows(work_dir: Path, geography: str) -> dict[str, Any]:
+    """Refuses the block's finished rows (FACTS-005: the old block stays), else writes them with loaded_at; returns
+    the counts and the notes of value_rule.complete()."""
+    rows = work_dir / "rows.parquet"
+    reason = value_rule.refusal(rows, known_keys(geography))
+    if reason:
+        raise entity.EntityModelError(reason)
+    loaded = work_dir / "loaded.parquet"
+    done = value_rule.complete(rows, loaded, value_rule.today())
+    loaded.replace(rows)
+    return done
+
+
 def work(source: str, item: dict[str, Any], lookups: dict[str, str], memory: str, tmp_root: str, prefix: str) -> dict:
     """One block: build stage, the projections with their checks, upload. Runs in a worker process."""
     from ingestion.common import r2
@@ -416,7 +438,7 @@ def work(source: str, item: dict[str, Any], lookups: dict[str, str], memory: str
                     target,
                     not_null=table["not_null"],
                     same_rows=bool(table.get("split")),
-                    unique_key=table["unique_key"],
+                    unique_key=() if table.get("split") else table["unique_key"],
                     reject_if=table.get("reject_if", ""),
                     lookups=views,
                     memory_limit=memory,
@@ -431,8 +453,9 @@ def work(source: str, item: dict[str, Any], lookups: dict[str, str], memory: str
                     phases["breakdown"] += time.monotonic() - step_started
                 out.setdefault("projection_seconds", {})[name] = round(time.monotonic() - step_started, 2)
             step_started = time.monotonic()
+            out.update(finish_rows(work_dir, lookups.get("geography_keys", "")))  # FACTS-005, before the split
             facts = split_rows(work_dir, memory)  # grain both ways, then one sorted file per table
-            out["notes"] = ask_before_replace(source, work_dir, inputs, facts)  # the functions of before_replace
+            out["notes"] += ask_before_replace(source, work_dir, inputs, facts)  # the functions of before_replace
             phases["split"] = time.monotonic() - step_started
         except entity.EntityModelError as exc:  # verdict on the block under this recipe
             phases["sql"] = time.monotonic() - started - phases["read"]
