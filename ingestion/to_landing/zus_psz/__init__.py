@@ -25,6 +25,8 @@ import time
 from typing import Any
 from urllib.parse import unquote_plus
 
+from ingestion.to_landing.patterns import seen
+
 SOURCE = "zus_psz"
 BASE = "https://psz.zus.pl/kategorie/"
 RECHECK = 2
@@ -109,8 +111,8 @@ def entity_of(family: str, file_name: str) -> str | None:
     return f"{family}_{parts['year']}"
 
 
-def _page_links(url: str) -> list[str]:
-    """Absolute URLs of every <a href> on a category page, in page order (retries like bulk_file)."""
+def _page_links(url: str) -> tuple[list[str], int, str]:
+    """The XLSX links of a category page in page order, the answer's status and its text (retries like bulk_file)."""
     import requests
 
     from ingestion.to_landing.patterns import bulk_file
@@ -121,7 +123,7 @@ def _page_links(url: str) -> list[str]:
             if 400 <= response.status_code < 500 and response.status_code not in bulk_file.RETRY_STATUSES:
                 raise bulk_file.PermanentError(f"page {response.status_code}: {url}")
             response.raise_for_status()
-            return bulk_file.links_matching(response.text, response.url, r"\.xlsx")
+            return bulk_file.links_matching(response.text, response.url, r"\.xlsx"), response.status_code, response.text
         except bulk_file.PermanentError:
             raise
         except requests.RequestException:
@@ -131,6 +133,27 @@ def _page_links(url: str) -> list[str]:
     raise RuntimeError("unreachable")
 
 
+def _file_names(html: str) -> list[str]:
+    """The names of the files a page links to, in page order (the endings of seen.FILE_ENDINGS)."""
+
+    names = [seen.name_of(href) for href in seen.LINK.findall(html)]
+    return [name for name in names if name.endswith(seen.FILE_ENDINGS)]
+
+
+def _no_file(answers: dict[str, tuple[int, str]]) -> str:
+    """The line a run prints when no page lists a known file: the names its pages list, else each page's answer."""
+
+    names = list(dict.fromkeys(name for _, html in answers.values() for name in _file_names(html)))
+    if not names:
+        return "failed: " + "; ".join(
+            f"{page} answered {status}, {len(seen.LINK.findall(html))} links"
+            for page, (status, html) in answers.items()
+        )
+    rest = len(names) - seen.SHOWN
+    more = f" and {rest} more" if rest > 0 else ""
+    return f"failed: {len(names)} files, none known: {', '.join(names[: seen.SHOWN])}{more}"
+
+
 def discover() -> tuple[dict[str, str], dict[str, int]]:
     """({entity: XLSX URL} of every period the portal links for the declared families, {family: unmatched files}).
 
@@ -138,10 +161,13 @@ def discover() -> tuple[dict[str, str], dict[str, int]]:
     found: dict[str, str] = {}
     unmatched = {family: 0 for family in FAMILIES}
     pages = sorted({spec["page"] for spec in FAMILIES.values()})
+    answers: dict[str, tuple[int, str]] = {}
     for n, page in enumerate(pages):
         if n:
             time.sleep(PAUSE)
-        for url in _page_links(BASE + page):
+        links, status, html = _page_links(BASE + page)
+        answers[BASE + page] = (status, html)
+        for url in links:
             m = LINK.search(url)
             if not m:
                 continue
@@ -155,6 +181,8 @@ def discover() -> tuple[dict[str, str], dict[str, int]]:
                 else:
                     found.setdefault(entity, url)
     print({"pages_read": len(pages), "periods_found": len(found)}, flush=True)
+    if not found:
+        print(_no_file(answers), flush=True)
     return dict(sorted(found.items())), unmatched
 
 
