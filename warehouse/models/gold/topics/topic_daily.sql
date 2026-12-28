@@ -1,15 +1,20 @@
 {{ config(alias='topic_daily') }}
 {# Topic heat per day (docs/topics.md, Heat score): one row per topic × day for the last history_days up to the
    run day (Warsaw). Signals: news = matched headlines weighted by pattern weight (0 on days the feeds ran with no
-   match), volume = GDELT matching articles per volume_per monitored, attention = Wikipedia views. Each signal's
-   robust z-score uses the topic's own trailing baseline_days (median, MAD with mad_floor; no z-score with fewer
-   than min_baseline_days observed). heat = weighted mean of the available z-scores (missing signals drop out and
-   the weights are rescaled) + release (release.day on the release day of a main KPI, release.day_before the day
-   before). Settings: warehouse.yaml `topics:`. Sources: gold.topic_matches, silver.topic_volume,
-   silver.topic_attention, silver.releases (official calendars), seeds release_calendar (manual fallback),
-   kpi_v2_map, topic_kpi. #}
+   match), volume = GDELT share of the monitored articles, attention = Wikipedia views. Each signal's share of all
+   that day (news: of all headlines, volume: as published, attention: of all views) is compared with the topic's own
+   usual share of the trailing baseline_days (sums of the topic over sums of all; volume: mean; with mad_floor and
+   min_baseline_days). z_news, z_volume, z_attention say how many times the usual share the share is (1 is the usual
+   level). heat = weighted mean of the available z-scores (missing signals drop out and the weights are rescaled).
+   release (release.day on the release day of a main KPI, release.day_before the day before) is a column only.
+   Settings: warehouse.yaml `topics:`. Sources: gold.topic_matches, silver.topic_volume, silver.topic_attention,
+   silver.releases (official calendars), seeds release_calendar (manual fallback), kpi_v2_map, topic_kpi,
+   news_headlines. #}
 {%- set w = topics_setting('weights') or {} -%}
 {%- set b = topics_setting('baseline_days') -%}
+{%- set min_days = topics_setting('min_baseline_days') -%}
+{%- set floor_value = topics_setting('mad_floor') -%}
+{%- set per_volume = topics_setting('volume_per') -%}
 with days as (
     select cast(d as date) as day
     from generate_series(
@@ -38,6 +43,22 @@ news as (
         sum(weight) as news
     from {{ ref('topic_matches') }}
     group by topic_key, day
+),
+
+headline_days as (
+    select
+        cast(timezone('Europe/Warsaw', published_at) as date) as day,
+        count(*) as total
+    from {{ ref('news_headlines') }}
+    group by day
+),
+
+attention_days as (
+    select
+        day,
+        sum(views) as views_all
+    from {{ ref('topic_attention') }}
+    group by day
 ),
 
 release_kpis as (
@@ -69,8 +90,11 @@ signals as (
         g.day,
         coalesce(n.headlines, 0) as headlines,
         case when g.day >= s.day then coalesce(n.news, 0) end as news,
-        v.volume_share * {{ topics_setting('volume_per') }} as volume,
+        h.total as headlines_all,
+        v.volume_share,
+        v.volume_share * {{ per_volume }} as volume,
         a.views as attention,
+        t.views_all as attention_all,
         v.tone,
         case
             when
@@ -90,23 +114,35 @@ signals as (
     from grid as g
     cross join news_start as s
     left join news as n on g.topic_key = n.topic_key and g.day = n.day
+    left join headline_days as h on g.day = h.day
     left join {{ ref('topic_volume') }} as v on g.topic_key = v.topic_key and g.day = v.day
     left join {{ ref('topic_attention') }} as a on g.topic_key = a.topic_key and g.day = a.day
+    left join attention_days as t on g.day = t.day
+),
+
+shares as (
+    select
+        *,
+        news / headlines_all as share_news,
+        volume_share as share_volume,
+        cast(attention as double) / attention_all as share_attention
+    from signals
 ),
 
 baselines as (
     select
         *,
-        median(news) over baseline_window as news_median,
-        mad(news) over baseline_window as news_mad,
-        count(news) over baseline_window as news_n,
-        median(volume) over baseline_window as volume_median,
-        mad(volume) over baseline_window as volume_mad,
-        count(volume) over baseline_window as volume_n,
-        median(attention) over baseline_window as attention_median,
-        mad(attention) over baseline_window as attention_mad,
-        count(attention) over baseline_window as attention_n
-    from signals
+        sum(case when share_news is not null then news end) over baseline_window as news_sum,
+        sum(case when share_news is not null then headlines_all end) over baseline_window as news_all_sum,
+        count(share_news) over baseline_window as news_n,
+        avg(share_volume) over baseline_window as volume_mean,
+        count(share_volume) over baseline_window as volume_n,
+        sum(case when share_attention is not null then attention end) over baseline_window as attention_sum,
+        sum(
+            case when share_attention is not null then attention_all end
+        ) over baseline_window as attention_all_sum,
+        count(share_attention) over baseline_window as attention_n
+    from shares
     window baseline_window as (partition by topic_key order by day rows between {{ b }} preceding and 1 preceding)
 ),
 
@@ -114,16 +150,16 @@ scores as (
     select
         *,
         case
-            when news_n >= {{ topics_setting('min_baseline_days') }}
-                then (news - news_median) / greatest(news_mad, {{ topics_setting('mad_floor') }})
+            when news_n >= {{ min_days }}
+                then share_news / (greatest(news_sum, {{ floor_value }}) / news_all_sum)
         end as z_news,
         case
-            when volume_n >= {{ topics_setting('min_baseline_days') }}
-                then (volume - volume_median) / greatest(volume_mad, {{ topics_setting('mad_floor') }})
+            when volume_n >= {{ min_days }}
+                then share_volume / greatest(volume_mean, {{ floor_value }} / {{ per_volume }})
         end as z_volume,
         case
-            when attention_n >= {{ topics_setting('min_baseline_days') }}
-                then (attention - attention_median) / greatest(attention_mad, {{ topics_setting('mad_floor') }})
+            when attention_n >= {{ min_days }}
+                then share_attention / (greatest(attention_sum, {{ floor_value }}) / attention_all_sum)
         end as z_attention
     from baselines
 )
@@ -136,6 +172,9 @@ select
     volume,
     attention,
     tone,
+    share_news,
+    share_volume,
+    share_attention,
     z_news,
     z_volume,
     z_attention,
@@ -149,6 +188,5 @@ select
         + case when z_volume is null then 0 else {{ w.volume }} end
         + case when z_attention is null then 0 else {{ w.attention }} end,
         0
-    )
-    + release as heat
+    ) as heat
 from scores
