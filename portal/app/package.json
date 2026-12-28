@@ -43,7 +43,6 @@
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
     "date-fns": "^4.4.0",
-    "exceljs": "^4.4.0",
     "html2canvas": "^1.4.1",
     "lucide-react": "^0.577.0",
     "monaco-editor": "^0.58.0",
@@ -56,6 +55,7 @@
     "sonner": "^2.0.8",
     "sql-formatter": "^15.10.1",
     "tailwind-merge": "^3.7.3",
+    "write-excel-file": "^4.1.23",
     "zod": "^4.6.7",
     "zustand": "^5.1.1"
   },
