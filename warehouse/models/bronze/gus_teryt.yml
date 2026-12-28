@@ -18,5 +18,8 @@ sources:
   - name: teryt_rejected_files
     description: Landing files the TERYT Bronze decoder rejected, with the reason.
   - name: teryt_terc
+    description: Left by an earlier program and no longer loaded. Use teryt_records.
   - name: teryt_simc
+    description: Left by an earlier program and no longer loaded. Use teryt_records.
   - name: teryt_ulic
+    description: Left by an earlier program and no longer loaded. Use teryt_records.
