@@ -3,7 +3,7 @@
 Written by the architect before the code. ops/runs/quiet_days.py is described in
 .assembly/agreed/ops/runs/quiet_days.py. The main of ops/runs/health.py puts the answer as "quiet" into
 _control/health.json, from the open alerts (ops/alerts/cause.py, of issue OPER-009, so a stand-in here) and the answer
-kept before; when the alerts cannot be read, the kept answer stays and a warning says so.
+kept before; when the alerts cannot be read, the kept answer stays and a warning says so. An earlier part may have done all of this already; then the files stay as they are.
 """
 
 from __future__ import annotations

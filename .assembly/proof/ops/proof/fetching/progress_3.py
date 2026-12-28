@@ -11,6 +11,8 @@ started on a temporary object store (ops/proof/bdl_load.py and ops/proof/files.p
     gus_dbw                 a part is an indicator, its name the number. It is stored when all files listed for it are
                             in Landing. An indicator without files, and one of which a file answered 404 in this run,
                             is not counted at all. Only job 0 and only a load without --filter does this
+    imports                 of the parts of gus_bdl, of ingestion/common/r2.py and of botocore stand inside the functions,
+                            because the scheduler loads this file on a machine without these packages
     a run without progress  ends with 1, also when no step of it had an error
 """
 

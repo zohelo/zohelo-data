@@ -23,7 +23,8 @@ Layers in order, each reads only the one before it: Landing (original files), Br
 - A `.tsx` file never imports `React` only to write JSX (`"jsx": "react-jsx"`), and there is no name `JSX`: leave the result type of a component away, `export default function Waiting({ what }: { what: string }) {`. Every import, name and parameter is used. The router is the package `react-router`; there is no `react-router-dom`.
 - A SQL file holds lines of at most 120 characters: break a long line after a comma.
 - A new Gold table is a model in `warehouse/models/gold/` with a description file beside it (`_<name>.yml`). There, under `config: {meta: {...}}`, stand `table_type` (`fact`, `conformed_dimension`, `source_dimension` or `bridge`, or what the check names) and `rows_at_most`, a round number above the rows expected; no other list is changed. Each column has a description, the keys the tests `not_null` and `unique`.
-- A model reads other tables only through `{{ ref('model') }}` or `{{ source('silver', 'table') }}`, never by their plain name.
+- A model reads other tables only through `{{ ref('model') }}`, also the clean tables of the group silver, which are models: `{{ ref('gtfs_gdansk_stops') }}`. `{{ source(...) }}` is only for raw tables and for the few names in warehouse/models/bronze/sources.yml. Never by their plain name.
+- `ingestion/common/scheduler.py`, what it imports (`ops/runs/holds.py`) and `ingestion/to_landing/<source>/__init__.py` are loaded on a machine that has only requests and yaml: import everything else there inside the functions.
 - SQL keywords are written small, every column of a join carries the short name of its table, and an expression gets its name with `as`.
 - Where an example gives the exact words of a message or the order of its parts, write exactly these.
 - No commented-out code, no unused import, no option nobody asked for.

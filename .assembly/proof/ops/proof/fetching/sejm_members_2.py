@@ -28,7 +28,7 @@ from ops.proof.persons import Settings
 from ops.proof.publisher import Publisher, answer
 from ops.proof.sejm import BASE, member, parliament
 
-PROVES = ["ingestion/to_landing/sejm/__init__.py", "ingestion/to_landing/sejm/members.py"]
+PROVES = ["ingestion/to_landing/sejm/__init__.py"]
 REMOVED = ["birthDate", "birthLocation", "educationLevel", "email?", "profession?", "secondName?", "waiverDesc?"]
 RULES = {"sejm": {"persons_removed": REMOVED, "persons_files": ["term*_members"]}}
 

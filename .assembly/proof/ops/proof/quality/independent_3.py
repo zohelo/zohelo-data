@@ -1,6 +1,7 @@
 """Scenario check of QUAL-015: one failure does not stop the others.
 
-Written by the architect before the code. warehouse/quality/independent.py holds
+Written by the architect before the code. An earlier part may have done all of this already; then
+the file stays as it is. warehouse/quality/independent.py holds
 
     FILE = "_control/state/build.json"      a JSON list of the entries of states(), in the lakehouse bucket
 

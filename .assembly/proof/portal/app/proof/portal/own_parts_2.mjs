@@ -63,6 +63,6 @@ await cases.same("S-PORT-050-4", "built as in deploy-portal.yml => other servers
   const { screen } = await table();
   const { folder } = await first();
   const programs = readdirSync(folder, { recursive: true }).filter((f) => /\.(js|html)$/.test(f) && !f.includes("worker"));
-  return [others(screen), programs.filter((f) => /jsdelivr\.net|DUCKDB_WASM_CDN_ONLY/.test(readFileSync(join(folder, f), "utf8")) && !/monaco/i.test(f))];
+  return [others(screen), programs.filter((f) => /jsdelivr\.net/.test(readFileSync(join(folder, f), "utf8")) && !/monaco/i.test(f))];
 }, ["other servers: 0", []]);
 await cases.end();

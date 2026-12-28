@@ -1,8 +1,9 @@
 """Scenario check of FACTS-022: the stops of all cities are one list, their routes another.
 
 Written by the architect before the code. It fills the clean tables of the four cities in the temporary store, builds
-gold.dim_transit_stop and gold.dim_transit_route with dbt and reads them. The models read silver.<city>_stops and
-silver.<city>_routes of gtfs_gdansk, gtfs_krakow, gtfs_poznan and gtfs_wroclaw.
+gold.dim_transit_stop and gold.dim_transit_route with dbt and reads them. The models read the clean
+tables of gtfs_gdansk, gtfs_krakow, gtfs_poznan and gtfs_wroclaw. These are models, so ref('gtfs_gdansk_stops') and
+ref('gtfs_gdansk_routes'), never source(). A test such as unique stands once for a column.
 
 Each of the two .sql files begins with the settings: one list with a line per city, its source and its TERC code
 (gtfs_gdansk 2261011, gtfs_krakow 1261011, gtfs_poznan 3064011, gtfs_wroclaw 0264011). A loop over that list joins the

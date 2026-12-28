@@ -4,9 +4,9 @@ Written by the architect before the code.
 
 gold.dim_geography (poc_dim_geography.sql) keeps its rows and columns and gets the last column
 
-    valid_from  date  the official start of the area of today: valid_from of silver.prg_units (its codes are the TERYT
-                      codes; unit_level kraj, wojewodztwo, powiat, gmina) for Poland and its units, 2027-01-01 for a
-                      region with nuts_relation from_2027, else empty
+    valid_from  date  the official start of the area of today: valid_from of the model prg_units (columns teryt_code,
+                      '0' for Poland, and unit_level kraj, wojewodztwo, powiat, gmina) for Poland and its units,
+                      2027-01-01 for a region with nuts_relation from_2027, else empty
 
 gold.dim_geography_version (warehouse/models/gold/dimensions/dim_geography_version.sql) has one row per area and
 version, made from gold.dim_geography and from its own rows of before:
@@ -50,7 +50,7 @@ from datetime import date
 from ops.proof.cases import Cases
 from ops.proof.product import Product
 from ops.proof.store import Store
-from ops.proof.worlds.dimensions_area_version import BEFORE, TABLE, Versions
+from ops.proof.worlds.dimensions_area_version import BEFORE, Versions
 
 PROVES = ["warehouse/models/gold/poc_dim_geography.sql", "warehouse/macros/rules/dimensions/area_version.sql"]
 
@@ -62,6 +62,7 @@ def main() -> int:
 
         def dated() -> dict[str, date | None]:
             names = ("TERC:0201022", "PL", "TERC:1465011")
+            table.first(versions=False)
             return {row["geography_key"]: row["valid_from"] for row in table.areas if row["geography_key"] in names}
 
         cases.same(
@@ -70,7 +71,6 @@ def main() -> int:
             found=dated,
             expected={"TERC:0201022": BEFORE, "PL": BEFORE, "TERC:1465011": None},
         )
-        store.rows(TABLE) if store.exists(TABLE) else []
     return cases.end()
 
 

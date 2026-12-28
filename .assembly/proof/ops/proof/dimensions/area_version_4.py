@@ -71,7 +71,7 @@ def main() -> int:
         cases.same(
             "S-DIM-029-1",
             "village commune until 2025-12-31, town from 2026-01-01",
-            found=lambda: table.build(**town) or table.shape(AREA),
+            found=lambda: table.first() or table.build(**town) or table.shape(AREA),
             expected="2 rows, no gap, no overlap",
         )
         cases.same("S-DIM-029-1", "the two versions", found=lambda: table.dates(AREA), expected=both)

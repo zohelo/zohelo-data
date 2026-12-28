@@ -93,6 +93,13 @@ def _answers(port: int) -> bool:
         return probe.connect_ex(("127.0.0.1", port)) == 0
 
 
+def _said(printed: str) -> str:
+    """The end of what a program printed. The summary of a build names hundreds of tables in one line; whole, it would
+    push the error out of sight."""
+    lines = [line for line in printed.splitlines() if '"by_status":{}' in line or '"by_status":' not in line]
+    return "\n".join(line[:900] for line in lines)[-3000:]
+
+
 def _run(command: list[str], *, seconds: int = 900) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         command, cwd=ROOT, env=environment(), capture_output=True, text=True, timeout=seconds, check=False
@@ -259,7 +266,7 @@ class Store(AbstractContextManager["Store"]):
         printed = done.stdout + done.stderr
         failed = done.returncode != 0 or re.search(r'"late_tables": ?\[ ?"', printed) is not None
         if failed != fails:
-            raise ProofError(f"the build of {' '.join(models)} ended with {done.returncode}\n{printed[-3000:]}")
+            raise ProofError(f"the build of {' '.join(models)} ended with {done.returncode}\n{_said(printed)}")
         return printed
 
     def program(self, command: list[str], *, fails: bool = False) -> str:
@@ -267,7 +274,7 @@ class Store(AbstractContextManager["Store"]):
         done = _run(command)
         printed = done.stdout + done.stderr
         if (done.returncode != 0) != fails:
-            raise ProofError(f"{' '.join(command[1:])[:200]} ended with {done.returncode}\n{printed[-3000:]}")
+            raise ProofError(f"{' '.join(command[1:])[:200]} ended with {done.returncode}\n{_said(printed)}")
         return printed
 
     def put(self, table: str, rows: Iterable[dict[str, Any]], schema: Any = None) -> None:

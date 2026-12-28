@@ -8078,7 +8078,9 @@
     "ops/runs/find_rules.py",
     "warehouse/macros/rules/cleaning/row_rule.sql",
     "ops/proof/files.py",
-    "ops/proof/models.py"
+    "ops/proof/models.py",
+    "docs/landing.md",
+    "ingestion/common/r2.py"
    ],
    "uses": [
     "tool: python",
@@ -14598,7 +14600,7 @@
    "ticket_id": "FETCH-022",
    "title": "Names and terms of the members of the Sejm are stored (1 of 2)",
    "release": 2,
-   "objective": "The lists of members of terms 9 and 10 are stored under a new name with number, first name, last name, active or not, club, number and name of the constituency, and voivodeship. All other personal fields are still removed before storing. The list stored today stays as it is until its loader has changed.\n\nThis is part 1 of 2. It changes only ingestion/to_landing/sejm/__init__.py, ingestion/to_landing/sejm/members.py. FETCH-050 follows. Only what the check of this issue asks for belongs to it.",
+   "objective": "The lists of members of terms 9 and 10 are stored under a new name with number, first name, last name, active or not, club, number and name of the constituency, and voivodeship. All other personal fields are still removed before storing. The list stored today stays as it is until its loader has changed.\n\nThis is part 1 of 2. It changes only ingestion/to_landing/sejm/__init__.py, ingestion/to_landing/patterns/file_check.py. FETCH-050 follows. Only what the check of this issue asks for belongs to it.",
    "module": "Fetching and original files",
    "feature": "One shared pattern",
    "requirements": [
@@ -14606,15 +14608,15 @@
    ],
    "depends_on": [
     "ACCESS-020",
-    "FETCH-014"
+    "FETCH-014",
+    "FETCH-045"
    ],
    "target_files": [
     "ingestion/to_landing/sejm/__init__.py",
-    "ingestion/to_landing/sejm/members.py",
+    "ingestion/to_landing/patterns/file_check.py",
     "ops/proof/fetching/sejm_members.py"
    ],
    "new_files": [
-    "ingestion/to_landing/sejm/members.py",
     "ops/proof/fetching/sejm_members.py"
    ],
    "read": [
@@ -14654,15 +14656,13 @@
    ],
    "remove": [],
    "divide": [],
-   "started_by": [
-    "ingestion/to_landing/sejm/__init__.py"
-   ]
+   "started_by": []
   },
   {
    "ticket_id": "FETCH-050",
    "title": "Names and terms of the members of the Sejm are stored (2 of 2)",
    "release": 2,
-   "objective": "The lists of members of terms 9 and 10 are stored under a new name with number, first name, last name, active or not, club, number and name of the constituency, and voivodeship. All other personal fields are still removed before storing. The list stored today stays as it is until its loader has changed.\n\nThis is part 2 of 2. It changes only ingestion/to_landing/sejm/__init__.py, ingestion/to_landing/sejm/members.py. FETCH-022 did ingestion/to_landing/sejm/__init__.py, ingestion/to_landing/sejm/members.py. Only what the check of this issue asks for belongs to it.",
+   "objective": "The lists of members of terms 9 and 10 are stored under a new name with number, first name, last name, active or not, club, number and name of the constituency, and voivodeship. All other personal fields are still removed before storing. The list stored today stays as it is until its loader has changed.\n\nThis is part 2 of 2. It changes only ingestion/to_landing/sejm/__init__.py. FETCH-022 did ingestion/to_landing/sejm/__init__.py, ingestion/to_landing/patterns/file_check.py. Only what the check of this issue asks for belongs to it.",
    "module": "Fetching and original files",
    "feature": "One shared pattern",
    "requirements": [
@@ -14675,7 +14675,6 @@
    ],
    "target_files": [
     "ingestion/to_landing/sejm/__init__.py",
-    "ingestion/to_landing/sejm/members.py",
     "ops/proof/fetching/sejm_members_2.py"
    ],
    "new_files": [
@@ -18466,7 +18465,7 @@
    "ticket_id": "OPER-068",
    "title": "A table is made again from original files, four times a year (3 of 3)",
    "release": 2,
-   "objective": "Every three months one source is rebuilt beside the live tables and compared. The time it took is recorded. The copy is made in the temporary store of the proofs, on the machine of the run, and is gone at its end.\n\nThis is part 3 of 3. It changes only ops/runs/rebuild_trial.py. OPER-020 did ops/runs/rebuild_trial.py; OPER-067 did ops/runs/rebuild_trial.py. Only what the check of this issue asks for belongs to it.",
+   "objective": "Every three months one source is rebuilt beside the live tables and compared. The time it took is recorded. The copy is made in the temporary store of the proofs, on the machine of the run, and is gone at its end.\n\nThis is part 3 of 3. It changes only ops/runs/rebuild_trial.py, ops/runs/steps.yaml. OPER-020 did ops/runs/rebuild_trial.py; OPER-067 did ops/runs/rebuild_trial.py. Only what the check of this issue asks for belongs to it.",
    "module": "Operations",
    "feature": "Repair from original files",
    "requirements": [
@@ -18476,10 +18475,12 @@
     "OPER-020",
     "OPER-067",
     "OPER-005",
-    "OPER-002"
+    "OPER-002",
+    "OPER-009"
    ],
    "target_files": [
     "ops/runs/rebuild_trial.py",
+    "ops/runs/steps.yaml",
     "ops/proof/operations/rebuild_trial_3.py"
    ],
    "new_files": [
@@ -23903,7 +23904,7 @@
    "ticket_id": "OPER-069",
    "title": "Calendar of releases for every KPI (2 of 2)",
    "release": 3,
-   "objective": "For every published KPI the calendar holds the planned and the real date of the next release, or says that the publisher announces none. Which KPIs a release brings is read from gold.bridge_release_kpi.\n\nThis is part 2 of 2. It changes only ops/runs/releases.py, ops/runs/steps.yaml. OPER-018 did ops/runs/releases.py, ops/runs/steps.yaml. Only what the check of this issue asks for belongs to it.",
+   "objective": "For every published KPI the calendar holds the planned and the real date of the next release, or says that the publisher announces none. Which KPIs a release brings is read from gold.bridge_release_kpi.\n\nThis is part 2 of 2. It changes only ops/runs/releases.py. OPER-018 did ops/runs/releases.py, ops/runs/steps.yaml. Only what the check of this issue asks for belongs to it.",
    "module": "Operations",
    "feature": "Calendar of releases",
    "requirements": [
@@ -23918,7 +23919,6 @@
    ],
    "target_files": [
     "ops/runs/releases.py",
-    "ops/runs/steps.yaml",
     "ops/proof/operations/releases_2.py"
    ],
    "new_files": [
@@ -24033,7 +24033,7 @@
    "ticket_id": "OPER-070",
    "title": "Time from the release to our value (2 of 2)",
    "release": 3,
-   "objective": "For every published KPI the days from the release of the publisher to our published value are measured. The promise is 8 days for 95 percent.\n\nThis is part 2 of 2. It changes only ops/runs/delay.py. OPER-019 did ops/runs/delay.py. Only what the check of this issue asks for belongs to it.",
+   "objective": "For every published KPI the days from the release of the publisher to our published value are measured. The promise is 8 days for 95 percent.\n\nThis is part 2 of 2. It changes only ops/runs/delay.py, ops/runs/steps.yaml. OPER-019 did ops/runs/delay.py. Only what the check of this issue asks for belongs to it.",
    "module": "Operations",
    "feature": "Facts about every run",
    "requirements": [
@@ -24046,6 +24046,7 @@
    ],
    "target_files": [
     "ops/runs/delay.py",
+    "ops/runs/steps.yaml",
     "ops/proof/operations/delay_2.py"
    ],
    "new_files": [
@@ -35719,7 +35720,7 @@
    "ticket_id": "OPER-071",
    "title": "Everything back within 7 days (2 of 3)",
    "release": 5,
-   "objective": "A step list and a script bring all tables back from the original files. The time is estimated every quarter from the trial of one source. The restore itself is started only by hand; the estimate is a step with \"when: monthly\" that does its work in the first month of a quarter.\n\nThis is part 2 of 3. It changes only ops/runs/all_back.py, ops/runs/steps.yaml. OPER-027 did ops/runs/all_back.py; OPER-072 follows. Only what the check of this issue asks for belongs to it.",
+   "objective": "A step list and a script bring all tables back from the original files. The time is estimated every quarter from the trial of one source. The restore itself is started only by hand; the estimate is a step with \"when: monthly\" that does its work in the first month of a quarter.\n\nThis is part 2 of 3. It changes only ops/runs/all_back.py. OPER-027 did ops/runs/all_back.py; OPER-072 follows. Only what the check of this issue asks for belongs to it.",
    "module": "Operations",
    "feature": "Repair from original files",
    "requirements": [
@@ -35732,7 +35733,6 @@
    ],
    "target_files": [
     "ops/runs/all_back.py",
-    "ops/runs/steps.yaml",
     "ops/proof/operations/all_back_2.py"
    ],
    "new_files": [
@@ -35783,7 +35783,7 @@
    "ticket_id": "OPER-072",
    "title": "Everything back within 7 days (3 of 3)",
    "release": 5,
-   "objective": "A step list and a script bring all tables back from the original files. The time is estimated every quarter from the trial of one source. The restore itself is started only by hand; the estimate is a step with \"when: monthly\" that does its work in the first month of a quarter.\n\nThis is part 3 of 3. It changes only ops/runs/all_back.py, docs/operating.md. OPER-027 did ops/runs/all_back.py; OPER-071 did ops/runs/all_back.py. Only what the check of this issue asks for belongs to it.",
+   "objective": "A step list and a script bring all tables back from the original files. The time is estimated every quarter from the trial of one source. The restore itself is started only by hand; the estimate is a step with \"when: monthly\" that does its work in the first month of a quarter.\n\nThis is part 3 of 3. It changes only ops/runs/all_back.py, ops/runs/steps.yaml, docs/operating.md. OPER-027 did ops/runs/all_back.py; OPER-071 did ops/runs/all_back.py. Only what the check of this issue asks for belongs to it.",
    "module": "Operations",
    "feature": "Repair from original files",
    "requirements": [
@@ -35797,6 +35797,7 @@
    ],
    "target_files": [
     "ops/runs/all_back.py",
+    "ops/runs/steps.yaml",
     "docs/operating.md",
     "ops/proof/operations/all_back_3.py"
    ],
@@ -35923,7 +35924,7 @@
    "ticket_id": "OPER-073",
    "title": "If the product ends (2 of 2)",
    "release": 5,
-   "objective": "A written step list says how to take out all tables and original files in open formats, how to stop every scheduled run and how to end the paid service.\n\nThis is part 2 of 2. It changes only ops/runs/take_out.py, docs/end-of-product.md, ops/runs/steps.yaml. OPER-029 did ops/runs/take_out.py. Only what the check of this issue asks for belongs to it.",
+   "objective": "A written step list says how to take out all tables and original files in open formats, how to stop every scheduled run and how to end the paid service.\n\nThis is part 2 of 2. It changes only ops/runs/take_out.py, docs/end-of-product.md. OPER-029 did ops/runs/take_out.py. Only what the check of this issue asks for belongs to it.",
    "module": "Operations",
    "feature": "Repair from original files",
    "requirements": [
@@ -35936,7 +35937,6 @@
    "target_files": [
     "ops/runs/take_out.py",
     "docs/end-of-product.md",
-    "ops/runs/steps.yaml",
     "ops/proof/operations/take_out_2.py"
    ],
    "new_files": [

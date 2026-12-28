@@ -31,7 +31,7 @@ export const LIST = [
 
 export const pagesOf = (...addresses) => `export const mainPlaces = []; export const pages = ${JSON.stringify(addresses.map((address) => ({ address, name: address, folder: "x" })))};`;
 export const answers = (list) => (path) => path === "/api/catalogue" ? Response.json({ made: "2026-12-27T03:42:00Z", entries: list, steps: [] }) : undefined;
-export const first = once(() => mount({ page: "src/catalogue/search/page.tsx", visit: "/search", answers: answers(LIST), standIns: { "shell/pages.ts": pagesOf("/table/:name", "/source/:name", "/explorer/m/:measure") } }));
+export const first = once(() => mount({ page: "src/catalogue/search/page.tsx", visit: "/search", answers: answers(LIST), extra: { "shell/pages.ts": pagesOf("/table/:name", "/source/:name", "/explorer/m/:measure") } }));
 export const visit = async (more = {}) => (await first()).again(more);
 export const field = ({ page }) => page.getByRole("searchbox", { name: "Find a measure, table or source" });
 export const number = async (screen, words) => {
