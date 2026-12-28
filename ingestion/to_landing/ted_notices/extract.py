@@ -43,6 +43,7 @@ import requests
 from ingestion.common.r2 import archive_key, archived, get_with_backoff, req, s3
 from ingestion.common.report import annotate, step_summary
 from ingestion.to_landing.patterns.bulk_file import USER_AGENT
+from ingestion.to_landing.patterns.pages import read_until_whole
 
 SOURCE = "ted_notices"
 API = "https://api.ted.europa.eu/v3/notices/search"
@@ -185,8 +186,8 @@ def parse(body: bytes, day: date, page: int) -> tuple[int, list[str]]:
     return total, numbers
 
 
-def fetch_day(session: requests.Session, day: date) -> list[bytes]:
-    """Every page of one day, checked together: page sizes, the total, each publication number once."""
+def read_day_once(session: requests.Session, day: date) -> tuple[list[bytes], list[str], int]:
+    """One read of a day from page 1: (pages, publication numbers, total); no pages when a later total differs."""
     first = post(session, request_body(day, 1))
     total, numbers = parse(first, day, 1)
     pages = [first]
@@ -194,13 +195,15 @@ def fetch_day(session: requests.Session, day: date) -> list[bytes]:
         body = post(session, request_body(day, page))
         page_total, page_numbers = parse(body, day, page)
         if page_total != total:
-            raise RuntimeError(f"{day}: total changed between pages ({total} then {page_total})")
+            return [], numbers, total
         pages.append(body)
         numbers += page_numbers
-    if len(numbers) != total or len(set(numbers)) != total:
-        found = f"{len(numbers)} notices ({len(set(numbers))} distinct) on {len(pages)} pages"
-        raise RuntimeError(f"{day}: {found}, total {total}")
-    return pages
+    return pages, numbers, total
+
+
+def fetch_day(session: requests.Session, day: date) -> list[bytes]:
+    """Every page of one day, read again (at most three reads) until each publication number is there once."""
+    return read_until_whole(str(day), lambda: read_day_once(session, day))
 
 
 def put_new(client, bucket: str, key: str, body: bytes, content_type: str) -> None:
