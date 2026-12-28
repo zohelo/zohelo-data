@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Published layer v3: the set that one run writes (PUBL-003)",
+  "type": "object",
+  "required": ["version", "made", "files", "left"],
+  "additionalProperties": false,
+  "properties": {
+    "version": {"const": 3},
+    "made": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"},
+    "files": {"type": "array", "items": {"$ref": "#/$defs/file"}},
+    "left": {"type": "array", "items": {"$ref": "#/$defs/left"}}
+  },
+  "$defs": {
+    "file": {
+      "type": "object",
+      "required": ["file", "name", "bytes", "sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "file": {"type": "string", "minLength": 1},
+        "name": {"type": "string", "minLength": 1},
+        "bytes": {"type": "integer", "minimum": 0},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    },
+    "left": {
+      "type": "object",
+      "required": ["name", "since"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "since": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"}
+      }
+    }
+  }
+}
