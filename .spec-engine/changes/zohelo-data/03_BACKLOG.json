@@ -38769,9 +38769,7 @@
     ".github/workflows/ops.yml",
     "ops/proof/operations/own_jobs.py"
    ],
-   "new_files": [
-    "ops/proof/operations/own_jobs.py"
-   ],
+   "new_files": [],
    "read": [],
    "uses": [
     "tool: python",

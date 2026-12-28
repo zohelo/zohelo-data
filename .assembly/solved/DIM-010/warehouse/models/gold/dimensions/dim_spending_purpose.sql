@@ -1,7 +1,8 @@
 {{ config(alias='dim_spending_purpose', list_file='dimension_lists/spending_purpose.csv') }}
-{# Purpose of spending: one row per code of a version of the list warehouse/dimension_lists/spending_purpose.csv, which comes from the official
-   source, and the four special members (_T, _Z, _U, _X). A code of a publisher that is not in the list belongs to _X.
-   A code whose upper code is not in the same version of the list stops the build before the table is replaced. #}
+{# Purpose of spending: one row per code of a version of the list warehouse/dimension_lists/spending_purpose.csv,
+   which comes from the official source, and the four special members (_T, _Z, _U, _X). A code of a publisher that is
+   not in the list belongs to _X. A code whose upper code is not in the same version of the list stops the build
+   before the table is replaced. #}
 with list as (
     select
         code,
@@ -37,16 +38,16 @@ members as (
     from list
     union all
     select
-        sign,
-        null,
-        null,
-        null,
-        -1,
+        sign as spending_purpose_key,
+        null as code,
+        null as version,
+        null as parent_key,
+        -1 as level,
         name_pl,
         name_en,
-        null,
-        null,
-        true
+        null as valid_from,
+        null as valid_to,
+        true as is_special
     from (
         values
         ('_T', 'Razem', 'Total'),
