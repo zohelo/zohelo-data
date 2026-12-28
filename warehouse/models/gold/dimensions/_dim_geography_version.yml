@@ -1,0 +1,40 @@
+version: 2
+
+models:
+  - name: dim_geography_version
+    description: >-
+      One row per area and version of its status and name, with the date of the official register; a value stays
+      with the area as it was in its period.
+    meta:
+      table_type: conformed_dimension
+      rows_at_most: 212
+      keys:
+        - geography_version_sk
+        - geography_version_key
+    columns:
+      - name: geography_version_sk
+        description: Surrogate key of geography_version_key.
+      - name: geography_version_key
+        description: The area key and the first day of the version, or the special member's name.
+      - name: area_key
+        description: The area; it stays the same when its status changes.
+      - name: geography_key
+        description: The geography key of the area in this version.
+      - name: name
+        description: The name of the area in this version.
+      - name: level_name
+        description: The level of the area in this version.
+      - name: teryt_unit_type
+        description: The TERYT unit type of the area in this version.
+      - name: valid_from
+        description: The first day of the version; empty for a special member.
+      - name: valid_to
+        description: The last day of the version; empty for the open version.
+      - name: start_basis
+        description: Whether the start is official or not official.
+      - name: is_current
+        description: True for the open version and for the special members.
+      - name: is_special
+        description: True for the special members _T, _Z, _X and _U.
+      - name: is_inferred
+        description: True for a row added for a key that a fact holds and the dimension does not.

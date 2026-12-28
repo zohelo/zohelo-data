@@ -21,6 +21,13 @@ woj_makro as ({{ poc_woj_makroregion() }}),
 
 terc as (select * from {{ ref('teryt_terc') }}),
 
+prg_units as (
+    select
+        terc_code,
+        valid_from
+    from {{ ref('prg_units') }}
+),
+
 geo_codes as (
     select
         code,
@@ -440,8 +447,15 @@ select
     t.state_date as teryt_state_date,
     {{ poc_sk('geography', ['m.geography_key']) }} as geography_sk,
     m.level_name = 'special' as is_special,
-    false as is_inferred
+    false as is_inferred,
+    -- the official start of the area of today (silver.prg_units; Poland is the kraj row '0'), 2027-01-01 for a
+    -- region that the register dates from 2027 (nuts_relation from_2027), else empty
+    case
+        when n.relation = 'from_2027' then cast('2027-01-01' as date)
+        else p.valid_from
+    end as valid_from
 from members as m
 left join terc as t on m.terc_code = t.terc_code
 left join nuts_codes as n on m.nuts_code = n.nuts_code and m.geography_key = n.geography_key
+left join prg_units as p on p.terc_code = case when m.geography_key = 'PL' then '0' else m.terc_code end
 qualify row_number() over (partition by m.geography_key order by m.name_en) = 1
