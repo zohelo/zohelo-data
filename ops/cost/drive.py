@@ -6,6 +6,9 @@ holds a pass, a key or an account address."""
 from __future__ import annotations
 
 from collections.abc import Callable, Iterable, Iterator
+from hashlib import sha256
+import re
+import time
 from typing import Any
 
 import requests
@@ -19,6 +22,12 @@ FOLDER_QUERY = f"name = '{FOLDER}' and mimeType = '{FOLDER_KIND}' and trashed = 
 PIECE = 8 * 1024 * 1024
 PAGE = 1000
 TIMEOUT = 60  # seconds
+WAITS = (1, 2, 4, 8, 16)  # seconds before each try again
+RATE_REASONS = ("rateLimitExceeded", "userRateLimitExceeded")
+
+
+class NotEqual(Exception):
+    """The stored file has not the SHA-256 that was worked out while sending it."""
 
 
 def _pieces(chunks: Iterable[bytes]) -> Iterator[bytes]:
@@ -31,6 +40,27 @@ def _pieces(chunks: Iterable[bytes]) -> Iterator[bytes]:
             del held[:PIECE]
     if held:
         yield bytes(held)
+
+
+def _tried_again(answer: requests.Response) -> bool:
+    """True for an answer that asks to be tried again: 429, 5xx, or 403 for a rate limit."""
+    if answer.status_code == 403:
+        return _reason(answer) in RATE_REASONS
+    return answer.status_code == 429 or answer.status_code >= 500
+
+
+def _reason(answer: requests.Response) -> str:
+    """The reason that a refusal gives, such as rateLimitExceeded; "" when the answer gives none."""
+    try:
+        return str(answer.json()["error"]["errors"][0]["reason"])
+    except (ValueError, KeyError, IndexError, TypeError):
+        return ""
+
+
+def _reached(answer: requests.Response) -> int:
+    """The byte after the last one the upload holds, as a status answer names it; 0 when it names none."""
+    span = re.fullmatch(r"bytes=0-(\d+)", answer.headers.get("Range", ""))
+    return int(span[1]) + 1 if span else 0
 
 
 class Drive:
@@ -83,8 +113,8 @@ class Drive:
             params = {**params, "pageToken": page["nextPageToken"]}
 
     def put(self, name: str, chunks: Iterable[bytes], size: int) -> str:
-        """Sends a file of this size; the chunks may have any length. The id of the file. No more than PIECE and one
-        chunk are held in memory."""
+        """Sends a file of this size; the chunks may have any length. The id of the file, if its SHA-256 is the same.
+        Else NotEqual. No more than PIECE and one chunk are held in memory."""
         folder = self._folder_for_put()
         start = self._ask(
             "POST",
@@ -94,16 +124,16 @@ class Drive:
         )
         place = start.headers["Location"]
         answer = start
+        digest = sha256()
         sent = 0
         for piece in _pieces(chunks):
-            answer = self._ask(
-                "PUT",
-                place,
-                data=piece,
-                headers={"Content-Range": f"bytes {sent}-{sent + len(piece) - 1}/{size}"},
-            )
+            digest.update(piece)
+            answer = self._piece(place, piece, sent, size)
             sent += len(piece)
-        return str(answer.json()["id"])
+        stored = answer.json()
+        if stored["sha256Checksum"] != digest.hexdigest():
+            raise NotEqual(f"{name}: the stored file differs from the one sent")
+        return str(stored["id"])
 
     def read(self, id: str, start: int, size: int) -> bytes:
         """This part of a file."""
@@ -142,15 +172,41 @@ class Drive:
         return folder
 
     def _ask(self, method: str, address: str, **asked: Any) -> requests.Response:
-        """One request with the pass; after an answer 401 a new pass is made and the request is sent once more."""
+        """One request with the pass; an answer that is refused raises requests.HTTPError."""
+        answer = self._request(method, address, **asked)
+        answer.raise_for_status()
+        return answer
+
+    def _request(self, method: str, address: str, **asked: Any) -> requests.Response:
+        """The answer to one request with the pass; after an answer 401 a new pass is made and sent once more."""
         if self._pass is None:
             self._pass = self._new_pass()
         answer = self._call(method, address, **asked)
         if answer.status_code == 401:
             self._pass = self._new_pass()
             answer = self._call(method, address, **asked)
+        return answer
+
+    def _piece(self, place: str, piece: bytes, begin: int, size: int) -> requests.Response:
+        """Sends one piece that begins at byte begin. After a refusal that asks to be tried again it waits, asks
+        where the upload stands and goes on from that byte; the answer of the piece that ends the file is returned."""
+        at = begin
+        refusals = 0
+        answer = self._send_part(place, piece, at, size)
+        while _tried_again(answer) and refusals < len(WAITS):
+            time.sleep(WAITS[refusals])
+            refusals += 1
+            answer = self._request("PUT", place, headers={"Content-Range": f"bytes */{size}"})
+            if answer.status_code == 308:
+                at = _reached(answer)
+                answer = self._send_part(place, piece[at - begin :], at, size)
         answer.raise_for_status()
         return answer
+
+    def _send_part(self, place: str, part: bytes, at: int, size: int) -> requests.Response:
+        """The bytes of a piece from byte at on, sent as one request of the upload."""
+        span = f"bytes {at}-{at + len(part) - 1}/{size}"
+        return self._request("PUT", place, data=part, headers={"Content-Range": span})
 
     def _call(self, method: str, address: str, **asked: Any) -> requests.Response:
         """The request itself, with the pass in its header."""
