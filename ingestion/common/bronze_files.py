@@ -115,8 +115,35 @@ def retry(operation, label: str):
             time.sleep(RETRY_DELAYS[attempt])
 
 
+def differs(names: list[str], wanted: list[str]) -> int | None:
+    """Index of the first column where a table and its loader differ; None when they agree."""
+    for i in range(max(len(names), len(wanted))):
+        if i >= len(names) or i >= len(wanted) or names[i] != wanted[i]:
+            return i
+    return None
+
+
+def mismatch(table_id: tuple[str, str], names: list[str], wanted: list[str], position: int) -> str:
+    """The message of a table that differs from its loader at this column."""
+    have = names[position] if position < len(names) else "nothing"
+    want = wanted[position] if position < len(wanted) else "nothing"
+    return f"{'.'.join(table_id)} schema differs from the decoder: column {position + 1} is {have}, not {want}"
+
+
+def add_trailing_columns(cat: Any, table_id: tuple[str, str], columns: list[tuple[str, str]]) -> Any:
+    """Add columns missing at the end of a table: a schema change without data; old rows are empty there."""
+    table = cat.load_table(table_id)
+    with table.transaction() as tx, tx.update_schema() as update:
+        for name, kind in columns:
+            update.add_column(name, TYPES[kind], required=False)
+    table = cat.load_table(table_id)
+    with table.transaction() as tx:
+        tx.set_properties(**{"schema.name-mapping.default": table.schema().name_mapping.model_dump_json()})
+    return cat.load_table(table_id)
+
+
 def ensure_table(cat, table_id: tuple[str, str], columns: list[tuple[str, str]], partition: str):
-    """Load the table, creating it (all columns optional, identity partition) if absent."""
+    """Load the table, creating it if absent; a loader's new trailing columns are added to it."""
     try:
         table = cat.load_table(table_id)
     except NoSuchTableError:
@@ -133,9 +160,13 @@ def ensure_table(cat, table_id: tuple[str, str], columns: list[tuple[str, str]],
         with table.transaction() as tx:
             tx.set_properties(**{"schema.name-mapping.default": table.schema().name_mapping.model_dump_json()})
         table = cat.load_table(table_id)
-    if [f.name for f in table.schema().fields] != [name for name, _ in columns]:
-        raise RuntimeError(f"{'.'.join(table_id)} schema differs from the decoder")
-    return table
+    names, wanted = [f.name for f in table.schema().fields], [name for name, _ in columns]
+    position = differs(names, wanted)
+    if position is None:
+        return table
+    if position != len(names):
+        raise RuntimeError(mismatch(table_id, names, wanted, position))
+    return add_trailing_columns(cat, table_id, columns[position:])
 
 
 def rejected_table(cat, table_id: tuple[str, str], entity_column: str = "entity"):
