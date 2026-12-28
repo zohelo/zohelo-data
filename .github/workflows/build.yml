@@ -14,9 +14,9 @@ concurrency:
 jobs:
   round1:
     name: Round 1
-    uses: rutkala/spec-engine-template/.github/workflows/round.yml@1826d55c8e5ce7b7e9a4673d958527bece398864  # version of the line
+    uses: rutkala/spec-engine-template/.github/workflows/round.yml@8efd4fbe938dd3c289e65519ae3f85581c725a17  # version of the line
     with:
-      line-ref: 1826d55c8e5ce7b7e9a4673d958527bece398864
+      line-ref: 8efd4fbe938dd3c289e65519ae3f85581c725a17
       app-client-id: ${{ vars.ORG_BOT_CLIENT_ID }}
       round: '01'
       issues: '3951 3945 3942 4016 4395 3937 3933 4359 4374 3948 4012 4373 3927 4056 3983 3971 4173 3962 3928 4368 3930 4369 3978 4370 4397 3940 3969 3970 4029 3955 3964 3976 4003 3943 4371 4020 4360 3934 4013 4014 4226 3994 3974 3938 3929 3931 3946 4161 3949 3963 3967 3979 4004 3956 3957 4372 4021 3982 4015 4023 4111 4362 4200 4162 4199 4202 3999 3936 3972 3959 4068 3985 4073 3984 4049 4022 3958 3980 4099 4032 4380 3952 4024 4385 4378 4163 4208 4209 4201 4069 4000 3990 4075 4396 3995 3989 4081 3981 4036 4053 4091 4034 4033 4179 4155 4067 4025 3953 4157 4158 4159 4363 4386 3986 4050 3987 4247 4074 4071 3991 4042 3992 4048 4039 4153 4047 4112 3965 4103 4005 4185 4186 4187 4188 4189 4190 4174 4037 3996 4134 4035 4110 4156 4197 4026 3954 4151 4030 4076 4041 4045 4046 4077 4154 4040 4398 4072 4070 4057 4078 4008 4104 4165 4166 4175 4038 4402 3997 3966 4137 4167 4168 4177 4178 4211 4213 3988 3975 4198 3973 4383 4382 4028 4092 4043 4082 4044 4399 4160 4169 4145 4172 4084 4203 4009 4206 4058 4105 4019 4136 4176 4212 3998 4027 4152 4367 4366 4365 4364 4210 4093 4095 4051 4083 4060 4400 4164 4170 4204 4085 4010 4194 4059 4394 4381 4096 4055 4401 4180 4183 4184 4171 4094 4052 4387 4017 4108 4391 4392 4375 4116 4061 4181 4182 4106 4113 4109 4054 4018 4379 4097 4117 4062 4195 4191 4192 4193 4218 4388 4376 4377 4120 4119 4079 4196 4064 4098 4086 4087 4088 4090 4121 4100 4389 4065 4205 4089 4080 4107 4063 4384 4135 4122 4101 4118 4102 4390 4066 4123 4138 4114 4115 4124 4127 4128 4139 4207 4125 4126 4131 4140 4129 4141 4130 4143 4132 4133 4142 4146 4144 4147 4148 4149 4150'
@@ -29,9 +29,9 @@ jobs:
     name: Round 2
     needs: round1
     if: ${{ !cancelled() && needs.round1.result == 'success' && needs.round1.outputs.left != '' }}
-    uses: rutkala/spec-engine-template/.github/workflows/round.yml@1826d55c8e5ce7b7e9a4673d958527bece398864  # version of the line
+    uses: rutkala/spec-engine-template/.github/workflows/round.yml@8efd4fbe938dd3c289e65519ae3f85581c725a17  # version of the line
     with:
-      line-ref: 1826d55c8e5ce7b7e9a4673d958527bece398864
+      line-ref: 8efd4fbe938dd3c289e65519ae3f85581c725a17
       app-client-id: ${{ vars.ORG_BOT_CLIENT_ID }}
       round: '02'
       issues: '${{ needs.round1.outputs.left }}'
@@ -44,9 +44,9 @@ jobs:
     name: Round 3
     needs: round2
     if: ${{ !cancelled() && needs.round2.result == 'success' && needs.round2.outputs.left != '' }}
-    uses: rutkala/spec-engine-template/.github/workflows/round.yml@1826d55c8e5ce7b7e9a4673d958527bece398864  # version of the line
+    uses: rutkala/spec-engine-template/.github/workflows/round.yml@8efd4fbe938dd3c289e65519ae3f85581c725a17  # version of the line
     with:
-      line-ref: 1826d55c8e5ce7b7e9a4673d958527bece398864
+      line-ref: 8efd4fbe938dd3c289e65519ae3f85581c725a17
       app-client-id: ${{ vars.ORG_BOT_CLIENT_ID }}
       round: '03'
       issues: '${{ needs.round2.outputs.left }}'
@@ -59,9 +59,9 @@ jobs:
     name: Round 4
     needs: round3
     if: ${{ !cancelled() && needs.round3.result == 'success' && needs.round3.outputs.left != '' }}
-    uses: rutkala/spec-engine-template/.github/workflows/round.yml@1826d55c8e5ce7b7e9a4673d958527bece398864  # version of the line
+    uses: rutkala/spec-engine-template/.github/workflows/round.yml@8efd4fbe938dd3c289e65519ae3f85581c725a17  # version of the line
     with:
-      line-ref: 1826d55c8e5ce7b7e9a4673d958527bece398864
+      line-ref: 8efd4fbe938dd3c289e65519ae3f85581c725a17
       app-client-id: ${{ vars.ORG_BOT_CLIENT_ID }}
       round: '04'
       issues: '${{ needs.round3.outputs.left }}'
@@ -74,9 +74,9 @@ jobs:
     name: Round 5
     needs: round4
     if: ${{ !cancelled() && needs.round4.result == 'success' && needs.round4.outputs.left != '' }}
-    uses: rutkala/spec-engine-template/.github/workflows/round.yml@1826d55c8e5ce7b7e9a4673d958527bece398864  # version of the line
+    uses: rutkala/spec-engine-template/.github/workflows/round.yml@8efd4fbe938dd3c289e65519ae3f85581c725a17  # version of the line
     with:
-      line-ref: 1826d55c8e5ce7b7e9a4673d958527bece398864
+      line-ref: 8efd4fbe938dd3c289e65519ae3f85581c725a17
       app-client-id: ${{ vars.ORG_BOT_CLIENT_ID }}
       round: '05'
       issues: '${{ needs.round4.outputs.left }}'
@@ -89,9 +89,9 @@ jobs:
     name: Round 6
     needs: round5
     if: ${{ !cancelled() && needs.round5.result == 'success' && needs.round5.outputs.left != '' }}
-    uses: rutkala/spec-engine-template/.github/workflows/round.yml@1826d55c8e5ce7b7e9a4673d958527bece398864  # version of the line
+    uses: rutkala/spec-engine-template/.github/workflows/round.yml@8efd4fbe938dd3c289e65519ae3f85581c725a17  # version of the line
     with:
-      line-ref: 1826d55c8e5ce7b7e9a4673d958527bece398864
+      line-ref: 8efd4fbe938dd3c289e65519ae3f85581c725a17
       app-client-id: ${{ vars.ORG_BOT_CLIENT_ID }}
       round: '06'
       issues: '${{ needs.round5.outputs.left }}'
@@ -104,9 +104,9 @@ jobs:
     name: Round 7
     needs: round6
     if: ${{ !cancelled() && needs.round6.result == 'success' && needs.round6.outputs.left != '' }}
-    uses: rutkala/spec-engine-template/.github/workflows/round.yml@1826d55c8e5ce7b7e9a4673d958527bece398864  # version of the line
+    uses: rutkala/spec-engine-template/.github/workflows/round.yml@8efd4fbe938dd3c289e65519ae3f85581c725a17  # version of the line
     with:
-      line-ref: 1826d55c8e5ce7b7e9a4673d958527bece398864
+      line-ref: 8efd4fbe938dd3c289e65519ae3f85581c725a17
       app-client-id: ${{ vars.ORG_BOT_CLIENT_ID }}
       round: '07'
       issues: '${{ needs.round6.outputs.left }}'
@@ -119,9 +119,9 @@ jobs:
     name: Round 8
     needs: round7
     if: ${{ !cancelled() && needs.round7.result == 'success' && needs.round7.outputs.left != '' }}
-    uses: rutkala/spec-engine-template/.github/workflows/round.yml@1826d55c8e5ce7b7e9a4673d958527bece398864  # version of the line
+    uses: rutkala/spec-engine-template/.github/workflows/round.yml@8efd4fbe938dd3c289e65519ae3f85581c725a17  # version of the line
     with:
-      line-ref: 1826d55c8e5ce7b7e9a4673d958527bece398864
+      line-ref: 8efd4fbe938dd3c289e65519ae3f85581c725a17
       app-client-id: ${{ vars.ORG_BOT_CLIENT_ID }}
       round: '08'
       issues: '${{ needs.round7.outputs.left }}'
@@ -134,9 +134,9 @@ jobs:
     name: Round 9
     needs: round8
     if: ${{ !cancelled() && needs.round8.result == 'success' && needs.round8.outputs.left != '' }}
-    uses: rutkala/spec-engine-template/.github/workflows/round.yml@1826d55c8e5ce7b7e9a4673d958527bece398864  # version of the line
+    uses: rutkala/spec-engine-template/.github/workflows/round.yml@8efd4fbe938dd3c289e65519ae3f85581c725a17  # version of the line
     with:
-      line-ref: 1826d55c8e5ce7b7e9a4673d958527bece398864
+      line-ref: 8efd4fbe938dd3c289e65519ae3f85581c725a17
       app-client-id: ${{ vars.ORG_BOT_CLIENT_ID }}
       round: '09'
       issues: '${{ needs.round8.outputs.left }}'
@@ -149,9 +149,9 @@ jobs:
     name: Round 10
     needs: round9
     if: ${{ !cancelled() && needs.round9.result == 'success' && needs.round9.outputs.left != '' }}
-    uses: rutkala/spec-engine-template/.github/workflows/round.yml@1826d55c8e5ce7b7e9a4673d958527bece398864  # version of the line
+    uses: rutkala/spec-engine-template/.github/workflows/round.yml@8efd4fbe938dd3c289e65519ae3f85581c725a17  # version of the line
     with:
-      line-ref: 1826d55c8e5ce7b7e9a4673d958527bece398864
+      line-ref: 8efd4fbe938dd3c289e65519ae3f85581c725a17
       app-client-id: ${{ vars.ORG_BOT_CLIENT_ID }}
       round: '10'
       issues: '${{ needs.round9.outputs.left }}'
@@ -164,9 +164,9 @@ jobs:
     name: Round 11
     needs: round10
     if: ${{ !cancelled() && needs.round10.result == 'success' && needs.round10.outputs.left != '' }}
-    uses: rutkala/spec-engine-template/.github/workflows/round.yml@1826d55c8e5ce7b7e9a4673d958527bece398864  # version of the line
+    uses: rutkala/spec-engine-template/.github/workflows/round.yml@8efd4fbe938dd3c289e65519ae3f85581c725a17  # version of the line
     with:
-      line-ref: 1826d55c8e5ce7b7e9a4673d958527bece398864
+      line-ref: 8efd4fbe938dd3c289e65519ae3f85581c725a17
       app-client-id: ${{ vars.ORG_BOT_CLIENT_ID }}
       round: '11'
       issues: '${{ needs.round10.outputs.left }}'
@@ -178,9 +178,9 @@ jobs:
     name: Round 12
     needs: round11
     if: ${{ !cancelled() && needs.round11.result == 'success' && needs.round11.outputs.left != '' }}
-    uses: rutkala/spec-engine-template/.github/workflows/round.yml@1826d55c8e5ce7b7e9a4673d958527bece398864  # version of the line
+    uses: rutkala/spec-engine-template/.github/workflows/round.yml@8efd4fbe938dd3c289e65519ae3f85581c725a17  # version of the line
     with:
-      line-ref: 1826d55c8e5ce7b7e9a4673d958527bece398864
+      line-ref: 8efd4fbe938dd3c289e65519ae3f85581c725a17
       app-client-id: ${{ vars.ORG_BOT_CLIENT_ID }}
       round: '12'
       issues: '${{ needs.round11.outputs.left }}'
@@ -192,9 +192,9 @@ jobs:
     name: Round 13
     needs: round12
     if: ${{ !cancelled() && needs.round12.result == 'success' && needs.round12.outputs.left != '' }}
-    uses: rutkala/spec-engine-template/.github/workflows/round.yml@1826d55c8e5ce7b7e9a4673d958527bece398864  # version of the line
+    uses: rutkala/spec-engine-template/.github/workflows/round.yml@8efd4fbe938dd3c289e65519ae3f85581c725a17  # version of the line
     with:
-      line-ref: 1826d55c8e5ce7b7e9a4673d958527bece398864
+      line-ref: 8efd4fbe938dd3c289e65519ae3f85581c725a17
       app-client-id: ${{ vars.ORG_BOT_CLIENT_ID }}
       round: '13'
       issues: '${{ needs.round12.outputs.left }}'
@@ -206,9 +206,9 @@ jobs:
     name: Every issue is closed
     needs: [round1, round2, round3, round4, round5, round6, round7, round8, round9, round10, round11, round12, round13]
     if: ${{ !cancelled() }}
-    uses: rutkala/spec-engine-template/.github/workflows/round-end.yml@1826d55c8e5ce7b7e9a4673d958527bece398864  # version of the line
+    uses: rutkala/spec-engine-template/.github/workflows/round-end.yml@8efd4fbe938dd3c289e65519ae3f85581c725a17  # version of the line
     with:
-      line-ref: 1826d55c8e5ce7b7e9a4673d958527bece398864
+      line-ref: 8efd4fbe938dd3c289e65519ae3f85581c725a17
       app-client-id: ${{ vars.ORG_BOT_CLIENT_ID }}
       issues: '3951 3945 3942 4016 4395 3937 3933 4359 4374 3948 4012 4373 3927 4056 3983 3971 4173 3962 3928 4368 3930 4369 3978 4370 4397 3940 3969 3970 4029 3955 3964 3976 4003 3943 4371 4020 4360 3934 4013 4014 4226 3994 3974 3938 3929 3931 3946 4161 3949 3963 3967 3979 4004 3956 3957 4372 4021 3982 4015 4023 4111 4362 4200 4162 4199 4202 3999 3936 3972 3959 4068 3985 4073 3984 4049 4022 3958 3980 4099 4032 4380 3952 4024 4385 4378 4163 4208 4209 4201 4069 4000 3990 4075 4396 3995 3989 4081 3981 4036 4053 4091 4034 4033 4179 4155 4067 4025 3953 4157 4158 4159 4363 4386 3986 4050 3987 4247 4074 4071 3991 4042 3992 4048 4039 4153 4047 4112 3965 4103 4005 4185 4186 4187 4188 4189 4190 4174 4037 3996 4134 4035 4110 4156 4197 4026 3954 4151 4030 4076 4041 4045 4046 4077 4154 4040 4398 4072 4070 4057 4078 4008 4104 4165 4166 4175 4038 4402 3997 3966 4137 4167 4168 4177 4178 4211 4213 3988 3975 4198 3973 4383 4382 4028 4092 4043 4082 4044 4399 4160 4169 4145 4172 4084 4203 4009 4206 4058 4105 4019 4136 4176 4212 3998 4027 4152 4367 4366 4365 4364 4210 4093 4095 4051 4083 4060 4400 4164 4170 4204 4085 4010 4194 4059 4394 4381 4096 4055 4401 4180 4183 4184 4171 4094 4052 4387 4017 4108 4391 4392 4375 4116 4061 4181 4182 4106 4113 4109 4054 4018 4379 4097 4117 4062 4195 4191 4192 4193 4218 4388 4376 4377 4120 4119 4079 4196 4064 4098 4086 4087 4088 4090 4121 4100 4389 4065 4205 4089 4080 4107 4063 4384 4135 4122 4101 4118 4102 4390 4066 4123 4138 4114 4115 4124 4127 4128 4139 4207 4125 4126 4131 4140 4129 4141 4130 4143 4132 4133 4142 4146 4144 4147 4148 4149 4150'
     secrets:
