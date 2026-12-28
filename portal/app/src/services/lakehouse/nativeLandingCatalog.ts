@@ -17,7 +17,7 @@ import {
   NativeMetadataUrlTooLongError,
   type LakehouseEntry,
 } from "./api";
-import { DownloadBudget, sha256Hex } from "./releaseCatalog";
+import { DownloadBudget, sha256Hex } from "./downloadLimit";
 
 export const NATIVE_FOLDER_MIME = FOLDER_MIME_TYPE;
 export const NATIVE_PREVIEW_LIMIT_BYTES = 8 * 1024 * 1024;
