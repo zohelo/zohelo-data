@@ -26,18 +26,10 @@
       }
     },
     "design": {
-      "seal": "0b5c1bf52dc1ae8f6b4bbfc46ffa8dba3e9beeb96bc7c377ba0cbdb394ae6ad3",
+      "seal": "7428e948d8760ab1f74f6ff5ab785b693f81dacbe58f7073a3f38123499c8b60",
       "approval": {
         "words": "Then remove my answer requests. I would answer yesr or tecommended, so it doesnt make sanse to ask me.",
         "link": "https://claude.ai/code/project/chan_01EeepAbybjno9DsptJWdutu?thread=cmsg_01EeepAbybjno9DsptJWdutuNmntT7dequnL3NS3bsPWdh",
-        "date": "2026-12-27"
-      }
-    },
-    "backlog": {
-      "seal": "f14a470d678e0edd34bf726f8ec6fc2dd40a977873f8c969f35a7e1c50bf805b",
-      "approval": {
-        "words": "Agree. Bablog, assrmbly line, execution plan, tests are developed by claude",
-        "link": "https://claude.ai/code/project/chan_01EeepAbybjno9DsptJWdutu?thread=cmsg_01EeepAbybjno9DsptJWdutu8ngUjkfUoTJ7vQSVqEGDnV",
         "date": "2026-12-27"
       }
     }
