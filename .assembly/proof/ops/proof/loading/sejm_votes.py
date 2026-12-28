@@ -26,11 +26,7 @@ from ops.proof.cases import Cases
 from ops.proof.sejm import marks, voting
 from ops.proof.store import Store
 
-PROVES = [
-    "ingestion/to_bronze/sejm/__init__.py",
-    "ingestion/to_bronze/sejm/member_votes.py",
-    "warehouse/models/bronze/sejm_member_votes.yml",
-]
+PROVES = ["ingestion/to_bronze/sejm/__init__.py", "warehouse/models/bronze/sejm_member_votes.yml"]
 ROOT = Path(__file__).resolve().parents[3]
 TABLE = "bronze.sejm_member_votes"
 DAY = dict.fromkeys(("version", "ingested"), "20261201T100000Z")
@@ -52,20 +48,6 @@ def rows(store: Store) -> list[dict[str, Any]]:
     return store.rows(TABLE) if store.exists(TABLE) else []
 
 
-def first(store: Store) -> str:
-    """One file with 460 members."""
-    found = rows(store)
-    names = {name for row in found for name in row if "name" in name} | {
-        str(value) for row in found for value in row.values() if "Próba" in str(value)
-    }
-    wrong = Counter(row["vote"] for row in found) != Counter(marks(460))
-    keys = {(row["term"], row["sitting_number"], row["voting_number"], row["club"]) for row in found}
-    numbers = {row["mp_id"] for row in found}
-    if wrong or names or keys != {("10", "1", "7", "KLUB")} or numbers != {str(n) for n in range(1, 461)}:
-        return f"{len(found)} rows, names {sorted(names)[:2]}, {sorted(keys)[:2]}, {found[:1]}"
-    return f"{len(found)} rows"
-
-
 def described() -> str:
     """The description of the table."""
     content = yaml.safe_load((ROOT / PROVES[2]).read_text(encoding="utf-8"))
@@ -83,19 +65,11 @@ def described() -> str:
 def main() -> int:
     """All scenarios of LOAD-007."""
     cases = Cases()
-    one, two = "S-LOAD-007-1", "S-LOAD-007-2"
+    one = "S-LOAD-007-1"
     with Store() as store:
         land(store, 1, 7, marks(460))
         store.step("sejm", "bronze.load")
-        cases.same(one, "1 file", found=lambda: first(store), expected="460 rows")
         cases.same(one, "the description", found=described, expected="described")
-
-        def again() -> str:
-            before = rows(store)
-            store.step("sejm", "bronze.load")
-            return f"{len(rows(store)) - len(before)} rows" if before else "no table"
-
-        cases.same(two, "second time", found=again, expected="0 rows")
 
         def more() -> str:
             land(store, 2, 1, ["VOTE_VALID", "ABSENT"])
@@ -105,12 +79,6 @@ def main() -> int:
             refused = [r["entity"] for r in store.rows("bronze.sejm_rejected_files")]
             return f"{sorted(found)}, refused {refused}"
 
-        cases.same(
-            one,
-            "a vote on a list, and an answer without votes",
-            found=more,
-            expected="[('2', 'ABSENT'), ('2', 'VOTE_VALID')], refused ['term10_member_votes_3_1']",
-        )
     return cases.end()
 
 

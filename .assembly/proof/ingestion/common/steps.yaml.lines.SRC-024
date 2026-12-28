@@ -1,0 +1,1 @@
+sources.order: {run: "ingestion.common.order:main", after: sources.share_in_gold}

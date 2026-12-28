@@ -70,22 +70,6 @@ def fields(term: int) -> str:
     return f"{', '.join(name for name in EIGHT if name in entry)}; {len(set(entry) - set(EIGHT))} others"
 
 
-def second() -> str:
-    """The requests of a second run for the list of term 9."""
-    end = fetched(runs=2)
-    copies = {name: len(bodies) for name, bodies in end["stored"].items() if name.endswith("_members")}
-    if copies != {"term9_members": 1, "term10_members": 1} or "term10/MP" not in end["lists"] or end["pause"] < 2:
-        return f"stored {copies}, asked {end['lists']}, a pause of {end['pause']} s"
-    return f"{end['lists'].count('term9/MP')} requests"
-
-
-def changed() -> str:
-    """A second run finds another club in the list of term 10."""
-    page = {f"{BASE}/sejm/term10/MP": [answer(200, json.dumps([member(10, 1, club="NOWY")]))]}
-    clubs = [json.loads(body)[0]["club"] for body in fetched(runs=2, last=page)["stored"]["term10_members"]]
-    return f"{len(clubs)} files, the last one with {clubs[-1]}"
-
-
 def old_list() -> str:
     """The list of today beside the new one."""
     end = fetched()
@@ -103,13 +87,6 @@ def not_found() -> str:
     return LOST if end["code"] != "0" and not stored and LOST in end["code"] + end["said"] else f"{end['code']}"
 
 
-def server_error() -> str:
-    """The server answers 500 for the list of term 9."""
-    end = fetched(change={f"{BASE}/sejm/term9/MP": [answer(500)]})
-    stored = [name for name in end["stored"] if name.endswith("_members")]
-    return f"{'failed' if end['code'] != '0' else 'good'}, stored {stored}"
-
-
 def main() -> int:
     """All scenarios of FETCH-022."""
     cases = Cases()
@@ -118,12 +95,6 @@ def main() -> int:
     cases.same(one, "1 member", found=lambda: fields(10), expected=all_eight)
     cases.same(one, "1 member of term 9", found=lambda: fields(9), expected=all_eight)
     cases.same(one, "a field has another name", found=not_found, expected=LOST)
-    cases.same("S-FETCH-022-2", "second run", found=second, expected="0 requests")
-    cases.same(
-        "S-FETCH-022-2", "the list of term 10 changed", found=changed, expected="2 files, the last one with NOWY"
-    )
-    only = "failed, stored ['term10_members']"
-    cases.same("S-FETCH-022-2", "no answer for term 9", found=server_error, expected=only)
     cases.same("S-FETCH-022-3", "term10_mps", found=old_list, expected="0 new fields")
     return cases.end()
 

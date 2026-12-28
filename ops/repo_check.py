@@ -61,6 +61,7 @@ ROOT_ALLOWED = {
     ".gitignore",
     ".gitleaks.toml",
     ".gitattributes",
+    ".sqlfluffignore",
     ".python-version",
     ".node-version",
 }
@@ -75,6 +76,7 @@ WORKFLOWS = [
     "line-stop.yml",
     "line.yml",
     "ops.yml",
+    "picture.yml",
     "pipeline.yml",
 ]
 
@@ -121,6 +123,7 @@ SAMPLE_SUFFIXES = {".csv", ".tsv", ".zip", ".gz", ".xls", ".xlsx"}
 NOTEBOOKS = ("docs/research-kit/start.ipynb", ".assembly/proof/docs/research-kit/start.ipynb")
 
 MAX_BYTES = 1_000_000
+MAX_BYTES_BACKLOG = 5_000_000  # one file holds every issue of the product, and each is as small as possible
 
 USES_LINE = re.compile(r"^\s*-?\s*uses:")
 
@@ -162,8 +165,9 @@ def repository(files: list[Path]) -> list[str]:
         if not (ROOT / f).exists():  # deleted locally, not yet committed
             continue
         size = (ROOT / f).stat().st_size
-        if size > MAX_BYTES:
-            problems.append(f"{f}: {size:,} bytes is above 1 MB")
+        limit = MAX_BYTES_BACKLOG if f.name == "03_BACKLOG.json" else MAX_BYTES
+        if size > limit:
+            problems.append(f"{f}: {size:,} bytes is above {limit // MAX_BYTES} MB")
         if size == 0 and f.name != "__init__.py":
             problems.append(f"{f}: empty file")
         suffix, path = f.suffix.lower(), f.as_posix()
@@ -1548,6 +1552,8 @@ def gold_shape_violations(
     for row in read_csv(FACT_PARTS):
         parts.setdefault(row.get("subject_area") or "", {})[row.get("part") or ""] = row
     conformed = set(spec.get("conformed_dimensions") or [])
+    # models of 10 Dec with a name of no type: one that gets its name by an alias need not declare its type as well
+    renamed = set((spec.get("grandfathered") or {}).get("untyped") or [])
     family = set(spec.get("per_block_tables") or []) | set(spec.get("transitional_per_block_tables") or [])
     official = re.compile("|".join(f"(?:{pattern})" for pattern in identifiers) or r"(?!)")
     found: dict[str, set[str]] = {
@@ -1587,25 +1593,33 @@ def gold_shape_violations(
                 stem = name.removesuffix(f"_{source}")
                 if stem != name and any(f"{stem}_{other}" in models for other in sources - {source}):
                     found["per_source_copies"].add(name)
+        kind, said = table_type(alias or name, conformed, sources), metas.get(name, {}).get("table_type")
+        if kind is None and said == "report":  # counts about the tables, beside the four types (DIM-008)
+            continue
         entity = not NOT_ENTITY.search(name) and not NOT_ENTITY_FOLDERS & set(f.parts)
         if entity and not any(official.fullmatch(column) for column in columns.get(name, ())):
             found["entity_tables_without_identifier"].add(name)
         # D55: the table (alias, else file name) is of one type, and the file name drops the retired prefix poc_
-        kind = table_type(alias or name, conformed, sources)
         if kind is None or name.startswith("poc_"):
             found["untyped"].add(name)
-        elif kind != "fact" and metas.get(name, {}).get("table_type") != kind:  # facts: rule subject_facts
+        elif kind != "fact" and said != kind and (said is not None or name not in renamed):  # facts: subject_facts
             found["table_type"].add(name)
-            details[name] = f"declare meta table_type {kind!r}, not {metas.get(name, {}).get('table_type')!r}"
+            details[name] = f"declare meta table_type {kind!r}, not {said!r}"
     # D55: a source's `gold:` list names gold.* tables of a type, its own per-block family or a models/gold model
     # (whose name the rules above check)
     from warehouse import declared
 
     words = sorted(frequencies.values(), key=len, reverse=True)
+    written = set(declared.gold())  # a name that no program writes any more has no effect (OPER-032)
     for source, config in sorted(declared.sources().items()):
         for entry in config.get("gold") or []:
             table = str(entry).removeprefix("gold.")
-            if table == str(entry) or table in tables or table in {f"{source}_{t}" for t in family}:
+            if (
+                str(entry) not in written
+                or table == str(entry)
+                or table in tables
+                or table in {f"{source}_{t}" for t in family}
+            ):
                 continue
             kind = table_type(table, conformed, sources)
             if kind == "fact" and not fact_name(table, subjects, parts, words):

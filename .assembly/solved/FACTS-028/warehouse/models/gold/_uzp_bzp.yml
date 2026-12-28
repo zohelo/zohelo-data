@@ -1,0 +1,17 @@
+version: 2
+models:
+  - name: poc_build_uzp_bzp
+    description: >-
+      Build stage — BZP contract and result notices by publication month (complete months only), Poland and the
+      voivodeship of the contracting authority: uzp_bzp:notices:notices (notices, breakdown notice_type with _T)
+      and uzp_bzp:notices:<currency>:contract_value (sum of the contract values reported by the month's result
+      notices, as published). Licence unresolved: internal.
+    columns:
+      - name: measure_key
+        tests: [not_null]
+      - name: geography_key
+        tests: [not_null]
+      - name: date_key
+        tests: [not_null]
+      - name: value
+        tests: [not_null]

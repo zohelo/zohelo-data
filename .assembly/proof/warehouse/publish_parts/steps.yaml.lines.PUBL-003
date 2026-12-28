@@ -1,0 +1,2 @@
+# last
+publish.set: {run: "warehouse.publish_parts.set:main", after: gold.publish}

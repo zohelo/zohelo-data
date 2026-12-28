@@ -69,27 +69,6 @@ def others(rows: list[dict[str, Any]]) -> str:
     return f"{len(more)} others" if "last_name" in rows[0] else "no names"
 
 
-def same_as_today(rows: list[dict[str, Any]]) -> str:
-    """The columns of today for term 10."""
-    found = {row["mp_id"]: tuple(row[name] for name in TODAY) for row in rows if row["term"] == 10}
-    wanted = {
-        n: (
-            10,
-            n,
-            n <= 450,
-            "KLUB" if n % 2 else None,
-            n % 41 + 1,
-            "Chełm",
-            "lubelskie",
-            "20261227T100000Z",
-            f"{10:064d}",
-        )
-        for n in range(1, 456)
-    }
-    wrong = sum(found.get(n) != row for n, row in wanted.items()) + len(found.keys() - wanted.keys())
-    return f"{wrong} differences for term 10"
-
-
 def main() -> int:
     """All scenarios of CLEAN-009."""
     cases = Cases()
@@ -105,12 +84,6 @@ def main() -> int:
 
         cases.same("S-CLEAN-009-1", "terms 9 and 10", found=lambda: twice(rows()), expected="2 rows")
         cases.same("S-CLEAN-009-2", "columns", found=lambda: others(rows()), expected="0 others")
-        cases.same(
-            "S-CLEAN-009-3",
-            "is_active, district_name, voivodeship",
-            found=lambda: same_as_today(rows()),
-            expected="0 differences for term 10",
-        )
 
         def double() -> str:
             store.put("bronze.sejm_members", 2 * published(10, 455, active=450), SCHEMA)

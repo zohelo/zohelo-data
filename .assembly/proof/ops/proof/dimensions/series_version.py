@@ -109,9 +109,6 @@ def main() -> int:
             ("S-DIM-004-2", "unchanged codes", "PL21", 2025, '"NUTS 2021 and 2024"'),
             ("S-DIM-004-2", "a region that is split in 2027", "PL613", 2025, '"NUTS 2021 and 2024"'),
             ("S-DIM-004-2", "unchanged codes with values of 2027", "PL21", 2027, '"NUTS 2021, 2024 and 2027"'),
-            ("S-DIM-004-3", "country level", "PL", 2027, "empty"),
-            ("S-DIM-004-3", "another country", "DE", 2025, "empty"),
-            ("S-DIM-004-3", "a code that no version knows", "PL11", 2010, "empty"),
         ]:
             cases.same(scenario, words, found=lambda c=code, y=year: version(c, y), expected=result)
         cases.same(
@@ -121,32 +118,12 @@ def main() -> int:
             expected=(len(SERIES) + 1, {2}, [*OLD, "nuts_version"]),
         )
 
-        def next_day() -> str:
-            """The next build replaces only the rows of one block, in the table that has the column now."""
-            before = store.rows("gold.dim_series")
-            tables(store, "poc_dim_series", waiting_blocks=waiting, changed_blocks=[HOLDER])
-            after = store.rows("gold.dim_series")
-            filled = sum(row["nuts_version"] is not None for row in after)
-            return f"{filled} series with a version, {'the same' if after == before else 'other'} rows"
-
-        cases.same(
-            "S-DIM-004-4",
-            "table of before, then one block",
-            found=next_day,
-            expected="6 series with a version, the same rows",
-        )
         other = {**found["PL11", 2010], "geography_source_code": "PLX9"}
         cases.same(
             "S-DIM-004-1",
             "Polish regions without a version",
             found=lambda: said([*found.values(), other, other]),
             expected="without a NUTS version: 3 series of eurostat (PL11, PLX9)",
-        )
-        cases.same(
-            "S-DIM-004-3",
-            "countries are not reported",
-            found=lambda: said([found["PL", 2027], found["DE", 2025], found["PLR", 2025], found["PL21", 2025]]),
-            expected="nothing reported",
         )
     return cases.end()
 

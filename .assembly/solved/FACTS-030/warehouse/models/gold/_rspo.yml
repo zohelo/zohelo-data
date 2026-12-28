@@ -1,0 +1,16 @@
+version: 2
+
+models:
+  - name: poc_build_rspo
+    description: >-
+      Build stage — RSPO register counts (register PLS-021): entries of the register of schools and educational
+      institutions, total and by institution type, public status and governing-body class (one breakdown at a time),
+      Poland, voivodeships, powiats and gminas, state of 30 September 2020-2025 (annual, date_key = 1 January of the
+      reference year).
+    columns:
+      - name: measure_key
+        tests: [not_null]
+      - name: date_key
+        tests: [not_null]
+      - name: value
+        tests: [not_null]

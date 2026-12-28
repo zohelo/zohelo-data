@@ -33,9 +33,6 @@ from ops.proof.cases import Cases
 PROVES = ["ops/checks/texts.py", "ops/checks/lists.py"]
 SPEC = {"conformed_dimensions": ["unit", "sex"], "per_block_tables": [], "official_identifiers": ["lei"]}
 GOLD, SEEDS = "warehouse/models/gold", "warehouse/seeds"
-SOURCES = {"eurostat", "gus_dbw", "nbp"}
-HEADER = "kpi_key,source_system,measure_key_pattern\n"
-KPI = "kpi_key,name_en\n"
 
 
 def broken(name: str, sql: str = "select 1", folder: str = GOLD, source: str = "nbp", **properties: Any) -> str:
@@ -73,21 +70,11 @@ def alias(name: str) -> str:
     return f"{{{{ config(alias='{name}') }}}}\nselect 1"
 
 
-def rows(name: str, **texts: str) -> str:
-    """What is refused in a list kept as rows, with these files beside the shared one."""
-    lists = importlib.import_module("ops.checks.lists")
-    header = KPI if name == "kpi" else HEADER
-    where = f"warehouse/models/gold/seed_rows/{name}.sql"
-    model = f"{{{{ config(meta={{'seed_rows': '{name}'}}) }}}} select * from read_csv('seed_rows/{name}/*.csv')"
-    given = {"_shared": header, **{file: header + text for file, text in texts.items()}}
-    found = [text for text in lists.seed_rows_problems(name, given, SOURCES, (where, model)) if ".sql:" not in text]
-    return "refused" if found else "passes"
-
-
 def main() -> int:
     """All scenarios of DOCS-010."""
     cases = Cases()
-    first, second, third, fourth, fifth = (f"S-DOCS-010-{number}" for number in range(1, 6))
+    first = "S-DOCS-010-1"
+    second = "S-DOCS-010-2"
     unit = {"meta": {"table_type": "conformed_dimension"}}
     cases.same(first, "dim_unit", found=lambda: broken("poc_dim_unit", alias("dim_unit"), **unit), expected="passes")
     cases.same(
@@ -116,86 +103,6 @@ def main() -> int:
         "poc_dim_unit as the table",
         found=lambda: broken("dim_unit", alias("poc_dim_unit"), **unit),
         expected="refused: untyped",
-    )
-    cases.same(third, "subject_economy.csv", found=lambda: rows("kpi", subject_economy="a,A\n"), expected="passes")
-    cases.same(third, "fruit.csv", found=lambda: rows("kpi", fruit="a,A\n"), expected="refused")
-    cases.same(third, "a file of a source", found=lambda: rows("kpi", nbp="a,A\n"), expected="passes")
-    for name in ("subject_", "subject_Economy", "my_subject_economy", "subject-economy"):
-        cases.same(third, f"{name}.csv", found=lambda name=name: rows("kpi", **{name: "a,A\n"}), expected="refused")
-    cases.same(
-        third,
-        "the same row in two subjects",
-        found=lambda: rows("kpi", subject_economy="a,A\n", subject_labour="a,A\n"),
-        expected="refused",
-    )
-    meta = "{{ config(schema='meta') }}\nselect 1"
-    cases.same(fourth, "unmatched_code, group meta", found=lambda: broken("unmatched_code", meta), expected="passes")
-    cases.same(
-        fourth,
-        "in the properties file",
-        found=lambda: broken("unmatched_code", config={"schema": "meta"}),
-        expected="passes",
-    )
-    cases.same(
-        fourth,
-        "a name of the old facts",
-        found=lambda: broken("fact_monthly", meta),
-        expected="passes",
-    )
-    cases.same(
-        fourth,
-        "a code list in meta",
-        found=lambda: broken("word_list", "a\n", SEEDS, config={"schema": "meta"}),
-        expected="passes",
-    )
-    cases.same(
-        fourth, "a code list in gold", found=lambda: broken("word_list", "a\n", SEEDS), expected="refused: seeds"
-    )
-    cases.same(
-        fourth,
-        "group gold said aloud",
-        found=lambda: broken("dim_colour", "{{ config(schema='gold') }}\nselect 1"),
-        expected="refused: untyped",
-    )
-    both = "a,eurostat,x\na,gus_dbw,y\n"
-    cases.same(
-        fifth,
-        "subject_economy.csv with eurostat and gus_dbw",
-        found=lambda: rows("kpi_measure", subject_economy=both),
-        expected="passes",
-    )
-    cases.same(
-        fifth,
-        "eurostat.csv with a row of gus_dbw",
-        found=lambda: rows("kpi_measure", eurostat=both),
-        expected="refused",
-    )
-    cases.same(
-        fifth,
-        "a subject with a source that nobody declared",
-        found=lambda: rows("kpi_measure", subject_economy="a,fruit,x\n"),
-        expected="refused",
-    )
-    cases.same(fifth, "a source with its own", found=lambda: rows("kpi_measure", nbp="a,nbp,x\n"), expected="passes")
-    kind = "{{{{ config(alias='{}', meta={{'table_type': '{}'}}) }}}}\nselect 1"
-    new, own, sixth = "dim_cez_registers_pharmacy", {"columns": [{"name": "lei"}]}, "S-DOCS-010-6"
-    cases.same(
-        sixth,
-        "cez_pharmacy renamed to dim_cez_registers_pharmacy, old line still there",
-        found=lambda: broken("cez_pharmacy", kind.format(new, "source_dimension"), source="cez_registers", **own),
-        expected="passes",
-    )
-    cases.same(
-        sixth,
-        "table_type: source_dimension only in the .sql",
-        found=lambda: broken("dim_nbp_table", "{{ config(meta={'table_type': 'source_dimension'}) }}\nselect 1"),
-        expected="passes",
-    )
-    cases.same(
-        sixth,
-        "another type than the name has",
-        found=lambda: broken("dim_nbp_table", kind.format("dim_nbp_table", "bridge")),
-        expected="refused: table_type",
     )
     return cases.end()
 

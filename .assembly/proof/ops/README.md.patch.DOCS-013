@@ -1,0 +1,29 @@
+diff --git a/ops/README.md b/ops/README.md
+--- a/ops/README.md
++++ b/ops/README.md
+@@ -39,23 +39,8 @@ snapshot policy weekly.
+ | `restore_from_archive` | Receipts in Landing whose data file is gone; with `--apply` copies the Archive file back and verifies its SHA-256. Args: `--source eurostat [--dataset GLOB …] [--apply]` | with `--apply`: adds Landing files, never overwrites |
+ | `measure_names` | **Not an Ops task: run by `batch-labels.yml`** (O47), which alone authenticates by Workload Identity Federation (no stored key) and installs `anthropic` from `ops/measure_names.requirements.txt`. `submit` sends the activated and waiting measures of `gold.dim_measure` (or `--scope all`) to the Message Batches API in chunks of 40 of one source; `collect` validates the ended batch (every measure answered once, names ≤ 90 characters, `unclear` flag) and writes `warehouse/seed_rows/measure_name/<source_system>.csv`. Args: `submit --scope activated\|all --model <id> --out DIR`, `collect --manifest FILE --out DIR` | `collect`: seed-row files in the checkout (the workflow opens the pull request) |
+ 
+-**Scheduler clock runbook.** Setup or credential change: Ops `script=scheduler_trigger args=deploy`
+-(code, Cron Triggers, and the Worker secrets APP_CLIENT_ID / APP_PRIVATE_KEY from the organisation
+-variable `ORG_BOT_CLIENT_ID` and secret `ORG_BOT_PRIVATE_KEY`); `args=status` then shows
+-`app_credentials_set: true`. The Worker dispatches as the organisation's GitHub App
+-(zohelo-automation, installation token limited to this repository with Actions: write), so no
+-personal token is involved and nothing expires. Pause: Ops `script=scheduler_trigger args=pause` (GitHub's own
+-schedule keeps running as the backup; a later `deploy` restores the Cron Triggers). Resume:
+-`args=resume`. A failed dispatch shows in the Worker's Cron events and as a drop in scheduler
+-runs. Scheduler runs started by the Worker
+-are workflow dispatches named `Pipeline · platform · scheduler: dispatch due runs`.
+-
+-**Key rotation runbook.** Before rotating storage or catalog keys (organisation secrets
+-`STORAGE_*`), pause the scheduler: Ops `script=scheduler_trigger args=pause`; rotate; check
+-with one manual run (e.g. Ops `platform_inventory`); then `args=resume`. GitHub's backup
+-schedule still fires while paused, so a run may fail with `Unauthorized` inside the window
+-and open an `alert` issue: close it with the note "rotation window" once that source's next
+-run is green.
++**The clock, and a change of keys.** What to do when nothing runs, and how to change a key, stands in
++[docs/repair.md](../docs/repair.md).
+ 
+ **Steps with a time of their own.** Every hour at :20 the job `due` of `ops.yml` starts the steps whose time has come
+ (`when:` in a `steps.yaml`, `ops/runs/due.py`), as soon as that program exists. Such a step needs no row in the table below.

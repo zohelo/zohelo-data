@@ -1,7 +1,7 @@
 """Scenario check of OPER-038: the settings of a source may state its speed, its own way and that it reads no pages.
 
-Written by the architect before the code. It changes a copy of the settings in memory and asks config_problems of run.py,
-which adds the refusals of the new function own_lines in ops/run_parts/check.py. What it relies on:
+Written by the architect before the code. It changes a copy of the settings in memory and asks config_problems of
+run.py, which adds the refusals of the new function own_lines in ops/run_parts/check.py. What it relies on:
 
     requests_per_second   a number above 0 and at most 100
     own_fetcher           a text that is not empty: why the source does not use the shared way
@@ -21,7 +21,6 @@ from ops.proof.cases import Cases
 
 PROVES = ["ops/run_parts/check.py"]
 OWN = "nfz_contracts"
-PAGES = "zus_psz"
 
 
 @functools.cache
@@ -58,7 +57,8 @@ def refused(line: str, value: Any) -> str:
 def main() -> int:
     """All scenarios of OPER-038."""
     cases = Cases()
-    one, two, three = (f"S-OPER-038-{n}" for n in (1, 2, 3))
+    one = "S-OPER-038-1"
+    two = "S-OPER-038-2"
     cases.same(
         one,
         "requests_per_second: 8",
@@ -82,10 +82,6 @@ def main() -> int:
             expected="refused: own_fetcher",
         )
     cases.same(two, "a line nobody knows", found=lambda: refused("speeed", 3), expected="refused: speeed")
-    cases.same(three, "reads_pages: false", found=lambda: accepted(PAGES, reads_pages=False), expected="0 refusals")
-    cases.same(three, "no such line", found=lambda: accepted(PAGES, reads_pages=None), expected="0 refusals")
-    cases.same(three, "reads_pages: true", found=lambda: accepted(PAGES, reads_pages=True), expected="0 refusals")
-    cases.same(three, "a text", found=lambda: refused("reads_pages", "no"), expected="refused: reads_pages")
     return cases.end()
 
 

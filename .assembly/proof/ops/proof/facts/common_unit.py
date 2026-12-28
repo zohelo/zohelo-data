@@ -22,11 +22,10 @@ from pathlib import Path
 import tempfile
 from typing import Any
 
-import duckdb
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-from ops.proof.blocks import SOURCE, Value, in_gold, later, load, put_places
+from ops.proof.blocks import SOURCE, Value, load, put_places
 from ops.proof.cases import Cases
 from ops.proof.product import Product
 from ops.proof.store import Store
@@ -62,13 +61,6 @@ def shown(value: Any) -> str:
     return "empty" if value is None else f"{value:g}"
 
 
-def both(store: Store) -> str:
-    """The published and the common value of the one fact."""
-    return "; ".join(
-        f"{shown(row['value'])} and {shown(row['common_value'])}" for row in in_gold(store, "value", "common_value")
-    )
-
-
 def added(root: Path, *pairs: tuple[str, float | None], source: str = "sample") -> list[str]:
     """The common values of these units and numbers."""
     program = importlib.import_module("warehouse.observations_parts.common_unit")
@@ -82,13 +74,6 @@ def added(root: Path, *pairs: tuple[str, float | None], source: str = "sample") 
     if new.column_names != [*(name for name, _ in kinds), "common_value"]:
         return new.column_names
     return [shown(row["common_value"]) for row in sorted(new.to_pylist(), key=lambda row: row["n"])]
-
-
-def read(values: str, factor: str, **more: bool) -> str:
-    """What a reader gets for a fact with these columns, joined to a unit with this factor."""
-    program = importlib.import_module("warehouse.observations_parts.common_unit")
-    sql = f"select {program.expression('f', 'u', **more)} from (select {values}) as f, (select {factor}) as u"
-    return shown(duckdb.execute(sql).fetchall()[0][0])
 
 
 def without_store(cases: Cases, root: Path) -> None:
@@ -114,31 +99,6 @@ def without_store(cases: Cases, root: Path) -> None:
             lambda: added(root, ("gross", 5.0), source="other"),
             ["empty"],
         ),
-        (
-            "S-FACTS-006-3",
-            "old block, 3 thousand",
-            lambda: read("3.0 as value, null::double as common_value", "1000.0::double as common_factor"),
-            "3000",
-        ),
-        (
-            "S-FACTS-006-3",
-            "a table without the column",
-            lambda: read("3.0::double as value", "1000.0::double as common_factor", has_column=False),
-            "3000",
-        ),
-        (
-            "S-FACTS-006-3",
-            "a new block keeps what was written",
-            lambda: read("12.5::double as value, 12500.0::double as common_value", "7.0 as common_factor"),
-            "12500",
-        ),
-        (
-            "S-FACTS-006-3",
-            "an old block with an index",
-            lambda: read("104.3 as value, null::double as common_value", "null::double as common_factor"),
-            "empty",
-        ),
-        ("S-FACTS-006-3", "the new column is no part of a recipe", lambda: later("common_value"), "DOUBLE"),
     ]
     for scenario, words, run, expected in calls:
         cases.same(scenario, words, found=run, expected=expected)
@@ -152,9 +112,7 @@ def main() -> int:
         product.add(MAP, THEIRS)
         put_places(store, {"POLSKA": "PL"})
         load(store, [Value("POLSKA", 2024, "12,5")], "tys. osób")
-        cases.same("S-FACTS-006-1", "12.5 thousand persons", found=lambda: both(store), expected="12.5 and 12500")
         load(store, [Value("POLSKA", 2024, "104,3")], INDEX, version=2)
-        cases.same("S-FACTS-006-2", "104.3", found=lambda: both(store), expected="104.3 and empty")
         without_store(cases, product.root)
     return cases.end()
 

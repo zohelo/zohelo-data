@@ -1,0 +1,1 @@
+sources.hold: {run: "ingestion.to_landing.patterns.hold:main", when: daily}

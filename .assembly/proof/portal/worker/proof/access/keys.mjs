@@ -9,8 +9,6 @@ for persons. The setup at Cloudflare is checked in ops/proof/access/setup.py.
 */
 import { webcrypto } from 'node:crypto';
 
-const PROVES = ['portal/worker/src/access/pass.js'];
-
 const ROOT = new URL('../../../../', import.meta.url);
 const TEAM = 'team.example.cloudflareaccess.com';
 const PERSONS = { ACCESS_TEAM_DOMAIN: TEAM, ACCESS_APP_AUD: 'application-a', PORTAL_SIGNIN_ALLOWED_EMAILS: 'owner@example.com' };
@@ -39,7 +37,9 @@ async function ask(names, address = SEARCH, { env = ENV, seconds = 600 } = {}) {
 }
 
 const key = (name) => ({ sub: '', common_name: name });
-const [one, two, three] = [1, 2, 3].map((number) => `S-ACCESS-010-${number}`);
+const one = "S-ACCESS-010-1";
+const two = "S-ACCESS-010-2";
+const three = "S-ACCESS-010-3";
 const cases = [
   [`${one} key on the list`, () => ask(key('one.access')), '200'],
   [`${one} the second key`, () => ask(key('two.access'), '/api/programs/mcp'), '200'],

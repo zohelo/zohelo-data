@@ -87,7 +87,7 @@ def alert() -> str:
     """The alerts after one source failed, in a repository without the old files."""
     epic = {"number": 5, "title": "Eurostat", "type": {"name": "Epic"}, "body": "<!-- zohelo:key=data/src-esta -->"}
     with GitHub(issues=[epic]) as github, redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
-        importlib.import_module("ops.alerts.cause").sync({"made": "2026-12-27T14:47Z", "sources": [DOWN]})
+        importlib.import_module("ops.alerts.states").sync({"made": "2026-12-27T14:47Z", "sources": [DOWN]})
         alerts = [issue for issue in github.open_issues() if {"name": "alert"} in issue["labels"]]
         parents = [path for _, path, _ in github.sent if path.endswith("/sub_issues")]
     answer = f"{len(alerts)} issue {'with' if parents else 'without'} a parent"

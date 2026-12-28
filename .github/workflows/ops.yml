@@ -4,7 +4,8 @@ name: Ops · ad-hoc
 # time to time (inventories, checks). Not part of the dataflow, not for experiments
 # (those use Dev · branch runs). Runs only from main. Manual dispatch, plus the schedule table
 # in the resolve job (ops/README.md). Every hour the job due starts the steps whose time has come: a step names its
-# time in the steps.yaml of its folder (ops/runs/due.py), so a new one needs no line here.
+# time in the steps.yaml of its folder (ops/runs/due.py), so a new one needs no line here. A step with a key that no
+# other step may see has a job of its own (sign_ins, second_copy).
 
 on:
   schedule:
@@ -17,6 +18,8 @@ on:
     - cron: '5 6 * * *'
     - cron: '10 6 * * 0'
     - cron: '20 * * * *'
+    - cron: '35 5 * * *'
+    - cron: '10 7 * * 6'
   workflow_dispatch:
     inputs:
       script:
@@ -75,10 +78,82 @@ jobs:
           python -m pip install --quiet --require-hashes -r requirements.txt
           python -m ops.runs.due
 
+  # Steps with keys of their own get a job of their own, so that no other step sees these keys (OPER-047).
+  # Each runs from main at its own time, or by hand with its name in the input script.
+  sign_ins:
+    if: github.ref == 'refs/heads/main' && (github.event.schedule == '35 5 * * *' || inputs.script == 'sign_ins')
+    name: "ops · sign_ins"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: write
+    env:
+      PYTHONPATH: .
+      PLATFORM_ACCOUNT_ID: ${{ vars.PLATFORM_ACCOUNT_ID }}
+      PLATFORM_DEPLOY_TOKEN: ${{ secrets.PLATFORM_DEPLOY_TOKEN }}
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version-file: .python-version
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Count refused sign-ins
+        run: |
+          set -euo pipefail
+          [ -f ops/access/sign_ins.py ] || exit 0
+          python -m pip install --quiet --require-hashes -r requirements.txt
+          python -m ops.access.sign_ins
+
+  second_copy:
+    if: github.ref == 'refs/heads/main' && (github.event.schedule == '10 7 * * 6' || inputs.script == 'second_copy')
+    name: "ops · second_copy"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    permissions:
+      contents: read
+      issues: write
+    env:
+      PYTHONPATH: .
+      STORAGE_WRITE_ACCESS_KEY: ${{ secrets.STORAGE_WRITE_ACCESS_KEY }}
+      STORAGE_WRITE_SECRET_KEY: ${{ secrets.STORAGE_WRITE_SECRET_KEY }}
+      STORAGE_ENDPOINT_URL: ${{ vars.STORAGE_ENDPOINT_URL }}
+      STORAGE_LANDING_BUCKET_NAME: ${{ vars.STORAGE_LANDING_BUCKET_NAME }}
+      STORAGE_LAKEHOUSE_BUCKET_NAME: ${{ vars.STORAGE_LAKEHOUSE_BUCKET_NAME }}
+      SECOND_COPY_CLIENT_ID: ${{ secrets.SECOND_COPY_CLIENT_ID }}
+      SECOND_COPY_CLIENT_SECRET: ${{ secrets.SECOND_COPY_CLIENT_SECRET }}
+      SECOND_COPY_REFRESH_TOKEN: ${{ secrets.SECOND_COPY_REFRESH_TOKEN }}
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version-file: .python-version
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Copy what is new
+        run: |
+          set -euo pipefail
+          [ -f ops/cost/second_copy.py ] || exit 0
+          python -m pip install --quiet --require-hashes -r requirements.txt
+          python -m ops.cost.second_copy copy
+      - name: Read one file back (first week of a month)
+        run: |
+          set -euo pipefail
+          [ -f ops/cost/second_back.py ] || exit 0
+          [ "$(date -u +%-d)" -le 7 ] || exit 0
+          python -m ops.cost.second_back test
+
   # Which script and arguments this run executes: the dispatch inputs, or the row of the
   # schedule table for the cron that fired.
   resolve:
-    if: github.event.schedule != '20 * * * *'
+    if: github.event.schedule != '20 * * * *' && github.event.schedule != '35 5 * * *' && github.event.schedule != '10 7 * * 6'
     name: resolve
     runs-on: ubuntu-24.04
     timeout-minutes: 2
@@ -129,7 +204,7 @@ jobs:
 
   ops:
     needs: resolve
-    if: github.ref == 'refs/heads/main' && needs.resolve.outputs.script != 'none' && needs.resolve.outputs.script != 'branch_cleanup' && needs.resolve.outputs.script != 'release_notes' && needs.resolve.outputs.script != 'codeql'
+    if: github.ref == 'refs/heads/main' && needs.resolve.outputs.script != 'none' && needs.resolve.outputs.script != 'branch_cleanup' && needs.resolve.outputs.script != 'release_notes' && needs.resolve.outputs.script != 'codeql' && needs.resolve.outputs.script != 'sign_ins' && needs.resolve.outputs.script != 'second_copy'
     name: "ops · ${{ needs.resolve.outputs.script }}"
     runs-on: ubuntu-24.04
     timeout-minutes: 350
@@ -346,7 +421,7 @@ jobs:
   # (the heartbeat keeps "Pipeline failed: scheduler · heartbeat"). CodeQL has its own job below.
   upkeep-alert:
     needs: [resolve, ops, release-notes]
-    if: (failure() || cancelled()) && github.event_name == 'schedule' && needs.resolve.outputs.script != 'codeql'
+    if: (failure() || cancelled()) && github.event_name == 'schedule' && needs.resolve.outputs.script != 'codeql' && needs.resolve.outputs.script != 'sign_ins' && needs.resolve.outputs.script != 'second_copy'
     name: "ops · alert"
     runs-on: ubuntu-24.04
     timeout-minutes: 5

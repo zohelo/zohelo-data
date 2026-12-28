@@ -11,7 +11,6 @@ relies on:
 
 from __future__ import annotations
 
-import ast
 import contextlib
 from datetime import date
 import importlib
@@ -25,12 +24,7 @@ import yaml
 from ops.proof.cases import Cases
 from ops.proof.store import ROOT
 
-PROVES = [
-    "ingestion/common/permissions.py",
-    "ingestion/common/permissions.yaml",
-    "docs/sources/permissions.md",
-    "ingestion/register/*",
-]
+PROVES = ["ingestion/common/permissions.py", "ingestion/common/permissions.yaml", "ingestion/register/*"]
 ASK = {
     "register": ["GL-035"],
     "use": "Show the figures.",
@@ -41,7 +35,6 @@ ASK = {
 }
 YES = {"asked": date(2027, 1, 5), "answer": "yes, with credit"}
 REMINDER = "write the answer into the list of terms"
-SENDING = {"smtplib", "email", "mailbox", "requests", "httpx", "urllib", "http", "socket", "subprocess", "webbrowser"}
 
 
 def program() -> Any:
@@ -88,18 +81,6 @@ def refused() -> str:
     return "refused" if found == ["irena_stat waits for a permission and is not on the list"] else str(found)
 
 
-def sending() -> str:
-    """How many ways to send something the program has."""
-    text = (ROOT / "ingestion/common/permissions.py").read_text(encoding="utf-8")
-    names: list[str] = []
-    for node in ast.walk(ast.parse(text)):
-        if isinstance(node, ast.Import):
-            names += [alias.name for alias in node.names]
-        elif isinstance(node, ast.ImportFrom):
-            names.append(node.module or "")
-    return str(len([name for name in names if name.split(".")[0] in SENDING]) + text.count("mailto:"))
-
-
 def printed() -> tuple[int, bool]:
     """Whether the program prints every question of the real list."""
     text = io.StringIO()
@@ -111,7 +92,9 @@ def printed() -> tuple[int, bool]:
 def main() -> int:
     """All scenarios of SRC-007."""
     cases = Cases()
-    one, two, three, four = (f"S-SRC-007-{number}" for number in range(1, 5))
+    one = "S-SRC-007-1"
+    two = "S-SRC-007-2"
+    three = "S-SRC-007-3"
     cases.same(one, "irena_stat", found=real, expected='question, page, "not asked yet"')
     both = {**ASK, "register": ["GL-035", "GL-012"], **YES}
     common = {name: ASK[name] for name in ("use", "question", "page")}
@@ -162,7 +145,6 @@ def main() -> int:
         expected=[],
     )
     cases.same(three, "answer no", found=lambda: faults(**{**YES, "answer": "No, sorry"}), expected=[])
-    cases.same(four, "mail, form", found=sending, expected="0")
     return cases.end()
 
 

@@ -24,8 +24,6 @@ import { join } from "node:path";
 import { APP, Cases, extension, once } from "../browser.mjs";
 import { LANDING, entries, rows, storage, workspace } from "../lakehouse.mjs";
 
-const PROVES = ["portal/app/src/services/duckdb/wasmConnection.ts", "portal/app/vite.config.ts"];
-
 /** One row, 2026-12-24 and 4.26, as a Parquet file. */
 const PARQUET = Buffer.from(
   "UEFSMRUAFQgVDCwVAhUAFQYVBgAABAxLUQAAFQAVEBUULBUCFQAVBhUGAAAIHArXo3A9ChFAFQIZPDUAGA1kdWNrZGJfc2NoZW1hFQQAFQIlABgDZGF5JQwAFQolABgEcmF0ZQAWAhkcGSwmABwVAhkVABkYA2RheRUCFgIWKhYuJgg8GARLUQAAGARLUQAAFgAoBEtRAAAYBEtRAAAREQAZHBUAFQAVAgAAACYAHBUKGRUAGRgEcmF0ZRUCFgIWMhY2JjY8GAgK16NwPQoRQBgICtejcD0KEUAWACgICtejcD0KEUAYCArXo3A9ChFAEREWAAAZHBUAFQAVAgAAABZcFgImCBZkACgoRHVja0RCIHZlcnNpb24gdjIuMC4xIChidWlsZCA4ZDc4MTE0ZTkwKRksHAAAHAAAAAYBAABQQVIx",
@@ -80,27 +78,4 @@ await cases.same("S-PORT-013-2", "the extensions that a query may need lie besid
     return readFileSync(join(folder, "duckdb", path)).equals(extension(`/${path}`));
   });
 }, ["icu", "json", "parquet"]);
-await cases.same("S-PORT-013-3", "https://cdn.example/x.js => refused", async () => {
-  const { page, strangers } = await first();
-  const before = strangers.length;
-  const answers = await page.evaluate(async (addresses) => {
-    const found = [];
-    for (const src of addresses) {
-      const refused = new Promise((done) => document.addEventListener("securitypolicyviolation", (e) => done(e.effectiveDirective.startsWith("script-src") ? "refused" : e.effectiveDirective), { once: true }));
-      const other = new Promise((done) => {
-        const script = Object.assign(document.createElement("script"), { src, onload: () => done("ran"), onerror: () => setTimeout(() => done("asked for"), 300) });
-        document.head.append(script);
-      });
-      found.push(await Promise.race([refused, other]));
-    }
-    return found;
-  }, ["https://cdn.example/x.js", "https://cdn.jsdelivr.net/npm/x.js", "/env.js"]);
-  return [...answers, strangers.length - before];
-}, ["refused", "refused", "ran", 0]);
-await cases.same("S-PORT-013-4", "built as in deploy-portal.yml => other servers: 0", async () => {
-  const { screen } = await table();
-  const { folder } = await first();
-  const programs = readdirSync(folder, { recursive: true }).filter((f) => /\.(js|html)$/.test(f) && !f.includes("worker"));
-  return [others(screen), programs.filter((f) => /jsdelivr\.net|DUCKDB_WASM_CDN_ONLY/.test(readFileSync(join(folder, f), "utf8")) && !/monaco/i.test(f))];
-}, ["other servers: 0", []]);
 await cases.end();

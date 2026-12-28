@@ -116,13 +116,16 @@ def lost(division: Division) -> str:
     """Names that nobody finds any more."""
     if not division.made:
         return "not divided yet"
-    missing = [f"{name} in {division.old}" for name in sorted(taken(division.old)) if not found(division.old, name)]
     top = {name for name, _ in statements(division.before)} | {
         alias.asname or alias.name.split(".")[0]
         for node in ast.walk(ast.parse(division.before))
         if isinstance(node, ast.Import | ast.ImportFrom) and node.col_offset == 0
         for alias in node.names
     }
+    # A name that was not there before belongs to a later issue, whose proof is written already.
+    missing = [
+        f"{name} in {division.old}" for name in sorted(taken(division.old) & top) if not found(division.old, name)
+    ]
     for path in [division.old, *division.new]:
         code = compile((ROOT / path).read_text(encoding="utf-8"), path, "exec")
         own = set(globals_of(code))

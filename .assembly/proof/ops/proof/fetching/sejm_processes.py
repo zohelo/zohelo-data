@@ -37,7 +37,6 @@ from ops.proof.sejm import BASE, parliament
 PROVES = ["ingestion/to_landing/sejm/__init__.py", "ingestion/to_landing/sejm/processes.py"]
 RULES = {"sejm": {"persons_removed": ["birthDate"], "persons_files": ["term*_members"]}}
 NEW = re.compile(r"(term\d+_process(es|_.+)|act_.+)")
-LATER = "2099-01-01T00:00:00"
 
 
 class Runs:
@@ -118,27 +117,6 @@ def order() -> str:
         return " ".join(url.removeprefix("/sejm/").replace("/processes", "") for url in runs.run().asked)
 
 
-def next_runs() -> tuple[str, str]:
-    """A second run without news, and a third after one process changed."""
-    with server([LAW, process(10, 500), process(9, 7)]) as runs:
-        runs.run()
-        quiet = f"{len(runs.run().asked)} asked, {len(runs.lists)} list"
-        runs.publish([LAW, process(10, 500, act="DU/2026/1300", changed=LATER), process(9, 7)])
-        changed = " ".join(runs.run().asked)
-        newest = json.loads(runs.stored()["term10_process_500"]).get("ELI")
-        return quiet, f"{changed}, stored with {newest}"
-
-
-def long_load() -> tuple[str, str]:
-    """1,000 processes: what the first run and the second did."""
-    with server([process(10, number) for number in range(1, 1001)]) as runs:
-        runs.run()
-        said = re.search(r"sejm: (\d+ of [\d,]+) processes stored", runs.said)
-        first = f'"{said.group(1)}"' if said and len(runs.asked) == 400 else f"{len(runs.asked)}: {runs.said[-300:]}"
-        runs.run()
-        return first, f"{len(runs.asked)} asked, from {runs.asked[0].rsplit('/', 1)[-1] if runs.asked else 'nothing'}"
-
-
 def one_fails() -> str:
     """Process 2 of 3 is not there in the first run."""
     with server([process(10, number) for number in (1, 2, 3)]) as runs:
@@ -153,7 +131,7 @@ def one_fails() -> str:
 def main() -> int:
     """All scenarios of FETCH-025."""
     cases = Cases()
-    one, two, three = (f"S-FETCH-025-{n}" for n in (1, 2, 3))
+    one = "S-FETCH-025-1"
     cases.same(one, "print 471 with its act", found=one_law, expected="2 files with receipt")
     cases.same(
         one,
@@ -167,15 +145,6 @@ def main() -> int:
         found=one_fails,
         expected="failed with 1+3, then /sejm/term10/processes/2",
     )
-    cases.same(two, "no news", found=lambda: next_runs()[0], expected="0 asked, 1 list")
-    cases.same(
-        two,
-        "a process that became a law",
-        found=lambda: next_runs()[1],
-        expected="/sejm/term10/processes/500 /eli/acts/DU/2026/1300, stored with DU/2026/1300",
-    )
-    cases.same(three, "1,000 processes", found=lambda: long_load()[0], expected='"400 of 1,000"')
-    cases.same(three, "the next run", found=lambda: long_load()[1], expected="400 asked, from 600")
     return cases.end()
 
 

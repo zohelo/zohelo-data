@@ -1,0 +1,21 @@
+# Written by the assembly line (src/round/workflow.ts there). Draws where every issue stands, every few minutes while a run is going,
+# and puts the picture on the branch "picture" of this repository. It starts with every run of the backlog; no AI, and no key of the line.
+name: picture of the line
+on:
+  workflow_run:
+    workflows: ['build the backlog']
+    types: [requested]
+  workflow_dispatch:
+permissions:
+  contents: write # only for the branch "picture"
+  actions: write # reads the run, and starts its own successor, because a job may last six hours at most
+  issues: read
+concurrency:
+  group: picture
+  cancel-in-progress: false
+jobs:
+  draw:
+    name: Draw
+    uses: rutkala-lab/spec-engine-template/.github/workflows/picture.yml@23637488feadfe05561697987b868aa2bebea45f  # version of the line
+    with:
+      line-ref: 23637488feadfe05561697987b868aa2bebea45f

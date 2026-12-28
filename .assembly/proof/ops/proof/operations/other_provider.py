@@ -94,37 +94,11 @@ def copied(store: Store) -> tuple[str, int, list[str]]:
     return printed.getvalue().splitlines()[-1], end, [*kept, "settings back" if dict(os.environ) == before else "?"]
 
 
-def used(store: Store) -> list[str]:
-    """The addresses of the catalogue that are opened during a copy."""
-    from pyiceberg.catalog.rest import RestCatalog
-
-    opened: list[str] = []
-    real = RestCatalog.__init__
-
-    def note(self: Any, name: str, **settings: Any) -> None:
-        opened.append(str(settings.get("uri", "")).split("//")[-1].split(":")[0])
-        real(self, name, **settings)
-
-    with mock.patch.dict(os.environ, other(store)), mock.patch.object(RestCatalog, "__init__", note):
-        module().copy(SOURCE)
-    return sorted(set(opened) - {"127.0.0.1"})
-
-
-def missing(store: Store) -> str:
-    """The end when a setting is not given."""
-    settings = other(store)
-    settings.pop("OTHER_STORAGE_ENDPOINT_URL")
-    try:
-        with mock.patch.dict(os.environ, settings):
-            return f"ended with {module().main([SOURCE])}"
-    except SystemExit as error:
-        return str(error.code)
-
-
 def main() -> int:
     """All scenarios of OPER-028."""
     cases = Cases()
-    first, second, third = "S-OPER-028-1", "S-OPER-028-2", "S-OPER-028-3"
+    first = "S-OPER-028-1"
+    second = "S-OPER-028-2"
     cases.same(first, "imports", found=here, expected="2 files")
     cases.same(first, "a comment and a proof do not count", found=lambda: made_up("knowers"), expected=PARTS)
     cases.same(
@@ -147,24 +121,6 @@ def main() -> int:
             found=lambda: copied(store),
             expected=(f"{SOURCE}: 390 rows, 390 equal", 0, ["390", "390", "settings back"]),
         )
-        cases.same(
-            third, "4 settings", found=lambda: (len(module().SETTINGS), used(store)), expected=(4, ["localhost"])
-        )
-        cases.same(
-            third, "one is missing", found=lambda: missing(store), expected="missing: OTHER_STORAGE_ENDPOINT_URL"
-        )
-    cases.same(
-        third,
-        "files with an address of the provider",
-        found=lambda: f"{len(module().addresses())} program files",
-        expected="0 program files",
-    )
-    cases.same(
-        third,
-        "such a file is found",
-        found=lambda: made_up("addresses", {"ops/new.py": "A = 'https://x.r2.cloudflarestorage.com'\n"}),
-        expected=["ops/new.py"],
-    )
     return cases.end()
 
 

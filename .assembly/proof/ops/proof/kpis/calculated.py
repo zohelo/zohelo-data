@@ -108,7 +108,7 @@ def small(**changed: Any) -> Path:
     root = lists({}, {f"{RULES}/calculated.yaml": held, f"{RULES}/calculated_source.yaml": source})
     for name in ("licence", "source"):
         path = root / "warehouse/seed_rows" / name
-        path.mkdir(parents=True)
+        path.mkdir(parents=True, exist_ok=True)
         for file in (ROOT / "warehouse/seed_rows" / name).glob("*.csv"):
             (path / file.name).write_bytes(file.read_bytes())
     return root

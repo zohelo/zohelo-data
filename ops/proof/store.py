@@ -26,6 +26,7 @@ import io
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import socket
 import subprocess
@@ -249,9 +250,17 @@ class Store(AbstractContextManager["Store"]):
         return self.program(command, fails=fails)
 
     def build(self, *models: str, fails: bool = False) -> str:
-        """Builds these models with their data tests, as the pipeline does."""
+        """Builds these models with their data tests, as the pipeline does. `fails`: one of them has to fail.
+
+        A table of Gold that fails keeps its old rows and is named as late, and the build itself ends well (OPER-031).
+        """
         code = f"import sys; from warehouse import build; sys.exit(build.main({' '.join(models)!r}))"
-        return self.program([sys.executable, "-c", code], fails=fails)
+        done = _run([sys.executable, "-c", code])
+        printed = done.stdout + done.stderr
+        failed = done.returncode != 0 or re.search(r'"late_tables": ?\[ ?"', printed) is not None
+        if failed != fails:
+            raise ProofError(f"the build of {' '.join(models)} ended with {done.returncode}\n{printed[-3000:]}")
+        return printed
 
     def program(self, command: list[str], *, fails: bool = False) -> str:
         """Runs a program of the product against the store."""

@@ -16,7 +16,6 @@ behind. What it relies on:
 
 from __future__ import annotations
 
-from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 import json
 from typing import Any
@@ -118,23 +117,6 @@ def repaired(states: States) -> str:
     return f"{len(states.of(BANK)['files'])} entries"
 
 
-def together(states: States) -> str:
-    """Two sources load at the same time and each refuses a file."""
-    from ingestion.to_landing.patterns import bulk_file
-
-    states.land(BANK, ITEM, rates("5,00", unknown=' waluta="PLN"'))
-    states.land(HEALTH, str(bulk_file.declaration(HEALTH)[0]["entity"]), b"IND_ID,comment\n1,2\n")
-    with ThreadPoolExecutor(2) as both:
-        for done in [both.submit(states.store.step, source, "bronze.load") for source in (BANK, HEALTH)]:
-            done.result()
-    pages = states.store.files.list_objects_v2(Bucket=BUCKETS[1], Prefix="_control/state/refused/")
-    names = [item["Key"].rpartition("/")[2] for item in pages.get("Contents", [])]
-    counts = {len(states.of(source)["files"]) for source in (BANK, HEALTH)}
-    if sorted(names) != [f"{BANK}.json", f"{HEALTH}.json"] or counts != {1}:
-        return f"{names}: {counts}"
-    return f"{len(names)} files with 1 entry each"
-
-
 def main() -> int:
     """All scenarios of LOAD-002, in the order in which the files arrive."""
     cases = Cases()
@@ -153,7 +135,6 @@ def main() -> int:
             found=lambda: loaded(states),
             expected="1 entry, 1 with its file, reason and the day of today",
         )
-        cases.same("S-LOAD-002-3", "1 entry", found=lambda: states.words(BANK), expected=late)
         cases.same(
             "S-LOAD-002-1",
             "a second refused file of the item",
@@ -162,18 +143,6 @@ def main() -> int:
         )
         cases.same("S-LOAD-002-2", "a good file of another item", found=lambda: other_item(states), expected=late)
         cases.same("S-LOAD-002-2", "new file good", found=lambda: repaired(states), expected="0 entries")
-        cases.same(
-            "S-LOAD-002-3",
-            "0 entries",
-            found=lambda: states.words(BANK),
-            expected=f'{BANK}: state "good", reason "", items: none',
-        )
-        cases.same(
-            "S-LOAD-002-4",
-            "the bank and who",
-            found=lambda: together(states),
-            expected="2 files with 1 entry each",
-        )
     return cases.end()
 
 

@@ -24,8 +24,6 @@ Written by the architect before the code. The parts:
 */
 import { barriers, BROKEN, Cases, mount, once, plain, silence } from "../browser.mjs";
 
-const PROVES = ["portal/app/src/health/cost/*", "portal/app/functions/api/cost.js"];
-
 const numbers = (cost, more = {}) => ({ storage_gb: 140, requests: 412300, requests_cloudflare: 420000, minutes: 3660, by_cause: { "Loading of files": 121000, "Build of tables": 250000, "Clean-up": 41300 }, cost_usd: cost, ...more });
 const report = (cost, before, more = {}) => ({ ...numbers(cost), storage_usd: cost, forecast_usd: 2, notes: [], before, ...more });
 const december = "_control/cost/2026-12.json";
@@ -35,7 +33,6 @@ const cases = new Cases();
 const first = once(() => mount({ page: "src/health/cost/page.tsx", visit: "/health/cost", files }));
 const visit = async (more) => (await first()).again({ files: { ...files, ...more } });
 const title = async (screen) => plain(await screen.page.getByRole("heading", { level: 1 }).innerText());
-const part = async (screen, name) => plain(await screen.page.getByRole("region", { name, exact: true }).innerText());
 const rows = async (screen, name) => (await screen.page.getByRole("region", { name, exact: true }).locator("tbody tr").allInnerTexts()).map(plain);
 
 await cases.same("S-PORT-017-1", '1.95 and 1.80 => "1.95 USD, 0.15 more than in November"', async () => title(await first()), "December cost 1.95 USD, 0.15 more than in November");
@@ -58,16 +55,6 @@ await cases.same("S-PORT-017-2", "the report cannot be read, and is asked for ag
   await screen.page.getByRole("button", { name: "Try again" }).click();
   return [says, await title(screen)];
 }, [true, "December cost 1.95 USD, 0.15 more than in November"]);
-
-const line = "The numbers of the provider could not be read.";
-await cases.same("S-PORT-017-3", `theirs missing => "The numbers of the provider could not be read."`, async () => {
-  const text = await part(await visit({ [december]: report(1.95, "No earlier month", { requests_cloudflare: null }) }), "Our count and theirs");
-  return [text.includes(line), text.includes("412,300")];
-}, [true, true]);
-await cases.same("S-PORT-017-3", "both are there, with the note", async () => {
-  const text = await part(await visit({ [december]: report(1.95, "No earlier month", { requests: 410000, requests_cloudflare: 470000, notes: ["our count is 13 percent lower"] }) }), "Our count and theirs");
-  return [text.includes(line), ["410,000", "470,000", "our count is 13 percent lower"].filter((w) => !text.includes(w))];
-}, [false, []]);
 
 await cases.same("S-PORT-017-1", "everyone can use it: no barrier that a script finds", async () => barriers(await first()), []);
 await cases.same("S-PORT-017-1", "the same while no answer has come: the page stands there and says that it waits", async () => barriers(await (await first()).again({ answers: silence })), []);

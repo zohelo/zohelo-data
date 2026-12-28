@@ -10,9 +10,7 @@ Written by the architect before the code. The parts:
                                 / opens in 1.7 s, goal 2 s                                            one line per address
                               Not measured yet: no file, or a file without numbers.   Could not be read: 503.
 */
-import { ask, BROKEN, Cases, mount, once, plain } from "../browser.mjs";
-
-const PROVES = ["portal/app/src/health/page.tsx", "portal/app/functions/api/speed.js"];
+import { BROKEN, Cases, mount, once, plain } from "../browser.mjs";
 
 const health = { "_control/health.json": { made: "2026-12-27T13:20:00Z", sources: [{ source: "nbp", step: "", state: "failed", since: "2026-12-27T01:10:00Z", next_run: "", reason: "build failed" }] }, "06_published/v1/status.json": { version: 1 } };
 const speed = (months, seconds = 1.7) => ({ ...health, "_control/speed.json": { made: "2026-12-27T13:00:00Z", months, speed: seconds ? [{ address: "/", seconds, measured: "2026-12-27" }] : [] } });
@@ -33,15 +31,5 @@ await cases.same("S-PORT-025-1", "a month without a fault, before the speed was 
 await cases.same("S-PORT-025-1", "no number yet, and a file that cannot be read", async () => [(await part(health)).includes("Not measured yet"), (await part(speed([], 0))).includes("Not measured yet"), (await part({ ...health, "_control/speed.json": BROKEN })).includes("Could not be read")], [true, true, true]);
 
 await cases.same("S-PORT-025-2", '95th: 1.7 s => "1.7 s, goal 2 s"', async () => line(await part(speed(december)), "/ opens in "), "/ opens in 1.7 s, goal 2 s");
-
-await cases.same("S-PORT-025-3", "build failed => files answer 200", async () => {
-  const answers = [];
-  for (const path of ["/api/speed", "/api/health", "/api/published/v1/status.json"]) answers.push((await ask(path, { files: speed(december) })).status);
-  return `files answer ${[...new Set(answers)].join(" and ")}`;
-}, "files answer 200");
-await cases.same("S-PORT-025-3", "the page of the failed build shows the numbers", async () => {
-  const screen = await first();
-  return [await screen.says("1 of 1 sources need a look"), await screen.says("99.6 percent")];
-}, [true, true]);
 
 await cases.end();

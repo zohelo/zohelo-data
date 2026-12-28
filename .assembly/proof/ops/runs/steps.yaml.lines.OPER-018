@@ -1,0 +1,1 @@
+runs.releases: {run: "ops.runs.releases:main", when: daily}

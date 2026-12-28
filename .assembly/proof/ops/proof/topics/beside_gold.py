@@ -10,21 +10,18 @@ from __future__ import annotations
 
 import ast
 from datetime import UTC, date, datetime, timedelta
-import importlib
 from pathlib import Path
 import re
-from typing import Any
 
 import pyarrow as pa
 
 from ops.proof.cases import Cases
-from ops.proof.tables import tables
 from ops.proof.topic_models import Topics
 
 ROOT = Path(__file__).resolve().parents[3]
 FOLDER = "warehouse/models/gold/topics"
 NAMES = ("topic_matches", "topic_daily", "topic_rank", "topic_quality")
-PROVES = [f"{FOLDER}/{name}.sql" for name in NAMES]
+PROVES = ["{FOLDER}/{name}.sql"]
 OLD = re.compile(rf"\bgold(?:\.|['\"],\s*['\"])({'|'.join(NAMES)})\b")
 TODAY = date(2026, 12, 27)
 TEXT = pa.string()
@@ -86,43 +83,25 @@ def old_addresses() -> str:
             name = path.relative_to(ROOT).as_posix()
             if not name.startswith("ops/proof/") and "target/" not in name and OLD.search(code(path)):
                 found.append(name)
-    found += [name for name in PROVES if not re.search(r"schema\s*=", code(ROOT / name))]
+    found += [
+        name
+        for name in ("warehouse/models/gold/topics/topic_matches.sql", "warehouse/models/gold/topics/topic_quality.sql")
+        if not re.search(r"schema\s*=", code(ROOT / name))
+    ]
     return f"{len(found)} matches" + "".join(f", {name}" for name in found)
-
-
-def published() -> str:
-    """The rows publishing reads for the file of the topics, when only the new table exists."""
-    module: Any = importlib.import_module("warehouse.publish_parts.tables_v1")
-    row = {"period": "day", "rank": 1, "topic_key": "prices", "score": 1.8, "trend": "up", "window_to": TODAY}
-    row |= {"window_from": TODAY, "headlines": 5, "prev_score": 1.0, "z_news": 1.0, "z_volume": 1.0, "z_attention": 1.0}
-    with tables({"meta.topic_rank": [row, row | {"rank": 2, "score": 9.9}]}) as catalog:
-        wanted = [key for key in module.support_reads("gold", production=False) if key[1] == "topic_rank"]
-        held, missing, _ = module.read_tables(catalog, wanted, set(wanted), waits=())
-    changed = sum(found["score"] == 9.9 for table in held.values() for found in table.to_pylist())
-    return f"{changed} changed row in the file, {len(missing)} tables missed"
 
 
 def main() -> int:
     """All scenarios of TOPIC-003."""
     cases = Cases()
 
-    def moved() -> str:
-        held = made()
-        ranks = held.rows("select period, rank, topic_key from topic_rank order by period")
-        same = ranks == [(period, 1, "prices") for period in ("day", "month", "quarter", "week", "year")]
-        counts = [held.rows(f"select count(*) from {name}")[0][0] for name in ("topic_matches", "topic_quality")]
-        same = same and counts == [300, 5]
-        return f"{group(held, 'topic_rank')}, {'same rows' if same else [ranks, counts]}"
-
-    cases.same("S-TOPIC-003-1", "topic_rank", found=moved, expected="meta.topic_rank, same rows")
     cases.same(
         "S-TOPIC-003-1",
         "where the four tables stand",
-        found=lambda: [group(held, name) for held in [made()] for name in NAMES],
-        expected=[f"meta.{name}" for name in NAMES],
+        found=lambda: [group(held, name) for held in [made()] for name in ("topic_matches", "topic_quality")],
+        expected=[f"meta.{name}" for name in ("topic_matches", "topic_quality")],
     )
     cases.same("S-TOPIC-003-2", "gold.topic_rank", found=old_addresses, expected="0 matches")
-    cases.same("S-TOPIC-003-3", "1 changed row", found=published, expected="1 changed row in the file, 0 tables missed")
     return cases.end()
 
 

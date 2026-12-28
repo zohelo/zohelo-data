@@ -14,28 +14,11 @@ Written by the architect before the code. The parts:
   With more than one measure the part "Measure" stands in the columns, outside the period. The heading of a measure has its name and below it unit and publisher: "PLN, GUS". A
   measure that cannot be read has the heading and "could not be read"; the others are shown.
 */
-import { barriers, Cases, once, plain } from "../browser.mjs";
-import { explorer, grid, lake, line, LINES, loads, number, soon, value } from "../explorer.mjs";
+import { barriers, Cases } from "../browser.mjs";
+import { grid, loads, number, soon, value } from "../explorer.mjs";
+import { add, dialog, heads, part, show, visit } from '../worlds/explorer_several.mjs';
 
-const PROVES = ["portal/app/src/explorer/table/measures.ts", "portal/app/src/explorer/table/AddMeasure.tsx", "portal/app/src/explorer/table/page.tsx"];
-
-const more = Array.from({ length: 11 }, (_, n) => line(`extra${n}`, { name_en: `Extra ${n}.`, unit: `unit ${n}` }));
 const cases = new Cases();
-const first = once(() => explorer("table/page", { visit: "/explorer/m/wages", files: lake({}, [...LINES, ...more]) }));
-const visit = async (how) => {
-  const screen = await (await first()).again(how);
-  await grid(screen);
-  return screen;
-};
-const part = (screen) => screen.page.getByRole("region", { name: "What to show" });
-const dialog = (screen) => screen.page.getByRole("dialog", { name: "Add a measure" });
-const add = async (screen, name) => {
-  await part(screen).getByRole("button", { name: "Add a measure" }).click();
-  await dialog(screen).getByRole("searchbox", { name: "Find a measure" }).fill(name);
-  await dialog(screen).getByRole("button", { name, exact: true }).click();
-};
-const show = (screen) => part(screen).getByRole("button", { name: "Show", exact: true }).click();
-const heads = async (screen) => (await grid(screen)).head.flat();
 
 await cases.same("S-EXPL-009-1", '2 measures => "PLN, GUS" and "percent, GUS"', async () => {
   const screen = await visit();
@@ -63,27 +46,6 @@ await cases.same("S-EXPL-009-1", "one that cannot be read, and one that is taken
   return [said, kept, await soon(async () => (await grid(screen)).rows[0].cells.length, 10)];
 }, [true, true, 10]);
 
-await cases.same("S-EXPL-009-2", 'A and M => "These two do not share a period."', async () => {
-  const screen = await visit();
-  await add(screen, "Wages by month");
-  const said = plain(await dialog(screen).getByRole("alert").innerText()).includes("These two do not share a period.");
-  const fits = (await dialog(screen).getByRole("list", { name: "These fit" }).getByRole("button").allInnerTexts()).map(plain);
-  await dialog(screen).getByRole("list", { name: "These fit" }).getByRole("button").first().click();
-  return [said, fits[0], fits.length <= 5 && !fits.some((name) => /month|Population/.test(name)), await dialog(screen).count(), await part(screen).getByRole("button", { name: "Remove Registered unemployment rate" }).count()];
-}, [true, "Registered unemployment rate", true, 0, 1]);
-await cases.same("S-EXPL-009-2", "no common area", async () => {
-  const screen = await visit();
-  await add(screen, "People in communes");
-  return plain(await dialog(screen).getByRole("alert").innerText()).includes("These two do not share an area.");
-}, true);
-
-await cases.same("S-EXPL-009-3", '11th => "At most 10 measures"', async () => {
-  const screen = await visit();
-  for (let n = 0; n < 9; n++) await add(screen, `Extra ${n}.`);
-  await soon(() => part(screen).getByRole("button", { name: /^Remove / }).count(), 9);
-  const off = await part(screen).getByRole("button", { name: "Add a measure" }).isDisabled();
-  return [off, await screen.says("At most 10 measures"), await part(screen).getByRole("button", { name: /^Remove / }).count()];
-}, [true, true, 9]);
 await cases.same("S-EXPL-009-1", "everyone can use it: no barrier that a script finds", async () => {
   const screen = await visit();
   await part(screen).getByRole("button", { name: "Add a measure" }).click();

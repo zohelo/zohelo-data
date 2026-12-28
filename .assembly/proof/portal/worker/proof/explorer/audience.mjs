@@ -7,7 +7,7 @@ The other scenarios are proven by ops/proof/explorer/audience.py.
 */
 import { existsSync, readFileSync } from 'node:fs';
 
-const PROVES = ['warehouse/explorer/audience.yaml', 'portal/app/functions/_middleware.js'];
+const PROVES = ["warehouse/explorer/audience.yaml", "portal/app/functions/_middleware.js"];
 
 const ROOT = new URL('../../../../', import.meta.url);
 const SETTING = new URL('warehouse/explorer/audience.yaml', ROOT);

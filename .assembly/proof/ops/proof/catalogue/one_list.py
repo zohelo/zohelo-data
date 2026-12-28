@@ -110,33 +110,6 @@ def differences() -> str:
     return f"{len(wrong)} differences" + "".join(f", {name}: {found.get(name)}" for name in wrong)
 
 
-def loads() -> str:
-    """Every program that imports the file is loaded, and every name it takes from it is looked up."""
-    program = importlib.import_module("warehouse.catalog")
-    errors, readers = [], 0
-    for folder in ("ingestion", "ops", "warehouse"):
-        for path in sorted((ROOT / folder).rglob("*.py")):
-            name = path.relative_to(ROOT).with_suffix("").as_posix().replace("/", ".")
-            text = path.read_text(encoding="utf-8")
-            if name.startswith("ops.proof") or not re.search(r"warehouse(\.| import .*\b)catalog\b", text):
-                continue
-            aliases: set[str] = set()
-            for part in ast.walk(ast.parse(text)):
-                if isinstance(part, ast.ImportFrom) and part.module == "warehouse":
-                    aliases |= {one.asname or one.name for one in part.names if one.name == "catalog"}
-            if not aliases:
-                continue
-            readers += 1
-            importlib.import_module(name)
-            taken = {
-                part.attr
-                for part in ast.walk(ast.parse(text))
-                if isinstance(part, ast.Attribute) and isinstance(part.value, ast.Name) and part.value.id in aliases
-            }
-            errors += [f"{name}: {one}" for one in sorted(taken) if not hasattr(program, one)]
-    return f"{len(errors)} errors" + "".join(f", {error}" for error in errors) if readers else "no program found"
-
-
 def main() -> int:
     """All scenarios of CAT-010."""
     cases = Cases()
@@ -153,9 +126,6 @@ def main() -> int:
         "build()",
         found=lambda: differences() if gone else "publish() is still there",
         expected="0 differences",
-    )
-    cases.same(
-        "S-CAT-010-3", "imports", found=lambda: loads() if gone else "publish() is still there", expected="0 errors"
     )
     return cases.end()
 

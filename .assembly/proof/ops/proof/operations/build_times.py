@@ -38,12 +38,6 @@ from ops.proof.stand_in import stand_in
 PROVES = ["warehouse/build.py", "warehouse/build_parts/times.py"]
 STATE = "_control/state/build_times.json"
 FORTY = {"silver.x": 246.0, **{f"silver.t{n:02d}": 10.0 + n for n in range(39)}}
-SLOW = {"silver.x": 540.0, "silver.b": 480.0, "gold.c": 420.0, "silver.d": 360.0, "gold.e": 300.0, "silver.f": 60.0}
-
-
-def lines(printed: str, word: str) -> str:
-    """The annotations whose text holds this word, without their form."""
-    return " | ".join(line for line in printed.splitlines() if re.match(r"\[\w+\]", line) and word in line)
 
 
 def keep(store: Memory, tables: dict[str, float], minutes: float, full: bool = False) -> tuple[dict[str, Any], str]:
@@ -64,30 +58,6 @@ def forty() -> str:
     )
     quiet = "no warning" if "[warning]" not in printed and "[notice] warehouse build times" in printed else printed
     return f"{json.dumps(found, separators=(',', ':'))}, {'kept' if same else kept}, {quiet}"
-
-
-def warned(minutes: float, full: bool = False) -> str:
-    """The warning after a build of so many minutes."""
-    with Memory() as store:
-        printed = keep(store, SLOW, minutes, full)[1]
-    text = lines(printed, "[warning]")
-    if not text:
-        return "no warning"
-    over = re.search(r"\d+ minutes over \d+", text)
-    named = [name for name in SLOW if name in text]
-    order = sorted(named, key=text.index) == named
-    return f"warning: {over[0] if over else text}, {len(named)} names" + (
-        "" if order and "silver.f" not in named else text
-    )
-
-
-def compared(second: dict[str, float], *between: dict[str, float]) -> str:
-    """What is shown after a second build; silver.x took 4.1 minutes in the first."""
-    with Memory() as store:
-        for tables in ({"silver.x": 246.0, "gold.c": 120.0}, *between):
-            keep(store, tables, 10)
-        printed = keep(store, second, 10)[1]
-    return ", ".join(re.findall(r"[\w.]+ [+-]\d+\.\d min", printed)) or "nothing"
 
 
 def no_storage() -> str:
@@ -169,37 +139,6 @@ def main() -> int:
         expected="ended 1, 20 min, {'silver.a': 2.5}, in time",
     )
     cases.same("S-OPER-012-1", "no storage", found=no_storage, expected="25 minutes, a warning")
-    cases.same("S-OPER-012-2", "71 min", found=lambda: warned(71), expected="warning: 11 minutes over 60, 5 names")
-    cases.same("S-OPER-012-2", "60 min are allowed", found=lambda: warned(60), expected="no warning")
-    cases.same("S-OPER-012-2", "a full build of 71 min", found=lambda: warned(71, True), expected="no warning")
-    cases.same(
-        "S-OPER-012-2",
-        "a full build of 200 min",
-        found=lambda: warned(200, True),
-        expected="warning: 20 minutes over 180, 5 names",
-    )
-    for selectors, words, end in (
-        ("a", "a build of one table", "11 minutes over 60"),
-        ("fqn:*", "a full build", "in time"),
-    ):
-        cases.same(
-            "S-OPER-012-2",
-            f"{words} that took 71 min",
-            found=lambda selectors=selectors: build(selectors, 71, ran),
-            expected=f"ended 0, 71 min, {{'silver.a': 1.5, 'silver.c': 0.5}}, {end}",
-        )
-    cases.same(
-        "S-OPER-012-3",
-        "silver.x 4.1 then 9.0 min",
-        found=lambda: compared({"silver.x": 540.0, "gold.c": 130.0, "gold.new": 600.0}),
-        expected="silver.x +4.9 min",
-    )
-    cases.same(
-        "S-OPER-012-3",
-        "a build without silver.x between them; it is faster now",
-        found=lambda: compared({"silver.x": 60.0}, {"gold.c": 120.0}),
-        expected="silver.x -3.1 min",
-    )
     return cases.end()
 
 

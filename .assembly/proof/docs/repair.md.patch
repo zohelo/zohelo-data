@@ -1,0 +1,284 @@
+diff --git a/docs/repair.md b/docs/repair.md
+new file mode 100644
+index 00000000..de649f9a
+--- /dev/null
++++ b/docs/repair.md
+@@ -0,0 +1,278 @@
++# When something is wrong
++
++Find the case, look, do the steps in their order, and stop when "Done when" is true. An alert is an
++[issue with the label "alert"](https://github.com/zohelo/zohelo-data/issues?q=is%3Aopen+label%3Aalert). To start a
++program of the folder `ops/`, open the workflow [Ops · ad-hoc](https://github.com/zohelo/zohelo-data/actions/workflows/ops.yml),
++press "Run workflow" on main, write the name of the program into `script` and its options into `args`.
++
++## A publisher does not answer
++
++**Look:** the alert names the server and the sources that wait for it. Open the address of the publisher in a browser.
++
++**Do:**
++
++1. When the page of the publisher is down for everybody, do nothing. The sources keep their last data and are tried again.
++2. When it opens in the browser, read the last run of a source in the workflow
++   [Pipeline](https://github.com/zohelo/zohelo-data/actions/workflows/pipeline.yml). A refusal (403) means that the
++   publisher does not let us in: write to the publisher and ask.
++3. When the address has moved, open an issue for the source and name the new address.
++
++**Done when:** the next run of the sources is green and the alert is closed.
++
++## A source fails
++
++**Look:** the alert links to the run. Open it; the last lines of the red step name the fault.
++
++**Do:**
++
++1. Start the same run once more in the workflow [Pipeline](https://github.com/zohelo/zohelo-data/actions/workflows/pipeline.yml).
++2. When it fails in the same way, open an issue with the link to the run and the last lines of the step.
++3. Do not change the data by hand: the source keeps its last good data until it is repaired.
++
++**Done when:** a run of the source is green and the alert is closed.
++
++## A file was refused
++
++**Look:** start `script=landing_objects` with the folder of the source and `--peek` in `args`. It shows the first lines of
++the newest files.
++
++**Do:**
++
++1. Compare the file with the one before. A page with an excuse instead of data is a fault of the publisher: wait for the
++   next run.
++2. When the form has changed, open an issue that names the file and what is new in it.
++3. After the repair start `script=retry_rejected`.
++
++**Done when:** the file is loaded and no longer among the refused ones.
++
++## A table does not build
++
++**Look:** the alert names the table. Open the run and read the text of the fault under this name.
++
++**Do:**
++
++1. The old table stays in use, so nobody reads wrong figures. Take the time to find the cause.
++2. When a table before it is missing, repair that one first.
++3. Open an issue with the name of the table and the text of the fault. After the repair start the run
++   "silver/gold: build models, then gold observations" of the source `platform` in the workflow
++   [Pipeline](https://github.com/zohelo/zohelo-data/actions/workflows/pipeline.yml).
++
++**Done when:** the build is green and the table shows the day of today.
++
++## Nothing runs any more
++
++**Look:** the list of runs of the workflow [Pipeline](https://github.com/zohelo/zohelo-data/actions/workflows/pipeline.yml).
++The clock is a small program at Cloudflare that starts the runs; GitHub has its own times as the second way.
++
++**Do:**
++
++1. Look at [the state of GitHub](https://www.githubstatus.com/). When Actions have a fault there, wait.
++2. Start `script=scheduler_trigger` with `args=status`. The line `app_credentials_set: true` must be there.
++3. When it is not, or the program is missing, start `script=scheduler_trigger` with `args=deploy`. It puts the program,
++   its times and its key (`ORG_BOT_CLIENT_ID`, `ORG_BOT_PRIVATE_KEY`) in place again.
++4. When the clock was stopped on purpose, start `script=scheduler_trigger` with `args=resume`. The way to stop it is
++   `args=pause`; the times of GitHub go on.
++5. Start one run by hand in the workflow [Pipeline](https://github.com/zohelo/zohelo-data/actions/workflows/pipeline.yml).
++
++**Done when:** a run named "scheduler: dispatch due runs" has ended green less than two hours ago.
++
++## The limit of requests is reached
++
++**Look:** the alert says how many requests to the table catalogue were counted. Above 900,000 no program starts that
++needs tables, because each started million costs money.
++
++**Do:**
++
++1. Wait for the first day of the next period. The data stay readable, only new data wait.
++2. Look in the alert which program asked most, and open an issue for it.
++3. Only the owner may lift the stop, with the variable `CATALOG_BUDGET_OVERRIDE` set to `true` in the settings of the
++   repository (Secrets and variables, Actions, Variables). Take it away afterwards.
++
++**Done when:** the count begins again and the runs are green.
++
++## Leftovers would remove too much
++
++**Look:** start `script=orphan_files` without options. It only reports: number of files, size, and the layer.
++
++**Do:**
++
++1. When the list covers more than half of a layer, delete nothing. A table list was read wrongly, or tables are missing.
++2. Start `script=platform_inventory` and compare the number of tables with the last one.
++3. Repair the missing tables first. Then start `script=orphan_files` again and approve its new list only when it is small.
++
++**Done when:** the weekly report names only files that belong to no table.
++
++## The portal does not answer
++
++**Look:** open [data.zohelo.com](https://data.zohelo.com/). A sign-in page is good; an error page is not.
++
++**Do:**
++
++1. Look at [the state of Cloudflare](https://www.cloudflarestatus.com/). When Pages or Access have a fault there, wait.
++2. When the fault began with a new version, start the workflow
++   [Deploy portal](https://github.com/zohelo/zohelo-data/actions/workflows/deploy-portal.yml) on main with `undo` set to
++   `yes`. It puts the version before back.
++3. When the version before does not answer either, open the last green run of this workflow and compare its settings.
++4. Open an issue with what the page showed.
++
++**Done when:** the sign-in page opens, and behind it the start page of the portal.
++
++## An address is open without sign-in
++
++**Look:** open the address of the alert in a private window. It must lead to the sign-in page.
++
++**Do:**
++
++1. Start the workflow [Deploy portal](https://github.com/zohelo/zohelo-data/actions/workflows/deploy-portal.yml) on main.
++   It writes the sign-in rule and the list of addresses again.
++2. When the address is still open, switch the site off at Cloudflare: Workers and Pages, zohelo-data, Custom domains.
++3. Find out what could be read and since when, and go on with "Data or a key got out" in `docs/privacy.md` (from #4483 on).
++
++**Done when:** the address leads to the sign-in page in a private window.
++
++## Many refused sign-ins
++
++**Look:** Cloudflare, Zero Trust, Logs, Access. The alert holds only numbers; the accounts stand there.
++
++**Do:**
++
++1. One known reader who mistyped the address: tell this person the right one.
++2. Many strange addresses: nobody got in, because only the accounts of the list may. Leave the list as it is.
++3. An account of the list that signs in from a strange country: take it off, see "An account is added or taken off".
++
++**Done when:** a day has 10 refused sign-ins or fewer, and the alert is closed.
++
++## An account is added or taken off
++
++**Look:** the secret `PORTAL_SIGNIN_ALLOWED_EMAILS` in the settings of the organisation holds the list. GitHub never shows
++it, so keep the list where you keep your keys.
++
++**Do:**
++
++1. Write the whole new list into the secret, with commas between the accounts.
++2. Start the workflow [Deploy portal](https://github.com/zohelo/zohelo-data/actions/workflows/deploy-portal.yml) on main.
++3. When an account was taken off, all readers are signed out at once and sign in again.
++
++**Done when:** the workflow is green, and its line on the sign-in names the new number of accounts.
++
++## A key has to be changed
++
++**Look:** the alert or `script=check_credentials` names the key that is refused.
++
++**Do:**
++
++1. For a key of the storage or of the table catalogue (names that begin with `STORAGE_`), stop the clock first: start
++   `script=scheduler_trigger` with `args=pause`.
++2. Make the new key at the service that gave the old one, with the same rights.
++3. Write it into the secret of the same name in the settings of the organisation. Never write it anywhere else.
++4. Start `script=check_credentials`. Every line must be good.
++5. End the old key at the service.
++6. Start the clock again: `script=scheduler_trigger` with `args=resume`. GitHub's own times go on during the pause, so a
++   run may fail with "Unauthorized". Close its alert with the words "key was changed" after the next green run.
++
++**Done when:** `script=check_credentials` is green and the old key is ended.
++
++## A part has a known weakness
++
++**Look:** the alert names the part, the level and the day until which it must be gone.
++
++**Do:**
++
++1. Open the pull request of Dependabot for this part. When its check is green, it is merged by itself.
++2. When there is none, look whether the maker has a new version, and open an issue with its number.
++3. When there is no new version, look whether we use the weak function at all, and write the answer into the alert.
++
++**Done when:** the weakness is no longer in the list under Security, Dependabot.
++
++## Published figures are wrong
++
++**Look:** compare the figure in the published file with the page of the publisher. Note the file, the value and the period.
++
++**Do:**
++
++1. Within 24 hours of the last publishing, start the workflow "Ops · ad-hoc" with `script=set_back`, which puts the set
++   before back (from #4489 on).
++2. Repair the cause before the next publishing run, because this run makes a new set from the same tables.
++3. When the publisher has changed the figure, nothing is wrong: the next run shows it as a correction.
++4. Write into the issue which figures were wrong, and from when to when.
++
++**Done when:** the published file and the page of the publisher show the same figure.
++
++## Everything is lost
++
++**Look:** start `script=platform_inventory`. It names the files and the tables of every source that are still there.
++
++**Do:**
++
++1. When the original files are there, follow the list "If all tables are lost" in
++   [operating.md](operating.md#if-all-tables-are-lost). It makes every table again.
++2. When original files of a source are gone, bring them back from the second copy first, for one source after the other:
++   `python -m ops.cost.second_back back <source> <folder>` writes them into a folder of your computer (from #4496 on).
++3. Then load this source again, and go on with step 1.
++
++**Done when:** `script=platform_inventory` shows every table of every source.
++
++## A rule about the data fails
++
++**Look:** the alert names the rule and the table. Open the run: the text says how many rows broke the rule and shows some.
++
++**Do:**
++
++1. The old table stays in use. Compare the shown rows with the page of the publisher.
++2. When the publisher is right, the rule is too strict: open an issue that names the rule and the rows.
++3. When the publisher is wrong, write to the publisher, and open an issue so that the rows are left out until then.
++
++**Done when:** the next build passes this rule.
++
++## A table cannot be made again from its files
++
++**Look:** the alert names the source and what differs between the table and the one made from its files.
++
++**Do:**
++
++1. Delete nothing of this source: its table may hold something that no file holds.
++2. When files are missing, look for them with `script=landing_objects` and the folder of the source.
++3. Open an issue with the difference. The source is repaired when its table and its files say the same.
++
++**Done when:** the next trial of this source ends without a difference.
++
++## The private way to report is closed
++
++**Look:** the page [Security](https://github.com/zohelo/zohelo-data/security) of the repository must have the button
++"Report a vulnerability".
++
++**Do:**
++
++1. Open Settings, Advanced Security.
++2. Beside "Private vulnerability reporting" press "Enable".
++
++**Done when:** the button is there, and the alert closes on the next day.
++
++## The lock on original files is missing
++
++**Look:** Cloudflare, R2, the storage of the original files, Settings, Bucket lock rules. One rule must keep `05_archive/`
++for 90 days.
++
++**Do:**
++
++1. When the rule is gone, ask who took it away and why, before you change anything.
++2. Add it again: folder `05_archive/`, 90 days.
++3. Look in the alert since when it was missing, and start `script=platform_inventory` to see whether files are gone.
++
++**Done when:** the daily look finds the rule and closes the alert.
++
++## The second copy stops
++
++**Look:** the alert has one of four names. "content": a stored file is not the one that its receipt names. "full": the
++copy or the plan in Google Drive has no more room. "key": Google no longer accepts our key. "back": a file that was read
++back differs (from #4495 on).
++
++**Do:**
++
++1. "content": the file named in the alert is damaged in our storage. Load it again from the publisher.
++2. "full": the owner makes room in Google Drive, at least 500 GB, or decides on a smaller copy.
++3. "key": the owner gives a new key, see "A key has to be changed". Its three names begin with `SECOND_COPY_`.
++4. "back": move the pack that the alert names, and its index, to the bin in Google Drive by hand. The next weekly run
++   makes them again (from #4496 on).
++
++**Done when:** the next weekly run ends without an alert.

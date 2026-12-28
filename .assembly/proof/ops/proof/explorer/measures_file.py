@@ -40,41 +40,15 @@ warehouse/explorer/__init__.py holds one line that says what the folder is for.
 
 from __future__ import annotations
 
-import contextlib
 import gzip
-import importlib
-import io
 import json
-from typing import Any
 
 from ops.proof.cases import Cases
-from ops.proof.explorer_gold import BIRTHS, KPI, NEWEST, PRICE, RATE, gold, rules
-from ops.proof.small_files import bucket
+from ops.proof.explorer_gold import BIRTHS, KPI, NEWEST, RATE, gold
 from ops.proof.step_line import step_line
-from ops.proof.tables import tables
+from ops.proof.worlds.explorer_measures_file import MANY, one, run
 
 PROVES = ["warehouse/explorer/measures_file.py", "warehouse/explorer/steps.yaml"]
-FILE = "06_published/portal/v1/measures.json"
-NOW = "2026-12-27T03:42:00Z"
-MANY = 8000
-
-
-def run(held: dict[str, Any], everyone: bool = False) -> tuple[int, str, bytes]:
-    """The step: its answer, what it prints and the file."""
-    out = io.StringIO()
-    with bucket() as files, tables(held), rules(), contextlib.redirect_stdout(out):
-        code = importlib.import_module("warehouse.explorer.measures_file").main(NOW, everyone)
-    return code, out.getvalue(), files.get(FILE, b"")
-
-
-def lines(everyone: bool = False) -> list[dict[str, Any]]:
-    """The lines of the small Gold."""
-    return list(json.loads(run(gold(), everyone)[2])["measures"])
-
-
-def one(key: str) -> dict[str, Any]:
-    """The line of this measure."""
-    return next(line for line in lines() if line["id"] == key)
 
 
 def main() -> int:
@@ -119,36 +93,7 @@ def main() -> int:
         found=lambda: step_line("warehouse/explorer/steps.yaml", "explorer.measures_file"),
         expected="warehouse.explorer.measures_file:main, after: catalogue.entries",
     )
-    cases.same(
-        "S-EXPL-001-2",
-        'terms open: "public": false',
-        found=lambda: {line["id"]: line["public"] for line in lines()},
-        expected={KPI: True, BIRTHS: True, RATE: True, PRICE: False},
-    )
 
-    def left_out() -> str:
-        before, after = lines(), lines(everyone=True)
-        same = after == [line for line in before if line["public"]] and len(after) == len(before) - 1
-        return "marked lines left out" if same else f"{after}"[:300]
-
-    cases.same("S-EXPL-001-3", "public: true", found=left_out, expected="marked lines left out")
-
-    def order() -> str:
-        found = [line["id"] for line in lines()]
-        return "KPIs first" if found == [KPI, BIRTHS, PRICE, RATE] else f"{found}"
-
-    cases.same("S-EXPL-001-4", "the order", found=order, expected="KPIs first")
-    cases.same(
-        "S-EXPL-001-4",
-        "a KPI stands on its measures, a draft has no line",
-        found=lambda: [
-            one(KPI)[name] for name in ("kpi", "subject", "table", "firstYear", "lastYear", "block", "keys")
-        ],
-        expected=[
-            *(True, "labour", "gold.fact_labour_market_annual", 2024, 2026, KPI),
-            {RATE: {"publisher": "GUS", "unit": "percent", "checked": NEWEST}},
-        ],
-    )
     return cases.end()
 
 

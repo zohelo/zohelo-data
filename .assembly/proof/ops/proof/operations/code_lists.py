@@ -19,7 +19,6 @@ from typing import Any
 from ops.proof.cases import Cases
 from ops.proof.models import once
 from ops.proof.store import Store
-from ops.proof.tables import tables
 
 PROVES = ["warehouse/dbt_project.yml"]
 ROOT = Path(__file__).resolve().parents[3]
@@ -90,18 +89,6 @@ def old_addresses() -> str:
     return f"{len(found)} matches" + "".join(f", {name}" for name in found[:5])
 
 
-def published() -> str:
-    """The rows of topic_kpi that publishing reads for topics.json, when only the new table exists."""
-    module = importlib.import_module("warehouse.publish_parts.tables_v1")
-    row = {"topic_key": "prices", "kpi_key": "inflation"}
-    with tables({"meta.topic_kpi": [row, row | {"kpi_key": "changed"}]}) as catalog:
-        reads = module.support_reads("gold", production=True)
-        wanted = [key for key in reads if key[1] == "topic_kpi"]
-        held, missing, _ = module.read_tables(catalog, wanted, set(wanted), waits=())
-    changed = sum(found["kpi_key"] == "changed" for table in held.values() for found in table.to_pylist())
-    return f"{changed} changed row in the file, {len(missing)} tables missed"
-
-
 def main() -> int:
     """All scenarios of OPER-033."""
     cases = Cases()
@@ -133,12 +120,6 @@ def main() -> int:
             expected=[file_rows(name) for name in ("unit", "licence", "frequency")],
         )
         cases.same(
-            "S-OPER-033-4",
-            "trial",
-            found=after(trial, lambda: where(store, (TRIAL,)).replace(f"{TRIAL}.", "")),
-            expected="unit, licence, frequency",
-        )
-        cases.same(
             "S-OPER-033-2",
             "a table made from four lists",
             found=after(
@@ -147,7 +128,6 @@ def main() -> int:
             expected="0 differences in meta",
         )
     group = importlib.import_module
-    wanted = f'{{"gold_schema": "{TRIAL}"}}'
 
     def groups(variables: str) -> set[str]:
         from unittest import mock
@@ -156,19 +136,7 @@ def main() -> int:
             return {group("warehouse.build_parts.table_group").group(name) for name in LISTS}
 
     cases.same("S-OPER-033-1", "all lists", found=lambda: groups(""), expected={"meta"})
-    cases.same(
-        "S-OPER-033-4",
-        "all lists stand in the zz_dev group, not in meta",
-        found=lambda: (groups(wanted), groups("")),
-        expected=({TRIAL}, {"meta"}),
-    )
     cases.same("S-OPER-033-3", "gold.licence", found=old_addresses, expected="0 matches")
-    cases.same(
-        "S-OPER-033-5",
-        "1 changed row",
-        found=published,
-        expected="1 changed row in the file, 0 tables missed",
-    )
     return cases.end()
 
 

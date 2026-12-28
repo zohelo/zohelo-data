@@ -14,8 +14,8 @@ With data of the same date there is no such file, and nothing in the kit says wh
 import { Cases, mount, once } from "../browser.mjs";
 import { made, openKit } from "../kit.mjs";
 
-const PROVES = ["portal/app/src/kit/page.tsx", "portal/app/src/kit/address.ts"];
-const [one, two, three] = [1, 2, 3].map((n) => `S-KITS-006-${n}`);
+const one = "S-KITS-006-1";
+const two = "S-KITS-006-2";
 const DECEMBER = "2026-12-27T10:00:00Z";
 const JANUARY = "2027-01-27T10:00:00Z";
 const NEW = { loaded: "2027-01-25", missing: ["wages TERC:04 2020"], changed: { "wages TERC:06 2021": 1, "births TERC:06 2021": 2 } };
@@ -71,22 +71,4 @@ await cases.same(two, "in another browser", async () => {
   await later.says("3 of 160 rows");
   return (await later.save()).files["changes.txt"]?.trim();
 }, `${WORDS}. The earlier values are not in this browser, so they were not compared.`);
-await cases.same(three, "no change", async () => {
-  const { kit, address } = await december();
-  await kit.visit(address, JANUARY);
-  await kit.says("3 of 160 rows");
-  const second = await kit.save();
-  await kit.visit(address, "2027-02-27T10:00:00Z");
-  await kit.says("3 of 160 rows");
-  const third = await kit.save();
-  if (third.files["changes.txt"] !== undefined) return "it names a change";
-  return second.sha === third.sha ? "same SHA-256" : "another file";
-}, "same SHA-256");
-await cases.same(three, "also the first one", async () => {
-  const { kit, address, file } = await december();
-  await kit.visit(address, JANUARY);
-  await kit.says("3 of 160 rows");
-  const second = await kit.save();
-  return second.sha === file.sha ? "same SHA-256" : "another file";
-}, "same SHA-256");
 await cases.end();

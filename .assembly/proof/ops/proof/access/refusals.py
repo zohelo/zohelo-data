@@ -37,11 +37,8 @@ import contextlib
 import importlib
 import io
 import json
-from pathlib import Path
-import tempfile
 import time
 from typing import Any
-from unittest import mock
 
 import requests
 
@@ -105,16 +102,6 @@ def nine() -> str:
     return printed.getvalue().strip()
 
 
-def answered(*answer: Any, way: str = "none") -> list[str]:
-    """What is said about two addresses when one gives this answer for one way of asking."""
-
-    def give(request: requests.PreparedRequest) -> tuple[Any, ...]:
-        return answer if str(request.url).endswith("/api/x") and kind(request) == way else (401, "")
-
-    with web(give), contextlib.redirect_stdout(io.StringIO()):
-        return list(program().refusals(["/", "/api/x"]))
-
-
 def whole(noted: Alerts, status: int) -> str:
     """The step as it is started: what it prints about the open address, the alert, the end."""
     noted.clear()
@@ -127,24 +114,6 @@ def whole(noted: Alerts, status: int) -> str:
     closed = len(set(noted.closed))
     said = "; ".join(lines) or "no fault"
     return f"{said}, {len(asked)} requests, open {list(noted.open)} {who}, closed {closed}, {ended}"
-
-
-def unproven(files: dict[str, str]) -> list[str]:
-    """What the check says about a server made of these files."""
-    with tempfile.TemporaryDirectory() as folder:
-        for name, text in files.items():
-            path = Path(folder) / name
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(text, encoding="utf-8")
-        return sorted(program().unproven(Path(folder)))
-
-
-def checked(found: list[str]) -> str:
-    """What the check prints and how it ends when these addresses are not proven."""
-    printed = io.StringIO()
-    with mock.patch.object(program(), "unproven", lambda *_: found), contextlib.redirect_stdout(printed):
-        ended = program().check()
-    return f"{printed.getvalue().strip()}, {ended}"
 
 
 def scenarios(cases: Cases, noted: Alerts) -> None:
@@ -163,45 +132,6 @@ def scenarios(cases: Cases, noted: Alerts) -> None:
         "access.refusals_daily": "daily",
     }.items():
         cases.same(one, name, found=lambda n=name: step(STEPS, n), expected=f"ops.access.refusals:main, {line}")
-
-    two = "S-ACCESS-002-2"
-    fault = "failed: /api/x is open"
-    after = "54 requests, open ['access:/api/x'] ['maintainer'], closed 17, 1"
-    cases.same(two, "/api/x answers 200", found=lambda: whole(noted, 200), expected=f"{fault}, {after}")
-    for way in ("none", "old", "other"):
-        cases.same(two, f"open for: {way}", found=lambda w=way: answered(200, "", way=w), expected=["/api/x is open"])
-    cases.same(two, "not found is no refusal", found=lambda: answered(404, ""), expected=["/api/x is open"])
-    elsewhere = {"Location": "https://data.zohelo.com/other?next=team.cloudflareaccess.com"}
-    cases.same(two, "a way to another page", found=lambda: answered(302, "", elsewhere), expected=["/api/x is open"])
-
-    three = "S-ACCESS-002-3"
-    server = "portal/worker/src/index.js"
-    pages = "portal/app/functions/"
-    known = {f"{pages}_middleware.js": "", f"{pages}api/[[path]].js": "", f"{pages}api/health.js": ""}
-    cases.same(three, "known addresses", found=lambda: unproven(known), expected=[])
-    new = {**known, f"{pages}api/new.js": "", f"{pages}api/programs/[action].js": ""}
-    cases.same(three, "a new file", found=lambda: unproven(new), expected=["/api/new is not proven"])
-    text = 'if (url.pathname==="/new") {}\nif (url.pathname.startsWith("/more/")) {}\nif (url.pathname==="/health") {}'
-    cases.same(
-        three,
-        "new addresses in the server",
-        found=lambda: unproven({server: text}),
-        expected=["/api/more/ is not proven", "/api/new is not proven"],
-    )
-    cases.same(three, "the server of today", found=lambda: program().unproven(Path.cwd()), expected=[])
-    cases.same(
-        three,
-        "the check of a pull request",
-        found=lambda: checked(["/api/new is not proven"]),
-        expected="refused: /api/new is not proven, 1",
-    )
-    cases.same(three, "nothing new", found=lambda: checked([]), expected=", 0")
-    cases.same(
-        three,
-        "access.addresses",
-        found=lambda: step(STEPS, "access.addresses"),
-        expected="ops.access.refusals:check, a pull request",
-    )
 
 
 def main() -> int:

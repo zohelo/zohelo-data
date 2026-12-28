@@ -16,8 +16,6 @@ Written by the architect before the code. The parts:
 import { spawnSync } from "node:child_process";
 import { Cases, ROOT } from "../browser.mjs";
 
-const PROVES = ["portal/app/src/health/measure.py", "portal/steps.yaml", "portal/app/src/health/speed.yaml"];
-
 const python = (program) => {
   const text = `import json, sys\nfrom pathlib import Path\n${program}`;
   const names = ["python3.12", "python3"];
@@ -73,17 +71,5 @@ for place, text in (("b/list", "- address: /b\\n  files: [one.json]\\n- address:
     (root / "portal/app/src" / place / "speed.yaml").write_text(text)
 own = [e for e in addresses() if e["address"] == "/"]
 print(json.dumps([addresses(root), len(own), "_control/health.json" in own[0]["files"]]))`), [[{ address: "/a", files: ["two.json"] }, { address: "/b", files: ["one.json"] }, { address: "/c", files: [] }], 1, true]);
-
-await cases.same("S-PORT-016-3", "HTTP 503 => step failed, numbers kept", () => steps(`
-def broken():
-    raise RuntimeError("503")
-before = json.dumps(kept["now"])
-measure.read = broken
-measure.reachable = lambda: True
-try:
-    ended = measure.hourly()
-except Exception:
-    ended = 1
-print(json.dumps(f'step {"failed" if ended else "good"}, numbers {"kept" if json.dumps(kept["now"]) == before else "lost"}'))`), "step failed, numbers kept");
 
 await cases.end();

@@ -1,0 +1,1 @@
+checks.merge_rules: {run: "ops.checks.merge_rules:check", when: weekly}

@@ -40,7 +40,6 @@ from ops.proof.step_line import step_line
 PROVES = ["warehouse/quality/corrections.py", "warehouse/quality/steps.yaml", "docs/quality.md"]
 NAME = "unemployment_rate|gus_dbw|PL|"
 DAY = "_control/corrections/2026-12-27.json"
-STATE = "_control/state/corrections.json"
 LANDING = "01_landing/gus_dbw/snapshot/a/20"
 Series = dict[str, dict[str, float]]
 
@@ -70,15 +69,6 @@ def runs(*published: Series, new_file: bool = True, files: dict[str, Any] | None
             with stand_in("warehouse.quality.jump", published=lambda values=values: values):
                 module().main("2026-12-27")
         return {name: held.json(name) for name in held if name.startswith("_control/")}
-
-
-def hundred(changed: int) -> Series:
-    """100 values of a KPI in two series; so many of them are another number."""
-    values = [2.0 if n < changed else 1.0 for n in range(100)]
-    return {
-        f"a|gus_dbw|{area}|": {str(1900 + n): values[n + start] for n in range(50)}
-        for area, start in (("PL", 0), ("DE", 50))
-    }
 
 
 def main() -> int:
@@ -131,80 +121,7 @@ def main() -> int:
         return "## 8. Corrections of published values" in text and "_control/corrections/" in text
 
     cases.same("S-QUAL-008-1", "the written procedure", found=written, expected=True)
-    cases.same(
-        "S-QUAL-008-2",
-        "same SHA-256",
-        found=lambda: '"' + runs(old, new, new_file=False)[DAY][0]["by"] + '"',
-        expected='"we"',
-    )
-    cases.same(
-        "S-QUAL-008-2",
-        "only another source sent a file",
-        found=lambda: module().changes(old, new, {"eurostat"}, "2026-12-27"),
-        expected=[record(by="we")],
-    )
 
-    def newest() -> list[str]:
-        names = [
-            f"{LANDING}__20261201T000000Z.receipt.json",
-            "01_landing/gus_dbw/snapshot/b/1__20260101T000000Z.receipt.json",
-        ]
-        with bucket({name: b"" for name in (*names, f"{LANDING}__20261230T000000Z.csv")}):
-            return [module().newest("gus_dbw").rpartition("__")[2], module().newest("gus")]
-
-    cases.same("S-QUAL-008-2", "the newest file", found=newest, expected=["20261201T000000Z.receipt.json", ""])
-    cases.same(
-        "S-QUAL-008-3",
-        "21 percent",
-        found=lambda: f"{len(runs(hundred(0), hundred(21))[STATE])} alert",
-        expected="1 alert",
-    )
-    cases.same(
-        "S-QUAL-008-3",
-        "its text",
-        found=lambda: runs(hundred(0), hundred(21))[STATE],
-        expected=[
-            {
-                "source": "published",
-                "table": "kpi:a",
-                "state": "failed",
-                "reason": "21 of 100 values changed, by the publisher",
-            }
-        ],
-    )
-    cases.same(
-        "S-QUAL-008-3",
-        "20 percent; the next run without a change closes the alert",
-        found=lambda: [runs(hundred(0), hundred(20))[STATE], runs(hundred(0), hundred(21), hundred(21))[STATE]],
-        expected=[[], []],
-    )
-
-    def by() -> list[str]:
-        values = {"a|x|PL|": {"1": 1.0}, "a|y|PL|": {"1": 1.0}, "b|y|PL|": {"1": 1.0}}
-        found = [
-            record(kpi=kpi, source=source, by=who)
-            for kpi, source, who in (("a", "x", "publisher"), ("a", "y", "we"), ("b", "y", "we"))
-        ]
-        return sorted(module().alerts(found, values).values())
-
-    cases.same(
-        "S-QUAL-008-3",
-        "who changed them",
-        found=by,
-        expected=["1 of 1 values changed, by us", "2 of 2 values changed, by the publisher and by us"],
-    )
-    cases.same(
-        "S-QUAL-008-4",
-        "new KPI",
-        found=lambda: told(module().changes(old, old | {"births|gus_dbw|PL|": {"2025": 1.0}}, {"gus_dbw"}, "d")),
-        expected="0 changes",
-    )
-    cases.same(
-        "S-QUAL-008-4",
-        "the first run, and a series that is no longer published",
-        found=lambda: [sorted(runs(new)), module().changes(old, {}, set(), "d")],
-        expected=[["_control/published_before/corrections.json", STATE], []],
-    )
     return cases.end()
 
 

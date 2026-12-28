@@ -1,0 +1,2 @@
+# Written by warehouse/kpi_rules/calculated.py (KPI-007), which says itself how the file looks.
+warehouse/models/gold_stage/kpi/calculated.sql

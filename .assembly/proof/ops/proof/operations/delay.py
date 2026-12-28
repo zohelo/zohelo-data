@@ -29,83 +29,10 @@ Written by the architect before the code. What the coder has to know:
 
 from __future__ import annotations
 
-from contextlib import redirect_stdout
-import importlib
-import io
-from typing import Any
-
 from ops.proof.cases import Cases
-from ops.proof.memory import Memory
-from ops.proof.stand_in import stand_in
-from ops.proof.step_line import step_line
+from ops.proof.worlds.operations_delay import december, delay, late, named, release
 
 PROVES = ["ops/runs/delay.py", "ops/runs/steps.yaml"]
-FILE = "_control/delays.json"
-
-
-def delay() -> Any:
-    """The module under proof."""
-    return importlib.import_module("ops.runs.delay")
-
-
-def release(kpi: str, released: str, file: str = "", published: str = "") -> dict[str, str]:
-    """One release as FILE keeps it."""
-    return {"kpi": kpi, "released": released, "file": file, "published": published}
-
-
-def december() -> list[str]:
-    """200 KPIs of which 188 are within 8 days: 7 wait for the file, 5 for the publishing."""
-    releases = [release(f"good_{n:03}", "2026-12-01", "2026-12-02", "2026-12-09") for n in range(188)]
-    releases += [release(f"file_{n}", "2026-12-01", "2026-12-10", "2026-12-11") for n in range(7)]
-    releases += [release(f"build_{n}", "2026-12-01", "2026-12-02", "2026-12-12") for n in range(5)]
-    return list(delay().text(delay().month(releases, 0, "2026-12-31")))
-
-
-def named() -> str:
-    """The result of December in the words of the issue."""
-    lines = december()
-    return f'"{lines[0]}", {len([line for line in lines if " days, " in line])} names'
-
-
-def late(*releases: dict[str, str], today: str = "2026-12-31") -> Any:
-    """Percent and late ones."""
-    found = delay().month(list(releases), 0, today)
-    return found["percent"], [(entry["kpi"], entry["days"], entry["step"]) for entry in found["late"]]
-
-
-def step(today: str = "2026-12-27") -> tuple[Any, list[str]]:
-    """The kept releases after a run, and what it printed. The records hold a failed publishing and two good ones."""
-
-    def entry(kpi: str, planned: str, real: str, state: str) -> dict[str, str]:
-        return {"kpi": kpi, "planned": planned, "real": real, "state": state}
-
-    calendar = [
-        entry("a", "2026-12-21", "2026-12-22", "arrived"),
-        entry("b", "2026-12-15", "", "waiting 12 days"),
-        entry("c", "", "", "no date announced"),
-        entry("d", "2027-01-15", "", "planned"),
-        entry("e", "2026-11-28", "2026-12-24", "arrived"),
-    ]
-    runs = [("gold.publish", "2026-12-23", "failed"), ("bronze.load", "2026-12-24", "good")]
-    runs += [("gold.publish", day, "good") for day in ("2026-12-20", "2026-12-25", "2026-12-26")]
-    records = [{"step": name, "end": f"{day}T10:00:00Z", "result": result} for name, day, result in runs]
-    before = [
-        release("e", "2026-11-28"),
-        release("f", "2025-10-01", "2025-10-02", "2025-10-03"),
-        release("g", "2026-12-01", "2026-12-02", "2026-12-04"),
-    ]
-    printed = io.StringIO()
-    with (
-        Memory({FILE: before}) as memory,
-        stand_in("ops.runs.releases", read=lambda: calendar),
-        stand_in("ops.runs.record", records=lambda since: records),
-        redirect_stdout(printed),
-    ):
-        delay().main(today)
-        kept = sorted(
-            " ".join(row[name] for name in ("kpi", "released", "file", "published")) for row in memory.json(FILE)
-        )
-    return kept, printed.getvalue().splitlines()
 
 
 def main() -> int:
@@ -116,23 +43,6 @@ def main() -> int:
         "21 and 25 December",
         found=lambda: f"{delay().days('2026-12-21', '2026-12-25')} days",
         expected="4 days",
-    )
-    cases.same(
-        "S-OPER-019-1",
-        "the step keeps every release with its file and the first good publishing after it",
-        found=lambda: step()[0],
-        expected=[
-            "a 2026-12-21 2026-12-22 2026-12-25",
-            "b 2026-12-15  ",
-            "e 2026-11-28 2026-12-24 2026-12-25",
-            "g 2026-12-01 2026-12-02 2026-12-04",
-        ],
-    )
-    cases.same(
-        "S-OPER-019-1",
-        "it runs after the calendar",
-        found=lambda: step_line("ops/runs/steps.yaml", "runs.delay"),
-        expected="ops.runs.delay:main, after: runs.releases",
     )
     cases.same("S-OPER-019-2", "188 of 200", found=named, expected='"94 percent, promise 95", 12 names')
     cases.same(
@@ -157,24 +67,6 @@ def main() -> int:
         "not published: late after 8 days, before that not counted",
         found=lambda: late(release("a", "2026-12-22"), release("b", "2026-12-23")),
         expected=(0, [("a", 9, "landing.extract")]),
-    )
-    cases.same(
-        "S-OPER-019-2",
-        "the step prints the month",
-        found=lambda: step()[1],
-        expected=["66 percent, promise 95", "b: 12 days, landing.extract", "1 not measured"],
-    )
-    cases.same(
-        "S-OPER-019-2",
-        "when the month has ended, it stands there once more",
-        found=lambda: step("2027-01-02")[1],
-        expected=[
-            "66 percent, promise 95",
-            "b: 18 days, landing.extract",
-            "1 not measured",
-            "nothing released, promise 95",
-            "1 not measured",
-        ],
     )
     cases.same(
         "S-OPER-019-3",

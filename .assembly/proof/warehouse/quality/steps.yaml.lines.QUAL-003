@@ -1,0 +1,1 @@
+quality.late: {run: "warehouse.quality.late:main", when: daily}

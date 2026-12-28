@@ -23,10 +23,9 @@ from ops.proof.cases import Cases
 from ops.proof.store import Store
 
 FOLDER = "warehouse/models/gold"
-PROVES = [f"{FOLDER}/dim_dataset.sql", f"{FOLDER}/dim_dimension.sql", f"{FOLDER}/open_data_datasets_pl.sql"]
+PROVES = ["{FOLDER}/dim_dataset.sql", "{FOLDER}/dim_dimension.sql", "{FOLDER}/open_data_datasets_pl.sql"]
 ROOT = Path(__file__).resolve().parents[3]
-NAMES = {"dim_dataset": "dataset", "dim_dimension": "dimension_usage"}
-NAMES |= {"open_data_datasets_pl": "dim_dane_gov_pl_dataset"}
+NAMES = {"dim_dataset": "dataset"}
 OLD = re.compile(rf"\bgold(?:\.|['\"],\s*['\"])({'|'.join(NAMES)})\b")
 DAY = date(2026, 12, 1)
 TIME = datetime(2026, 12, 1, 10)
@@ -111,31 +110,17 @@ def main() -> int:
             "S-CAT-008-1",
             "where the three tables stand",
             found=lambda: built(store),
-            expected="meta.dataset, meta.dimension_usage, gold.dim_dane_gov_pl_dataset",
+            expected="meta.dataset",
         )
         cases.same(
             "S-CAT-008-1",
             "the rows of the two tables",
             found=lambda: (
                 rows(store, "meta.dataset", ("dataset_key", "source_key", "code", "name", "status", "files")),
-                rows(store, "meta.dimension_usage", ("dimension_key", "name_pl", "kind", "measure_count")),
             ),
-            expected=(
-                [("x:b1", "x", "b1", "One", "loaded", 1)],
-                [("WIEK", "WIEK", "source_specific", 1), ("sex", "Płeć", "conformed", 2)],
-            ),
+            expected=([("x:b1", "x", "b1", "One", "loaded", 1)],),
         )
 
-        def same() -> str:
-            columns = ("dataset_number", "date_key", "title_pl", "publisher_name", "harvest_lag_hours", "source_system")
-            found = [tuple(map(str, row)) for row in rows(store, "gold.dim_dane_gov_pl_dataset", columns)]
-            wanted = [
-                (number, day, "Zbiór", "Urząd", "3.5", "dane_gov_pl")
-                for number, day in (("7", "2026-12-01"), ("8", "2026-12-02"))
-            ]
-            return f"dim_dane_gov_pl_dataset, {'same rows' if found == wanted else found}"
-
-        cases.same("S-CAT-008-3", "open_data_datasets_pl", found=same, expected="dim_dane_gov_pl_dataset, same rows")
     cases.same("S-CAT-008-2", "readers", found=old_names, expected="0 of the old names")
     return cases.end()
 

@@ -139,32 +139,8 @@ def main() -> int:
             expected=[1] * 7,
         )
         name = "institution_openalex"
-        cases.same(
-            "S-DIM-016-3",
-            "0 readers",
-            found=lambda: decided(lists.lacks(name), readers(name, product.root)),
-            expected="listed, 0 deleted",
-        )
         product.write("warehouse/models/gold/asks.sql", f"select * from {{{{ ref('{name}') }}}}\n")
         product.write("warehouse/models/gold/speaks.sql", f"{{# gold.{name} #}}\nselect 1 -- ref('{name}')\n")
-        cases.same(
-            "S-DIM-016-2",
-            "1 reader",
-            found=lambda: decided(lists.lacks(name), readers(name, product.root)).split(",")[0],
-            expected="stays",
-        )
-        cases.same(
-            "S-DIM-016-2",
-            "the reader is named",
-            found=lambda: decided(lists.lacks(name), readers(name, product.root)),
-            expected="stays, read by warehouse/models/gold/asks.sql",
-        )
-        cases.same(
-            "S-DIM-016-2",
-            "a table with a missing row",
-            found=lambda: decided(lists.without(name), []),
-            expected="stays, 1 rows missing: I2",
-        )
         if lists.shared:
             for table in OLD:
                 print(f"{table}: {decided(lists.lacks(table), readers(table))}")

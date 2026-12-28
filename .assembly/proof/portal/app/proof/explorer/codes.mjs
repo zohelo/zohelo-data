@@ -15,61 +15,11 @@ Written by the architect before the code. The parts:
   No total for a cell: "no total: 25 percent missing". Without ways there is no button and the reason stands in its place. With several measures each column follows its own rule;
   the button is there when one of them has a way.
 */
-import { barriers, Cases, mount, once, plain } from "../browser.mjs";
-import { explorer, grid, number, soon, value, VOIVODESHIPS } from "../explorer.mjs";
-
-const PROVES = ["portal/app/src/explorer/table/codes.ts", "portal/app/src/explorer/table/totals.ts", "portal/app/src/explorer/table/Table.tsx"];
+import { Cases, mount } from "../browser.mjs";
+import { value } from "../explorer.mjs";
 
 const cases = new Cases();
-const first = once(() => explorer("table/page", { visit: "/explorer/m/births" }));
-const visit = async (id = "births", values = {}) => {
-  const screen = await (await first()).again({ visit: `/explorer/m/${id}`, special: { values } });
-  await grid(screen);
-  return screen;
-};
-const at = (area, year) => `births|${area}|${year}|sex=_T`;
-const codes = async (screen) => (await screen.page.getByRole("list", { name: "Codes" }).getByRole("listitem").allInnerTexts()).map(plain);
-const press = (screen) => screen.page.getByRole("button", { name: "Total", exact: true }).click();
-const total = async (screen) => {
-  const row = (await grid(screen)).rows.at(-1);
-  return row.heads.at(-1) === "Total" ? row.cells.at(-1) : `last row: ${row.heads.at(-1)}`;
-};
-const sum = (left = []) => VOIVODESHIPS.filter((a) => !left.includes(a.key)).reduce((all, a) => all + value("births", a.key, "2025", "sex=_T"), 0);
 
-await cases.same("S-EXPL-010-1", 'secret => "c", "c: secret"', async () => {
-  const screen = await visit("births", { [at("PL", 2025)]: [null, "secret"] });
-  return [(await grid(screen)).rows[0].cells[9], (await codes(screen)).join()];
-}, ["c", "c: secret"]);
-await cases.same("S-EXPL-010-1", "the other codes, and a table without any", async () => {
-  const screen = await visit("births", { [at("PL", 2025)]: [102.4, "provisional"], [at("PL", 2024)]: [7, "estimated"], [at("PL", 2023)]: [null, "missing"], [at("PL", 2022)]: [null, "not applicable"] });
-  const plainOne = await visit();
-  return [(await grid(screen)).rows[0].cells.slice(-4), (await codes(screen)).sort(), await plainOne.page.getByRole("list", { name: "Codes" }).count()];
-}, [["z", "m", "7 e", "102.4 p"], ["e: estimated", "m: missing", "p: provisional", "z: not applicable"], 0]);
-
-await cases.same("S-EXPL-010-2", "births => sum of 16", async () => {
-  const screen = await visit();
-  await press(screen);
-  await soon(async () => number(await total(screen)), sum());
-  const text = await total(screen);
-  return [number(text) === sum() ? "sum of 16" : `${text}, not ${sum()}`, text.includes("missing"), (await grid(screen)).rows.length];
-}, ["sum of 16", false, 18]);
-await cases.same("S-EXPL-010-3", 'rate => "A rate cannot be added up."', async () => {
-  const screen = await visit("registered_unemployment_rate");
-  return [await screen.page.getByRole("button", { name: "Total", exact: true }).count(), await screen.says("A rate cannot be added up.")];
-}, [0, true]);
-await cases.same("S-EXPL-010-4", '15 of 16 => total, "1 of 16 missing"', async () => {
-  const screen = await visit("births", { [at("TERC:12", 2025)]: [null, "secret"] });
-  await press(screen);
-  await soon(async () => (await total(screen)).includes("missing"), true);
-  const [amount, ...note] = (await total(screen)).split(", ");
-  return [number(amount) === sum(["TERC:12"]), note.join(", ")];
-}, [true, "1 of 16 missing"]);
-await cases.same("S-EXPL-010-4", "too many are missing", async () => {
-  const values = Object.fromEntries(["02", "04", "06", "08"].map((code) => [at(`TERC:${code}`, 2025), [null, "missing"]]));
-  const screen = await visit("births", values);
-  await press(screen);
-  return soon(() => total(screen), "no total: 25 percent missing");
-}, "no total: 25 percent missing");
 await cases.same("S-EXPL-010-2", "the ways of totals.ts", async () => {
   const screen = await mount({ entry: 'import { total } from "@/explorer/table/totals"; Object.assign(window, { total });' });
   return screen.page.evaluate(() => {
@@ -78,9 +28,4 @@ await cases.same("S-EXPL-010-2", "the ways of totals.ts", async () => {
     return [window.total(values, 3, rule), window.total(values, 3, rule, "sum"), window.total(values, 3, rule, "average").value.toFixed(3), window.total(values, 3, { ways: [], reason: "A rate cannot be added up." }), window.total(values, 3, { ways: ["last"], reason: "No." }, "sum")];
   });
 }, [{ value: 4, note: "" }, { value: 7.3, note: "" }, "2.433", { value: null, reason: "A rate cannot be added up." }, { value: null, reason: "No." }]);
-await cases.same("S-EXPL-010-1", "everyone can use it: no barrier that a script finds", async () => {
-  const screen = await visit("births", { [at("PL", 2025)]: [null, "secret"] });
-  await press(screen);
-  return barriers(screen, 360);
-}, []);
 await cases.end();

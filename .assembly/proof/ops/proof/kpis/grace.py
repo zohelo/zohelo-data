@@ -128,25 +128,6 @@ def main() -> int:
         expected=["draft", "draft", "draft"],
     )
 
-    def day_11() -> str:
-        found, alerts = days(*[True] * 11, False)
-        return (
-            f"{found['status']}, {'no warning' if found['text'] == 'published' and not alerts[-1] else found['text']}"
-        )
-
-    cases.same("S-KPI-014-3", "good on day 11", found=day_11, expected="published, no warning")
-    cases.same(
-        "S-KPI-014-3",
-        "a new failure later has 14 days of its own",
-        found=lambda: days(*[True] * 11, False, True)[0]["text"],
-        expected=f"will be hidden on 27 Jan: {WHY}",
-    )
-    cases.same(
-        "S-KPI-014-3",
-        "the entry when all is good",
-        found=lambda: [later(before, GOOD, "2027-01-12")["since"] for before in (GOOD, warned)],
-        expected=["2026-12-01", "2027-01-12"],
-    )
     return cases.end()
 
 

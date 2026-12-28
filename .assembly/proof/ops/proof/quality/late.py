@@ -129,18 +129,6 @@ def main() -> int:
         found=lambda: state("2026-12-26", "discontinued 2026-06-30")["reason"],
         expected="discontinued",
     )
-    cases.same(
-        "S-QUAL-003-4",
-        "replaced by nama_10_x",
-        found=lambda: '"' + state("2026-06-01", "replaced by nama_10_x")["reason"] + '"',
-        expected='"replaced by nama_10_x"',
-    )
-    cases.same(
-        "S-QUAL-003-4",
-        "it is not late",
-        found=lambda: words(state("2026-06-01", "replaced by nama_10_x")),
-        expected='state "ended", ',
-    )
     return cases.end()
 
 

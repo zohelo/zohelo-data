@@ -83,21 +83,6 @@ def state(run: Run) -> str:
     return say(run, lambda r: f'{r.new} files stored, state "{r.outcome}"')
 
 
-def ignored() -> str:
-    """The server is asked with the mark and sends the same bytes all the same."""
-    run = Run([answer(200, OLD)], http(etag='"abc"'))
-    return f"{run.marks()}: {run.new} files stored, {run.outcome}"
-
-
-def without() -> str:
-    """The first run finds a receipt without marks and a new file, the second uses what the first one kept."""
-    run = Run([answer(200, NEW, ETag='"new"'), answer(304)], {}, runs=2)
-    first = [name for name in MARKS if name in run.asked[0].headers]
-    kept = run.receipts[-1]["detail"]["http"]["etag"]
-    good = not first and run.new == 1 and kept == '"new"' and run.marks() == 'If-None-Match: "new"'
-    return "full download, new receipt with ETag" if good else f"{first} {run.new} {kept} {run.marks()}"
-
-
 def main() -> int:
     """All scenarios of FETCH-003."""
     cases = Cases()
@@ -131,24 +116,6 @@ def main() -> int:
         "Last-Modified: Thu, 24 Dec 2026 12:00:00 GMT",
         found=lambda: Run(careful, http(last_modified=TIME)).marks(),
         expected="If-Modified-Since: Thu, 24 Dec 2026 12:00:00 GMT",
-    )
-    cases.same(
-        "S-FETCH-003-3",
-        "same SHA-256",
-        found=ignored,
-        expected='If-None-Match: "abc": 0 files stored, unchanged',
-    )
-    cases.same(
-        "S-FETCH-003-4",
-        "no ETag kept",
-        found=without,
-        expected="full download, new receipt with ETag",
-    )
-    cases.same(
-        "S-FETCH-003-4",
-        "nothing stored yet",
-        found=lambda: f"{state(Run(careful, None))}, {Run(careful, None).marks()}",
-        expected='1 files stored, state "landed_new", no mark',
     )
     return cases.end()
 

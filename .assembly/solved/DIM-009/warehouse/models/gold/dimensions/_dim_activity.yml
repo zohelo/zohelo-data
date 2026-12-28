@@ -1,0 +1,37 @@
+version: 2
+models:
+  - name: dim_activity
+    description: >-
+      Economic activity, old and new: one row per code and version of the official list, and four special members (total, not
+      applicable, unknown, not matched).
+    config:
+      meta:
+        table_type: conformed_dimension
+        rows_at_most: 4000
+    columns:
+      - name: activity_sk
+        description: Number of the row, made from its key
+        tests: [not_null, unique]
+      - name: activity_key
+        description: "\"<version>:<code>\"; a special member has its sign alone"
+        tests: [not_null, unique]
+      - name: code
+        description: Code as the official list prints it; empty for a special member
+      - name: version
+        description: Version of the list; empty for a special member
+      - name: parent_key
+        description: Key of the upper code in the same version; empty at the top
+      - name: level
+        description: Depth in the list, 1 at the top; -1 for a special member
+      - name: name_pl
+        description: Name in Polish
+      - name: name_en
+        description: Name in English
+      - name: valid_from
+        description: First day on which the code is valid
+      - name: valid_to
+        description: Last day on which the code was valid; empty as long as it is valid
+      - name: is_special
+        description: True for the four special members (_T, _Z, _U, _X)
+      - name: is_inferred
+        description: True for a row made from a value that no list has; always false here

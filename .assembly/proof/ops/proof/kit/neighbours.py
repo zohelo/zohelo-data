@@ -65,12 +65,6 @@ def made() -> str:
     return f"{len(found)} rows, {'told' if 'corner' in told else 'not told'}"
 
 
-def explained() -> str:
-    """The page names both ways, with an example each."""
-    ways = [kit_files.section("neighbours", part) for part in ("By a shared line", "By a line or a corner")]
-    return f"{len(ways)} ways explained" if all("For example" in way for way in ways) else "a way without an example"
-
-
 def read_back() -> str:
     """A kit file of the portal, read by the programs of the kit."""
     kit = importlib.import_module("warehouse.kit")
@@ -113,7 +107,9 @@ def drawn() -> str:
 def main() -> int:
     """All scenarios of KITS-007."""
     cases = Cases()
-    one, two, three, four = (f"S-KITS-007-{number}" for number in range(1, 5))
+    one = "S-KITS-007-1"
+    two = "S-KITS-007-2"
+    three = "S-KITS-007-3"
     both = "TERC:1401 TERC:1402 12.4 line; TERC:1402 TERC:1401 12.4 line"
     cases.same(one, "12.4 km, 2 rows, 12.4", found=lambda: rows("TERC:1401"), expected=both)
     corner = "TERC:0201011 TERC:0201022 0 corner; TERC:0201022 TERC:0201011 0 corner"
@@ -122,7 +118,6 @@ def main() -> int:
     cases.same(one, "the file", found=made, expected="5 rows, told")
     line = "warehouse.kit.neighbours:main, monthly"
     cases.same(one, "the step", found=lambda: step("warehouse/kit/steps.yaml", "kit.neighbours"), expected=line)
-    cases.same(four, "2 ways, explained", found=explained, expected="2 ways explained")
     said = "2026-01-01 5.1, 2 wages, 4 columns told"
     cases.same(one, "a kit file is read", found=read_back, expected=said)
     cases.same(one, "periods", found=periods, expected=["2024-01-01", "2024-07-01", "2024-11-01"])

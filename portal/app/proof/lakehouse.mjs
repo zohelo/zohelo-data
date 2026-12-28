@@ -154,7 +154,7 @@ export const BEFORE = {
   "opens the layers": { "02_bronze": ["nbp_rates"], "03_silver": ["bdl_values", "nbp_rates"], "04_gold": ["dim_area", "fact_prices"], "05_archive": ["old_rates"] },
   "shows the files of a table and the rows of one file": { rows: [["2026-12-25", "4.27"]], query: 'SELECT * FROM "02_bronze"."nbp_rates__file_r2o-317a7d278079f5c591bf7e65d501345620a5eaf6" LIMIT 50;' },
   "shows the rows of a table": { rows: [["PL", "Poland"], ["DE", "Germany"]], query: 'SELECT * FROM "04_gold"."dim_area" LIMIT 50;' },
-  "starts a query from the menu of a table": 'SELECT * FROM "03_silver"."bdl_values" LIMIT 100;',
+  "starts a query from the menu of a table": '-- First 100 rows, total not known SELECT * FROM "03_silver"."bdl_values" LIMIT 100;',
   "copies the name of a table": '"03_silver"."bdl_values"',
   "opens the original files and copies a path": ["01_landing/gus_bdl/2026-12-01/values.csv", true],
   "shows an original file as a table": [["0201011", "12"], ["0201022", "13"]],

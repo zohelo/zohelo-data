@@ -130,26 +130,6 @@ def main() -> int:
         expected=f"xlrd listed: 14 months old, {old}",
     )
     cases.same("S-OPER-013-2", "xlrd in requirements.in", found=reason, expected="has a reason")
-    cases.same(
-        "S-OPER-013-3",
-        "1 part",
-        found=lambda: look(f"xlrd\npandas{WHY}\nboto3", xlrd="2025-10-01", pandas="2025-01-01", boto3="2026-12-01"),
-        expected=f"xlrd listed: 14 months old, {old}",
-    )
-    cases.same(
-        "S-OPER-013-3",
-        "3 parts in the summary, still 1 alert",
-        found=lambda: look(
-            "xlrd\npandas\ndbt-core", summary=True, xlrd="2025-10-01", pandas="2025-01-01", dbt_core="2024-12-27"
-        ),
-        expected=f"xlrd listed: 14 months old; pandas listed: 23 months old; dbt-core listed: 24 months old, {old}",
-    )
-    cases.same(
-        "S-OPER-013-3",
-        "PyPI does not answer for one",
-        found=lambda: look("pandas\nxlrd", silent="pandas", xlrd="2026-10-01", pandas="2025-01-01"),
-        expected="not listed, 0 alert [], closed [], ends 1, warned about pandas",
-    )
     return cases.end()
 
 

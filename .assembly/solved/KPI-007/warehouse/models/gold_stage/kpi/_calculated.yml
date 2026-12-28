@@ -1,0 +1,27 @@
+version: 2
+models:
+  - name: calculated
+    description: >-
+      Calculated measures, defined in warehouse/kpi_rules/calculated.yaml: one row for each KPI, area and period for
+      which at least one input has a value. The metrics of these KPIs read it.
+    config: {meta: {rows_at_most: 1000000}}
+    columns:
+      - name: kpi_key
+        description: Key of the KPI in calculated.yaml
+        tests: [not_null]
+      - name: geography_key
+        description: Key of the area, as in the facts of the inputs
+        tests: [not_null]
+      - name: date_key
+        description: First day of the period
+        tests: [not_null]
+      - name: frequency
+        description: Frequency of the inputs and of the value
+      - name: value
+        description: Result of the formula; empty where an input is missing or the result is no number
+      - name: unit_key
+        description: Key of the unit of the value
+      - name: source_system
+        description: Always calculated, because our own calculations are a source of their own
+      - name: reason
+        description: Why there is no value, or an empty text

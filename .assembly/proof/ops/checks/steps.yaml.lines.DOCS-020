@@ -1,0 +1,1 @@
+checks.kpi_numbers: {run: "ops.checks.kpi_numbers:pull_request", when: a pull request}

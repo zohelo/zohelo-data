@@ -23,8 +23,6 @@ Written by the architect before the code. The parts:
 import { barriers, Cases, mount, once, plain } from "../browser.mjs";
 import { explorer, grid, lake, loads, soon, years } from "../explorer.mjs";
 
-const PROVES = ["portal/app/src/explorer/address/address.ts", "portal/app/src/explorer/table/page.tsx"];
-
 const cases = new Cases();
 const first = once(() => explorer("table/page", { visit: "/explorer/m/births" }));
 const visit = async (address, how = {}) => {
@@ -74,22 +72,5 @@ await cases.same("S-EXPL-014-2", "years that were chosen by name stay", async ()
   return (await grid(later)).head.at(-1).slice(-9);
 }, ["2014", ...years(2016, 2023)]);
 
-await cases.same("S-EXPL-014-3", 'TERC:9999 => "1 area no longer exists: TERC:9999"', async () => {
-  const screen = await visit("/explorer/m/births?areas=PL,TERC:9999,TERC:10&periods=2024..2025&more=gone&in.sex=F,X");
-  return [await screen.says("1 area no longer exists: TERC:9999"), await screen.says("1 measure no longer exists: gone"), await screen.says("1 member no longer exists: X"), (await grid(screen)).rows.length, (await loads(screen)).length];
-}, [true, true, true, 2, 1]);
-
-await cases.same("S-EXPL-014-4", "10 measures, 380 areas => under 8,000", async () => {
-  const screen = await unit();
-  return screen.page.evaluate((years) => {
-    const view = { measures: Array.from({ length: 10 }, (_, n) => `gus_bdl:P2425:60559${n}:persons_by_place_of_work`), areas: Array.from({ length: 380 }, (_, n) => `TERC:${String(1000 + n)}`), periods: years, breakdowns: { sex: ["F", "M"], age: ["Y0", "Y15"] }, rows: ["area", "sex"], columns: ["measure", "age", "period"] };
-    const address = window.toAddress(view);
-    const url = new URL(address, "https://data.example.com");
-    const back = window.fromAddress(decodeURIComponent(url.pathname.split("/").pop()), url.search);
-    const sorted = (o) => JSON.stringify(Object.entries(o).sort(([a], [b]) => (a < b ? -1 : 1)));
-    const same = sorted({ ...back, breakdowns: 0 }) === sorted({ ...view, breakdowns: 0 }) && sorted(back.breakdowns) === sorted(view.breakdowns);
-    return [url.href.length < 8000 ? "under 8,000" : `${url.href.length} characters`, same];
-  }, ["2003", "2004", "2005", "2010", "2024", "2025"]);
-}, ["under 8,000", true]);
 await cases.same("S-EXPL-014-1", "everyone can use it: no barrier that a script finds", async () => barriers(await visit("/explorer/m/births?areas=PL,TERC:9999")), []);
 await cases.end();

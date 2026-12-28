@@ -1,0 +1,2 @@
+portal.readable: {run: "portal.app.src.health.measure:hourly", when: hourly}
+portal.speed: {run: "portal.app.src.health.measure:weekly", when: weekly}

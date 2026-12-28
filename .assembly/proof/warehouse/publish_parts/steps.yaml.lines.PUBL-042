@@ -1,0 +1,1 @@
+publish.datasets: {run: "warehouse.publish_parts.datasets:main", after: gold.publish}

@@ -1,4 +1,5 @@
-"""Names agreed for warehouse/catalogue/dates.py (CAT-004). They are decided: the limit of values does not count here."""
+"""Names agreed for warehouse/catalogue/dates.py (CAT-004). They are decided: the limit of values does not count
+here."""
 
 from __future__ import annotations
 

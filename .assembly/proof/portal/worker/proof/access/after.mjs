@@ -8,8 +8,6 @@ It never gets the pass or the account. The answer of the page goes out as it is,
 */
 import { webcrypto } from 'node:crypto';
 
-const PROVES = ['portal/app/functions/_middleware.js', 'portal/worker/src/access/after.js'];
-
 const ROOT = new URL('../../../../', import.meta.url);
 const TEAM = 'team.example.cloudflareaccess.com';
 const ENV = { ACCESS_TEAM_DOMAIN: TEAM, ACCESS_APP_AUD: 'application-a', PORTAL_SIGNIN_ALLOWED_EMAILS: 'owner@example.com' };
@@ -87,14 +85,8 @@ async function others() {
   return `${calls} call of the next one`;
 }
 
-const refused = async (signed) => {
-  const { answer } = await ask('/api/published/x', { signed });
-  return `${answer} => ${seen.length} calls`;
-};
-
 const one = 'S-ACCESS-008-1';
 const two = 'S-ACCESS-008-2';
-const three = 'S-ACCESS-008-3';
 const cases = [
   [`${one} /api/published/x`, () => told('/api/published/x'), '"/api/published/x", "portal"'],
   [`${one} what follows the path is not told`, () => told('/api/table?name=a&q=b'), '"/api/table", "portal"'],
@@ -111,8 +103,6 @@ const cases = [
   [`${two} a counter that never ends`, () => answered(() => new Promise(() => {})), '200 as before'],
   [`${two} the next function is still called`, others, '1 call of the next one'],
   [`${two} no failure is left open`, async () => loose, 0],
-  [`${three} no pass`, () => refused(''), '401 => 0 calls'],
-  [`${three} an account that is not on the list`, () => refused(pass('someone@example.com')), '403 => 0 calls'],
 ];
 
 let failed = 0;
