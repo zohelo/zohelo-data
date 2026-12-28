@@ -885,6 +885,7 @@
         "warehouse/seed_rows/source"
       ],
       "mayImport": [
+        "Source register",
         "Operations"
       ]
     },

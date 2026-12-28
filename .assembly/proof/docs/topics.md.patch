@@ -1,0 +1,81 @@
+diff --git a/docs/topics.md b/docs/topics.md
+index c7a69a35..275e9bcf 100644
+--- a/docs/topics.md
++++ b/docs/topics.md
+@@ -80,21 +80,28 @@ Unmatched headlines are kept (for dictionary work) and counted in `gold.topic_qu
+ 
+ ## Heat score
+ 
+-For each topic and day *d*, three signals are turned into robust z-scores against the topic's own trailing 90 days
+-(median and median absolute deviation, MAD floor 1):
+-
+-- `news` = headlines matched on *d* (weighted by pattern weight),
+-- `volume` = GDELT normalised volume on *d*,
+-- `attention` = Wikipedia views on *d* (sum over the topic's articles).
+-
+-`heat(d) = 0.5·z_news + 0.3·z_volume + 0.2·z_attention + release(d)`, where a missing signal drops out and the
+-weights of the others are rescaled; `release(d)` = 1 on the day of an official release of one of the topic's main
+-KPIs and 0.5 on the day before. Weights live in `warehouse.yaml` (`topics:` block), not in code; `warehouse/build.py`
+-passes the block to every build as the dbt var `topics`. As built: the volume signal is matching articles per
+-100,000 monitored (`volume_per`), so the MAD floor of 1 applies to all three signals alike; a signal gets no
+-z-score with fewer than 7 observed baseline days (`min_baseline_days`); news counts 0 on days the feeds ran
+-without a match; the days are Warsaw days; release days come from `silver.releases` and the seed
+-`release_calendar.csv`. `gold.topic_daily` keeps 455 days (the year window plus its baseline).
++A topic is hot when it takes a larger share of the news and of the attention than it usually does. A day with more news
++makes no topic hotter. For each topic and day *d* three signals are turned into shares:
++
++- `share_news` = headlines matched on *d*, weighted by pattern weight, of all headlines of *d*,
++- `share_volume` = matching articles of all articles that GDELT watched on *d*,
++- `share_attention` = Wikipedia views of the topic's articles on *d*, of the views of all topics' articles.
++
++The usual share of a signal is the one of the 90 days before *d* (`baseline_days`): the sum of the topic divided by the
++sum of all, for `share_volume` the mean. The sum of the topic counts at least `mad_floor`, the mean at least `mad_floor`
++divided by `volume_per`, so a topic that was never named does not divide by 0. With fewer than 7 days that have the
++signal (`min_baseline_days`) there is no usual share. News counts 0 on days the feeds ran without a match; a day without
++any headline has no share.
++
++`z_news`, `z_volume` and `z_attention` are the share divided by the usual share: 1 is the usual level, 3 is three times
++as much. The columns keep the names they had, because publishing reads them.
++
++`heat(d) = 0.5·z_news + 0.3·z_volume + 0.2·z_attention`, where a missing signal drops out and the weights of the others
++are rescaled. Heat 1 is the usual level. The day of an official release adds nothing; it stays as the column `release`.
++Weights live in `warehouse.yaml` (`topics:` block), not in code; `warehouse/build.py` passes the block to every build as
++the dbt var `topics`. The days are Warsaw days. Release days come from `silver.releases` with the KPIs of
++`gold.bridge_release_kpi`, and from the seed `release_calendar.csv`. `gold.topic_daily` keeps 455 days (the year window
++plus its baseline).
+ 
+ Ranking per period, on the day of the run:
+ 
+@@ -104,10 +111,11 @@ Ranking per period, on the day of the run:
+ | week | last 7 days | mean heat |
+ | month | last 30 days | mean heat |
+ | quarter | last 91 days | mean heat |
+-| year | last 365 days | mean heat × share of days with heat > 1 (rewards topics that stayed hot) |
++| year | last 365 days | mean heat |
+ 
+-A topic enters a period's list only with at least 3 matched headlines in the window (day: 2). Ties are broken by
+-headline count. The trend arrow compares the window with the window before it.
++The score says how many times its usual level a topic had. A topic enters a period's list only with at least 3 matched
++headlines in the window (day: 2). Ties are broken by headline count. The trend arrow compares the window with the window
++before it.
+ 
+ ## Models
+ 
+@@ -116,7 +124,7 @@ Silver `silver.news_headlines` (deduplicated by canonical URL, then by outlet +
+ `silver.gdelt_daily` and `silver.wiki_article_views` (the timelines per query and the views per article, as
+ published), `silver.topic_volume` and `silver.topic_attention` (built on them per topic), `silver.releases` → Gold
+ `gold.topic_matches`,
+-`gold.topic_daily` (topic × day: signals, z-scores, heat), `gold.topic_rank` (period × rank), `gold.topic_quality`
++`gold.topic_daily` (topic × day: signals, shares, heat), `gold.topic_rank` (period × rank), `gold.topic_quality`
+ (feed freshness, matched share, topics without signals). Headlines are kept for 400 days, then dropped (enough for
+ the year ranking); scores are kept.
+ 
+@@ -127,7 +135,7 @@ the year ranking); scores are kept.
+ **Internal review.** While `topics.publish` is false, `gold.publish` writes the same document to
+ `06_published/v1/review/topics.json` (served by the data portal after sign-in at
+ `/api/published/v1/review/topics.json`) and a review table (top topics per period with their first headline and
+-the z-scores behind the heat) to the job summary of the run, so each evening's Pipeline run page shows the day's
++the shares behind the heat) to the job summary of the run, so each evening's Pipeline run page shows the day's
+ ranking; run pages keep the history of the review period. Switching `topics.publish` to true (owner, after at
+ least two weeks) writes `06_published/v2/topics.json` instead; the review copy then stays as written last and is
+ removed with v1.
