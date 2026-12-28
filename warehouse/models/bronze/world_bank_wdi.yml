@@ -20,8 +20,14 @@ sources:
   - name: wdi_rejected_files
     description: WDI Landing archives the Bronze decoder rejected, with the reason.
   - name: wdi_data
+    description: Left by an earlier program and no longer loaded. Use wdi_bulk_observations.
   - name: wdi_country
+    description: Left by an earlier program and no longer loaded. Use wdi_bulk_metadata.
   - name: wdi_series
+    description: Left by an earlier program and no longer loaded. Use wdi_bulk_metadata.
   - name: wdi_country_series
+    description: Left by an earlier program and no longer loaded. Use wdi_bulk_metadata.
   - name: wdi_footnote
+    description: Left by an earlier program and no longer loaded. Use wdi_bulk_metadata.
   - name: wdi_series_time
+    description: Left by an earlier program and no longer loaded. Use wdi_bulk_metadata.

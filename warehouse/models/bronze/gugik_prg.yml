@@ -25,10 +25,15 @@ sources:
   - name: prg_rejected_files
     description: Landing files the PRG Bronze decoder or the address Silver checks rejected, with the reason.
   - name: prg_country
+    description: Left by an earlier program and no longer loaded. Use prg_boundaries.
   - name: prg_voivodeships
+    description: Left by an earlier program and no longer loaded. Use prg_boundaries.
   - name: prg_counties
+    description: Left by an earlier program and no longer loaded. Use prg_boundaries.
   - name: prg_municipalities
+    description: Left by an earlier program and no longer loaded. Use prg_boundaries.
   - name: prg_surface_areas
+    description: Left by an earlier program and no longer loaded. Use prg_boundaries.
 - name: gugik_prg_silver
   description: >-
     Silver table of gugik_prg written per package by the loader (design #875), from
