@@ -25,6 +25,41 @@ const MAX_COLUMN_WIDTH = 1000; // Generous max for "free" resizing
 const DEFAULT_MAX_AUTO_WIDTH = 250;
 const DEFAULT_MIN_AUTO_WIDTH = 80;
 const DEFAULT_SAMPLE_SIZE = 100;
+const MAX_DECIMALS = 6;
+
+/** The decimals a number needs, at most MAX_DECIMALS. */
+function decimalsOf(value: number): number {
+  for (let places = 0; places < MAX_DECIMALS; places++) {
+    if (Number(value.toFixed(places)) === value) return places;
+  }
+  return MAX_DECIMALS;
+}
+
+/** The decimals every number of a column is shown with, or null when a value is not a number. Empty values do not count. */
+function numberDecimals(data: DataRow[], key: string): number | null {
+  let decimals = 0;
+  let numbers = 0;
+  for (const row of data) {
+    const value = row[key];
+    if (value === null || value === undefined) continue;
+    if (typeof value === "bigint") {
+      numbers++;
+    } else if (typeof value === "number") {
+      numbers++;
+      decimals = Math.max(decimals, decimalsOf(value));
+    } else {
+      return null;
+    }
+  }
+  return numbers > 0 ? decimals : null;
+}
+
+/** A number with the given decimals; a value that would read 0 without being 0 keeps its own text. */
+function numberText(value: number | bigint, decimals: number): string {
+  if (typeof value === "bigint") return decimals > 0 ? `${value}.${"0".repeat(decimals)}` : `${value}`;
+  const text = value.toFixed(decimals);
+  return Number(text) === 0 && value !== 0 ? String(value) : text;
+}
 
 /** The width of a column that fits its content. */
 export const calculateOptimalWidth = (
@@ -98,6 +133,9 @@ export function columnsOf(
 
   const dataCols = keys
     .map((key): ColumnDef<DataRow> => {
+      const decimals = numberDecimals(data, key);
+      const align = decimals === null ? "justify-between" : "justify-end";
+      const textAlign = decimals === null ? "" : "text-right";
       return {
         id: key, // Explicit id to avoid TanStack Table misinterpreting numeric keys
         accessorFn: (row) => row[key], // Use accessorFn instead of accessorKey for direct property access
@@ -106,7 +144,7 @@ export function columnsOf(
         enableSorting: true,
         header: ({ column }) => (
           <div
-            className="h-7 text-xs w-full flex items-center justify-between pl-0 pr-1 cursor-pointer select-none hover:bg-muted/50"
+            className={`h-7 text-xs w-full flex items-center ${align} pl-0 pr-1 cursor-pointer select-none hover:bg-muted/50`}
             title={`${key} (click to sort)`}
             onClick={() => column.toggleSorting()}
           >
@@ -134,6 +172,8 @@ export function columnsOf(
           } else if (value instanceof Date) {
             // Timestamps render as UTC "YYYY-MM-DD HH:MM:SS" — what DuckDB stored
             displayValue = formatTimestampUTC(value);
+          } else if (decimals !== null && (typeof value === "number" || typeof value === "bigint")) {
+            displayValue = numberText(value, decimals);
           } else if (typeof value === "object" || typeof value === "bigint") {
             // Properly stringify objects and BigInt for display
             const stringifiedValue = textOf(value);
@@ -144,7 +184,7 @@ export function columnsOf(
 
           return (
             <div
-              className={`p-1 px-2 align-middle text-xs overflow-hidden whitespace-nowrap select-text ${
+              className={`p-1 px-2 align-middle text-xs overflow-hidden whitespace-nowrap select-text ${textAlign} ${
                 typeof value === "object" && !(value instanceof Date)
                   ? "font-mono text-blue-500"
                   : ""
