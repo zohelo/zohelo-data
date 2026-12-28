@@ -4,7 +4,7 @@ Every steps.yaml of a part, and warehouse/warehouse.yaml under "steps", holds
     <step>: <module>:<function>
 or, with more to say,
     <step>: {run: "<module>:<function>", after: <step>, when: <time>, at: <place of the build>}
-The function takes no input and answers None or the number with which the program ends.
+The function takes no input. A number that it answers is the one with which the program ends; anything else is a good end.
 """
 
 from __future__ import annotations
@@ -56,7 +56,9 @@ def faults(root: Path | None = None) -> list[str]:
 def start(name: str, root: Path | None = None) -> int:
     """Runs the step and, when it ended well, `follow`. Answers the first number not 0."""
     module, _, function = steps(root)[name].run.partition(":")
-    return int(getattr(importlib.import_module(module), function)() or 0) or follow(name, root)
+    answer = getattr(importlib.import_module(module), function)()
+    # Some functions answer what they wrote, such as warehouse.publish.main; that is a good end.
+    return (int(answer) if isinstance(answer, int) else 0) or follow(name, root)
 
 
 def follow(name: str, root: Path | None = None) -> int:

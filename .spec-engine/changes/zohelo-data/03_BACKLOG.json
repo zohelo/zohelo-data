@@ -2030,7 +2030,7 @@
    "ticket_id": "OPER-038",
    "title": "The settings of a source may state its speed and its own way",
    "release": 1,
-   "objective": "The check of the source files knows the lines requests_per_second and own_fetcher, and reads_pages: false is allowed. A line with a wrong value is refused with the name of the source.",
+   "objective": "The check of the source files knows the lines requests_per_second and own_fetcher, and reads_pages: false is allowed. A line with a wrong value is refused with the name of the source. The two new lines join SOURCE_KEYS of run.py. A new function own_lines(source, settings) in ops/run_parts/check.py gives back the refusals, and config_problems of run.py adds them; there the refusal of a page reader without reads_pages goes.",
    "module": "Operations",
    "feature": "Order, retry and resume",
    "requirements": [
@@ -2040,6 +2040,7 @@
     "OPER-021"
    ],
    "target_files": [
+    "run.py",
     "ops/run_parts/check.py",
     "ops/proof/operations/source_settings.py"
    ],
