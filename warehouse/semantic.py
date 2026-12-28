@@ -47,6 +47,9 @@ import re
 import sys
 
 from warehouse import seed_rows
+from warehouse.kpi_rules.adding_up import like_covers, like_meets, like_regex, pattern_additivity
+
+__all__ = ["like_covers", "like_meets", "like_regex", "main", "pattern_additivity"]
 
 PROJECT = Path(__file__).resolve().parent
 KPI_DIR = PROJECT / "semantic_models" / "kpi"
@@ -259,54 +262,6 @@ def fact_semantic(names: list[str]) -> str:
 
 
 # ---- additivity of a KPI's measures (choice 6), from the seeds ----
-
-
-def like_regex(pattern: str) -> re.Pattern[str]:
-    """A LIKE pattern as a regular expression (`%` any text, `_` any character)."""
-    return re.compile("".join(".*" if c == "%" else "." if c == "_" else re.escape(c) for c in pattern), re.S)
-
-
-def like_covers(outer: str, inner: str) -> bool:
-    """True when every measure key the LIKE pattern ``inner`` matches is matched by ``outer`` (conservative: False when
-    that cannot be told simply). '' matches every measure (indicator_additivity's empty pattern)."""
-    if outer in ("", "%") or outer == inner:
-        return True
-    if "%" not in inner:  # a single key (an `_` in it is the key's own underscore)
-        return bool(like_regex(outer).fullmatch(inner))
-    if outer.endswith("%") and "%" not in outer[:-1]:
-        head = outer[:-1]
-        prefix = inner.split("%", 1)[0]
-        return len(prefix) >= len(head) and all(o == "_" or o == c for o, c in zip(head, prefix, strict=False))
-    return False
-
-
-def like_meets(first: str, second: str) -> bool:
-    """True when some measure key may match both LIKE patterns (conservative: True when that cannot be ruled out)."""
-    if first in ("", "%") or second in ("", "%"):
-        return True
-    if "%" not in first:
-        return bool(like_regex(second).fullmatch(first))
-    if "%" not in second:
-        return bool(like_regex(first).fullmatch(second))
-    a, b = first.split("%", 1)[0], second.split("%", 1)[0]
-    return all(x == y or "_" in (x, y) for x, y in zip(a, b, strict=False))
-
-
-def pattern_additivity(source: str, pattern: str, declared: list[dict]) -> set[str]:
-    """The additivity values the measures of one kpi_measure pattern may get from the declared rows of its source:
-    the longest declared pattern that covers it, and every longer one that may reach some of its measures; 'unknown'
-    when no declared pattern covers it (gold.dim_indicator then says non_additive or unknown)."""
-    rows = [r for r in declared if r["source_system"] == source]
-    covering = [r for r in rows if like_covers(r["measure_key_pattern"] or "", pattern)]
-    if not covering:
-        return {"unknown"}
-    best = max(covering, key=lambda r: len(r["measure_key_pattern"] or ""))
-    found = {best["additivity"]}
-    for row in rows:
-        other = row["measure_key_pattern"] or ""
-        if len(other) > len(best["measure_key_pattern"] or "") and like_meets(other, pattern):
-            found.add(row["additivity"])
-    return found
 
 
 def aggregation(kpi_key: str, maps: list[dict], patterns: list[dict], declared: list[dict]) -> str:
