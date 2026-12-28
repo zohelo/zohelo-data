@@ -18,9 +18,9 @@ retried by the next run. Prints one JSON result line.
 from __future__ import annotations
 
 import argparse
-from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, ThreadPoolExecutor, wait
-from concurrent.futures.process import BrokenProcessPool
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
+from functools import partial
 from hashlib import sha256
 import json
 import os
@@ -34,6 +34,7 @@ import botocore.exceptions
 
 from ingestion.common import bronze_files as bf
 from ingestion.common import entity_tables as et
+from ingestion.common import workers
 from ingestion.common.r2 import catalog, read_receipt, req, s3
 from ingestion.common.report import annotate
 from ingestion.to_bronze.gus_dbw.decode import BRONZE_COLUMNS, DICTIONARY_COLUMNS, DbwDecodeError, decode
@@ -61,6 +62,7 @@ SILVER_KEY = (
 COMMIT_EVERY = 2000  # files: each commit reads every manifest of 3 tables, so few large commits
 COMMIT_SECONDS = 1200
 CHUNK = 2000  # entities per catalog transaction (small files: a large manifest is fine)
+PORTION = 500  # small files given to the workers at once; loaded files are committed in between
 BIG_BYTES = 50 << 20  # Landing files above this decode alone, with the full memory limit
 SILVER_COLUMNS = [
     ("entity_id", "VARCHAR"),
@@ -235,6 +237,19 @@ def work(
     finally:
         shutil.rmtree(work_dir, ignore_errors=True)
         out["seconds"] = round(time.monotonic() - started, 1)
+
+
+def _one(tasks: dict[str, dict[str, Any]], given: tuple[str, str, str, dict[str, str]], name: str) -> dict[str, Any]:
+    """work() for the file with this name, in a worker."""
+    return work(tasks[name], tasks[name]["need_bronze"], *given)
+
+
+def _undone(c: dict[str, Any], digest: str, why: str) -> dict[str, Any]:
+    """A file that stopped its worker twice is refused in this version; any other error is tried by the next run."""
+    if not why.startswith("worker stopped twice"):
+        return {ENTITY: c[ENTITY], "status": "failed", "error": why}
+    sha = c["raw_sha256"] if c["need_bronze"] else f"{c['raw_sha256']}.{digest}"
+    return {ENTITY: c[ENTITY], "status": "rejected", "error": why, "raw_sha256": sha, "landing_key": c["data_key"]}
 
 
 def refused_keys(cat, rejected_id: tuple[str, str], create: bool) -> set[str]:
@@ -420,49 +435,25 @@ def main(argv=None) -> int:
         else:
             rejected_now.append(result[ENTITY])
 
-    def failure(c: dict[str, Any], exc: BaseException) -> dict[str, Any]:
-        return {ENTITY: c[ENTITY], "status": "failed", "error": f"{type(exc).__name__}: {exc}"}
+    def take(files: list[dict[str, Any]], count: int, memory: str, stop: float | None) -> None:
+        """Loads these files in `count` workers; what a worker could not do is refused or fails."""
+        tasks = {c[ENTITY]: c for c in files}
+        found = workers.run(partial(_one, tasks, (digest, memory, tmp_root, paths)), list(tasks), count, stop)
+        for result in [*found["done"].values(), *(_undone(tasks[e], digest, w) for e, w in found["refused"].items())]:
+            account(result)
+        if len(pending) >= COMMIT_EVERY or (pending and time.monotonic() - last_commit > COMMIT_SECONDS):
+            commit()
 
     small = [c for c in todo if c["size"] <= BIG_BYTES]
-    serial = [c for c in todo if c["size"] > BIG_BYTES]  # alone, with the runner's full memory
-    queue = list(small)
-    while queue and time.monotonic() < deadline - (3600 if serial else 0):
-        broken = False
-        with ProcessPoolExecutor(max_workers=args.workers) as pool:
-            running: dict = {}
-            while (queue or running) and not broken:
-                # the serial phase (big files, retries) keeps its hour; small files stop before it
-                stop = deadline - (3600 if serial else 0)
-                while queue and len(running) < args.workers and time.monotonic() < stop:
-                    c = queue.pop(0)
-                    running[pool.submit(work, c, c["need_bronze"], digest, args.memory, tmp_root, paths)] = c
-                if not running:
-                    break
-                finished, _ = wait(running, timeout=60, return_when=FIRST_COMPLETED)
-                for f in finished:
-                    c = running.pop(f)
-                    try:
-                        account(f.result())
-                    except BrokenProcessPool:  # a worker was killed (memory): unknown which; retry alone
-                        serial.append(c)
-                        broken = True
-                    except Exception as exc:  # one entity failed for a non-data reason: next run retries it
-                        account(failure(c, exc))
-                if len(pending) >= COMMIT_EVERY or (pending and time.monotonic() - last_commit > COMMIT_SECONDS):
-                    commit()
-            if broken:  # the other entities of the broken pool go alone too; a new pool takes the rest
-                serial += list(running.values())
-                pool.shutdown(wait=False, cancel_futures=True)
-        commit()
-    for c in serial:  # each in its own one-worker pool: a kill fails that entity only
-        if time.monotonic() + (3600 if c["size"] > BIG_BYTES else 300) > deadline:
-            continue  # a smaller one may still fit
-        with ProcessPoolExecutor(max_workers=1) as alone:
-            try:
-                account(alone.submit(work, c, c["need_bronze"], digest, "10GB", tmp_root, paths).result())
-            except Exception as exc:
-                account(failure(c, exc))
-        commit()
+    big = [c for c in todo if c["size"] > BIG_BYTES]  # alone, with the runner's full memory
+    stop = deadline - (3600 if big else 0)  # the big files keep their hour; small files stop before it
+    for begin in range(0, len(small), PORTION):
+        take(small[begin : begin + PORTION], args.workers, args.memory, stop)
+    commit()
+    for c in big:
+        if time.monotonic() + 3600 <= deadline:
+            take([c], 1, "10GB", None)
+            commit()
     left = len(todo) - totals["silver_written"] - len(rejected_now)
     summary = {
         "operation": "gus-dbw-entities",
