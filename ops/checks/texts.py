@@ -303,9 +303,11 @@ def gold_shape_violations(
         entity = not NOT_ENTITY.search(name) and not NOT_ENTITY_FOLDERS & set(f.parts)
         if entity and not any(official.fullmatch(column) for column in columns.get(name, ())):
             found["entity_tables_without_identifier"].add(name)
-        # D55: the table (alias, else file name) is of one type, and the file name drops the retired prefix poc_
-        if kind is None or name.startswith("poc_"):
+        # D55: the table (alias, else file name) is of one type, and the table name drops the retired prefix poc_
+        judged = alias or name
+        if kind is None or judged.startswith("poc_"):
             found["untyped"].add(name)
+            details[name] = f"the table is gold.{judged}"
         elif kind != "fact" and said != kind and (said is not None or name not in renamed):  # facts: subject_facts
             found["table_type"].add(name)
             details[name] = f"declare meta table_type {kind!r}, not {said!r}"
