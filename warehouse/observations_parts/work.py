@@ -18,10 +18,13 @@ import tempfile
 import time
 from typing import Any
 
+import duckdb
+
 from ingestion.common import bronze_files as bf
 from ingestion.common.r2 import THROTTLE, req, s3
 from warehouse import entity
 from warehouse.build_parts import places
+from warehouse.observations_parts import left_out
 from warehouse.observations_parts.blocks import ROW_GROUP, scan_local
 from warehouse.observations_parts.settings import COMBINATIONS, EMPTY, FACT_COLUMNS, FACT_SORT, SOURCES, TABLES
 
@@ -272,10 +275,29 @@ def ask_before_replace(source: str, work_dir: Path, inputs: list[str], facts: di
     return notes
 
 
+def leave_out(source: str, build: Path, work_dir: Path, out: dict[str, Any]) -> int:
+    """Leaves out of the build step the series a reason names, then checks the periods of the rows that stay
+    (left_out.py): sets out["left_out"] to the series left out by short name; returns the rows that stay."""
+    kept = work_dir / "kept.parquet"
+    out["left_out"] = left_out.take_out(build, kept, source)
+    kept.replace(build)
+    period = left_out.wrong_period(build)
+    if period:
+        raise entity.EntityModelError(period)
+    path = str(build).replace("'", "''")
+    return duckdb.sql(f"select count(*) from read_parquet('{path}')").fetchall()[0][0]
+
+
+def excluded_by(source: str, out: dict[str, Any], rows: int) -> dict[str, Any]:
+    """The result of a block of which no row stays: every series is left out by a reason (left_out.py)."""
+    texts = left_out.reason_texts(source)
+    reasons = "; ".join(texts[word] for word in out["left_out"])
+    out.update(status="excluded", excluded_rows=rows, error=f"{EXCLUDED}{reasons}")
+    return out
+
+
 def work(source: str, item: dict[str, Any], lookups: dict[str, str], memory: str, tmp_root: str, prefix: str) -> dict:
     """One block: build stage, the projections with their checks, upload. Runs in a worker process."""
-    import duckdb
-
     from ingestion.common import r2
 
     block = item["block"]
@@ -317,6 +339,9 @@ def work(source: str, item: dict[str, Any], lookups: dict[str, str], memory: str
                 row_group_size=ROW_GROUP,
                 prepare=spec.get("prepare"),
             )
+            kept_rows = leave_out(source, build, work_dir, out)  # series a reason names are left out first
+            if not kept_rows and out["left_out"]:
+                return excluded_by(source, out, built["rows"])
             if spec.get("not_loaded"):
                 entity.apply(
                     spec["not_loaded"],
