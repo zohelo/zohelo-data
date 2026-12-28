@@ -1,7 +1,7 @@
 name: Import backlog
 
 # Makes one GitHub issue from every entry of the approved backlog (.spec-engine/changes/zohelo-data/03_BACKLOG.json),
-# with the import program of the framework (rutkala/spec-engine-template) at the version dev.yml pins. It runs by
+# with the import program of the framework (rutkala-lab/spec-engine-template) at the version dev.yml pins. It runs by
 # itself when a changed backlog reaches main, and by hand. Issues that exist already are left alone, so a run that
 # stopped is simply started again. The issues get the label line:inbox; nothing works on them yet. Written as the
 # organisation's GitHub App, because the line trusts only its own issues.
@@ -39,7 +39,7 @@ jobs:
           commit=$(sed -nE 's/^ *LINE_COMMIT: ([0-9a-f]{40})$/\1/p' .github/workflows/dev.yml)
           line="$RUNNER_TEMP/line"
           git init -q "$line"
-          git -C "$line" fetch -q --depth 1 https://github.com/rutkala/spec-engine-template "$commit"
+          git -C "$line" fetch -q --depth 1 https://github.com/rutkala-lab/spec-engine-template "$commit"
           git -C "$line" checkout -q FETCH_HEAD
           cd "$line" && npm ci --ignore-scripts --no-audit --no-fund && npm run build
       - name: App token

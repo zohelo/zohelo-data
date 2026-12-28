@@ -14,7 +14,7 @@ concurrency:
 jobs:
   round1:
     name: Round 1
-    uses: rutkala/spec-engine-template/.github/workflows/round.yml@1951caf5550bf95c16d789b48c0d2cd7dc1c6af2  # version of the line
+    uses: rutkala-lab/spec-engine-template/.github/workflows/round.yml@1951caf5550bf95c16d789b48c0d2cd7dc1c6af2  # version of the line
     with:
       line-ref: 1951caf5550bf95c16d789b48c0d2cd7dc1c6af2
       app-client-id: ${{ vars.ORG_BOT_CLIENT_ID }}
@@ -29,7 +29,7 @@ jobs:
     name: Round 2
     needs: round1
     if: ${{ !cancelled() && needs.round1.result == 'success' && needs.round1.outputs.left != '' }}
-    uses: rutkala/spec-engine-template/.github/workflows/round.yml@1951caf5550bf95c16d789b48c0d2cd7dc1c6af2  # version of the line
+    uses: rutkala-lab/spec-engine-template/.github/workflows/round.yml@1951caf5550bf95c16d789b48c0d2cd7dc1c6af2  # version of the line
     with:
       line-ref: 1951caf5550bf95c16d789b48c0d2cd7dc1c6af2
       app-client-id: ${{ vars.ORG_BOT_CLIENT_ID }}
@@ -44,7 +44,7 @@ jobs:
     name: Round 3
     needs: round2
     if: ${{ !cancelled() && needs.round2.result == 'success' && needs.round2.outputs.left != '' }}
-    uses: rutkala/spec-engine-template/.github/workflows/round.yml@1951caf5550bf95c16d789b48c0d2cd7dc1c6af2  # version of the line
+    uses: rutkala-lab/spec-engine-template/.github/workflows/round.yml@1951caf5550bf95c16d789b48c0d2cd7dc1c6af2  # version of the line
     with:
       line-ref: 1951caf5550bf95c16d789b48c0d2cd7dc1c6af2
       app-client-id: ${{ vars.ORG_BOT_CLIENT_ID }}
@@ -59,7 +59,7 @@ jobs:
     name: Round 4
     needs: round3
     if: ${{ !cancelled() && needs.round3.result == 'success' && needs.round3.outputs.left != '' }}
-    uses: rutkala/spec-engine-template/.github/workflows/round.yml@1951caf5550bf95c16d789b48c0d2cd7dc1c6af2  # version of the line
+    uses: rutkala-lab/spec-engine-template/.github/workflows/round.yml@1951caf5550bf95c16d789b48c0d2cd7dc1c6af2  # version of the line
     with:
       line-ref: 1951caf5550bf95c16d789b48c0d2cd7dc1c6af2
       app-client-id: ${{ vars.ORG_BOT_CLIENT_ID }}
@@ -74,7 +74,7 @@ jobs:
     name: Round 5
     needs: round4
     if: ${{ !cancelled() && needs.round4.result == 'success' && needs.round4.outputs.left != '' }}
-    uses: rutkala/spec-engine-template/.github/workflows/round.yml@1951caf5550bf95c16d789b48c0d2cd7dc1c6af2  # version of the line
+    uses: rutkala-lab/spec-engine-template/.github/workflows/round.yml@1951caf5550bf95c16d789b48c0d2cd7dc1c6af2  # version of the line
     with:
       line-ref: 1951caf5550bf95c16d789b48c0d2cd7dc1c6af2
       app-client-id: ${{ vars.ORG_BOT_CLIENT_ID }}
@@ -89,7 +89,7 @@ jobs:
     name: Round 6
     needs: round5
     if: ${{ !cancelled() && needs.round5.result == 'success' && needs.round5.outputs.left != '' }}
-    uses: rutkala/spec-engine-template/.github/workflows/round.yml@1951caf5550bf95c16d789b48c0d2cd7dc1c6af2  # version of the line
+    uses: rutkala-lab/spec-engine-template/.github/workflows/round.yml@1951caf5550bf95c16d789b48c0d2cd7dc1c6af2  # version of the line
     with:
       line-ref: 1951caf5550bf95c16d789b48c0d2cd7dc1c6af2
       app-client-id: ${{ vars.ORG_BOT_CLIENT_ID }}
@@ -104,7 +104,7 @@ jobs:
     name: Round 7
     needs: round6
     if: ${{ !cancelled() && needs.round6.result == 'success' && needs.round6.outputs.left != '' }}
-    uses: rutkala/spec-engine-template/.github/workflows/round.yml@1951caf5550bf95c16d789b48c0d2cd7dc1c6af2  # version of the line
+    uses: rutkala-lab/spec-engine-template/.github/workflows/round.yml@1951caf5550bf95c16d789b48c0d2cd7dc1c6af2  # version of the line
     with:
       line-ref: 1951caf5550bf95c16d789b48c0d2cd7dc1c6af2
       app-client-id: ${{ vars.ORG_BOT_CLIENT_ID }}
@@ -119,7 +119,7 @@ jobs:
     name: Round 8
     needs: round7
     if: ${{ !cancelled() && needs.round7.result == 'success' && needs.round7.outputs.left != '' }}
-    uses: rutkala/spec-engine-template/.github/workflows/round.yml@1951caf5550bf95c16d789b48c0d2cd7dc1c6af2  # version of the line
+    uses: rutkala-lab/spec-engine-template/.github/workflows/round.yml@1951caf5550bf95c16d789b48c0d2cd7dc1c6af2  # version of the line
     with:
       line-ref: 1951caf5550bf95c16d789b48c0d2cd7dc1c6af2
       app-client-id: ${{ vars.ORG_BOT_CLIENT_ID }}
@@ -134,7 +134,7 @@ jobs:
     name: Round 9
     needs: round8
     if: ${{ !cancelled() && needs.round8.result == 'success' && needs.round8.outputs.left != '' }}
-    uses: rutkala/spec-engine-template/.github/workflows/round.yml@1951caf5550bf95c16d789b48c0d2cd7dc1c6af2  # version of the line
+    uses: rutkala-lab/spec-engine-template/.github/workflows/round.yml@1951caf5550bf95c16d789b48c0d2cd7dc1c6af2  # version of the line
     with:
       line-ref: 1951caf5550bf95c16d789b48c0d2cd7dc1c6af2
       app-client-id: ${{ vars.ORG_BOT_CLIENT_ID }}
@@ -149,7 +149,7 @@ jobs:
     name: Round 10
     needs: round9
     if: ${{ !cancelled() && needs.round9.result == 'success' && needs.round9.outputs.left != '' }}
-    uses: rutkala/spec-engine-template/.github/workflows/round.yml@1951caf5550bf95c16d789b48c0d2cd7dc1c6af2  # version of the line
+    uses: rutkala-lab/spec-engine-template/.github/workflows/round.yml@1951caf5550bf95c16d789b48c0d2cd7dc1c6af2  # version of the line
     with:
       line-ref: 1951caf5550bf95c16d789b48c0d2cd7dc1c6af2
       app-client-id: ${{ vars.ORG_BOT_CLIENT_ID }}
@@ -164,7 +164,7 @@ jobs:
     name: Round 11
     needs: round10
     if: ${{ !cancelled() && needs.round10.result == 'success' && needs.round10.outputs.left != '' }}
-    uses: rutkala/spec-engine-template/.github/workflows/round.yml@1951caf5550bf95c16d789b48c0d2cd7dc1c6af2  # version of the line
+    uses: rutkala-lab/spec-engine-template/.github/workflows/round.yml@1951caf5550bf95c16d789b48c0d2cd7dc1c6af2  # version of the line
     with:
       line-ref: 1951caf5550bf95c16d789b48c0d2cd7dc1c6af2
       app-client-id: ${{ vars.ORG_BOT_CLIENT_ID }}
@@ -178,7 +178,7 @@ jobs:
     name: Round 12
     needs: round11
     if: ${{ !cancelled() && needs.round11.result == 'success' && needs.round11.outputs.left != '' }}
-    uses: rutkala/spec-engine-template/.github/workflows/round.yml@1951caf5550bf95c16d789b48c0d2cd7dc1c6af2  # version of the line
+    uses: rutkala-lab/spec-engine-template/.github/workflows/round.yml@1951caf5550bf95c16d789b48c0d2cd7dc1c6af2  # version of the line
     with:
       line-ref: 1951caf5550bf95c16d789b48c0d2cd7dc1c6af2
       app-client-id: ${{ vars.ORG_BOT_CLIENT_ID }}
@@ -192,7 +192,7 @@ jobs:
     name: Round 13
     needs: round12
     if: ${{ !cancelled() && needs.round12.result == 'success' && needs.round12.outputs.left != '' }}
-    uses: rutkala/spec-engine-template/.github/workflows/round.yml@1951caf5550bf95c16d789b48c0d2cd7dc1c6af2  # version of the line
+    uses: rutkala-lab/spec-engine-template/.github/workflows/round.yml@1951caf5550bf95c16d789b48c0d2cd7dc1c6af2  # version of the line
     with:
       line-ref: 1951caf5550bf95c16d789b48c0d2cd7dc1c6af2
       app-client-id: ${{ vars.ORG_BOT_CLIENT_ID }}
@@ -206,7 +206,7 @@ jobs:
     name: Every issue is closed
     needs: [round1, round2, round3, round4, round5, round6, round7, round8, round9, round10, round11, round12, round13]
     if: ${{ !cancelled() }}
-    uses: rutkala/spec-engine-template/.github/workflows/round-end.yml@1951caf5550bf95c16d789b48c0d2cd7dc1c6af2  # version of the line
+    uses: rutkala-lab/spec-engine-template/.github/workflows/round-end.yml@1951caf5550bf95c16d789b48c0d2cd7dc1c6af2  # version of the line
     with:
       line-ref: 1951caf5550bf95c16d789b48c0d2cd7dc1c6af2
       app-client-id: ${{ vars.ORG_BOT_CLIENT_ID }}
