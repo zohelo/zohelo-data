@@ -17,6 +17,10 @@ sources:
   - name: nbp_rejected_files
     description: Landing files the NBP Bronze decoder rejected, with the reason.
   - name: nbp_exchange_rates_table_a
+    description: Left by an earlier program and no longer loaded. Use nbp_observations.
   - name: nbp_exchange_rates_table_b
+    description: Left by an earlier program and no longer loaded. Use nbp_observations.
   - name: nbp_exchange_rates_table_c
+    description: Left by an earlier program and no longer loaded. Use nbp_observations.
   - name: nbp_gold_prices
+    description: Left by an earlier program and no longer loaded. Use nbp_observations.

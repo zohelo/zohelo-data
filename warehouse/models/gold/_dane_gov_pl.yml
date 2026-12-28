@@ -2,11 +2,13 @@ version: 2
 models:
   - name: open_data_datasets_pl
     description: >-
-      Entity table (catalogue records): one row per dataset of the dane.gov.pl open-data catalogue as harvested by
+      Source list (catalogue records): one row per dataset of the dane.gov.pl open-data catalogue as harvested by
       data.europa.eu (register PLG-030, #3263), keyed by the dane.gov.pl dataset number; date_key = the day of its last
       modification (UTC). Title, publisher (dane.gov.pl institution number and name), periodicity, high-value flag,
       numbers of themes and distributions, the harvest record's times and the harvest lag in hours (harvest record
       modified minus dataset modified). Metadata only (CC0, data.europa.eu): no data of the datasets.
+    config:
+      meta: {table_type: source_dimension}  # D55 (#3674): one of the four Gold table types
     columns:
       - name: dataset_number
         tests: [not_null, unique]
