@@ -6,6 +6,9 @@
 #   gold.observations     continues the per-block Gold load of every source that has one and authorizes it in its
 #                         own YAML (one job per source, warehouse/observations.py; a first load is the source's own run)
 activities: [silver_gold.build, gold.facts, gold.publish, gold.observations]
+steps:
+  gold.publish: warehouse.publish:main
+  serving.refresh_index: portal.publish_index:main
 
 # Published contract v2 for zohelo-bi (docs/published.md, "Published layer contract v2"): gold.publish writes
 # 06_published/v2/ (warehouse/publish_v2.py) after the v1 files; v1 is unchanged and zohelo.com reads v1 only.
