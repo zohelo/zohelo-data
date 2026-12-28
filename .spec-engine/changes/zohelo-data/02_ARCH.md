@@ -173,7 +173,7 @@ A module may use every core part, and the modules named here. No core part may u
 
 | Module | Does | Main places | New places | May also use |
 | :--- | :--- | :--- | :--- | :--- |
-| Measures and KPIs | definitions, rules for adding up, status by rule | `warehouse/kpi.py`, `semantic.py`, `semantic_models`, `seed_rows/kpi*` | `warehouse/kpi_rules`, `warehouse/kpi_tests`, `models/gold/kpi` | |
+| Measures and KPIs | definitions, rules for adding up, status by rule | `warehouse/kpi.py`, `semantic.py`, `semantic_models`, `seed_rows/kpi*` | `warehouse/kpi_rules`, `warehouse/kpi_tests`, `models/gold/kpi` | Published data, only the reader of Gold tables in `tables_v1.py` |
 | Catalogue and origin | the one list, search, origin, effect of a change | `warehouse/catalog.py` | `warehouse/catalogue`, `warehouse/models/meta`, `portal/app/src/catalogue` | Measures and KPIs, Owner's portal |
 | Published data and access | published files, access for programs | `warehouse/publish.py`, `publish_v2.py`, `warehouse/published` | `warehouse/publish_parts`, `portal/worker/src/published`, `.../programs` | Measures and KPIs, Catalogue |
 | Owner's portal | frame of all pages, health, files, SQL, shared screen parts | `portal/app`, `portal/worker/src/index.js` | `portal/app/src/shell`, `health`, `sources`, `runs`, `tablepage`, `portal/worker/src/files` | |
@@ -214,7 +214,7 @@ Found by the border check of the framework on all tracked files, 26 Dec 2026. Wi
 | 15 checks in `warehouse/tests` about KPIs and topics | they stood in the folder of a core part | they stay where they are and belong to the two modules by `design.json`; new ones go to `warehouse/kpi_tests` and `warehouse/topic_tests` | done here |
 | `warehouse/macros/poc_blocks.sql` | which measures enter Gold is read from the KPI list | read from the list of series left out by a reason (REG-05) | 2 |
 | `silver/release_calendars/releases.sql` | the clean table of release dates knows KPIs | the link from release to KPI moves to Measures and KPIs in release 2; the column in the clean table goes after its readers have changed | 4 |
-| `warehouse/kpi.py` imports `publish.py` | wrong direction | shared helper moves to `warehouse/kpi_rules` | 2 |
+| `warehouse/kpi_rules/shared.py` imports `publish_parts/tables_v1.py` | wrong direction, allowed in `design.json` until the repair | the reader of Gold tables (`gold`, `read_tables` and their waits) moves to `warehouse/kpi_rules`, and publishing takes it from there | 2 |
 | `publish.py`, `publish_v2.py` import `ops/repo_check.py` | running code uses a check of the repository | the shared rule moves to Published data | 1 |
 
 ### 5.5 Files over 500 lines
