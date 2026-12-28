@@ -4,11 +4,22 @@
 -- dataset (design #875). Columns kept as published stay in Bronze (value_text, period_key).
 --   time_period: SDMX format (2023Q1 -> 2023-Q1, 2023M01 -> 2023-01, 2023S1 -> 2023-S1, 2023W01 -> 2023-W01)
 --   value: null for ':' or empty; status_code: Eurostat flags as published
+--   time units (TIME_SP, PTP_TIME, published as hh:mm): value in minutes, unit_code MN, and the unit of
+--     before becomes the last breakdown ("unit"); a text with a time unit that is no time has no value
 --   breakdown_dimensions / breakdown_codes: the series dimensions other than freq, unit and geo
+--     (and "unit" last for a time unit)
+with src as (
+    select
+        *,
+        unit_code as source_unit,
+        unit_code in ('TIME_SP', 'PTP_TIME') as is_time,
+        regexp_matches(value_text, '^\d+:[0-5]\d$') as is_clock
+    from bronze
+)
 select
     dataset_id,
     freq_code,
-    unit_code,
+    case when is_time then 'MN' else source_unit end as unit_code,
     geo_code,
     case
         when regexp_matches(period_key, '^\d{4}-?Q[1-4]$')
@@ -21,16 +32,28 @@ select
             then regexp_replace(period_key, '^(\d{4})M(\d{2})$', '\1-\2')
         else period_key
     end as time_period,
-    try_cast(nullif(nullif(value_text, ':'), '') as double) as value,
+    case
+        when is_time and is_clock
+            then try_cast(split_part(value_text, ':', 1) as double) * 60
+                + try_cast(split_part(value_text, ':', 2) as double)
+        when is_time then null
+        else try_cast(nullif(nullif(value_text, ':'), '') as double)
+    end as value,
     status_code,
-    array_to_string(list_filter(
-        list_zip(string_split(series_dimensions, ','), string_split(series_key, ',')),
-        lambda x: x[1] not in ('freq', 'unit', 'geo')
-    ).apply(lambda x: x[1]), ',') as breakdown_dimensions,
-    array_to_string(list_filter(
-        list_zip(string_split(series_dimensions, ','), string_split(series_key, ',')),
-        lambda x: x[1] not in ('freq', 'unit', 'geo')
-    ).apply(lambda x: x[2]), ',') as breakdown_codes,
+    array_to_string(list_concat(
+        list_filter(
+            list_zip(string_split(series_dimensions, ','), string_split(series_key, ',')),
+            lambda x: x[1] not in ('freq', 'unit', 'geo')
+        ).apply(lambda x: x[1]),
+        if(is_time, ['unit'], []::varchar[])
+    ), ',') as breakdown_dimensions,
+    array_to_string(list_concat(
+        list_filter(
+            list_zip(string_split(series_dimensions, ','), string_split(series_key, ',')),
+            lambda x: x[1] not in ('freq', 'unit', 'geo')
+        ).apply(lambda x: x[2]),
+        if(is_time, [source_unit], []::varchar[])
+    ), ',') as breakdown_codes,
     raw_sha256,
     source_version
-from bronze
+from src
