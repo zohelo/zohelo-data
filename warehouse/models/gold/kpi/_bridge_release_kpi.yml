@@ -1,0 +1,23 @@
+version: 2
+
+models:
+  - name: bridge_release_kpi
+    description: >-
+      Which KPIs a release brings: one row for each pair of release and KPI. The KPIs come from the title of the
+      release (seed release_kpi) and, for Eurostat, from its dataset code (seed kpi_v2_map).
+    config:
+      meta:
+        table_type: bridge
+        rows_at_most: 100000
+    data_tests:
+      - unique:
+          column_name: "release_id || '|' || kpi_key"
+    columns:
+      - name: release_id
+        description: Release, the md5 of publisher, date and title, as in silver releases.
+        data_tests:
+          - not_null
+      - name: kpi_key
+        description: KPI key of release_kpi or kpi_v2_map.
+        data_tests:
+          - not_null
