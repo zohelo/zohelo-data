@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import duckdb
@@ -40,6 +41,19 @@ def after_build(db: duckdb.DuckDBPyConnection) -> list[str]:
     if not names:
         return []
     return [f"{len(names)} tables without {COLUMN}: {', '.join(names)}"]
+
+
+def original(source: str, digest: str) -> str:
+    """The place of the original file with this SHA-256 and the day it was loaded; "not found" when there is none."""
+    client = r2.storage_client()
+    bucket = os.environ["STORAGE_LANDING_BUCKET_NAME"]
+    entry = r2.landing_objects(client, bucket, source).get(digest)
+    if entry is None:
+        return "not found"
+    archived = r2.archived(client, bucket, source)
+    key = archived[digest]["key"] if digest in archived else entry["key"]
+    latest = max(path["ingested"] for path in entry["snapshot_paths"])
+    return f"{key} {latest[:4]}-{latest[4:6]}-{latest[6:8]}"
 
 
 def _has_column(new: Path) -> bool:
