@@ -1,15 +1,20 @@
-"""What a failed check says: the words of each check of warehouse/tests (QUAL-004), and the sentence of a failure
-(QUAL-012)."""
+"""What a failed check says: the words of each check of warehouse/tests (QUAL-004), the sentence of a failure
+(QUAL-012), and the lines the build prints about a failed table (QUAL-013)."""
 
 from __future__ import annotations
 
 import csv
 from datetime import date
 import fnmatch
+import json
+import os
 from pathlib import Path
 from typing import Any
 
+from botocore.exceptions import ClientError
 import yaml
+
+from ingestion.common import r2
 
 ROOT = Path(__file__).resolve().parents[2]
 WORDS = Path(__file__).resolve().parent / "sentences.yaml"
@@ -17,6 +22,7 @@ SUBJECTS = ROOT / "warehouse" / "seeds" / "subject_area.csv"
 MARK = "-- sentence:"
 MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 MAINTAINER = "The maintainer has to act."
+STATE = "_control/state/build.json"
 
 
 def _words() -> dict[str, Any]:
@@ -112,3 +118,51 @@ def check_pull_request(root: Path) -> list[str]:
     """The names of the checks in warehouse/tests under root that have no words, in the order of the alphabet."""
     tests = root / "warehouse" / "tests"
     return sorted(path.stem for path in tests.glob("*.sql") if not problem(path.stem, root))
+
+
+def _kept(table: str) -> str:
+    """The last_good day of the table in _control/state/build.json; "" when the file or the table is missing."""
+    client = r2.storage_client()
+    bucket = os.environ["STORAGE_LAKEHOUSE_BUCKET_NAME"]
+    try:
+        body = client.get_object(Bucket=bucket, Key=STATE)["Body"].read()
+    except ClientError as fault:
+        if fault.response["Error"]["Code"] != "NoSuchKey":
+            raise
+        return ""
+    data: list[dict[str, Any]] = json.loads(body)
+    for entry in data:
+        if entry.get("table") == table and "last_good" in entry:
+            return str(entry["last_good"])
+    return ""
+
+
+def _count(line: str) -> int:
+    """The number of results of a line "Got 3 results, configured to fail if != 0"."""
+    return int(line.split()[1])
+
+
+def _fails(error: str) -> list[tuple[str, int]]:
+    """The name of each failed check in the text of dbt, with its number of results, in the order of the text."""
+    found: list[tuple[str, int]] = []
+    name = ""
+    for line in error.splitlines():
+        stripped = line.strip()
+        if stripped.startswith("Failure in test "):
+            name = stripped[len("Failure in test ") :].split(" (")[0]
+        elif stripped.startswith("Got ") and name:
+            found.append((name, _count(stripped)))
+            name = ""
+    return found
+
+
+def failed(table: str, error: str) -> None:
+    """Prints the sentence of every failed check in the text of dbt, or the one line of a table that could not be
+    built."""
+    last_good = _kept(table)
+    found = _fails(error)
+    if not found:
+        print(f"::error::{_short(table)} could not be built. {_keep(table, last_good)} {MAINTAINER}")
+        return
+    for check, rows in found:
+        print(f"::error::{sentence(check, rows, table, last_good)}")

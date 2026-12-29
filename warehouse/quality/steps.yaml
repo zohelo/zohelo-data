@@ -1,3 +1,4 @@
 quality.exchange: {run: "warehouse.quality.exchange:check", at: before_replace}
 quality.independent: {run: "warehouse.quality.independent:ended", at: end}
 quality.late: {run: "warehouse.quality.late:main", when: daily}
+quality.sentences: {run: "warehouse.quality.sentences:failed", at: table_failed}
