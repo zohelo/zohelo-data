@@ -1,4 +1,4 @@
-"""The file of each measure in the list: its areas, periods, breakdowns and data files."""
+"""The file of each measure in the list: its names, areas, periods, breakdowns, limits and data files."""
 
 from __future__ import annotations
 
@@ -15,7 +15,15 @@ from warehouse.explorer.measures_file import measures
 
 BLOCKS = "06_published/portal/v1/blocks/"
 SEEDS = Path(__file__).resolve().parents[1] / "seeds"
-DIMENSIONS = ("gold.dim_geography", "gold.dim_breakdown", "gold.dim_breakdown_slot", "gold.dim_breakdown_member")
+KPI_SEEDS = Path(__file__).resolve().parents[1] / "seed_rows" / "kpi"
+DIMENSIONS = (
+    "gold.dim_geography",
+    "gold.dim_breakdown",
+    "gold.dim_breakdown_slot",
+    "gold.dim_breakdown_member",
+    "gold.bridge_kpi_measure",
+    "meta.catalogue_entry",
+)
 LEVELS = {"country": "country", "wojewodztwo": "voivodeship", "powiat": "county", "gmina": "commune"}
 LEVEL_ORDER = ("country", "voivodeship", "county", "commune")
 
@@ -53,15 +61,51 @@ def seed(name: str, key: str) -> dict[str, dict[str, str]]:
 
 
 def build_block(catalog: Any, dims: dict[str, list[dict[str, Any]]], line: dict[str, Any]) -> dict[str, Any]:
-    """The content of the file of one line: its areas, periods, breakdowns and data files."""
-    keys = line["keys"]
+    """The content of the file of one line: its names, areas, periods, breakdowns, limits and data files."""
+    keys = list(line["keys"])
     rows = load(catalog, line["table"], In("measure_key", keys))
     return {
+        **names(dims, line),
         "areas": areas(dims["gold.dim_geography"], rows),
         "periods": periods(rows, line["frequency"]),
         "breakdowns": breakdowns(dims, rows),
+        "limits": limits(dims, rows, line["frequency"]),
+        "keys": ratios(dims, line),
+        "combinations": combinations(dims, rows),
         "files": files(catalog, line["table"], keys),
     }
+
+
+def names(dims: dict[str, list[dict[str, Any]]], line: dict[str, Any]) -> dict[str, Any]:
+    """The names of a line: its measure, publisher, day of loading, definitions, link and terms."""
+    found = next(row for row in dims["meta.catalogue_entry"] if row["name"] == line["id"])
+    return {
+        "measure": line["id"],
+        "publisher": line["publisher"],
+        "loaded": max(str(item["checked"]) for item in line["keys"].values()),
+        "definition_pl": kpi_definition(line["id"]),
+        "definition_en": found["description"],
+        "link": found["link"],
+        "terms": found["terms"],
+    }
+
+
+def kpi_definition(key: str) -> str:
+    """The Polish definition of a KPI of the lists of the product; "" for a measure."""
+    for path in sorted(KPI_SEEDS.glob("*.csv")):
+        with path.open(encoding="utf-8", newline="") as handle:
+            for row in csv.DictReader(handle):
+                if row["kpi_key"] == key:
+                    return row["definition_pl"]
+    return ""
+
+
+def ratios(dims: dict[str, list[dict[str, Any]]], line: dict[str, Any]) -> dict[str, float]:
+    """Each measure key of the line with the number its values are multiplied by; 1 when the bridge gives none."""
+    given = {
+        row["measure_key"]: row["ratio"] for row in dims["gold.bridge_kpi_measure"] if row["kpi_key"] == line["id"]
+    }
+    return {key: 1.0 if given.get(key) is None else float(given[key]) for key in line["keys"]}
 
 
 def areas(geography: list[dict[str, Any]], rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -90,11 +134,51 @@ def rank(area_row: dict[str, Any]) -> tuple[int, str]:
     return position, area_row["key"]
 
 
+def period_of(row: dict[str, Any]) -> str:
+    """The period of one value of the annual frequency: its year."""
+    return str(row["date_key"].year)
+
+
 def periods(rows: list[dict[str, Any]], frequency: str) -> list[str]:
     """The periods with a value, the newest last."""
     if frequency != "A":
         raise ValueError(f"the frequency {frequency} has no period form yet")
-    return sorted({str(row["date_key"].year) for row in rows})
+    return sorted({period_of(row) for row in rows})
+
+
+def limits(dims: dict[str, list[dict[str, Any]]], rows: list[dict[str, Any]], frequency: str) -> dict[str, list[str]]:
+    """Each member without a value in the first or the last period of the measure, with its own first and last."""
+    whole = periods(rows, frequency)
+    if not whole:
+        return {}
+    spans: dict[str, list[str]] = {}
+    found = combinations(dims, rows)
+    for row in rows:
+        for name, code in found[str(row["breakdown_sk"])].items():
+            spans.setdefault(f"{name}={code}", []).append(period_of(row))
+    return {
+        key: [min(values), max(values)]
+        for key, values in spans.items()
+        if min(values) != whole[0] or max(values) != whole[-1]
+    }
+
+
+def combinations(dims: dict[str, list[dict[str, Any]]], rows: list[dict[str, Any]]) -> dict[str, dict[str, str]]:
+    """Every breakdown of the rows as text to its members, by the names of the breakdowns."""
+    used = {row["breakdown_sk"] for row in rows}
+    names_by_slot = {
+        slot["slot"]: slot["promoted_to"] or slot["dimension_id"] for slot in dims["gold.dim_breakdown_slot"]
+    }
+    found: dict[str, dict[str, str]] = {}
+    for entry in dims["gold.dim_breakdown"]:
+        if entry["breakdown_sk"] in used:
+            picked = {
+                names_by_slot[number]: entry[f"slot_{number}_code"]
+                for number in names_by_slot
+                if entry[f"slot_{number}_code"]
+            }
+            found[str(entry["breakdown_sk"])] = picked
+    return found
 
 
 def breakdowns(dims: dict[str, list[dict[str, Any]]], rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
