@@ -180,6 +180,29 @@ SEED_ROWS_SHARED = {
 SUBJECT_FILE = re.compile(r"subject_[a-z0-9]+(_[a-z0-9]+)*")
 
 
+def owner_problems(name: str, stem: str, table: list[list[str]], sources: set[str]) -> list[str]:
+    """What the rows of one file of a list kept per source get wrong in their owner column (SEED_ROW_OWNER); pure.
+    A subject file (subject_<name>.csv) may hold rows of any declared source; a source's file only its own rows."""
+    from warehouse import seed_rows
+
+    owner = SEED_ROW_OWNER.get(name)
+    if owner not in table[0] or stem == seed_rows.SHARED:
+        return []
+    at = table[0].index(owner)
+    where = f"warehouse/seed_rows/{name}/{stem}.csv"
+    if SUBJECT_FILE.fullmatch(stem):
+        return [
+            f"{where} row {number}: {owner} {row[at]} is not a declared source"
+            for number, row in enumerate(table[1:], start=2)
+            if row[at] not in sources
+        ]
+    return [
+        f"{where} row {number}: {owner} {row[at]} belongs in warehouse/seed_rows/{name}/{row[at]}.csv"
+        for number, row in enumerate(table[1:], start=2)
+        if row[at] != stem
+    ]
+
+
 def seed_file_problems(name: str, text: str, where: str = "") -> list[str]:
     """What is wrong with one seed CSV as a file; pure. The seed CSVs merge with git's union driver
     (.gitattributes, docs/source-registration.md): a local merge keeps the lines both sides added and never reports
@@ -265,14 +288,7 @@ def seed_rows_problems(name: str, texts: dict[str, str], sources: set[str], mode
                 f"{where}: {len(table) - 1} rows, it had {SEED_ROWS_SHARED.get(name, 0)} at the split and takes "
                 f"no new ones: move the new rows to {folder}/<source_system>.csv (same header)"
             )
-        owner = SEED_ROW_OWNER.get(name)
-        if owner in table[0] and stem != seed_rows.SHARED and not SUBJECT_FILE.fullmatch(stem):
-            at = table[0].index(owner)
-            problems += [
-                f"{where} row {number}: {owner} {row[at]} belongs in {folder}/{row[at]}.csv"
-                for number, row in enumerate(table[1:], start=2)
-                if row[at] != stem
-            ]
+        problems += owner_problems(name, stem, table, sources)
         if all(column in table[0] for column in SEED_KEYS.get(name, [])):
             at_key = [table[0].index(column) for column in SEED_KEYS.get(name, [])] or range(len(table[0]))
             for row in table[1:]:
