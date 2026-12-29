@@ -18,12 +18,14 @@ import pyarrow as pa
 import yaml
 
 from ingestion.common import r2
+from ops.alerts import cause
 from ops.proof.store import Store
 
 ROOT = Path(__file__).resolve().parents[2]
 TIME_SUFFIX = "_at"  # columns of the time of loading: they differ between two builds, so the compare leaves them out
 MISSING_CODES = ("404", "NoSuchKey", "NotFound")
 ROW_NO = "__row_no"  # the number of a row, added while DuckDB computes the key of each row
+FILE = "_control/rebuild_trials.json"  # the kept trials, in the lakehouse bucket
 
 
 def originals(source: str) -> dict[str, bytes]:
@@ -163,3 +165,51 @@ def _unique_column(entry: dict[str, Any]) -> str | None:
         if isinstance(arguments, dict) and isinstance(arguments.get("column_name"), str):
             return arguments["column_name"]
     return None
+
+
+def main(today: str = "") -> int:
+    """Makes one trial of the source tried longest ago, unless a kept trial is of this quarter; gives 0."""
+    today = today or datetime.now(UTC).date().isoformat()
+    client, bucket = r2.storage_client(), r2.req("STORAGE_LAKEHOUSE_BUCKET_NAME")
+    kept = _kept(client, bucket)
+    if any(_quarter(entry["date"]) == _quarter(today) for entry in kept):
+        return 0
+    candidates = sorted(name for name, entry in r2.sources().items() if "bronze" in entry and "silver" in entry)
+    result = trial(next_source(candidates, kept))
+    kept.append(result)
+    _keep(client, bucket, kept)
+    _report(result, today)
+    return 0
+
+
+def _kept(client: Any, bucket: str) -> list[dict[str, Any]]:
+    """The kept trials; none yet when the file does not exist."""
+    try:
+        body = client.get_object(Bucket=bucket, Key=FILE)["Body"].read()
+    except ClientError as fault:
+        if str(fault.response.get("Error", {}).get("Code")) in MISSING_CODES:
+            return []
+        raise
+    return json.loads(body)
+
+
+def _keep(client: Any, bucket: str, kept: list[dict[str, Any]]) -> None:
+    """Writes the kept trials back to their file."""
+    client.put_object(Bucket=bucket, Key=FILE, Body=json.dumps(kept, separators=(",", ":")).encode())
+
+
+def _quarter(day: str) -> tuple[int, int]:
+    """The year and the quarter, 1 to 4, of a date written as YYYY-MM-DD."""
+    return int(day[:4]), (int(day[5:7]) - 1) // 3 + 1
+
+
+def _report(result: dict[str, Any], today: str) -> None:
+    """Prints the result of a trial, then closes its alert when equal or raises one with the missing keys."""
+    source = result["source"]
+    state = "equal" if result["equal"] else "not equal"
+    print(f"{source}: {state}, {result['minutes']} minutes, {result['rows']} rows")
+    if result["equal"]:
+        cause.close_alert(f"rebuild:{source}")
+        return
+    affected = ", ".join(result["missing"][:20])
+    cause.raise_alert(f"rebuild:{source}", f"{source} rebuilt tables differ from the live tables", today, affected)
