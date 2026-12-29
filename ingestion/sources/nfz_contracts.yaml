@@ -1,4 +1,5 @@
 source_system: nfz_contracts
+requests_per_second: 8  # the publisher allows 10 a second for one address
 description: "NFZ contracts API (API Umowy NFZ): the agreements the 16 NFZ regional branches signed with healthcare providers, per contract year and branch, from 2019"
 
 # Extraction strategy (docs/landing.md). Register PLS-014. Bulk feature: none (NFZ publishes the contract register
