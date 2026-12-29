@@ -7,10 +7,9 @@ Written by the architect before the code. ops/cost/report.py holds the agreed na
         requests, by_cause   "requests" of the records of the month (ops.runs.record.records), together and by "step"
         minutes              start to end of these records, together, rounded to whole minutes
         requests_cloudflare  the sum of "count" of r2CatalogDataOperationsAdaptiveGroups for the days of the month,
-                             asked
-                             with the key PLATFORM_DEPLOY_TOKEN and POST at https://api.cloudflare.com/client/v4/graphql for PLATFORM_ACCOUNT_ID; None
-                             when
-                             the answer is not 200 or has "errors"
+                             asked with the key PLATFORM_DEPLOY_TOKEN and POST at
+                             https://api.cloudflare.com/client/v4/graphql for PLATFORM_ACCOUNT_ID; None when the
+                             answer is not 200 or has "errors"
         cost_usd             storage above the 10 GB that are free, 0.015 USD for each GB, and 9 USD for every million
                              requests that was begun
     report(...)               USD are rounded to cents. "notes" gets "our count is 13 percent lower" (or "higher") when

@@ -3,6 +3,7 @@
 Only the owner's decisions are typed in ``ingestion/register/<id lower>.yaml``: ``registered``, ``reviewing``,
 ``approved``, ``parked``. For an approved entry the stage follows from the repository and the scheduled runs:
 
+- ``waiting``    the entry types ``waits_for`` and ``since``: it waits for something other than our work
 - ``approved``   no declaration yet
 - ``built``      ``ingestion/sources/<source_system>.yaml`` declares Bronze tables
 - ``silver``     it declares Silver tables and the newest scheduled full dataflow succeeded
@@ -10,6 +11,7 @@ Only the owner's decisions are typed in ``ingestion/register/<id lower>.yaml``: 
 - ``published``  it is also licensed for publication (``source.csv`` licence_key is not ``unresolved``)
 
 Runs are read only with ``--runs`` (GITHUB_TOKEN or GH_TOKEN); without it no entry goes past ``built``.
+The waiting entries are kept in ``_control/state/waiting.json`` of the lakehouse bucket.
 
     python -m ops.source_status [--runs] [--days 70]
 """
@@ -31,6 +33,7 @@ from warehouse import seed_rows
 
 ROOT = Path(__file__).resolve().parents[1]
 RUNS = "https://api.github.com/repos/{repo}/actions/workflows/pipeline.yml/runs"
+WAITING = "_control/state/waiting.json"
 
 
 def last_runs(days: int) -> dict[str, dict]:
@@ -95,11 +98,23 @@ def stage(entry: dict, declaration: dict | None, licence: str, run: dict | None)
     return "published", f"{proof}, licence {licence}"
 
 
-def report(runs: dict[str, dict], texts: dict[str, str]) -> list[tuple[str, str, str, str, str]]:
+def keep_waiting(waits: list[dict[str, str]]) -> None:
+    """Writes the sources that wait for something else to the state file of the lakehouse bucket."""
+    body = json.dumps({"sources": waits}, separators=(",", ":"))
+    r2.s3().put_object(Bucket=os.environ["STORAGE_LAKEHOUSE_BUCKET_NAME"], Key=WAITING, Body=body.encode("utf-8"))
+
+
+def report(
+    runs: dict[str, dict], waits: list[dict[str, str]], texts: dict[str, str]
+) -> list[tuple[str, str, str, str, str]]:
     licences = {row["source_key"]: row["licence_key"] for row in seed_rows.rows("source")}
+    waiting = {line["source"]: line["reason"] for line in waits}
     out = []
     for entry in register.entries(ROOT):
         name = str(entry.get("source_system") or "")
+        if name in waiting:
+            out.append((str(entry["id"]), name, "waiting", texts.get(name, ""), waiting[name]))
+            continue
         path = ROOT / "ingestion/sources" / f"{name}.yaml"
         declaration = yaml.safe_load(path.read_text(encoding="utf-8")) if name and path.exists() else None
         found, evidence = stage(entry, declaration, licences.get(name, ""), runs.get(name))
@@ -112,8 +127,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--runs", action="store_true", help="read the scheduled runs from GitHub")
     parser.add_argument("--days", type=int, default=70, help="how far back to look (monthly sources need 62)")
     args = parser.parse_args(argv)
+    waits = register.states(register.entries(ROOT))
+    keep_waiting(waits)
     rows = report(
         last_runs(args.days) if args.runs else {},
+        waits,
         in_gold_texts() if args.runs else {},
     )
     counts = Counter(found for _, _, found, _, _ in rows)
