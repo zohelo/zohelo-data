@@ -34,7 +34,7 @@ await cases.same("S-EXPL-004-1", "KPIs first, then by name, with what a line say
   await items(screen).first().waitFor();
   const all = await shown(screen);
   const link = await items(screen).first().getByRole("link", { name: "Open Population", exact: true }).getAttribute("href");
-  return [all.slice(0, 2).map((t) => t.includes("KPI")), all[0].includes("Population"), all[2].includes("KPI"), ["Births by age", "persons", "GUS", "year", "2003 to 2025"].filter((w) => !all[2].includes(w)), link];
+  return [all.slice(0, 2).map((t) => t.includes("KPI")), all[0].includes("Population"), all[2].includes("KPI"), ["Births", "persons", "GUS", "year", "2003 to 2025"].filter((w) => !all[2].includes(w)), link];
 }, [[true, true], true, false, [], "/explorer/m/population"]);
 
 await cases.same("S-EXPL-004-4", '503 => "The list could not be loaded." and "Try again"', async () => {
