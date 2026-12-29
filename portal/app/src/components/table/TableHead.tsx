@@ -1,5 +1,5 @@
 /** The head of the result table, how a column and its cells are drawn. */
-import type React from "react";
+import React, { useState } from "react";
 import { flexRender, type ColumnDef, type FilterFn, type RowData, type Table } from "@tanstack/react-table";
 import { ChevronDown, ChevronUp, ChevronsUpDown } from "lucide-react";
 import { formatTimestampUTC } from "@/lib/datetime";
@@ -61,6 +61,9 @@ const numberText = (value: number | bigint, decimals: number): string => {
   return Number(text) === 0 && Number(value) !== 0 ? String(value) : text;
 };
 
+/** A number as text, with at most MAX_DECIMALS decimals and no zeros at the end. */
+const roundedText = (value: number): string => String(Number(value.toFixed(MAX_DECIMALS)));
+
 /** The width of a column that fits its content. */
 export const calculateOptimalWidth = (
   data: DataRow[],
@@ -88,6 +91,35 @@ export const calculateOptimalWidth = (
 
   return estimatedWidth;
 };
+
+/** The sum, average and count of the numbers in the rows the filter leaves; shown when its button is pressed. */
+function ColumnStats({ table, columnKey }: { table: Table<DataRow>; columnKey: string }) {
+  const [shown, setShown] = useState(false);
+  const values = table
+    .getFilteredRowModel()
+    .rows.map((row) => row.getValue(columnKey))
+    .filter(isNumber);
+  const sum = values.reduce<number>((total, value) => total + Number(value), 0);
+  const average = values.length === 0 ? "-" : roundedText(sum / values.length);
+  return (
+    <div className="flex flex-col items-end w-full pb-1">
+      <button
+        type="button"
+        aria-label={`Sum, average and count of ${columnKey}`}
+        title={`Sum, average and count of ${columnKey}`}
+        className="text-xs px-1 rounded text-muted-foreground hover:bg-muted/50"
+        onClick={() => setShown(true)}
+      >
+        Σ
+      </button>
+      {shown && (
+        <span className="text-xs text-muted-foreground whitespace-nowrap">
+          {`sum ${roundedText(sum)}, average ${average}, count ${values.length}`}
+        </span>
+      )}
+    </div>
+  );
+}
 
 interface ColumnsWanted {
   enabledColumns: Record<string, boolean>;
@@ -141,24 +173,27 @@ export function columnsOf(
         maxSize: MAX_COLUMN_WIDTH,
         enableSorting: true,
         meta: { numeric: decimals !== undefined },
-        header: ({ column }) => (
-          <div
-            className={`h-7 text-xs w-full flex items-center pl-0 pr-1 cursor-pointer select-none hover:bg-muted/50 ${
-              decimals === undefined ? "justify-between" : "justify-end"
-            }`}
-            title={`${key} (click to sort)`}
-            onClick={() => column.toggleSorting()}
-          >
-            <span className="truncate">{key}</span>
-            <span className="ml-1 flex-shrink-0">
-              {column.getIsSorted() === "asc" ? (
-                <ChevronUp className="h-3 w-3" />
-              ) : column.getIsSorted() === "desc" ? (
-                <ChevronDown className="h-3 w-3" />
-              ) : (
-                <ChevronsUpDown className="h-3 w-3 opacity-30" />
-              )}
-            </span>
+        header: ({ column, table }) => (
+          <div className="w-full">
+            <div
+              className={`h-7 text-xs w-full flex items-center pl-0 pr-1 cursor-pointer select-none hover:bg-muted/50 ${
+                decimals === undefined ? "justify-between" : "justify-end"
+              }`}
+              title={`${key} (click to sort)`}
+              onClick={() => column.toggleSorting()}
+            >
+              <span className="truncate">{key}</span>
+              <span className="ml-1 flex-shrink-0">
+                {column.getIsSorted() === "asc" ? (
+                  <ChevronUp className="h-3 w-3" />
+                ) : column.getIsSorted() === "desc" ? (
+                  <ChevronDown className="h-3 w-3" />
+                ) : (
+                  <ChevronsUpDown className="h-3 w-3 opacity-30" />
+                )}
+              </span>
+            </div>
+            {decimals !== undefined && <ColumnStats table={table} columnKey={key} />}
           </div>
         ),
         cell: ({ row }) => {
@@ -230,7 +265,7 @@ export function TableHead({
           {headerGroup.headers.map((header) => (
             <th
               key={header.id}
-              className={`h-9 px-0 text-left align-middle font-medium text-muted-foreground whitespace-nowrap text-xs relative select-none ${
+              className={`py-1 px-0 text-left align-middle font-medium text-muted-foreground whitespace-nowrap text-xs relative select-none ${
                 showGridLines ? "border-r border-border/50" : ""
               }`}
               style={{
