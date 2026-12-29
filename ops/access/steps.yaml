@@ -1,2 +1,3 @@
 access.refusals: {run: "ops.access.refusals:main", when: after a deploy}
 access.refusals_daily: {run: "ops.access.refusals:main", when: daily}
+access.addresses: {run: "ops.access.refusals:check", when: a pull request}

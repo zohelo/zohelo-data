@@ -1,11 +1,13 @@
 """Asks every address of the portal without a pass, with an old pass and with one for something else; each must
-refuse."""
+refuse. Also finds the addresses of the server that ADDRESSES lacks."""
 
 from __future__ import annotations
 
 import base64
 from datetime import date
 import json
+from pathlib import Path
+import re
 import time
 from typing import Any
 from urllib.parse import urlparse
@@ -17,6 +19,11 @@ from ops.alerts import cause
 PORTAL = "https://data.zohelo.com"
 TIMEOUT_SECONDS = 20
 SIGN_IN_HOST = ".cloudflareaccess.com"
+ROOT = Path(__file__).resolve().parents[2]
+PAGES = "portal/app/functions"
+SERVER = "portal/worker/src"
+BRACKETS = re.compile(r"\[[^\]]*\]")
+WORKER_PATH = re.compile(r'pathname(?:===|\.startsWith\()"([^"]*)"')
 ADDRESSES = [
     "/",
     "/index.html",
@@ -36,6 +43,8 @@ ADDRESSES = [
     "/api/explorer/links",
     "/api/programs/x",
     "/api/programs/mcp",
+    "/api/catalogue",
+    "/api/measures",
 ]
 
 
@@ -77,6 +86,32 @@ def refusals(addresses: list[str], portal: str = PORTAL) -> list[str]:
             found.append(f"{address} is open")
     print(f"{len(addresses) * len(ways)} requests, {refusal_count} refusals")
     return found
+
+
+def _addresses(root: Path) -> set[str]:
+    """The addresses that the server files under root answer."""
+    found: set[str] = set()
+    for path in (root / PAGES).rglob("*.js"):
+        if not path.name.startswith(("_", "[[")):
+            relative = path.relative_to(root / PAGES).with_suffix("").as_posix()
+            found.add("/" + BRACKETS.sub("x", relative))
+    for path in (root / SERVER).rglob("*.js"):
+        text = path.read_text(encoding="utf-8")
+        found.update("/api" + part for part in WORKER_PATH.findall(text))
+    return found
+
+
+def unproven(root: Path) -> list[str]:
+    """ "<address> is not proven" for each address of the server under root that ADDRESSES lacks."""
+    return [f"{address} is not proven" for address in sorted(_addresses(root) - set(ADDRESSES))]
+
+
+def check() -> int:
+    """Prints each address of the server that is not proven; ends with 1 when there is one, else 0."""
+    missing = unproven(ROOT)
+    for text in missing:
+        print(f"refused: {text}")
+    return 1 if missing else 0
 
 
 def main() -> int:
