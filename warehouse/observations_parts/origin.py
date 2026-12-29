@@ -1,4 +1,4 @@
-"""From a value in Gold to the original file (FACTS-009). Used by the marks of sudden jumps (QUAL-005)."""
+"""From a value in Gold to the original file (FACTS-009, FACTS-048). Used by the marks of sudden jumps (QUAL-005)."""
 
 from __future__ import annotations
 
@@ -6,6 +6,7 @@ import argparse
 import csv
 from datetime import date, datetime
 from pathlib import Path
+import random
 import re
 from typing import Any
 
@@ -16,17 +17,23 @@ from ingestion.common.r2 import catalog, landing_objects, req, s3
 KPI_DIR = Path(__file__).resolve().parents[2] / "warehouse" / "seed_rows" / "kpi_measure"
 FIELDS = ("series_key", "measure_key", "source_system", "raw_sha256")
 NEEDED = {"series_key", "raw_sha256", "geography_key", "frequency", "date_key"}
+MISSING = "original file missing"
 
 
 def origin(series: str, area: str, period: str) -> dict[str, str]:
     """{"file", "address", "time", "sha256"} for a value: series is a KPI ("unemployment_rate") or a measure_key, area a
     geography_key ("PL"), period as in the published files ("2026-11", "2026-Q3", "2026"). An unknown value raises
-    LookupError."""
-    row = value_row(series, area, period)
+    LookupError; a file that is in neither place gives the address "original file missing"."""
+    return locate(value_row(series, area, period))
+
+
+def locate(row: dict[str, Any]) -> dict[str, str]:
+    """The file of one row of Gold: its address (or "original file missing"), its time and its SHA-256."""
     source, sha = row["source_system"], row["raw_sha256"]
     receipt = landing_objects(s3(), req("STORAGE_LANDING_BUCKET_NAME"), source)[sha]
-    address = archived(source, sha) or receipt["key"]
-    return {"file": receipt["entity"], "address": address, "time": iso(receipt["key"]), "sha256": sha}
+    key = receipt["key"]
+    address = archived(source, sha) or (key if in_landing(key) else MISSING)
+    return {"file": receipt["entity"], "address": address, "time": iso(key), "sha256": sha}
 
 
 def kpi_rows() -> list[dict[str, str]]:
@@ -78,6 +85,11 @@ def value_tables(cat: Any) -> list[Any]:
     return tables
 
 
+def every(table: Any) -> list[dict[str, Any]]:
+    """All rows of one table of values, with the fields the answer needs."""
+    return table.scan(selected_fields=FIELDS).to_arrow().to_pylist()
+
+
 def scan(table: Any, area: str, frequency: str, day: date) -> list[dict[str, Any]]:
     """The rows of one table for this area, frequency and first day."""
     condition = And(EqualTo("geography_key", area), EqualTo("frequency", frequency), EqualTo("date_key", day))
@@ -97,11 +109,35 @@ def value_row(series: str, area: str, period: str) -> dict[str, Any]:
     raise LookupError(f"no value: {series} {area} {period}")
 
 
+def chosen(count: int, seed: int) -> list[dict[str, Any]]:
+    """Values chosen by chance from all tables of values; the same seed chooses the same ones, all when there are
+    fewer."""
+    rows = [row for table in value_tables(catalog()) for row in every(table)]
+    rows.sort(key=lambda row: repr(sorted(row.items())))
+    return random.Random(seed).sample(rows, min(count, len(rows)))
+
+
+def report(count: int, seed: int) -> int:
+    """Prints how many of the chosen values have their file, and each file that is gone; 1 when one is."""
+    found = [locate(row) for row in chosen(count, seed)]
+    gone = [item["sha256"] for item in found if item["address"] == MISSING]
+    print(f"{len(found)} values, {len(found) - len(gone)} files")
+    for sha in gone:
+        print(f"{MISSING}: {sha}")
+    return 1 if gone else 0
+
+
 def archived(source: str, sha: str) -> str | None:
     """The address of the copy of the file in the Archive, when it is there."""
     listing = s3().list_objects_v2(Bucket=req("STORAGE_LANDING_BUCKET_NAME"), Prefix=f"05_archive/{source}/raw/{sha}.")
     found = listing.get("Contents", [])
     return found[0]["Key"] if found else None
+
+
+def in_landing(key: str) -> bool:
+    """Whether the bucket of the original files still holds an object with this key."""
+    listing = s3().list_objects_v2(Bucket=req("STORAGE_LANDING_BUCKET_NAME"), Prefix=key)
+    return any(item["Key"] == key for item in listing.get("Contents", []))
 
 
 def iso(key: str) -> str:
@@ -112,16 +148,25 @@ def iso(key: str) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Prints the address, the day and the SHA-256 of the file of one value."""
+    """Prints the address, the day and the SHA-256 of the file of one value, or the check of a sample of values."""
     parser = argparse.ArgumentParser(description="The original file of a value in Gold.")
-    parser.add_argument("series")
-    parser.add_argument("area")
-    parser.add_argument("period")
+    parser.add_argument("series", nargs="?")
+    parser.add_argument("area", nargs="?")
+    parser.add_argument("period", nargs="?")
+    parser.add_argument("--sample", type=int)
+    parser.add_argument("--seed", type=int, default=1)
     args = parser.parse_args(argv)
+    if args.sample is not None:
+        return report(args.sample, args.seed)
+    if not (args.series and args.area and args.period):
+        parser.error("give a series, an area and a period, or --sample")
     try:
         found = origin(args.series, args.area, args.period)
     except LookupError as fault:
         print(fault)
+        return 1
+    if found["address"] == MISSING:
+        print(f"{MISSING}: {found['sha256']}")
         return 1
     print(f"{found['address']}, {found['time'][:10]}, {found['sha256']}")
     return 0
