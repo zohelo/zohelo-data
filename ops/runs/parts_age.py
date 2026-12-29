@@ -2,12 +2,14 @@
 
 A part is listed when the version in use, as pinned in requirements.txt, was published 13 whole months ago or more. A
 part whose line in requirements.in holds "# old on purpose: <why>" is not looked at. PyPI answers the day of each
-version. An alert of the cause "parts:old" lists the parts; it is closed when none is listed.
+version. The list stands in the job summary. An alert of the cause "parts:old" lists the parts; it is closed when none
+is listed.
 """
 
 from __future__ import annotations
 
 from datetime import date
+import os
 from pathlib import Path
 import re
 
@@ -27,6 +29,7 @@ def main(today: str = "") -> int:
     day = date.fromisoformat(today) if today else date.today()
     versions = _in_use(ROOT)
     old: list[str] = []
+    shown: list[str] = []
     failed: list[str] = []
     for name in _wanted(ROOT):
         if name not in versions:
@@ -40,8 +43,11 @@ def main(today: str = "") -> int:
             failed.append(name)
             continue
         if age >= OLD_FROM_MONTHS:
-            print(f"{name} listed: {age} months old")
+            line = f"{name} listed: {age} months old"
+            print(line)
+            shown.append(line)
             old.append(name)
+    _summary(shown)
     if old:
         raise_alert(
             CAUSE,
@@ -55,6 +61,14 @@ def main(today: str = "") -> int:
     elif not failed:
         close_alert(CAUSE)
     return 1 if failed else 0
+
+
+def _summary(lines: list[str]) -> None:
+    """Writes the lines to the job summary of the run, when GitHub gives a file for it."""
+    path = os.environ.get("GITHUB_STEP_SUMMARY", "")
+    if path and lines:
+        with open(path, "a", encoding="utf-8") as summary:
+            summary.write("\n".join(lines) + "\n")
 
 
 def _wanted(root: Path) -> list[str]:
