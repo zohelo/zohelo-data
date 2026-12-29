@@ -1,0 +1,48 @@
+version: 2
+
+models:
+  - name: fact_regulatory_filing
+    description: >
+      One row per report of the Polish regulatory sources: ESPI reports of KNF, EBI reports of GPW and the yearly
+      ESEF reports of issuers. filing_key says which report it is. The company is the current organisation with the
+      report's LEI (ESEF only); a report without a known company points to the unknown organisation.
+    config:
+      meta:
+        table_type: fact
+        fact_type: transaction
+        grain: [filing_key]
+        rows_at_most: 121000
+    columns:
+      - name: filing_key
+        description: The report's key: knf_espi:<report_id>, gpw_ebi:<report_id> or xbrl_filings:<fxo_id>.
+        tests: [not_null, unique]
+      - name: channel
+        description: ESPI, EBI or ESEF.
+        tests: [not_null]
+      - name: source_system
+        description: The source the report comes from (knf_espi, gpw_ebi or xbrl_filings).
+        tests: [not_null]
+      - name: date_key
+        description: The day of the report (received, published or added to the repository).
+        tests: [not_null]
+      - name: kind
+        description: The report type (ESPI), the category (EBI) or annual report (ESEF).
+      - name: report_number
+        description: The number of the EBI report; empty for other channels.
+      - name: issuer_name
+        description: The issuer's name as printed in the report source; never matched to a company by name.
+      - name: isin
+        description: The ISIN of the issuer as the EBI list gives it; empty for other channels.
+      - name: organisation_sk
+        description: The current organisation with the report's LEI, else the unknown organisation.
+        tests: [not_null]
+      - name: lei
+        description: The issuer's LEI for an ESEF report; empty for other channels.
+      - name: period_end
+        description: The period end of an ESEF report; empty for other channels.
+      - name: link
+        description: The link to the report; for ESEF the link to its package.
+      - name: source_version
+        description: The version of the source file the row was built from.
+      - name: raw_sha256
+        description: The checksum of the original file the row was built from.
