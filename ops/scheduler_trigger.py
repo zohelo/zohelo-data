@@ -27,6 +27,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tomllib
+from typing import Any
 
 import requests
 
@@ -54,6 +55,8 @@ WRANGLER_ENV = (
 WRANGLER_SECRETS = {"CLOUDFLARE_API_TOKEN": "PLATFORM_DEPLOY_TOKEN", "CLOUDFLARE_ACCOUNT_ID": "PLATFORM_ACCOUNT_ID"}
 # heartbeat: the Worker fires at :17 and :47 (48 dispatches a day); below this something stopped it.
 HEARTBEAT_MIN = 40
+GITHUB_LIST_CAP = 1000  # GitHub lists no more than this many runs for one question
+SMALLEST_WINDOW = timedelta(minutes=1)  # a window this full cannot be split further
 HEARTBEAT_TITLE = "scheduler: dispatch due runs"
 HEARTBEAT_ACTOR = "zohelo-automation[bot]"
 GITHUB_API = "https://api.github.com"
@@ -115,30 +118,55 @@ def set_app_credentials() -> list[str]:
     return done
 
 
-def heartbeat_count(now: datetime | None = None) -> int:
-    """Pipeline runs created in the last 24 h that the Worker dispatched (title and actor match)."""
-    since = ((now or datetime.now(UTC)) - timedelta(hours=24)).strftime("%Y-%m-%dT%H:%M:%SZ")
-    repo = os.environ.get("GITHUB_REPOSITORY") or "zohelo/zohelo-data"
-    session = requests.Session()
-    session.headers.update({"Authorization": f"Bearer {req('GITHUB_TOKEN')}", "Accept": "application/vnd.github+json"})
-    count, page = 0, 1
-    while True:
+def _stamp(moment: datetime) -> str:
+    """A time as GitHub reads it, for example "2026-12-29T03:17:00Z"."""
+    return moment.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _is_clock(run: dict[str, Any]) -> bool:
+    """Whether a Pipeline run was dispatched by the Worker: its title and its actor match."""
+    return HEARTBEAT_TITLE in (run.get("display_title") or "") and (
+        (run.get("triggering_actor") or {}).get("login") == HEARTBEAT_ACTOR
+    )
+
+
+def _listed(session: requests.Session, repo: str, start: datetime, end: datetime) -> list[dict[str, Any]]:
+    """The Pipeline runs created from start to end, as GitHub lists them: at most GITHUB_LIST_CAP."""
+    found: list[dict[str, Any]] = []
+    for page in range(1, GITHUB_LIST_CAP // 100 + 1):
         response = session.get(
             f"{GITHUB_API}/repos/{repo}/actions/workflows/pipeline.yml/runs",
-            params={"created": f">={since}", "per_page": 100, "page": page},
+            params={"created": f"{_stamp(start)}..{_stamp(end)}", "per_page": 100, "page": page},
             timeout=30,
         )
         response.raise_for_status()
         runs = response.json().get("workflow_runs") or []
-        count += sum(
-            1
-            for run in runs
-            if HEARTBEAT_TITLE in (run.get("display_title") or "")
-            and (run.get("triggering_actor") or {}).get("login") == HEARTBEAT_ACTOR
-        )
+        found += runs
         if len(runs) < 100:
-            return count
-        page += 1
+            break
+    return found
+
+
+def _count_between(session: requests.Session, repo: str, start: datetime, end: datetime) -> int:
+    """The dispatches created from start to end; a window that GitHub cannot list whole is split in two."""
+    runs = _listed(session, repo, start, end)
+    if len(runs) < GITHUB_LIST_CAP:
+        return sum(1 for run in runs if _is_clock(run))
+    if end - start <= SMALLEST_WINDOW:
+        raise RuntimeError(f"more than {GITHUB_LIST_CAP} runs in {SMALLEST_WINDOW}: the count is not complete")
+    middle = start + timedelta(seconds=(end - start).total_seconds() // 2)
+    return _count_between(session, repo, start, middle) + _count_between(
+        session, repo, middle + timedelta(seconds=1), end
+    )
+
+
+def heartbeat_count(now: datetime | None = None) -> int:
+    """Pipeline runs created in the last 24 h that the Worker dispatched (title and actor match)."""
+    end = now or datetime.now(UTC)
+    repo = os.environ.get("GITHUB_REPOSITORY") or "zohelo/zohelo-data"
+    session = requests.Session()
+    session.headers.update({"Authorization": f"Bearer {req('GITHUB_TOKEN')}", "Accept": "application/vnd.github+json"})
+    return _count_between(session, repo, end - timedelta(hours=24), end)
 
 
 def heartbeat() -> int:
@@ -149,9 +177,8 @@ def heartbeat() -> int:
         annotate("error", "scheduler heartbeat", {"error": str(exc)})
         return 1
     low = count < HEARTBEAT_MIN
-    annotate(
-        "error" if low else "notice", "scheduler heartbeat", {"dispatches in 24 h": count, "minimum": HEARTBEAT_MIN}
-    )
+    title = "scheduler heartbeat: the clock is silent" if count == 0 else "scheduler heartbeat"
+    annotate("error" if low else "notice", title, {"dispatches in 24 h": count, "minimum": HEARTBEAT_MIN})
     return 1 if low else 0
 
 
