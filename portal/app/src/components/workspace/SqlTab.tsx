@@ -1,14 +1,14 @@
 // src/components/workspace/SqlTab.tsx
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { useDuckStore } from "@/store";
 import SqlEditor from "@/components/editor/SqlEditor";
 import { ResizablePanel, ResizablePanelGroup, ResizableHandle } from "@/components/ui/resizable";
 import DuckUiTable from "@/components/table/DuckUItable";
+import ResultLine from "@/components/table/ResultLine";
 import {
   FileX2,
   AlertTriangle,
   Loader2,
-  Scissors,
 } from "lucide-react";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -42,7 +42,26 @@ const SqlTab: React.FC<SqlTabProps> = ({ tabId }) => {
   const isExecuting = useDuckStore((s) => !!s.executingTabs[tabId]);
   const progress = useDuckStore((s) => s.queryProgress[tabId]);
   const cancelQuery = useDuckStore((s) => s.cancelQuery);
+  const executeQuery = useDuckStore((s) => s.executeQuery);
   const currentTab = tabs.find((tab) => tab.id === tabId);
+  const result = currentTab?.result;
+  const content = currentTab?.content ?? "";
+  const [total, setTotal] = useState<number | undefined>(undefined);
+
+  // A cut result is counted once in whole; when the count fails, the line says the cut without the total.
+  useEffect(() => {
+    setTotal(undefined);
+    if (!result?.truncated) return undefined;
+    let current = true;
+    executeQuery(`select count(*) as total from (${content})`)
+      .then((counted) => {
+        if (current && counted) setTotal(Number(counted.data[0].total));
+      })
+      .catch((fault: Error) => console.warn("Counting the whole result failed:", fault.message));
+    return () => {
+      current = false;
+    };
+  }, [result, content, executeQuery]);
 
   const renderResults = () => {
     if (!currentTab || currentTab.type !== "sql") {
@@ -59,14 +78,7 @@ const SqlTab: React.FC<SqlTabProps> = ({ tabId }) => {
           <div className="flex items-center justify-between gap-4 flex-wrap">
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
               <Loader2 className="h-4 w-4 animate-spin" />
-              <span aria-live="polite">
-                {progress && progress.rows > 0
-                  ? `${progress.rows.toLocaleString()} rows so far`
-                  : "Running query…"}
-              </span>
-              {progress && progress.elapsedMs > 1000 && (
-                <span className="tabular-nums">· {(progress.elapsedMs / 1000).toFixed(1)}s</span>
-              )}
+              <ResultLine running={{ rows: progress?.rows ?? 0, elapsedMs: progress?.elapsedMs ?? 0 }} />
             </div>
             <Button size="sm" variant="outline" onClick={() => cancelQuery(tabId)}>
               Stop
@@ -125,6 +137,7 @@ const SqlTab: React.FC<SqlTabProps> = ({ tabId }) => {
     if (currentTab.result.error) {
       return (
         <div className="m-4 space-y-3">
+          <ResultLine result={currentTab.result} />
           <Alert variant="destructive">
             <AlertTitle>Query Error</AlertTitle>
             <AlertDescription>{currentTab.result.error}</AlertDescription>
@@ -135,21 +148,16 @@ const SqlTab: React.FC<SqlTabProps> = ({ tabId }) => {
 
     return (
       <div className="h-full flex flex-col">
-        {currentTab.result.truncated && (
-          <div className="mx-4 mt-2 flex items-start gap-2 rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs">
-            <Scissors className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500" />
-            <span>
-              Showing the first {currentTab.result.rowCount.toLocaleString()} rows. The query
-              returns more — add a <code className="font-mono">LIMIT</code>, or raise the row limit
-              in Settings. Parquet export still writes the complete result.
-            </span>
+        <div className="mx-4 mt-2">
+          <ResultLine result={currentTab.result} total={total} />
+        </div>
+        {currentTab.result.rowCount > 0 && (
+          <div className="flex-1 min-h-0">
+            <ErrorBoundary FallbackComponent={TableErrorFallback}>
+              <DuckUiTable data={currentTab.result.data} />
+            </ErrorBoundary>
           </div>
         )}
-        <div className="flex-1 min-h-0">
-          <ErrorBoundary FallbackComponent={TableErrorFallback}>
-            <DuckUiTable data={currentTab.result.data} />
-          </ErrorBoundary>
-        </div>
       </div>
     );
   };
