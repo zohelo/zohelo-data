@@ -1,4 +1,4 @@
-{{ config(alias='wody_polskie_apgw_groundwater_body') }}
+{{ config(alias='dim_wody_polskie_apgw_groundwater_body', meta={'table_type': 'source_dimension'}) }}
 {# Gold entity table (register source, playbook section 7; #3535): one row per groundwater body (JCWPd) of the Wody
    Polskie aPGW database (register PL-ENV-013), keyed by plan_cycle x jcwpd_code (the plan's official JCWPd code), from
    silver.wody_polskie_apgw_groundwater_bodies (newest copy of each plan cycle's geodatabase). Every Silver attribute

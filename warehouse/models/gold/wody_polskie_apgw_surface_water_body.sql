@@ -1,4 +1,4 @@
-{{ config(alias='wody_polskie_apgw_surface_water_body') }}
+{{ config(alias='dim_wody_polskie_apgw_surface_water_body', meta={'table_type': 'source_dimension'}) }}
 {# Gold entity table (register source, playbook section 7; #3535): one row per surface water body (JCWP) of the Wody
    Polskie spatial database of the update of the river basin management plans (aPGW, register PL-ENV-013), keyed by
    plan_cycle x jcwp_code (the plan's official JCWP code; silver.wody_polskie_apgw_surface_water_bodies keeps the
