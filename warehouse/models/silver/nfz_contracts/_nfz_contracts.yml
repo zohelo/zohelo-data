@@ -56,3 +56,6 @@ models:
         tests: [not_null]
       - name: agreements
         tests: [not_null]
+      - name: raw_sha256
+        description: Landing SHA-256 of the file of the newest download among the provider's agreements (lineage to Landing/Archive).
+        tests: [not_null]
