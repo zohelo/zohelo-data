@@ -1,1 +1,2 @@
 storage.lock_check: {run: "ops.cost.lock:check", when: daily}
+storage.keep: {run: "ops.cost.keep:main", when: weekly}
