@@ -242,9 +242,12 @@
     "SRC-002"
    ],
    "target_files": [
-    "ingestion/common/rhythm.yaml"
+    "ingestion/common/rhythm.yaml",
+    "ops/proof/register/rhythm_values.py"
    ],
-   "new_files": [],
+   "new_files": [
+    "ops/proof/register/rhythm_values.py"
+   ],
    "read": [
     "ingestion/common/rhythm.py",
     "ingestion/common/register.py"
