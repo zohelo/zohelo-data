@@ -1,1 +1,0 @@
-runs.parts_age: {run: "ops.runs.parts_age:main", when: weekly}
