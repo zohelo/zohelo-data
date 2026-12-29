@@ -22,16 +22,3 @@ models:
         tests: [not_null, {accepted_values: {arguments: {values: ['ok']}}}]
       - name: raw_sha256
         tests: [not_null]
-  - name: transit_stops_gtfs_krakow
-    description: >-
-      Stops of the ZTP Kraków GTFS timetable (PL-ENV-031), newest window of each feed; stop_key = 'gtfs_krakow:<feed>:<stop_id>'.
-      city_geography_key is the city that publishes the feed, not the stop's own gmina.
-    columns:
-      - name: stop_key
-        tests: [not_null, unique]
-  - name: transit_routes_gtfs_krakow
-    description: >-
-      Routes of the ZTP Kraków GTFS timetable (PL-ENV-031), newest window of each feed; route_key = 'gtfs_krakow:<feed>:<route_id>'.
-    columns:
-      - name: route_key
-        tests: [not_null, unique]
