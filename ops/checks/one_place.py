@@ -1,9 +1,10 @@
-"""Checks that every fact has one place: a text of terms is kept in one list, and a list made by a script is not
-changed.
+"""Checks that every fact has one place: a text of terms is kept in one list, a list made by a script is not
+changed, and a paragraph of more than 3 lines is not written in two documents.
 
 A text of terms is a cell of 120 characters or more in warehouse/seed_rows/licence/*.csv. A file of ingestion/register
 that holds such a text is refused. A list made by a script is named in ops/checks/made_by_script.yaml; when its check
-command does not end with 0, the lines of the list are refused with the command that makes them.
+command does not end with 0, the lines of the list are refused with the command that makes them. A paragraph is a block
+of lines between empty lines in a *.md file; the same paragraph of 4 lines or more in two documents is refused.
 """
 
 from __future__ import annotations
@@ -21,6 +22,7 @@ REGISTER_DIR = Path("ingestion/register")
 MADE_LIST = Path("ops/checks/made_by_script.yaml")
 TERM_LENGTH = 120
 CHECK_TIMEOUT = 600  # seconds
+PARAGRAPH_LINES = 4  # a paragraph of more than 3 lines is compared
 
 
 def _words(text: str) -> str:
@@ -89,6 +91,41 @@ def _made_faults(root: Path) -> list[str]:
     return faults
 
 
+def _hidden(rel: Path) -> bool:
+    """Folders whose name begins with a dot, and node_modules."""
+    return any(part.startswith(".") or part == "node_modules" for part in rel.parts)
+
+
+def _documents(root: Path) -> list[Path]:
+    """The *.md files under root that are not in hidden folders, in their order."""
+    return [path for path in sorted(root.rglob("*.md")) if not _hidden(path.relative_to(root))]
+
+
+def _long_paragraphs(text: str) -> list[str]:
+    """The paragraphs of a document of PARAGRAPH_LINES lines or more, each as one line of words."""
+    blocks: list[list[str]] = [[]]
+    for line in text.splitlines():
+        if line.strip():
+            blocks[-1].append(line)
+        else:
+            blocks.append([])
+    return [_words(" ".join(block)) for block in blocks if len(block) >= PARAGRAPH_LINES]
+
+
+def _document_faults(root: Path) -> list[str]:
+    """One text for each paragraph that two or more documents hold, with the names of the documents."""
+    holders: dict[str, list[str]] = {}
+    for path in _documents(root):
+        name = path.relative_to(root).as_posix()
+        for paragraph in dict.fromkeys(_long_paragraphs(path.read_text(encoding="utf-8"))):
+            holders.setdefault(paragraph, []).append(name)
+    return [
+        f"{' and '.join(sorted(names))}: {len(names)} places hold the same paragraph"
+        for names in holders.values()
+        if len(names) > 1
+    ]
+
+
 def check_pull_request(root: Path) -> list[str]:
-    """Every text that refuses the pull request: a repeated text of terms or a list made by a script changed by hand."""
-    return [*_term_faults(root), *_made_faults(root)]
+    """Every text that refuses the pull request: repeated terms, a list changed by hand or a repeated paragraph."""
+    return [*_term_faults(root), *_made_faults(root), *_document_faults(root)]
