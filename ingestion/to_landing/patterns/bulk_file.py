@@ -54,7 +54,7 @@ import yaml
 
 from ingestion.common.r2 import archive_key, archived, req, s3
 from ingestion.common.report import annotate, step_summary
-from ingestion.to_landing.patterns import lines, manual_drop, seen
+from ingestion.to_landing.patterns import changed_since, lines, manual_drop, seen
 from ingestion.to_landing.patterns.file_check import PermanentError, check_format, reduce_file
 from ingestion.to_landing.patterns.file_list import CONTENT_TYPES as CONTENT_TYPES
 from ingestion.to_landing.patterns.file_list import (
@@ -263,10 +263,12 @@ def load_file(client: Any, bucket: str, source: str, spec: dict[str, Any], landi
     fmt = spec.get("format", "raw")
     folder = prefix(source, spec["entity"], landing_root)
     held = landed(client, bucket, folder)
+    url = resolve_url(spec, first=not held)
+    if changed_since.unchanged(url, held):
+        return {"entity": spec["entity"], "outcome": "checked, nothing new"}
     with tempfile.TemporaryDirectory(prefix=f"zohelo-{source}-") as temporary:
         path = Path(temporary) / f"file.{EXTENSIONS[fmt]}"
         started = time.monotonic()
-        url = resolve_url(spec, first=not held)
         limits = {k: spec[k] for k in ("retries", "read_timeout", "wait", "user_agent") if k in spec}
         digest, size, headers, final_url, detail = download(url, path, fmt, **limits)
         if spec.get("reduce"):
