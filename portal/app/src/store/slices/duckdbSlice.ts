@@ -27,7 +27,6 @@ export const createDuckdbSlice: StateCreator<
   currentSession: null,
 
   initialize: async () => {
-    console.info(`[DuckDB] crossOriginIsolated: ${self.crossOriginIsolated}`);
     // Load the build-time manifest first so kiosk UI flags are resolved before
     // the app renders (no flash of management panels on a locked-down deploy).
     await loadAppConfig();
@@ -109,9 +108,8 @@ export const createDuckdbSlice: StateCreator<
           console.warn("[DuckDB] Auto-refresh lakehouse catalog failed:", err);
         });
       } else {
-        state.signIn().catch((err) => {
-          console.info("[DuckDB] Initial sign-in check deferred:", err);
-        });
+        // A sign-in check that is not yet possible is deferred; its failure is not reported.
+        state.signIn().catch(() => {});
       }
     }, 100);
   },

@@ -130,12 +130,6 @@ export const createQuerySlice: StateCreator<
       }
 
       const queryResult = materializeCollected(collected);
-      console.debug("[query] completed", {
-        tabId,
-        rows: queryResult.rowCount,
-        ms: collected.durationMs,
-        truncated: collected.truncated,
-      });
 
       // Update query history and update tab result if applicable.
       set((state) => ({
