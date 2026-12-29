@@ -62,7 +62,9 @@ def _has_column(new: Path) -> bool:
 
 
 def _kept_without(table: str) -> bool:
-    """Whether the table that the part replaces stands already and has no column."""
+    """Whether the table that the part replaces stands already and has no column; without a store no table stands."""
+    if "STORAGE_LAKEHOUSE_CATALOG_NAME" not in os.environ:
+        return False
     try:
         fields = r2.catalog().load_table(table).schema().fields
     except NoSuchTableError:
