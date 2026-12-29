@@ -40,7 +40,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 ROOT_ALLOWED = {
     ".assembly",  # settings of the assembly line, and scenario checks that wait for their issue
-    ".claude",  # project agents only (.claude/agents/*.md); everything else there is git-ignored
+    ".claude",  # project agents only (agents/*.md); everything else there is git-ignored
     ".github",
     ".spec-engine",  # baseline specs (brownfield audit): docs and their inventory scripts, not product code
     "docs",
@@ -154,7 +154,7 @@ def repository(files: list[Path]) -> list[str]:
         problems.append("dev/ must be deleted before merge")
     for f in files:
         if f.parts[0] == ".claude" and not (len(f.parts) == 3 and f.parts[1] == "agents" and f.suffix == ".md"):
-            problems.append(f"{f}: only project agents (.claude/agents/*.md) are committed under .claude/")
+            problems.append(f"{f}: only project agents (agents/*.md) are committed under .claude/")
     workflows = sorted(f.name for f in files if f.parent == Path(".github/workflows"))
     if workflows != WORKFLOWS:
         problems.append(f"workflows must be exactly {WORKFLOWS}, found {workflows}")

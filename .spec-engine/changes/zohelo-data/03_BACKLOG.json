@@ -4015,7 +4015,7 @@
     "LOA-09"
    ],
    "depends_on": [
-    "LOAD-018"
+    "LOAD-002"
    ],
    "target_files": [
     "ingestion/common/columns.py",
@@ -4086,8 +4086,7 @@
     "LOA-09"
    ],
    "depends_on": [
-    "LOAD-003",
-    "LOAD-018"
+    "LOAD-003"
    ],
    "target_files": [
     "ingestion/common/columns.py",
@@ -4132,8 +4131,7 @@
    ],
    "depends_on": [
     "LOAD-003",
-    "LOAD-019",
-    "LOAD-018"
+    "LOAD-019"
    ],
    "target_files": [
     "ingestion/to_bronze/faostat/load.py",
@@ -4205,8 +4203,7 @@
     "LOA-09"
    ],
    "depends_on": [
-    "LOAD-003",
-    "LOAD-018"
+    "LOAD-003"
    ],
    "target_files": [
     "ingestion/to_bronze/who/load.py",
@@ -4282,8 +4279,7 @@
     "LOAD-003",
     "LOAD-019",
     "LOAD-020",
-    "LOAD-021",
-    "LOAD-018"
+    "LOAD-021"
    ],
    "target_files": [
     "ingestion/to_bronze/wto_stats/load.py",
@@ -4543,7 +4539,6 @@
    ],
    "depends_on": [
     "OPER-055",
-    "OPER-056",
     "SRC-009",
     "QUAL-001"
    ],
@@ -4621,7 +4616,6 @@
    "depends_on": [
     "QUAL-003",
     "OPER-055",
-    "OPER-056",
     "SRC-009",
     "QUAL-001"
    ],
@@ -8923,9 +8917,8 @@
     "MNT-01"
    ],
    "depends_on": [
-    "FETCH-046",
-    "FETCH-047",
-    "FETCH-018"
+    "FETCH-018",
+    "ACCESS-003"
    ],
    "target_files": [
     "ingestion/to_landing/ceidg/extract.py",
@@ -8976,9 +8969,8 @@
    ],
    "depends_on": [
     "FETCH-024",
-    "FETCH-046",
-    "FETCH-047",
-    "FETCH-018"
+    "FETCH-018",
+    "ACCESS-003"
    ],
    "target_files": [
     "ingestion/to_landing/ms_krs/extract.py",
@@ -9670,8 +9662,7 @@
     "warehouse/build_parts/late_tables.py",
     "warehouse/publish_parts/late.py",
     "ops/proof/worlds/published_late.py",
-    "warehouse/publish_parts/files_v1.py",
-    "warehouse/kpi.py"
+    "warehouse/publish_parts/files_v1.py"
    ],
    "uses": [
     "tool: python"
@@ -10556,7 +10547,7 @@
     "POR-11"
    ],
    "depends_on": [
-    "PORT-037"
+    "PORT-004"
    ],
    "target_files": [
     "portal/app/functions/api/source.js",
@@ -10612,8 +10603,7 @@
     "POR-11"
    ],
    "depends_on": [
-    "PORT-005",
-    "PORT-037"
+    "PORT-005"
    ],
    "target_files": [
     "portal/app/src/sources/page.tsx",
@@ -10673,8 +10663,7 @@
    ],
    "depends_on": [
     "PORT-005",
-    "PORT-038",
-    "PORT-037"
+    "PORT-038"
    ],
    "target_files": [
     "portal/app/src/sources/page.tsx",
@@ -10743,8 +10732,7 @@
    "depends_on": [
     "PORT-005",
     "PORT-038",
-    "PORT-039",
-    "PORT-037"
+    "PORT-039"
    ],
    "target_files": [
     "portal/app/src/sources/page.tsx",
@@ -10798,8 +10786,7 @@
     "PORT-005",
     "PORT-038",
     "PORT-039",
-    "PORT-040",
-    "PORT-037"
+    "PORT-040"
    ],
    "target_files": [
     "portal/app/src/sources/page.tsx",
@@ -11786,9 +11773,8 @@
     "REL-01"
    ],
    "depends_on": [
-    "PORT-033",
     "OPER-055",
-    "OPER-056"
+    "PORT-032"
    ],
    "target_files": [
     "portal/app/src/health/measure.py",
@@ -11854,9 +11840,7 @@
    ],
    "depends_on": [
     "PORT-016",
-    "PORT-033",
-    "OPER-055",
-    "OPER-056"
+    "OPER-055"
    ],
    "target_files": [
     "portal/app/src/health/measure.py",
@@ -11904,7 +11888,8 @@
     "REL-01"
    ],
    "depends_on": [
-    "PORT-048"
+    "PORT-048",
+    "PORT-033"
    ],
    "target_files": [
     "portal/app/src/health/page.tsx",
@@ -12298,8 +12283,7 @@
    "depends_on": [
     "FACTS-002",
     "OPER-003",
-    "OPER-055",
-    "OPER-056"
+    "OPER-055"
    ],
    "target_files": [
     "warehouse/first_values/keep.py",
@@ -12379,8 +12363,7 @@
     "KITS-001",
     "FACTS-002",
     "OPER-003",
-    "OPER-055",
-    "OPER-056"
+    "OPER-055"
    ],
    "target_files": [
     "warehouse/first_values/keep.py",
@@ -12516,9 +12499,7 @@
     "STO-02"
    ],
    "depends_on": [
-    "KITS-002",
     "OPER-055",
-    "OPER-056",
     "OPER-061"
    ],
    "target_files": [
@@ -12572,9 +12553,7 @@
    ],
    "depends_on": [
     "STORE-001",
-    "KITS-002",
     "OPER-055",
-    "OPER-056",
     "OPER-061"
    ],
    "target_files": [
@@ -12637,9 +12616,7 @@
    "depends_on": [
     "STORE-001",
     "STORE-010",
-    "KITS-002",
     "OPER-055",
-    "OPER-056",
     "OPER-061"
    ],
    "target_files": [
@@ -12692,8 +12669,7 @@
     "STO-05"
    ],
    "depends_on": [
-    "OPER-011",
-    "STORE-011"
+    "OPER-011"
    ],
    "target_files": [
     "ops/cost/report.py",
@@ -12774,8 +12750,7 @@
    ],
    "depends_on": [
     "STORE-002",
-    "OPER-011",
-    "STORE-011"
+    "OPER-011"
    ],
    "target_files": [
     "ops/cost/report.py",
@@ -12847,7 +12822,7 @@
     "STORE-002",
     "STORE-012",
     "OPER-011",
-    "STORE-011"
+    "STORE-001"
    ],
    "target_files": [
     "ops/cost/report.py",
@@ -12914,8 +12889,8 @@
     "USE-06"
    ],
    "depends_on": [
-    "PORT-033",
-    "STORE-013"
+    "STORE-013",
+    "LOAD-002"
    ],
    "target_files": [
     "portal/app/src/health/cost/page.tsx",
@@ -12978,7 +12953,6 @@
    ],
    "depends_on": [
     "PORT-017",
-    "PORT-033",
     "STORE-013"
    ],
    "target_files": [
@@ -13026,7 +13000,8 @@
    ],
    "depends_on": [
     "STORE-013",
-    "OPER-061"
+    "OPER-061",
+    "STORE-001"
    ],
    "target_files": [
     "ops/cost/steps.yaml",
@@ -13337,8 +13312,7 @@
    ],
    "depends_on": [
     "DOCS-002",
-    "OPER-055",
-    "OPER-056"
+    "OPER-055"
    ],
    "target_files": [
     "ops/checks/steps.yaml",
@@ -13726,8 +13700,7 @@
     "ops/proof/documents/gold_names_3.py"
    ],
    "read": [
-    "warehouse/dbt_project.yml",
-    "ops/gold_shape.yaml"
+    "warehouse/dbt_project.yml"
    ],
    "uses": [
     "tool: python"
@@ -15129,7 +15102,6 @@
    ],
    "depends_on": [
     "LOAD-023",
-    "CLEAN-014",
     "QUAL-010"
    ],
    "target_files": [
@@ -15193,7 +15165,6 @@
    "depends_on": [
     "CLEAN-009",
     "LOAD-023",
-    "CLEAN-014",
     "QUAL-010"
    ],
    "target_files": [
@@ -15243,9 +15214,7 @@
     "CLE-06",
     "DAT-05"
    ],
-   "depends_on": [
-    "CLEAN-014"
-   ],
+   "depends_on": [],
    "target_files": [
     "warehouse/models/silver/eurostat/eurostat_codes.sql",
     "warehouse/models/silver/eurostat/_eurostat.yml",
@@ -15310,9 +15279,7 @@
     "CLE-06",
     "DAT-05"
    ],
-   "depends_on": [
-    "CLEAN-014"
-   ],
+   "depends_on": [],
    "target_files": [
     "warehouse/models/silver/ulc_airports/ulc_airports_airports.sql",
     "warehouse/models/silver/ulc_airports/_ulc_airports.yml",
@@ -15385,9 +15352,7 @@
     "CLE-06",
     "DAT-05"
    ],
-   "depends_on": [
-    "CLEAN-014"
-   ],
+   "depends_on": [],
    "target_files": [
     "warehouse/models/silver/nfz_contracts/nfz_contracts_providers.sql",
     "warehouse/models/silver/nfz_contracts/_nfz_contracts.yml",
@@ -15460,9 +15425,7 @@
     "CLE-06",
     "DAT-05"
    ],
-   "depends_on": [
-    "CLEAN-014"
-   ],
+   "depends_on": [],
    "target_files": [
     "warehouse/models/silver/nfz_waiting_times/nfz_waiting_times_providers.sql",
     "warehouse/models/silver/nfz_waiting_times/_nfz_waiting_times.yml",
@@ -15979,7 +15942,6 @@
    "depends_on": [
     "FACTS-004",
     "DIM-005",
-    "CLEAN-006",
     "FACTS-038",
     "OPER-044"
    ],
@@ -16051,7 +16013,6 @@
     "FACTS-005",
     "FACTS-004",
     "DIM-005",
-    "CLEAN-006",
     "FACTS-038",
     "OPER-044"
    ],
@@ -16109,7 +16070,6 @@
     "FACTS-041",
     "FACTS-004",
     "DIM-005",
-    "CLEAN-006",
     "FACTS-038",
     "OPER-044"
    ],
@@ -16164,7 +16124,6 @@
     "FACTS-042",
     "FACTS-004",
     "DIM-005",
-    "CLEAN-006",
     "FACTS-038",
     "OPER-044"
    ],
@@ -16179,8 +16138,7 @@
    "read": [
     "warehouse/observations_parts/value_rule.py",
     "ops/proof/worlds/facts_value_rule.py",
-    "ops/proof/filled.py",
-    "ops/proof/blocks.py"
+    "ops/proof/filled.py"
    ],
    "uses": [
     "tool: python",
@@ -16223,7 +16181,6 @@
     "FACTS-043",
     "FACTS-004",
     "DIM-005",
-    "CLEAN-006",
     "FACTS-038",
     "OPER-044"
    ],
@@ -16238,8 +16195,7 @@
    "read": [
     "warehouse/observations_parts/value_rule.py",
     "ops/proof/worlds/facts_value_rule.py",
-    "ops/proof/filled.py",
-    "ops/proof/blocks.py"
+    "ops/proof/filled.py"
    ],
    "uses": [
     "tool: python",
@@ -16418,10 +16374,8 @@
     "ops/proof/facts/common_unit_3.py"
    ],
    "read": [
-    "warehouse/seed_rows/unit/_shared.csv",
     "warehouse/seed_rows/unit_map/_shared.csv",
-    "warehouse/observations_parts/common_unit.py",
-    "ops/proof/blocks.py"
+    "warehouse/observations_parts/common_unit.py"
    ],
    "uses": [
     "tool: python",
@@ -16656,7 +16610,6 @@
     "DAT-05"
    ],
    "depends_on": [
-    "FACTS-044",
     "CLEAN-014",
     "CLEAN-010",
     "CLEAN-016",
@@ -16726,7 +16679,6 @@
    ],
    "depends_on": [
     "FACTS-009",
-    "FACTS-044",
     "CLEAN-014",
     "CLEAN-010",
     "CLEAN-016",
@@ -17084,7 +17036,6 @@
     "DIM-03"
    ],
    "depends_on": [
-    "DIM-029",
     "OPER-032",
     "FACTS-024",
     "DIM-019",
@@ -17153,7 +17104,6 @@
    ],
    "depends_on": [
     "DIM-003",
-    "DIM-029",
     "OPER-032",
     "FACTS-024",
     "DIM-019",
@@ -17210,8 +17160,8 @@
     "DIM-03"
    ],
    "depends_on": [
-    "DIM-030",
-    "OPER-037"
+    "OPER-037",
+    "DIM-003"
    ],
    "target_files": [
     "warehouse/models/gold/poc_dim_series.sql",
@@ -17275,7 +17225,6 @@
    ],
    "depends_on": [
     "DIM-004",
-    "DIM-030",
     "OPER-037"
    ],
    "target_files": [
@@ -17762,7 +17711,6 @@
     "DAT-02"
    ],
    "depends_on": [
-    "QUAL-017",
     "FETCH-001"
    ],
    "target_files": [
@@ -17841,7 +17789,6 @@
    ],
    "depends_on": [
     "QUAL-006",
-    "QUAL-017",
     "FETCH-001"
    ],
    "target_files": [
@@ -20311,9 +20258,7 @@
    "requirements": [
     "MNT-01"
    ],
-   "depends_on": [
-    "KPI-020"
-   ],
+   "depends_on": [],
    "target_files": [
     "warehouse/seed_rows/kpi_measure/_shared.csv",
     "warehouse/seed_rows/kpi_measure/subject_economy.csv",
@@ -20377,7 +20322,8 @@
     "KPI-008",
     "KPI-006",
     "QUAL-020",
-    "KPI-021"
+    "KPI-021",
+    "KPI-020"
    ],
    "target_files": [
     "warehouse/seed_rows/kpi_measure/subject_economy.csv",
@@ -20464,7 +20410,8 @@
     "QUAL-020",
     "KPI-021",
     "KPI-007",
-    "FACTS-034"
+    "FACTS-034",
+    "KPI-020"
    ],
    "target_files": [
     "warehouse/seed_rows/kpi_measure/subject_finance.csv",
@@ -20551,7 +20498,8 @@
     "QUAL-020",
     "KPI-021",
     "KPI-007",
-    "FACTS-034"
+    "FACTS-034",
+    "KPI-020"
    ],
    "target_files": [
     "warehouse/seed_rows/kpi_measure/subject_labour.csv",
@@ -20719,7 +20667,8 @@
     "KPI-008",
     "KPI-006",
     "QUAL-020",
-    "KPI-021"
+    "KPI-021",
+    "KPI-020"
    ],
    "target_files": [
     "warehouse/seed_rows/kpi_measure/subject_other.csv",
@@ -21649,7 +21598,7 @@
     "CAT-02"
    ],
    "depends_on": [
-    "CAT-016"
+    "PORT-023"
    ],
    "target_files": [
     "portal/app/src/catalogue/origin/Origin.tsx",
@@ -21700,7 +21649,7 @@
    ],
    "depends_on": [
     "CAT-007",
-    "CAT-016"
+    "PORT-023"
    ],
    "target_files": [
     "portal/app/src/catalogue/origin/Origin.tsx",
@@ -21748,7 +21697,7 @@
    "depends_on": [
     "CAT-007",
     "CAT-017",
-    "CAT-016"
+    "PORT-023"
    ],
    "target_files": [
     "portal/app/src/catalogue/origin/Origin.tsx",
@@ -22034,7 +21983,8 @@
     "ACCESS-007",
     "KPI-025",
     "KPI-005",
-    "OPER-034"
+    "OPER-034",
+    "FACTS-044"
    ],
    "target_files": [
     "warehouse/publish_parts/kpi_v3.py",
@@ -22423,8 +22373,8 @@
     "PUB-08"
    ],
    "depends_on": [
-    "PUBL-023",
-    "QUAL-024"
+    "QUAL-024",
+    "PUBL-003"
    ],
    "target_files": [
     "warehouse/publish_parts/changes.py",
@@ -22487,8 +22437,8 @@
    ],
    "depends_on": [
     "PUBL-006",
-    "PUBL-023",
-    "QUAL-024"
+    "QUAL-024",
+    "PUBL-003"
    ],
    "target_files": [
     "warehouse/publish_parts/changes.py",
@@ -22668,8 +22618,7 @@
    "read": [
     "warehouse/build_parts/table_group.py",
     "ops/proof/stand_in.py",
-    "warehouse/kpi.py",
-    "ops/proof/publishing.py"
+    "warehouse/kpi.py"
    ],
    "uses": [
     "tool: python"
@@ -22723,9 +22672,7 @@
    "read": [
     "warehouse/build_parts/table_group.py",
     "warehouse/publish_parts/tables_v1.py",
-    "ops/proof/stand_in.py",
-    "warehouse/kpi.py",
-    "ops/proof/publishing.py"
+    "ops/proof/stand_in.py"
    ],
    "uses": [
     "tool: python"
@@ -22780,10 +22727,7 @@
    "read": [
     "warehouse/build_parts/table_group.py",
     "warehouse/publish_parts/files_v1.py",
-    "warehouse/publish_parts/tables_v1.py",
-    "ops/proof/stand_in.py",
-    "warehouse/kpi.py",
-    "ops/proof/publishing.py"
+    "ops/proof/stand_in.py"
    ],
    "uses": [
     "tool: python"
@@ -22845,8 +22789,7 @@
     "ops/proof/published/own_rules.py"
    ],
    "read": [
-    "ops/checks/briefs.py",
-    "ops/checks/published.py"
+    "ops/checks/briefs.py"
    ],
    "uses": [
     "tool: python"
@@ -22904,10 +22847,7 @@
     "ops/proof/published/own_rules_2.py"
    ],
    "read": [
-    "ops/checks/briefs.py",
-    "warehouse/publish_parts/files_v2.py",
-    "ops/checks/published.py",
-    "warehouse/publish_parts/rules.py"
+    "ops/checks/briefs.py"
    ],
    "uses": [
     "tool: python"
@@ -23507,7 +23447,7 @@
     "MNT-01"
    ],
    "depends_on": [
-    "PORT-041"
+    "PORT-003"
    ],
    "target_files": [
     "portal/worker/src/index.js",
@@ -23694,10 +23634,11 @@
     "DOC-06"
    ],
    "depends_on": [
-    "DOCS-003",
     "KPI-001",
     "OPER-002",
-    "OPER-017"
+    "OPER-017",
+    "OPER-056",
+    "DOCS-003"
    ],
    "target_files": [
     "ops/checks/kpi_numbers.py",
@@ -23832,7 +23773,6 @@
    ],
    "depends_on": [
     "OPER-005",
-    "QUAL-011",
     "KPI-025",
     "KPI-015"
    ],
@@ -23913,7 +23853,6 @@
    "depends_on": [
     "OPER-018",
     "OPER-005",
-    "QUAL-011",
     "KPI-025",
     "KPI-015"
    ],
@@ -25256,7 +25195,6 @@
     "PER-03"
    ],
    "depends_on": [
-    "PUBL-023",
     "EXPL-021"
    ],
    "target_files": [
@@ -25307,7 +25245,6 @@
    ],
    "depends_on": [
     "PUBL-010",
-    "PUBL-023",
     "EXPL-021"
    ],
    "target_files": [
@@ -25570,7 +25507,6 @@
    "depends_on": [
     "EXPL-018",
     "PORT-002",
-    "CAT-016",
     "PORT-023"
    ],
    "target_files": [
@@ -25639,7 +25575,6 @@
     "EXPL-004",
     "EXPL-018",
     "PORT-002",
-    "CAT-016",
     "PORT-023"
    ],
    "target_files": [
@@ -25709,7 +25644,6 @@
     "EXPL-024",
     "EXPL-018",
     "PORT-002",
-    "CAT-016",
     "PORT-023"
    ],
    "target_files": [
@@ -25766,7 +25700,6 @@
     "EXPL-025",
     "EXPL-018",
     "PORT-002",
-    "CAT-016",
     "PORT-023"
    ],
    "target_files": [
@@ -26001,8 +25934,7 @@
     "EXP-03"
    ],
    "depends_on": [
-    "EXPL-023",
-    "EXPL-028"
+    "EXPL-023"
    ],
    "target_files": [
     "portal/app/src/explorer/table/first_choice.ts",
@@ -26059,8 +25991,7 @@
    ],
    "depends_on": [
     "EXPL-006",
-    "EXPL-023",
-    "EXPL-028"
+    "EXPL-023"
    ],
    "target_files": [
     "portal/app/src/explorer/table/Table.tsx",
@@ -26130,8 +26061,7 @@
    "depends_on": [
     "EXPL-006",
     "EXPL-029",
-    "EXPL-023",
-    "EXPL-028"
+    "EXPL-023"
    ],
    "target_files": [
     "portal/app/src/explorer/table/page.tsx",
@@ -26514,7 +26444,7 @@
     "EXP-06"
    ],
    "depends_on": [
-    "EXPL-034"
+    "EXPL-007"
    ],
    "target_files": [
     "portal/app/src/explorer/table/AddMeasure.tsx",
@@ -26563,8 +26493,7 @@
     "EXP-06"
    ],
    "depends_on": [
-    "EXPL-009",
-    "EXPL-034"
+    "EXPL-009"
    ],
    "target_files": [
     "portal/app/src/explorer/table/measures.ts",
@@ -26626,8 +26555,8 @@
     "EXP-07"
    ],
    "depends_on": [
-    "EXPL-034",
-    "KPI-004"
+    "KPI-004",
+    "EXPL-033"
    ],
    "target_files": [
     "portal/app/src/explorer/table/totals.ts",
@@ -26677,7 +26606,6 @@
    ],
    "depends_on": [
     "EXPL-010",
-    "EXPL-034",
     "KPI-004"
    ],
    "target_files": [
@@ -26731,7 +26659,6 @@
    "depends_on": [
     "EXPL-010",
     "EXPL-036",
-    "EXPL-034",
     "KPI-004"
    ],
    "target_files": [
@@ -27396,8 +27323,7 @@
    ],
    "depends_on": [
     "EXPL-014",
-    "EXPL-035",
-    "EXPL-034"
+    "EXPL-035"
    ],
    "target_files": [
     "portal/app/src/explorer/table/page.tsx",
@@ -27452,11 +27378,7 @@
    "requirements": [
     "USE-05"
    ],
-   "depends_on": [
-    "EXPL-030",
-    "EXPL-026",
-    "EXPL-040"
-   ],
+   "depends_on": [],
    "target_files": [
     "portal/app/src/explorer/language/words.ts",
     "portal/app/src/explorer/language/Switch.tsx",
@@ -27520,9 +27442,7 @@
    ],
    "depends_on": [
     "EXPL-015",
-    "EXPL-030",
-    "EXPL-026",
-    "EXPL-040"
+    "EXPL-026"
    ],
    "target_files": [
     "portal/app/src/explorer/Frame.tsx",
@@ -27581,9 +27501,8 @@
    ],
    "depends_on": [
     "EXPL-015",
-    "EXPL-030",
     "EXPL-026",
-    "EXPL-040"
+    "EXPL-027"
    ],
    "target_files": [
     "portal/app/src/explorer/list/page.tsx",
@@ -27632,9 +27551,8 @@
    ],
    "depends_on": [
     "EXPL-015",
-    "EXPL-030",
     "EXPL-026",
-    "EXPL-040"
+    "EXPL-028"
    ],
    "target_files": [
     "portal/app/src/explorer/measure/About.tsx",
@@ -27855,7 +27773,7 @@
     "EXPL-040",
     "EXPL-058",
     "EXPL-044",
-    "EXPL-043"
+    "EXPL-042"
    ],
    "target_files": [
     "portal/app/src/explorer/table/page.tsx",
@@ -27904,11 +27822,8 @@
    ],
    "depends_on": [
     "EXPL-015",
-    "EXPL-030",
     "EXPL-026",
-    "EXPL-040",
-    "EXPL-037",
-    "EXPL-034"
+    "EXPL-037"
    ],
    "target_files": [
     "portal/app/src/explorer/table/Table.tsx",
@@ -27957,9 +27872,7 @@
    ],
    "depends_on": [
     "EXPL-015",
-    "EXPL-030",
     "EXPL-026",
-    "EXPL-040",
     "EXPL-038"
    ],
    "target_files": [
@@ -28009,9 +27922,7 @@
    ],
    "depends_on": [
     "EXPL-015",
-    "EXPL-030",
     "EXPL-026",
-    "EXPL-040",
     "EXPL-034"
    ],
    "target_files": [
@@ -28061,9 +27972,7 @@
    ],
    "depends_on": [
     "EXPL-015",
-    "EXPL-030",
     "EXPL-026",
-    "EXPL-040",
     "EXPL-035"
    ],
    "target_files": [
@@ -28113,9 +28022,7 @@
    ],
    "depends_on": [
     "EXPL-015",
-    "EXPL-030",
     "EXPL-026",
-    "EXPL-040",
     "EXPL-043"
    ],
    "target_files": [
@@ -28165,10 +28072,8 @@
    ],
    "depends_on": [
     "EXPL-015",
-    "EXPL-030",
     "EXPL-026",
-    "EXPL-040",
-    "EXPL-058"
+    "EXPL-057"
    ],
    "target_files": [
     "portal/app/src/explorer/values/Progress.tsx",
@@ -28372,7 +28277,6 @@
     "EXP-12"
    ],
    "depends_on": [
-    "EXPL-044",
     "ACCESS-022"
    ],
    "target_files": [
@@ -28442,8 +28346,8 @@
    ],
    "depends_on": [
     "EXPL-017",
-    "EXPL-044",
-    "ACCESS-022"
+    "ACCESS-022",
+    "EXPL-005"
    ],
    "target_files": [
     "warehouse/explorer/measures_file.py",
@@ -28668,8 +28572,7 @@
     "TOP-06"
    ],
    "depends_on": [
-    "TOPIC-005",
-    "EXPL-026"
+    "TOPIC-005"
    ],
    "target_files": [
     "portal/app/functions/api/topics.js",
@@ -29066,8 +28969,7 @@
     "SEC-01"
    ],
    "depends_on": [
-    "ACCESS-010",
-    "ACCESS-022"
+    "ACCESS-010"
    ],
    "target_files": [
     "portal/cloudflare_setup.py",
@@ -29114,7 +29016,6 @@
     "MNT-01"
    ],
    "depends_on": [
-    "CLEAN-014",
     "PUBL-007",
     "KPI-015",
     "TOPIC-005"
@@ -29769,7 +29670,7 @@
    ],
    "depends_on": [
     "EXPL-043",
-    "EXPL-038"
+    "EXPL-004"
    ],
    "target_files": [
     "portal/app/src/kit/tidy.ts",
@@ -29835,8 +29736,7 @@
    ],
    "depends_on": [
     "KITS-003",
-    "EXPL-043",
-    "EXPL-038"
+    "EXPL-043"
    ],
    "target_files": [
     "portal/app/src/kit/Columns.tsx",
@@ -29898,8 +29798,7 @@
    "depends_on": [
     "KITS-003",
     "KITS-014",
-    "EXPL-043",
-    "EXPL-038"
+    "EXPL-043"
    ],
    "target_files": [
     "portal/app/src/kit/page.tsx",
@@ -29966,8 +29865,7 @@
     "KITS-003",
     "KITS-014",
     "KITS-015",
-    "EXPL-043",
-    "EXPL-038"
+    "EXPL-043"
    ],
    "target_files": [
     "portal/app/src/kit/page.tsx",
@@ -30152,7 +30050,7 @@
    ],
    "depends_on": [
     "KITS-016",
-    "PUBL-025"
+    "EXPL-005"
    ],
    "target_files": [
     "portal/app/src/kit/codebook.ts",
@@ -30206,8 +30104,7 @@
    ],
    "depends_on": [
     "KITS-005",
-    "KITS-016",
-    "PUBL-025"
+    "KITS-016"
    ],
    "target_files": [
     "portal/app/src/kit/citation.ts",
@@ -30273,8 +30170,7 @@
     "KIT-04"
    ],
    "depends_on": [
-    "KITS-018",
-    "EXPL-044"
+    "KITS-018"
    ],
    "target_files": [
     "portal/app/src/kit/page.tsx",
@@ -30335,8 +30231,7 @@
    ],
    "depends_on": [
     "KITS-006",
-    "KITS-018",
-    "EXPL-044"
+    "KITS-018"
    ],
    "target_files": [
     "portal/app/src/kit/page.tsx",
@@ -30550,8 +30445,8 @@
     "REG-08"
    ],
    "depends_on": [
-    "SRC-022",
-    "OPER-037"
+    "OPER-037",
+    "SRC-003"
    ],
    "target_files": [
     "ingestion/common/permissions.py",
@@ -30627,7 +30522,6 @@
    ],
    "depends_on": [
     "SRC-007",
-    "SRC-022",
     "OPER-037"
    ],
    "target_files": [
@@ -30793,7 +30687,6 @@
    "depends_on": [
     "SRC-008",
     "FETCH-030",
-    "FETCH-031",
     "FETCH-011"
    ],
    "target_files": [
@@ -30858,7 +30751,6 @@
     "FETCH-020",
     "SRC-008",
     "FETCH-030",
-    "FETCH-031",
     "FETCH-011"
    ],
    "target_files": [
@@ -31060,9 +30952,7 @@
    "requirements": [
     "MNT-01"
    ],
-   "depends_on": [
-    "FETCH-035"
-   ],
+   "depends_on": [],
    "target_files": [
     "ingestion/to_landing/eurostat/extract.py",
     "ingestion/to_landing/eurostat/plan.py",
@@ -31136,9 +31026,7 @@
    "requirements": [
     "MNT-01"
    ],
-   "depends_on": [
-    "FETCH-015"
-   ],
+   "depends_on": [],
    "target_files": [
     "ingestion/to_landing/eurostat/inventory.py",
     "ingestion/to_landing/eurostat/inventory_list.py",
@@ -31208,9 +31096,7 @@
    "requirements": [
     "MNT-01"
    ],
-   "depends_on": [
-    "FETCH-035"
-   ],
+   "depends_on": [],
    "target_files": [
     "ingestion/to_landing/gus_bdl/web_export.py",
     "ingestion/to_landing/gus_bdl/export_plan.py",
@@ -32546,7 +32432,6 @@
     "DIM-02"
    ],
    "depends_on": [
-    "DIM-029",
     "DIM-034",
     "DIM-035"
    ],
@@ -33047,7 +32932,6 @@
     "DIM-010",
     "OPER-032",
     "FACTS-024",
-    "DIM-020",
     "OPER-036",
     "OPER-037"
    ],
@@ -33117,7 +33001,6 @@
     "DIM-010",
     "OPER-032",
     "FACTS-024",
-    "DIM-020",
     "OPER-036",
     "OPER-037"
    ],
@@ -33443,10 +33326,9 @@
     "FAC-05"
    ],
    "depends_on": [
-    "DIM-033",
-    "FACTS-044",
     "OPER-032",
-    "FACTS-024"
+    "FACTS-024",
+    "FETCH-022"
    ],
    "target_files": [
     "warehouse/models/gold/events/fact_parliament_voting.sql",
@@ -33515,8 +33397,6 @@
    ],
    "depends_on": [
     "FACTS-012",
-    "DIM-033",
-    "FACTS-044",
     "OPER-032",
     "FACTS-024"
    ],
@@ -33573,8 +33453,6 @@
    ],
    "depends_on": [
     "FACTS-012",
-    "DIM-033",
-    "FACTS-044",
     "OPER-032",
     "FACTS-024"
    ],
@@ -33635,7 +33513,8 @@
     "FACTS-051",
     "CLEAN-018",
     "OPER-032",
-    "FACTS-024"
+    "FACTS-024",
+    "DIM-032"
    ],
    "target_files": [
     "warehouse/models/gold/events/fact_parliament_voting_member.sql",
@@ -34053,7 +33932,6 @@
    ],
    "depends_on": [
     "DIM-037",
-    "FACTS-044",
     "OPER-032",
     "FACTS-024"
    ],
@@ -34115,7 +33993,6 @@
    "depends_on": [
     "FACTS-015",
     "DIM-037",
-    "FACTS-044",
     "OPER-032",
     "FACTS-024"
    ],
@@ -34175,7 +34052,6 @@
     "FACTS-015",
     "FACTS-056",
     "DIM-037",
-    "FACTS-044",
     "OPER-032",
     "FACTS-024"
    ],
@@ -34245,7 +34121,6 @@
     "FACTS-056",
     "FACTS-057",
     "DIM-037",
-    "FACTS-044",
     "OPER-032",
     "FACTS-024"
    ],
@@ -34299,7 +34174,6 @@
    ],
    "depends_on": [
     "DIM-038",
-    "FACTS-044",
     "OPER-032",
     "FACTS-024"
    ],
@@ -34375,7 +34249,6 @@
    "depends_on": [
     "FACTS-016",
     "DIM-038",
-    "FACTS-044",
     "OPER-032",
     "FACTS-024"
    ],
@@ -35383,16 +35256,7 @@
     "MNT-01"
    ],
    "depends_on": [
-    "FACTS-053",
-    "FACTS-054",
-    "FACTS-055",
-    "FACTS-058",
     "FACTS-059",
-    "FACTS-017",
-    "FACTS-018",
-    "FACTS-019",
-    "FACTS-020",
-    "FACTS-021",
     "FACTS-060"
    ],
    "target_files": [
@@ -35441,16 +35305,7 @@
    ],
    "depends_on": [
     "QUAL-009",
-    "FACTS-053",
-    "FACTS-054",
-    "FACTS-055",
-    "FACTS-058",
     "FACTS-059",
-    "FACTS-017",
-    "FACTS-018",
-    "FACTS-019",
-    "FACTS-020",
-    "FACTS-021",
     "FACTS-060"
    ],
    "target_files": [
@@ -35868,9 +35723,7 @@
    "requirements": [
     "RUN-03"
    ],
-   "depends_on": [
-    "OPER-072"
-   ],
+   "depends_on": [],
    "target_files": [
     "ops/runs/take_out.py",
     "ops/proof/operations/take_out.py"
@@ -35931,8 +35784,7 @@
     "RUN-03"
    ],
    "depends_on": [
-    "OPER-029",
-    "OPER-072"
+    "OPER-029"
    ],
    "target_files": [
     "ops/runs/take_out.py",
@@ -37273,7 +37125,9 @@
    ],
    "depends_on": [
     "ACCESS-009",
-    "PUBL-025"
+    "FACTS-044",
+    "OPER-056",
+    "PUBL-003"
    ],
    "target_files": [
     "warehouse/publish_parts/datasets.py",
@@ -37341,7 +37195,7 @@
    "depends_on": [
     "PUBL-014",
     "ACCESS-009",
-    "PUBL-025"
+    "PUBL-003"
    ],
    "target_files": [
     "warehouse/publish_parts/datasets.py",
@@ -37399,7 +37253,7 @@
     "PUBL-014",
     "PUBL-041",
     "ACCESS-009",
-    "PUBL-025"
+    "PUBL-003"
    ],
    "target_files": [
     "warehouse/publish_parts/datasets.py",
@@ -37630,7 +37484,6 @@
    ],
    "depends_on": [
     "STORE-011",
-    "KITS-002",
     "LOAD-009"
    ],
    "target_files": [
@@ -37688,7 +37541,6 @@
    "depends_on": [
     "STORE-006",
     "STORE-011",
-    "KITS-002",
     "LOAD-009"
    ],
    "target_files": [
@@ -37744,7 +37596,6 @@
     "STORE-006",
     "STORE-014",
     "STORE-011",
-    "KITS-002",
     "LOAD-009"
    ],
    "target_files": [
@@ -37810,11 +37661,7 @@
    "requirements": [
     "DOC-04"
    ],
-   "depends_on": [
-    "DOCS-016",
-    "DOCS-003",
-    "DOCS-020"
-   ],
+   "depends_on": [],
    "target_files": [
     "ops/checks/spec_true.py",
     "ops/proof/documents/spec_true.py"
@@ -37863,7 +37710,6 @@
    ],
    "depends_on": [
     "DOCS-007",
-    "DOCS-016",
     "DOCS-003",
     "DOCS-020"
    ],
@@ -37923,9 +37769,7 @@
    "requirements": [
     "DOC-07"
    ],
-   "depends_on": [
-    "DOCS-019"
-   ],
+   "depends_on": [],
    "target_files": [
     "ops/checks/plain_answer.py",
     "docs/answers.md",
@@ -38077,12 +37921,9 @@
     "KIT-05"
    ],
    "depends_on": [
-    "KITS-013",
-    "DIM-029",
     "OPER-003",
     "OPER-055",
-    "OPER-056",
-    "DIM-041"
+    "DIM-017"
    ],
    "target_files": [
     "warehouse/kit/neighbours.py",
@@ -38164,12 +38005,8 @@
    ],
    "depends_on": [
     "KITS-007",
-    "KITS-013",
-    "DIM-029",
     "OPER-003",
-    "OPER-055",
-    "OPER-056",
-    "DIM-041"
+    "OPER-055"
    ],
    "target_files": [
     "warehouse/kit/neighbours.py",
@@ -38221,8 +38058,7 @@
     "KIT-07"
    ],
    "depends_on": [
-    "KITS-018",
-    "KITS-020"
+    "KITS-018"
    ],
    "target_files": [
     "docs/research-kit/start.ipynb",
@@ -38294,9 +38130,7 @@
    "requirements": [
     "KIT-08"
    ],
-   "depends_on": [
-    "KITS-008"
-   ],
+   "depends_on": [],
    "target_files": [
     "warehouse/kit/trend.py",
     "docs/research-kit/trend.md",
@@ -38515,7 +38349,7 @@
    ],
    "depends_on": [
     "KITS-020",
-    "KITS-010"
+    "KITS-009"
    ],
    "target_files": [
     "warehouse/kit/regions.py",
@@ -38587,8 +38421,7 @@
    ],
    "depends_on": [
     "KITS-012",
-    "KITS-020",
-    "KITS-010"
+    "KITS-020"
    ],
    "target_files": [
     "warehouse/kit/regions.py",
@@ -39105,8 +38938,7 @@
    ],
    "depends_on": [
     "OPER-037",
-    "PORT-009",
-    "PORT-050"
+    "PORT-009"
    ],
    "target_files": [
     "ops/access/licences.py",
@@ -39184,8 +39016,7 @@
    "depends_on": [
     "ACCESS-014",
     "OPER-037",
-    "PORT-009",
-    "PORT-050"
+    "PORT-009"
    ],
    "target_files": [
     "ops/access/licences.py",
@@ -39308,7 +39139,6 @@
     "ACC-14"
    ],
    "depends_on": [
-    "ACCESS-021",
     "OPER-061"
    ],
    "target_files": [
@@ -39389,8 +39219,7 @@
    ],
    "depends_on": [
     "ACCESS-020",
-    "ACCESS-025",
-    "ACCESS-015"
+    "ACCESS-025"
    ],
    "target_files": [
     "docs/privacy.md",
@@ -39463,8 +39292,7 @@
    "depends_on": [
     "ACCESS-016",
     "ACCESS-020",
-    "ACCESS-025",
-    "ACCESS-015"
+    "ACCESS-025"
    ],
    "target_files": [
     "docs/privacy.md",
@@ -39511,8 +39339,7 @@
    ],
    "depends_on": [
     "OPER-061",
-    "ACCESS-026",
-    "PUBL-036"
+    "ACCESS-010"
    ],
    "target_files": [
     "ops/runs/undo_portal.py",
@@ -39571,9 +39398,7 @@
    ],
    "depends_on": [
     "OPER-048",
-    "OPER-061",
-    "ACCESS-026",
-    "PUBL-036"
+    "OPER-061"
    ],
    "target_files": [
     "ops/runs/undo_portal.py",
@@ -39654,9 +39479,7 @@
    "depends_on": [
     "OPER-048",
     "OPER-076",
-    "OPER-061",
-    "ACCESS-026",
-    "PUBL-036"
+    "OPER-061"
    ],
    "target_files": [
     "ops/runs/undo_portal.py",
@@ -40274,8 +40097,7 @@
     "ops/proof/operations/trials_2.py"
    ],
    "read": [
-    "ingestion/common/r2_parts/files.py",
-    "ops/proof/store.py"
+    "ingestion/common/r2_parts/files.py"
    ],
    "uses": [
     "tool: python",
@@ -40372,8 +40194,8 @@
    ],
    "depends_on": [
     "DOCS-002",
-    "DOCS-019",
-    "OPER-049"
+    "OPER-049",
+    "LOAD-002"
    ],
    "target_files": [
     "ops/repo_check.py",
@@ -40446,7 +40268,8 @@
     "DOC-05"
    ],
    "depends_on": [
-    "DOCS-014"
+    "DOCS-014",
+    "DOCS-019"
    ],
    "target_files": [
     "AGENTS.md",
@@ -40961,10 +40784,10 @@
     "POR-14"
    ],
    "depends_on": [
-    "PORT-047",
     "DOCS-008",
     "TOPIC-007",
-    "EXPL-037"
+    "EXPL-037",
+    "LOAD-002"
    ],
    "target_files": [
     "portal/app/src/guide/page.tsx",
@@ -41028,7 +40851,6 @@
    ],
    "depends_on": [
     "PORT-028",
-    "PORT-047",
     "DOCS-008",
     "TOPIC-007",
     "EXPL-037"
@@ -41082,8 +40904,6 @@
     "POR-16"
    ],
    "depends_on": [
-    "PORT-057",
-    "ACCESS-028",
     "ACCESS-029",
     "PORT-024"
    ],
@@ -41131,10 +40951,10 @@
     "POR-16"
    ],
    "depends_on": [
-    "PORT-057",
     "ACCESS-028",
     "ACCESS-029",
-    "PORT-024"
+    "PORT-024",
+    "PORT-028"
    ],
    "target_files": [
     "portal/app/src/privacy/page.tsx",
@@ -41207,10 +41027,7 @@
    "depends_on": [
     "PORT-029",
     "PORT-058",
-    "PORT-057",
-    "ACCESS-028",
-    "ACCESS-029",
-    "PORT-024"
+    "ACCESS-029"
    ],
    "target_files": [
     "portal/app/src/privacy/browser.ts",
@@ -41275,10 +41092,7 @@
    ],
    "depends_on": [
     "PORT-058",
-    "PORT-057",
-    "ACCESS-028",
-    "ACCESS-029",
-    "PORT-024"
+    "ACCESS-029"
    ],
    "target_files": [
     "portal/app/src/guide/page.tsx",
@@ -41537,7 +41351,6 @@
    "depends_on": [
     "STORE-017",
     "OPER-025",
-    "OPER-078",
     "OPER-047",
     "OPER-061"
    ],
@@ -41550,11 +41363,10 @@
     "ops/proof/storage/second_copy.py"
    ],
    "read": [
-    ".github/workflows/ops.yml",
-    "ingestion/common/r2_parts/files.py",
     "ops/alerts/cause.py",
     "ops/cost/drive.py",
-    "ops/proof/worlds/storage_second_copy.py"
+    "ops/proof/worlds/storage_second_copy.py",
+    ".github/workflows/ops.yml"
    ],
    "uses": [
     "tool: python",
@@ -41605,7 +41417,6 @@
     "STORE-008",
     "STORE-017",
     "OPER-025",
-    "OPER-078",
     "OPER-047",
     "OPER-061"
    ],
@@ -41617,7 +41428,6 @@
     "ops/proof/storage/second_copy_2.py"
    ],
    "read": [
-    ".github/workflows/ops.yml",
     "ingestion/common/r2_parts/files.py",
     "ops/alerts/cause.py",
     "ops/cost/drive.py",
@@ -41683,7 +41493,6 @@
     "STORE-018",
     "STORE-017",
     "OPER-025",
-    "OPER-078",
     "OPER-047",
     "OPER-061"
    ],
@@ -41695,7 +41504,6 @@
     "ops/proof/storage/second_copy_3.py"
    ],
    "read": [
-    ".github/workflows/ops.yml",
     "ingestion/common/r2_parts/files.py",
     "ops/alerts/cause.py",
     "ops/cost/drive.py",
@@ -41762,7 +41570,6 @@
     "STORE-019",
     "STORE-017",
     "OPER-025",
-    "OPER-078",
     "OPER-047",
     "OPER-061"
    ],
@@ -41774,7 +41581,6 @@
     "ops/proof/storage/second_copy_4.py"
    ],
    "read": [
-    ".github/workflows/ops.yml",
     "ingestion/common/r2_parts/files.py",
     "ops/alerts/cause.py",
     "ops/cost/drive.py",
@@ -41836,8 +41642,7 @@
     "STO-09"
    ],
    "depends_on": [
-    "STORE-020",
-    "OPER-078"
+    "STORE-020"
    ],
    "target_files": [
     "ops/cost/second_back.py",
@@ -41901,8 +41706,7 @@
    ],
    "depends_on": [
     "STORE-009",
-    "STORE-020",
-    "OPER-078"
+    "STORE-020"
    ],
    "target_files": [
     "ops/cost/second_back.py",
@@ -41971,8 +41775,7 @@
    "depends_on": [
     "STORE-009",
     "STORE-021",
-    "STORE-020",
-    "OPER-078"
+    "STORE-020"
    ],
    "target_files": [
     "ops/cost/second_back.py",

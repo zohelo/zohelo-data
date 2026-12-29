@@ -1,0 +1,184 @@
+/**
+ * The search page of the catalogue (CAT-006, CAT-013): one field for KPIs, measures, tables, columns, dimensions and
+ * sources, the number of results, the buttons of the kinds, and the first 50 results with "Show more".
+ */
+import { type ChangeEvent, useEffect, useState } from "react";
+import { Link, matchPath, useSearchParams } from "react-router";
+import { pages, type Page } from "@/shell/pages";
+import { type Entry, find, KINDS } from "./find";
+
+export const page = { address: "/search", name: "Search" };
+
+const PAGE = 50;
+const HOLD_STATES: string[] = ["on hold", "waiting", "ended"];
+
+interface Listed extends Entry {
+  state?: string;
+}
+
+interface CatalogueFile {
+  entries: Listed[];
+}
+
+const KIND_WORD: Record<string, string> = {
+  kpi: "KPI",
+  measure: "Measure",
+  table: "Table",
+  column: "Column",
+  dimension: "Dimension",
+  source: "Source",
+};
+
+const KIND_PLURAL: Record<string, string> = {
+  kpi: "KPIs",
+  measure: "Measures",
+  table: "Tables",
+  column: "Columns",
+  dimension: "Dimensions",
+  source: "Sources",
+};
+
+/** The title of an entry: its Polish name, else its English name, else its name. */
+function titleOf(entry: Entry): string {
+  if (entry.kind === "table") {
+    return entry.name;
+  }
+  if (entry.kind === "column") {
+    return entry.name.slice(entry.name.lastIndexOf(".") + 1);
+  }
+  return entry.name_pl ?? entry.name_en ?? entry.name;
+}
+
+/** The address the title of an entry leads to; "" when no page shows it. */
+function pathOf(entry: Entry): string {
+  if (entry.kind === "table") {
+    return `/table/${entry.name}`;
+  }
+  if (entry.kind === "column") {
+    return `/table/${entry.table ?? ""}`;
+  }
+  if (entry.kind === "source") {
+    return `/source/${entry.name}`;
+  }
+  if (entry.kind === "dimension") {
+    return "";
+  }
+  return `/explorer/m/${entry.name}`;
+}
+
+/** The line about an entry under its title. */
+function lineOf(entry: Entry): string {
+  if (entry.kind === "table") {
+    return entry.row ? `One row is ${entry.row}` : (entry.description ?? "");
+  }
+  if (entry.kind === "column") {
+    return `In ${entry.table ?? ""}`;
+  }
+  if (entry.kind === "dimension") {
+    return entry.name;
+  }
+  if (entry.kind === "source") {
+    return entry.publisher ?? "";
+  }
+  const unit = entry.unit ?? "";
+  return unit === "" ? (entry.name_en ?? "") : `${entry.name_en ?? ""}, ${unit}`;
+}
+
+/** The state of an entry with its first letter large; the states on hold are marked. */
+function StateMark({ state }: { state: string }) {
+  const label = state.charAt(0).toUpperCase() + state.slice(1);
+  return <span data-hold={HOLD_STATES.includes(state) ? "true" : undefined}>{label}</span>;
+}
+
+/** One result: its kind, its title (a link when a page shows it), a line about it and its state. */
+function Result({ entry }: { entry: Listed }) {
+  const path = pathOf(entry);
+  const linked = path !== "" && pages.some((known: Page): boolean => matchPath(known.address, path) !== null);
+  const title = titleOf(entry);
+  return (
+    <li>
+      <span>{KIND_WORD[entry.kind]}</span>{" "}
+      {linked ? <Link to={path}>{title}</Link> : <span>{title}</span>}{" "}
+      <span>{lineOf(entry)}</span>{" "}
+      {entry.state ? <StateMark state={entry.state} /> : null}
+    </li>
+  );
+}
+
+/** The count with its word: "14 results", "1 result". */
+function countOf(count: number): string {
+  return `${count.toLocaleString("en-US")} ${count === 1 ? "result" : "results"}`;
+}
+
+/** The buttons of the kinds with their counts; a kind without results is left out unless it is chosen. */
+function Kinds({ found, kind, onChoose }: { found: Listed[]; kind: string; onChoose: (kind: string) => void }) {
+  const countOfKind = (name: string): number => found.filter((entry: Listed): boolean => entry.kind === name).length;
+  const shown = KINDS.filter((name: string): boolean => countOfKind(name) > 0 || name === kind);
+  return (
+    <div role="group" aria-label="Kind">
+      <button type="button" aria-pressed={kind === ""} onClick={(): void => onChoose("")}>
+        All {found.length}
+      </button>
+      {shown.map((name: string) => (
+        <button key={name} type="button" aria-pressed={kind === name} onClick={(): void => onChoose(name)}>
+          {KIND_PLURAL[name]} {countOfKind(name)}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export default function Search() {
+  const [params, setParams] = useSearchParams();
+  const [text, setText] = useState(params.get("q") ?? "");
+  const [kind, setKind] = useState("");
+  const [limit, setLimit] = useState(PAGE);
+  const [entries, setEntries] = useState<Listed[]>([]);
+
+  useEffect((): void => {
+    fetch("/api/catalogue")
+      .then((response: Response): Promise<CatalogueFile> => {
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+        return response.json();
+      })
+      .then((body: CatalogueFile): void => setEntries(body.entries));
+  }, []);
+
+  const typed = (next: string): void => {
+    setText(next);
+    setLimit(PAGE);
+    setParams(next === "" ? {} : { q: next }, { replace: true });
+  };
+
+  const choose = (name: string): void => {
+    setKind(name);
+    setLimit(PAGE);
+  };
+
+  const found = find(entries, text) as Listed[];
+  const shown = kind === "" ? found : found.filter((entry: Listed): boolean => entry.kind === kind);
+  return (
+    <main>
+      <input
+        type="search"
+        aria-label="Find a measure, table or source"
+        value={text}
+        onChange={(event: ChangeEvent<HTMLInputElement>): void => typed(event.target.value)}
+      />
+      <p role="status">{countOf(shown.length)}</p>
+      <Kinds found={found} kind={kind} onChoose={choose} />
+      <ul aria-label="Results">
+        {shown.slice(0, limit).map((entry: Listed) => (
+          <Result key={`${entry.kind}:${entry.name}`} entry={entry} />
+        ))}
+      </ul>
+      {shown.length > limit ? (
+        <button type="button" onClick={(): void => setLimit(limit + PAGE)}>
+          Show more
+        </button>
+      ) : null}
+    </main>
+  );
+}

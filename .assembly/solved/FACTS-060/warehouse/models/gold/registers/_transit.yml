@@ -1,0 +1,105 @@
+version: 2
+
+models:
+  - name: dim_transit_stop
+    description: >
+      The stops of all cities in one list: one row per stop of each feed of each city, keyed by the source's own
+      id (stop_key = source system, feed and stop number). A stop number may repeat across cities or feeds and is
+      then one row for each of them. A city whose newest file is broken keeps its last good rows.
+    config:
+      meta:
+        table_type: conformed_dimension
+        rows_at_most: 26000
+    columns:
+      - name: transit_stop_sk
+        description: Surrogate key of the stop, made of stop_key.
+        tests:
+          - not_null
+          - unique
+      - name: stop_key
+        description: The stop as its source names it, '<source_system>:<feed>:<stop_id>'.
+        tests:
+          - not_null
+          - unique
+      - name: source_system
+        description: The source that publishes the stop, for example gtfs_gdansk.
+        tests:
+          - not_null
+      - name: feed
+        description: The feed of the source the stop comes from.
+      - name: stop_id
+        description: The stop number as the feed publishes it.
+        tests:
+          - not_null
+      - name: stop_code
+        description: The public stop code as the feed publishes it.
+      - name: stop_name
+        description: The name of the stop.
+      - name: stop_lat
+        description: Latitude of the stop, in degrees.
+      - name: stop_lon
+        description: Longitude of the stop, in degrees.
+      - name: location_type
+        description: GTFS location type of the stop (0 for a stop or platform).
+      - name: parent_station
+        description: The parent station of the stop in the feed, when it has one.
+      - name: city_geography_key
+        description: The city that publishes the feed, as TERC code.
+        tests:
+          - not_null
+      - name: snapshot_entity
+        description: The landed file the stop was read from.
+      - name: source_version
+        description: The version of the source file the stop was read from.
+      - name: raw_sha256
+        description: Checksum of the landed file the stop was read from.
+  - name: dim_transit_route
+    description: >
+      The routes of all cities in one list: one row per route of each feed of each city, keyed by the source's own
+      id (route_key = source system, feed and route number). A city whose newest file is broken keeps its last good
+      rows.
+    config:
+      meta:
+        table_type: conformed_dimension
+        rows_at_most: 1600
+    columns:
+      - name: transit_route_sk
+        description: Surrogate key of the route, made of route_key.
+        tests:
+          - not_null
+          - unique
+      - name: route_key
+        description: The route as its source names it, '<source_system>:<feed>:<route_id>'.
+        tests:
+          - not_null
+          - unique
+      - name: source_system
+        description: The source that publishes the route, for example gtfs_gdansk.
+        tests:
+          - not_null
+      - name: feed
+        description: The feed of the source the route comes from.
+      - name: route_id
+        description: The route number as the feed publishes it.
+        tests:
+          - not_null
+      - name: agency_id
+        description: The agency that runs the route, as the feed publishes it.
+      - name: route_short_name
+        description: The short name of the route, as the feed publishes it.
+      - name: route_long_name
+        description: The long name of the route.
+      - name: route_type
+        description: GTFS route type of the route, as a code.
+      - name: route_type_name
+        description: English name of the route type.
+      - name: city_geography_key
+        description: The city that publishes the feed, as TERC code.
+        tests:
+          - not_null
+      - name: snapshot_entity
+        description: The landed file the route was read from.
+      - name: source_version
+        description: The version of the source file the route was read from.
+      - name: raw_sha256
+        description: Checksum of the landed file the route was read from.
