@@ -10,7 +10,10 @@
 
 export const FILE = '06_published/portal/v1/measures.json';
 
-/** All lines of the file, in its order, by env.LAKEHOUSE.get(FILE). @returns {Promise<Line[]>} */
+/**
+ * All lines, in their order, by env.LAKEHOUSE.get(FILE). The file is an object, {"made": "2026-12-27T03:42:00Z", "measures": [...]};
+ * the lines are its "measures". @returns {Promise<Line[]>}
+ */
 export async function measures(env) {}
 
 /**

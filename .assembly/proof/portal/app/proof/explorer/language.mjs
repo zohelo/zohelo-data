@@ -39,7 +39,10 @@ const ENGLISH = "en | Show 5 rows | Births | Powiat krakowski (PL) | Only Englis
 const POLISH = "pl | Pokaż 5 wierszy | Urodzenia | Powiat krakowski | Only English (EN) | 1 234,5 | 0,50";
 const read = async (page) => plain(await page.locator("p").innerText());
 const press = (page, name) => page.getByRole("group", { name: "Language" }).getByRole("button", { name, exact: true }).click();
-const pressed = (page) => page.locator('button[aria-pressed="true"]').allInnerTexts();
+const pressed = async (page) => {
+  await page.locator("p").waitFor();
+  return page.locator('button[aria-pressed="true"]').allInnerTexts();
+};
 await cases.same("S-EXPL-015-1", "Polski, then English", async () => {
   const { page } = await (await screen()).again();
   const first = await read(page);
