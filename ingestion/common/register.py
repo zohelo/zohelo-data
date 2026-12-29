@@ -9,6 +9,7 @@ in file-name order. Reads files only.
 from __future__ import annotations
 
 import argparse
+from datetime import date
 import json
 from pathlib import Path
 from typing import Any
@@ -46,6 +47,33 @@ def with_line(entry: dict, known: dict[str, dict[str, Any]]) -> dict:
     return entry
 
 
+def states(all_entries: list[dict]) -> list[dict[str, str]]:
+    """The approved entries that wait for something other than our work, with their state and reason."""
+    out = []
+    for entry in all_entries:
+        if str(entry.get("status")) == "approved" and "waits_for" in entry and "since" in entry:
+            out.append(waiting(entry))
+    return out
+
+
+def waiting(entry: dict[str, Any]) -> dict[str, str]:
+    """The state of an entry that waits for `waits_for` since its day."""
+    since = date.fromisoformat(str(entry["since"]))
+    what = str(entry["waits_for"])
+    return {
+        "source": str(entry.get("source_system", "")),
+        "state": "waiting",
+        "for": what,
+        "since": since.isoformat(),
+        "reason": f"waits for {what} since {since.day} {since:%b %Y}",
+    }
+
+
+def wait_errors(entry: dict[str, Any]) -> list[str]:
+    """The refusals of an entry that waits for something but gives no day."""
+    return ["since"] if "waits_for" in entry and "since" not in entry else []
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     group = parser.add_mutually_exclusive_group(required=True)
@@ -63,7 +91,7 @@ def main(argv: list[str] | None = None) -> int:
                 continue
             approved_count += 1
             ident = str(entry.get("id", ""))
-            errors = rhythm.check(entry)
+            errors = wait_errors(entry) + rhythm.check(entry)
             for error in errors:
                 refused += 1
                 print(f"refused: {ident}: {error}")
