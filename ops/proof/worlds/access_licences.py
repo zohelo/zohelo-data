@@ -74,8 +74,8 @@ def walked() -> list[str]:
 
 
 def today(*names: str) -> str:
-    """Of these packages, the ones that the list of the repository names with a licence."""
-    lines = (ROOT / module().LIST).read_text(encoding="utf-8").splitlines()
+    """Of these packages, the ones that the list made for this repository names with a licence."""
+    lines = module().text(ROOT).splitlines()
     by_name = {line.split(" ")[0]: line for line in lines if len(line.split(" ")) >= 3}
     return ", ".join(
         f"{name} {by_name[name].split(' ', 2)[2]}" if name in by_name else f"{name} not listed" for name in names

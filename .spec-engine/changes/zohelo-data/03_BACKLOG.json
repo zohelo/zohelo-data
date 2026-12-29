@@ -20264,7 +20264,9 @@
    "requirements": [
     "MNT-01"
    ],
-   "depends_on": [],
+   "depends_on": [
+    "DOCS-017"
+   ],
    "target_files": [
     "warehouse/seed_rows/kpi_measure/_shared.csv",
     "warehouse/seed_rows/kpi_measure/subject_economy.csv",

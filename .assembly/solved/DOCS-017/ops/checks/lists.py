@@ -266,7 +266,7 @@ def seed_rows_problems(name: str, texts: dict[str, str], sources: set[str], mode
                 f"no new ones: move the new rows to {folder}/<source_system>.csv (same header)"
             )
         owner = SEED_ROW_OWNER.get(name)
-        if owner in table[0] and stem != seed_rows.SHARED:
+        if owner in table[0] and stem != seed_rows.SHARED and not SUBJECT_FILE.fullmatch(stem):
             at = table[0].index(owner)
             problems += [
                 f"{where} row {number}: {owner} {row[at]} belongs in {folder}/{row[at]}.csv"

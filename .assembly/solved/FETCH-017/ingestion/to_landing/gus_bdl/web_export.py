@@ -26,9 +26,7 @@ import tempfile
 import time
 from typing import Any
 
-from ingestion.common.r2 import req, s3
-from ingestion.common.report import annotate, step_summary
-from ingestion.to_landing.gus_bdl.api import Bdl, token
+from ingestion.to_landing.gus_bdl.export_plan import TREE_KEY as TREE_KEY
 from ingestion.to_landing.gus_bdl.export_plan import (
     WEB,
     land,
@@ -54,6 +52,10 @@ from ingestion.to_landing.gus_bdl.export_read import (
     select_units,
     to_territories,
 )
+
+from ingestion.common.r2 import req, s3
+from ingestion.common.report import annotate, step_summary
+from ingestion.to_landing.gus_bdl.api import Bdl, token
 from ingestion.to_landing.gus_bdl.inspect import landing_versions
 
 MAX_INFORMATION = 3500  # the website refuses larger selections in one export

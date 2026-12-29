@@ -2,13 +2,13 @@
 
 Written by the assembly line with the workflow of the backlog (src/plan.ts there). A change of the backlog writes it again.
 
-546 open issues in 41 steps. 50 can be worked on at the same time now.
-785 links join two issues that share no file. Without them it would be 257 at the same time and 10 steps, so each of these links needs a reason.
+546 open issues in 41 steps. 49 can be worked on at the same time now.
+786 links join two issues that share no file. Without them it would be 257 at the same time and 10 steps, so each of these links needs a reason.
 
 | Step | Issues at the same time |
 | ---: | ---: |
-| 1 | 50 |
-| 2 | 33 |
+| 1 | 49 |
+| 2 | 34 |
 | 3 | 26 |
 | 4 | 32 |
 | 5 | 37 |
@@ -65,7 +65,7 @@ Written by the assembly line with the workflow of the backlog (src/plan.ts there
 | #4046 | Every clean row names its original file: nfz_contracts_providers | 40 |  |
 | #4604 | Every clean row names its original file: ulc_airports_airports | 40 |  |
 | #4605 | Every clean row names its original file: nfz_waiting_times_providers | 40 |  |
-| #4598 | The rule on names looks at the table, not at the file (2 of 3) | 30 |  |
+| #4598 | The rule on names looks at the table, not at the file (2 of 3) | 31 |  |
 | #4550 | Days in a row without a person (2 of 2) | 30 |  |
 | #4013 | The line under a result (1 of 4) | 28 |  |
 | #4062 | Compare with the publisher (1 of 4) | 28 |  |
@@ -75,7 +75,6 @@ Written by the assembly line with the workflow of the backlog (src/plan.ts there
 | #4794 | The way into Google Drive (3 of 3) | 7 |  |
 | #3928 | The list of areas knows regions of NUTS 2027 | 5 |  |
 | #4212 | An answer in plain words | 5 |  |
-| #4085 | The list kpi_measure is divided by subject | 5 |  |
 | #4026 | Monthly report of storage and cost (1 of 3) | 5 |  |
 | #4517 | A long first load goes on where it stopped (3 of 3) | 4 |  |
 | #4147 | Ready analysis: trend without the season | 4 |  |
@@ -120,6 +119,7 @@ Written by the assembly line with the workflow of the backlog (src/plan.ts there
 | #4624 | Compare with the publisher (2 of 4) | 27 | #4062 |
 | #4135 | The page of topics (1 of 3) | 7 | #4711 |
 | #4495 | Original files get a second copy in Google Drive (1 of 4) | 6 | #4794 |
+| #4085 | The list kpi_measure is divided by subject | 5 | #4598 |
 | #3929 | The Polish codes of NUTS 2027 are ready | 4 | #3928 |
 | #3963 | A file that only has more columns says so (1 of 5) | 4 | #3962 |
 | #4592 | The storage refuses to delete young originals (2 of 3) | 4 | #4025 |
