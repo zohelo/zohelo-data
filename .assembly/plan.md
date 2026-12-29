@@ -2,13 +2,13 @@
 
 Written by the assembly line with the workflow of the backlog (src/plan.ts there). A change of the backlog writes it again.
 
-547 open issues in 41 steps. 50 can be worked on at the same time now.
-773 links join two issues that share no file. Without them it would be 249 at the same time and 10 steps, so each of these links needs a reason.
+546 open issues in 41 steps. 50 can be worked on at the same time now.
+771 links join two issues that share no file. Without them it would be 249 at the same time and 10 steps, so each of these links needs a reason.
 
 | Step | Issues at the same time |
 | ---: | ---: |
 | 1 | 50 |
-| 2 | 34 |
+| 2 | 33 |
 | 3 | 26 |
 | 4 | 32 |
 | 5 | 37 |
@@ -77,13 +77,13 @@ Written by the assembly line with the workflow of the backlog (src/plan.ts there
 | #4212 | An answer in plain words | 5 |  |
 | #4085 | The list kpi_measure is divided by subject | 5 |  |
 | #4026 | Monthly report of storage and cost (1 of 3) | 5 |  |
-| #4034 | Old ways of working go, part 1 | 4 |  |
 | #4517 | A long first load goes on where it stopped (3 of 3) | 4 |  |
 | #4147 | Ready analysis: trend without the season | 4 |  |
 | #4033 | Only a green change can be merged, and as one commit | 3 |  |
 | #4161 | gus_dbw/entities.py is divided | 3 |  |
 | #4163 | eurostat/entities.py is divided | 3 |  |
 | #3970 | One alert when nothing runs (1 of 4) | 3 |  |
+| #4037 | The other documents name no old document | 2 |  |
 | #4023 | First published values are kept from now on (1 of 2) | 2 |  |
 | #4371 | The table of GUS BDL has a column for the common code | 2 |  |
 | #3959 | Builds keep their time (1 of 3) | 2 |  |
@@ -126,7 +126,6 @@ Written by the assembly line with the workflow of the backlog (src/plan.ts there
 | #4594 | Monthly report of storage and cost (2 of 3) | 4 | #4026 |
 | #3972 | A publisher that is down is put on hold (1 of 4) | 3 | #4534 |
 | #3949 | A first load is complete only when nothing is missing (1 of 4) | 3 | #4517 |
-| #4037 | The other documents name no old document | 2 | #4034 |
 | #4110 | A change of a KPI shows its numbers before and after (1 of 2) | 2 | #4534, #4033 |
 | #4538 | One alert when nothing runs (2 of 4) | 2 | #3970 |
 | #3999 | Known weaknesses have a date (1 of 2) | 1 | #4560 |
@@ -163,7 +162,7 @@ Written by the assembly line with the workflow of the backlog (src/plan.ts there
 | #4545 | A publisher that is down is put on hold (2 of 4) | 2 | #3972, #4534 |
 | #4529 | A file that only has more columns says so (2 of 5) | 2 | #3963 |
 | #3973 | A failed check speaks plainly (1 of 3) | 2 | #3958 |
-| #4038 | Old ways of working go, part 2 (1 of 2) | 1 | #4034, #4037, #4528 |
+| #4038 | Old ways of working go, part 2 (1 of 2) | 1 | #4037, #4528 |
 | #4660 | A change of a KPI shows its numbers before and after (2 of 2) | 1 | #4110, #4033 |
 | #4518 | A first load is complete only when nothing is missing (2 of 4) | 1 | #3949, #4517 |
 | #4519 | A first load is complete only when nothing is missing (3 of 4) | 1 | #3949, #4517 |
@@ -204,7 +203,7 @@ Written by the assembly line with the workflow of the backlog (src/plan.ts there
 | #4530 | A file that only has more columns says so (3 of 5) | 1 | #3963, #4529 |
 | #4027 | Page with storage and cost (1 of 2) | 1 | #4595, #3962 |
 | #4548 | A failed check speaks plainly (2 of 3) | 1 | #3973, #3958 |
-| #4600 | Old ways of working go, part 2 (2 of 2) | 0 | #4038, #4034, #4037, #4528 |
+| #4600 | Old ways of working go, part 2 (2 of 2) | 0 | #4038, #4037, #4528 |
 | #4768 | The specification stays true (2 of 2) | 0 | #4211, #4033, #4660 |
 | #4520 | A first load is complete only when nothing is missing (4 of 4) | 0 | #3949, #4518, #4519, #4517 |
 | #4540 | One alert when nothing runs (4 of 4) | 0 | #4539 |
@@ -336,7 +335,7 @@ Written by the assembly line with the workflow of the backlog (src/plan.ts there
 | #4043 | The codes reach every value of GUS and Eurostat | 0 | #4042, #4041, #4372 |
 | #4176 | Exact or only similar (1 of 2) | 0 | #4165, #4166, #3985 |
 | #4743 | Exact or only similar (2 of 2) | 0 | #4165, #4166, #3985 |
-| #4213 | No program file is longer than 500 lines | 0 | #4155, #4156, #4157, #4158, #4159, #4202, #4208, #4209, #4161, #4163, #3985, #4034 |
+| #4213 | No program file is longer than 500 lines | 0 | #4155, #4156, #4157, #4158, #4159, #4202, #4208, #4209, #4161, #4163, #3985 |
 | #4554 | Sources outside the shared way are listed (2 of 2) | 0 | #3987, #4522, #3985, #4521 |
 | #4556 | The owner's own download (3 of 3) | 0 | #3988, #4555, #3986 |
 | #4367 | Waiting for a permission: three datasets of the IMF | 0 | #4536 |
