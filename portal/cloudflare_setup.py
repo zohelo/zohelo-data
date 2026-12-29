@@ -5,11 +5,14 @@
   allowed emails and a fresh download-link signing key (rotated on every deploy, as before).
 - Cloudflare Access app `zohelo-data-portal` over data.zohelo.com, zohelo-data.pages.dev and every
   preview subdomain: one-time PIN to the allowed emails (the shared policy "zohelo portal sign-in").
+  With PROGRAM_KEYS (Client IDs of service tokens, comma-separated) a second shared policy
+  "zohelo programs" lets exactly those keys through.
 - With --switch-dns (main only): attach data.zohelo.com to the project and point its DNS record at
   it, replacing the old GitHub Pages CNAME. The old value is printed for a rollback.
 
 Env: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, PORTAL_SIGNIN_ALLOWED_EMAILS,
-     STORAGE_LANDING_BUCKET_NAME, STORAGE_LAKEHOUSE_BUCKET_NAME.
+     STORAGE_LANDING_BUCKET_NAME, STORAGE_LAKEHOUSE_BUCKET_NAME,
+     and optional PROGRAM_KEYS, TABLES_READ_TOKEN.
 """
 
 from __future__ import annotations
@@ -22,12 +25,17 @@ from typing import Any
 
 import requests
 
+from ops.access.sessions import end_sessions
+
 PROJECT = "zohelo-data"
 DOMAIN = "data.zohelo.com"
 ZONE = "zohelo.com"
 APP_NAME = "zohelo-data-portal"
 POLICY_NAME = "zohelo portal sign-in"
+PROGRAM_POLICY_NAME = "zohelo programs"
 API = "https://api.cloudflare.com/client/v4"
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
 def env(name: str) -> str:
@@ -35,6 +43,16 @@ def env(name: str) -> str:
     if not value:
         sys.exit(f"missing env {name}")
     return value
+
+
+def optional_env(name: str) -> str | None:
+    """The value of a setting, or None when it is not set."""
+    return os.environ.get(name, "").strip() or None
+
+
+def secret_text(value: str | None) -> dict[str, Any] | None:
+    """A secret variable for the pages; None takes an earlier value away."""
+    return {"type": "secret_text", "value": value} if value else None
 
 
 TOKEN = env("CLOUDFLARE_API_TOKEN")
@@ -56,7 +74,7 @@ def notice(title: str, message: str) -> None:
     print(f"::notice title={title}::{message}")
 
 
-def pages_project(emails: list[str]) -> None:
+def pages_project(emails: list[str], keys: str | None, reader: str | None) -> None:
     team_domain = cf("GET", f"{A}/access/organizations")["auth_domain"]
     app = next((x for x in cf("GET", f"{A}/access/apps") or [] if x["name"] == APP_NAME), None)
     app_aud = app["aud"] if app and "aud" in app else ""
@@ -71,6 +89,10 @@ def pages_project(emails: list[str]) -> None:
             "DOWNLOAD_SIGNING_KEY": {"type": "secret_text", "value": secrets.token_hex(32)},
             "ACCESS_TEAM_DOMAIN": {"type": "plain_text", "value": team_domain},
             "ACCESS_APP_AUD": {"type": "plain_text", "value": app_aud},
+            "PROGRAM_KEYS": secret_text(keys),
+            "TABLES_READ_TOKEN": secret_text(reader),
+            "TABLES_BUCKET": {"type": "plain_text", "value": env("STORAGE_LAKEHOUSE_BUCKET_NAME")},
+            "PLATFORM_ACCOUNT_ID": {"type": "plain_text", "value": ACCOUNT},
         },
     }
     if cf("GET", f"{A}/pages/projects/{PROJECT}", allow_404=True) is None:
@@ -80,24 +102,47 @@ def pages_project(emails: list[str]) -> None:
     notice("pages project", f"{PROJECT}: R2 bindings and variables set")
 
 
-def access(emails: list[str]) -> None:
-    idps = cf("GET", f"{A}/access/identity_providers") or []
-    otp = next((i for i in idps if i["type"] == "onetimepin"), None)
-    if otp is None:
-        otp = cf("POST", f"{A}/access/identity_providers", {"name": "One-time PIN", "type": "onetimepin", "config": {}})
-    policy_body = {
+def policy_for(body: dict[str, Any]) -> dict[str, Any]:
+    """The shared policy of this name, changed when it exists and made when it does not."""
+    policy = next((p for p in cf("GET", f"{A}/access/policies") or [] if p["name"] == body["name"]), None)
+    if policy:
+        return cf("PUT", f"{A}/access/policies/{policy['id']}", body)
+    return cf("POST", f"{A}/access/policies", body)
+
+
+def persons_body(emails: list[str]) -> dict[str, Any]:
+    """The shared rule for persons: an allow for each of these emails, signed in again every 24 hours."""
+    return {
         "name": POLICY_NAME,
         "decision": "allow",
         "include": [{"email": {"email": e}} for e in emails],
         "session_duration": "24h",
     }
-    policy = next((p for p in cf("GET", f"{A}/access/policies") or [] if p["name"] == POLICY_NAME), None)
-    policy = (
-        cf("PUT", f"{A}/access/policies/{policy['id']}", policy_body)
-        if policy
-        else cf("POST", f"{A}/access/policies", policy_body)
-    )
+
+
+def shared_policies(emails: list[str], keys: str | None) -> list[dict[str, Any]]:
+    """The policies the app names: the one for persons, and one for program keys when there are keys."""
+    persons = policy_for(persons_body(emails))
+    named = [{"id": persons["id"], "precedence": 1}]
+    if keys:
+        programs = policy_for(
+            {
+                "name": PROGRAM_POLICY_NAME,
+                "decision": "non_identity",
+                "include": [{"any_valid_service_token": {}}],
+            }
+        )
+        named.append({"id": programs["id"], "precedence": 2})
+    return named
+
+
+def access(emails: list[str], keys: str | None) -> str:
+    idps = cf("GET", f"{A}/access/identity_providers") or []
+    otp = next((i for i in idps if i["type"] == "onetimepin"), None)
+    if otp is None:
+        otp = cf("POST", f"{A}/access/identity_providers", {"name": "One-time PIN", "type": "onetimepin", "config": {}})
     hostnames = [DOMAIN, f"{PROJECT}.pages.dev", f"*.{PROJECT}.pages.dev"]
+    policies = shared_policies(emails, keys)
     app_body = {
         "name": APP_NAME,
         "type": "self_hosted",
@@ -107,7 +152,7 @@ def access(emails: list[str]) -> None:
         "allowed_idps": [otp["id"]],
         "auto_redirect_to_identity": True,
         "app_launcher_visible": False,
-        "policies": [{"id": policy["id"], "precedence": 1}],
+        "policies": policies,
     }
     app = next((x for x in cf("GET", f"{A}/access/apps") or [] if x["name"] == APP_NAME), None)
     if app:
@@ -115,6 +160,23 @@ def access(emails: list[str]) -> None:
     else:
         cf("POST", f"{A}/access/apps", app_body)
     notice("access", f"{APP_NAME} protects {', '.join(hostnames)} for {len(emails)} email(s)")
+    return policies[0]["id"]
+
+
+def rule_accounts() -> list[str]:
+    """The accounts the shared rule for persons holds now; none when it does not exist yet."""
+    rule = next((p for p in cf("GET", f"{A}/access/policies") or [] if p["name"] == POLICY_NAME), None)
+    return [who["email"]["email"] for who in rule["include"] if "email" in who] if rule else []
+
+
+def sign_out(before: list[str], policy_id: str, now: list[str]) -> None:
+    """Ends the sessions after an account was taken off; when Cloudflare refuses, puts the accounts back and ends with
+    1."""
+    try:
+        end_sessions(cf, ACCOUNT, policy_id, before, now)
+    except SystemExit:
+        policy_for(persons_body(before))
+        sys.exit(1)
 
 
 def switch_dns() -> None:
@@ -148,8 +210,11 @@ def main() -> None:
     parser.add_argument("--switch-dns", action="store_true", help="attach the custom domain and point DNS at Pages")
     args = parser.parse_args()
     emails = [e.strip() for e in env("PORTAL_SIGNIN_ALLOWED_EMAILS").split(",") if e.strip()]
-    access(emails)
-    pages_project(emails)
+    keys = optional_env("PROGRAM_KEYS")
+    before = rule_accounts()
+    policy_id = access(emails, keys)
+    sign_out(before, policy_id, emails)
+    pages_project(emails, keys, optional_env("TABLES_READ_TOKEN"))
     if args.switch_dns:
         switch_dns()
 
