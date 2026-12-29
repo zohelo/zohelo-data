@@ -1,8 +1,10 @@
-"""What every value in Gold must have (FACTS-005)."""
+"""What every value in Gold must have (FACTS-005, FACTS-042)."""
 
 from __future__ import annotations
 
+from datetime import date
 from pathlib import Path
+from typing import Any
 
 import duckdb
 
@@ -13,10 +15,15 @@ REQUIRED = (
     ("geography_key", "an area"),
 )
 
+NOT_MATCHED = "_X"  # the row "not matched" of the area list: a publisher's code with no match
+
 
 def _empty(column: str) -> str:
     """The condition that a column is empty or an empty text."""
     return f"{column} is null or cast({column} as varchar) = ''"
+
+
+MISSING = f"({_empty('value')}) and ({_empty('observation_status_key')} or observation_status_key = 'ok')"
 
 
 def _empty_faults(path: str) -> list[str]:
@@ -81,3 +88,24 @@ def refusal(rows: Path, known: dict[str, set[int]]) -> str:
     path = str(rows).replace("'", "''")
     faults = _empty_faults(path) + _doubles(path) + _unknown_faults(path, known)
     return f"refused: {'; '.join(faults)}" if faults else ""
+
+
+def complete(path: Path, target: Path, day: date) -> dict[str, Any]:
+    """Writes the rows to target with the status "missing" for empty values and loaded_at last; gives the counts."""
+    source = str(path).replace("'", "''")
+    out = str(target).replace("'", "''")
+    con = duckdb.connect()
+    try:
+        missing, not_matched = con.execute(
+            f"select count(*) filter (where {MISSING}), count(*) filter (where geography_key = '{NOT_MATCHED}') "
+            f"from read_parquet('{source}')"
+        ).fetchone()
+        con.execute(
+            f"copy (select * replace (case when {MISSING} then 'missing' else observation_status_key end "
+            f"as observation_status_key), cast('{day.isoformat()}' as date) as loaded_at "
+            f"from read_parquet('{source}')) to '{out}' (format parquet)"
+        )
+    finally:
+        con.close()
+    notes = [f"missing: {missing} value{'s' if missing != 1 else ''}, no reason given"] if missing else []
+    return {"not_matched": not_matched, "missing": missing, "notes": notes}
