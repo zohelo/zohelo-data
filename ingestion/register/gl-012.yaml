@@ -3,6 +3,8 @@ name: World Economic Outlook (WEO) Database
 short_name: IMF WEO
 provider: International Monetary Fund
 status: parked
+waits_for: permission
+since: 2026-11-30
 family: A
 kpi: true
 geography: worldwide

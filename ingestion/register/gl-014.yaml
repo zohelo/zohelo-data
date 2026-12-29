@@ -3,6 +3,8 @@ name: Direction of Trade Statistics (DOTS)
 short_name: IMF DOTS
 provider: International Monetary Fund
 status: parked
+waits_for: permission
+since: 2026-11-30
 family: A
 kpi: true
 geography: worldwide
