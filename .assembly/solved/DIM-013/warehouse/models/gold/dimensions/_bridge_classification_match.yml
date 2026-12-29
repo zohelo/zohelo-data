@@ -1,0 +1,48 @@
+version: 2
+
+models:
+  - name: bridge_classification_match
+    description: >
+      Which code of one classification list equals which code of another, and how: the same, wider, narrower or
+      partly. Only "the same" is used in calculations; the other kinds are shown beside the codes and never joined.
+    config:
+      meta:
+        table_type: bridge
+        rows_at_most: 2500
+    columns:
+      - name: list
+        description: The classification list the link belongs to, activity or spending_purpose.
+        tests:
+          - not_null
+      - name: from_version
+        description: The version of the old list the code comes from.
+        tests:
+          - not_null
+      - name: from_code
+        description: The code in the old list.
+        tests:
+          - not_null
+      - name: to_version
+        description: The version of the new list the code goes to.
+        tests:
+          - not_null
+      - name: to_code
+        description: The code in the new list.
+        tests:
+          - not_null
+      - name: match_kind
+        description: "How the codes match: the same, wider, narrower or partly."
+        tests:
+          - not_null
+      - name: from_key
+        description: The key of the old code, as version and code joined by a colon, the key of the dimension tables.
+        tests:
+          - not_null
+      - name: to_key
+        description: The key of the new code, as version and code joined by a colon, the key of the dimension tables.
+        tests:
+          - not_null
+      - name: for_calculation
+        description: True only when the match kind is the same; only these links are used in calculations.
+        tests:
+          - not_null
