@@ -3,6 +3,8 @@ name: Global Health Observatory (GHO) OData API
 short_name: WHO GHO
 provider: World Health Organization
 status: parked
+waits_for: permission
+since: 2026-11-30
 family: A
 kpi: true
 geography: worldwide

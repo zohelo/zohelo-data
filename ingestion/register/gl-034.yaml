@@ -3,6 +3,8 @@ name: IEA Data Explorer
 short_name: IEA Data Explorer
 provider: International Energy Agency
 status: parked
+waits_for: permission
+since: 2026-11-30
 family: G
 kpi: true
 geography: worldwide

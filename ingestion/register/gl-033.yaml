@@ -3,6 +3,8 @@ name: UNODC Data Portal
 short_name: UNODC Data Portal
 provider: United Nations Office on Drugs and Crime
 status: parked
+waits_for: permission
+since: 2026-11-30
 family: A
 kpi: true
 geography: worldwide

@@ -3,6 +3,8 @@ name: UNICEF Data Warehouse Explorer and SDMX API
 short_name: UNICEF Data Warehouse
 provider: United Nations Children’s Fund
 status: parked
+waits_for: permission
+since: 2026-11-30
 family: A
 kpi: true
 geography: worldwide
