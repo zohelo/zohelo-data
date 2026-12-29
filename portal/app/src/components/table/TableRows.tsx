@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState, type MouseEvent as Press, type RefObj
 import { flexRender, type Table } from "@tanstack/react-table";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { toast } from "sonner";
-import { textOf } from "./exportFiles";
+import { copyCells, type CopySettings } from "./copyCells";
 import type { DataRow } from "./TableHead";
 
 type CellPosition = { row: number; col: string };
@@ -12,6 +12,7 @@ type ContextMenuPosition = { x: number; y: number };
 const NUMBERS = "__row_number__";
 const keyOf = (at: CellPosition) => `${at.row}::${at.col}`;
 const ROW_HEIGHT = 32; // Must match CSS and cell content height
+const COPY_SETTINGS: CopySettings = { decimal: ",", header: false }; // A Polish Excel: comma sign, no header
 
 /** The selected cells ("row::column"), how they are chosen and copied, and where the menu of the right button is open. */
 export function useSelection(data: DataRow[], table: Table<DataRow>) {
@@ -63,50 +64,31 @@ export function useSelection(data: DataRow[], table: Table<DataRow>) {
   const copySelectedCells = useCallback(() => {
     if (selectedCells.size === 0) return;
 
-    // Get selected cells data organized by row and column
-    const cellsByPosition = new Map<string, unknown>();
     const rowIndices = new Set<number>();
-    const columnIds = new Set<string>();
-
+    const pickedColumns = new Set<string>();
     selectedCells.forEach((cellKey) => {
       const [rowStr, colId] = cellKey.split("::");
-      const rowIndex = parseInt(rowStr);
-      rowIndices.add(rowIndex);
-      columnIds.add(colId);
-
-      const row = rows[rowIndex];
-      if (row) {
-        const cell = row.getAllCells().find((c) => c.column.id === colId);
-        if (cell) {
-          cellsByPosition.set(cellKey, cell.getValue());
-        }
-      }
+      rowIndices.add(parseInt(rowStr));
+      pickedColumns.add(colId);
     });
 
-    // Sort rows and columns
+    // The columns from the first to the last picked one, in the order of the table however they were picked
+    const ids = table
+      .getVisibleLeafColumns()
+      .map((column) => column.id)
+      .filter((id) => id !== NUMBERS);
+    const positions = ids.flatMap((id, index) => (pickedColumns.has(id) ? [index] : []));
+    const columnIds = ids.slice(Math.min(...positions), Math.max(...positions) + 1);
+
+    // The picked rows in order; a cell of the rectangle that is not selected stays empty
     const sortedRows = Array.from(rowIndices).sort((a, b) => a - b);
-    const sortedCols = Array.from(columnIds);
-
-    // Build TSV string for Excel/Sheets compatibility
-    const tsvRows: string[] = [];
-    sortedRows.forEach((rowIndex) => {
-      const rowValues: string[] = [];
-      sortedCols.forEach((colId) => {
-        const cellKey = `${rowIndex}::${colId}`;
-        const value = cellsByPosition.get(cellKey);
-        if (value !== undefined) {
-          const strValue = value === null ? "" : textOf(value);
-          rowValues.push(strValue);
-        } else if (selectedCells.has(cellKey)) {
-          rowValues.push("");
-        }
-      });
-      if (rowValues.length > 0) {
-        tsvRows.push(rowValues.join("\t"));
-      }
-    });
-
-    const tsvContent = tsvRows.join("\n");
+    const grid = sortedRows.map((rowIndex) =>
+      columnIds.map((colId) => {
+        if (!selectedCells.has(`${rowIndex}::${colId}`)) return undefined;
+        return rows[rowIndex]?.getAllCells().find((c) => c.column.id === colId)?.getValue();
+      }),
+    );
+    const tsvContent = copyCells(columnIds, grid, COPY_SETTINGS);
     navigator.clipboard.writeText(tsvContent).then(() => {
       toast.success(`Copied ${selectedCells.size} cells to clipboard`);
 
@@ -115,7 +97,7 @@ export function useSelection(data: DataRow[], table: Table<DataRow>) {
       setSelectedCells(new Set());
       setTimeout(() => setSelectedCells(tempCells), 100);
     });
-  }, [selectedCells, rows]);
+  }, [selectedCells, rows, table]);
 
   // Shared by the Ctrl/Cmd+A shortcut and the context menu's Select All item.
   const selectAllCells = useCallback(() => {
