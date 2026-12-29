@@ -16,7 +16,7 @@ KPI `localities` (draft). Monthly check (the 5th). Licence: "Dane są dostępne 
 wykorzystania" (PRNG page), attribution "Źródło: GUGiK, PRNG". Left out: the world-names part (`PRNG_SWIAT_*.zip`)
 and the GML/SHP twins of the same records.
 
-Gold entity table `gold.prng_object` (#3531): one row per named object, keyed by `prng_id`, at the newest copy of
+Gold list `gold.dim_gugik_prng_object` (#3531): one row per named object, keyed by `prng_id`, at the newest copy of
 each package; every Silver attribute as published (geographic names are the register's content; it holds no data on
 persons). `gmina_key`, `powiat_key` and `voivodeship_key` are `TERC:<code>` keys from the gmina codes the register
 publishes for the object's points (the main point, or the start and end points of a linear object): a level gets a

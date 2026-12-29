@@ -60,7 +60,7 @@ No KPI (register `kpi: false`).
 Gold entity tables (#3535), the register's Gold coverage (docs/gold-coverage.md rule 8): every loaded entity is in
 Gold, one row per Silver row, every Silver attribute as published; no observation is invented.
 `gold.wody_polskie_apgw_surface_water_body` (plan_cycle × JCWP code), `gold.wody_polskie_apgw_groundwater_body`
-(plan_cycle × JCWPd code) and `gold.wody_polskie_apgw_planning_unit` (plan_cycle × unit kind × code: river basin
+(plan_cycle × JCWPd code) and `gold.dim_wody_polskie_apgw_planning_unit` (plan_cycle × unit kind × code: river basin
 districts, water regions, RZGW areas). Territory: a surface water body gets `voivodeship_key` (TERC, mapped through
 the `wody_polskie_apgw` rows of `gold_stage.map_geography`) only when its published voivodeship list names exactly one
 voivodeship; a body in two or more voivodeships is `_Z`, with `voivodeship_count` and the published codes kept.

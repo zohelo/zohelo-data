@@ -36,7 +36,7 @@ sites 7,647, nature reserves 1,677, Natura 2000 sites 1,016 (1,006 codes), prote
 nature-landscape complexes 277, documentation sites 190, landscape parks 126, national parks 23; created 1932-06-01 to
 2026-02-03 (4 without a date); 4,342 without a name (4,336 of them ecological sites).
 
-Gold: dimension `gold.dim_protected_area` (Kimball target, docs/model.md), surrogate key `protected_area_sk` (poc_sk, D52), natural key `crfop_inspire_id`, with `crfop_fop_id` and `natura2000_site_code`
+Gold: dimension `gold.dim_gdos_crfop_protected_area` (Kimball target, docs/model.md), surrogate key `protected_area_sk` (poc_sk, D52), natural key `crfop_inspire_id`, with `crfop_fop_id` and `natura2000_site_code`
 (official identifiers in `ops/gold_shape.yaml`). No geography key: the export names no administrative unit.
 
 Schedule: monthly, the 21st at 05:40 UTC (irregular exports, one API request and no download when nothing is new).

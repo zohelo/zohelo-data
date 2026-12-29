@@ -27,7 +27,7 @@ TERYT unit type, gmina type and state date). The build stage `gold_stage.build_g
 `gold_block`) counts register records at the catalogue state date (frequency D): block `terc`, TERC records below
 Poland, each voivodeship and each powiat by unit type (`NAZWA_DOD` as published); block `simc`, SIMC (official
 variant) localities and their parts in Poland and each voivodeship, powiat and gmina by `RM` code as published.
-Draft KPIs `teryt_territorial_units` and `teryt_localities`. The entity table `gold.teryt_locality`
+Draft KPIs `teryt_territorial_units` and `teryt_localities`. The list `gold.dim_gus_teryt_locality`
 (`warehouse/models/gold/teryt_locality.sql`) holds every SIMC (official variant) record, one row per `simc_code`
 (`SYM`), with its name, `RM` code, `MZ` flag and basic locality (`SYMPOD`) as published (`has_common_name`: GUS describes
 `MZ` as "występowanie nazwy zwyczajowej (0-tak,1-nie)", so `0` is true and `1` false), and its gmina, powiat and

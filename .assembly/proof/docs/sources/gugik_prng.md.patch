@@ -1,9 +1,0 @@
-diff --git a/docs/sources/gugik_prng.md b/docs/sources/gugik_prng.md
-index 105b4f15..19b71d5c 100644
---- a/docs/sources/gugik_prng.md
-+++ b/docs/sources/gugik_prng.md
-@@ -18,3 +18,3 @@ and the GML/SHP twins of the same records.
- 
--Gold entity table `gold.prng_object` (#3531): one row per named object, keyed by `prng_id`, at the newest copy of
-+Gold list `gold.dim_gugik_prng_object` (#3531): one row per named object, keyed by `prng_id`, at the newest copy of
- each package; every Silver attribute as published (geographic names are the register's content; it holds no data on
