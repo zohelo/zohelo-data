@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime, timedelta
 import json
 import os
 from typing import Any
@@ -18,6 +18,8 @@ from ingestion.common import r2
 TABLE = "meta.catalogue_read"
 PREFIX = "_control/reads/"
 LAKE = "STORAGE_LAKEHOUSE_BUCKET_NAME"
+WINDOW = 90
+READERS = ("portal", "explorer", "program")
 SCHEMA = Schema(
     NestedField(1, "name", StringType()),
     NestedField(2, "reader", StringType()),
@@ -34,6 +36,29 @@ def rows(catalog: Catalog) -> list[dict[str, Any]]:
     except NoSuchTableError:
         return []
     return table.scan().to_arrow().to_pylist()
+
+
+def sentence(name: str, counted: list[dict[str, Any]], today: str, files: int | None = None) -> str:
+    """The reads of a name in the 90 days before today, with the files of a KPI; "" without any row."""
+    if not counted:
+        return ""
+    now = date.fromisoformat(today)
+    first = min(date.fromisoformat(row["day"]) for row in counted)
+    days = min(WINDOW, (now - first).days)
+    start = now - timedelta(days=WINDOW)
+    totals = {reader: 0 for reader in READERS}
+    for row in counted:
+        when = date.fromisoformat(row["day"])
+        if row["name"] == name and start <= when < now:
+            totals[row["reader"]] += row["reads"]
+    total = sum(totals.values())
+    text = f"{total:,} {'read' if total == 1 else 'reads'} in {days} {'day' if days == 1 else 'days'}"
+    parts = [f"{reader} {totals[reader]:,}" for reader in READERS if totals[reader]]
+    if parts:
+        text += ": " + ", ".join(parts)
+    if name.startswith("kpi:"):
+        text += "; files: not counted" if files is None else f"; files: {files:,}"
+    return text
 
 
 def added(counts: list[dict[str, Any]]) -> list[dict[str, Any]]:

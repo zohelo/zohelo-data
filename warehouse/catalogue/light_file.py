@@ -9,6 +9,7 @@ import os
 from typing import Any
 
 from ingestion.common import r2
+from warehouse.catalogue import reads
 
 FILE = "06_published/portal/v1/catalogue.json"
 LIMIT = 1_000_000
@@ -49,12 +50,24 @@ def store(body: bytes) -> int:
     return 0
 
 
+def reads_of(entries: list[dict[str, Any]], counted: list[dict[str, Any]], today: str) -> None:
+    """Gives each table and KPI entry its sentence of reads, where there is one."""
+    for entry in entries:
+        if entry["kind"] not in ("table", "kpi"):
+            continue
+        name = entry["name"] if entry["kind"] == "table" else f"kpi:{entry['name']}"
+        text = reads.sentence(name, counted, today)
+        if text:
+            entry["reads"] = text
+
+
 def main(now: str = "") -> int:
     """Writes the list as one light file; answers 1 when it is too large even without columns."""
     made = now or datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     catalog = r2.catalog()
     entries = catalog.load_table("meta.catalogue_entry").scan().to_arrow().to_pylist()
     links = catalog.load_table("meta.catalogue_link").scan().to_arrow().to_pylist()
+    reads_of(entries, reads.rows(catalog), made[:10])
     steps = [(link["from_name"], link["to_name"]) for link in links]
     content = light_file(entries, steps, made)
     body = encode(content)
