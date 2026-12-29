@@ -50,3 +50,8 @@ models:
         description: >
           The current organisation of a BZP buyer whose NIP or REGON equals the printed national id, when exactly
           one fits; otherwise the unknown organisation.
+      - name: other_notice_keys
+        description: >
+          The keys of the same tender in the other source, sorted; empty when there is none. A BZP notice and a TED
+          notice belong together when the printed subject of the BZP notice names the publication number of the TED
+          notice.

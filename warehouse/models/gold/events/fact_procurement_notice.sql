@@ -4,7 +4,9 @@
    whose NIP or REGON equals the digits of the printed national id, when exactly one fits; otherwise, and for TED,
    the unknown organisation. TED names no buyer. The area is the voivodeship key ('TERC:<code>', dim_geography) of
    the buyer: '_Z' when none is given, 'PL' when several are; geography_sk is its surrogate key, poc_sk('geography').
-   Values and currencies are as published, never converted; the value is empty when none is published. #}
+   Values and currencies are as published, never converted; the value is empty when none is published. A BZP notice
+   and a TED notice of one tender belong together when the printed subject of the BZP notice names the publication
+   number of the TED notice; each row then lists the other's key in other_notice_keys. #}
 with bzp_digits as (
     select
         n.notice_number,
@@ -32,6 +34,39 @@ bzp_fits as (
             (length(d.digits) = 10 and d.digits = o.nip)
             or (length(d.digits) in (9, 14) and d.digits = o.regon)
     group by d.notice_number
+),
+
+bzp_refs as (
+    select
+        n.notice_number,
+        k.token as publication_number
+    from {{ ref('uzp_bzp_notices') }} as n,
+        unnest(string_split(regexp_replace(n.order_object, '[^0-9-]+', ' ', 'g'), ' ')) as k (token)
+    where regexp_full_match(k.token, '[0-9]{1,8}-[0-9]{4}')
+),
+
+links as (
+    select distinct
+        r.notice_number,
+        r.publication_number
+    from bzp_refs as r
+    inner join {{ ref('ted_notices') }} as t on r.publication_number = t.publication_number
+),
+
+bzp_others as (
+    select
+        l.notice_number,
+        list_sort(list('ted_notices:' || l.publication_number)) as other_notice_keys
+    from links as l
+    group by l.notice_number
+),
+
+ted_others as (
+    select
+        l.publication_number,
+        list_sort(list('uzp_bzp:' || l.notice_number)) as other_notice_keys
+    from links as l
+    group by l.publication_number
 ),
 
 ted_codes as (
@@ -78,11 +113,13 @@ bzp_rows as (
         case
             when f.fits = 1 then f.organisation_sk
             else {{ poc_sk('organisation', ["'_U'"]) }}
-        end as organisation_sk
+        end as organisation_sk,
+        coalesce(bo.other_notice_keys, cast([] as varchar[])) as other_notice_keys
     from {{ ref('uzp_bzp_notices') }} as n
     left join {{ ref('poc_map_geography') }} as g
         on n.organization_province = g.source_code and g.source_system = 'uzp_bzp'
     left join bzp_fits as f on n.notice_number = f.notice_number
+    left join bzp_others as bo on n.notice_number = bo.notice_number
 ),
 
 ted_rows as (
@@ -103,9 +140,11 @@ ted_rows as (
         case when n.estimated_value is not null then n.estimated_value_currency end as currency,
         case when n.estimated_value is not null then 'estimated' end as value_kind,
         cast(null as varchar) as buyer_name,
-        {{ poc_sk('organisation', ["'_U'"]) }} as organisation_sk
+        {{ poc_sk('organisation', ["'_U'"]) }} as organisation_sk,
+        coalesce(to.other_notice_keys, cast([] as varchar[])) as other_notice_keys
     from {{ ref('ted_notices') }} as n
     left join ted_areas as a on n.publication_number = a.publication_number
+    left join ted_others as to on n.publication_number = to.publication_number
 )
 
 select
