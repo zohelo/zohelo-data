@@ -223,17 +223,25 @@ def connect() -> duckdb.DuckDBPyConnection:
     return db
 
 
-def end(result: dict[str, str]) -> None:
-    """After a build: the texts of after_build stand in the summary of the run, under the name of the file."""
-    if not rules("after_build", ROOT):
-        return  # nothing is asked of the storage without need
+def _after_build() -> dict[str, list[str]]:
+    """The texts of after_build over the stored tables; the requests of the reading are counted."""
     db = connect()
     try:
-        found = after_build(db)
+        return after_build(db)
     finally:
         if db:
             r2.add_catalog_calls(catalog_budget.duckdb_requests(db), duckdb=True)
             db.close()
+
+
+def end(result: dict[str, str]) -> None:
+    """After a build: the texts of after_build stand in the summary of the run, under the name of the file."""
+    if not rules("after_build", ROOT):
+        return  # nothing is asked of the storage without need
+    try:
+        found = _after_build()
+    except duckdb.Error as fault:  # a build that ended well stays good: warehouse/build_parts/places.py warns
+        raise RuntimeError(f"the stored tables cannot be read: {fault}") from fault
     _summary([line for name, texts in found.items() for line in (f"{name}:", *texts)])
 
 
