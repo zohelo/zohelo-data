@@ -10,8 +10,11 @@ Only the owner's decisions are typed in ``ingestion/register/<id lower>.yaml``: 
 - ``gold``       it also declares Gold tables
 - ``published``  it is also licensed for publication (``source.csv`` licence_key is not ``unresolved``)
 
+An entry that has ended (it types ``ended``) keeps the stage its declaration gives; a failed run after its end is
+not counted as a failure.
+
 Runs are read only with ``--runs`` (GITHUB_TOKEN or GH_TOKEN); without it no entry goes past ``built``.
-The waiting entries are kept in ``_control/state/waiting.json`` of the lakehouse bucket.
+The waiting and the ended entries are kept in ``_control/state/waiting.json`` of the lakehouse bucket.
 
     python -m ops.source_status [--runs] [--days 70]
 """
@@ -20,11 +23,12 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 import json
 import os
 from pathlib import Path
 
+from botocore.exceptions import ClientError
 import requests
 import yaml
 
@@ -34,6 +38,7 @@ from warehouse import seed_rows
 ROOT = Path(__file__).resolve().parents[1]
 RUNS = "https://api.github.com/repos/{repo}/actions/workflows/pipeline.yml/runs"
 WAITING = "_control/state/waiting.json"
+LATE = "_control/state/late.json"
 
 
 def last_runs(days: int) -> dict[str, dict]:
@@ -88,15 +93,54 @@ def stage(entry: dict, declaration: dict | None, licence: str, run: dict | None)
     return "published", f"{proof}, licence {licence}"
 
 
+def ended_states(all_entries: list[dict]) -> list[dict[str, str]]:
+    """The approved entries that have ended, with their state and the day they ended."""
+    out = []
+    for entry in all_entries:
+        if str(entry.get("status")) == "approved" and "ended" in entry:
+            day = date.fromisoformat(str(entry["ended"]))
+            out.append(
+                {
+                    "source": str(entry.get("source_system", "")),
+                    "state": "ended",
+                    "for": "",
+                    "since": day.isoformat(),
+                    "reason": f"ended on {day.day} {day:%b %Y}",
+                }
+            )
+    return out
+
+
+def late_sources() -> list[str]:
+    """The sources that the file of late datasets (QUAL-003) names as late; none when there is no such file."""
+    bucket = os.environ["STORAGE_LAKEHOUSE_BUCKET_NAME"]
+    try:
+        body = r2.s3().get_object(Bucket=bucket, Key=LATE)["Body"].read()
+    except ClientError as fault:
+        if fault.response["Error"]["Code"] != "NoSuchKey":
+            raise
+        return []
+    return [str(row["source"]) for row in json.loads(body) if row["state"] == "late"]
+
+
+def counts_of_trouble(runs: dict[str, dict], waits: list[dict[str, str]]) -> tuple[int, int]:
+    """How many sources failed their newest run and how many are late, without those that wait or ended."""
+    skipped = {line["source"] for line in waits}
+    failed = [name for name, run in runs.items() if run["conclusion"] == "failure" and name not in skipped]
+    late = {name for name in late_sources() if name not in skipped}
+    return len(failed), len(late)
+
+
 def keep_waiting(waits: list[dict[str, str]]) -> None:
-    """Writes the sources that wait for something else to the state file of the lakehouse bucket."""
+    """Writes the sources that wait for something else or have ended to the state file of the lakehouse bucket."""
     body = json.dumps({"sources": waits}, separators=(",", ":"))
     r2.s3().put_object(Bucket=os.environ["STORAGE_LAKEHOUSE_BUCKET_NAME"], Key=WAITING, Body=body.encode("utf-8"))
 
 
 def report(runs: dict[str, dict], waits: list[dict[str, str]]) -> list[tuple[str, str, str, str]]:
     licences = {row["source_key"]: row["licence_key"] for row in seed_rows.rows("source")}
-    waiting = {line["source"]: line["reason"] for line in waits}
+    waiting = {line["source"]: line["reason"] for line in waits if line["state"] == "waiting"}
+    ended = {line["source"]: line["reason"] for line in waits if line["state"] == "ended"}
     out = []
     for entry in register.entries(ROOT):
         name = str(entry.get("source_system") or "")
@@ -105,6 +149,11 @@ def report(runs: dict[str, dict], waits: list[dict[str, str]]) -> list[tuple[str
             continue
         path = ROOT / "ingestion/sources" / f"{name}.yaml"
         declaration = yaml.safe_load(path.read_text(encoding="utf-8")) if name and path.exists() else None
+        if name in ended:
+            # the stage its data reached stays: no later run is awaited for an ended source
+            found, _ = stage(entry, declaration, licences.get(name, ""), {"conclusion": "success", "html_url": ""})
+            out.append((str(entry["id"]), name, found, ended[name]))
+            continue
         found, evidence = stage(entry, declaration, licences.get(name, ""), runs.get(name))
         out.append((str(entry["id"]), name, found, evidence))
     return out
@@ -115,14 +164,19 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--runs", action="store_true", help="read the scheduled runs from GitHub")
     parser.add_argument("--days", type=int, default=70, help="how far back to look (monthly sources need 62)")
     args = parser.parse_args(argv)
-    waits = register.states(register.entries(ROOT))
+    all_entries = register.entries(ROOT)
+    waits = register.states(all_entries) + ended_states(all_entries)
     keep_waiting(waits)
-    rows = report(last_runs(args.days) if args.runs else {}, waits)
+    runs = last_runs(args.days) if args.runs else {}
+    rows = report(runs, waits)
     counts = Counter(found for _, _, found, _ in rows)
+    failed, late = counts_of_trouble(runs, waits)
     lines = ["| id | source | stage | evidence |", "|---|---|---|---|"]
     lines += [f"| {' | '.join(row)} |" for row in rows]
     lines.append("")
     lines.append(", ".join(f"{name} {count}" for name, count in sorted(counts.items())))
+    lines.append(f"failed: {failed}")
+    lines.append(f"KPIs late: {late}")
     print("\n".join(lines))
     if summary := os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(summary, "a", encoding="utf-8") as handle:
