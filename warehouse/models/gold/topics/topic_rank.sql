@@ -1,10 +1,10 @@
 {{ config(alias='topic_rank') }}
 {# Topic ranking per period on the run day (docs/topics.md, Ranking): one row per period × ranked topic. Window =
-   the period's last n days up to the run day (Warsaw); score = mean heat over the window's days with a heat (year:
-   mean heat × share of those days with heat above year_hot_threshold). A topic enters the list only with at
-   least min_headlines matched headlines in the window (day: min_headlines.day); ties are broken by headline
-   count. trend compares the score with the window before (up / down beyond trend_flat, else flat). Active topics
-   only. Settings: warehouse.yaml `topics:`. Source: gold.topic_daily. #}
+   the period's last n days up to the run day (Warsaw); score = mean heat over the window's days with a heat, that is
+   how many times its usual level the topic was. A topic enters the list only with at least min_headlines matched
+   headlines in the window (day: min_headlines.day); ties are broken by headline count. trend compares the score with
+   the window before (up / down beyond trend_flat, else flat). Active topics only. Settings: warehouse.yaml `topics:`.
+   Source: gold.topic_daily. #}
 {#- the published contract's periods (docs/published.md, topics.json); their lengths come from the settings -#}
 {%- set periods = ['day', 'week', 'month', 'quarter', 'year'] -%}
 with daily as (
@@ -45,19 +45,7 @@ scored as (
         d.topic_key,
         sum(case when d.day >= w.window_from then d.headlines else 0 end) as headlines,
         avg(case when d.day >= w.window_from then d.heat end) as mean_heat,
-        avg(
-            case
-                when d.day >= w.window_from and d.heat is not null
-                    then case when d.heat > {{ topics_setting('year_hot_threshold') }} then 1.0 else 0.0 end
-            end
-        ) as hot_share,
         avg(case when d.day < w.window_from then d.heat end) as prev_mean_heat,
-        avg(
-            case
-                when d.day < w.window_from and d.heat is not null
-                    then case when d.heat > {{ topics_setting('year_hot_threshold') }} then 1.0 else 0.0 end
-            end
-        ) as prev_hot_share,
         avg(case when d.day >= w.window_from then d.z_news end) as z_news,
         avg(case when d.day >= w.window_from then d.z_volume end) as z_volume,
         avg(case when d.day >= w.window_from then d.z_attention end) as z_attention
@@ -73,8 +61,8 @@ ranked as (
         window_to,
         topic_key,
         headlines,
-        case when period = 'year' then mean_heat * hot_share else mean_heat end as score,
-        case when period = 'year' then prev_mean_heat * prev_hot_share else prev_mean_heat end as prev_score,
+        mean_heat as score,
+        prev_mean_heat as prev_score,
         z_news,
         z_volume,
         z_attention
