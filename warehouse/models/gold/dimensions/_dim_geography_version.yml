@@ -1,0 +1,46 @@
+version: 2
+
+models:
+  - name: dim_geography_version
+    description: >
+      One row per version of an area: an area gets a new version when its border, name, level or unit type
+      changes, starting on the date of the official register. Special members _T, _Z, _X and _U have one row each.
+    config:
+      meta:
+        table_type: conformed_dimension
+        rows_at_most: 250
+    columns:
+      - name: geography_version_sk
+        description: Surrogate key of the version, made from geography_version_key.
+        data_tests:
+          - not_null
+          - unique
+      - name: geography_version_key
+        description: Area key with the first day of the version, or the special member name.
+        data_tests:
+          - not_null
+          - unique
+      - name: area_key
+        description: Key of the area; stays the same when its status changes.
+        data_tests:
+          - not_null
+      - name: geography_key
+        description: Key of the area in gold.dim_geography at this version.
+      - name: name
+        description: Name of the area in this version.
+      - name: level_name
+        description: Level of the area in this version, such as country, gmina or special.
+      - name: teryt_unit_type
+        description: Unit type as TERYT names it in this version, empty for areas outside Poland.
+      - name: valid_from
+        description: First day of the version; empty for the special members.
+      - name: valid_to
+        description: Last day of the version; empty for the open version.
+      - name: start_basis
+        description: Whether the start is official in the register, or not official when the register gives none.
+      - name: is_current
+        description: True for the open version of the area.
+      - name: is_special
+        description: True for the special members _T, _Z, _X and _U.
+      - name: is_inferred
+        description: True for a row added for a key that a fact holds and the dimension does not.
