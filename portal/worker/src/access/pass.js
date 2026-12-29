@@ -42,6 +42,16 @@ async function getPublicKey(teamDomain, kid) {
   }
 }
 
+// A key (service token) may only reach the program addresses and only when it is listed in PROGRAM_KEYS.
+function programAccess(claims, request, env) {
+  const keys = (env.PROGRAM_KEYS || '').split(',').map(k => k.trim()).filter(Boolean);
+  const path = new URL(request.url).pathname;
+  if (!keys.includes(claims.common_name) || !path.startsWith('/api/programs/')) {
+    return { ok: false, status: 403, message: 'You have no access with this account.' };
+  }
+  return { ok: true };
+}
+
 export async function verifyPass(request, env) {
   const teamDomain = env.ACCESS_TEAM_DOMAIN;
   const expectedAud = env.ACCESS_APP_AUD;
@@ -116,14 +126,17 @@ export async function verifyPass(request, env) {
   }
 
   const email = claims.email;
-  if (!email || typeof email !== 'string') {
-    return { ok: false, status: 401, message: 'Please sign in.' };
+  if (email && typeof email === 'string') {
+    const allowedEmails = (allowedEmailsStr || '').split(',').map(e => e.trim().toLowerCase()).filter(Boolean);
+    if (!allowedEmails.includes(email.toLowerCase())) {
+      return { ok: false, status: 403, message: 'You have no access with this account.' };
+    }
+    return { ok: true };
   }
 
-  const allowedEmails = (allowedEmailsStr || '').split(',').map(e => e.trim().toLowerCase()).filter(Boolean);
-  if (!allowedEmails.includes(email.toLowerCase())) {
-    return { ok: false, status: 403, message: 'You have no access with this account.' };
+  if (typeof claims.common_name === 'string' && claims.common_name) {
+    return programAccess(claims, request, env);
   }
 
-  return { ok: true };
+  return { ok: false, status: 401, message: 'Please sign in.' };
 }
