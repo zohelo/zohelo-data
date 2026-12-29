@@ -79,6 +79,12 @@ NOT_READ = "group not read"  # reported apart: ordered with group 1, but no geog
 PROBE_SHARE = 0.1  # of the run's time budget; blocks not read in that time are ordered as group 2
 
 
+def add_counts(total: dict[str, int], counted: dict[str, int]) -> None:
+    """Adds the counts of one block to the total of the run, key by key."""
+    for key, number in counted.items():
+        total[key] = total.get(key, 0) + number
+
+
 def run(argv=None) -> dict[str, Any]:
     """One run of the builder; returns its summary (``result`` says how it ended)."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -167,6 +173,7 @@ def run(argv=None) -> dict[str, Any]:
         built: list[dict[str, Any]] = []
         built_by_group = [0, 0, 0, 0]  # the three groups, then the blocks whose group was not read
         not_loaded: dict[str, int] = {}
+        left_out_now: dict[str, int] = {}  # series left out by a reason (left_out.py), of the blocks written
         rejected_now: list[dict[str, str]] = []
         excluded_now: dict[str, dict[str, Any]] = {}  # block -> its error and Silver rows with a value
         failed: list[dict[str, str]] = []
@@ -283,6 +290,7 @@ def run(argv=None) -> dict[str, Any]:
                 for dimension, counted in matches_by.items():
                     for match, series in result.get(f"series_by_{dimension}_match", {}).items():
                         counted[match] = counted.get(match, 0) + series
+                add_counts(left_out_now, result["left_out"])
                 for reason, rows in result.get("not_loaded", {}).items():
                     not_loaded[reason] = not_loaded.get(reason, 0) + rows
                 slowest.append((result["seconds"], result["block"], result["rows"]))
@@ -395,6 +403,7 @@ def run(argv=None) -> dict[str, Any]:
         "remapped_promotion": p["remapped_promotion"],
         "remapped_assignment": p["remapped_assignment"],
         "rows_by_fact": dict(sorted(rows_by_fact.items())),
+        "left_out": dict(sorted(left_out_now.items())),
         "notes": [note for r in built for note in r.get("notes", [])],
         "remaining": left,
         # the activity's R2 Data Catalog ceiling stopped new blocks (#3695): the next run continues, as after time
