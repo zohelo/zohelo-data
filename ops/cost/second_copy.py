@@ -14,9 +14,9 @@ pack[start : start + size]. The names in the tar file are the keys."""
 from __future__ import annotations
 
 import argparse
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from concurrent.futures import ThreadPoolExecutor
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from functools import partial
 from hashlib import sha256
 import io
@@ -27,6 +27,7 @@ import tempfile
 from typing import Any
 
 from botocore.exceptions import ClientError
+import zstandard
 
 from ingestion.common.r2_parts.files import (
     RECEIPT_SUFFIX,
@@ -36,8 +37,8 @@ from ingestion.common.r2_parts.files import (
     raw_chunks,
     storage_client,
 )
-from ops.alerts.cause import close_alert
-from ops.cost.drive import Drive
+from ops.alerts.cause import close_alert, raise_alert
+from ops.cost.drive import Drive, KeyRefused
 
 PACK = 1000**3  # bytes of a pack at most, with everything that belongs to the tar file
 COPY_LIMIT = 400 * 1000**3  # bytes of all files in the folder at most
@@ -50,6 +51,26 @@ ARCHIVE = "05_archive/"
 TAR_OVERHEAD = 4096  # bytes of the header and the padding of one member, at most
 PIECE = 8 << 20  # bytes of one part of a file sent to Google
 CAUSES = ("second-copy:content", "second-copy:full", "second-copy:key")
+ALERT_TEXT: dict[str, tuple[str, str, str, str]] = {  # cause: what, the start of what is affected, to do, who
+    "second-copy:content": (
+        "A file differs from its receipt",
+        "These files are left out, as they differ from their receipts:",
+        "check each file in 01_landing or in the Archive against its receipt; the other files are copied",
+        "maintainer",
+    ),
+    "second-copy:full": (
+        "The second copy is full",
+        "The second copy stops before its next pack:",
+        "make room in the plan of the owner, or lower what the second copy keeps",
+        "the owner",
+    ),
+    "second-copy:key": (
+        "The second copy cannot ask Google",
+        "The second copy does not run:",
+        "give the second copy its keys again",
+        "the owner",
+    ),
+}
 
 
 def now() -> datetime:
@@ -77,17 +98,21 @@ def copy_missing() -> int:
     landing = os.environ["STORAGE_LANDING_BUCKET_NAME"]
     lake = os.environ["STORAGE_LAKEHOUSE_BUCKET_NAME"]
     client = storage_client()
-    drive = Drive(
-        os.environ["SECOND_COPY_CLIENT_ID"],
-        os.environ["SECOND_COPY_CLIENT_SECRET"],
-        os.environ["SECOND_COPY_REFRESH_TOKEN"],
-    )
-    entries = _entries(drive)
-    unknown, items = _all_items(client, landing, lake)
-    entries += _send_all(drive, client, start, _missing(items, entries))
-    _write_state(client, lake, _state(drive, start, entries, items, unknown))
-    for cause in CAUSES:
-        close_alert(cause)
+    faults: dict[str, list[str]] = {}
+    try:
+        drive = Drive(
+            os.environ.get("SECOND_COPY_CLIENT_ID", ""),
+            os.environ.get("SECOND_COPY_CLIENT_SECRET", ""),
+            os.environ.get("SECOND_COPY_REFRESH_TOKEN", ""),
+        )
+        entries = _entries(drive)
+        unknown, items = _all_items(client, landing, lake)
+        entries += _send_all(drive, client, start, _missing(items, entries), faults)
+        _write_state(client, lake, _state(drive, start, entries, items, unknown))
+    except KeyRefused as fault:
+        _raise("second-copy:key", [str(fault)], start)
+        return 0
+    _close(faults, start)
     return 0
 
 
@@ -247,10 +272,11 @@ def _stored_chunks(client: Any, item: dict[str, Any]) -> Iterator[bytes]:
         body.close()
 
 
-def _send_file(drive: Drive, client: Any, item: dict[str, Any]) -> list[dict[str, Any]]:
+def _send_file(drive: Drive, client: Any, item: dict[str, Any], faults: dict[str, list[str]]) -> list[dict[str, Any]]:
     """Sends a stored file of more than a pack as file-<sha256>, with its index, once its SHA-256 is right; the
     entry."""
     if _digest(client, item) != item["sha256"]:
+        _wrong(faults, item["key"])
         return []
     name = f"file-{item['sha256']}"
     drive.put(name, _stored_chunks(client, item), item["size"])
@@ -260,15 +286,87 @@ def _send_file(drive: Drive, client: Any, item: dict[str, Any]) -> list[dict[str
     return [entry]
 
 
-def _send_all(drive: Drive, client: Any, start: datetime, missing: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Sends the missing items: a file of more than a pack as it is, the rest in packs; the entries of all of them."""
-    sent: list[dict[str, Any]] = []
-    for item in missing:
-        if _alone(item):
-            sent += _send_file(drive, client, item)
+def _wrong(faults: dict[str, list[str]], key: str) -> None:
+    """Notes a file whose content differs from its receipt, for the alert of the content."""
+    faults.setdefault("second-copy:content", []).append(key)
+
+
+def _original_digest(body: bytes, stored: str) -> str:
+    """The SHA-256 of the original bytes of a stored body: unpacked first when the stored copy ends with .zst."""
+    original = zstandard.ZstdDecompressor().decompressobj().decompress(body) if stored.endswith(".zst") else body
+    return sha256(original).hexdigest()
+
+
+def _verified(
+    batch: list[dict[str, Any]], contents: list[bytes], faults: dict[str, list[str]]
+) -> list[tuple[dict[str, Any], bytes]]:
+    """The items whose original bytes have the SHA-256 of their receipt, with their stored bytes; the others are
+    noted."""
+    kept: list[tuple[dict[str, Any], bytes]] = []
+    for item, body in zip(batch, contents, strict=True):
+        if item["sha256"] is None or _original_digest(body, item["stored"]) == item["sha256"]:
+            kept.append((item, body))
+        else:
+            _wrong(faults, item["key"])
+    return kept
+
+
+def _folder_bytes(drive: Drive) -> int:
+    """The bytes that the files of the copy hold, indexes included."""
+    return sum(item["size"] for item in drive.files())
+
+
+def _packs(start: datetime, missing: list[dict[str, Any]]) -> list[tuple[str, list[dict[str, Any]]]]:
+    """The packs of the missing items that are not sent as they are, each with its name."""
     packed = [item for item in missing if not _alone(item)]
-    for number, batch in enumerate(_batches(packed), start=1):
-        sent += _send_pack(drive, client, batch, f"pack-{_stamp(start)}-{number}.tar")
+    return [(f"pack-{_stamp(start)}-{number}.tar", batch) for number, batch in enumerate(_batches(packed), start=1)]
+
+
+def _may_send(drive: Drive, start: datetime, cost: int, used: int, faults: dict[str, list[str]]) -> bool:
+    """False when the run ends before this part: after HOURS, or when a limit would be passed."""
+    if now() - start >= timedelta(hours=HOURS):
+        return False
+    free = drive.free()
+    if used + cost <= COPY_LIMIT and (free is None or free - cost >= KEEP_FREE):
+        return True
+    faults.setdefault("second-copy:full", []).append(f"the copy holds {used} bytes, the next part {cost} bytes")
+    return False
+
+
+def _raise(cause: str, names: list[str], start: datetime) -> None:
+    """Opens the alert of the cause, or adds the day to it, with the names it is about."""
+    what, affected, to_do, who = ALERT_TEXT[cause]
+    raise_alert(cause, what, start.date().isoformat(), f"{affected} {'; '.join(names)}.", to_do, who)
+
+
+def _close(faults: dict[str, list[str]], start: datetime) -> None:
+    """Raises the alert of each cause met in this run and closes the alert of each cause that was not."""
+    for cause in CAUSES:
+        if cause in faults:
+            _raise(cause, faults[cause], start)
+        else:
+            close_alert(cause)
+
+
+def _send_all(
+    drive: Drive, client: Any, start: datetime, missing: list[dict[str, Any]], faults: dict[str, list[str]]
+) -> list[dict[str, Any]]:
+    """Sends the missing items, each file of more than a pack as it is and the rest in packs, while the limits allow;
+    the entries of what was sent."""
+    plans: list[tuple[int, Callable[[], list[dict[str, Any]]]]] = [
+        (item["size"], partial(_send_file, drive, client, item, faults)) for item in missing if _alone(item)
+    ]
+    plans += [
+        (sum(_cost(item) for item in batch), partial(_send_pack, drive, client, batch, name, faults))
+        for name, batch in _packs(start, missing)
+    ]
+    sent: list[dict[str, Any]] = []
+    used = _folder_bytes(drive)
+    for cost, send in plans:
+        if not _may_send(drive, start, cost, used, faults):
+            break
+        sent += send()
+        used += cost
     return sent
 
 
@@ -300,13 +398,19 @@ def _chunks(path: str) -> Iterator[bytes]:
         yield from iter(partial(file.read, PIECE), b"")
 
 
-def _send_pack(drive: Drive, client: Any, batch: list[dict[str, Any]], name: str) -> list[dict[str, Any]]:
-    """Makes the pack of the batch in the temporary folder, sends it and then its index; the entries of the index."""
-    contents = _fetch(client, batch)
+def _send_pack(
+    drive: Drive, client: Any, batch: list[dict[str, Any]], name: str, faults: dict[str, list[str]]
+) -> list[dict[str, Any]]:
+    """Makes the pack of the items whose content is right in the temporary folder, sends it and then its index; the
+    entries of the index, none when no item is left."""
+    kept = _verified(batch, _fetch(client, batch), faults)
+    if not kept:
+        return []
+    items = [item for item, _ in kept]
     with tempfile.TemporaryDirectory() as folder:
         path = os.path.join(folder, name)
-        _write_tar(path, batch, contents)
-        entries = _placed(path, batch)
+        _write_tar(path, items, [body for _, body in kept])
+        entries = _placed(path, items)
         index = json.dumps(entries, separators=(",", ":")).encode("utf-8")
         drive.put(name, _chunks(path), os.path.getsize(path))
         drive.put(f"{name}.json", [index], len(index))
