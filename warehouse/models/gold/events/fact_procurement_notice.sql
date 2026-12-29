@@ -3,8 +3,8 @@
    tables silver.uzp_bzp_notices and silver.ted_notices. The buyer's organisation of a BZP notice is the current one
    whose NIP or REGON equals the digits of the printed national id, when exactly one fits; otherwise, and for TED,
    the unknown organisation. TED names no buyer. The area is the voivodeship key ('TERC:<code>', dim_geography) of
-   the buyer: '_Z' when none is given, 'PL' when several are. Values and currencies are as published, never
-   converted; the value is empty when none is published. #}
+   the buyer: '_Z' when none is given, 'PL' when several are; geography_sk is its surrogate key, poc_sk('geography').
+   Values and currencies are as published, never converted; the value is empty when none is published. #}
 with bzp_digits as (
     select
         n.notice_number,
@@ -108,6 +108,11 @@ ted_rows as (
     left join ted_areas as a on n.publication_number = a.publication_number
 )
 
-select * from bzp_rows
-union all
-select * from ted_rows
+select
+    b.*,
+    {{ poc_sk('geography', ["geography_key"]) }} as geography_sk
+from (
+    select * from bzp_rows
+    union all
+    select * from ted_rows
+) as b
