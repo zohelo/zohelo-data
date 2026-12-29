@@ -59,11 +59,11 @@ def product(more: dict[str, Any] | None = None, listed: bool = True) -> tuple[Pa
 
 
 def found(**one: Any) -> list[str]:
-    """The faults of the check for one more package, of this name and these fields."""
+    """The faults of the licences with one more package, of this name and these fields."""
     name = one.pop("name")
     root, held = product({name: one})
     with held:
-        return list(module().check_pull_request(root))
+        return list(module().faults(root))
 
 
 def walked() -> list[str]:

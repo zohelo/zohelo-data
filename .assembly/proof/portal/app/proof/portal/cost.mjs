@@ -21,6 +21,11 @@ Written by the architect before the code. The parts:
                               Every text of "notes" stands there too.
       no file                 No report yet
       not readable            <Message what="The report could not be read." ...> with "Try again"
+
+A function is a file like portal/app/functions/api/measures.js: export async function onRequestGet({ request, env }).
+env.LAKEHOUSE.get("<path>") gives null when there is no such file, else an object with json(), text() and body; it throws
+when the storage does not answer. The answer is JSON with "cache-control": "no-store". functions/_middleware.js has
+checked the sign-in before, so a function does nothing for it.
 */
 import { barriers, BROKEN, Cases, mount, once, plain, silence } from "../browser.mjs";
 

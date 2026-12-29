@@ -3,7 +3,7 @@
 Written by the architect before the code. It runs the step of the day with made-up records and an object store in the
 memory. What it relies on:
 
-    ingestion/to_landing/patterns/steps.yaml   sources.hold: {run: "<module of hold.py>:main", when: daily}
+    ingestion/to_landing/patterns/steps.yaml   sources.hold: {run: "<module of hold.py>:main", when: daily} (FETCH-041)
     ingestion/to_landing/patterns/hold.py      main(now="") -> int; now: "2026-12-27T09:00Z", else the clock
     publisher     the "provider" of the approved entries of the register; its sources are their "source_system"
     no answer     a failed record of a step landing.* with one of these reasons; any other end of such a step, good or
@@ -33,7 +33,7 @@ memory. What it relies on:
 from __future__ import annotations
 
 from ops.proof.cases import Cases
-from ops.proof.worlds.fetching_hold import DAYS, SOURCES, URL, address, begins, down, held, record, step
+from ops.proof.worlds.fetching_hold import DAYS, SOURCES, URL, address, begins, down, held, record
 
 PROVES = ["ingestion/to_landing/patterns/hold.py"]
 
@@ -62,8 +62,6 @@ def main() -> int:
         ("only steps after the fetching fail", [{**r, "step": "bronze.load"} for r in down(*DAYS)], "no hold"),
     ):
         cases.same("S-FETCH-006-1", words, found=lambda records=records: held(records), expected=expected)
-    where = "daily, ingestion.to_landing.patterns.hold:main, 0 inputs needed"
-    cases.same("S-FETCH-006-1", "the step", found=step, expected=where)
     mixed = [*down(*DAYS), record(DAYS[2], "ex_a", "")]
     cases.same("S-FETCH-006-1", "source A good, source B failed", found=lambda: held(mixed), expected="no hold")
     return cases.end()

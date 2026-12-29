@@ -161,14 +161,5 @@ def main() -> int:
     return 0
 
 
-def check_pull_request(root: Path) -> list[str]:
-    """The faults of the licences, and a fault when licences.txt is not what text writes; nothing is written."""
-    problems = faults(root)
-    path = root / LIST
-    if not path.is_file() or path.read_text(encoding="utf-8") != text(root):
-        problems.append("licences.txt is not up to date: run python -m ops.access.licences")
-    return problems
-
-
 if __name__ == "__main__":
     raise SystemExit(main())

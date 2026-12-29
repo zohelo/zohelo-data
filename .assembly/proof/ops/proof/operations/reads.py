@@ -52,10 +52,7 @@ def nothing(steps: Iterable[tuple[str, dict[str, int], int]]) -> str:
     store = Memory()
     for step in steps:
         finish(store, *step)
-    try:
-        return f"a file with {sorted(store.json(MONTH))}"
-    except KeyError:
-        return "no file"
+    return f"a file with {sorted(store.json(MONTH))}" if MONTH in store.objects else "no file"
 
 
 def main() -> int:

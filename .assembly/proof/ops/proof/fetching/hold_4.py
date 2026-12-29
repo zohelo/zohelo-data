@@ -33,7 +33,7 @@ memory. What it relies on:
 from __future__ import annotations
 
 from ops.proof.cases import Cases
-from ops.proof.worlds.fetching_hold import DAYS, down, record, week_12
+from ops.proof.worlds.fetching_hold import step, week_12
 
 PROVES = ["ingestion/to_landing/patterns/steps.yaml", "ingestion/to_landing/patterns/hold.py"]
 
@@ -46,7 +46,8 @@ def main() -> int:
         "S-FETCH-041-5", "the days after", found=lambda: week_12("2027-04-04"), expected="alert text with 3 choices"
     )
     cases.same("S-FETCH-041-5", "week 11", found=lambda: week_12("2027-03-20"), expected="no alert")
-    [*down(*DAYS), record(DAYS[2], "ex_a", "")]
+    where = "daily, ingestion.to_landing.patterns.hold:main, 0 inputs needed"
+    cases.same("S-FETCH-041-5", "the step", found=step, expected=where)
     return cases.end()
 
 
