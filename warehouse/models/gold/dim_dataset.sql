@@ -1,14 +1,21 @@
 {# Catalogue: one row per dataset (a block a source publishes or the platform holds), from
-   gold.coverage. Block ids are normalised as in poc_dim_measure: DBW yearly files collapse to
-   their block, Eurostat ids are compared upper-case. Eurostat names come from
-   silver.eurostat_dataflows (name_en), since coverage has none. A name that is still empty or is a Landing file
-   name (<version>__<ingested>.<ext>, what coverage records for most single-file sources) becomes
-   '<source name_en> · <code>' from gold.source (#2512); any other name stays as published. #}
+   gold.coverage. Block ids are normalised as in poc_dim_measure and gold_gus_dbw_build: DBW files lose the
+   year inside their number and then the _<year> before _pl, so yearly files collapse to their block; Eurostat ids
+   are compared upper-case. A dataset that only gold.dim_measure names (no coverage of it) gets a row from there with
+   status 'not in coverage' and no files. Eurostat names come from silver.eurostat_dataflows (name_en), since coverage
+   has none. A name that is still empty or is a Landing file name (<version>__<ingested>.<ext>, what coverage records
+   for most single-file sources) becomes '<source name_en> · <code>' from gold.source (#2512); any other name stays as
+   published. #}
 with coverage as (
     select
         source,
         case
-            when source = 'gus_dbw' then regexp_replace(block_id, '(_[0-9]{4})?_pl$', '')
+            when source = 'gus_dbw'
+                then regexp_replace(
+                    regexp_replace(block_id, '^([0-9]+_[0-9]+_[0-9]+)_[0-9]{4}(_[0-9]{1,3})_pl$', '\1\2_pl'),
+                    '(_[0-9]{4})?_pl$',
+                    ''
+                )
             when source = 'eurostat' then upper(block_id)
             else block_id
         end as block_id,
@@ -46,6 +53,27 @@ datasets as (
         max(checked_at) as checked_at
     from coverage
     group by source, block_id
+    union all
+    select
+        m.source_system || ':' || m.block_id as dataset_key,
+        m.source_system as source_key,
+        m.block_id as code,
+        any_value(m.block_name) as name,
+        'not in coverage' as status,
+        null as published_version,
+        null as landed_version,
+        null as in_bronze,
+        null as silver_rows,
+        0 as files,
+        null as checked_at
+    from {{ ref('poc_dim_measure') }} as m
+    where
+        not exists (
+            select 1
+            from coverage as c
+            where c.source = m.source_system and c.block_id = m.block_id
+        )
+    group by m.source_system, m.block_id
 ),
 
 named as (
