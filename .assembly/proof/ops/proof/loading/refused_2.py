@@ -66,6 +66,12 @@ class States:
         return f'{state["source"]}: state "{state["state"]}", reason "{state["reason"]}", items: {items}'
 
 
+def after(states: States, body: bytes) -> str:
+    """The state in one line after this file of the item was loaded."""
+    states.bank(ITEM, body)
+    return states.words(BANK)
+
+
 def together(states: States) -> str:
     """Two sources load at the same time and each refuses a file."""
     from ingestion.to_landing.patterns import bulk_file
@@ -89,11 +95,12 @@ def main() -> int:
     with Store() as store:
         states = States(store)
         late = f'{BANK}: state "late", reason "newest file refused", items: {ITEM}'
-        cases.same("S-LOAD-018-3", "1 entry", found=lambda: states.words(BANK), expected=late)
+        refused = rates("1,00", unknown=' waluta="PLN"')
+        cases.same("S-LOAD-018-3", "1 entry", found=lambda: after(states, refused), expected=late)
         cases.same(
             "S-LOAD-018-3",
             "0 entries",
-            found=lambda: states.words(BANK),
+            found=lambda: after(states, rates("4,00")),
             expected=f'{BANK}: state "good", reason "", items: none',
         )
         cases.same(

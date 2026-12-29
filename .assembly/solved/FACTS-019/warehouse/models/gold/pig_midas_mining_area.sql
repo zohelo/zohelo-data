@@ -1,4 +1,8 @@
-{{ config(alias='dim_pig_midas_mining_area', pre_hook="install spatial; load spatial", meta={'table_type': 'source_dimension'}) }}
+{{ config(
+    alias='dim_pig_midas_mining_area',
+    pre_hook="install spatial; load spatial",
+    meta={'table_type': 'source_dimension'}
+) }}
 {# Gold entity table (register source, playbook section 7; #3533): one row per mining area contour (obszar górniczy)
    of PIG-PIB MIDAS (register PL-ENV-015) at the newest WFS download (silver.pig_midas_mining_areas is latest-only),
    current (layer mining_areas, status 'aktualny') and abolished (layer mining_areas_archival, status 'zniesiony',

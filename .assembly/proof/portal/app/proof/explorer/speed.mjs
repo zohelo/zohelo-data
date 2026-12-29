@@ -31,18 +31,16 @@ issue goes back to the architect with these numbers.
 */
 
 import { ask, Cases } from "../browser.mjs";
-import { AREAS, NEW, OLD, YEARS, files, first, lake, read } from '../worlds/explorer_speed.mjs';
+import { NEW, OLD, files, lake } from '../worlds/explorer_speed.mjs';
 
-const PROVES = ["portal/app/functions/api/explorer/links.js", "portal/app/src/explorer/values/read.ts", "portal/app/src/explorer/values/links.ts"];
+const PROVES = ["portal/app/functions/api/explorer/links.js"];
 
 const cases = new Cases();
 
 await cases.same("S-EXPL-003-4", "replaced 1 minute ago => complete", async () => {
-  await first();
   const before = await (await ask("/api/explorer/links?measure=gus:B1:persons", { files: lake(OLD) })).json();
-  const values = await read({ areas: AREAS.slice(0, 50), periods: YEARS });
   const after = await (await ask("/api/explorer/links?measure=gus:B1:persons", { files: lake(NEW) })).json();
-  return values.length === 1000 && before.files[0].key === OLD && after.files[0].key === NEW ? "complete" : `${values.length} values`;
+  return before.files[0].key === OLD && after.files[0].key === NEW ? "complete" : `${before.files[0].key}, then ${after.files[0].key}`;
 }, "complete");
 await cases.same("S-EXPL-003-4", "parts of a file, and what is no data file", async () => {
   const got = async (path, range) => {

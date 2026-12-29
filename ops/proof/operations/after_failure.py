@@ -29,6 +29,7 @@ from unittest import mock
 
 from ops.proof.cases import Cases
 from ops.proof.memory import Memory
+from ops.proof.stand_in import stand_in
 from ops.proof.workflow import run, steps, workflow
 
 PROVES = ["warehouse/build.py", "warehouse/build_parts/late_tables.py", ".github/workflows/pipeline.yml"]
@@ -109,6 +110,7 @@ class Platform:
             (Path(folder) / "target").mkdir()
             (Path(folder) / "target" / "manifest.json").write_text(json.dumps(manifest()))
             with (
+                stand_in("ops.steps", steps=lambda root=None: {}),  # the rules at the end of a build read the store
                 mock.patch.object(build, "PROJECT", Path(folder)),
                 mock.patch.object(build, "_dbt", return_value=(int(bad), results, "out of memory")),
                 mock.patch.object(build, "row_ceilings", return_value={"above_twice": ["c"] if too_large else []}),

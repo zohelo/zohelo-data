@@ -41,6 +41,8 @@ from pyiceberg.types import (
 )
 import requests
 
+from ingestion.common import refused
+
 SHA_RE = re.compile(r"^[0-9a-f]{64}$")
 RETRY_DELAYS = (2, 5, 10, 20, 40)
 TYPES = {
@@ -372,6 +374,12 @@ def download(client, bucket: str, source: str, key: str, raw_sha256: str, size: 
 
 
 def commit(cat, table_id: tuple[str, str], uris: list[str], stats_columns: list[str], operation: str) -> None:
+    """Register the files, then take away the open refusals of the items they hold."""
+    _register(cat, table_id, uris, stats_columns, operation)
+    clear_refused(table_id, uris)
+
+
+def _register(cat: Any, table_id: tuple[str, str], uris: list[str], stats_columns: list[str], operation: str) -> None:
     """Register the files; a lost commit response is re-checked, never blindly resent."""
     stats = {f"write.metadata.metrics.column.{c}": "full" for c in stats_columns}
     for attempt in range(len(RETRY_DELAYS) + 1):
@@ -396,6 +404,31 @@ def commit(cat, table_id: tuple[str, str], uris: list[str], stats_columns: list[
             time.sleep(RETRY_DELAYS[attempt])
 
 
+def source_of(table_id: tuple[str, str]) -> str | None:
+    """The source whose Bronze or rejected-files table is table_id, None for any other table."""
+    for source, (tables, rejections) in SOURCE_TABLES.items():
+        if table_id in tables or table_id in rejections:
+            return source
+    return None
+
+
+def refusal_entry(row: dict[str, Any], entity_column: str) -> dict[str, str]:
+    """The state entry (item, file, reason, date) of one refused file, from its rejected-files row."""
+    return {
+        "item": str(row[entity_column] or ""),
+        "file": row.get("landing_key") or "",
+        "reason": row.get("error") or "",
+        "date": row["recorded_at"].astimezone(UTC).date().isoformat(),
+    }
+
+
+def clear_refused(table_id: tuple[str, str], uris: list[str]) -> None:
+    """Take away the open refusals of the items (folders) whose Bronze files have just been registered."""
+    source = source_of(table_id)
+    if source is not None and uris:
+        refused.clear(source, {Path(uri).parent.name for uri in uris})
+
+
 def record_rejections(
     cat, table_id: tuple[str, str], rejected: list[dict[str, Any]], entity_column: str = "entity"
 ) -> None:
@@ -413,6 +446,9 @@ def record_rejections(
     ]
     schema = rejected_schema(entity_column)
     rejected_table(cat, table_id, entity_column).append(pa.Table.from_pylist(rows, schema=schema.as_arrow()))
+    source = source_of(table_id)
+    if source is not None:
+        refused.add(source, [refusal_entry(row, entity_column) for row in rows])
 
 
 def source_tables() -> dict[str, tuple[list[tuple[str, str]], list[tuple[str, str]]]]:

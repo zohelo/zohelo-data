@@ -81,12 +81,12 @@ def loaded(change: Callable[[list[str]], list[str]]) -> dict[str, str]:
 
 
 def three(change: Callable[[list[str]], list[str]], expected: Callable[[list[str]], str]) -> str:
-    """In how many of the three programs the message holds the words."""
-    good = 0
-    for source, end in loaded(change).items():
+    """In how many of the programs of FILES the message holds the words."""
+    good, ends = 0, loaded(change)
+    for source, end in ends.items():
         header = importlib.import_module(f"ingestion.to_bronze.{source}.load").HEADER
         good += expected(list(header.values() if isinstance(header, dict) else header)) in end
-    return f"{good} of 3 programs"
+    return f"{good} of {len(ends)} programs"
 
 
 def main() -> int:
