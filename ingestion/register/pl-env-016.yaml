@@ -3,6 +3,8 @@ name: Mapa Hydrogeologiczna Polski (MHP) data
 short_name: PIG-PIB hydrogeological map
 provider: PIG-PIB / Państwowa Służba Hydrogeologiczna
 status: parked
+waits_for: permission
+since: 2026-11-30
 family: G
 kpi: false
 geography: Poland

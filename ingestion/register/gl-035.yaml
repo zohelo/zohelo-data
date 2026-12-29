@@ -4,6 +4,8 @@ short_name: IRENASTAT
 source_system: irena_stat
 provider: International Renewable Energy Agency
 status: approved
+waits_for: permission
+since: 2026-12-22
 family: G
 kpi: true
 geography: worldwide

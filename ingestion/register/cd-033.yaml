@@ -3,6 +3,8 @@ name: Dane Otodom dashboards and reports
 short_name: Otodom reports
 provider: Otodom / OLX Group
 status: parked
+waits_for: permission
+since: 2026-11-30
 family: J
 kpi: false
 geography: Poland
