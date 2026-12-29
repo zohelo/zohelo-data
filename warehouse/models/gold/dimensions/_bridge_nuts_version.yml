@@ -1,0 +1,37 @@
+version: 2
+
+models:
+  - name: bridge_nuts_version
+    description: >
+      Which Polish NUTS region of one version became which in the next: 2021 to 2024, and 2024 to 2027. A region
+      that keeps its borders has one row "same area". A region split in 2027 has one row "part of" for each of the
+      new regions that name it.
+    config:
+      meta:
+        table_type: bridge
+        rows_at_most: 500
+    columns:
+      - name: from_version
+        description: The version the region belongs to, 2021 or 2024.
+        tests:
+          - not_null
+      - name: from_code
+        description: The NUTS code of the region in the version from_version.
+        tests:
+          - not_null
+      - name: to_version
+        description: The next version, 2024 or 2027.
+        tests:
+          - not_null
+      - name: to_code
+        description: The NUTS code of the region in the version to_version.
+        tests:
+          - not_null
+      - name: match_kind
+        description: '"same area" when the region keeps its borders, "part of" when the new region is a part of from_code.'
+        tests:
+          - not_null
+      - name: from_key
+        description: The geography_key of the region in the version from_version.
+      - name: to_key
+        description: The geography_key of the region in the version to_version.
