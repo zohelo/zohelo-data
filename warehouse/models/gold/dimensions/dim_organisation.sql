@@ -314,17 +314,28 @@ new_flags as (
     left join gleif_known as g on n.lei = g.lei
 ),
 
-orgs as (
+added_numbers as (
     select
         organisation_key,
-        name,
-        krs,
-        regon,
-        nip,
-        lei,
-        country,
+        max(krs) as krs,
+        max(regon) as regon,
+        max(nip) as nip
+    from radon_claims
+    group by organisation_key
+),
+
+orgs as (
+    select
+        k.organisation_key,
+        k.name,
+        coalesce(k.krs, a.krs) as krs,
+        coalesce(k.regon, a.regon) as regon,
+        coalesce(k.nip, a.nip) as nip,
+        k.lei,
+        k.country,
         false as is_inferred
-    from keyed
+    from keyed as k
+    left join added_numbers as a on k.organisation_key = a.organisation_key
     union all
     select
         organisation_key,
@@ -400,6 +411,7 @@ other_parts as (
     inner join orgs as g on o.organisation_key = g.organisation_key
     where
         o.source_rank <= 4
+        and o.is_newest
         and lower(regexp_replace(trim(o.name), '\s+', ' ', 'g'))
         <> lower(regexp_replace(trim(g.name), '\s+', ' ', 'g'))
 ),
