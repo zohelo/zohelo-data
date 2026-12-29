@@ -12277,7 +12277,7 @@
    "ticket_id": "KITS-001",
    "title": "First published values are kept from now on (1 of 2)",
    "release": 1,
-   "objective": "For the main series every value we load is kept with the date we first saw it and the date it was replaced.\n\nThis is part 1 of 2. It changes only warehouse/first_values/keep.py, warehouse/first_values/steps.yaml. KITS-013 follows. Only what the check of this issue asks for belongs to it.",
+   "objective": "For the main series every value we load is kept with the date we first saw it and the date it was replaced.\n\nThis is part 1 of 2. It changes only warehouse/first_values/keep.py, warehouse/first_values/steps.yaml, warehouse/first_values/series.yaml. KITS-013 follows. Only what the check of this issue asks for belongs to it.",
    "module": "Research kit",
    "feature": "First published values",
    "requirements": [
@@ -12291,11 +12291,13 @@
    "target_files": [
     "warehouse/first_values/keep.py",
     "warehouse/first_values/steps.yaml",
+    "warehouse/first_values/series.yaml",
     "ops/proof/kit/first_values.py"
    ],
    "new_files": [
     "warehouse/first_values/keep.py",
     "warehouse/first_values/steps.yaml",
+    "warehouse/first_values/series.yaml",
     "ops/proof/kit/first_values.py"
    ],
    "read": [
@@ -12356,7 +12358,7 @@
    "ticket_id": "KITS-013",
    "title": "First published values are kept from now on (2 of 2)",
    "release": 1,
-   "objective": "For the main series every value we load is kept with the date we first saw it and the date it was replaced.\n\nThis is part 2 of 2. It changes only warehouse/first_values/keep.py, warehouse/first_values/series.yaml. KITS-001 did warehouse/first_values/keep.py, warehouse/first_values/steps.yaml. Only what the check of this issue asks for belongs to it.",
+   "objective": "For the main series every value we load is kept with the date we first saw it and the date it was replaced.\n\nThis is part 2 of 2. It changes only warehouse/first_values/keep.py. KITS-001 did warehouse/first_values/keep.py, warehouse/first_values/steps.yaml, warehouse/first_values/series.yaml. Only what the check of this issue asks for belongs to it.",
    "module": "Research kit",
    "feature": "First published values",
    "requirements": [
@@ -12370,16 +12372,15 @@
    ],
    "target_files": [
     "warehouse/first_values/keep.py",
-    "warehouse/first_values/series.yaml",
     "ops/proof/kit/first_values_2.py"
    ],
    "new_files": [
-    "warehouse/first_values/series.yaml",
     "ops/proof/kit/first_values_2.py"
    ],
    "read": [
     "warehouse/observations_parts/work.py",
-    "warehouse/first_values/steps.yaml"
+    "warehouse/first_values/steps.yaml",
+    "warehouse/first_values/series.yaml"
    ],
    "uses": [
     "tool: python",
@@ -17706,7 +17707,7 @@
    "ticket_id": "QUAL-006",
    "title": "Compare with the publisher (1 of 4)",
    "release": 2,
-   "objective": "The newest value of a KPI and two older ones are read again from the publisher by a way that does not use our tables, and compared. Nobody is asked to look: a KPI whose publisher offers no second way may be published, and the list names it as not compared.\n\nThis is part 1 of 4. It changes only warehouse/quality/publisher_check.py. QUAL-018 follows; QUAL-019 follows; QUAL-020 follows. Only what the check of this issue asks for belongs to it.",
+   "objective": "The newest value of a KPI and two older ones are read again from the publisher by a way that does not use our tables, and compared. Nobody is asked to look: a KPI whose publisher offers no second way may be published, and the list names it as not compared.\n\nThis is part 1 of 4. It changes only warehouse/quality/publisher_check.py, warehouse/quality/publisher_check.yaml. QUAL-018 follows; QUAL-019 follows; QUAL-020 follows. Only what the check of this issue asks for belongs to it.",
    "module": "Data quality",
    "feature": "Comparison with the publisher",
    "requirements": [
@@ -17718,10 +17719,12 @@
    ],
    "target_files": [
     "warehouse/quality/publisher_check.py",
+    "warehouse/quality/publisher_check.yaml",
     "ops/proof/quality/publisher_check.py"
    ],
    "new_files": [
     "warehouse/quality/publisher_check.py",
+    "warehouse/quality/publisher_check.yaml",
     "ops/proof/quality/publisher_check.py"
    ],
    "read": [
@@ -17783,7 +17786,7 @@
    "ticket_id": "QUAL-018",
    "title": "Compare with the publisher (2 of 4)",
    "release": 2,
-   "objective": "The newest value of a KPI and two older ones are read again from the publisher by a way that does not use our tables, and compared. Nobody is asked to look: a KPI whose publisher offers no second way may be published, and the list names it as not compared.\n\nThis is part 2 of 4. It changes only warehouse/quality/publisher_check.py. QUAL-006 did warehouse/quality/publisher_check.py; QUAL-019 follows; QUAL-020 follows. Only what the check of this issue asks for belongs to it.",
+   "objective": "The newest value of a KPI and two older ones are read again from the publisher by a way that does not use our tables, and compared. Nobody is asked to look: a KPI whose publisher offers no second way may be published, and the list names it as not compared.\n\nThis is part 2 of 4. It changes only warehouse/quality/publisher_check.py. QUAL-006 did warehouse/quality/publisher_check.py, warehouse/quality/publisher_check.yaml; QUAL-019 follows; QUAL-020 follows. Only what the check of this issue asks for belongs to it.",
    "module": "Data quality",
    "feature": "Comparison with the publisher",
    "requirements": [
@@ -17838,7 +17841,7 @@
    "ticket_id": "QUAL-019",
    "title": "Compare with the publisher (3 of 4)",
    "release": 2,
-   "objective": "The newest value of a KPI and two older ones are read again from the publisher by a way that does not use our tables, and compared. Nobody is asked to look: a KPI whose publisher offers no second way may be published, and the list names it as not compared.\n\nThis is part 3 of 4. It changes only warehouse/quality/publisher_check.py, warehouse/quality/steps.yaml. QUAL-006 did warehouse/quality/publisher_check.py; QUAL-018 did warehouse/quality/publisher_check.py; QUAL-020 follows. Only what the check of this issue asks for belongs to it.",
+   "objective": "The newest value of a KPI and two older ones are read again from the publisher by a way that does not use our tables, and compared. Nobody is asked to look: a KPI whose publisher offers no second way may be published, and the list names it as not compared.\n\nThis is part 3 of 4. It changes only warehouse/quality/publisher_check.py, warehouse/quality/steps.yaml. QUAL-006 did warehouse/quality/publisher_check.py, warehouse/quality/publisher_check.yaml; QUAL-018 did warehouse/quality/publisher_check.py; QUAL-020 follows. Only what the check of this issue asks for belongs to it.",
    "module": "Data quality",
    "feature": "Comparison with the publisher",
    "requirements": [
@@ -17905,7 +17908,7 @@
    "ticket_id": "QUAL-020",
    "title": "Compare with the publisher (4 of 4)",
    "release": 2,
-   "objective": "The newest value of a KPI and two older ones are read again from the publisher by a way that does not use our tables, and compared. Nobody is asked to look: a KPI whose publisher offers no second way may be published, and the list names it as not compared.\n\nThis is part 4 of 4. It changes only warehouse/quality/publisher_check.py, warehouse/quality/publisher_check.yaml. QUAL-006 did warehouse/quality/publisher_check.py; QUAL-018 did warehouse/quality/publisher_check.py; QUAL-019 did warehouse/quality/publisher_check.py, warehouse/quality/steps.yaml. Only what the check of this issue asks for belongs to it.",
+   "objective": "The newest value of a KPI and two older ones are read again from the publisher by a way that does not use our tables, and compared. Nobody is asked to look: a KPI whose publisher offers no second way may be published, and the list names it as not compared.\n\nThis is part 4 of 4. It changes only warehouse/quality/publisher_check.py. QUAL-006 did warehouse/quality/publisher_check.py, warehouse/quality/publisher_check.yaml; QUAL-018 did warehouse/quality/publisher_check.py; QUAL-019 did warehouse/quality/publisher_check.py, warehouse/quality/steps.yaml. Only what the check of this issue asks for belongs to it.",
    "module": "Data quality",
    "feature": "Comparison with the publisher",
    "requirements": [
@@ -17921,18 +17924,17 @@
    ],
    "target_files": [
     "warehouse/quality/publisher_check.py",
-    "warehouse/quality/publisher_check.yaml",
     "ops/proof/quality/publisher_check_4.py"
    ],
    "new_files": [
-    "warehouse/quality/publisher_check.yaml",
     "ops/proof/quality/publisher_check_4.py"
    ],
    "read": [
     "ingestion/to_landing/patterns/http.py",
     "ops/proof/worlds/quality_publisher_check.py",
     "warehouse/quality/steps.yaml",
-    "warehouse/seed_rows.py"
+    "warehouse/seed_rows.py",
+    "warehouse/quality/publisher_check.yaml"
    ],
    "uses": [
     "tool: python",
@@ -19878,7 +19880,7 @@
    "ticket_id": "KPI-013",
    "title": "A script decides what is published (1 of 3)",
    "release": 2,
-   "objective": "A KPI is published when it meets eight conditions: definitions, unit, subject, series, possible range, settled terms, a good comparison with the publisher, and not held back. The owner can hold one back with a reason in held_back.yaml. Nobody is asked before the switch: the first run writes the list of what would change and a notice, and the next run on a later day switches it.\n\nThis is part 1 of 3. It changes only warehouse/kpi_rules/status.py, warehouse/kpi_rules/steps.yaml. KPI-024 follows; KPI-025 follows. Only what the check of this issue asks for belongs to it.",
+   "objective": "A KPI is published when it meets eight conditions: definitions, unit, subject, series, possible range, settled terms, a good comparison with the publisher, and not held back. The owner can hold one back with a reason in held_back.yaml. Nobody is asked before the switch: the first run writes the list of what would change and a notice, and the next run on a later day switches it.\n\nThis is part 1 of 3. It changes only warehouse/kpi_rules/status.py, warehouse/kpi_rules/steps.yaml, warehouse/kpi_rules/held_back.yaml. KPI-024 follows; KPI-025 follows. Only what the check of this issue asks for belongs to it.",
    "module": "Measures and KPIs",
    "feature": "Status by rule",
    "requirements": [
@@ -19893,11 +19895,13 @@
    "target_files": [
     "warehouse/kpi_rules/status.py",
     "warehouse/kpi_rules/steps.yaml",
+    "warehouse/kpi_rules/held_back.yaml",
     "ops/proof/kpis/status.py"
    ],
    "new_files": [
     "warehouse/kpi_rules/status.py",
     "warehouse/kpi_rules/steps.yaml",
+    "warehouse/kpi_rules/held_back.yaml",
     "ops/proof/kpis/status.py"
    ],
    "read": [
@@ -19946,7 +19950,7 @@
    "ticket_id": "KPI-024",
    "title": "A script decides what is published (2 of 3)",
    "release": 2,
-   "objective": "A KPI is published when it meets eight conditions: definitions, unit, subject, series, possible range, settled terms, a good comparison with the publisher, and not held back. The owner can hold one back with a reason in held_back.yaml. Nobody is asked before the switch: the first run writes the list of what would change and a notice, and the next run on a later day switches it.\n\nThis is part 2 of 3. It changes only warehouse/kpi_rules/status.py. KPI-013 did warehouse/kpi_rules/status.py, warehouse/kpi_rules/steps.yaml; KPI-025 follows. Only what the check of this issue asks for belongs to it.",
+   "objective": "A KPI is published when it meets eight conditions: definitions, unit, subject, series, possible range, settled terms, a good comparison with the publisher, and not held back. The owner can hold one back with a reason in held_back.yaml. Nobody is asked before the switch: the first run writes the list of what would change and a notice, and the next run on a later day switches it.\n\nThis is part 2 of 3. It changes only warehouse/kpi_rules/status.py. KPI-013 did warehouse/kpi_rules/status.py, warehouse/kpi_rules/steps.yaml, warehouse/kpi_rules/held_back.yaml; KPI-025 follows. Only what the check of this issue asks for belongs to it.",
    "module": "Measures and KPIs",
    "feature": "Status by rule",
    "requirements": [
@@ -20011,7 +20015,7 @@
    "ticket_id": "KPI-025",
    "title": "A script decides what is published (3 of 3)",
    "release": 2,
-   "objective": "A KPI is published when it meets eight conditions: definitions, unit, subject, series, possible range, settled terms, a good comparison with the publisher, and not held back. The owner can hold one back with a reason in held_back.yaml. Nobody is asked before the switch: the first run writes the list of what would change and a notice, and the next run on a later day switches it.\n\nThis is part 3 of 3. It changes only warehouse/kpi_rules/status.py, warehouse/kpi_rules/held_back.yaml. KPI-013 did warehouse/kpi_rules/status.py, warehouse/kpi_rules/steps.yaml; KPI-024 did warehouse/kpi_rules/status.py. Only what the check of this issue asks for belongs to it.",
+   "objective": "A KPI is published when it meets eight conditions: definitions, unit, subject, series, possible range, settled terms, a good comparison with the publisher, and not held back. The owner can hold one back with a reason in held_back.yaml. Nobody is asked before the switch: the first run writes the list of what would change and a notice, and the next run on a later day switches it.\n\nThis is part 3 of 3. It changes only warehouse/kpi_rules/status.py. KPI-013 did warehouse/kpi_rules/status.py, warehouse/kpi_rules/steps.yaml, warehouse/kpi_rules/held_back.yaml; KPI-024 did warehouse/kpi_rules/status.py. Only what the check of this issue asks for belongs to it.",
    "module": "Measures and KPIs",
    "feature": "Status by rule",
    "requirements": [
@@ -20027,11 +20031,9 @@
    ],
    "target_files": [
     "warehouse/kpi_rules/status.py",
-    "warehouse/kpi_rules/held_back.yaml",
     "ops/proof/kpis/status_3.py"
    ],
    "new_files": [
-    "warehouse/kpi_rules/held_back.yaml",
     "ops/proof/kpis/status_3.py"
    ],
    "read": [
@@ -20039,7 +20041,8 @@
     "warehouse/kpi_rules/calculated.py",
     "warehouse/kpi_rules/steps.yaml",
     "ops/proof/worlds/kpis_status.py",
-    "ops/proof/step_line.py"
+    "ops/proof/step_line.py",
+    "warehouse/kpi_rules/held_back.yaml"
    ],
    "uses": [
     "tool: python",
@@ -32170,7 +32173,7 @@
    "ticket_id": "DIM-015",
    "title": "One list of organisations: schools, universities, banks, issuers (1 of 2)",
    "release": 5,
-   "objective": "Schools, universities, supervised institutions and issuers of reports join the list, with their role. It is built from the clean tables that the old tables read, never from the old tables, because those are removed later.\n\nThis is part 1 of 2. It changes only warehouse/models/gold/dimensions/dim_organisation.sql. DIM-038 follows. Only what the check of this issue asks for belongs to it.",
+   "objective": "Schools, universities, supervised institutions and issuers of reports join the list, with their role. It is built from the clean tables that the old tables read, never from the old tables, because those are removed later.\n\nThis is part 1 of 2. It changes only warehouse/models/gold/dimensions/dim_organisation.sql, warehouse/dimension_rules/roles.csv. DIM-038 follows. Only what the check of this issue asks for belongs to it.",
    "module": "Shared dimensions",
    "feature": "Organisations",
    "requirements": [
@@ -32181,9 +32184,11 @@
    ],
    "target_files": [
     "warehouse/models/gold/dimensions/dim_organisation.sql",
+    "warehouse/dimension_rules/roles.csv",
     "ops/proof/dimensions/roles.py"
    ],
    "new_files": [
+    "warehouse/dimension_rules/roles.csv",
     "ops/proof/dimensions/roles.py"
    ],
    "read": [
@@ -32224,7 +32229,7 @@
    "ticket_id": "DIM-038",
    "title": "One list of organisations: schools, universities, banks, issuers (2 of 2)",
    "release": 5,
-   "objective": "Schools, universities, supervised institutions and issuers of reports join the list, with their role. It is built from the clean tables that the old tables read, never from the old tables, because those are removed later.\n\nThis is part 2 of 2. It changes only warehouse/models/gold/dimensions/dim_organisation.sql, warehouse/dimension_rules/roles.csv. DIM-015 did warehouse/models/gold/dimensions/dim_organisation.sql. Only what the check of this issue asks for belongs to it.",
+   "objective": "Schools, universities, supervised institutions and issuers of reports join the list, with their role. It is built from the clean tables that the old tables read, never from the old tables, because those are removed later.\n\nThis is part 2 of 2. It changes only warehouse/models/gold/dimensions/dim_organisation.sql. DIM-015 did warehouse/models/gold/dimensions/dim_organisation.sql, warehouse/dimension_rules/roles.csv. Only what the check of this issue asks for belongs to it.",
    "module": "Shared dimensions",
    "feature": "Organisations",
    "requirements": [
@@ -32236,11 +32241,9 @@
    ],
    "target_files": [
     "warehouse/models/gold/dimensions/dim_organisation.sql",
-    "warehouse/dimension_rules/roles.csv",
     "ops/proof/dimensions/roles_2.py"
    ],
    "new_files": [
-    "warehouse/dimension_rules/roles.csv",
     "ops/proof/dimensions/roles_2.py"
    ],
    "read": [
@@ -32250,7 +32253,8 @@
     "warehouse/models/gold/esef_issuer.sql",
     "warehouse/models/gold/institution_openalex.sql",
     "ops/proof/worlds/dimensions_roles.py",
-    "ops/proof/organisations.py"
+    "ops/proof/organisations.py",
+    "warehouse/dimension_rules/roles.csv"
    ],
    "uses": [
     "tool: python",
@@ -32924,7 +32928,7 @@
    "ticket_id": "DIM-013",
    "title": "Exact or only similar (1 of 2)",
    "release": 5,
-   "objective": "A table says which code of one list equals which code of another and how: the same, wider, narrower or partly. Only \"the same\" is used in calculations. The rules of match_kind.py stand in its function check_pull_request, which ops/runs/find_rules.py starts in every check of a pull request.\n\nThis is part 1 of 2. It changes only warehouse/models/gold/dimensions/bridge_classification_match.sql, warehouse/models/gold/dimensions/_bridge_classification_match.yml. DIM-042 follows. Only what the check of this issue asks for belongs to it.",
+   "objective": "A table says which code of one list equals which code of another and how: the same, wider, narrower or partly. Only \"the same\" is used in calculations. The rules of match_kind.py stand in its function check_pull_request, which ops/runs/find_rules.py starts in every check of a pull request.\n\nThis is part 1 of 2. It changes only warehouse/models/gold/dimensions/bridge_classification_match.sql, warehouse/models/gold/dimensions/_bridge_classification_match.yml, warehouse/dimension_lists/classification_match.csv. DIM-042 follows. Only what the check of this issue asks for belongs to it.",
    "module": "Shared dimensions",
    "feature": "Classifications",
    "requirements": [
@@ -32941,11 +32945,13 @@
    "target_files": [
     "warehouse/models/gold/dimensions/bridge_classification_match.sql",
     "warehouse/models/gold/dimensions/_bridge_classification_match.yml",
+    "warehouse/dimension_lists/classification_match.csv",
     "ops/proof/dimensions/match_kind.py"
    ],
    "new_files": [
     "warehouse/models/gold/dimensions/bridge_classification_match.sql",
     "warehouse/models/gold/dimensions/_bridge_classification_match.yml",
+    "warehouse/dimension_lists/classification_match.csv",
     "ops/proof/dimensions/match_kind.py"
    ],
    "read": [
@@ -32993,7 +32999,7 @@
    "ticket_id": "DIM-042",
    "title": "Exact or only similar (2 of 2)",
    "release": 5,
-   "objective": "A table says which code of one list equals which code of another and how: the same, wider, narrower or partly. Only \"the same\" is used in calculations. The rules of match_kind.py stand in its function check_pull_request, which ops/runs/find_rules.py starts in every check of a pull request.\n\nThis is part 2 of 2. It changes only warehouse/dimension_rules/match_kind.py, warehouse/dimension_lists/classification_match.csv. DIM-013 does another part. Only what the check of this issue asks for belongs to it.",
+   "objective": "A table says which code of one list equals which code of another and how: the same, wider, narrower or partly. Only \"the same\" is used in calculations. The rules of match_kind.py stand in its function check_pull_request, which ops/runs/find_rules.py starts in every check of a pull request.\n\nThis is part 2 of 2. It changes only warehouse/dimension_rules/match_kind.py. DIM-013 does another part. Only what the check of this issue asks for belongs to it.",
    "module": "Shared dimensions",
    "feature": "Classifications",
    "requirements": [
@@ -33005,21 +33011,21 @@
     "OPER-032",
     "FACTS-024",
     "OPER-036",
-    "OPER-037"
+    "OPER-037",
+    "DIM-013"
    ],
    "target_files": [
     "warehouse/dimension_rules/match_kind.py",
-    "warehouse/dimension_lists/classification_match.csv",
     "ops/proof/dimensions/match_kind_2.py"
    ],
    "new_files": [
     "warehouse/dimension_rules/match_kind.py",
-    "warehouse/dimension_lists/classification_match.csv",
     "ops/proof/dimensions/match_kind_2.py"
    ],
    "read": [
     "ops/runs/find_rules.py",
-    "ops/proof/worlds/dimensions_match_kind.py"
+    "ops/proof/worlds/dimensions_match_kind.py",
+    "warehouse/dimension_lists/classification_match.csv"
    ],
    "uses": [
     "tool: python",
@@ -35720,7 +35726,7 @@
    "ticket_id": "OPER-029",
    "title": "If the product ends (1 of 2)",
    "release": 5,
-   "objective": "A written step list says how to take out all tables and original files in open formats, how to stop every scheduled run and how to end the paid service.\n\nThis is part 1 of 2. It changes only ops/runs/take_out.py. OPER-073 follows. Only what the check of this issue asks for belongs to it.",
+   "objective": "A written step list says how to take out all tables and original files in open formats, how to stop every scheduled run and how to end the paid service.\n\nThis is part 1 of 2. It changes only ops/runs/take_out.py, docs/end-of-product.md. OPER-073 follows. Only what the check of this issue asks for belongs to it.",
    "module": "Operations",
    "feature": "Repair from original files",
    "requirements": [
@@ -35729,10 +35735,12 @@
    "depends_on": [],
    "target_files": [
     "ops/runs/take_out.py",
+    "docs/end-of-product.md",
     "ops/proof/operations/take_out.py"
    ],
    "new_files": [
     "ops/runs/take_out.py",
+    "docs/end-of-product.md",
     "ops/proof/operations/take_out.py"
    ],
    "read": [
@@ -35780,7 +35788,7 @@
    "ticket_id": "OPER-073",
    "title": "If the product ends (2 of 2)",
    "release": 5,
-   "objective": "A written step list says how to take out all tables and original files in open formats, how to stop every scheduled run and how to end the paid service.\n\nThis is part 2 of 2. It changes only ops/runs/take_out.py, docs/end-of-product.md. OPER-029 did ops/runs/take_out.py. Only what the check of this issue asks for belongs to it.",
+   "objective": "A written step list says how to take out all tables and original files in open formats, how to stop every scheduled run and how to end the paid service.\n\nThis is part 2 of 2. It changes only ops/runs/take_out.py. OPER-029 did ops/runs/take_out.py, docs/end-of-product.md. Only what the check of this issue asks for belongs to it.",
    "module": "Operations",
    "feature": "Repair from original files",
    "requirements": [
@@ -35791,11 +35799,9 @@
    ],
    "target_files": [
     "ops/runs/take_out.py",
-    "docs/end-of-product.md",
     "ops/proof/operations/take_out_2.py"
    ],
    "new_files": [
-    "docs/end-of-product.md",
     "ops/proof/operations/take_out_2.py"
    ],
    "read": [
@@ -37120,7 +37126,7 @@
    "ticket_id": "PUBL-014",
    "title": "Datasets for other people (1 of 3)",
    "release": 5,
-   "objective": "Datasets the owner has chosen are offered as a table file with a description file beside it. Its step stands in warehouse/publish_parts/steps.yaml with \"after: gold.publish\", before the line of set.py. describe.py asks ops/access/same_terms.py before a file is written.\n\nThis is part 1 of 3. It changes only warehouse/publish_parts/datasets.py. PUBL-041 follows; PUBL-042 follows. Only what the check of this issue asks for belongs to it.",
+   "objective": "Datasets the owner has chosen are offered as a table file with a description file beside it. Its step stands in warehouse/publish_parts/steps.yaml with \"after: gold.publish\", before the line of set.py. describe.py asks ops/access/same_terms.py before a file is written.\n\nThis is part 1 of 3. It changes only warehouse/publish_parts/datasets.py, warehouse/published/datasets.yaml. PUBL-041 follows; PUBL-042 follows. Only what the check of this issue asks for belongs to it.",
    "module": "Published data and access",
    "feature": "Datasets for other people",
    "requirements": [
@@ -37134,10 +37140,12 @@
    ],
    "target_files": [
     "warehouse/publish_parts/datasets.py",
+    "warehouse/published/datasets.yaml",
     "ops/proof/published/datasets.py"
    ],
    "new_files": [
     "warehouse/publish_parts/datasets.py",
+    "warehouse/published/datasets.yaml",
     "ops/proof/published/datasets.py"
    ],
    "read": [
@@ -37189,7 +37197,7 @@
    "ticket_id": "PUBL-041",
    "title": "Datasets for other people (2 of 3)",
    "release": 5,
-   "objective": "Datasets the owner has chosen are offered as a table file with a description file beside it. Its step stands in warehouse/publish_parts/steps.yaml with \"after: gold.publish\", before the line of set.py. describe.py asks ops/access/same_terms.py before a file is written.\n\nThis is part 2 of 3. It changes only warehouse/publish_parts/datasets.py, warehouse/publish_parts/describe.py. PUBL-014 did warehouse/publish_parts/datasets.py; PUBL-042 follows. Only what the check of this issue asks for belongs to it.",
+   "objective": "Datasets the owner has chosen are offered as a table file with a description file beside it. Its step stands in warehouse/publish_parts/steps.yaml with \"after: gold.publish\", before the line of set.py. describe.py asks ops/access/same_terms.py before a file is written.\n\nThis is part 2 of 3. It changes only warehouse/publish_parts/datasets.py, warehouse/publish_parts/describe.py. PUBL-014 did warehouse/publish_parts/datasets.py, warehouse/published/datasets.yaml; PUBL-042 follows. Only what the check of this issue asks for belongs to it.",
    "module": "Published data and access",
    "feature": "Datasets for other people",
    "requirements": [
@@ -37246,7 +37254,7 @@
    "ticket_id": "PUBL-042",
    "title": "Datasets for other people (3 of 3)",
    "release": 5,
-   "objective": "Datasets the owner has chosen are offered as a table file with a description file beside it. Its step stands in warehouse/publish_parts/steps.yaml with \"after: gold.publish\", before the line of set.py. describe.py asks ops/access/same_terms.py before a file is written.\n\nThis is part 3 of 3. It changes only warehouse/publish_parts/datasets.py, warehouse/publish_parts/steps.yaml, warehouse/published/datasets.yaml. PUBL-014 did warehouse/publish_parts/datasets.py; PUBL-041 did warehouse/publish_parts/datasets.py, warehouse/publish_parts/describe.py. Only what the check of this issue asks for belongs to it.",
+   "objective": "Datasets the owner has chosen are offered as a table file with a description file beside it. Its step stands in warehouse/publish_parts/steps.yaml with \"after: gold.publish\", before the line of set.py. describe.py asks ops/access/same_terms.py before a file is written.\n\nThis is part 3 of 3. It changes only warehouse/publish_parts/datasets.py, warehouse/publish_parts/steps.yaml. PUBL-014 did warehouse/publish_parts/datasets.py, warehouse/published/datasets.yaml; PUBL-041 did warehouse/publish_parts/datasets.py, warehouse/publish_parts/describe.py. Only what the check of this issue asks for belongs to it.",
    "module": "Published data and access",
    "feature": "Datasets for other people",
    "requirements": [
@@ -37261,11 +37269,9 @@
    "target_files": [
     "warehouse/publish_parts/datasets.py",
     "warehouse/publish_parts/steps.yaml",
-    "warehouse/published/datasets.yaml",
     "ops/proof/published/datasets_3.py"
    ],
    "new_files": [
-    "warehouse/published/datasets.yaml",
     "ops/proof/published/datasets_3.py"
    ],
    "read": [
@@ -37274,7 +37280,8 @@
     "ops/proof/worlds/published_datasets.py",
     "ops/proof/parts.py",
     "warehouse/kpi.py",
-    "ops/proof/publishing.py"
+    "ops/proof/publishing.py",
+    "warehouse/published/datasets.yaml"
    ],
    "uses": [
     "tool: python",
@@ -37479,7 +37486,7 @@
    "ticket_id": "STORE-006",
    "title": "How long each layer is kept, and what a rule would free (1 of 3)",
    "release": 5,
-   "objective": "A written rule in ops/cost/keep.yaml says per layer how long it is kept, and names the four kinds that are kept for good. For the original files a report shows per source how much space a rule would free; without a yes per source in ingestion/common/retention_yes.yaml nothing is deleted.\n\nThis is part 1 of 3. It changes only ops/cost/keep.py, ops/cost/steps.yaml. STORE-014 follows; STORE-015 follows. Only what the check of this issue asks for belongs to it.",
+   "objective": "A written rule in ops/cost/keep.yaml says per layer how long it is kept, and names the four kinds that are kept for good. For the original files a report shows per source how much space a rule would free; without a yes per source in ingestion/common/retention_yes.yaml nothing is deleted.\n\nThis is part 1 of 3. It changes only ops/cost/keep.py, ops/cost/steps.yaml, ops/cost/keep.yaml. STORE-014 follows; STORE-015 follows. Only what the check of this issue asks for belongs to it.",
    "module": "Storage and cost",
    "feature": "How long each layer is kept",
    "requirements": [
@@ -37492,10 +37499,12 @@
    "target_files": [
     "ops/cost/keep.py",
     "ops/cost/steps.yaml",
+    "ops/cost/keep.yaml",
     "ops/proof/storage/keep.py"
    ],
    "new_files": [
     "ops/cost/keep.py",
+    "ops/cost/keep.yaml",
     "ops/proof/storage/keep.py"
    ],
    "read": [
@@ -37535,7 +37544,7 @@
    "ticket_id": "STORE-014",
    "title": "How long each layer is kept, and what a rule would free (2 of 3)",
    "release": 5,
-   "objective": "A written rule in ops/cost/keep.yaml says per layer how long it is kept, and names the four kinds that are kept for good. For the original files a report shows per source how much space a rule would free; without a yes per source in ingestion/common/retention_yes.yaml nothing is deleted.\n\nThis is part 2 of 3. It changes only ops/cost/keep.py. STORE-006 did ops/cost/keep.py, ops/cost/steps.yaml; STORE-015 follows. Only what the check of this issue asks for belongs to it.",
+   "objective": "A written rule in ops/cost/keep.yaml says per layer how long it is kept, and names the four kinds that are kept for good. For the original files a report shows per source how much space a rule would free; without a yes per source in ingestion/common/retention_yes.yaml nothing is deleted.\n\nThis is part 2 of 3. It changes only ops/cost/keep.py. STORE-006 did ops/cost/keep.py, ops/cost/steps.yaml, ops/cost/keep.yaml; STORE-015 follows. Only what the check of this issue asks for belongs to it.",
    "module": "Storage and cost",
    "feature": "How long each layer is kept",
    "requirements": [
@@ -37589,7 +37598,7 @@
    "ticket_id": "STORE-015",
    "title": "How long each layer is kept, and what a rule would free (3 of 3)",
    "release": 5,
-   "objective": "A written rule in ops/cost/keep.yaml says per layer how long it is kept, and names the four kinds that are kept for good. For the original files a report shows per source how much space a rule would free; without a yes per source in ingestion/common/retention_yes.yaml nothing is deleted.\n\nThis is part 3 of 3. It changes only ops/cost/keep.py, ops/cost/keep.yaml. STORE-006 did ops/cost/keep.py, ops/cost/steps.yaml; STORE-014 did ops/cost/keep.py. Only what the check of this issue asks for belongs to it.",
+   "objective": "A written rule in ops/cost/keep.yaml says per layer how long it is kept, and names the four kinds that are kept for good. For the original files a report shows per source how much space a rule would free; without a yes per source in ingestion/common/retention_yes.yaml nothing is deleted.\n\nThis is part 3 of 3. It changes only ops/cost/keep.py. STORE-006 did ops/cost/keep.py, ops/cost/steps.yaml, ops/cost/keep.yaml; STORE-014 did ops/cost/keep.py. Only what the check of this issue asks for belongs to it.",
    "module": "Storage and cost",
    "feature": "How long each layer is kept",
    "requirements": [
@@ -37603,11 +37612,9 @@
    ],
    "target_files": [
     "ops/cost/keep.py",
-    "ops/cost/keep.yaml",
     "ops/proof/storage/keep_3.py"
    ],
    "new_files": [
-    "ops/cost/keep.yaml",
     "ops/proof/storage/keep_3.py"
    ],
    "read": [
@@ -37617,7 +37624,8 @@
     "ops/cost/lock.py",
     "ops/proof/stand_in.py",
     "ops/proof/parts.py",
-    "ops/proof/bucket.py"
+    "ops/proof/bucket.py",
+    "ops/cost/keep.yaml"
    ],
    "uses": [
     "tool: python",

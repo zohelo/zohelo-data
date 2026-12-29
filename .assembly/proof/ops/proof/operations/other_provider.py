@@ -9,7 +9,8 @@ Written by the architect before the code. What the coder has to know:
                 the Python files outside ops/proof, .assembly and .venv that open the storage or the catalogue
                 themselves, as paths from root (the repository when left out), sorted: a call of boto3.client,
                 boto3.resource, load_catalog or RestCatalog in the code, not in a comment or a text.
-    KNOWN       {file: reason}: the files of today beside the two parts that may do it: ops/check_credentials.py, which
+    KNOWN       {file: reason}: the files of today beside the two parts that may do it
+                (ingestion/common/r2.py and ingestion/common/r2_parts/files.py): ops/check_credentials.py, which
                 tests other keys, and warehouse/models/gold_stage/poc_src_dbw.py, poc_src_dbw_dictionary.py and
                 poc_src_eurostat.py, which run inside dbt and take the address from the settings.
     addresses(root: Path | None = None) -> list[str]
@@ -43,12 +44,12 @@ from ops.proof.cases import Cases
 from ops.proof.store import Store
 
 PROVES = ["ops/runs/other_provider.py", "ingestion/common/r2.py", "ingestion/common/r2_parts/*"]
-PARTS = ["ingestion/common/r2_parts/files.py", "ingestion/common/r2_parts/tables.py"]
+PARTS = ["ingestion/common/r2.py", "ingestion/common/r2_parts/files.py"]
 SOURCE, TABLE = "nbp_interest_rates", "nbp_policy_rates"
 ROWS = [{"rate_code": "ref", "day": str(number), "rate_pct": number / 4} for number in range(390)]
 SAMPLE = {
-    PARTS[0]: "import boto3\n\n\ndef client():\n    return boto3.client('s3')\n",
-    PARTS[1]: "def opened():\n    from pyiceberg.catalog.rest import RestCatalog\n\n    return RestCatalog(name='a')\n",
+    PARTS[1]: "import boto3\n\n\ndef client():\n    return boto3.client('s3')\n",
+    PARTS[0]: "def opened():\n    from pyiceberg.catalog.rest import RestCatalog\n\n    return RestCatalog(name='a')\n",
     "ingestion/common/reader.py": '"""Uses boto3.client( through r2."""\nfrom ingestion.common import r2\n',
     "ops/proof/sample.py": "import boto3\n\nboto3.client('s3')\n",
 }

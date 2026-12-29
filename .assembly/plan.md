@@ -3,7 +3,7 @@
 Written by the assembly line with the workflow of the backlog (src/plan.ts there). A change of the backlog writes it again.
 
 546 open issues in 41 steps. 50 can be worked on at the same time now.
-784 links join two issues that share no file. Without them it would be 257 at the same time and 10 steps, so each of these links needs a reason.
+785 links join two issues that share no file. Without them it would be 257 at the same time and 10 steps, so each of these links needs a reason.
 
 | Step | Issues at the same time |
 | ---: | ---: |
@@ -13,8 +13,8 @@ Written by the assembly line with the workflow of the backlog (src/plan.ts there
 | 4 | 32 |
 | 5 | 37 |
 | 6 | 47 |
-| 7 | 35 |
-| 8 | 20 |
+| 7 | 34 |
+| 8 | 21 |
 | 9 | 20 |
 | 10 | 20 |
 | 11 | 21 |
@@ -330,11 +330,10 @@ Written by the assembly line with the workflow of the backlog (src/plan.ts there
 | #3998 | Sources with their own way of writing ask about persons, part 2 (1 of 3) | 2 | #4158, #3995 |
 | #4523 | robots.txt and certificates in one way (2 of 3) | 2 | #3953, #4522 |
 | #4109 | The old way of writing the catalogue goes (1 of 2) | 1 | #4108 |
+| #4176 | Exact or only similar (1 of 2) | 1 | #4165, #4166, #3985 |
 | #4402 | Old tables are removed: stops and routes of single cities | 1 | #4755, #4599 |
 | #4798 | The second copy is read back (2 of 3) | 1 | #4496, #4797 |
 | #4043 | The codes reach every value of GUS and Eurostat | 0 | #4042, #4041, #4372 |
-| #4176 | Exact or only similar (1 of 2) | 0 | #4165, #4166, #3985 |
-| #4743 | Exact or only similar (2 of 2) | 0 | #4165, #4166, #3985 |
 | #4213 | No program file is longer than 500 lines | 0 | #4155, #4156, #4157, #4158, #4159, #4202, #4208, #4209, #4161, #4163, #3985 |
 | #4554 | Sources outside the shared way are listed (2 of 2) | 0 | #3987, #4522, #3985, #4521 |
 | #4556 | The owner's own download (3 of 3) | 0 | #3988, #4555, #3986 |
@@ -367,6 +366,7 @@ Written by the assembly line with the workflow of the backlog (src/plan.ts there
 | #4565 | Sources with their own way of writing ask about persons, part 2 (2 of 3) | 1 | #3998, #4158, #3995 |
 | #4493 | The store of folders can be deleted while the portal is open | 1 | #4776, #4379 |
 | #4659 | The old way of writing the catalogue goes (2 of 2) | 0 | #4109, #4108 |
+| #4743 | Exact or only similar (2 of 2) | 0 | #4165, #4166, #3985, #4176 |
 | #4799 | The second copy is read back (3 of 3) | 0 | #4496, #4798, #4797 |
 
 ## Step 9

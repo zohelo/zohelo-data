@@ -1,0 +1,34 @@
+version: 2
+models:
+  - name: eurostat_dataflows
+    description: >-
+      One row per Eurostat dataflow (dataset) from the newest structure message that defines
+      it (bulk ESTAT_ALL_DATAFLOW or per-dataset): English name and description, data
+      structure reference, last data/structure update annotations.
+    columns:
+      - name: dataset_id
+        tests: [not_null, unique]
+  - name: eurostat_codes
+    description: >-
+      Eurostat code lists (GEO, UNIT, NACE_R2 …) deduplicated across datasets: one row per
+      agency, code list, version and code, with parent code and en/de/fr labels.
+    tests:
+      - unique:
+          column_name: "agency_id || '|' || codelist_id || '|' || coalesce(codelist_version, '') || '|' || code"
+    columns:
+      - name: code
+        tests: [not_null]
+      - name: raw_sha256
+        description: >-
+          The original file of the row: the one of the newest download among the files the row is made from.
+        tests: [not_null]
+  - name: eurostat_dimensions
+    description: >-
+      Dimensions of each Eurostat dataset (newest structure): position, concept, and the
+      code list and version enumerating it (join to eurostat_codes). One row per dataset and dimension.
+    tests:
+      - unique:
+          column_name: "dataset_id || '|' || dimension_id"
+    columns:
+      - name: dataset_id
+        tests: [not_null]
