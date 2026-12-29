@@ -53,3 +53,53 @@ models:
         description: The version of the source file the stop was read from.
       - name: raw_sha256
         description: Checksum of the landed file the stop was read from.
+  - name: dim_transit_route
+    description: >
+      The routes of all cities in one list: one row per route of each feed of each city, keyed by the source's own
+      id (route_key = source system, feed and route number). A city whose newest file is broken keeps its last good
+      rows.
+    config:
+      meta:
+        table_type: conformed_dimension
+        rows_at_most: 1600
+    columns:
+      - name: transit_route_sk
+        description: Surrogate key of the route, made of route_key.
+        tests:
+          - not_null
+          - unique
+      - name: route_key
+        description: The route as its source names it, '<source_system>:<feed>:<route_id>'.
+        tests:
+          - not_null
+          - unique
+      - name: source_system
+        description: The source that publishes the route, for example gtfs_gdansk.
+        tests:
+          - not_null
+      - name: feed
+        description: The feed of the source the route comes from.
+      - name: route_id
+        description: The route number as the feed publishes it.
+        tests:
+          - not_null
+      - name: agency_id
+        description: The agency that runs the route, as the feed publishes it.
+      - name: route_short_name
+        description: The short name of the route, as the feed publishes it.
+      - name: route_long_name
+        description: The long name of the route.
+      - name: route_type
+        description: GTFS route type of the route, as a code.
+      - name: route_type_name
+        description: English name of the route type.
+      - name: city_geography_key
+        description: The city that publishes the feed, as TERC code.
+        tests:
+          - not_null
+      - name: snapshot_entity
+        description: The landed file the route was read from.
+      - name: source_version
+        description: The version of the source file the route was read from.
+      - name: raw_sha256
+        description: Checksum of the landed file the route was read from.
