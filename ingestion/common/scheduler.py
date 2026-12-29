@@ -44,6 +44,7 @@ from pathlib import Path
 import requests
 
 from ingestion.common.report import annotate, step_summary
+from ops.runs.holds import on_hold
 from ops.scheduler_parts.due_runs import CATCH_UP_DAYS, due, last_slot, next_slot, parse, periodic
 from ops.scheduler_parts.starts import DISPATCH_RUN as DISPATCH_RUN
 from ops.scheduler_parts.starts import _minute, _windows, pipeline_runs, window
@@ -301,10 +302,16 @@ def planned_times(config: dict, now: datetime) -> list[dict[str, str]]:
     return found
 
 
+def _held(e: dict) -> dict:
+    """What the summary says of an entry whose source is on hold."""
+    return {**_inputs(e), "reason": "publisher on hold"}
+
+
 def main(config: dict, plan, now: datetime | None = None) -> int:
     now = now or datetime.now(UTC)
     problems = validate(config, plan)
-    started, skipped = [], []
+    started, skipped, held = [], [], []
+    holds = on_hold()
     repo, token = os.environ.get("GITHUB_REPOSITORY"), os.environ.get("GITHUB_TOKEN")
     end, minutes, gap, start = window(repo, token, now)
     chunks = _windows(end, start, minutes, gap)
@@ -316,6 +323,9 @@ def main(config: dict, plan, now: datetime | None = None) -> int:
             except (ValueError, KeyError):  # an invalid entry is reported by validate, never dispatched
                 break
                 continue
+            if e["source"] in holds:
+                held.append(_held(e))
+                break
             inputs = _inputs(e)
             if not repo or not token:
                 skipped.append({**inputs, "reason": "no GITHUB_REPOSITORY/GITHUB_TOKEN"})
@@ -327,7 +337,7 @@ def main(config: dict, plan, now: datetime | None = None) -> int:
     if repo and token:
         try:
             window_start = start or end - timedelta(minutes=minutes)
-            just_started = {(i["source"], i["run"]) for i in started}
+            just_started = {(i["source"], i["run"]) for i in started + held}
             again = [
                 e
                 for e in catch_up(config, end, window_start, repo, token)
@@ -336,7 +346,8 @@ def main(config: dict, plan, now: datetime | None = None) -> int:
         except (requests.RequestException, ValueError, KeyError, TypeError) as error:
             again = []
             skipped.append({"catch_up": "not checked", "reason": f"{type(error).__name__}: {error}"[:200]})
-        for e in again:
+        held += [_held(e) for e in again if e["source"] in holds]
+        for e in (e for e in again if e["source"] not in holds):
             inputs = _inputs(e)
             reason = _dispatch(repo, token, inputs)
             item = {**inputs, "slot": e["slot"], "runs_since": e["runs_since"]}
@@ -347,6 +358,7 @@ def main(config: dict, plan, now: datetime | None = None) -> int:
         "started": started,
         "caught_up": caught_up,
         "skipped": skipped,
+        "on_hold": held,
         "invalid_schedules": problems,
     }
     annotate("error" if skipped or problems else "notice", "scheduler", summary)
