@@ -56,3 +56,6 @@ models:
         tests: [unique, not_null]
       - name: terc_woj_code
         tests: [not_null]
+      - name: raw_sha256
+        description: Landing SHA-256 of the newest file (by ingested_at) among the quarter files the row is made from.
+        tests: [not_null]
