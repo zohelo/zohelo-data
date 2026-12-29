@@ -1,7 +1,8 @@
 /**
- * The search page of the catalogue (CAT-006, CAT-013, CAT-014): one field for KPIs, measures, tables, columns,
+ * The search page of the catalogue (CAT-006, CAT-013, CAT-014, CAT-015): one field for KPIs, measures, tables, columns,
  * dimensions and sources, the layer, the number of results, the buttons of the kinds, and the first 50 results with
- * "Show more". What is typed and chosen stays in the address.
+ * "Show more". What is typed and chosen stays in the address. When the list cannot be loaded, the page says so and
+ * offers to try again.
  */
 import { type ChangeEvent, useEffect, useState } from "react";
 import { Link, matchPath, useSearchParams } from "react-router";
@@ -126,6 +127,16 @@ function Result({ entry }: { entry: Listed }) {
   );
 }
 
+/** The alert for a list that could not be loaded, with the reason and a button to try again. */
+function Failed({ detail, onRetry }: { detail: string; onRetry: () => void }) {
+  return (
+    <div role="alert">
+      <p>{`The list could not be loaded. ${detail}`}</p>
+      <button type="button" onClick={onRetry}>Try again</button>
+    </div>
+  );
+}
+
 /** The count with its word: "14 results", "1 result"; with none, a hint to change the search. */
 function countOf(count: number): string {
   if (count === 0) {
@@ -159,8 +170,11 @@ export default function Search() {
   const [layer, setLayer] = useState(params.get("layer") ?? "");
   const [limit, setLimit] = useState(PAGE);
   const [entries, setEntries] = useState<Listed[]>([]);
+  const [failed, setFailed] = useState("");
+  const [attempt, setAttempt] = useState(0);
 
   useEffect((): void => {
+    setFailed("");
     fetch("/api/catalogue")
       .then((response: Response): Promise<CatalogueFile> => {
         if (!response.ok) {
@@ -168,8 +182,9 @@ export default function Search() {
         }
         return response.json();
       })
-      .then((body: CatalogueFile): void => setEntries(body.entries));
-  }, []);
+      .then((body: CatalogueFile): void => setEntries(body.entries))
+      .catch((fault: Error): void => setFailed(fault.message));
+  }, [attempt]);
 
   const change = (next: Address): void => {
     setText(next.q);
@@ -208,7 +223,11 @@ export default function Search() {
           </option>
         ))}
       </select>
-      <p role="status">{countOf(shown.length)}</p>
+      {failed !== "" ? (
+        <Failed detail={failed} onRetry={(): void => setAttempt(attempt + 1)} />
+      ) : (
+        <p role="status">{countOf(shown.length)}</p>
+      )}
       <Kinds found={found} kind={kind} onChoose={(name: string): void => change({ q: text, kind: name, layer })} />
       <ul aria-label="Results">
         {shown.slice(0, limit).map((entry: Listed) => (
