@@ -1,16 +1,26 @@
 /**
- * The search page of the catalogue (CAT-006, CAT-013): one field for KPIs, measures, tables, columns, dimensions and
- * sources, the number of results, the buttons of the kinds, and the first 50 results with "Show more".
+ * The search page of the catalogue (CAT-006, CAT-013, CAT-014): one field for KPIs, measures, tables, columns,
+ * dimensions and sources, the layer, the number of results, the buttons of the kinds, and the first 50 results with
+ * "Show more". What is typed and chosen stays in the address.
  */
 import { type ChangeEvent, useEffect, useState } from "react";
 import { Link, matchPath, useSearchParams } from "react-router";
 import { pages, type Page } from "@/shell/pages";
-import { type Entry, find, KINDS } from "./find";
+import { type Entry, type Filter, find, KINDS } from "./find";
 
 export const page = { address: "/search", name: "Search" };
 
 const PAGE = 50;
 const HOLD_STATES: string[] = ["on hold", "waiting", "ended"];
+
+const LAYERS: [string, string][] = [
+  ["", "All layers"],
+  ["gold", "Gold"],
+  ["gold_stage", "Gold stage"],
+  ["silver", "Silver"],
+  ["bronze", "Bronze"],
+  ["meta", "Meta"],
+];
 
 interface Listed extends Entry {
   state?: string;
@@ -18,6 +28,12 @@ interface Listed extends Entry {
 
 interface CatalogueFile {
   entries: Listed[];
+}
+
+interface Address {
+  q: string;
+  kind: string;
+  layer: string;
 }
 
 const KIND_WORD: Record<string, string> = {
@@ -84,6 +100,11 @@ function lineOf(entry: Entry): string {
   return unit === "" ? (entry.name_en ?? "") : `${entry.name_en ?? ""}, ${unit}`;
 }
 
+/** The address with its empty parts left out. */
+function addressOf(next: Address): Record<string, string> {
+  return Object.fromEntries(Object.entries(next).filter(([, value]: [string, string]): boolean => value !== ""));
+}
+
 /** The state of an entry with its first letter large; the states on hold are marked. */
 function StateMark({ state }: { state: string }) {
   const label = state.charAt(0).toUpperCase() + state.slice(1);
@@ -105,8 +126,11 @@ function Result({ entry }: { entry: Listed }) {
   );
 }
 
-/** The count with its word: "14 results", "1 result". */
+/** The count with its word: "14 results", "1 result"; with none, a hint to change the search. */
 function countOf(count: number): string {
+  if (count === 0) {
+    return "0 results. Try a shorter word or fewer filters.";
+  }
   return `${count.toLocaleString("en-US")} ${count === 1 ? "result" : "results"}`;
 }
 
@@ -131,7 +155,8 @@ function Kinds({ found, kind, onChoose }: { found: Listed[]; kind: string; onCho
 export default function Search() {
   const [params, setParams] = useSearchParams();
   const [text, setText] = useState(params.get("q") ?? "");
-  const [kind, setKind] = useState("");
+  const [kind, setKind] = useState(params.get("kind") ?? "");
+  const [layer, setLayer] = useState(params.get("layer") ?? "");
   const [limit, setLimit] = useState(PAGE);
   const [entries, setEntries] = useState<Listed[]>([]);
 
@@ -146,18 +171,16 @@ export default function Search() {
       .then((body: CatalogueFile): void => setEntries(body.entries));
   }, []);
 
-  const typed = (next: string): void => {
-    setText(next);
+  const change = (next: Address): void => {
+    setText(next.q);
+    setKind(next.kind);
+    setLayer(next.layer);
     setLimit(PAGE);
-    setParams(next === "" ? {} : { q: next }, { replace: true });
+    setParams(addressOf(next), { replace: true });
   };
 
-  const choose = (name: string): void => {
-    setKind(name);
-    setLimit(PAGE);
-  };
-
-  const found = find(entries, text) as Listed[];
+  const scope: Filter = layer === "" ? {} : { layer };
+  const found = find(entries, text, scope) as Listed[];
   const shown = kind === "" ? found : found.filter((entry: Listed): boolean => entry.kind === kind);
   return (
     <main>
@@ -165,10 +188,28 @@ export default function Search() {
         type="search"
         aria-label="Find a measure, table or source"
         value={text}
-        onChange={(event: ChangeEvent<HTMLInputElement>): void => typed(event.target.value)}
+        onChange={(event: ChangeEvent<HTMLInputElement>): void =>
+          change({ q: event.target.value, kind, layer })
+        }
       />
+      {text !== "" ? (
+        <button type="button" onClick={(): void => change({ q: "", kind, layer })}>
+          Clear
+        </button>
+      ) : null}
+      <select
+        aria-label="Layer"
+        value={layer}
+        onChange={(event: ChangeEvent<HTMLSelectElement>): void => change({ q: text, kind, layer: event.target.value })}
+      >
+        {LAYERS.map(([value, label]: [string, string]) => (
+          <option key={value} value={value}>
+            {label}
+          </option>
+        ))}
+      </select>
       <p role="status">{countOf(shown.length)}</p>
-      <Kinds found={found} kind={kind} onChoose={choose} />
+      <Kinds found={found} kind={kind} onChoose={(name: string): void => change({ q: text, kind: name, layer })} />
       <ul aria-label="Results">
         {shown.slice(0, limit).map((entry: Listed) => (
           <Result key={`${entry.kind}:${entry.name}`} entry={entry} />
