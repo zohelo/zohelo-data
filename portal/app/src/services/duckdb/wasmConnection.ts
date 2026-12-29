@@ -164,18 +164,10 @@ const loadEmbeddedDatabases = async (
     await loadAppConfig();
     const databases = getEmbeddedDatabases();
 
-    if (databases.length === 0) {
-      console.debug("No embedded databases configured");
-      return;
-    }
-
-    console.info(`Loading ${databases.length} embedded database(s)...`);
-
     const base = import.meta.env.BASE_URL ?? "/";
 
     for (const dbConfig of databases) {
       if (dbConfig.autoLoad === false) {
-        console.info(`Skipping ${dbConfig.name} (autoLoad: false)`);
         continue;
       }
 
@@ -184,14 +176,12 @@ const loadEmbeddedDatabases = async (
 
         if (isConnectionString(dbConfig.file)) {
           // Attach the remote source directly. Remote sources default to read-only.
-          console.info(`Attaching embedded database: ${dbConfig.name} (${dbConfig.file})`);
           const options = buildAttachOptions(dbConfig, true);
           await connection.query(
             `ATTACH '${sqlEscapeString(dbConfig.file)}' AS ${sqlEscapeIdentifier(alias)}${options}`
           );
         } else {
           // Bundled file: fetch, register in the virtual FS, then attach.
-          console.info(`Loading embedded database: ${dbConfig.name}`);
           const dbFileResponse = await fetch(`${base}databases/${dbConfig.file}`);
           if (!dbFileResponse.ok) {
             console.error(`Failed to fetch ${dbConfig.file}: ${dbFileResponse.statusText}`);
@@ -205,8 +195,6 @@ const loadEmbeddedDatabases = async (
             `ATTACH '${sqlEscapeString(dbConfig.file)}' AS ${sqlEscapeIdentifier(alias)}${options}`
           );
         }
-
-        console.info(`Successfully loaded embedded database: ${dbConfig.name} as ${alias}`);
       } catch (error) {
         console.error(`Error loading embedded database ${dbConfig.name}:`, error);
       }
