@@ -24,6 +24,11 @@ Written by the architect before the code. The parts:
   src/tablepage/Columns.tsx  a table with caption, columns Column, Type, What it means, Empty. Empty in percent with at most one
                              decimal: 0 %, 2.1 %, and "under 0.1 %" for a share above 0 that would be shown as 0. A column
                              without the number has an empty cell. Numbers stand to the right.
+
+A function is a file like portal/app/functions/api/measures.js: export async function onRequestGet({ request, env }).
+env.LAKEHOUSE.get("<path>") gives null when there is no such file, else an object with json(), text() and body; it throws
+when the storage does not answer. The answer is JSON with "cache-control": "no-store". functions/_middleware.js has
+checked the sign-in before, so a function does nothing for it.
 */
 import { BROKEN, Cases, plain } from "../browser.mjs";
 import { CATALOGUE, NAME, catalogue, first, region, table, visit } from '../worlds/portal_table_page.mjs';

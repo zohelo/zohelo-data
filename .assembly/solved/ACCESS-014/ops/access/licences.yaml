@@ -3,6 +3,7 @@ allowed: [MIT, ISC, 0BSD, Apache-2.0, BSD-2-Clause, BSD-3-Clause, Zlib, CC0-1.0,
 # packages of "dependencies" that only build and are not shipped to the reader
 not_shipped:
   - "@tailwindcss/vite"
+  - archiver-node  # of write-excel-file for Node.js; the portal uses write-excel-file/browser
 # by "<name> <version>": the licence and the address where it is written
 stated:
   json-bignum 0.0.3:

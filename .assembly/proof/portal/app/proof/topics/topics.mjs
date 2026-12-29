@@ -17,6 +17,11 @@ Written by the architect before the code. The parts:
           What the data says     name, value, unit and period of each KPI; without one "No KPI measures this topic"
       No topic above 1: "No topic is above its usual level."      No copy yet (404): "There are no topics yet."
       Failed: <Message what="The topics could not be loaded." onRetry>.   An address of a headline that is not http or https is shown as text, no link.
+
+A function is a file like portal/app/functions/api/measures.js: export async function onRequestGet({ request, env }).
+env.LAKEHOUSE.get("<path>") gives null when there is no such file, else an object with json(), text() and body; it throws
+when the storage does not answer. The answer is JSON with "cache-control": "no-store". functions/_middleware.js has
+checked the sign-in before, so a function does nothing for it.
 */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";

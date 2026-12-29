@@ -9,6 +9,11 @@ Written by the architect before the code. The parts:
                                 Portal and files readable in December: 99.6 percent, goal 99.5        the newest month
                                 / opens in 1.7 s, goal 2 s                                            one line per address
                               Not measured yet: no file, or a file without numbers.   Could not be read: 503.
+
+A function is a file like portal/app/functions/api/measures.js: export async function onRequestGet({ request, env }).
+env.LAKEHOUSE.get("<path>") gives null when there is no such file, else an object with json(), text() and body; it throws
+when the storage does not answer. The answer is JSON with "cache-control": "no-store". functions/_middleware.js has
+checked the sign-in before, so a function does nothing for it.
 */
 import { BROKEN, Cases, mount, once, plain } from "../browser.mjs";
 

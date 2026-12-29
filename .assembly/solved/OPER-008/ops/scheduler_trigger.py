@@ -21,11 +21,15 @@ Modes (one argument):
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
+import tempfile
 import tomllib
 from typing import Any
 
@@ -35,6 +39,8 @@ from ingestion.common.r2 import req
 from ingestion.common.report import annotate
 
 CONFIG = Path(__file__).resolve().parent / "scheduler_worker" / "wrangler.toml"
+# The Worker reads the lakehouse; its bucket name comes from the job, so wrangler.toml holds this word instead.
+BUCKET_WORD = "set-by-deploy"
 WRANGLER = ["npx", "--yes", "wrangler@4.150.0"]
 # wrangler and its unpinned npm dependencies see only what they need, never the job's
 # lakehouse or GitHub credentials (quality review 16 Oct).
@@ -86,16 +92,33 @@ def wrangler_env() -> dict[str, str]:
     return env | {tool: req(org) for tool, org in WRANGLER_SECRETS.items()}
 
 
+@contextmanager
+def deployable() -> Iterator[Path]:
+    """The wrangler.toml to deploy: the repository's own, or a copy of the Worker that holds the bucket name."""
+    if BUCKET_WORD not in CONFIG.read_text():
+        yield CONFIG
+        return
+    bucket = req("STORAGE_LAKEHOUSE_BUCKET_NAME")
+    with tempfile.TemporaryDirectory() as folder:
+        for name in (CONFIG.parent.name, "scheduler_parts"):  # the Worker imports ../../scheduler_parts
+            if (CONFIG.parents[1] / name).is_dir():
+                shutil.copytree(CONFIG.parents[1] / name, Path(folder) / name)
+        copy = Path(folder) / CONFIG.parent.name / CONFIG.name
+        copy.write_text(copy.read_text().replace(BUCKET_WORD, bucket))
+        yield copy
+
+
 def deploy() -> list[str]:
     """Deploy code, variables and Cron Triggers with wrangler; the dashboard-set secret is kept."""
     try:
-        result = subprocess.run(
-            [*WRANGLER, "deploy", "--config", str(CONFIG)],
-            capture_output=True,
-            text=True,
-            timeout=600,
-            env=wrangler_env(),
-        )
+        with deployable() as config:
+            result = subprocess.run(
+                [*WRANGLER, "deploy", "--config", str(config)],
+                capture_output=True,
+                text=True,
+                timeout=600,
+                env=wrangler_env(),
+            )
     except subprocess.TimeoutExpired as exc:
         raise RuntimeError("wrangler deploy timed out after 10 minutes") from exc
     if result.returncode != 0:

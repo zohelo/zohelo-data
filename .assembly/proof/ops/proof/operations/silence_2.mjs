@@ -14,8 +14,8 @@ ops/scheduler_worker/src/index.js, which imports ops/scheduler_parts/silence.js.
   "not started". While nothing runs at all, no single source is named. Times are UTC.
 - An alert is an issue with the label "alert" and that text as its title. An open one whose title begins with the same
   words before "since" is not opened again; one of the clock is closed when its cause is gone. No other issue changes.
-- wrangler.toml binds LAKEHOUSE with the bucket_name "set-by-deploy"; `scheduler_trigger.py deploy` gives wrangler a
-  copy of the folder that holds the name from STORAGE_LAKEHOUSE_BUCKET_NAME.
+- wrangler.toml binds LAKEHOUSE with the bucket_name "set-by-deploy". `scheduler_trigger.py deploy` (OPER-008) already
+  gives wrangler a copy of the folder that holds the name from STORAGE_LAKEHOUSE_BUCKET_NAME, and is not changed here.
 - `scheduler_trigger.py heartbeat` counts every start of the clock, also when GitHub has more than 1,000 runs in the
   24 hours (it lists no more than 1,000 for one question). With 0 the annotation says "the clock is silent" and the
   end is 1, for which ops.yml opens the alert, as today.
