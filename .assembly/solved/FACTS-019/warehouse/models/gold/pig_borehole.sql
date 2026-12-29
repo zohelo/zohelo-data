@@ -1,8 +1,5 @@
-{{ config(
-    alias='dim_pig_boreholes_borehole',
-    pre_hook="install spatial; load spatial",
-    meta={'table_type': 'source_dimension'}
-) }}
+{{ config(alias='dim_pig_boreholes_borehole', pre_hook="install spatial; load spatial") }}
+{{ config(meta={'table_type': 'source_dimension'}) }}
 {# Gold entity table (register source, playbook section 7; #3529): one row per borehole of the PIG-PIB Central
    Geological Database (CBDG), subsystem boreholes (register PL-ENV-014), keyed by the register's own identifier
    id_cbdg, at the newest WFS download (silver.pig_boreholes_boreholes is latest-only). Attributes as the WFS publishes

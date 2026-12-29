@@ -1,8 +1,5 @@
-{{ config(
-    alias='dim_pig_midas_deposit',
-    pre_hook="install spatial; load spatial",
-    meta={'table_type': 'source_dimension'}
-) }}
+{{ config(alias='dim_pig_midas_deposit', pre_hook="install spatial; load spatial") }}
+{{ config(meta={'table_type': 'source_dimension'}) }}
 {# Gold entity table (register source, playbook section 7; #3533): one row per mineral deposit contour of PIG-PIB MIDAS
    (register PL-ENV-015) at the newest WFS download (silver.pig_midas_deposits is latest-only), documented deposits
    (layer deposits) and deposits removed from the balance (layer deposits_removed, the producer's archival selection),
