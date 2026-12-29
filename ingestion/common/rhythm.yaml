@@ -1,2 +1,352 @@
 # One line per approved entry of the register: its id, then releases and longest_silence_days in braces.
-# Written by "python -m ingestion.common.rhythm --propose"; read by entries() and check_pull_request().
+# Read by entries() and check_pull_request(); "python -m ingestion.common.rhythm --propose" measures from our files.
+# The line above each entry is the page of the publisher. After the entry stands what we know from there: words in
+# quotation marks stand on the page, other words come from the register, the settings of the source or its files.
+# The dates of our files show when we fetched, once a week for most sources, and nothing was fetched from 12 to 21
+# December 2026. So the rhythm is the publisher's; "our files gave" names the measured values where they differ.
+# The silence is one and a half times the longer of the publisher's rhythm and our agreed fetching, as in rhythm.py
+# (a week 10 days, a month 45, a quarter 135, half a year 275, a year 545), longer where a known gap is longer.
+# https://moam.knf.gov.pl/moam.nsf
+CD-006: {releases: daily, longest_silence_days: 10}  # reports arrive every day; our files gave weekly, 14
+# https://www.gpw.pl/espi-ebi-reports
+CD-007: {releases: daily, longest_silence_days: 10}  # reports arrive every working day; our files gave weekly, 11
+# https://filings.xbrl.org/docs/about
+CD-013: {releases: irregular, longest_silence_days: 90}  # index files are updated when filings are processed, with a peak each spring
+# https://download.companieshouse.gov.uk/en_output.html
+CD-014: {releases: monthly, longest_silence_days: 45}  # "updated within 5 working days of the previous month end"
+# https://www.gleif.org/en/lei-data/gleif-golden-copy
+CD-015: {releases: daily, longest_silence_days: 10}  # "three sets of Golden Copy Files daily"; our files gave daily, 13
+# https://doc.wikimedia.org/generated-data-platform/aqs/analytics-api/reference/page-views.html
+CD-025: {releases: daily, longest_silence_days: 10}  # the views of a day are there the day after; our files gave daily, 17
+# https://www.wikidata.org/wiki/Wikidata:Data_access
+CD-026: {releases: daily, longest_silence_days: 10}  # live edits; the weekly dumps are not used; our files gave weekly, 16
+# https://wiki.openstreetmap.org/wiki/Planet.osm
+CD-027: {releases: weekly, longest_silence_days: 545}  # "released every week"; we accept a yearly copy by hand (O49)
+# https://help.openalex.org/access/pricing/
+CD-028: {releases: daily, longest_silence_days: 10}  # "OpenAlex changes every day"; our files gave weekly, 11
+# https://www.crossref.org/documentation/retrieve-metadata/rest-api/
+CD-029: {releases: daily, longest_silence_days: 10}  # deposits arrive continuously; our files gave weekly, 15
+# https://blog.gdeltproject.org/gdelt-2-0-our-global-world-in-realtime/
+CD-030: {releases: daily, longest_silence_days: 10}  # "update every 15 minutes"; our files gave weekly, 17
+# https://owid-docs.readthedocs.io/projects/etl/api/chart-api/
+CD-031: {releases: yearly, longest_silence_days: 545}  # each chart names its nextUpdate, about a year after lastUpdated
+# https://www.otomoto.pl/news/raport-rynkowy-otomoto
+CD-034: {releases: monthly, longest_silence_days: 45}  # one edition a month; our files gave monthly, 31
+# https://uprp.gov.pl/pl/publikacje/raport-roczny-uprp
+EX-001: {releases: yearly, longest_silence_days: 545}  # one report a year, in late summer
+# https://www.gov.pl/web/kgpsp/interwencje-psp
+EX-003: {releases: yearly, longest_silence_days: 545}  # the tables of a year appear early in the next year
+# https://www.epo.org/en/about-us/statistics/data-download
+EX-004: {releases: yearly, longest_silence_days: 545}  # one Technology Dashboard a year
+# https://ec.europa.eu/eurostat/web/user-guides/data-browser/api-data-access/api-introduction
+GL-001: {releases: daily, longest_silence_days: 10}  # "updated twice a day, at 11:00 and at 23:00 CET"; our files gave daily, 15
+# https://www.oecd.org/en/data/insights/data-explainers/2024/09/api.html
+GL-003: {releases: monthly, longest_silence_days: 45}  # the leading indicators we hold are monthly; our files gave weekly, 13
+# https://www.oecd.org/en/about/programmes/pisa/pisa-data.html
+GL-004: {releases: irregular, longest_silence_days: 1640}  # one PISA round in three to four years
+# https://datatopics.worldbank.org/world-development-indicators/release-note-toc.html
+GL-005: {releases: quarterly, longest_silence_days: 135}  # quarterly updates in April, July, October and December; our files gave quarterly, 92
+# https://databank.worldbank.org/source/global-economic-monitor-(gem)
+GL-006: {releases: irregular, longest_silence_days: 135}  # no schedule stated; updates of 8 Sep, 3 Dec and 9 Dec 2026 seen; our files gave monthly, 31
+# https://www.worldbank.org/en/programs/debt-statistics/faq
+GL-007: {releases: yearly, longest_silence_days: 545}  # "updated annually with the IDR release and in December and April each year as needed"
+# https://www.worldbank.org/en/publication/worldwide-governance-indicators
+GL-008: {releases: yearly, longest_silence_days: 545}  # "annual composite indicators"
+# https://www.worldbank.org/en/publication/globalfindex
+GL-009: {releases: irregular, longest_silence_days: 1640}  # one edition in three to four years, the last in 2025
+# https://www.enterprisesurveys.org/en/enterprisesurveys
+GL-010: {releases: monthly, longest_silence_days: 45}  # a data publication update in each of September to December 2026
+# https://www.worldbank.org/en/programs/icp
+GL-011: {releases: irregular, longest_silence_days: 1640}  # one cycle in several years: results of 2021 came in May 2024
+# https://data.bis.org/faq
+GL-015: {releases: weekly, longest_silence_days: 10}  # policy rates: "daily data are released around mid-week"; other sets monthly and quarterly; our files gave monthly, 31
+# https://www.ecb.europa.eu/press/calendars/statscal/html/index.en.html
+GL-016: {releases: daily, longest_silence_days: 10}  # exchange rates every working day, other sets monthly by the calendar; our files gave weekly, 12
+# https://data.un.org/Default.aspx
+GL-017: {releases: yearly, longest_silence_days: 545}  # one Statistical Yearbook a year; tables carry dates of December 2025 and March 2026
+# https://unstats.un.org/sdgs/indicators/database/archive
+GL-018: {releases: quarterly, longest_silence_days: 135}  # "updated quarterly - in March, June/July, September and December"
+# https://www.wto.org/english/res_e/statis_e/trade_datasets_e.htm
+GL-020: {releases: yearly, longest_silence_days: 545}  # the services dataset we hold is released about once a year
+# https://unctadstat.unctad.org/release-calendar
+GL-021: {releases: monthly, longest_silence_days: 45}  # release calendar by table; commodity prices monthly, most tables yearly
+# https://bulks-faostat.fao.org/production/datasets_E.json
+GL-022: {releases: yearly, longest_silence_days: 545}  # date of each domain; the two we hold are yearly
+# https://ilostat.ilo.org/
+GL-023: {releases: weekly, longest_silence_days: 10}  # updated as countries report, no calendar; our files gave weekly, 14
+# https://www.who.int/data/global-health-estimates
+GL-025: {releases: yearly, longest_silence_days: 545}  # estimates are renewed about once a year, no calendar
+# https://databrowser.uis.unesco.org/
+GL-026: {releases: half-yearly, longest_silence_days: 275}  # "November 2026 Data Release"; the releases before came in February and September; our files gave monthly, 31
+# https://hdr.undp.org/data-center/documentation-and-downloads
+GL-028: {releases: yearly, longest_silence_days: 545}  # one Human Development Report a year
+# https://api.unhcr.org/docs/refugee-statistics.html
+GL-029: {releases: half-yearly, longest_silence_days: 275}  # end-of-year figures in June, mid-year figures in autumn
+# https://datacatalog.worldbank.org/search/dataset/0067055/itu-data-hub
+GL-031: {releases: yearly, longest_silence_days: 545}  # last updated March 2026; about once a year
+# https://www.wipo.int/en/web/ip-statistics
+GL-032: {releases: irregular, longest_silence_days: 1095}  # the files we hold date from April and June 2024; no rhythm stated
+# https://pxweb.irena.org/pxweb/en/IRENASTAT
+GL-035: {releases: half-yearly, longest_silence_days: 275}  # two releases a year, the last named 2026 H2
+# https://datacatalog.worldbank.org/search/dataset/0065626/climate-change-knowledge-portal-observed-climate-data-era5-0-25-degree
+GL-036: {releases: irregular, longest_silence_days: 730}  # no rhythm stated; the series grew by a year with up to two years of delay
+# https://www.eea.europa.eu/en/datahub/datahubitem-view/3b7fe76c-524a-439a-bfd2-a6e4046302a2
+GL-037: {releases: half-yearly, longest_silence_days: 275}  # versions of 17 April and 4 September 2026 and one in October
+# https://w3.unece.org/PXWeb/en
+GL-038: {releases: irregular, longest_silence_days: 45}  # tables change at irregular times; our files gave weekly, 10
+# https://population.un.org/wpp/
+GL-039: {releases: irregular, longest_silence_days: 1095}  # a revision in two to three years: 2019, 2022, 2024
+# https://www.geoportal.gov.pl/pl/dane/panstwowy-rejestr-granic-prg/
+PL-ENV-001: {releases: monthly, longest_silence_days: 45}  # state of 1 January with corrections; no rhythm stated, we take it monthly; our files gave monthly, 31
+# https://www.geoportal.gov.pl/pl/dane/panstwowy-rejestr-nazw-geograficznych-prng/
+PL-ENV-002: {releases: daily, longest_silence_days: 45}  # updated continuously; we take it monthly
+# https://www.geoportal.gov.pl/pl/dane/baza-danych-obiektow-topograficznych-bdot10k/
+PL-ENV-003: {releases: irregular, longest_silence_days: 45}  # packages of single counties, no calendar
+# https://www.geoportal.gov.pl/pl/dane/ortofotomapa-orto/
+PL-ENV-004: {releases: irregular, longest_silence_days: 45}  # sheets are added after each delivery, no calendar
+# https://www.geoportal.gov.pl/pl/dane/numeryczny-model-terenu-nmt/
+PL-ENV-005: {releases: irregular, longest_silence_days: 45}  # sheets are added after each delivery, no calendar
+# https://www.geoportal.gov.pl/pl/dane/ewidencja-gruntow-i-budynkow-egib/
+PL-ENV-006: {releases: daily, longest_silence_days: 10}  # the counties' services are read w cyklu codziennym
+# https://www.geoportal.gov.pl/pl/dane/panstwowy-rejestr-granic-prg/
+PL-ENV-007: {releases: daily, longest_silence_days: 45}  # addresses are updated na bieżąco; we take them monthly; our files gave monthly, 31
+# https://danepubliczne.imgw.pl/apiinfo
+PL-ENV-008: {releases: daily, longest_silence_days: 3}  # hourly observations, taken eight times a day; our files gave daily, 11
+# https://danepubliczne.imgw.pl/data/dane_pomiarowo_obserwacyjne/
+PL-ENV-009: {releases: monthly, longest_silence_days: 45}  # the files of a month appear early in the next month; our files gave monthly, 31
+# https://powietrze.gios.gov.pl/pjp/content/api
+PL-ENV-010: {releases: daily, longest_silence_days: 3}  # hourly results of the last 3 days, taken every day; our files gave daily, 11
+# https://wody.gios.gov.pl/pjwp/publication/367
+PL-ENV-011: {releases: irregular, longest_silence_days: 3285}  # the assessment we hold is made once in six years
+# https://dane.gov.pl/pl/dataset/1405
+PL-ENV-012: {releases: yearly, longest_silence_days: 545}  # "Rocznie"
+# https://dane.gov.pl/pl/dataset/599
+PL-ENV-013: {releases: irregular, longest_silence_days: 3285}  # "Nie dotyczy"; plans are renewed in cycles of six years
+# https://dane.gov.pl/pl/dataset/677
+PL-ENV-014: {releases: daily, longest_silence_days: 45}  # "Codziennie"; we take it monthly
+# https://www.pgi.gov.pl/midas/dane-przestrzenne.html
+PL-ENV-015: {releases: daily, longest_silence_days: 45}  # packages dated every day; we take them monthly
+# https://dane.gov.pl/pl/dataset/471
+PL-ENV-017: {releases: irregular, longest_silence_days: 1095}  # declared "Codziennie", but the files came in 2019, 2022, 2024 and February 2026
+# https://www9.bdl.lasy.gov.pl/portal/uslugi-ogc?v=1
+PL-ENV-018: {releases: yearly, longest_silence_days: 545}  # no rhythm stated; the layers carry the year they are valid for
+# https://api.raporty.pse.pl/
+PL-ENV-019: {releases: daily, longest_silence_days: 10}  # values of every day; our files gave weekly, 13
+# https://www.ure.gov.pl/pl/energia-elektryczna/ceny-wskazniki
+PL-ENV-020: {releases: quarterly, longest_silence_days: 135}  # quarterly and yearly prices
+# https://transparency.entsog.eu/
+PL-ENV-021: {releases: daily, longest_silence_days: 10}  # values of every gas day, on the day after; our files gave daily, 11
+# https://www.gov.pl/web/gddkia/generalny-pomiar-ruchu-2025
+PL-ENV-022: {releases: five-yearly, longest_silence_days: 2740}  # a cyclic count, the last ones in 2020/2021 and 2025
+# https://www.gov.pl/web/gddkia/wykaz-parkingow-i-mop
+PL-ENV-023: {releases: monthly, longest_silence_days: 45}  # one table a month
+# https://www.gov.pl/web/cepik/statystyki
+PL-ENV-024: {releases: monthly, longest_silence_days: 45}  # the workbook of the year grows every month
+# https://dane.utk.gov.pl/
+PL-ENV-025: {releases: monthly, longest_silence_days: 45}  # monthly, quarterly and yearly series
+# https://ulc.gov.pl/statystyki-analizy/statystyki-wg-portow-lotniczych
+PL-ENV-026: {releases: quarterly, longest_silence_days: 185}  # quarterly; the files of 22 April and 23 October 2026 lie 184 days apart
+# https://ckan.multimediagdansk.pl/dataset/tristar
+PL-ENV-029: {releases: daily, longest_silence_days: 10}  # renewed every night; our files gave monthly, 31
+# https://www.ztm.poznan.pl/otwarte-dane/gtfsfiles/
+PL-ENV-030: {releases: weekly, longest_silence_days: 10}  # a new file for each timetable, about weekly; our files gave weekly, 11
+# https://gtfs.ztp.krakow.pl/
+PL-ENV-031: {releases: daily, longest_silence_days: 10}  # files dated 26, 28 and 29 December 2026; our files gave weekly, 11
+# https://open-data.cui.wroclaw.pl/hdb/metadane/13/
+PL-ENV-032: {releases: irregular, longest_silence_days: 45}  # declared "Co godzinę", but a new file comes only with a new timetable; our files gave monthly, 31
+# https://wyszukiwarka.gunb.gov.pl/pobranie.html
+PL-ENV-033: {releases: daily, longest_silence_days: 10}  # "z codzienną aktualizacją w godzinach nocnych"; our files gave weekly, 15
+# https://www.gov.pl/web/cyfryzacja/polska-w-zasiegu--pierwszy-raport-z-danymi-z-internetgovpl
+PL-ENV-034: {releases: quarterly, longest_silence_days: 135}  # "cyklicznie w odstępach kwartalnych"
+# https://api.nbp.pl/en.html
+PLG-001: {releases: daily, longest_silence_days: 10}  # exchange rates of every working day; our files gave daily, 18
+# https://nbp.pl/en/statistic-and-financial-reporting/calendar/
+PLG-002: {releases: monthly, longest_silence_days: 45}  # monthly balance of payments; our files gave monthly, 31
+# https://nbp.pl/en/statistic-and-financial-reporting/calendar/
+PLG-003: {releases: quarterly, longest_silence_days: 135}  # quarterly, about three months after the quarter; our files gave monthly, 31
+# https://nbp.pl/en/statistic-and-financial-reporting/calendar/
+PLG-004: {releases: monthly, longest_silence_days: 45}  # monthly, M3 about the 22nd to 24th; our files gave monthly, 31
+# https://nbp.pl/en/statistic-and-financial-reporting/calendar/
+PLG-005: {releases: monthly, longest_silence_days: 45}  # monthly, with M3; our files gave monthly, 31
+# https://nbp.pl/en/monetary-policy/mpc-decisions/basic-interest-rates/
+PLG-006: {releases: irregular, longest_silence_days: 730}  # changes only when the Council changes a rate
+# https://www.gov.pl/web/finanse/sprawozdania-operatywne-miesieczne
+PLG-007: {releases: monthly, longest_silence_days: 45}  # "Sprawozdania operatywne (miesięczne)"
+# https://www.gov.pl/web/finanse/szeregiczasowe
+PLG-008: {releases: monthly, longest_silence_days: 45}  # monthly series, last changed 21 December 2026; our files gave monthly, 32
+# https://www.gov.pl/web/finanse/zadluzenie-sektora-finansow-publicznych
+PLG-009: {releases: quarterly, longest_silence_days: 135}  # quarterly; "Kolejny numer ukaże się 31 marca 2027 r."
+# https://www.gov.pl/web/finanse/sprawozdania-budzetowe
+PLG-010: {releases: quarterly, longest_silence_days: 135}  # summaries of each quarter
+# https://www.gov.pl/web/kas/api-wykazu-podatnikow-vat
+PLG-011: {releases: daily, longest_silence_days: 10}  # the flat file is "publikowany codziennie o północy"; our files gave daily, 7
+# https://prs.ms.gov.pl/krs/openApi
+PLG-012: {releases: daily, longest_silence_days: 10}  # a bulletin of every working day; our files gave daily, 17
+# https://dane.biznes.gov.pl/
+PLG-014: {releases: daily, longest_silence_days: 45}  # updated every day; we take it monthly
+# https://registers.esma.europa.eu/publication/helpApp
+PLG-016: {releases: daily, longest_silence_days: 10}  # entries change on any working day; our files gave weekly, 12
+# https://www.knf.gov.pl/publikacje_i_opracowania/dane_statystyczne
+PLG-017: {releases: monthly, longest_silence_days: 45}  # Dane miesięczne sektora bankowego
+# https://www.knf.gov.pl/publikacje_i_opracowania/dane_statystyczne
+PLG-018: {releases: quarterly, longest_silence_days: 135}  # the pension plan file we hold is quarterly
+# https://www.knf.gov.pl/dla_konsumenta/ostrzezenia_publiczne
+PLG-019: {releases: irregular, longest_silence_days: 45}  # changes a few times a month
+# https://decyzje.uokik.gov.pl/bp/dec_prez.nsf
+PLG-020: {releases: irregular, longest_silence_days: 180}  # by decision; we accept a copy by hand a few times a year (O48)
+# https://decyzje.uokik.gov.pl/bp/dec_prez.nsf
+PLG-021: {releases: irregular, longest_silence_days: 180}  # by decision; we accept a copy by hand a few times a year (O48)
+# https://ezamowienia.gov.pl/pl/integracja/
+PLG-022: {releases: daily, longest_silence_days: 10}  # notices of every day; our files gave weekly, 17
+# https://docs.ted.europa.eu/api/latest/index.html
+PLG-023: {releases: daily, longest_silence_days: 10}  # notices from Monday to Friday; our files gave daily, 17
+# https://api.sejm.gov.pl/sejm.html
+PLG-024: {releases: weekly, longest_silence_days: 15}  # sittings every two to three weeks, papers in between
+# https://api.sejm.gov.pl/eli_pl.html
+PLG-026: {releases: daily, longest_silence_days: 10}  # both journals appear on working days; our files gave monthly, 31
+# https://wybory.gov.pl/
+PLG-029: {releases: irregular, longest_silence_days: 1095}  # with each national election: 2023, 2024, 2025, the next in 2027
+# https://data.europa.eu/api/hub/search/catalogues/dane-gov-pl
+PLG-030: {releases: daily, longest_silence_days: 10}  # the catalogue is read every day; our files gave monthly, 31
+# https://isws.ms.gov.pl/pl/baza-statystyczna/opracowania-wieloletnie/
+PLG-031: {releases: yearly, longest_silence_days: 545}  # each table grows by a year, now to 2025
+# https://sw.gov.pl/strona/statystyka-miesieczna
+PLG-032: {releases: monthly, longest_silence_days: 45}  # one workbook a month
+# https://statystyka.policja.pl/st/przestepstwa-ogolem
+PLG-033: {releases: irregular, longest_silence_days: 1095}  # tables end in 2021; files of March 2022 and September 2024, no rhythm stated
+# https://www.gov.pl/web/premier/wplip-rm
+PLG-034: {releases: daily, longest_silence_days: 10}  # rows change on any working day; our files gave weekly, 18
+# https://nbp.pl/en/statistic-and-financial-reporting/
+PLG-035: {releases: monthly, longest_silence_days: 45}  # monthly, the day after the price index of GUS
+# https://nbp.pl/en/statistic-and-financial-reporting/
+PLG-036: {releases: quarterly, longest_silence_days: 135}  # quarterly survey
+# https://nbp.pl/en/statistic-and-financial-reporting/
+PLG-037: {releases: monthly, longest_silence_days: 45}  # monthly workbooks
+# https://nbp.pl/en/statistic-and-financial-reporting/
+PLG-038: {releases: quarterly, longest_silence_days: 135}  # quarterly, about ten weeks after the quarter
+# https://nbp.pl/en/statistic-and-financial-reporting/
+PLG-039: {releases: quarterly, longest_silence_days: 135}  # quarterly, about 110 days after the quarter
+# https://nbp.pl/en/statistic-and-financial-reporting/
+PLG-040: {releases: quarterly, longest_silence_days: 135}  # quarterly, about 45 days after the quarter
+# https://nbp.pl/en/statistic-and-financial-reporting/
+PLG-041: {releases: monthly, longest_silence_days: 45}  # structure of circulation monthly, other tables quarterly
+# https://nbp.pl/en/statistic-and-financial-reporting/
+PLG-042: {releases: monthly, longest_silence_days: 45}  # the file of the year grows every month
+# https://nbp.pl/en/statistic-and-financial-reporting/
+PLG-043: {releases: monthly, longest_silence_days: 45}  # after Treasury auctions, several a month
+# https://nbp.pl/en/statistic-and-financial-reporting/
+PLG-044: {releases: quarterly, longest_silence_days: 135}  # survey in January, April, July and October
+# https://nbp.pl/en/statistic-and-financial-reporting/
+PLG-045: {releases: quarterly, longest_silence_days: 135}  # quarterly, about two months after the quarter
+# https://nbp.pl/en/statistic-and-financial-reporting/
+PLG-046: {releases: monthly, longest_silence_days: 45}  # monthly
+# https://nbp.pl/en/statistic-and-financial-reporting/
+PLG-047: {releases: monthly, longest_silence_days: 45}  # monthly, about the 20th
+# https://nbp.pl/en/statistic-and-financial-reporting/
+PLG-048: {releases: yearly, longest_silence_days: 545}  # yearly, in October; our files gave monthly, 31
+# https://api.stat.gov.pl/Home/BdlApi
+PLS-001: {releases: daily, longest_silence_days: 20}  # "na bieżąco uzupełniane oraz aktualizowane"
+# https://api.stat.gov.pl/Home/DBWApi?lang=en
+PLS-002: {releases: daily, longest_silence_days: 14}  # tables change on the publication days of GUS
+# https://api.stat.gov.pl/Home/StrategApi?lang=en
+PLS-003: {releases: irregular, longest_silence_days: 135}  # no rhythm stated; each indicator has its own
+# https://stat.gov.pl/obszary-tematyczne/zdrowie/zdrowie/
+PLS-004: {releases: yearly, longest_silence_days: 545}  # yearly edition
+# https://stat.gov.pl/spisy-powszechne/nsp-2021/
+PLS-005: {releases: irregular, longest_silence_days: 5475}  # a census in ten years
+# https://stat.gov.pl/spisy-powszechne/powszechny-spis-rolny-2020/
+PLS-006: {releases: irregular, longest_silence_days: 5475}  # an agricultural census in ten years
+# https://eteryt.stat.gov.pl/eteryt/rejestr_teryt/udostepnianie_danych/baza_teryt/baza_teryt.aspx?contrast=default
+PLS-007: {releases: daily, longest_silence_days: 10}  # full files and files of changes; streets change daily; our files gave weekly, 15
+# https://psz.zus.pl/
+PLS-009: {releases: monthly, longest_silence_days: 45}  # "systematycznie zasilany"; monthly and quarterly tables; our files gave monthly, 31
+# https://www.zus.pl/baza-wiedzy/statystyka/rocznik-statystyczny-ubezpieczen-spolecznych
+PLS-010: {releases: irregular, longest_silence_days: 1640}  # one yearbook for three years; up to four years between two files
+# https://www.gov.pl/web/krus/podstawowe-dane-statystyczne-z-zakresu-swiadczeniobiorcow
+PLS-011: {releases: quarterly, longest_silence_days: 135}  # a table for each quarter, now "III kw. 2026 r."
+# https://api.nfz.gov.pl/app-stat-api-jgp/
+PLS-012: {releases: yearly, longest_silence_days: 545}  # a year of data is added about once a year, no date stated
+# https://api.nfz.gov.pl/app-stat-api-ra/
+PLS-013: {releases: irregular, longest_silence_days: 730}  # yearly or slower: the data end in December 2024
+# https://api.nfz.gov.pl/app-umw-api/
+PLS-014: {releases: irregular, longest_silence_days: 15}  # a live register of contracts, no rhythm stated; our files gave weekly, 17
+# https://apinfz.nfz.gov.pl/app-itl-api-pcus/swagger/v1.4/swagger.json
+PLS-015: {releases: monthly, longest_silence_days: 45}  # people waiting at the end of each month
+# https://ezdrowie.gov.pl/portal/home/badania-i-dane
+PLS-016: {releases: irregular, longest_silence_days: 135}  # no rhythm stated
+# https://dane.gov.pl/pl/dataset/20653
+PLS-017: {releases: yearly, longest_silence_days: 545}  # "Rocznie"
+# https://www.gov.pl/web/gis/raport---stan-sanitarny-kraju
+PLS-018: {releases: yearly, longest_silence_days: 545}  # one report a year, now for 2025
+# https://wwwold.pzh.gov.pl/oldpage/epimeld/index_p.html
+PLS-019: {releases: yearly, longest_silence_days: 545}  # the bulletin we hold appears once a year, in autumn
+# https://rpwdl.ezdrowie.gov.pl/
+PLS-020: {releases: daily, longest_silence_days: 10}  # changes every working day; our files gave weekly, 14
+# https://dane.gov.pl/pl/dataset/839
+PLS-021: {releases: yearly, longest_silence_days: 545}  # "Rocznie"
+# https://cie.gov.pl/archiwalne-dane-statystyczne/
+PLS-022: {releases: irregular, longest_silence_days: 3650}  # "Archiwalne dane statystyczne": closed, nothing new is expected
+# https://radon.nauka.gov.pl/pomoc/tag/api/page/2/
+PLS-023: {releases: daily, longest_silence_days: 10}  # "raz dziennie w nocy"; our files gave weekly, 15
+# https://dane.gov.pl/pl/dataset/2585
+PLS-025: {releases: yearly, longest_silence_days: 545}  # "Rocznie"
+# https://nid.pl/zasoby/rejestr-zabytkow-zasoby/
+PLS-026: {releases: half-yearly, longest_silence_days: 275}  # lists with the state of 30 June and 31 December
+# https://stat.gov.pl/obszary-tematyczne/kultura-turystyka-sport/kultura/kultura-i-dziedzictwo-narodowe-w-2023-roku%2C2%2C21.html
+PLS-027: {releases: yearly, longest_silence_days: 545}  # "Częstotliwość wydania: Roczna"
+# https://stat.gov.pl/obszary-tematyczne/kultura-turystyka-sport/kultura/uczestnictwo-ludnosci-w-kulturze-w-2024-r-%2C6%2C4.html
+PLS-028: {releases: five-yearly, longest_silence_days: 2740}  # "wydanie co 5 lat"
+# https://psz.praca.gov.pl/rynek-pracy/statystyki-i-analizy/bezrobocie-rejestrowane
+PLS-029: {releases: monthly, longest_silence_days: 45}  # a file for each month, three to four weeks after it; our files gave monthly, 35
+# https://barometrzawodow.pl/modul/publikacje?publication=national&year=2025
+PLS-030: {releases: yearly, longest_silence_days: 545}  # one forecast a year
+# https://www.gov.pl/web/rodzina/analizy-i-raporty
+PLS-031: {releases: yearly, longest_silence_days: 545}  # one report a year, in spring
+# https://www.gov.pl/web/rolnictwo/biuletyny-informacyjne
+PLS-032: {releases: weekly, longest_silence_days: 10}  # weekly bulletins, some monthly; our files gave weekly, 17
+# https://www.gov.pl/web/kowr/raporty-tygodniowe
+PLS-033: {releases: weekly, longest_silence_days: 10}  # "Raporty tygodniowe"; our files gave monthly, 31
+# https://www.gov.pl/web/arimr/wdrazane-programy-i-dzialania---dane-liczbowe
+PLS-034: {releases: monthly, longest_silence_days: 45}  # a report for each month, about four weeks after it
+# https://stat.gov.pl/obszary-tematyczne/kultura-turystyka-sport/turystyka/turystyka-w-2025-r-%2C1%2C23.html
+PLS-035: {releases: yearly, longest_silence_days: 545}  # yearly edition
+# https://dane.gov.pl/pl/dataset/2592
+PLS-036: {releases: monthly, longest_silence_days: 45}  # about one file a month
+# https://dane.gov.pl/pl/dataset/3248
+PLS-037: {releases: irregular, longest_silence_days: 225}  # two or three files a year
+# https://dane.gov.pl/pl/dataset/2538
+PLS-038: {releases: irregular, longest_silence_days: 3650}  # "Nie dotyczy": closed, the last file is of 2023
+# https://dane.gov.pl/pl/dataset/3413
+PLS-039: {releases: irregular, longest_silence_days: 3650}  # declared "Co tydzień", but nothing since 16 September 2024
+# https://dane.gov.pl/pl/dataset/3400
+PLS-040: {releases: yearly, longest_silence_days: 545}  # "Rocznie"
+# https://dane.gov.pl/pl/dataset/1925
+PLS-041: {releases: daily, longest_silence_days: 10}  # "Codziennie"; our files gave weekly, 12
+# https://dane.gov.pl/pl/dataset/397
+PLS-042: {releases: daily, longest_silence_days: 10}  # "Codziennie"; our files gave weekly, 12
+# https://dane.gov.pl/pl/dataset/2134
+PLS-043: {releases: daily, longest_silence_days: 10}  # "Nie dotyczy", but checked and renewed every day; our files gave weekly, 12
+# https://www.bankier.pl/rss
+TP-001: {releases: daily, longest_silence_days: 3}  # news of every day, taken twice a day; our files gave daily, 11
+# https://www.money.pl/rss/
+TP-002: {releases: daily, longest_silence_days: 3}  # news of every day, taken twice a day; our files gave daily, 11
+# https://businessinsider.com.pl/gospodarka.feed
+TP-003: {releases: daily, longest_silence_days: 3}  # news of every day, taken twice a day; our files gave daily, 11
+# https://www.rp.pl/rss/451-ekonomia
+TP-004: {releases: daily, longest_silence_days: 3}  # news of every day, taken twice a day; our files gave daily, 11
+# https://www.pb.pl/rss
+TP-005: {releases: daily, longest_silence_days: 3}  # news are there "natychmiast po ich opublikowaniu", taken twice a day; our files gave daily, 11
+# https://forsal.pl/.feed
+TP-006: {releases: daily, longest_silence_days: 3}  # news of every day, taken twice a day; our files gave daily, 11
+# https://notesfrompoland.com/feed/
+TP-008: {releases: daily, longest_silence_days: 3}  # news of every day, taken twice a day; our files gave daily, 11
+# https://ec.europa.eu/eurostat/news/euro-indicators/release-calendar
+TP-010: {releases: irregular, longest_silence_days: 15}  # changes when a date is announced or moved; our files gave daily, 15
+# https://stat.gov.pl/kalendarium/
+TP-011: {releases: irregular, longest_silence_days: 15}  # changes when a date is announced or moved; our files gave daily, 15
+# https://stat.gov.pl/banki-i-bazy-danych/sdds/kalendarz-upowszechniania-danych
+TP-012: {releases: irregular, longest_silence_days: 45}  # changes with a date; last on 23 December 2026; our files gave weekly, 7
+# https://stat.gov.pl/banki-i-bazy-danych/sdds/kalendarz-upowszechniania-danych
+TP-013: {releases: irregular, longest_silence_days: 45}  # changes with a date; last on 23 December 2026; our files gave weekly, 7
+# https://www.ecb.europa.eu/press/calendars/statscal/html/index.en.html
+TP-014: {releases: irregular, longest_silence_days: 15}  # changes when a date is announced or moved; our files gave daily, 15
