@@ -5,6 +5,8 @@ updates:
   - package-ecosystem: github-actions
     directories: ["/", "/.github/actions/activity"]
     schedule: {interval: weekly, day: monday}
+    ignore:  # versions of the lab are raised on purpose
+      - {dependency-name: "rutkala-lab/spec-engine-template*"}
     groups:
       actions: {patterns: ["*"]}
   - package-ecosystem: pip
