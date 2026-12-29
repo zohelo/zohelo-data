@@ -112,7 +112,9 @@ seeds:
       extra_regio: the part of Poland outside any region; not_regionalised: Polish data not assigned to a region),
       never restated. poc_geography__eurostat() maps by
       it. Tests: eurostat_nuts_pl_current, eurostat_nuts_pl_former (errors), eurostat_nuts_pl_keys and
-      eurostat_nuts_pl_listed (warnings).
+      eurostat_nuts_pl_listed (warnings). A code that NUTS 2027 adds has the relation from_2027: a new row with its own
+      area NUTS:<code>, the related areas of today in related_keys and 2027-01-01 in valid_from; a code that does not
+      change keeps its one row, and valid_from stays empty on every row that is not new in 2027.
     config:
       column_types:
         nuts_code: varchar
@@ -123,6 +125,7 @@ seeds:
         relation: varchar
         related_keys: varchar
         evidence: varchar
+        valid_from: date
     columns:
       - name: nuts_code
         tests: [not_null, unique]
@@ -135,7 +138,10 @@ seeds:
       - name: geography_key
         tests: [not_null]
       - name: relation
-        tests: [not_null, {accepted_values: {arguments: {values: [current, same_area, within, union, extra_regio, not_regionalised]}}}]
+        tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: [current, same_area, within, union, extra_regio, not_regionalised, from_2027]}
       - name: evidence
         tests: [not_null]
   - name: release_calendar
