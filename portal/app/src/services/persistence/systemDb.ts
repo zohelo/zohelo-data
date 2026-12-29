@@ -39,7 +39,6 @@ export function initializeSystemDb(): Promise<void> {
 
 async function doInitialize(): Promise<void> {
   if (initialized) return;
-  console.info("[SystemDB] Using IndexedDB persistence");
   initialized = true;
 }
 

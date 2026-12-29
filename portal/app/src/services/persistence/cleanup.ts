@@ -38,7 +38,6 @@ export async function cleanupOrphanedStorage(): Promise<void> {
   try {
     await Promise.all(ORPHANED_DATABASES.map(deleteDatabase));
     localStorage.setItem(CLEANUP_FLAG, "done");
-    console.info("[Cleanup] Removed storage from retired features");
   } catch (error) {
     // Retried on the next load rather than blocking this one.
     console.warn("[Cleanup] Failed to remove orphaned storage:", error);
