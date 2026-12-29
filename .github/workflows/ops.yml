@@ -246,7 +246,7 @@ jobs:
         id: app
         if: needs.resolve.outputs.script == 'check_credentials'
         continue-on-error: true  # a failed mint becomes a failed row, the other rows still run
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc  # v3.4.0
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e  # v3.5.0
         with:
           client-id: ${{ vars.ORG_BOT_CLIENT_ID }}
           private-key: ${{ secrets.ORG_BOT_PRIVATE_KEY }}
@@ -260,7 +260,7 @@ jobs:
       - name: Setup token
         id: setup
         if: needs.resolve.outputs.script == 'project' && startsWith(needs.resolve.outputs.args, 'setup')
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc  # v3.4.0
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e  # v3.5.0
         with:
           client-id: ${{ vars.ORG_BOT_CLIENT_ID }}
           private-key: ${{ secrets.ORG_BOT_PRIVATE_KEY }}
@@ -268,7 +268,7 @@ jobs:
       - name: Project token
         id: project
         if: (needs.resolve.outputs.script == 'project' && !startsWith(needs.resolve.outputs.args, 'setup')) || needs.resolve.outputs.script == 'tracker' || needs.resolve.outputs.script == 'backlog_sync'
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc  # v3.4.0
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e  # v3.5.0
         with:
           client-id: ${{ vars.ORG_BOT_CLIENT_ID }}  # the app's Client ID (organisation variable)
           private-key: ${{ secrets.ORG_BOT_PRIVATE_KEY }}
@@ -286,7 +286,7 @@ jobs:
       - name: Security alerts token
         id: security
         if: needs.resolve.outputs.script == 'security_alerts'
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc  # v3.4.0
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e  # v3.5.0
         with:
           client-id: ${{ vars.ORG_BOT_CLIENT_ID }}
           private-key: ${{ secrets.ORG_BOT_PRIVATE_KEY }}
@@ -467,11 +467,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
-      - uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3  # v4.39.6
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c  # v4.39.7
         with:
           languages: ${{ matrix.language }}
           build-mode: none
-      - uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3  # v4.39.6
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c  # v4.39.7
         with:
           category: /language:${{ matrix.language }}
 
