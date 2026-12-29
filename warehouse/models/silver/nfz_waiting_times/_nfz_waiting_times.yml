@@ -44,6 +44,8 @@ models:
         tests: [not_null]
       - name: snapshot_month
         tests: [not_null]
+      - name: raw_sha256
+        tests: [not_null]
   - name: nfz_waiting_times_monthly
     description: >-
       Counts of the NFZ waiting-times snapshots (register PLS-015) by voivodeship ('00' = Poland), case and month,
