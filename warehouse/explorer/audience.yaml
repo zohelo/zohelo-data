@@ -1,0 +1,3 @@
+# Who may open the explorer. "owner": only the accounts the owner lets in, as now.
+# "everyone" would open it to all people; only the owner adds approved_by_owner with the day of the yes.
+audience: owner
