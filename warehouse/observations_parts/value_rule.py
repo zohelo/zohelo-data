@@ -55,8 +55,29 @@ def _doubles(path: str) -> list[str]:
     return [text]
 
 
+def _unknown_faults(path: str, known: dict[str, set[int]]) -> list[str]:
+    """The keys that point to no row of their list, the lowest first and how many more follow."""
+    found: list[str] = []
+    con = duckdb.connect()
+    try:
+        for column, keys in known.items():
+            seen = con.execute(
+                f"select distinct {column} from read_parquet('{path}') "
+                f"where {column} is not null and geography_key is distinct from '_X'"
+            ).fetchall()
+            missing = sorted(row[0] for row in seen if row[0] not in keys)
+            if missing:
+                text = f"unknown key {missing[0]}"
+                if len(missing) > 1:
+                    text += f" and {len(missing) - 1} more"
+                found.append(text)
+    finally:
+        con.close()
+    return found
+
+
 def refusal(rows: Path, known: dict[str, set[int]]) -> str:
     """ "refused: ..." for a block that may not be written, else "". known: column of a key to the keys of its list."""
     path = str(rows).replace("'", "''")
-    faults = _empty_faults(path) + _doubles(path)
+    faults = _empty_faults(path) + _doubles(path) + _unknown_faults(path, known)
     return f"refused: {'; '.join(faults)}" if faults else ""
