@@ -32,9 +32,9 @@ concurrency:
   cancel-in-progress: false
 jobs:
   line:
-    uses: rutkala-lab/spec-engine-template/.github/workflows/line.yml@f1c38b6ce5abe4370b84df8f6194e59ce02753ad  # version of the line
+    uses: rutkala-lab/spec-engine-template/.github/workflows/line.yml@ff183046de4424a464a1b792962cc638d19a13b0  # version of the line
     with:
-      line-ref: f1c38b6ce5abe4370b84df8f6194e59ce02753ad
+      line-ref: ff183046de4424a464a1b792962cc638d19a13b0
       app-client-id: ${{ vars.ORG_BOT_CLIENT_ID }}
       do: ${{ inputs.do || 'start' }}
       ticket: ${{ inputs.ticket }}

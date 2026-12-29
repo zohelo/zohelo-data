@@ -25,6 +25,7 @@ SQLFLUFF = "sqlfluff==4.4.0"  # pinned here so the workflow does not change when
 
 # A change to any of these can change how every model lints, so it lints all of them.
 SQLFLUFF_ALL = ("pyproject.toml", ".sqlfluff", ".sqlfluffignore")
+OWN_FILE = "ops/checks/lists.py"  # holds the pinned version; when it changes, every model is looked at again
 
 
 def changed_paths() -> tuple[str, list[str]] | None:
@@ -75,7 +76,7 @@ def sqlfluff_targets(changed: tuple[str, list[str]] | None) -> list[str]:
     if changed is None or any(path.startswith(SQLFLUFF_ALL) for path in changed[1]):
         return ["warehouse/models"]
     merge_base, paths = changed
-    if f'SQLFLUFF = "{SQLFLUFF}"' not in git("show", f"{merge_base}:ops/repo_check.py").stdout:
+    if f'SQLFLUFF = "{SQLFLUFF}"' not in git("show", f"{merge_base}:{OWN_FILE}").stdout:
         return ["warehouse/models"]
     models = {p for p in paths if p.startswith("warehouse/models/") and p.endswith(".sql") and (ROOT / p).exists()}
     macros = [p for p in paths if p.startswith("warehouse/macros/") and p.endswith(".sql")]
@@ -265,7 +266,7 @@ def seed_rows_problems(name: str, texts: dict[str, str], sources: set[str], mode
                 f"no new ones: move the new rows to {folder}/<source_system>.csv (same header)"
             )
         owner = SEED_ROW_OWNER.get(name)
-        if owner in table[0] and stem != seed_rows.SHARED:
+        if owner in table[0] and stem != seed_rows.SHARED and not SUBJECT_FILE.fullmatch(stem):
             at = table[0].index(owner)
             problems += [
                 f"{where} row {number}: {owner} {row[at]} belongs in {folder}/{row[at]}.csv"

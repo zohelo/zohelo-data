@@ -6,8 +6,8 @@ Written by the architect before the code. The parts:
   src/explorer/list/filters.ts   the names of .assembly/agreed/portal/app/src/explorer/list/filters.ts. loadMeasures() asks GET /api/measures.
       The text is looked for in id, name and publisher, small letters, without the Polish signs ("plac" finds "Płaca").
       toAddress gives "?text=...&subject=...", only what is chosen, "" for nothing.
-  src/explorer/Frame.tsx         export default function Frame({ children }): what every page of the explorer has around its content.
-  src/explorer/list/page.tsx     page = { address: "/explorer", name: "Explorer", menu: 4 }, inside <Frame>.
+  src/explorer/list/page.tsx     page = { address: "/explorer", name: "Explorer", menu: 4 }. The common frame around it, src/explorer/Frame.tsx, comes with
+      EXPL-026 and does not exist yet: nothing here imports it.
       h1                Find a measure
       a searchbox "Search", then select fields with visible labels, "Any" first, their choices from the lines:
                         Subject, Publisher, Area level (country, voivodeship, county, commune), How often (year, quarter, month, week, day),
