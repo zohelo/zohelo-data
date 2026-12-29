@@ -281,8 +281,11 @@ former_nuts_pl as (
         name_en,
         cast(null as varchar) as name_pl,
         case nuts_level when 1 then 2 when 2 then 3 else 5 end as level,
-        case when relation in ('extra_regio', 'not_regionalised') then relation else 'former_nuts' || nuts_level end
-            as level_name,
+        case
+            when relation in ('extra_regio', 'not_regionalised') then relation
+            when relation = 'from_2027' then 'nuts' || nuts_level || '_2027'
+            else 'former_nuts' || nuts_level
+        end as level_name,
         cast(null as varchar) as parent_key,
         cast(null as varchar) as iso2,
         cast(null as varchar) as iso3,
@@ -455,6 +458,7 @@ select
         when m.level >= 1 and m.terc_code is not null then 'PL'
         when m.level_name in ('makroregion', 'region', 'podregion', 'extra_regio', 'not_regionalised') then 'PL'
         when m.level_name like 'former_nuts%' then 'PL'
+        when m.level_name in ('nuts1_2027', 'nuts2_2027', 'nuts3_2027') then 'PL'
         when m.level_name like 'nuts%' then m.parent_key
         else m.geography_key
     end as country_key,
