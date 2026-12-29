@@ -3,6 +3,9 @@
 The owner's current request takes precedence. This file holds the rules; the
 design is in `docs/`.
 
+Every change follows the lab's [LIFECYCLE.md](https://github.com/rutkala-lab/spec-engine-template/blob/main/LIFECYCLE.md).
+Read it before you start.
+
 ## Mandate (owner direction, 13 October 2026)
 
 Claude leads the platform build autonomously, as product owner and orchestrator, until
