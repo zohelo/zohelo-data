@@ -1,10 +1,11 @@
 {{ config(alias='dim_organisation') }}
-{# Gold dimension (DIM-014): one row per organisation, known by the numbers of the registers, never by name.
+{# Gold dimension (DIM-014, DIM-036): one row per organisation, known by the numbers of the registers, never by name.
    Built from the clean tables only: the companies of the KRS with a current extract, the companies of Companies House
-   (companies of Poland) and the GLEIF records that name a KRS number (RA000484) or a company number of Companies House
-   (RA000585). A GLEIF record joins the company it names when it is the only record with that number; otherwise (several
-   records, or a KRS number in no other register) it is an organisation of its own. The unknown organisation has key
-   '_U'. #}
+   (companies of Poland) and the GLEIF records of Poland (legal jurisdiction or head office in PL) that name a KRS number
+   (RA000484), or that name a company number of Companies House (RA000585), or that are of any other authority.
+   A record of a sole proprietor is never taken. A GLEIF record joins the company it names when it is the only record
+   with that number and that number is in the KRS or in Companies House; otherwise (several records, or a number in no
+   other register) it is an organisation of its own. The unknown organisation has key '_U'. #}
 with krs as (
     select
         krs_number,
@@ -31,10 +32,15 @@ gleif as (
         g.registration_authority_entity_id as number
     from {{ source('silver_entities', 'gleif_legal_entities') }} as g
     where
-        g.registration_authority_id = 'RA000484'
-        or (
-            g.registration_authority_id = 'RA000585'
-            and g.registration_authority_entity_id in (select c.company_number from companies as c)
+        g.entity_category is distinct from 'SOLE_PROPRIETOR'
+        and (
+            g.legal_jurisdiction = 'PL'
+            or g.hq_address_country = 'PL'
+            or g.registration_authority_id = 'RA000484'
+            or (
+                g.registration_authority_id = 'RA000585'
+                and g.registration_authority_entity_id in (select c.company_number from companies as c)
+            )
         )
 ),
 
@@ -80,9 +86,13 @@ seeds as (
         g.lei,
         null as gleif_name
     from counted as g
-    where
-        g.records > 1
-        or (g.authority = 'RA000484' and g.number not in (select k.krs_number from krs as k))
+    where not (
+        g.records = 1
+        and (
+            (g.authority = 'RA000484' and g.number in (select k.krs_number from krs as k))
+            or (g.authority = 'RA000585' and g.number in (select c.company_number from companies as c))
+        )
+    )
 ),
 
 organisations as (
@@ -100,7 +110,6 @@ organisations as (
                 and lower(regexp_replace(trim(gleif_name), '\s+', ' ', 'g'))
                 <> lower(regexp_replace(trim(name), '\s+', ' ', 'g'))
                 then 'gleif: ' || gleif_name
-            else ''
         end as other_names
     from seeds
 ),
@@ -111,10 +120,7 @@ keyed as (
         coalesce(
             'KRS:' || krs, 'REGON:' || regon, 'NIP:' || nip, 'LEI:' || lei, 'GB-COH:' || company_number
         ) as organisation_key,
-        case
-            when lei is null and company_number is not null then '|GB-COH:' || company_number || '|'
-            else ''
-        end as register_numbers
+        case when company_number is not null then '|GB-COH:' || company_number || '|' end as register_numbers
     from organisations
 )
 
@@ -129,7 +135,7 @@ select
     register_numbers,
     country,
     other_names,
-    other_names <> '' as registers_differ,
+    other_names is not null as registers_differ,
     true as is_current,
     false as is_special,
     false as is_inferred
@@ -145,9 +151,9 @@ select
     null as regon,
     null as nip,
     null as lei,
-    '' as register_numbers,
+    null as register_numbers,
     null as country,
-    '' as other_names,
+    null as other_names,
     false as registers_differ,
     true as is_current,
     true as is_special,
