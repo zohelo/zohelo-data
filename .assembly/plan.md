@@ -3,7 +3,7 @@
 Written by the assembly line with the workflow of the backlog (src/plan.ts there). A change of the backlog writes it again.
 
 546 open issues in 41 steps. 50 can be worked on at the same time now.
-771 links join two issues that share no file. Without them it would be 249 at the same time and 10 steps, so each of these links needs a reason.
+784 links join two issues that share no file. Without them it would be 257 at the same time and 10 steps, so each of these links needs a reason.
 
 | Step | Issues at the same time |
 | ---: | ---: |
