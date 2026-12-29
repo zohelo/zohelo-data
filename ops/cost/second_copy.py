@@ -18,6 +18,7 @@ from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from functools import partial
+from hashlib import sha256
 import io
 import json
 import os
@@ -27,7 +28,14 @@ from typing import Any
 
 from botocore.exceptions import ClientError
 
-from ingestion.common.r2_parts.files import RECEIPT_SUFFIX, archived, get_with_backoff, landing_objects, storage_client
+from ingestion.common.r2_parts.files import (
+    RECEIPT_SUFFIX,
+    archived,
+    get_with_backoff,
+    landing_objects,
+    raw_chunks,
+    storage_client,
+)
 from ops.alerts.cause import close_alert
 from ops.cost.drive import Drive
 
@@ -76,10 +84,7 @@ def copy_missing() -> int:
     )
     entries = _entries(drive)
     unknown, items = _all_items(client, landing, lake)
-    sent: list[dict[str, Any]] = []
-    for number, batch in enumerate(_batches(_missing(items, entries)), start=1):
-        sent += _send_pack(drive, client, batch, f"pack-{_stamp(start)}-{number}.tar")
-    entries += sent
+    entries += _send_all(drive, client, start, _missing(items, entries))
     _write_state(client, lake, _state(drive, start, entries, items, unknown))
     for cause in CAUSES:
         close_alert(cause)
@@ -180,7 +185,7 @@ def _batches(items: list[dict[str, Any]]) -> list[list[dict[str, Any]]]:
     batches: list[list[dict[str, Any]]] = []
     used = 0
     for item in items:
-        cost = item["size"] + TAR_OVERHEAD + len(item["key"])
+        cost = _cost(item)
         if not batches or used + cost > PACK:
             batches.append([])
             used = 0
@@ -189,10 +194,82 @@ def _batches(items: list[dict[str, Any]]) -> list[list[dict[str, Any]]]:
     return batches
 
 
+def _cost(item: dict[str, Any]) -> int:
+    """The bytes that an item takes in a pack: its size, its tar header and its name."""
+    return item["size"] + TAR_OVERHEAD + len(item["key"])
+
+
+def _alone(item: dict[str, Any]) -> bool:
+    """True for a file too large for a pack: it is sent as it is, under its own name."""
+    return item["sha256"] is not None and _cost(item) > PACK
+
+
+def _entry(item: dict[str, Any], start: int, size: int) -> dict[str, Any]:
+    """The index entry of an item, with the place of its bytes: in the pack, or 0 for a file sent as it is."""
+    return {
+        "key": item["key"],
+        "source": item["source"],
+        "sha256": item["sha256"],
+        "zst": item["stored"].endswith(".zst"),
+        "start": start,
+        "size": size,
+    }
+
+
+def _location(item: dict[str, Any]) -> tuple[str, str]:
+    """The bucket and the key where the bytes of an item are stored: its Archive copy, else its file in 01_landing."""
+    if item["stored"].startswith(ARCHIVE):
+        return os.environ["STORAGE_LAKEHOUSE_BUCKET_NAME"], item["stored"]
+    return os.environ["STORAGE_LANDING_BUCKET_NAME"], item["stored"]
+
+
 def _stored(client: Any, item: dict[str, Any]) -> bytes:
-    """The bytes as they are stored: from the Archive when the item is a copy there, else from 01_landing."""
-    bucket = "STORAGE_LAKEHOUSE_BUCKET_NAME" if item["stored"].startswith(ARCHIVE) else "STORAGE_LANDING_BUCKET_NAME"
-    return get_with_backoff(client, os.environ[bucket], item["stored"])
+    """The bytes as they are stored, read whole."""
+    return get_with_backoff(client, *_location(item))
+
+
+def _digest(client: Any, item: dict[str, Any]) -> str:
+    """The SHA-256 of the original bytes of an item, read in pieces (unpacked when the copy ends with .zst)."""
+    digest = sha256()
+    bucket, key = _location(item)
+    for block in raw_chunks(client, bucket, key):
+        digest.update(block)
+    return digest.hexdigest()
+
+
+def _stored_chunks(client: Any, item: dict[str, Any]) -> Iterator[bytes]:
+    """The bytes as they are stored, in pieces of PIECE bytes."""
+    bucket, key = _location(item)
+    body = client.get_object(Bucket=bucket, Key=key)["Body"]
+    try:
+        yield from iter(partial(body.read, PIECE), b"")
+    finally:
+        body.close()
+
+
+def _send_file(drive: Drive, client: Any, item: dict[str, Any]) -> list[dict[str, Any]]:
+    """Sends a stored file of more than a pack as file-<sha256>, with its index, once its SHA-256 is right; the
+    entry."""
+    if _digest(client, item) != item["sha256"]:
+        return []
+    name = f"file-{item['sha256']}"
+    drive.put(name, _stored_chunks(client, item), item["size"])
+    entry = _entry(item, 0, item["size"])
+    index = json.dumps([entry], separators=(",", ":")).encode("utf-8")
+    drive.put(f"{name}.json", [index], len(index))
+    return [entry]
+
+
+def _send_all(drive: Drive, client: Any, start: datetime, missing: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Sends the missing items: a file of more than a pack as it is, the rest in packs; the entries of all of them."""
+    sent: list[dict[str, Any]] = []
+    for item in missing:
+        if _alone(item):
+            sent += _send_file(drive, client, item)
+    packed = [item for item in missing if not _alone(item)]
+    for number, batch in enumerate(_batches(packed), start=1):
+        sent += _send_pack(drive, client, batch, f"pack-{_stamp(start)}-{number}.tar")
+    return sent
 
 
 def _fetch(client: Any, batch: list[dict[str, Any]]) -> list[bytes]:
@@ -214,17 +291,7 @@ def _placed(path: str, batch: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """The entries of the pack: each item with the place of its bytes in the tar file."""
     with tarfile.open(path, "r:") as tar:
         members = {member.name: member for member in tar.getmembers()}
-    return [
-        {
-            "key": item["key"],
-            "source": item["source"],
-            "sha256": item["sha256"],
-            "zst": item["stored"].endswith(".zst"),
-            "start": members[item["key"]].offset_data,
-            "size": members[item["key"]].size,
-        }
-        for item in batch
-    ]
+    return [_entry(item, members[item["key"]].offset_data, members[item["key"]].size) for item in batch]
 
 
 def _chunks(path: str) -> Iterator[bytes]:
