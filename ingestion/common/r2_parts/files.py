@@ -3,7 +3,8 @@
 Moved here from ingestion/common/r2.py by OPER-025.
 Holds, unchanged: SHA_RE, CONTENT_ADDRESSED_RE, SNAPSHOT, MANUAL, RESUMES, KEPT_OLD_FOLDERS, req, THROTTLE_STATUSES,
 THROTTLE_CODES, THROTTLE_ATTEMPTS, THROTTLE_BASE_SECONDS, THROTTLE_CAP_SECONDS, THROTTLE_BUDGET_SECONDS,
-throttle_code, Throttle, THROTTLE, create_only_landing, storage_client, s3, head_sha256, RECEIPT_SUFFIX, _receipts,
+throttle_code, Throttle, THROTTLE, create_only_landing, client_at, storage_client, s3, head_sha256, RECEIPT_SUFFIX,
+_receipts,
 _receipts_lock, RECEIPT_READS, read_receipt, remember_receipt, get_with_backoff, _get_with_backoff, landing_objects,
 latest_snapshot, COMPRESSED_FORMATS, archive_key, archived, raw_chunks.
 """
@@ -152,17 +153,20 @@ def create_only_landing(params: dict[str, Any], **_: Any) -> None:
         params["IfNoneMatch"] = "*"
 
 
-def storage_client(max_pool_connections: int = 10, throttle: Throttle = THROTTLE):
-    """The S3 client of every activity: R2 endpoint, writer key, and THROTTLE on every operation,
-    and create-only writes to Landing.
-
-    botocore's standard mode still retries broken connections, timeouts and 5xx answers."""
+def client_at(
+    endpoint: str,
+    key_id: str,
+    key: str,
+    max_pool_connections: int = 10,
+    throttle: Throttle = THROTTLE,
+) -> Any:
+    """The S3 client for any address and keys: THROTTLE on every operation and create-only writes to Landing."""
     client = boto3.client(
         "s3",
-        endpoint_url=req("STORAGE_ENDPOINT_URL").rstrip("/"),
+        endpoint_url=endpoint.rstrip("/"),
         region_name="auto",
-        aws_access_key_id=req("STORAGE_WRITE_ACCESS_KEY"),
-        aws_secret_access_key=req("STORAGE_WRITE_SECRET_KEY"),
+        aws_access_key_id=key_id,
+        aws_secret_access_key=key,
         config=Config(
             signature_version="s3v4",
             retries={"max_attempts": 8, "mode": "standard"},
@@ -173,6 +177,20 @@ def storage_client(max_pool_connections: int = 10, throttle: Throttle = THROTTLE
     for operation in ("PutObject", "CompleteMultipartUpload"):  # the two ways an object is committed
         client.meta.events.register(f"before-parameter-build.s3.{operation}", create_only_landing)
     return client
+
+
+def storage_client(max_pool_connections: int = 10, throttle: Throttle = THROTTLE):
+    """The S3 client of every activity: R2 endpoint, writer key, and THROTTLE on every operation,
+    and create-only writes to Landing.
+
+    botocore's standard mode still retries broken connections, timeouts and 5xx answers."""
+    return client_at(
+        req("STORAGE_ENDPOINT_URL"),
+        req("STORAGE_WRITE_ACCESS_KEY"),
+        req("STORAGE_WRITE_SECRET_KEY"),
+        max_pool_connections,
+        throttle,
+    )
 
 
 def s3():
