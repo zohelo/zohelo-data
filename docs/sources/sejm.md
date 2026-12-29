@@ -8,22 +8,24 @@ time, written only when the SHA-256 changed): `terms`; per term 9 and 10 `term<t
 active, club, districtNum, districtName and voivodeship; `term9_members` and `term10_members`, the same fields with
 firstName and lastName. Members of parliament hold public office, so their names may be stored
 (`ops/access/persons.yaml`); birth data, e-mails, professions and photos never land.
-The lists of term 9 are read once, those of term 10 every run. A sitting's votings are read every run while it is
+Each
+vote has a file of its own with the vote of every member, `term<t>_member_votes_<sitting>_<number>`: at most 800 new
+ones per run, the newest sitting first, each read once. The lists of term 9 are read once, those of term 10 every run. A sitting's votings are read every run while it is
 one of the two newest sittings of term 10 or while its newest landed copy holds fewer or more votings than the
 voting days list gives; then they are held. robots.txt answering 401, 403, 429 or 5xx stops the run (RFC 9309). Restart unit: one answer. Size and history: `ingestion/sources/sejm.yaml`.
 
 Bronze (`ingestion/to_bronze/sejm/`, an unknown item key rejects the file into `bronze.sejm_rejected_files`):
 `sejm_terms`, `sejm_proceedings`, `sejm_voting_days`, `sejm_votings`, `sejm_prints`, `sejm_mps`, `sejm_members` (one row per
-member and term, with the name). Silver:
+member and term, with the name), `sejm_member_votes` (one row per vote and member). Silver:
 `sejm_sitting_days` (numbered sittings only; planned entries numbered 0 are left out; days after the build date
 are not held), `sejm_votings` (totals as published; yes, no and abstain empty for list and traditional votes, and
-a traditional vote's other totals sent as 0 empty too), `sejm_prints`, `sejm_mps`. Gold: entity tables
+a traditional vote's other totals sent as 0 empty too), `sejm_prints`, `sejm_mps`, `sejm_member_votes`. Gold: entity tables
 `parliament_sejm_sitting_days`, `parliament_sejm_votings`, `parliament_sejm_prints`, `parliament_sejm_mps`; build
 stage `build_sejm` (blocks `sitting_days`, `votings`, `prints`: counts per month, Poland, only months with an event);
 draft KPIs `sejm_sitting_days`, `sejm_votings`, `sejm_prints` (no v2 map row). Weekly, Monday 19:20 UTC (O46). Licence:
 `unresolved` (the API page states no terms), internal only.
 
-Left out: individual MPs' votes (one request per voting, about 9,000 per term), per-option results of list votes,
+Left out: per-option results of list votes,
 other personal data of members, clubs (their contact data), committees, interpellations and questions, the
 legislative processes, the agenda HTML, print attachments and texts, terms 1 to 8; prints by applicant (the API has
 no applicant field, only the title).

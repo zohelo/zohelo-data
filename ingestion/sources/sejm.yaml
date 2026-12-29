@@ -11,6 +11,7 @@ description: "Sejm API (api.sejm.gov.pl): terms 9 and 10 sittings, sitting days,
 # when its SHA-256 changed. The lists of term 9 (ended 12 Nov 2023) are read once, those of term 10 every run; a
 # sitting's votings are read every run while it is one of the two newest of term 10 or while its newest landed copy
 # holds another number of votings than the voting days list gives, then held. Restart unit: one answer.
+# Member votes: one answer per sitting of terms 9 and 10, each landed as term<t>_member_votes_<sitting>_<number>.
 # Size (Dev probe 43797117724, 16 Nov 2026): term 10 has 89 proceedings entries (planned sittings with number 0),
 # 171 voting days in 68 sittings, 3,592 prints; votings of sitting 1: 147 in 88 KB; MP list 499 MPs (260 KB raw);
 # term 9: 177 voting days, 4,142 prints. First load about 160 requests, later runs about 8.
@@ -23,6 +24,8 @@ extraction:
   schedule: # UTC; the Sejm sits every two to three weeks and votes mostly on Wednesday to Friday; weekly (O46), Monday
     # evening, so the votes of the week before are in Silver for the Sunday platform build
     - {cron: "20 19 * * 1", run: "full dataflow: landing → bronze → silver → gold → portal"}
+
+requests_per_second: 0.5   # one request at a time, 2 s apart
 
 landing: 01_landing/sejm/
 archive_policy:
@@ -37,14 +40,21 @@ bronze:
   - bronze.sejm_prints
   - bronze.sejm_mps
   - bronze.sejm_members
+  - bronze.sejm_member_votes
   - bronze.sejm_rejected_files
-silver: [silver.sejm_sitting_days, silver.sejm_votings, silver.sejm_prints, silver.sejm_mps]
+silver:
+  - silver.sejm_sitting_days
+  - silver.sejm_votings
+  - silver.sejm_prints
+  - silver.sejm_mps
+  - silver.sejm_member_votes
 gold: [gold.parliament_sejm_sitting_days, gold.parliament_sejm_votings, gold.parliament_sejm_prints, gold.parliament_sejm_mps, gold_stage.build_sejm]
 full_rebuild:   # model: {rows: ceiling} (owner policy #822)
   sejm_sitting_days: {rows: 620}  # 412 measured (Dev trial 45755790301, 26 Nov 2026)
   sejm_votings: {rows: 22300}  # 14,856 measured (same trial)
   sejm_prints: {rows: 11700}  # 7,792 measured
   sejm_mps: {rows: 1470}  # 974 measured (terms 9 and 10, 27 Dec 2026)
+  sejm_member_votes: {rows: 10300000}  # 14,856 votes of 460 members: 6.8 million measured, half as much again
   parliament_sejm_sitting_days: {rows: 620}  # 412 measured
   parliament_sejm_votings: {rows: 22300}  # 14,856 measured
   parliament_sejm_prints: {rows: 11700}  # 7,792 measured
