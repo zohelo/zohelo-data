@@ -1,0 +1,52 @@
+version: 2
+
+models:
+  - name: fact_procurement_notice
+    description: >
+      One row per notice of the Polish bulletin (BZP) and of TED, with the buyer's organisation, the area of the
+      buyer, the value with its currency, the value kind and the subject codes (CPV). Built from the clean tables
+      silver.uzp_bzp_notices and silver.ted_notices. TED notices name no buyer, so their buyer is the unknown
+      organisation and their buyer_name is empty. Values are as published and never converted. Amounts in two
+      different currencies are not added: a total over this table must be taken per currency.
+    config:
+      meta:
+        table_type: fact
+        fact_type: transaction
+        grain: [notice_key]
+        total_within: [currency]
+        rows_at_most: 700000
+    columns:
+      - name: notice_key
+        description: >
+          Key of the notice: 'uzp_bzp:<notice number>' or 'ted_notices:<publication number>'.
+        tests:
+          - not_null
+          - unique
+      - name: notice_number
+        description: The notice number of the Polish bulletin, or the publication number of TED.
+      - name: source_system
+        description: The source of the notice, 'uzp_bzp' or 'ted_notices'.
+      - name: date_key
+        description: The publication day of the notice (dim_calendar).
+      - name: notice_type
+        description: The notice type as published.
+      - name: title
+        description: The printed subject of a BZP notice; empty for TED, whose clean table has no subject.
+      - name: geography_key
+        description: >
+          The voivodeship of the buyer ('TERC:<code>', dim_geography); '_Z' when no area is given, 'PL' when a TED
+          notice names several buyer areas, '_X' for a code that maps to no voivodeship.
+      - name: cpv_codes
+        description: The subject codes (CPV) as published.
+      - name: value
+        description: The contract value of a BZP notice, else its estimated value; empty when none is published.
+      - name: currency
+        description: The currency of value, as published.
+      - name: value_kind
+        description: "'contract' or 'estimated' for the value; empty without a value."
+      - name: buyer_name
+        description: The printed name of the BZP buyer; empty for TED.
+      - name: organisation_sk
+        description: >
+          The current organisation of a BZP buyer whose NIP or REGON equals the printed national id, when exactly
+          one fits; otherwise the unknown organisation.
