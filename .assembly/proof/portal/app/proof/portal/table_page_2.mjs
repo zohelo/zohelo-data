@@ -32,7 +32,11 @@ const PROVES = ["portal/app/src/tablepage/Columns.tsx", "portal/app/src/tablepag
 
 const cases = new Cases();
 
-await cases.same("S-PORT-052-1", "type, meaning and share of empty values, in the order of the table", async () => (await region(await first(), "Columns").locator("tbody tr").allInnerTexts()).map(plain).slice(0, 6), [
+await cases.same("S-PORT-052-1", "type, meaning and share of empty values, in the order of the table", async () => {
+  const columns = region(await first(), "Columns");
+  await columns.waitFor();
+  return (await columns.locator("tbody tr").allInnerTexts()).map(plain).slice(0, 6);
+}, [
   "geography_key text Meaning of geography_key 0 %",
   "date_key date Meaning of date_key 0 %",
   "measure_key text Meaning of measure_key 0 %",

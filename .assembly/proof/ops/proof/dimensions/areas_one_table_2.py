@@ -14,7 +14,8 @@ They are empty for an area that the table in question does not have. The number 
 count of the bridge. The model needs the setting pre_hook of geo_unit.sql for the functions on borders.
 
 geo_neighbour.sql keeps the name of its file; its table is called bridge_geography_neighbour. The models geo_unit and
-geo_unit_wikidata are removed. The published borders (geo/<level>.geojson, warehouse/publish.py) are written from
+geo_unit_wikidata are removed. The published borders (geo/<level>.geojson, geo() of
+warehouse/publish_parts/files_v1.py) are written from
 silver.prg_units and gold.dim_geography as before.
 """
 
@@ -49,7 +50,7 @@ def borders(geography: list[dict[str, Any]]) -> str:
     """The published files for a made-up country, written by the product, against those of before."""
     import pyarrow as pa
 
-    from warehouse import publish
+    from warehouse.publish_parts import files_v1
 
     counts = (("kraj", 1), ("wojewodztwo", 16), ("powiat", 380), ("gmina", 2479))
     units, names = [], []
@@ -63,8 +64,8 @@ def borders(geography: list[dict[str, Any]]) -> str:
     columns = list(geography[0])
     given = pa.Table.from_pylist([{**dict.fromkeys(columns), **name} for name in names])
     written: dict[str, bytes] = {}
-    with mock.patch.object(publish, "put", lambda _client, name, body, *_: written.update({name: body}) or len(body)):
-        publish.geo(None, "v2/", pa.Table.from_pylist(units), given)
+    with mock.patch.object(files_v1, "put", lambda _client, name, body, *_: written.update({name: body}) or len(body)):
+        files_v1.geo(None, "v2/", pa.Table.from_pylist(units), given)
     digest = sha256(b"".join(name.encode() + written[name] for name in sorted(written))).hexdigest()[:16]
     left = [name for name in OLD_MODELS if (MODELS / f"{name}.sql").exists()]
     return f"{0 if digest == BEFORE else len(written)} differences" + (f", {' and '.join(left)} left" if left else "")
