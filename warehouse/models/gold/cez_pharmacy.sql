@@ -1,4 +1,4 @@
-{{ config(alias='cez_pharmacy') }}
+{{ config(alias='dim_cez_registers_pharmacy', meta={'table_type': 'source_dimension'}) }}
 {# Gold entity table (register source, playbook section 7; Task in the PR): one row per pharmacy permit record of the
    Centrum e-Zdrowia register of pharmacies (Rejestr Aptek, register PLS-041) at the newest daily export
    (silver.cez_pharmacies keeps the newest export only), keyed by the register's own pharmacy_id, every status (the

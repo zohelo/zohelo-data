@@ -1,4 +1,4 @@
-{{ config(alias='cez_wholesaler') }}
+{{ config(alias='dim_cez_registers_wholesaler', meta={'table_type': 'source_dimension'}) }}
 {# Gold entity table (register source, playbook section 7; Task in the PR): one row per wholesaler permit record of the
    Centrum e-Zdrowia register of pharmaceutical wholesalers (Rejestr Hurtowni Farmaceutycznych, register PLS-043) at the
    newest daily export (silver.cez_wholesalers keeps the newest export only), keyed by the register's own

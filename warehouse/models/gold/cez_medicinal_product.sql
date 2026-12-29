@@ -1,4 +1,4 @@
-{{ config(alias='cez_medicinal_product') }}
+{{ config(alias='dim_cez_registers_medicinal_product', meta={'table_type': 'source_dimension'}) }}
 {# Gold entity table (register source, playbook section 7; Task in the PR): one row per medicinal product (human or
    veterinary) of the Centrum e-Zdrowia register of medicinal products (Rejestr Produktów Leczniczych, register PLS-042)
    at the newest daily export (silver.cez_medicinal_products keeps the newest export only), keyed by the register's own

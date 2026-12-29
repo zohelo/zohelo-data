@@ -1,4 +1,4 @@
-{{ config(alias='nfz_contracts_agreement') }}
+{{ config(alias='dim_nfz_contracts_agreement', meta={'table_type': 'source_dimension'}) }}
 {# Gold entity table (register source, playbook section 7; docs/gold-coverage.md rule 8): one row per agreement of the
    NFZ contracts API (register PLS-014) in the landed contract years (2019 to the API's end year), keyed by the API's
    agreement_id (one id per agreement and contract year; a multi-year agreement has one id per year), from
