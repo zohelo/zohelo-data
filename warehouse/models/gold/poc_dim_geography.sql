@@ -21,6 +21,16 @@ woj_makro as ({{ poc_woj_makroregion() }}),
 
 terc as (select * from {{ ref('teryt_terc') }}),
 
+-- Official start of the Polish units in the register (prg_units): Poland is 'PL', every other unit its TERC key.
+prg_starts as (
+    select
+        case when unit_level = 'kraj' then 'PL' else 'TERC:' || teryt_code end as geography_key,
+        min(valid_from) as valid_from
+    from {{ ref('prg_units') }}
+    where unit_level in ('kraj', 'wojewodztwo', 'powiat', 'gmina')
+    group by unit_level, teryt_code
+),
+
 geo_codes as (
     select
         code,
@@ -467,6 +477,11 @@ select
     {{ poc_sk('geography', ['m.geography_key']) }} as geography_sk,
     m.level_name = 'special' as is_special,
     false as is_inferred,
+    -- official start of the area: the register (prg_units); a region of NUTS from 2027 starts 2027-01-01; else empty
+    case
+        when m.level_name = 'region' and n.relation = 'from_2027' then date '2027-01-01'
+        else s.valid_from
+    end as valid_from,
     p.area_km2,
     p.area_includes_sea,
     p.centroid_lon,
@@ -480,6 +495,7 @@ select
 from members as m
 left join terc as t on m.terc_code = t.terc_code
 left join nuts_codes as n on m.nuts_code = n.nuts_code and m.geography_key = n.geography_key
+left join prg_starts as s on m.geography_key = s.geography_key
 left join prg_areas as p on m.geography_key = p.geography_key
 left join wikidata_facts as f on m.terc_code = f.terc_code
 qualify row_number() over (partition by m.geography_key order by m.name_en) = 1
