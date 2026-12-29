@@ -18,6 +18,7 @@ summary (all builds).
 
 from __future__ import annotations
 
+from datetime import date
 import json
 from pathlib import Path
 import subprocess
@@ -28,7 +29,7 @@ import yaml
 
 from ingestion.common.report import ANNOTATION_LIMIT, annotate, step_summary
 from warehouse import declared
-from warehouse.build_parts import places
+from warehouse.build_parts import late_tables, places
 
 PROJECT = Path(__file__).resolve().parent
 _RETRY = yaml.safe_load((PROJECT / "warehouse.yaml").read_text())
@@ -337,6 +338,92 @@ def _next_wait(retries: list[dict], elapsed_s: float) -> float | None:
     return wait
 
 
+TABLE_TYPES = ("model", "seed", "snapshot")  # the dbt nodes that write a table
+
+
+def _manifest_nodes() -> dict[str, Any]:
+    """The nodes of dbt's manifest of this build; empty when it was not written."""
+    manifest: dict[str, Any] = {}
+    manifest_path = PROJECT / "target" / "manifest.json"
+    if manifest_path.exists():
+        try:
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as fault:
+            print(f"[warning] manifest not read: {fault}")
+    return manifest.get("nodes", {})
+
+
+def _table_of(node: dict[str, Any]) -> str:
+    """The table a node writes, as schema.name, the way the end results name it."""
+    return f"{node.get('schema')}.{node.get('alias') or node.get('name')}"
+
+
+def _parents(node: dict[str, Any]) -> list[str]:
+    """The ids of the nodes a node depends on in dbt's manifest; empty when it names none."""
+    return list((node.get("depends_on") or {}).get("nodes") or [])
+
+
+def _made_from(nodes: dict[str, Any]) -> dict[str, list[str]]:
+    """Each table of the manifest with the tables it reads directly."""
+    out: dict[str, list[str]] = {}
+    for node in nodes.values():
+        if node.get("resource_type") not in TABLE_TYPES:
+            continue
+        parents = [nodes[p] for p in _parents(node) if p in nodes]
+        out[_table_of(node)] = [_table_of(p) for p in parents if p.get("resource_type") in TABLE_TYPES]
+    return out
+
+
+def _failed_tables(results: list[dict], nodes: dict[str, Any]) -> set[str]:
+    """The tables that failed, and the tables a failed data test reads."""
+    out: set[str] = set()
+    for r in results:
+        node = nodes.get(r["unique_id"])
+        if r["status"] not in FAILED or node is None:
+            continue
+        if node.get("resource_type") in TABLE_TYPES:
+            out.add(_table_of(node))
+        elif node.get("resource_type") == "test":
+            out |= {_table_of(nodes[p]) for p in _parents(node) if p in nodes}
+    return out
+
+
+def _built_tables(results: list[dict], nodes: dict[str, Any]) -> set[str]:
+    """The tables this build wrote."""
+    out: set[str] = set()
+    for r in results:
+        node = nodes.get(r["unique_id"])
+        if r["status"] == "success" and node is not None and node.get("resource_type") in TABLE_TYPES:
+            out.add(_table_of(node))
+    return out
+
+
+def _late_tables(
+    results: list[dict], returncode: int, target: str, summary: dict[str, Any]
+) -> tuple[dict[str, Any], int]:
+    """Keeps the list of late tables (OPER-031) after a prod build. A failed table that stops no shared list
+    lets the build end good with a warning; returns the manifest's nodes and the exit code."""
+    nodes = _manifest_nodes()
+    if target != "prod":
+        return nodes, returncode
+    failed = _failed_tables(results, nodes)
+    built = _built_tables(results, nodes)
+    old = late_tables.read()
+    new = late_tables.late(sorted(failed), _made_from(nodes))
+    today = date.today().isoformat()
+    kept = {table: entry for table, entry in old.items() if table not in built and table not in new}
+    for table, reason in new.items():
+        kept[table] = {"reason": reason, "since": old.get(table, {}).get("since", today)}
+    late_tables.write(kept)
+    if not new:
+        return nodes, returncode
+    summary["late_tables"] = sorted(new)
+    if returncode and failed and not late_tables.stops(sorted(failed)):
+        summary["exit_code"] = 0
+        return nodes, 0
+    return nodes, returncode
+
+
 def build_once(
     selectors: list[str],
     target: str,
@@ -422,6 +509,7 @@ def build_once(
             summary["changed_only"]["properties"] = changed.record(
                 changed_plan["cat"], changed_plan["meta"], results, started_ms, changed_plan["full_refresh"]
             )
+    nodes, returncode = _late_tables(results, returncode, target, summary)
     if target == "prod" and any(r["unique_id"].startswith("model.") and r["status"] == "success" for r in results):
         try:
             summary["row_ceilings"] = row_ceilings(results)
@@ -429,14 +517,6 @@ def build_once(
             summary["row_ceilings"] = {"above_twice": [], "errors": [f"{type(exc).__name__}: {str(exc)[:200]}"]}
         if summary["row_ceilings"]["above_twice"] and returncode == 0:
             returncode = 1
-    manifest: dict[str, Any] = {}
-    manifest_path = PROJECT / "target" / "manifest.json"
-    if manifest_path.exists():
-        try:
-            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-        except (OSError, ValueError) as fault:
-            print(f"[warning] manifest not read: {fault}")
-    nodes = manifest.get("nodes", {})
     end_results: dict[str, str] = {}
     for r in results:
         uid = r["unique_id"]
@@ -457,7 +537,9 @@ def build_once(
     places.end(end_results)
     level = "notice" if returncode == 0 else "error"
     ceilings = summary.get("row_ceilings") or {}
-    if level == "notice" and (ceilings.get("over") or ceilings.get("unlisted") or ceilings.get("errors")):
+    if level == "notice" and (
+        ceilings.get("over") or ceilings.get("unlisted") or ceilings.get("errors") or summary.get("late_tables")
+    ):
         level = "warning"
     annotate(level, "warehouse dbt build", _for_annotation(summary))
     step_summary(f"## warehouse · dbt build\n\n```json\n{json.dumps(summary, indent=2)}\n```\n")

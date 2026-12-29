@@ -33,6 +33,7 @@ import sys
 import traceback
 
 from ingestion.common.report import annotate, step_summary
+from warehouse.build_parts import table_group
 
 CHUNK = 40
 MAX_NAME = 90
@@ -119,7 +120,7 @@ def client():
 
 
 def read_measures() -> list[dict]:
-    """Every row of gold.dim_measure, read-only through DuckDB's Iceberg attach (read credentials)."""
+    """Every row of dim_measure in its group, read-only through DuckDB's Iceberg attach (read credentials)."""
     import duckdb
 
     from ingestion.common import catalog_budget, r2
@@ -137,12 +138,13 @@ def read_measures() -> list[dict]:
         "ATTACH ? AS r2 (TYPE iceberg, SECRET r2_catalog, ENDPOINT ?, READ_ONLY)",
         [r2.req("STORAGE_LAKEHOUSE_CATALOG_NAME"), r2.req("STORAGE_LAKEHOUSE_CATALOG_URL")],
     )
-    have = [r[0] for r in con.execute("describe r2.gold.dim_measure").fetchall()]
+    name = table_group.table("dim_measure")
+    have = [r[0] for r in con.execute(f"describe r2.{name}").fetchall()]
     missing = {"measure_key", "source_system", "status"} - set(have)
     if missing:
-        raise RuntimeError(f"gold.dim_measure has no column {sorted(missing)}")
+        raise RuntimeError(f"{name} has no column {sorted(missing)}")
     want = [c for c in COLUMNS if c in have]
-    rows = con.execute(f"select {', '.join(want)} from r2.gold.dim_measure order by measure_key").fetchall()
+    rows = con.execute(f"select {', '.join(want)} from r2.{name} order by measure_key").fetchall()
     r2.add_catalog_calls(catalog_budget.duckdb_requests(con), duckdb=True)
     catalog_budget.annotate_counts("ops", "ops.measure_names")
     return [dict(zip(want, row, strict=True)) for row in rows]
