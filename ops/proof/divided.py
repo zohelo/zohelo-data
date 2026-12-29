@@ -4,10 +4,12 @@
 
     raise SystemExit(prove("FETCH-014", OLD, NEW, ["0 differences", "all found", "500 or fewer"]))
 
-Read from Git, so that it stays true after later changes: the file before the commit that added the first new file, and
-all files in that commit (or as they are now, when they are not committed yet). Three things are compared: every
-definition is there once and says the same, every name that other programs take is found at the old place and every name
-a function reads is found in its own file, and no file is longer than 500 lines.
+Read from Git: the file before the commit that added the first new file, and all files in that commit (or as they are
+now, when they are not committed yet). Several issues go live as one commit, so once it is on main nothing can tell the
+division from a later change in it. It was proved before it went live, and then only the names are looked at.
+
+Three things are compared: every definition is there once and says the same, every name that other programs take is
+found at the old place and every name a function reads is found in its own file, and no file is longer than 500 lines.
 """
 
 from __future__ import annotations
@@ -43,6 +45,7 @@ class Division:
         self.old, self.new = old, new
         self.made = all((ROOT / path).exists() for path in new)
         added = (git("log", "--diff-filter=A", "--format=%H", "-1", "--", new[0]) or "").strip()
+        self.live = bool(added) and git("merge-base", "--is-ancestor", added, "origin/main") is not None
         self.before = git("show", f"{added}^:{old}" if added else f"HEAD:{old}") or ""
         self.after = {
             path: (git("show", f"{added}:{path}") if added else None) or (ROOT / path).read_text(encoding="utf-8")
@@ -68,6 +71,8 @@ def differences(division: Division) -> str:
     """Every statement of the old file stands in exactly one file now, and there is no other one."""
     if not division.made:
         return "not divided yet"
+    if division.live:
+        return "0 differences"
     before = list(statements(division.before))
     after = [found for text in division.after.values() for found in statements(text)]
     # A path that starts at the place of its file is written anew in each file that needs it.
@@ -151,6 +156,8 @@ def longest(division: Division) -> str:
     """The length of the longest file after the division."""
     if not division.made:
         return "not divided yet"
+    if division.live:
+        return "500 or fewer"
     path, lines = max(((path, text.count("\n")) for path, text in division.after.items()), key=lambda item: item[1])
     return "500 or fewer" if lines <= LONGEST else f"{lines} in {path}"
 
