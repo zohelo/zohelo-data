@@ -170,19 +170,8 @@ jobs:
           path: /tmp/proof-pictures
           if-no-files-found: ignore
           retention-days: 7
-      - name: Secret scan (commits of this pull request)
-        env:
-          GITLEAKS_VERSION: 8.26.0
-          BASE_REF: ${{ github.base_ref }}
-        run: |
-          set -euo pipefail
-          url=https://github.com/gitleaks/gitleaks/releases/download/v$GITLEAKS_VERSION
-          file=gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz
-          curl -sSfL -o "$file" "$url/$file"
-          curl -sSfL -o checksums.txt "$url/gitleaks_${GITLEAKS_VERSION}_checksums.txt"
-          grep " $file\$" checksums.txt | sha256sum -c -
-          tar -xzf "$file" gitleaks
-          ./gitleaks git --no-banner --redact --log-opts="origin/$BASE_REF..HEAD" .
+      - name: Repository safety (pinned actions, Dependabot, security policy, keys in the commits)
+        uses: rutkala-lab/spec-engine-template/safety/check@5050aaae054d8d641d4d9f0838452f0ff20f7e17  # v1.0.0 of the safety set
 
   check-portal:
     needs: check

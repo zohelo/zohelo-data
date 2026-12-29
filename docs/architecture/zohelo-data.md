@@ -125,8 +125,9 @@ flowchart TB
    counts are measured on a schedule with thresholds, not only when someone runs `platform_inventory`.
 5. **Portal without third-party run-time dependencies for its core.** The query engine is served from the portal's
    own origin (a build with the bundled engines already works locally, #2555), so data.zohelo.com does not depend on a public CDN.
-6. **Shared tooling stays shared.** Files kept byte-identical across the three repos (the axe-core runner `a11y.mjs`,
-   `branch-cleanup.yml`, the backlog validator run at a pinned commit) are checked for drift by machine.
+6. **Shared tooling stays shared.** What all repositories need comes from the lab at a pinned commit (O62; so far the
+   repository safety set). Files still kept byte-identical across the three repos (the axe-core runner `a11y.mjs`, the
+   backlog validator run at a pinned commit) are checked for drift by machine.
 
 ## Gap
 
