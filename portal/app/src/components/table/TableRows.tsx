@@ -293,6 +293,8 @@ export function TableRows({
                 <td
                   key={cell.id}
                   className={`align-middle overflow-hidden relative ${
+                    cell.column.columnDef.meta?.numeric ? "text-right" : ""
+                  } ${
                     showGridLines ? "border-r border-border/30" : ""
                   } ${isSelected ? "bg-primary/20 ring-1 ring-primary/30" : ""} ${
                     isDragging ? "cursor-crosshair" : "cursor-cell"

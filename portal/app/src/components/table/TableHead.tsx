@@ -1,6 +1,6 @@
 /** The head of the result table, how a column and its cells are drawn. */
 import type React from "react";
-import { flexRender, type ColumnDef, type FilterFn, type Table } from "@tanstack/react-table";
+import { flexRender, type ColumnDef, type FilterFn, type RowData, type Table } from "@tanstack/react-table";
 import { ChevronDown, ChevronUp, ChevronsUpDown } from "lucide-react";
 import { formatTimestampUTC } from "@/lib/datetime";
 import { textOf } from "./exportFiles";
@@ -10,6 +10,14 @@ import { textOf } from "./exportFiles";
 export type DataRow = Record<string, any>;
 /** How a value of a column is drawn instead of its text. */
 export type ColumnRenderers = Record<string, (value: unknown) => React.ReactNode>;
+
+declare module "@tanstack/react-table" {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  interface ColumnMeta<TData extends RowData, TValue> {
+    /** The column holds only numbers: they stand to the right. */
+    numeric?: boolean;
+  }
+}
 
 const globalFilterFn: FilterFn<DataRow> = (row, columnId, value) => {
   const cellValue = row.getValue(columnId);
@@ -25,6 +33,33 @@ const MAX_COLUMN_WIDTH = 1000; // Generous max for "free" resizing
 const DEFAULT_MAX_AUTO_WIDTH = 250;
 const DEFAULT_MIN_AUTO_WIDTH = 80;
 const DEFAULT_SAMPLE_SIZE = 100;
+const MAX_DECIMALS = 6; // Most decimals a column of numbers shows
+
+const isNumber = (value: unknown): value is number | bigint =>
+  typeof value === "number" || typeof value === "bigint";
+
+/** The decimals one number needs to be shown exactly, at most MAX_DECIMALS. */
+const decimalsOf = (value: number | bigint): number => {
+  if (typeof value === "bigint") return 0;
+  for (let digits = 0; digits < MAX_DECIMALS; digits++) {
+    if (Number(value.toFixed(digits)) === value) return digits;
+  }
+  return MAX_DECIMALS;
+};
+
+/** The decimals of every number of a column, or undefined when the column holds other values too. */
+const decimalsOfColumn = (data: DataRow[], key: string): number | undefined => {
+  const values = data.map((row) => row[key]).filter((value) => value !== null && value !== undefined);
+  if (values.length === 0 || !values.every(isNumber)) return undefined;
+  return values.reduce<number>((most, value) => Math.max(most, decimalsOf(value)), 0);
+};
+
+/** The text of a number with these decimals; a value that would read 0 and is not 0 keeps its own text. */
+const numberText = (value: number | bigint, decimals: number): string => {
+  if (typeof value === "bigint" && decimals === 0) return value.toString();
+  const text = Number(value).toFixed(decimals);
+  return Number(text) === 0 && Number(value) !== 0 ? String(value) : text;
+};
 
 /** The width of a column that fits its content. */
 export const calculateOptimalWidth = (
@@ -98,15 +133,19 @@ export function columnsOf(
 
   const dataCols = keys
     .map((key): ColumnDef<DataRow> => {
+      const decimals = decimalsOfColumn(data, key);
       return {
         id: key, // Explicit id to avoid TanStack Table misinterpreting numeric keys
         accessorFn: (row) => row[key], // Use accessorFn instead of accessorKey for direct property access
         minSize: MIN_COLUMN_WIDTH,
         maxSize: MAX_COLUMN_WIDTH,
         enableSorting: true,
+        meta: { numeric: decimals !== undefined },
         header: ({ column }) => (
           <div
-            className="h-7 text-xs w-full flex items-center justify-between pl-0 pr-1 cursor-pointer select-none hover:bg-muted/50"
+            className={`h-7 text-xs w-full flex items-center pl-0 pr-1 cursor-pointer select-none hover:bg-muted/50 ${
+              decimals === undefined ? "justify-between" : "justify-end"
+            }`}
             title={`${key} (click to sort)`}
             onClick={() => column.toggleSorting()}
           >
@@ -134,6 +173,8 @@ export function columnsOf(
           } else if (value instanceof Date) {
             // Timestamps render as UTC "YYYY-MM-DD HH:MM:SS" — what DuckDB stored
             displayValue = formatTimestampUTC(value);
+          } else if (decimals !== undefined && isNumber(value)) {
+            displayValue = numberText(value, decimals);
           } else if (typeof value === "object" || typeof value === "bigint") {
             // Properly stringify objects and BigInt for display
             const stringifiedValue = textOf(value);
