@@ -3,61 +3,43 @@ import { sqlEscapeString, sqlEscapeIdentifier } from "@/lib/sqlSanitize";
 import { loadAppConfig, getEmbeddedDatabases, type EmbeddedDatabase } from "@/lib/appConfig";
 import { validateConnection } from "./utils";
 
-const getRuntimeEnv = (): Partial<NonNullable<Window["env"]>> =>
-  (window.env ?? {}) as Partial<NonNullable<Window["env"]>>;
+// Set by vite.config.ts: the version of the engine, and how many pieces it is cut into in a build.
+declare const __DUCK_UI_DUCKDB_ENGINE_VERSION__: string;
+declare const __DUCK_UI_DUCKDB_ENGINE_PARTS__: number;
 
-const getCdnBundles = (runtimeEnv: Partial<NonNullable<Window["env"]>>): duckdb.DuckDBBundles => {
-  const configuredBaseUrl = runtimeEnv.DUCK_UI_DUCKDB_WASM_BASE_URL ?? "";
-  if (!configuredBaseUrl) {
-    return duckdb.getJsDelivrBundles();
+/** The address of a path of the portal, given relative to the portal's base. */
+const portalUrl = (path: string): string =>
+  new URL(path, new URL(import.meta.env.BASE_URL, window.location.href)).href;
+
+/** Fetches one piece of the engine, stored beside the portal by the build. */
+const fetchEnginePiece = async (index: number): Promise<Blob> => {
+  const response = await fetch(portalUrl(`duckdb/${__DUCK_UI_DUCKDB_ENGINE_VERSION__}/engine.${index}.wasm`));
+  if (!response.ok) {
+    throw new Error(`Failed to fetch DuckDB engine piece ${index}: ${response.status}`);
   }
-
-  const baseUrl = configuredBaseUrl.replace(/\/+$/, "");
-
-  return {
-    base: {
-      mainModule: `${baseUrl}/duckdb-base.wasm`,
-      mainWorker: `${baseUrl}/duckdb-browser-base.worker.js`,
-    },
-  };
+  return response.blob();
 };
 
-export const resolveDuckdbBundles: () => Promise<duckdb.DuckDBBundles> =
-  __DUCK_UI_BUILD_DUCKDB_CDN_ONLY__
-    ? async () => getCdnBundles(getRuntimeEnv())
-    : (() => {
-        let localBundlesPromise: Promise<duckdb.DuckDBBundles> | null = null;
+/** The address of the engine: its whole file in vite dev, the joined pieces in a build. */
+const engineAddress = async (): Promise<string> => {
+  if (import.meta.env.DEV) {
+    const wasm = await import("@duckdb/duckdb-wasm/dist/duckdb-base.wasm?url");
+    return wasm.default;
+  }
+  const pieces = await Promise.all(
+    Array.from({ length: __DUCK_UI_DUCKDB_ENGINE_PARTS__ }, (_, index) => fetchEnginePiece(index))
+  );
+  return URL.createObjectURL(new Blob(pieces, { type: "application/wasm" }));
+};
 
-        const getLocalBundles = async (): Promise<duckdb.DuckDBBundles> => {
-          if (!localBundlesPromise) {
-            localBundlesPromise = Promise.all([
-              import("@duckdb/duckdb-wasm/dist/duckdb-base.wasm?url"),
-              import("@duckdb/duckdb-wasm/dist/duckdb-browser-base.worker.js?url"),
-            ])
-              .then(([duckdbWasm, baseWorker]) => ({
-                base: {
-                  mainModule: duckdbWasm.default,
-                  mainWorker: baseWorker.default,
-                },
-              }))
-              .catch((error) => {
-                // Allow retry after transient chunk/load failures.
-                localBundlesPromise = null;
-                throw error;
-              });
-          }
-
-          return localBundlesPromise;
-        };
-
-        return async () => {
-          const runtimeEnv = getRuntimeEnv();
-          if (runtimeEnv.DUCK_UI_DUCKDB_WASM_USE_CDN === true) {
-            return getCdnBundles(runtimeEnv);
-          }
-          return getLocalBundles();
-        };
-      })();
+/** The engine and its worker, as the bundles that DuckDB expects. */
+export const resolveDuckdbBundles: () => Promise<duckdb.DuckDBBundles> = async () => {
+  const [mainModule, mainWorker] = await Promise.all([
+    engineAddress(),
+    import("@duckdb/duckdb-wasm/dist/duckdb-browser-base.worker.js?url").then((worker) => worker.default),
+  ]);
+  return { base: { mainModule, mainWorker } };
+};
 
 export const createDuckdbWorker = (
   mainWorkerUrl: string
@@ -103,6 +85,8 @@ export const initializeWasmConnection = async (): Promise<{
     await db.instantiate(bundle.mainModule);
   } finally {
     revoke();
+    // A build's engine address is a blob, released here; any other address is ignored.
+    URL.revokeObjectURL(bundle.mainModule);
   }
 
   try {
@@ -116,13 +100,10 @@ export const initializeWasmConnection = async (): Promise<{
     // Validate immediately
     validateConnection(connection);
 
-    // Install and load extensions (non-blocking for offline support)
-    try {
-      await connection.query(`INSTALL excel`);
-      await connection.query(`LOAD excel`);
-    } catch (error) {
-      console.warn("[DuckDB] Failed to install/load excel extension:", error);
-    }
+    // Extensions are fetched from the portal itself, from the folder beside the engine.
+    const repository = sqlEscapeString(portalUrl("duckdb"));
+    await connection.query(`SET custom_extension_repository = '${repository}'`);
+    await connection.query(`SET autoinstall_extension_repository = '${repository}'`);
 
     // Load embedded databases from public/databases/
     await loadEmbeddedDatabases(db, connection);
