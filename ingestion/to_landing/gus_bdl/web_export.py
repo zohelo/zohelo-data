@@ -17,10 +17,7 @@ The version token is the subgroup's lastUpdate from the BDL API.
 from __future__ import annotations
 
 import contextlib
-from datetime import UTC, datetime
 from hashlib import sha256
-import json
-import os
 from pathlib import Path
 import re
 import subprocess
@@ -29,15 +26,40 @@ import tempfile
 import time
 from typing import Any
 
-from ingestion.common.r2 import read_receipt, req, s3
+from ingestion.common.r2 import req, s3
 from ingestion.common.report import annotate, step_summary
 from ingestion.to_landing.gus_bdl.api import Bdl, token
-from ingestion.to_landing.gus_bdl.inspect import DATA, landing_versions
+from ingestion.to_landing.gus_bdl.export_plan import TREE_KEY as TREE_KEY
+from ingestion.to_landing.gus_bdl.export_plan import (
+    WEB,
+    land,
+    landed_parts,
+    missing_subgroups,
+    plan_parts,
+    set_layout,
+    settle,
+)
+from ingestion.to_landing.gus_bdl.export_plan import entry as entry
+from ingestion.to_landing.gus_bdl.export_plan import subject_tree as subject_tree
+from ingestion.to_landing.gus_bdl.export_read import (
+    back_to_territories,
+    download_button,
+    enabled_next,
+    fingerprint,
+    information_count,
+    login,
+    look,
+    note,
+    save_download,
+    select_all_units,
+    select_units,
+    to_territories,
+)
+from ingestion.to_landing.gus_bdl.inspect import landing_versions
 
-WEB = "https://bdl.stat.gov.pl/bdl"
 MAX_INFORMATION = 3500  # the website refuses larger selections in one export
+
 PAUSE_SECONDS = 20  # between subgroups
-INFO_RE = re.compile(r"Wybrano\s+([0-9\s]+)\s+informacji", re.IGNORECASE)
 
 
 PLAYWRIGHT = "playwright==1.56.0"  # installed by this activity only (no other job needs it)
@@ -57,6 +79,7 @@ class OutOfTime(RuntimeError):
 
 
 HARD_DEADLINE = float("inf")  # monotonic; set by main() a little after the time budget
+
 HARD_MARGIN_SECONDS = (
     12 * 60
 )  # the job has 25 min beyond the budget; one stretch without a check (a 10 min download) fits
@@ -65,101 +88,6 @@ HARD_MARGIN_SECONDS = (
 def check_time() -> None:
     if time.monotonic() > HARD_DEADLINE:
         raise OutOfTime("hard time limit reached inside a subgroup")
-
-
-TREE_KEY = "_control/gus_bdl/subjects.json"  # lakehouse bucket; a control file, not source data
-TREE_DAYS = 7
-TREE_WAIT_SECONDS = 15 * 60  # a job that does not walk waits this long for job 0's first tree
-
-
-def subject_tree(api: Bdl, walk: bool = True) -> list[dict[str, Any]]:
-    """Every BDL subject (id, name, parentId, hasVariables), walked from the API at most once a
-    week and kept as a control file, so parallel jobs and repeated runs do not spend the key's
-    12 h limit on the same ~400-request walk (#899 review).
-
-    walk=False (jobs 1…n-1 of a parallel run): never walk while a tree is held, however old;
-    job 0 renews it. Three jobs walking at once exceeded the key's 500 requests per 15 min
-    (#3557). With no tree held at all, wait for job 0's, then walk as a last resort."""
-    import botocore.exceptions
-
-    client, bucket = s3(), req("STORAGE_LAKEHOUSE_BUCKET_NAME")
-    waited_until = time.monotonic() + (0 if walk else TREE_WAIT_SECONDS)
-    while True:
-        try:
-            held = json.loads(client.get_object(Bucket=bucket, Key=TREE_KEY)["Body"].read())
-            if not walk or (datetime.now(UTC) - datetime.fromisoformat(held["walked_at"])).days < TREE_DAYS:
-                return held["subjects"]
-        except (botocore.exceptions.ClientError, KeyError, ValueError):
-            pass
-        if time.monotonic() >= waited_until:
-            break
-        time.sleep(30)
-    keep = ("id", "name", "parentId", "hasVariables", "levels", "years")
-    subjects = [{k: s.get(k) for k in keep} for s in api.all_subjects()]
-    body = {"walked_at": datetime.now(UTC).isoformat(), "subjects": subjects}
-    client.put_object(Bucket=bucket, Key=TREE_KEY, Body=json.dumps(body, ensure_ascii=False).encode())
-    return subjects
-
-
-def entry(api: Bdl, subject: dict[str, Any], parents: dict[str, str]) -> dict[str, Any]:
-    """A subgroup with its export URL (K/G/P numbers); parents maps a group to its category."""
-    group = subject["parentId"]
-    if group not in parents:
-        parents[group] = api.get(f"/subjects/{group}", lang="pl")["parentId"]
-    category = parents[group]
-    return {
-        "id": subject["id"],
-        "name": subject.get("name", ""),
-        "subject": subject,
-        "url": f"{WEB}/dane/podgrup/wymiary/{category[1:]}/{group[1:]}/{subject['id'][1:]}",
-    }
-
-
-def missing_subgroups(
-    api: Bdl, held: dict[str, str], only: list[str] | None = None, walk: bool = True
-) -> list[dict[str, Any]]:
-    """Subgroups with no complete Landing version (only: just these, without listing every subgroup;
-    walk: subject_tree may renew the tree)."""
-    if only:
-        parents: dict[str, str] = {}
-        subjects = [api.get(f"/subjects/{sid}", lang="pl") for sid in only]
-    else:
-        tree = subject_tree(api, walk)
-        parents = {s["id"]: s["parentId"] for s in tree if not s.get("hasVariables")}
-        subjects = [s for s in tree if s.get("hasVariables")]
-    return [entry(api, subject, parents) for subject in subjects if subject["id"] not in held]
-
-
-def information_count(page) -> int | None:
-    match = INFO_RE.search(page.locator("body").inner_text())
-    return int(match.group(1).replace(" ", "").replace("\xa0", "")) if match else None
-
-
-SETTLED_JS = """() => {
-    const m = window.Sys?.WebForms?.PageRequestManager?.getInstance?.();
-    return !m?.get_isInAsyncPostBack?.();
-}"""
-
-
-def settle(page) -> None:
-    """Wait until the page's ASP.NET partial postback has finished."""
-    page.wait_for_load_state("domcontentloaded")
-    page.wait_for_function(SETTLED_JS, timeout=60_000)
-    page.wait_for_timeout(300)
-    page.wait_for_function(SETTLED_JS, timeout=60_000)
-
-
-def note(page, trace: list, step: str) -> None:
-    """Record where the browser is (URL, selection count, start of the visible text)."""
-    text = page.locator("body").inner_text()
-    trace.append(
-        {
-            "step": step,
-            "url": page.url[-90:],
-            "information": information_count(page),
-            "text": " ".join(text.split())[:160],
-        }
-    )
 
 
 def wait_for_result_table(page) -> None:
@@ -178,77 +106,11 @@ def wait_for_result_table(page) -> None:
     raise RuntimeError(f"result table did not show its Export control; at {page.url}")
 
 
-def save_download(download, subgroup: dict[str, Any], workdir: Path, stem: str = "") -> tuple[Path, str]:
-    """Save a provider ZIP after checking its name identifies the subgroup and it is a ZIP."""
-    name = download.suggested_filename
-    number = subgroup["id"][1:]
-    if not re.search(rf"(?:^|_){number}(?:_|\.)", name, re.IGNORECASE):
-        raise RuntimeError(f"export file name {name!r} does not identify {subgroup['id']}")
-    path = workdir / f"{stem or subgroup['id']}.zip"
-    download.save_as(path)
-    if path.read_bytes()[:2] != b"PK":
-        raise RuntimeError(f"export of {subgroup['id']} is not a ZIP archive")
-    return path, name
-
-
-def enabled_next(page):
-    """The 'Dalej' button once the page's postback has finished."""
-    for _ in range(40):
-        for control_id in ("ctl00_ContentPlaceHolder_dalej1", "ctl00_ContentPlaceHolder_dalej2"):
-            control = page.locator(f"#{control_id}")
-            if control.count() and control.is_visible() and control.is_enabled():
-                return control
-        page.wait_for_timeout(500)
-    raise RuntimeError("no enabled 'Dalej' button after the BDL postback")
-
-
-def signed_in(page) -> bool:
-    try:
-        text = page.locator("body").inner_text(timeout=10_000)
-    except Exception:  # a page mid-navigation has no body yet
-        return False
-    return "Użytkownik:" in text and "Gość" not in text
-
-
-def login(page, email: str, password: str) -> None:
-    """Sign in; the site can take many seconds to answer in the evening (22 Oct), so the
-    result is awaited, and a failed attempt (no signed-in page, or a browser error) is tried
-    again twice. A sign-in that completed late is noticed before the form is filled again."""
-    from playwright.sync_api import Error as PlaywrightError
-
-    for attempt in range(3):
-        try:
-            page.goto(f"{WEB}/logowanie", wait_until="domcontentloaded", timeout=90_000)
-            if signed_in(page):
-                return
-            page.locator("#ctl00_ContentPlaceHolder_Email").fill(email, timeout=60_000)
-            page.locator("#ctl00_ContentPlaceHolder_Password").fill(password, timeout=60_000)
-            page.locator("#ctl00_ContentPlaceHolder_SignIn").click(timeout=60_000)
-            for _ in range(60):  # up to a minute for the signed-in page
-                page.wait_for_timeout(1000)
-                if signed_in(page):
-                    return
-        except PlaywrightError:
-            if attempt == 2:
-                raise
-        page.wait_for_timeout(30_000)
-    raise RuntimeError("BDL website login failed (3 attempts)")
-
-
-DOWNLOAD_IDS = ("ctl00_ContentPlaceHolder_download1", "ctl00_ContentPlaceHolder_download2")
 EXPORTS_JS = """els => els.map(e => ({
     id: e.id, text: (e.textContent || '').trim().replace(/\\s+/g, ' '),
     ready: !/aspNetDisabled/i.test(typeof e.className === 'string' ? e.className : '') && !e.disabled
            && Boolean(e.getAttribute('href') || e.getAttribute('onclick')),
     row: (e.closest('tr')?.innerText || '').trim().replace(/\\s+/g, ' ').slice(0, 500)}))"""
-
-
-def download_button(page):
-    for control_id in DOWNLOAD_IDS:
-        control = page.locator(f"#{control_id}")
-        if control.count() and control.is_visible() and control.is_enabled():
-            return control
-    return None
 
 
 PACKAGE_MINUTES = 30  # a large package can take this long to generate (P2017, 10,416 values, 21 Oct)
@@ -271,17 +133,11 @@ def exports(page) -> list[dict[str, Any]]:
     return []
 
 
-def fingerprint(entry: dict[str, Any]) -> str:
-    return sha256(json.dumps([entry["text"], entry["row"]]).encode()).hexdigest()
-
-
 SETTLE_MINUTES = 10  # how long an earlier package may finish before it is treated as stuck
+
 STUCK: list[list] = []  # packages that never finished generating (listed in the run summary)
+
 STUCK_LOOKS: set[str] = set()  # their fingerprints: not waited for again in this run
-
-
-def look(listed: list[dict[str, Any]]) -> list[tuple[str, bool]]:
-    return [(fingerprint(e), bool(e["ready"])) for e in listed]
 
 
 def settled_exports(page) -> list[tuple[str, bool]]:
@@ -353,16 +209,6 @@ def generated_export(
     raise RuntimeError(f"BDL package was requested but no new package appeared in {PACKAGE_MINUTES} minutes")
 
 
-CELL_BUDGET = 80_000  # information × units in one table; part of the plan, so a constant
-# 250 × 648 = 162k worked in the administrative layout (21 and 23 Oct, ~4 min a part), 400 × 648
-# failed; with 3–6 parallel sessions the dense first parts (Poland, voivodeships) failed at 150k
-# (P4013, P1775, P3438, 23 Oct); 80k parts worked on 21 Oct.
-MAX_UNITS = 250
-LAYOUT = "ctl00_ContentPlaceHolder_ukladTeryt"
-UNITS = "ctl00_ContentPlaceHolder_terytList_UnitsList"
-SELECTED = "ctl00_ContentPlaceHolder_terytList_SelectedUnits"
-
-
 def select_dimensions(page, subgroup: dict[str, Any], trace: list) -> int | None:
     """Open the subgroup and select everything in every dimension; returns the information count."""
     page.goto(subgroup["url"], wait_until="domcontentloaded", timeout=60_000)
@@ -383,63 +229,6 @@ def select_dimensions(page, subgroup: dict[str, Any], trace: list) -> int | None
     return information_count(page)
 
 
-def to_territories(page) -> None:
-    enabled_next(page).click()
-    page.wait_for_url(re.compile(r"/bdl/dane/podgrup/teryt"), timeout=30_000)
-    settle(page)
-
-
-def layouts(page) -> list[str]:
-    """The territorial layouts offered (statistical, administrative, functional)."""
-    return page.evaluate(
-        f"""() => {{ const it = window.$find('{LAYOUT}').get_items();
-        return Array.from({{length: it.get_count()}}, (_, i) => it.getItem(i).get_text().trim()); }}"""
-    )
-
-
-def set_layout(page, label: str) -> None:
-    current = lambda: page.evaluate(f"() => window.$find('{LAYOUT}').get_text().trim()")  # noqa: E731
-    if current() == label:
-        return
-    page.locator(f"#{LAYOUT}_Arrow").click()
-    page.locator(".rcbItem").filter(has_text=label).first.click()
-    settle(page)
-    page.wait_for_function(f"() => (window.$find('{UNITS}')?.get_items?.()?.get_count?.() || 0) > 0", timeout=45_000)
-    if current() != label:
-        raise RuntimeError(f"territorial layout {label!r} did not stay selected")
-
-
-def unit_values(page) -> list[str]:
-    return page.evaluate(
-        f"""() => {{ const it = window.$find('{UNITS}').get_items();
-        return Array.from({{length: it.get_count()}}, (_, i) => String(it.getItem(i).get_value())); }}"""
-    )
-
-
-def select_units(page, values: list[str]) -> None:
-    """Move exactly these units to the selection."""
-    page.evaluate(
-        f"""values => {{ const b = window.$find('{UNITS}'); b.clearSelection();
-        for (const v of values) {{ const item = b.findItemByValue(v);
-            if (!item) throw new Error('unit ' + v + ' not listed'); item.select(); }} }}""",
-        values,
-    )
-    page.locator("button.rlbTransferFrom:visible").first.click()
-    settle(page)
-    page.wait_for_function(
-        f"n => (window.$find('{SELECTED}')?.get_items?.()?.get_count?.() || 0) === n", arg=len(values), timeout=45_000
-    )
-
-
-def select_all_units(page) -> None:
-    page.locator("#ctl00_ContentPlaceHolder_terytList_MenuButton").click()
-    page.locator("li.rmItem").filter(has_text="Zaznacz wszystkie").first.locator(".rmLink").click()
-    settle(page)
-    page.locator("button.rlbTransferAllFrom").first.click()
-    settle(page)
-    page.wait_for_function(f"() => (window.$find('{SELECTED}')?.get_items?.()?.get_count?.() || 0) > 0", timeout=45_000)
-
-
 def table_export(page, subgroup: dict[str, Any], workdir: Path, trace: list, stem: str) -> tuple[Path, str]:
     """From the territories page: build the result table and download its relational CSV ZIP."""
     enabled_next(page).click()
@@ -452,49 +241,6 @@ def table_export(page, subgroup: dict[str, Any], workdir: Path, trace: list, ste
     with page.expect_download(timeout=600_000) as download_info:  # a 250-unit part takes ~4 min (23 Oct)
         option.click(no_wait_after=True)
     return save_download(download_info.value, subgroup, workdir, stem)
-
-
-ADMINISTRATIVE = "Układ administracyjny"
-
-
-def unit_items(page) -> list[tuple[str, str]]:
-    """(value, visible name) of every unit listed in the current layout."""
-    return page.evaluate(
-        f"""() => {{ const it = window.$find('{UNITS}').get_items();
-        return Array.from({{length: it.get_count()}}, (_, i) =>
-            [String(it.getItem(i).get_value()), it.getItem(i).get_text().trim()]); }}"""
-    )
-
-
-def plan_parts(page, information: int) -> list[dict[str, Any]]:
-    """Territory parts of a subgroup too large for one table, in chunks of at most
-    CELL_BUDGET / information units: every unit of the administrative layout, then only the
-    units of the other layouts (statistical, functional) not already listed by name — the
-    other layouts repeat Poland, voivodeships, powiats and gminas, and a part takes ~4 min."""
-    size = max(1, min(MAX_UNITS, CELL_BUDGET // max(1, information)))
-    labels = layouts(page)
-    order = [ADMINISTRATIVE] + [label for label in labels if label != ADMINISTRATIVE]
-    seen: set[str] = set()
-    parts = []
-    for label in order:
-        if label not in labels:
-            continue
-        set_layout(page, label)
-        items = unit_items(page)
-        values = [value for value, name in items if name not in seen]
-        seen.update(name for _, name in items)
-        parts += [{"layout": label, "territories": values[i : i + size]} for i in range(0, len(values), size)]
-    return parts
-
-
-def back_to_territories(page) -> None:
-    """The territories page of the current dimension selection, with no units selected
-    (re-entry between parts takes seconds; selecting every dimension again took a minute)."""
-    page.goto(f"{WEB}/dane/podgrup/teryt", wait_until="domcontentloaded", timeout=90_000)
-    settle(page)
-    if page.evaluate(f"() => window.$find('{SELECTED}')?.get_items?.()?.get_count?.() || 0"):
-        page.locator("button.rlbTransferAllTo").first.click()
-        settle(page)
 
 
 def export(
@@ -590,65 +336,6 @@ def export(
         )
         done.add(index)
     return {"status": "downloaded", "information": information, "parts": total}
-
-
-def landed_parts(client, bucket: str, subgroup_id: str, version_token: str) -> dict[int, set[int]]:
-    """Part indexes in Landing for this subgroup version, by announced part total."""
-    out: dict[int, set[int]] = {}
-    prefix = f"{DATA}{subgroup_id}/{version_token}__"
-    for page in client.get_paginator("list_objects_v2").paginate(Bucket=bucket, Prefix=prefix):
-        for o in page.get("Contents", []):
-            if o["Key"].endswith(".receipt.json"):
-                part = json.loads(read_receipt(client, bucket, o["Key"])).get("part") or {}
-                out.setdefault(int(part.get("total", 1)), set()).add(int(part.get("index", 1)))
-    return out
-
-
-def land(
-    client,
-    bucket: str,
-    subgroup: dict[str, Any],
-    version: datetime | None,
-    result: dict[str, Any],
-    index: int = 1,
-    total: int = 1,
-    selection: dict[str, Any] | None = None,
-) -> str:
-    """Write one ZIP and its receipt to Landing; returns the data key."""
-    body = result["path"].read_bytes()
-    digest = sha256(body).hexdigest()
-    now = datetime.now(UTC)
-    version_token = token(version)
-    suffix = f"__part-{index:03d}" if total > 1 else ""
-    key = f"{DATA}{subgroup['id']}/{version_token}__{now.strftime('%Y%m%dT%H%M%SZ')}{suffix}.zip"
-    client.put_object(Bucket=bucket, Key=key, Body=body, ContentType="application/zip", Metadata={"sha256": digest})
-    receipt = {
-        "schema_version": 2,
-        "kind": "gus_bdl_landing",
-        "source_id": "gus_bdl",
-        "area": "data",
-        "channel": "web_export",
-        "subgroup_id": subgroup["id"],
-        "sha256": digest,
-        "size_bytes": len(body),
-        "object": {"bucket": bucket, "key": key},
-        "source_version": version.isoformat() if version else None,
-        "version_token": version_token,
-        "ingested_at": now.isoformat().replace("+00:00", "Z"),
-        "export_file_name": result["export_file_name"],
-        "selected_information": result["information"],
-        "source_url": subgroup["url"],
-        "code_sha": os.environ.get("GITHUB_SHA", ""),
-        "part": {"index": index, "total": total, "selection": selection or {}},
-    }
-    client.put_object(
-        Bucket=bucket,
-        Key=key[: -len(".zip")] + ".receipt.json",
-        ContentType="application/json",
-        Body=json.dumps(receipt, indent=2, sort_keys=True).encode(),
-    )
-    result["path"].unlink(missing_ok=True)
-    return key
 
 
 def main(
