@@ -5,6 +5,8 @@ Modes: `plan` (default) reads and annotates; `apply` creates one Bug per open al
 an alert that is no longer open, with a comment naming the alert's state. Existing Bugs are found by the
 `alert-<kind>-<number>` label, so a rerun creates nothing new. At most 200 writes per run, 1 s apart.
 Token: GH_PROJECT_TOKEN (the org app: Dependabot alerts and security events read, issues write for apply).
+The weekly check of known weaknesses (ops/access/weaknesses.py, ACCESS-004) reads the same lists with Api, KINDS, ORG,
+REPOS and describe.
 """
 
 from __future__ import annotations
