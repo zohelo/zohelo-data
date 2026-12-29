@@ -18,6 +18,8 @@ DAY_SECONDS = 86400
 TIMEOUT = 30
 CHUNK = 1000  # the most names the storage deletes in one request
 REFUSED = "ObjectLockedByBucketPolicy"  # the code of a file that the lock keeps
+RECEIPT_MARKS = (".receipt.", "landing_receipts")  # the names of receipts, which are kept for good
+FIRST_MARK = "first_published_value"  # the folder of first published values, which is kept for good
 
 
 def _address() -> str:
@@ -92,11 +94,21 @@ def _delete_batch(client: Any, bucket: str, keys: list[str]) -> list[str]:
     return said
 
 
+def kept(key: str) -> str:
+    """Why a file is kept for good whatever its age: "receipt" or "first published value"; "" for other files."""
+    if any(mark in key for mark in RECEIPT_MARKS):
+        return "receipt"
+    if FIRST_MARK in key:
+        return "first published value"
+    return ""
+
+
 def delete(client: Any, bucket: str, keys: list[str]) -> list[str]:
     """Deletes the names that the lock allows; the lines of those that it refuses."""
-    said: list[str] = []
-    for start in range(0, len(keys), CHUNK):
-        said += _delete_batch(client, bucket, keys[start : start + CHUNK])
+    said = [f"{key}: refused, {kept(key)}" for key in keys if kept(key)]
+    free = [key for key in keys if not kept(key)]
+    for start in range(0, len(free), CHUNK):
+        said += _delete_batch(client, bucket, free[start : start + CHUNK])
     return said
 
 
