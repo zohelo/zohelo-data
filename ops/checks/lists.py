@@ -176,6 +176,10 @@ SEED_ROWS_SHARED = {
 }
 
 
+# A file of a list kept as rows may be named after a subject (DOCS-017): subject_<name>.csv.
+SUBJECT_FILE = re.compile(r"subject_[a-z0-9]+(_[a-z0-9]+)*")
+
+
 def seed_file_problems(name: str, text: str, where: str = "") -> list[str]:
     """What is wrong with one seed CSV as a file; pure. The seed CSVs merge with git's union driver
     (.gitattributes, docs/source-registration.md): a local merge keeps the lines both sides added and never reports
@@ -225,7 +229,8 @@ def seed_rows_problems(name: str, texts: dict[str, str], sources: set[str], mode
 
     Every file is a clean table (seed_file_problems) with the header of the others, because the model reads the
     columns by name; a key (SEED_KEYS) is on one row across the files; a file is ``_shared.csv`` or named after a
-    declared source; ``_shared.csv`` has no more rows than at the split (SEED_ROWS_SHARED); in a source's file the
+    declared source or a subject (subject_<name>.csv); ``_shared.csv`` has no more rows than at the split
+    (SEED_ROWS_SHARED); in a source's file the
     owner column (SEED_ROW_OWNER) holds that source; and the model reads this folder and names it in its config
     meta, which is what puts the files into its build fingerprint (warehouse/changed.py)."""
     from warehouse import seed_rows
@@ -246,10 +251,10 @@ def seed_rows_problems(name: str, texts: dict[str, str], sources: set[str], mode
         where = f"{folder}/{stem}.csv"
         found = seed_file_problems(name, text, where)
         problems += found
-        if stem != seed_rows.SHARED and stem not in sources:
+        if stem != seed_rows.SHARED and stem not in sources and not SUBJECT_FILE.fullmatch(stem):
             problems.append(
                 f"{where}: the file is named after the source that adds the rows "
-                f"(ingestion/sources/<source_system>.yaml); {stem} is not one"
+                f"(ingestion/sources/<source_system>.yaml) or a subject (subject_<name>.csv); {stem} is neither"
             )
         if found:
             continue
@@ -261,7 +266,7 @@ def seed_rows_problems(name: str, texts: dict[str, str], sources: set[str], mode
                 f"no new ones: move the new rows to {folder}/<source_system>.csv (same header)"
             )
         owner = SEED_ROW_OWNER.get(name)
-        if owner in table[0] and stem != seed_rows.SHARED:
+        if owner in table[0] and stem != seed_rows.SHARED and not SUBJECT_FILE.fullmatch(stem):
             at = table[0].index(owner)
             problems += [
                 f"{where} row {number}: {owner} {row[at]} belongs in {folder}/{row[at]}.csv"
