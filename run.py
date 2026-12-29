@@ -34,7 +34,7 @@ import yaml
 
 from ops import steps
 from ops.run_parts.arguments import ORDER, RUNS, SOURCE_DATAFLOW, Params
-from ops.run_parts.check import _annotate_crash, _annotate_throttling, authorized
+from ops.run_parts.check import _annotate_crash, _annotate_throttling, authorized, own_lines
 from warehouse.declared import GOLD_NAMESPACES
 
 ROOT = Path(__file__).resolve().parent
@@ -111,6 +111,8 @@ def load_config() -> dict:
 SOURCE_KEYS = {
     "bronze_latest_only",
     "reads_pages",
+    "requests_per_second",
+    "own_fetcher",
     "refresh",
     "source_system",
     "description",
@@ -156,8 +158,7 @@ def config_problems(config: dict) -> list[str]:
             problems.append(f"{source}: unknown keys {sorted(unknown)}")
         if missing:
             problems.append(f"{source}: missing keys {sorted(missing)}")
-        if reads_pages(source, cfg) and not cfg.get("reads_pages"):
-            problems.append(f"{source}: it reads web pages, so it declares reads_pages: true (robots.txt, #3716)")
+        problems += own_lines(source, cfg)
         if cfg.get("source_system") != source:
             problems.append(f"{source}: source_system must equal the file name")
         if source in RESERVED_IDS or not source.replace("_", "").isalnum() or source != source.lower():

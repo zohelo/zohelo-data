@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import sys
 import traceback
+from typing import Any
 
 
 def authorized(config: dict, source: str) -> list[str]:
@@ -16,6 +17,8 @@ def authorized(config: dict, source: str) -> list[str]:
 
 
 RECEIPTS_REPORTED = 1000  # receipt reads in one activity at or above which the counts are annotated
+
+SPEED_LIMIT = 100  # requests per second a source may ask for at most
 
 
 def _annotate_throttling(source: str, activity: str) -> None:
@@ -51,3 +54,19 @@ def _annotate_crash(source: str, activity: str, error: BaseException) -> None:
     annotate(
         "error", f"{source} {activity} crashed", {"error": type(error).__name__, "message": detail, "where": where}
     )
+
+
+def own_lines(source: str, settings: dict[str, Any]) -> list[str]:
+    """The refusals of the lines requests_per_second, own_fetcher and reads_pages in the settings of a source."""
+    refusals = []
+    if "requests_per_second" in settings:
+        speed = settings["requests_per_second"]
+        if isinstance(speed, bool) or not isinstance(speed, (int, float)) or not 0 < speed <= SPEED_LIMIT:
+            refusals.append(f"{source}: requests_per_second must be a number above 0 and at most {SPEED_LIMIT}")
+    if "own_fetcher" in settings:
+        reason = settings["own_fetcher"]
+        if not isinstance(reason, str) or not reason.strip():
+            refusals.append(f"{source}: own_fetcher must be a text: why the source has its own way")
+    if "reads_pages" in settings and not isinstance(settings["reads_pages"], bool):
+        refusals.append(f"{source}: reads_pages must be true or false")
+    return refusals
