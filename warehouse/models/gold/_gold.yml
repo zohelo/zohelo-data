@@ -3,6 +3,8 @@ version: 2
 # Natural string keys; facts split by frequency; dim_series carries the breakdowns.
 models:
   - name: poc_dim_calendar
+    config:
+      meta: {table_type: conformed_dimension}
     time_spine:   # the MetricFlow time spine (decision D19: dim_date's SQL lives here)
       standard_granularity_column: calendar_date
     description: >-
@@ -14,6 +16,8 @@ models:
       - name: calendar_date
         granularity: day
   - name: poc_dim_geography
+    config:
+      meta: {table_type: conformed_dimension}
     description: >-
       Geography keyed by area: one row per area with the codes each source uses as attributes
       (iso2, nuts_code, terc_code, bdl_unit_id, wb_code); Polish hierarchy country → makroregion →
@@ -44,6 +48,8 @@ models:
       - name: geography_key
         tests: [not_null, {relationships: {arguments: {to: ref('poc_dim_geography'), field: geography_key}}}]
   - name: poc_dim_unit
+    config:
+      meta: {table_type: conformed_dimension}
     description: >-
       Units of measure as the sources name them (unit_key = the source's code, as published), with the conformed
       unit of seeds/unit_map.csv (D33): conformed_unit_key (a unit.csv key) and mapped = true when every source of
@@ -59,6 +65,8 @@ models:
       - name: is_inferred
         description: Always false; every unit code of the facts is a row.
   - name: poc_dim_frequency
+    config:
+      meta: {table_type: conformed_dimension}
     description: >-
       SDMX frequency codes, one row per frequency.
     columns:
@@ -72,6 +80,8 @@ models:
       - name: is_inferred
         description: Always false (no inferred members).
   - name: poc_dim_source
+    config:
+      meta: {table_type: conformed_dimension}
     description: >-
       The platform's sources from seed source (source.csv), plus the special member _U (unknown) and an inferred row
       for each source_system of an activated measure that source.csv does not list. catalog/dim_source.parquet takes
@@ -96,6 +106,8 @@ models:
       - name: is_inferred
         description: True for a source_system of an activated measure that source.csv does not list (none expected).
   - name: poc_dim_observation_status
+    config:
+      meta: {table_type: conformed_dimension}
     description: >-
       Observation status flags, one row per observation_status_key.
     columns:
@@ -110,6 +122,8 @@ models:
       - name: is_inferred
         description: Always false (no inferred members).
   - name: poc_dim_sex
+    config:
+      meta: {table_type: conformed_dimension}
     description: >-
       Sex (SDMX CL_SEX) from seed sex: F, M, _O (other) and the special members _T, _Z, _U and _X (not mapped; P3,
       #3649) (is_special), plus an inferred row for each sex_key of dim_series that the seed does not list (none
@@ -125,6 +139,8 @@ models:
       - name: is_inferred
         description: True for a sex_key of dim_series that seed sex does not list (names null).
   - name: poc_dim_age
+    config:
+      meta: {table_type: conformed_dimension}
     description: >-
       Age (Gold redesign P3, #3649) from seed age: one row per age class, the half-open interval [age_from, age_to)
       in age_unit (Y, M, D; age_to null = open-ended) with a CL_AGE-style key derived from the bounds (Y15T64,
@@ -145,6 +161,8 @@ models:
       - name: is_inferred
         description: True for an age_key of map_age that seed age does not list (names and bounds null).
   - name: poc_dim_indicator
+    config:
+      meta: {table_type: conformed_dimension}
     description: >-
       The indicator dimension (Gold redesign P2, #3633 items 7–8): one row per activated measure of dim_measure plus
       the special members _Z and _U (is_special), with indicator_sk, the keys of its source and unit (source_sk,
@@ -280,6 +298,8 @@ models:
       - name: measure_key
         tests: [not_null, {relationships: {arguments: {to: ref('poc_dim_measure'), field: measure_key}}}]
   - name: poc_dim_series
+    config:
+      meta: {table_type: conformed_dimension}
     description: >-
       One row per time series (measure × geography × breakdown) of the dbt Gold blocks. breakdown_sk is the key of
       the series' source combination (gold.dim_breakdown; Gold redesign P3 PR 3, #3659); series_key keeps the build
@@ -301,6 +321,8 @@ models:
       - name: sex_key
         tests: [not_null, {relationships: {arguments: {to: ref('sex'), field: sex_key}}}]
   - name: poc_dim_breakdown
+    config:
+      meta: {table_type: conformed_dimension}
     description: >-
       Source combination dimension of the dbt sources (Gold redesign P3 PR 3, #3659; docs/model.md "Source-specific
       dimensions on subject facts"): one row per distinct breakdown of a dataset of the dbt Gold blocks (dataset_key
@@ -330,6 +352,8 @@ models:
       - name: is_total
         tests: [not_null]
   - name: poc_dim_breakdown_slot
+    config:
+      meta: {table_type: conformed_dimension}
     description: >-
       The slots of gold.dim_breakdown (P3 PR 3, #3659): one row per dataset_key (the block or its declared part)
       and slot, with the dimension it
@@ -350,6 +374,8 @@ models:
       - name: dimension_id
         tests: [not_null]
   - name: poc_dim_breakdown_member
+    config:
+      meta: {table_type: conformed_dimension}
     description: >-
       The members of gold.dim_breakdown (P3 PR 3, #3659): one row per dataset, dimension and code, with member_sk,
       the label where the build stage gives one, is_total, and the code's row of the promotion map of its slot
@@ -364,6 +390,8 @@ models:
       - name: is_total
         tests: [not_null]
   - name: poc_dim_concept
+    config:
+      meta: {table_type: conformed_dimension}
     description: >-
       Cross-source concepts, one row per concept_key.
     columns:
