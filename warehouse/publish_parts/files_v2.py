@@ -15,6 +15,7 @@ from typing import Any
 
 import pyarrow as pa
 
+from ops.checks.published import published_v2_problems
 from warehouse.publish import get, licensed_sources, put, remove, schema_checked, seed
 from warehouse.publish_parts.lists_v2 import (
     briefs_config,
@@ -82,7 +83,6 @@ def build(
     context; no R2. ``previous`` holds the previously published ``latest.json`` and ``briefs.json`` (None when
     absent), from which briefs.json tells which periods are new. ValueError when a series has a period with two
     different values or a file breaks its schema, the cross-file rules or its size limit."""
-    from ops.repo_check import published_v2_problems
 
     measures = seed("kpi_measure")
     geo_rows = seed("geography_v2")

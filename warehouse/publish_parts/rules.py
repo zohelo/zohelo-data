@@ -18,6 +18,7 @@ from typing import Any
 import duckdb
 import pyarrow as pa
 
+from ops.checks.published import _schema_problems
 from warehouse import seed_rows
 
 SCHEMAS = Path(__file__).resolve().parents[1] / "published" / "schemas"
@@ -482,7 +483,6 @@ def checked(coverage: pa.Table) -> dict[str, str]:
 def schema_checked(obj: dict, schema: str) -> dict:
     """obj unchanged when it has every required key and JSON type of published/schemas/<schema>.schema.json;
     ValueError otherwise (docs/published.md, D27)."""
-    from ops.repo_check import _schema_problems
 
     spec = json.loads((SCHEMAS / f"{schema}.schema.json").read_text(encoding="utf-8"))
     problems = _schema_problems(obj, spec, "$")
