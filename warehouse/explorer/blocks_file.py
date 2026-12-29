@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -14,6 +15,7 @@ from ingestion.common import r2
 from warehouse.explorer.measures_file import measures
 
 BLOCKS = "06_published/portal/v1/blocks/"
+MARKS = "_control/explorer_blocks.json"
 SEEDS = Path(__file__).resolve().parents[1] / "seeds"
 KPI_SEEDS = Path(__file__).resolve().parents[1] / "seed_rows" / "kpi"
 DIMENSIONS = (
@@ -29,22 +31,57 @@ LEVEL_ORDER = ("country", "voivodeship", "county", "commune")
 
 
 def main() -> int:
-    """Writes the file of every line of the list of measures and answers 0."""
+    """Writes the files of the lines that changed, removes those of the lines gone, and answers 0."""
     catalog = r2.catalog()
     dims = {name: load(catalog, name) for name in DIMENSIONS}
     lines = measures(catalog)
     storage = r2.storage_client()
     bucket = os.environ["STORAGE_LAKEHOUSE_BUCKET_NAME"]
+    marks = read_marks(storage, bucket)
+    written = 0
     for line in lines:
-        body = json.dumps(build_block(catalog, dims, line), separators=(",", ":"), ensure_ascii=False)
-        storage.put_object(
-            Bucket=bucket,
-            Key=f"{BLOCKS}{line['block']}.json",
-            Body=body.encode("utf-8"),
-            ContentType="application/json",
-        )
-    print(f"{len(lines)} blocks, {len(lines)} written, 0 removed")
+        found = files(catalog, line["table"], list(line["keys"]))
+        mark = fingerprint(line, found)
+        if marks.get(line["block"]) != mark:
+            put_json(storage, bucket, f"{BLOCKS}{line['block']}.json", build_block(catalog, dims, line, found))
+            marks[line["block"]] = mark
+            written += 1
+    removed = remove_gone(storage, bucket, marks, {line["block"] for line in lines})
+    put_json(storage, bucket, MARKS, marks)
+    print(f"{len(lines)} blocks, {written} written, {removed} removed")
     return 0
+
+
+def read_marks(storage: Any, bucket: str) -> dict[str, str]:
+    """The mark of each block at its last write; none before the first build."""
+    try:
+        body = storage.get_object(Bucket=bucket, Key=MARKS)["Body"].read()
+    except storage.exceptions.NoSuchKey:
+        return {}
+    return json.loads(body)
+
+
+def fingerprint(line: dict[str, Any], found: list[dict[str, Any]]) -> str:
+    """The sha256 of the line without the days of its checks, and of its data files."""
+    kept = {name: value for name, value in line.items() if name != "keys"}
+    kept["keys"] = {key: {n: v for n, v in item.items() if n != "checked"} for key, item in line["keys"].items()}
+    text = json.dumps({"line": kept, "files": found}, sort_keys=True, separators=(",", ":"), default=str)
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def put_json(storage: Any, bucket: str, key: str, value: Any) -> None:
+    """Writes a value as plain JSON to a key of the bucket."""
+    body = json.dumps(value, separators=(",", ":"), ensure_ascii=False)
+    storage.put_object(Bucket=bucket, Key=key, Body=body.encode("utf-8"), ContentType="application/json")
+
+
+def remove_gone(storage: Any, bucket: str, marks: dict[str, str], current: set[str]) -> int:
+    """Removes the file and the mark of each block that is no longer in the list; answers how many."""
+    gone = sorted(set(marks) - current)
+    for block in gone:
+        storage.delete_object(Bucket=bucket, Key=f"{BLOCKS}{block}.json")
+        del marks[block]
+    return len(gone)
 
 
 def load(catalog: Any, name: str, row_filter: Any = None) -> list[dict[str, Any]]:
@@ -60,7 +97,12 @@ def seed(name: str, key: str) -> dict[str, dict[str, str]]:
         return {row[key]: row for row in csv.DictReader(handle)}
 
 
-def build_block(catalog: Any, dims: dict[str, list[dict[str, Any]]], line: dict[str, Any]) -> dict[str, Any]:
+def build_block(
+    catalog: Any,
+    dims: dict[str, list[dict[str, Any]]],
+    line: dict[str, Any],
+    found: list[dict[str, Any]],
+) -> dict[str, Any]:
     """The content of the file of one line: its names, areas, periods, breakdowns, limits and data files."""
     keys = list(line["keys"])
     rows = load(catalog, line["table"], In("measure_key", keys))
@@ -72,7 +114,7 @@ def build_block(catalog: Any, dims: dict[str, list[dict[str, Any]]], line: dict[
         "limits": limits(dims, rows, line["frequency"]),
         "keys": ratios(dims, line),
         "combinations": combinations(dims, rows),
-        "files": files(catalog, line["table"], keys),
+        "files": found,
     }
 
 
