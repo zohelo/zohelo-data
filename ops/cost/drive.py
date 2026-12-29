@@ -30,6 +30,10 @@ class NotEqual(Exception):
     """The stored file has not the SHA-256 that was worked out while sending it."""
 
 
+class KeyRefused(Exception):
+    """The owner has taken the right back, or the keys are not set; the text holds no key."""
+
+
 def _pieces(chunks: Iterable[bytes]) -> Iterator[bytes]:
     """The chunks cut into pieces of PIECE bytes; only the last piece may be shorter."""
     held = bytearray()
@@ -54,6 +58,14 @@ def _reason(answer: requests.Response) -> str:
     try:
         return str(answer.json()["error"]["errors"][0]["reason"])
     except (ValueError, KeyError, IndexError, TypeError):
+        return ""
+
+
+def _oauth_error(answer: requests.Response) -> str:
+    """The word that the token address gives as its error, such as invalid_grant; "" when it gives none."""
+    try:
+        return str(answer.json()["error"])
+    except (ValueError, KeyError, TypeError):
         return ""
 
 
@@ -172,8 +184,14 @@ class Drive:
         return folder
 
     def _ask(self, method: str, address: str, **asked: Any) -> requests.Response:
-        """One request with the pass; an answer that is refused raises requests.HTTPError."""
+        """One request with the pass, sent again after the waits when Google asks; an answer still refused raises
+        requests.HTTPError."""
         answer = self._request(method, address, **asked)
+        for wait in WAITS:
+            if not _tried_again(answer):
+                break
+            time.sleep(wait)
+            answer = self._request(method, address, **asked)
         answer.raise_for_status()
         return answer
 
@@ -214,7 +232,12 @@ class Drive:
         return self._send(method, address, headers=headers, timeout=TIMEOUT, **asked)
 
     def _new_pass(self) -> str:
-        """A new pass of one hour from the token address."""
+        """A new pass of one hour from the token address; KeyRefused when the keys are missing or taken back."""
+        if not all(self._data[name] for name in ("client_id", "client_secret", "refresh_token")):
+            raise KeyRefused("the keys of the second copy are not set")
         answer = self._send("POST", OAUTH_URL, data=self._data, timeout=TIMEOUT)
+        word = _oauth_error(answer)
+        if word in ("invalid_grant", "invalid_client"):
+            raise KeyRefused(f"the right of the second copy was taken back: {word}")
         answer.raise_for_status()
         return str(answer.json()["access_token"])
