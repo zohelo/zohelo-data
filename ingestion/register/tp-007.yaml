@@ -4,6 +4,8 @@ short_name: PAP
 provider: Polska Agencja Prasowa S.A.
 current: true
 status: parked
+waits_for: permission
+since: 2026-11-30
 family: J
 kpi: false
 geography: Poland

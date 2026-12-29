@@ -3,6 +3,8 @@ name: Port of Gdańsk cargo and traffic statistics releases
 short_name: Port of Gdańsk statistics
 provider: Zarząd Morskiego Portu Gdańsk S.A.
 status: parked
+waits_for: permission
+since: 2026-11-12
 family: H
 kpi: true
 geography: Port Gdańsk, Poland

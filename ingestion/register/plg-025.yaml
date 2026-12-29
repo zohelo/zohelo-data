@@ -4,6 +4,8 @@ short_name: Senate data
 provider: Chancellery of the Senate
 source_system: senat
 status: parked
+waits_for: permission
+since: 2026-12-01
 family: F
 kpi: false
 persons: true

@@ -3,6 +3,8 @@ name: Repository of Financial Documents (RDF) viewer
 short_name: KRS financial documents (RDF)
 provider: Ministry of Justice
 status: parked
+waits_for: permission
+since: 2026-11-30
 family: I
 kpi: false
 geography: Poland
