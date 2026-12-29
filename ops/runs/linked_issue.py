@@ -109,3 +109,7 @@ def main() -> int:
             return 0
     print("Closes # error: no valid open task or bug linked")
     return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

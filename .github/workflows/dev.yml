@@ -86,13 +86,7 @@ jobs:
       - name: Linked task
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        # ops/runs/linked_issue.py takes the place of the old tool as soon as it exists (OPER-017)
-        run: |
-          if [ -f ops/runs/linked_issue.py ]; then
-            python -m ops.runs.linked_issue
-          else
-            python -m ops.backlog_sync pr-check
-          fi
+        run: python -m ops.runs.linked_issue
       - name: Order of the design steps
         # A specification, design or backlog under .spec-engine/changes/ is refused when an earlier step is missing,
         # changed or not approved (LIFECYCLE.md, step 2, in the framework repository, at a fixed commit).
@@ -116,6 +110,11 @@ jobs:
           gh api --paginate "repos/$GITHUB_REPOSITORY/issues?state=closed&creator=zohelo-automation%5Bbot%5D&per_page=100" \
             --jq '.[] | select(.state_reason == "completed") | .body // "" | capture("<!-- task-id: (?<id>[A-Z]+-[0-9]+) -->").id' \
             > "$RUNNER_TEMP/finished"
+          # An issue of the backlog that this pull request closes is done with it.
+          for number in $(jq -r '.pull_request.body // ""' "$GITHUB_EVENT_PATH" | grep -oiE '^closes #[0-9]+' | grep -oE '[0-9]+'); do
+            gh api "repos/$GITHUB_REPOSITORY/issues/$number" --jq 'select(.user.login == "zohelo-automation[bot]")
+              | .body // "" | capture("<!-- task-id: (?<id>[A-Z]+-[0-9]+) -->").id' >> "$RUNNER_TEMP/finished"
+          done
           # Issues that have an answer already, by Claude or kept by the line: the size rule is about what a coder still writes.
           { ls .assembly/solved; gh api --paginate \
             "repos/$GITHUB_REPOSITORY/issues?state=open&labels=line%3Awritten&per_page=100" --jq '.[].title | split(":")[0]'; } \
@@ -162,7 +161,7 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
           PYTHONPATH: .
         run: |
-          if [ -f ops/runs/pull_request.py ]; then python -m ops.runs.pull_request; fi
+          python -m ops.runs.pull_request
       - name: Pictures of failed screens
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2

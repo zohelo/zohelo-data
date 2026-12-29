@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime, time, timedelta
 import os
+import sys
 
 from ops import steps
 from ops.runs import record
@@ -104,3 +105,7 @@ def _run(step: steps.Step, moment: datetime) -> int:
         )
     )
     return int(code != 0)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(*sys.argv[1:]))
