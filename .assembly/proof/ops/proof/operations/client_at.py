@@ -117,13 +117,13 @@ def second() -> str:
 
 
 def of_today() -> str:
-    """The address and the key of the client of today, on the wire."""
-    with Wire() as wire:
+    """The address and the key of the client of today, on the wire, and how often client_at made it."""
+    with Wire() as wire, mock.patch.object(files(), "client_at", wraps=files().client_at) as made:
         files().storage_client().put_object(Bucket="lake", Key="a", Body=b"one")
         _, server, path, words = wire.asked[0]
         key = re.search(r"Credential=([^/]+)/", words["authorization"])
     right = key is not None and key[1] == SETTINGS["STORAGE_WRITE_ACCESS_KEY"]
-    return f"{server}{path}, key of the settings: {right}"
+    return f"{server}{path}, key of the settings: {right}, made by client_at: {made.call_count}"
 
 
 def busy() -> str:
@@ -146,7 +146,7 @@ def main() -> int:
     cases = Cases()
     stands = f"one from B; stands in {B}; signed with the key of B: True"
     cases.same("S-OPER-050-1", "a file through client_at", found=second, expected=stands)
-    today = f"{A}/lake/a, key of the settings: True"
+    today = f"{A}/lake/a, key of the settings: True, made by client_at: 1"
     cases.same("S-OPER-050-2", "the client of today", found=of_today, expected=today)
     cases.same("S-OPER-050-3", "too many requests once", found=busy, expected="1 file, 2 tries, waited")
     cases.same("S-OPER-050-3", "a file in Landing is only made", found=landing, expected="*")
