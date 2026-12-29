@@ -46,10 +46,10 @@ def listing(client: Any, bucket: str, source: str, landing_root: str = "01_landi
     drops, stray = [], []
     for page in client.get_paginator("list_objects_v2").paginate(Bucket=bucket, Prefix=base):
         for item in page.get("Contents", []):
-            rest = item["Key"][len(base) :]
+            rest = item["Key"][len(base) :].lstrip("/")
             folder, _, name = rest.partition("/")
             if not name or "/" in name or not DATE.fullmatch(folder) or not _real_date(folder):
-                if not rest.endswith("/"):  # a folder marker of the dashboard is not a file
+                if rest and not rest.endswith("/"):  # a folder marker of the dashboard is not a file
                     stray.append(item["Key"])
                 continue
             drops.append(

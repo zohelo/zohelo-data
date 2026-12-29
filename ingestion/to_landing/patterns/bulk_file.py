@@ -313,6 +313,14 @@ def load_file(client: Any, bucket: str, source: str, spec: dict[str, Any], landi
     }
 
 
+def announce_stored(mode: str, results: list[dict[str, Any]]) -> None:
+    """Print how many files of a load were stored with a receipt, on one line."""
+    if mode != "load":
+        return
+    stored = sum(1 for r in results if r.get("outcome") in ("landed_new", "landed_changed"))
+    print(f"{stored} {'file' if stored == 1 else 'files'} stored with receipt", flush=True)
+
+
 def main(
     source: str,
     mode: str,
@@ -407,6 +415,7 @@ def main(
             row.update({"missing_data": len(missing), "missing_sample": missing[:5]})
             status = max(status, 1 if missing else 0)
         results.append(row)
+    announce_stored(mode, results)
     if missing:
         annotate("warning", f"{source} landing {mode}: files refused", {"missing": missing})
     left = manual_drop.unmatched(drops["drops"], specs) + drops["stray"]
