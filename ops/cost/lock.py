@@ -16,6 +16,8 @@ RULE_ID = "originals-90d"
 CAUSE = f"lock:{PREFIX}"
 DAY_SECONDS = 86400
 TIMEOUT = 30
+CHUNK = 1000  # the most names the storage deletes in one request
+REFUSED = "ObjectLockedByBucketPolicy"  # the code of a file that the lock keeps
 
 
 def _address() -> str:
@@ -77,6 +79,25 @@ def _verdict(days: float | None) -> int:
         "write the lock with python -m ops.cost.lock",
     )
     return 1
+
+
+def _delete_batch(client: Any, bucket: str, keys: list[str]) -> list[str]:
+    """Deletes these names together; the lines of those the lock refuses, and an error for any other fault."""
+    answer = client.delete_objects(Bucket=bucket, Delete={"Objects": [{"Key": key} for key in keys]})
+    said: list[str] = []
+    for item in answer.get("Errors", []):
+        if item["Code"] != REFUSED:
+            raise RuntimeError(f"{item['Key']}: {item['Code']}")
+        said.append(f"{item['Key']}: refused by the lock")
+    return said
+
+
+def delete(client: Any, bucket: str, keys: list[str]) -> list[str]:
+    """Deletes the names that the lock allows; the lines of those that it refuses."""
+    said: list[str] = []
+    for start in range(0, len(keys), CHUNK):
+        said += _delete_batch(client, bucket, keys[start : start + CHUNK])
+    return said
 
 
 def check() -> int:
