@@ -1,4 +1,4 @@
-{{ config(alias='gddkia_mop_rest_area') }}
+{{ config(alias='dim_gddkia_mop_rest_area', meta={'table_type': 'source_dimension'}) }}
 {# Gold entity table (register source, playbook section 7): one row per rest area (MOP) or parking of the newest
    landed edition of GDDKiA's "Tabela MOP istniejące", keyed by the producer's row number Lp. of that edition (the
    table has no other id); from silver.gddkia_mop_rest_areas. The edition month is the date key (dim_calendar); the

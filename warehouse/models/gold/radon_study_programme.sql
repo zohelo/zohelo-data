@@ -1,4 +1,4 @@
-{{ config(alias='radon_study_programme') }}
+{{ config(alias='dim_radon_study_programme', meta={'table_type': 'source_dimension'}) }}
 {# Gold entity table (register source, playbook section 7): one row per study programme in POL-on (API resource
    "courses"), from RAD-on (OPI PIB; register PLS-023), keyed by POL-on's own id (course_uuid), with the
    institution that leads it (institution_uuid of gold.radon_institution; no relationships test to keep the tables

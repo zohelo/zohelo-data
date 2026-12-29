@@ -1,4 +1,4 @@
-{{ config(alias='nfz_contracts_provider') }}
+{{ config(alias='dim_nfz_contracts_provider', meta={'table_type': 'source_dimension'}) }}
 {# Gold entity table (register source, playbook section 7; docs/gold-coverage.md rule 8): one row per healthcare
    provider of the NFZ contracts API (register PLS-014) that holds an agreement in the landed contract years, keyed by
    branch_code x provider_code (NFZ gives each provider a code per regional branch, so one legal entity contracting

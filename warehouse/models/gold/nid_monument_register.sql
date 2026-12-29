@@ -1,4 +1,4 @@
-{{ config(alias='nid_monument_register') }}
+{{ config(alias='dim_nid_monuments_monument', meta={'table_type': 'source_dimension'}) }}
 {# Gold entity table (register source, playbook section 7): NID register of immovable monuments, register book A
    (register PLS-026), one row per register entry = register_key (list:number:date of the decision, Silver
    nid_monuments_decisions). Attributes as the lists print them: the register number and the decision date, the
