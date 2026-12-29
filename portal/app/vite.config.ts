@@ -60,6 +60,21 @@ const duckdbFiles = (extensionsUrl: string, enginePieces: number): Plugin => ({
   },
 });
 
+/** Writes the rule about servers into the built page, so the browser refuses any other server. */
+const cspMeta = (): Plugin => ({
+  name: 'csp-meta',
+  apply: 'build',
+  transformIndexHtml() {
+    return [
+      {
+        tag: 'meta',
+        attrs: { 'http-equiv': 'Content-Security-Policy', content: CSP },
+        injectTo: 'head-prepend',
+      },
+    ];
+  },
+});
+
 export default defineConfig(({ mode }) => {
   // Only load DUCK_UI_ prefixed env vars to prevent leaking CI secrets
   // (e.g., GITHUB_TOKEN, GHCR_PAT) into the JS bundle
@@ -83,6 +98,7 @@ export default defineConfig(({ mode }) => {
       react(),
       tailwindcss(),
       duckdbFiles(extensionsUrl, enginePieces),
+      cspMeta(),
     ],
     server: {
       headers: {
