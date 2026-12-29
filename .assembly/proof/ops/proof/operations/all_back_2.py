@@ -7,8 +7,9 @@ What the coder has to know:
     STATE = "_control/state/all_back.json", GOAL = 7
     restore(source: str) -> None    one source: python -m ops.restore_from_archive --source <source> --apply, then
                 run.py activity --source <source> --activity bronze.load, then the build (warehouse.build.main) of the
-                tables under "silver" in ingestion/sources/<source>.yaml, when dbt builds them. Each is a program of
-                its own (subprocess, sys.executable, the folder of the repository); one that fails breaks off with
+                tables under "silver" in ingestion/sources/<source>.yaml, when dbt builds them; its first argument is
+                one text, "silver.a silver.b". Each is a program of its own (subprocess, sys.executable, the folder of
+                the repository); one that fails breaks off with
                 RuntimeError "<source>: <step> ended with <n>".
     shared() -> None    after the last source, in the same way: run.py activity --source platform with silver_gold.build
                 --filter fqn:*, gold.facts, gold.publish and serving.refresh_index; before gold.publish the activity

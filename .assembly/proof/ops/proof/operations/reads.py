@@ -4,6 +4,8 @@ Written by the architect before the code. finish(source, activity) of ingestion/
 to the file of the month (MONTH, OPER-011), described in .assembly/agreed/ingestion/common/catalog_budget.py. The
 numbers are those of this program: TABLE_READS and RECEIPT_READS["from_storage"] of ingestion/common/r2.py. A step that
 sent nothing to the catalogue but read receipts writes the file too; one that did neither writes nothing.
+ops.repo_check starts budget_cases() of the same file on a machine without a store: when STORAGE_ENDPOINT_URL is not
+set, finish() writes no file of the month and does not fail.
 """
 
 from __future__ import annotations
