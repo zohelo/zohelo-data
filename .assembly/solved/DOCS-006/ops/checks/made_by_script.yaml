@@ -1,0 +1,3 @@
+- files: [warehouse/semantic_models/gold.yml, warehouse/semantic_models/kpi, warehouse/models/gold/facts]
+  run: python -m warehouse.semantic
+  check: python -m warehouse.semantic --check

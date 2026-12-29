@@ -1,0 +1,1 @@
+sources.share_in_gold: {run: "ingestion.common.share_in_gold:main", when: weekly}

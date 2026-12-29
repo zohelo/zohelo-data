@@ -5,7 +5,11 @@ Written by the architect before the code. The names and the words are agreed in
 What it relies on:
 
     OPER-030   the build of a table by dbt asks every macro before_replace__<name> and ends with the reasons
-    receipts   docs/landing.md; the archive has the names of archive_key in ingestion/common/r2.py
+    receipts   original(source, digest) asks r2.landing_objects(r2.storage_client(), bucket, source), with
+               from ingestion.common import r2 and the bucket os.environ["STORAGE_LANDING_BUCKET_NAME"]. It gives
+               a dict by SHA-256: "present" (true while the file is in 01_landing/), "key" (its key there) and
+               "snapshot_paths", a list of dicts with "ingested" ("20261224T060000Z", when it was loaded). When it is
+               not present, the key is r2.archived(client, bucket, source)[digest]["key"]
 """
 
 from __future__ import annotations

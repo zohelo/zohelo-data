@@ -40,7 +40,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 ROOT_ALLOWED = {
     ".assembly",  # settings of the assembly line, and scenario checks that wait for their issue
-    ".claude",  # project agents only (.claude/agents/*.md); everything else there is git-ignored
+    ".claude",  # project agents only (agents/*.md); everything else there is git-ignored
     ".github",
     ".spec-engine",  # baseline specs (brownfield audit): docs and their inventory scripts, not product code
     "docs",
@@ -154,7 +154,7 @@ def repository(files: list[Path]) -> list[str]:
         problems.append("dev/ must be deleted before merge")
     for f in files:
         if f.parts[0] == ".claude" and not (len(f.parts) == 3 and f.parts[1] == "agents" and f.suffix == ".md"):
-            problems.append(f"{f}: only project agents (.claude/agents/*.md) are committed under .claude/")
+            problems.append(f"{f}: only project agents (agents/*.md) are committed under .claude/")
     workflows = sorted(f.name for f in files if f.parent == Path(".github/workflows"))
     if workflows != WORKFLOWS:
         problems.append(f"workflows must be exactly {WORKFLOWS}, found {workflows}")
@@ -185,12 +185,23 @@ def repository(files: list[Path]) -> list[str]:
 
 
 PIP_INSTALL = re.compile(r"pip3? install\s+(.*)")
+PYTHON_MODULE = re.compile(r"python -m ([a-z_]+(?:\.[a-z_]+)+)")
+
+
+def no_start(module: str) -> list[str]:
+    """A program that a workflow starts with python -m has a start of its own; without one it ends green and does
+    nothing."""
+    path = ROOT / (module.replace(".", "/") + ".py")
+    if not path.is_file() or 'if __name__ == "__main__":' in path.read_text(encoding="utf-8"):
+        return []
+    return [f'{module} has no start (if __name__ == "__main__"), so this line does nothing']
 
 
 def workflows(files: list[Path]) -> list[str]:
     """Every action in workflows and local actions is pinned by a full commit SHA with a version comment;
-    every pip install there uses --require-hashes or pins each package with ==; every workflow declares
-    workflow-level permissions, and neither the workflow nor a job uses write-all or read-all."""
+    every program started with python -m has a start of its own; every pip install there uses --require-hashes or pins
+    each package with ==; every workflow declares workflow-level permissions, and neither the workflow nor a job uses
+    write-all or read-all."""
     problems = []
     for f in files:
         if f.parts[:2] != (".github", "workflows") and not (
@@ -200,6 +211,8 @@ def workflows(files: list[Path]) -> list[str]:
         for number, line in enumerate((ROOT / f).read_text().splitlines(), 1):
             if USES_LINE.match(line) and not PINNED_ACTION.search(line):
                 problems.append(f"{f}:{number}: action not pinned by SHA with a version comment")
+            for module in PYTHON_MODULE.findall(line):
+                problems += [f"{f}:{number}: {fault}" for fault in no_start(module)]
             pip = PIP_INSTALL.search(line)
             if pip and "--require-hashes" not in line:
                 packages = [word for word in pip.group(1).split() if not word.startswith("-")]

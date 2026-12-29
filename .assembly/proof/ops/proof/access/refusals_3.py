@@ -3,8 +3,7 @@
 Written by the architect before the code. The parts of ops/access/refusals.py:
 
     PORTAL = "https://data.zohelo.com"
-    ADDRESSES: the list below, as it stands. It also holds the addresses that later issues add, so that they need no
-        change here; the door stands before every address, also before one that does not exist yet.
+    ADDRESSES: the list stands. Add the addresses of the server of today that it lacks: /api/catalogue, /api/measures.
     refusals(addresses, portal=PORTAL) -> list[str]
         Asks each address three times with requests.get(..., allow_redirects=False, timeout=...): without a pass, with
         an old one and with one for something else. Gives "<address> is open" once for each address that did not refuse

@@ -3,8 +3,8 @@
 Written by the architect before the code. The parts of ops/access/refusals.py:
 
     PORTAL = "https://data.zohelo.com"
-    ADDRESSES: the list below, as it stands. It also holds the addresses that later issues add, so that they need no
-        change here; the door stands before every address, also before one that does not exist yet.
+    ADDRESSES: at least the list of ACCESS-002. An issue that adds an address to the server adds it here too; the door
+        stands before every address, also before one that does not exist yet.
     refusals(addresses, portal=PORTAL) -> list[str]
         Asks each address three times with requests.get(..., allow_redirects=False, timeout=...): without a pass, with
         an old one and with one for something else. Gives "<address> is open" once for each address that did not refuse
@@ -96,7 +96,8 @@ def scenarios(cases: Cases, noted: Alerts) -> None:
 
     two = "S-ACCESS-018-2"
     fault = "failed: /api/x is open"
-    after = "54 requests, open ['access:/api/x'] ['maintainer'], closed 17, 1"
+    count = len(program().ADDRESSES)
+    after = f"{3 * count} requests, open ['access:/api/x'] ['maintainer'], closed {count - 1}, 1"
     cases.same(two, "/api/x answers 200", found=lambda: whole(noted, 200), expected=f"{fault}, {after}")
     for way in ("none", "old", "other"):
         cases.same(two, f"open for: {way}", found=lambda w=way: answered(200, "", way=w), expected=["/api/x is open"])
