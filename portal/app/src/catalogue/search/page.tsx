@@ -4,7 +4,7 @@
  * "Show more". What is typed and chosen stays in the address. When the list cannot be loaded, the page says so and
  * offers to try again.
  */
-import { type ChangeEvent, useEffect, useState } from "react";
+import { type ChangeEvent, useEffect, useMemo, useState } from "react";
 import { Link, matchPath, useSearchParams } from "react-router";
 import { pages, type Page } from "@/shell/pages";
 import { type Entry, type Filter, find, KINDS } from "./find";
@@ -194,8 +194,10 @@ export default function Search() {
     setParams(addressOf(next), { replace: true });
   };
 
-  const scope: Filter = layer === "" ? {} : { layer };
-  const found = find(entries, text, scope) as Listed[];
+  const found = useMemo((): Listed[] => {
+    const scope: Filter = layer === "" ? {} : { layer };
+    return find(entries, text, scope) as Listed[];
+  }, [entries, text, layer]);
   const shown = kind === "" ? found : found.filter((entry: Listed): boolean => entry.kind === kind);
   return (
     <main>
