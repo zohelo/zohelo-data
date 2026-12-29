@@ -10,7 +10,7 @@ organisation.py). The model reads five more clean tables with ref(), and no tabl
     openalex_institutions_pl   institution_id, display_name
 
 One column more, the last: roles, the role_key of the sources that hold the organisation, in the order of the list
-warehouse/dimension_rules/roles.csv (finished, it comes with this check), as '|supervised_by_knf|report_issuer|'; empty
+warehouse/dimension_rules/roles.csv (finished, it comes with this check), as '|supervised_by_knf|report_issuer|'; null
 for an organisation that is in none of the five.
 
 A record belongs to an organisation only by a number:
@@ -23,7 +23,7 @@ A record belongs to an organisation only by a number:
 
 A record that belongs to no organisation of DIM-014 makes a new one with its numbers; records of knf and esef with one
 lei make one. A new one has is_inferred true when all it has is a LEI, which GLEIF does not know; its other rows keep
-false. Its name is of the first source in the order radon, knf, esef. The country of all new ones is PL, but empty for
+false. Its name is of the first source in the order radon, knf, esef. The country of all new ones is PL, but null for
 one with is_inferred.
 
 The numbers of these registers go into register_numbers, in the order of the alphabet and behind one another:

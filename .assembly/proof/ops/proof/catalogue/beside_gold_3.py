@@ -14,6 +14,7 @@ A trial sets meta_schema, as it sets gold_schema today. No program names one of 
 from __future__ import annotations
 
 import ast
+from datetime import date, datetime
 from pathlib import Path
 import re
 from typing import Any
@@ -26,6 +27,14 @@ PROVES = ["{FOLDER}/dim_dataset.sql", "{FOLDER}/dim_dimension.sql", "{FOLDER}/op
 ROOT = Path(__file__).resolve().parents[3]
 NAMES = {"open_data_datasets_pl": "dim_dane_gov_pl_dataset"}
 OLD = re.compile(rf"\bgold(?:\.|['\"],\s*['\"])({'|'.join(NAMES)})\b")
+
+TIME = datetime(2026, 12, 1, 10)
+SOURCE = {"dataset_number": 7, "modified_on": date(2026, 12, 1), "dataset_id": "d7", "identifier_url": "https://x.pl/7"}
+SOURCE |= {"landing_page": "https://x.pl", "title_pl": "Zbiór", "publisher_number": 3, "publisher_name": "Urząd"}
+SOURCE |= {"publisher_type": "x", "periodicity_code": "MONTHLY", "is_high_value": True, "category_count": 1}
+SOURCE |= {"distribution_count": 2, "issued_at": TIME, "modified_at": TIME, "harvest_issued_at": TIME}
+SOURCE |= {"harvest_modified_at": datetime(2026, 12, 1, 13, 30), "harvest_records": 1}
+SOURCE |= {"source_version": "1", "raw_sha256": "a"}
 
 
 def rows(store: Store, table: str, columns: tuple[str, ...]) -> list[tuple[Any, ...]]:
@@ -73,6 +82,13 @@ def main() -> int:
             ]
             return f"dim_dane_gov_pl_dataset, {'same rows' if found == wanted else found}"
 
+        def built() -> str:
+            later = SOURCE | {"dataset_number": 8, "modified_on": date(2026, 12, 2)}
+            store.put("silver.dane_gov_pl_datasets", [SOURCE, later])
+            store.build(" ".join(NAMES))
+            return "built" if store.exists("gold.dim_dane_gov_pl_dataset") else "no table under the new name"
+
+        cases.same("S-CAT-021-3", "the table is built", found=built, expected="built")
         cases.same("S-CAT-021-3", "open_data_datasets_pl", found=same, expected="dim_dane_gov_pl_dataset, same rows")
     cases.same("S-CAT-021-2", "readers", found=old_names, expected="0 of the old names")
     return cases.end()

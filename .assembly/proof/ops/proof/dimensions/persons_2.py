@@ -45,9 +45,9 @@ from __future__ import annotations
 from datetime import date
 
 from ops.proof.cases import Cases
-from ops.proof.product import Product, key
+from ops.proof.product import Product, key, tables
 from ops.proof.store import Store
-from ops.proof.worlds.dimensions_persons import COLUMNS, MEMBERS, SENATORS, People, fill
+from ops.proof.worlds.dimensions_persons import COLUMNS, MEMBERS, SENATORS, TABLE, People, fill
 
 PROVES = ["{FOLDER}/dim_person.sql", "{FOLDER}/_dim_person.yml"]
 
@@ -56,6 +56,12 @@ def main() -> int:
     cases = Cases()
     with Store() as store, Product() as product:
         fill(store)
+        cases.same(
+            "S-DIM-032-2",
+            "the table is built",
+            found=lambda: "built" if tables(store, "dim_person") is not None and store.exists(TABLE) else "no table",
+            expected="built",
+        )
         people = People(store)
         for scenario, words, name, what, result in [
             ("S-DIM-032-2", "two in one term and one before, the numbers equal", "Ewa Podwójna", "cases",

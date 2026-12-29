@@ -31,7 +31,7 @@ from typing import Any
 
 from ops.proof.cases import Cases
 from ops.proof.geography import nuts_2027, put_parents
-from ops.proof.product import Product, report
+from ops.proof.product import Product, report, tables
 from ops.proof.store import Store
 
 PROVES = [
@@ -63,9 +63,14 @@ def main() -> int:
                 nuts_2027("PL62A", "Two old ones together", "BDL:042815600000 BDL:042815500000"),
             ],
         )
-        {row["geography_key"]: row["nuts_code"] for row in store.rows("gold.nuts_pl")}
         rows: list[dict[str, Any]] = []
 
+        def built() -> str:
+            tables(store, "bridge_nuts_version")
+            rows.extend(store.rows(TABLE))
+            return "built" if rows else "no rows"
+
+        cases.same("S-DIM-030-3", "the table is built", found=built, expected="built")
         unknown = [("eurostat", "PLX99", "_X")] * 2
         others = [("eurostat", "PL21", "TERC:12"), ("eurostat", "PL61A", "_X"), ("eurostat", "DEX99", "_X")]
         more = [("sample", "PLN", "PL"), ("sample", "Poland, all", "_X"), ("sample", "PLR", "_X")]

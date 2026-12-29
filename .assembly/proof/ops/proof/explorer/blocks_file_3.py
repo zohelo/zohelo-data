@@ -16,7 +16,7 @@ blanks between the parts, ContentType "application/json"). Its names are those o
                   A block that is no longer in the list loses its file and its mark.
       else        it reads the rows of these measures from line["table"] (measure_key, geography_key, date_key,
                   breakdown_sk).
-        measure, publisher, loaded   "id" and "publisher" of the line, the newest "checked" of its keys
+        measure, publisher, loaded   "id" and "publisher" of the line; the newest line["keys"][key]["checked"]
         definition_en, link, terms   description, link and terms of the entry in meta.catalogue_entry; definition_pl of
                   a KPI from the lists warehouse/seed_rows/kpi/*.csv, "" for a measure
         areas     the places with a value, from gold.dim_geography, in the order country, voivodeship, county, commune,

@@ -20,14 +20,14 @@ One row per organisation, the columns in this order (DIM-015 adds one at the end
                       register_numbers
     name              of the first register in the order K, C, G
     krs, regon, nip, lei   text; a REGON of 14 digits that ends with five zeros is the one of 9 digits before them
-    register_numbers  the numbers of registers that have none of the four, as '|GB-COH:01234567|'; empty without any
+    register_numbers  the numbers of registers that have none of the four, as '|GB-COH:01234567|'; null without any
     country           two letters: PL for K, GB for C, else the first two of the legal jurisdiction
-    other_names       the names of the later registers when they differ, as 'gleif: Beta S.A.'; else empty. Capital
+    other_names       the names of the later registers when they differ, as 'gleif: Beta S.A.'; else null. Capital
                       letters and the number of spaces make no difference
-    registers_differ  true when other_names is not empty
+    registers_differ  true when other_names is not null
     is_current        true
     is_special        true for the unknown organisation alone: key '_U', name 'Unknown', registers_differ false, the
-                      numbers and texts empty
+                      numbers and texts null
     is_inferred       false
 
 The description file has table_type conformed_dimension and rows_at_most.
@@ -44,9 +44,9 @@ from __future__ import annotations
 
 from ops.proof.cases import Cases
 from ops.proof.organisations import NO_ROWS, put_companies, put_institutions
-from ops.proof.product import Product
+from ops.proof.product import Product, tables
 from ops.proof.store import Store
-from ops.proof.worlds.dimensions_organisation import GLEIF, KRS, UK, Organisations
+from ops.proof.worlds.dimensions_organisation import GLEIF, KRS, TABLE, UK, Organisations
 
 PROVES = ["{FOLDER}/dim_organisation.sql", "{FOLDER}/_dim_organisation.yml"]
 
@@ -56,6 +56,14 @@ def main() -> int:
     with Store() as store, Product():
         put_companies(store, KRS, GLEIF, UK)
         put_institutions(store, **NO_ROWS)
+        cases.same(
+            "S-DIM-036-1",
+            "the table is built",
+            found=lambda: (
+                "built" if tables(store, "dim_organisation") is not None and store.exists(TABLE) else "no table"
+            ),
+            expected="built",
+        )
         found = Organisations(store)
         cases.same(
             "S-DIM-036-1",
