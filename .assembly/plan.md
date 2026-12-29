@@ -2,19 +2,19 @@
 
 Written by the assembly line with the workflow of the backlog (src/plan.ts there). A change of the backlog writes it again.
 
-546 open issues in 41 steps. 50 can be worked on at the same time now.
-771 links join two issues that share no file. Without them it would be 249 at the same time and 10 steps, so each of these links needs a reason.
+546 open issues in 41 steps. 49 can be worked on at the same time now.
+786 links join two issues that share no file. Without them it would be 257 at the same time and 10 steps, so each of these links needs a reason.
 
 | Step | Issues at the same time |
 | ---: | ---: |
-| 1 | 50 |
-| 2 | 33 |
+| 1 | 49 |
+| 2 | 34 |
 | 3 | 26 |
 | 4 | 32 |
 | 5 | 37 |
 | 6 | 47 |
-| 7 | 35 |
-| 8 | 20 |
+| 7 | 34 |
+| 8 | 21 |
 | 9 | 20 |
 | 10 | 20 |
 | 11 | 21 |
@@ -65,7 +65,7 @@ Written by the assembly line with the workflow of the backlog (src/plan.ts there
 | #4046 | Every clean row names its original file: nfz_contracts_providers | 40 |  |
 | #4604 | Every clean row names its original file: ulc_airports_airports | 40 |  |
 | #4605 | Every clean row names its original file: nfz_waiting_times_providers | 40 |  |
-| #4598 | The rule on names looks at the table, not at the file (2 of 3) | 30 |  |
+| #4598 | The rule on names looks at the table, not at the file (2 of 3) | 31 |  |
 | #4550 | Days in a row without a person (2 of 2) | 30 |  |
 | #4013 | The line under a result (1 of 4) | 28 |  |
 | #4062 | Compare with the publisher (1 of 4) | 28 |  |
@@ -75,7 +75,6 @@ Written by the assembly line with the workflow of the backlog (src/plan.ts there
 | #4794 | The way into Google Drive (3 of 3) | 7 |  |
 | #3928 | The list of areas knows regions of NUTS 2027 | 5 |  |
 | #4212 | An answer in plain words | 5 |  |
-| #4085 | The list kpi_measure is divided by subject | 5 |  |
 | #4026 | Monthly report of storage and cost (1 of 3) | 5 |  |
 | #4517 | A long first load goes on where it stopped (3 of 3) | 4 |  |
 | #4147 | Ready analysis: trend without the season | 4 |  |
@@ -120,6 +119,7 @@ Written by the assembly line with the workflow of the backlog (src/plan.ts there
 | #4624 | Compare with the publisher (2 of 4) | 27 | #4062 |
 | #4135 | The page of topics (1 of 3) | 7 | #4711 |
 | #4495 | Original files get a second copy in Google Drive (1 of 4) | 6 | #4794 |
+| #4085 | The list kpi_measure is divided by subject | 5 | #4598 |
 | #3929 | The Polish codes of NUTS 2027 are ready | 4 | #3928 |
 | #3963 | A file that only has more columns says so (1 of 5) | 4 | #3962 |
 | #4592 | The storage refuses to delete young originals (2 of 3) | 4 | #4025 |
@@ -330,11 +330,10 @@ Written by the assembly line with the workflow of the backlog (src/plan.ts there
 | #3998 | Sources with their own way of writing ask about persons, part 2 (1 of 3) | 2 | #4158, #3995 |
 | #4523 | robots.txt and certificates in one way (2 of 3) | 2 | #3953, #4522 |
 | #4109 | The old way of writing the catalogue goes (1 of 2) | 1 | #4108 |
+| #4176 | Exact or only similar (1 of 2) | 1 | #4165, #4166, #3985 |
 | #4402 | Old tables are removed: stops and routes of single cities | 1 | #4755, #4599 |
 | #4798 | The second copy is read back (2 of 3) | 1 | #4496, #4797 |
 | #4043 | The codes reach every value of GUS and Eurostat | 0 | #4042, #4041, #4372 |
-| #4176 | Exact or only similar (1 of 2) | 0 | #4165, #4166, #3985 |
-| #4743 | Exact or only similar (2 of 2) | 0 | #4165, #4166, #3985 |
 | #4213 | No program file is longer than 500 lines | 0 | #4155, #4156, #4157, #4158, #4159, #4202, #4208, #4209, #4161, #4163, #3985 |
 | #4554 | Sources outside the shared way are listed (2 of 2) | 0 | #3987, #4522, #3985, #4521 |
 | #4556 | The owner's own download (3 of 3) | 0 | #3988, #4555, #3986 |
@@ -367,6 +366,7 @@ Written by the assembly line with the workflow of the backlog (src/plan.ts there
 | #4565 | Sources with their own way of writing ask about persons, part 2 (2 of 3) | 1 | #3998, #4158, #3995 |
 | #4493 | The store of folders can be deleted while the portal is open | 1 | #4776, #4379 |
 | #4659 | The old way of writing the catalogue goes (2 of 2) | 0 | #4109, #4108 |
+| #4743 | Exact or only similar (2 of 2) | 0 | #4165, #4166, #3985, #4176 |
 | #4799 | The second copy is read back (3 of 3) | 0 | #4496, #4798, #4797 |
 
 ## Step 9

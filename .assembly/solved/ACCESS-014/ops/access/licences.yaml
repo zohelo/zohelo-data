@@ -1,0 +1,15 @@
+# Lists that people write for ops/access/licences.py (ACCESS-014).
+allowed: [MIT, ISC, 0BSD, Apache-2.0, BSD-2-Clause, BSD-3-Clause, Zlib, CC0-1.0, Unlicense, Python-2.0, OFL-1.1]
+# packages of "dependencies" that only build and are not shipped to the reader
+not_shipped:
+  - "@tailwindcss/vite"
+# by "<name> <version>": the licence and the address where it is written
+stated:
+  json-bignum 0.0.3:
+    licence: MIT
+    address: https://github.com/datalanche/json-bignum/blob/master/LICENSE
+# parts that are not packages
+others:
+  - name: Duck-UI
+    from: portal/app/LICENSE.md
+    terms: MIT
