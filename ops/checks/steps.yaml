@@ -1,2 +1,4 @@
 checks.merge_rules: {run: "ops.checks.merge_rules:check", when: weekly}
 checks.kpi_numbers: {run: "ops.checks.kpi_numbers:pull_request", when: a pull request}
+checks.requirement_asked: {run: "ops.checks.spec_true:pull_request", when: a pull request}
+checks.design_kept: {run: "ops.checks.spec_true:week", when: weekly}

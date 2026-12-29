@@ -1,2 +1,0 @@
-checks.requirement_asked: {run: "ops.checks.spec_true:pull_request", when: a pull request}
-checks.design_kept: {run: "ops.checks.spec_true:week", when: weekly}
