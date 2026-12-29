@@ -2,7 +2,7 @@
 
 Run by hand: python -m ops.runs.other_provider <source>. The other provider is given by OTHER_<name> settings
 for each of the four settings that change with the provider. Also finds the Python files that open the storage
-or the catalogue themselves, so that only the known ones do it.
+or the catalogue themselves, and the files that name the storage address, so that only the known ones do it.
 """
 
 from __future__ import annotations
@@ -35,6 +35,11 @@ KNOWN = {
 
 EXCLUDED_FOLDERS = (".assembly", ".venv")
 
+# Written in two parts, so that this file does not find its own address.
+ADDRESS = "cloudflarestorage" + ".com"
+
+STORE_PARTS = ("ingestion/common/r2.py", "ingestion/common/r2_parts/files.py", "ingestion/common/r2_parts/tables.py")
+
 
 def opens(call: ast.Call) -> bool:
     """True when a call opens the storage or the catalogue: boto3.client, boto3.resource, load_catalog, RestCatalog."""
@@ -55,14 +60,33 @@ def skipped(parts: tuple[str, ...]) -> bool:
     return parts[:2] == ("ops", "proof") or any(part in EXCLUDED_FOLDERS for part in parts)
 
 
+def repository() -> Path:
+    """The root of the repository this file belongs to."""
+    return Path(__file__).resolve().parents[2]
+
+
 def knowers(root: Path | None = None) -> list[str]:
     """The Python files that open the storage or the catalogue themselves, as paths from root, sorted."""
-    base = Path(__file__).resolve().parents[2] if root is None else root
+    base = repository() if root is None else root
     found = []
     for path in base.rglob("*.py"):
         parts = path.relative_to(base).parts
         if not skipped(parts) and opens_store(path):
             found.append(path.relative_to(base).as_posix())
+    return sorted(found)
+
+
+def addresses(root: Path | None = None) -> list[str]:
+    """The Python files outside the proofs and the store parts whose text names the storage address, sorted."""
+    base = repository() if root is None else root
+    found = []
+    for path in base.rglob("*.py"):
+        relative = path.relative_to(base)
+        name = relative.as_posix()
+        if skipped(relative.parts) or name in STORE_PARTS:
+            continue
+        if ADDRESS in path.read_text(encoding="utf-8"):
+            found.append(name)
     return sorted(found)
 
 
@@ -118,11 +142,19 @@ def copy(source: str) -> dict[str, int]:
     return totals
 
 
+def missing_settings() -> list[str]:
+    """The OTHER_ settings that are not given, by name."""
+    return [f"OTHER_{name}" for name in SETTINGS if not os.environ.get(f"OTHER_{name}")]
+
+
 def main(argv: list[str] | None = None) -> int:
     """Copies one source to the other provider and prints its rows; 1 when a row differs."""
     parser = argparse.ArgumentParser(description="Copy the silver tables of a source to another provider.")
     parser.add_argument("source")
     source = parser.parse_args(argv).source
+    absent = missing_settings()
+    if absent:
+        raise SystemExit("missing: " + ", ".join(absent))
     found = copy(source)
     print(f"{source}: {found['rows']} rows, {found['equal']} equal")
     return 0 if found["equal"] == found["rows"] else 1
