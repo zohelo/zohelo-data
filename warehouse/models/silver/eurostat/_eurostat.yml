@@ -18,6 +18,10 @@ models:
     columns:
       - name: code
         tests: [not_null]
+      - name: raw_sha256
+        description: >-
+          The original file of the row: the one of the newest download among the files the row is made from.
+        tests: [not_null]
   - name: eurostat_dimensions
     description: >-
       Dimensions of each Eurostat dataset (newest structure): position, concept, and the
