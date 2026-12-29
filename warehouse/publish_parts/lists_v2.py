@@ -12,6 +12,7 @@ from datetime import UTC, date, datetime, timedelta
 import re
 from typing import Any
 
+from ops.checks.briefs import brief_change, brief_change_unit, brief_extreme, period_ordinal
 from warehouse.publish_parts.series_v2 import period_frequency, year_ago
 
 RELEASE_LOOKBACK_DAYS = 14  # briefs.json released_at: a release at most this many days before the detection
@@ -113,7 +114,6 @@ def briefs_json(
     publication is not a release). A brief stays while detected_at is at most window_days old; its numbers are
     recomputed from the current files every run (revisions included). next_release is the KPI's first calendar.json
     date after released_at."""
-    from ops.repo_check import brief_change, brief_change_unit, brief_extreme, period_ordinal
 
     def utc(stamp: str) -> datetime:
         return datetime.strptime(stamp[:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=UTC)
