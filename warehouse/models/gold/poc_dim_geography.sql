@@ -1,4 +1,4 @@
-{{ config(alias='dim_geography') }}
+{{ config(alias='dim_geography', pre_hook="install spatial; load spatial") }}
 {# Gold PoC: geography keyed by AREA, not by scheme (design draft 2, scenario 1). One row per
    area; the codes every source uses for it are attributes (iso2, nuts_code, terc_code,
    bdl_unit_id, wb_code), so a GUS series and a Eurostat series of Małopolskie share one key.
@@ -65,6 +65,32 @@ geo_shapes as (
 wdi as (select * from {{ ref('wdi_countries') }}),
 
 bdl_units as (select * from {{ ref('bdl_units') }}),
+
+-- Facts of the areas (DIM-017): area and centre from the PRG borders; the country's area takes in the sea.
+prg_areas as (
+    select
+        case when unit_level = 'kraj' then 'PL' else 'TERC:' || teryt_code end as geography_key,
+        cast(area_ha as double) / 100 as area_km2,
+        unit_level = 'kraj' as area_includes_sea,
+        st_x(st_centroid(st_geomfromwkb(geometry_wkb))) as centroid_lon,
+        st_y(st_centroid(st_geomfromwkb(geometry_wkb))) as centroid_lat
+    from {{ ref('prg_units') }}
+    where unit_level in ('kraj', 'wojewodztwo', 'powiat', 'gmina')
+),
+
+-- Facts of Polish units from Wikidata, by the TERYT code.
+wikidata_facts as (
+    select
+        terc_code,
+        max(case when property = 'qid' then value_text end) as wikidata_qid,
+        max(case when property = 'population' then value_number end) as population,
+        max(case when property = 'population' then point_in_time end) as population_date,
+        max(case when property = 'website' then value_text end) as website,
+        max(case when property = 'wikipedia_pl' then value_text end) as wikipedia_pl,
+        max(case when property = 'wikipedia_en' then value_text end) as wikipedia_en
+    from {{ ref('wikidata_terc_attributes') }}
+    group by terc_code
+),
 
 -- Countries: Eurostat GEO two-letter codes (EL → GR, UK → GB) and World Bank economies with an ISO-2.
 eurostat_countries as (
@@ -440,8 +466,20 @@ select
     t.state_date as teryt_state_date,
     {{ poc_sk('geography', ['m.geography_key']) }} as geography_sk,
     m.level_name = 'special' as is_special,
-    false as is_inferred
+    false as is_inferred,
+    p.area_km2,
+    p.area_includes_sea,
+    p.centroid_lon,
+    p.centroid_lat,
+    f.wikidata_qid,
+    f.population,
+    f.population_date,
+    f.website,
+    f.wikipedia_pl,
+    f.wikipedia_en
 from members as m
 left join terc as t on m.terc_code = t.terc_code
 left join nuts_codes as n on m.nuts_code = n.nuts_code and m.geography_key = n.geography_key
+left join prg_areas as p on m.geography_key = p.geography_key
+left join wikidata_facts as f on m.terc_code = f.terc_code
 qualify row_number() over (partition by m.geography_key order by m.name_en) = 1

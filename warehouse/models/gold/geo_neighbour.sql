@@ -1,4 +1,4 @@
-{{ config(alias='geo_neighbour', pre_hook="install spatial; load spatial") }}
+{{ config(alias='bridge_geography_neighbour', pre_hook="install spatial; load spatial") }}
 {# Gold geography block (#2739): contiguity of Polish administrative units from the PRG boundaries
    (silver.prg_units, full resolution, ETRS89 geographic). One row per unit × neighbour of the same
    level (wojewodztwo, powiat, gmina), both directions, so a spatial weight matrix is a pivot of this
